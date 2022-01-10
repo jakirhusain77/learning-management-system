@@ -1,93 +1,315 @@
-# Assignment-Portal-API
+---
+title: Artisan commands
+---
 
+<div class="callout-block callout-success">
+    <div class="icon-holder">
+        <i class="fa fa-thumbs-up"></i>
+    </div><!--//icon-holder-->
+    <div class="content">
+        <h4 class="callout-title">Useful Tip:</h4>
+        <p>You can use the following commands with the <code>--help</code> suffix to find its arguments and options.</p>
+    </div><!--//content-->
+</div>
 
+**Note all the following commands use "Blog" as example module name, and example class/file names**
 
-## Getting started
+## Utility commands
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+### module:make
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+Generate a new module.
 
-## Add your files
-
-- [ ] [Create](https://gitlab.com/-/experiment/new_project_readme_content:3db90f3a4bf83eb0acbe6d79cc43b98b?https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://gitlab.com/-/experiment/new_project_readme_content:3db90f3a4bf83eb0acbe6d79cc43b98b?https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://gitlab.com/-/experiment/new_project_readme_content:3db90f3a4bf83eb0acbe6d79cc43b98b?https://docs.gitlab.com/ee/gitlab-basics/add-file.html#add-a-file-using-the-command-line) or push an existing Git repository with the following command:
-
+```bash
+php artisan module:make Blog
 ```
-cd existing_repo
-git remote add origin https://gitlab.com/ipleaders/assignment-portal-api.git
-git branch -M main
-git push -uf origin main
+
+### module:make
+
+Generate multiple modules at once.
+
+```bash
+php artisan module:make Blog User Auth
 ```
 
-## Integrate with your tools
+### module:use
 
-- [ ] [Set up project integrations](https://gitlab.com/-/experiment/new_project_readme_content:3db90f3a4bf83eb0acbe6d79cc43b98b?https://gitlab.com/ipleaders/assignment-portal-api/-/settings/integrations)
+Use a given module. This allows you to not specify the module name on other commands requiring the module name as an argument.
 
-## Collaborate with your team
+```bash
+php artisan module:use Blog
+```
 
-- [ ] [Invite team members and collaborators](https://gitlab.com/-/experiment/new_project_readme_content:3db90f3a4bf83eb0acbe6d79cc43b98b?https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://gitlab.com/-/experiment/new_project_readme_content:3db90f3a4bf83eb0acbe6d79cc43b98b?https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://gitlab.com/-/experiment/new_project_readme_content:3db90f3a4bf83eb0acbe6d79cc43b98b?https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://gitlab.com/-/experiment/new_project_readme_content:3db90f3a4bf83eb0acbe6d79cc43b98b?https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Automatically merge when pipeline succeeds](https://gitlab.com/-/experiment/new_project_readme_content:3db90f3a4bf83eb0acbe6d79cc43b98b?https://docs.gitlab.com/ee/user/project/merge_requests/merge_when_pipeline_succeeds.html)
+### module:unuse
 
-## Test and Deploy
+This unsets the specified module that was set with the `module:use` command.
 
-Use the built-in continuous integration in GitLab.
+```bash
+php artisan module:unuse
+```
 
-- [ ] [Get started with GitLab CI/CD](https://gitlab.com/-/experiment/new_project_readme_content:3db90f3a4bf83eb0acbe6d79cc43b98b?https://docs.gitlab.com/ee/ci/quick_start/index.html)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing(SAST)](https://gitlab.com/-/experiment/new_project_readme_content:3db90f3a4bf83eb0acbe6d79cc43b98b?https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://gitlab.com/-/experiment/new_project_readme_content:3db90f3a4bf83eb0acbe6d79cc43b98b?https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://gitlab.com/-/experiment/new_project_readme_content:3db90f3a4bf83eb0acbe6d79cc43b98b?https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://gitlab.com/-/experiment/new_project_readme_content:3db90f3a4bf83eb0acbe6d79cc43b98b?https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+### module:list
 
-***
+List all available modules.
 
-# Editing this README
+```bash
+php artisan module:list
+```
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!).  Thank you to [makeareadme.com](https://www.makeareadme.com) for this template.
+### module:migrate
 
-## Suggestions for a good README
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
+Migrate the given module, or without a module an argument, migrate all modules.
 
-## Name
-Choose a self-explaining name for your project.
+```bash
+php artisan module:migrate Blog
+```
 
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
+### module:migrate-rollback
 
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
+Rollback the given module, or without an argument, rollback all modules.
 
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
+```bash
+php artisan module:migrate-rollback Blog
+```
 
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
+### module:migrate-refresh
 
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
+Refresh the migration for the given module, or without a specified module refresh all modules migrations.
 
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
+```bash
+php artisan module:migrate-refresh Blog
+```
 
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
+### module:migrate-reset Blog
 
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
+Reset the migration for the given module, or without a specified module reset all modules migrations.
 
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
+```bash
+php artisan module:migrate-reset Blog
+```
 
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
+### module:seed
 
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
+Seed the given module, or without an argument, seed all modules
 
-## License
-For open source projects, say how it is licensed.
+```bash
+php artisan module:seed Blog
+```
 
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+### module:publish-migration
 
+Publish the migration files for the given module, or without an argument publish all modules migrations.
+
+```bash
+php artisan module:publish-migration Blog
+```
+
+### module:publish-config
+
+Publish the given module configuration files, or without an argument publish all modules configuration files.
+
+```bash
+php artisan module:publish-config Blog
+```
+
+### module:publish-translation
+
+Publish the translation files for the given module, or without a specified module publish all modules migrations.
+
+```bash
+php artisan module:publish-translation Blog
+```
+
+### module:enable
+
+Enable the given module.
+
+```bash
+php artisan module:enable Blog
+```
+
+### module:disable
+
+Disable the given module.
+
+```bash
+php artisan module:disable Blog
+```
+
+### module:update
+
+Update the given module.
+
+```bash
+php artisan module:update Blog
+```
+
+## Generator commands
+
+### module:make-command
+
+Generate the given console command for the specified module.
+
+```bash
+php artisan module:make-command CreatePostCommand Blog
+```
+
+### module:make-migration
+
+Generate a migration for specified module.
+
+```bash
+php artisan module:make-migration create_posts_table Blog
+```
+
+### module:make-seed
+
+Generate the given seed name for the specified module.
+
+```bash
+php artisan module:make-seed seed_fake_blog_posts Blog
+```
+
+### module:make-controller
+
+Generate a controller for the specified module.
+
+```bash
+php artisan module:make-controller PostsController Blog
+```
+
+### module:make-model
+
+Generate the given model for the specified module.
+
+```bash
+php artisan module:make-model Post Blog
+```
+
+Optional options:
+
+-   `--fillable=field1,field2`: set the fillable fields on the generated model
+-   `--migration`, `-m`: create the migration file for the given model
+
+### module:make-provider
+
+Generate the given service provider name for the specified module.
+
+```bash
+php artisan module:make-provider BlogServiceProvider Blog
+```
+
+### module:make-middleware
+
+Generate the given middleware name for the specified module.
+
+```bash
+php artisan module:make-middleware CanReadPostsMiddleware Blog
+```
+
+### module:make-mail
+
+Generate the given mail class for the specified module.
+
+```bash
+php artisan module:make-mail SendWeeklyPostsEmail Blog
+```
+
+### module:make-notification
+
+Generate the given notification class name for the specified module.
+
+```bash
+php artisan module:make-notification NotifyAdminOfNewComment Blog
+```
+
+### module:make-listener
+
+Generate the given listener for the specified module. Optionally you can specify which event class it should listen to. It also accepts a `--queued` flag allowed queued event listeners.
+
+```bash
+php artisan module:make-listener NotifyUsersOfANewPost Blog
+php artisan module:make-listener NotifyUsersOfANewPost Blog --event=PostWasCreated
+php artisan module:make-listener NotifyUsersOfANewPost Blog --event=PostWasCreated --queued
+```
+
+### module:make-request
+
+Generate the given request for the specified module.
+
+```bash
+php artisan module:make-request CreatePostRequest Blog
+```
+
+### module:make-event
+
+Generate the given event for the specified module.
+
+```bash
+php artisan module:make-event BlogPostWasUpdated Blog
+```
+
+### module:make-job
+
+Generate the given job for the specified module.
+
+```bash
+php artisan module:make-job JobName Blog
+
+php artisan module:make-job JobName Blog --sync # A synchronous job class
+```
+
+### module:route-provider
+
+Generate the given route service provider for the specified module.
+
+```bash
+php artisan module:route-provider Blog
+```
+
+### module:make-factory
+
+Generate the given database factory for the specified module.
+
+```bash
+php artisan module:make-factory ModelName Blog
+```
+
+### module:make-policy
+
+Generate the given policy class for the specified module.
+
+The `Policies` is not generated by default when creating a new module. Change the value of `paths.generator.policies` in `modules.php` to your desired location.
+
+```bash
+php artisan module:make-policy PolicyName Blog
+```
+
+### module:make-rule
+
+Generate the given validation rule class for the specified module.
+
+The `Rules` folder is not generated by default when creating a new module. Change the value of `paths.generator.rules` in `modules.php` to your desired location.
+
+```bash
+php artisan module:make-rule ValidationRule Blog
+```
+
+### module:make-resource
+
+Generate the given resource class for the specified module. It can have an optional `--collection` argument to generate a resource collection.
+
+The `Transformers` folder is not generated by default when creating a new module. Change the value of `paths.generator.resource` in `modules.php` to your desired location.
+
+```bash
+php artisan module:make-resource PostResource Blog
+php artisan module:make-resource PostResource Blog --collection
+```
+
+### module:make-test
+
+Generate the given test class for the specified module.
+
+```bash
+php artisan module:make-test EloquentPostRepositoryTest Blog
+```
