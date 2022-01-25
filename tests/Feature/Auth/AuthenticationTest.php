@@ -16,12 +16,18 @@ class AuthenticationTest extends TestCase
 
         $response = $this->post('api/v1/login', [
             'email' => $user->email,
-            'password' => 'password',
+            'password' => 'password'
         ]);
 
-        $this->assertEquals('User logged in successful', $response->json('message'));
+        $this->assertEquals(
+            'User logged in successful',
+            $response->json('message')
+        );
         $this->assertEquals($user->email, $response->json('data')['email']);
-        $this->assertEquals($user->name, $response->json('data')['name']);
+        $this->assertEquals(
+            $user->first_name,
+            $response->json('data')['first_name']
+        );
         $this->assertNotNull('token', $response->json('data')['token']);
         $response->assertOk();
     }
@@ -32,7 +38,7 @@ class AuthenticationTest extends TestCase
 
         $this->post('/login', [
             'email' => $user->email,
-            'password' => 'wrong-password',
+            'password' => 'wrong-password'
         ]);
 
         $this->assertGuest();

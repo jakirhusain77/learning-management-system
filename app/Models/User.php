@@ -13,6 +13,11 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable, HasRoles, SoftDeletes;
 
+    const USER_BLOCKED = 0;
+    const USER_PENDING = 1;
+    const USER_APPROVED = 2;
+    public const USER_DISABLED = 3;
+
     protected $guarded = [];
     /**
      * The attributes that should be hidden for serialization.
@@ -27,6 +32,9 @@ class User extends Authenticatable
      * @var array<string, string>
      */
     protected $casts = [
-        'email_verified_at' => 'datetime'
+        'status' => 'integer',
+        'email_verified_at' => 'datetime',
+        'updated_by' => 'integer',
+        'created_at' => 'integer'
     ];
 }

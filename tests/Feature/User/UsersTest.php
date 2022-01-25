@@ -1,0 +1,134 @@
+<?php
+
+namespace Tests\Feature;
+
+use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\RolesAndPermissionsSeeder;
+use Database\Seeders\UserSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Hash;
+use Laravel\Sanctum\Sanctum;
+use Tests\TestCase;
+
+class UsersTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /**
+     * @test
+     */
+    public function itListsAllUsersInPaginateWay()
+    {
+        app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
+        app(DatabaseSeeder::class)->call(UserSeeder::class);
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+        $response = $this->get('/api/v1/users');
+        $response->assertOk();
+        //        dd($response->json());
+        $response->assertJsonCount(12, 'data');
+        $this->assertNotNull($response->json('data')[0]['id']);
+        $this->assertNotNull($response->json('meta'));
+        $this->assertNotNull($response->json('links'));
+    }
+
+    /**
+     * @test
+     */
+    public function itChecksThatUserCanBeStored()
+    {
+        app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
+        app(DatabaseSeeder::class)->call(UserSeeder::class);
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+
+        $response = $this->post(route('users.store'), [
+            'first_name' => 'Umair',
+            'last_name' => 'Raza',
+            'email' => 'uamir@admin.com',
+            'password' => 'password',
+            'password_confirmation' => 'password',
+            'kanboard_id' => '121',
+            'forum_text' => 'text line',
+            'forum_token_time' => ' ',
+            'status' => '1',
+            'role' => 'super-admin',
+            'Phone' => '+913026754565',
+            'country_code' => 'IN'
+        ]);
+        $response->assertSessionHasNoErrors();
+        $this->assertEquals(
+            'User Created Successfully',
+            $response->json('message')
+        );
+    }
+
+    /**
+     * @test
+     */
+    public function itChecksThatUserCanBeUpdated()
+    {
+        app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
+        app(DatabaseSeeder::class)->call(UserSeeder::class);
+
+        $user = User::factory()->create();
+        $user->assignRole('super-admin');
+        Sanctum::actingAs($user);
+
+        $response = $this->put(route('users.update', $user->id), [
+            'first_name' => 'Umair',
+            'user_id' => $user->id,
+            'last_name' => 'Raza',
+            'email' => 'uamir@admin.com',
+            'kanboard_id' => '121',
+            'forum_text' => 'text line',
+            'forum_token_time' => ' ',
+            'status' => '1',
+            'role' => 'admin',
+            'phone' => '+913026754565',
+            'country_code' => 'IN'
+        ]);
+
+        $response->assertSessionHasNoErrors();
+        $response->assertOk();
+        $this->assertEquals('Umair', $response->json('data.user.first_name'));
+        $this->assertEquals('Raza', $response->json('data.user.last_name'));
+        $this->assertEquals(
+            'uamir@admin.com',
+            $response->json('data.user.email')
+        );
+        $this->assertEquals('121', $response->json('data.user.kanboard_id'));
+        $this->assertEquals(
+            'text line',
+            $response->json('data.user.forum_text')
+        );
+        $this->assertEquals(
+            null,
+            $response->json('data.user.forum_token_time')
+        );
+        $this->assertEquals('1', $response->json('data.user.status'));
+        $this->assertEquals('admin', $response->json('data.user.roles')[0]);
+        $this->assertEquals(
+            '+913026754565',
+            $response->json('data.user.phone')
+        );
+        $this->assertEquals('IN', $response->json('data.user.country_code'));
+    }
+
+    public function test_user_can_be_deleted()
+    {
+        app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
+        app(DatabaseSeeder::class)->call(UserSeeder::class);
+
+        $user = User::factory()->create();
+        $user->assignRole('super-admin');
+        Sanctum::actingAs($user);
+        $userForDeleting = User::query()->first();
+        $this->delete(route('users.destroy', $userForDeleting->id));
+        $this->assertEquals(
+            User::USER_DISABLED,
+            $userForDeleting->fresh()->status
+        );
+    }
+}
