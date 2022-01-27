@@ -1,0 +1,51 @@
+<?php
+
+namespace App\Repositories\Interfaces;
+
+use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+
+interface BaseRepositoryInterface
+{
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return LengthAwarePaginator
+     */
+    public function all(
+        array $columns = ['*'],
+        array $relations = []
+    ): LengthAwarePaginator;
+
+    /**
+     * @param int $id
+     * @param array $relations
+     * @param array $columns
+     * @return Model|null
+     */
+    public function findById(
+        int $id,
+        array $relations = [],
+        array $columns = ['*']
+    ): ?Model;
+
+    /**
+     * @param array $attributes
+     * @return Model
+     */
+    public function create(array $attributes): Model;
+
+    /**
+     * @param int $id
+     * @param array $attributes
+     * @return mixed
+     */
+    public function update(int $id, array $attributes);
+
+    /**
+     * @param int $id
+     * @return int
+     */
+    public function delete(int $id): int;
+}

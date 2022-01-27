@@ -14,7 +14,13 @@ class UserSeeder extends Seeder
      */
     public function run()
     {
-        User::factory()->create(['email' => 'admin@admin.com', 'first_name' => 'Umair', 'email_verified_at' => null]);
-        User::factory()->count(10)->create(['email_verified_at' => null]);
+        User::factory()->create([
+            'email' => 'admin@admin.com',
+            'first_name' => 'Umair',
+            'email_verified_at' => null
+        ]);
+        User::factory()
+            ->count(10)
+            ->create(['email_verified_at' => null]);
     }
 }

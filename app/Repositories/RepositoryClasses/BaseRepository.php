@@ -1,0 +1,77 @@
+<?php
+
+namespace App\Repositories\RepositoryClasses;
+
+use App\Repositories\Interfaces\BaseRepositoryInterface;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Model;
+
+class BaseRepository implements BaseRepositoryInterface
+{
+    /**
+     * @var Model
+     */
+    protected $model;
+
+    public function __construct(Model $model)
+    {
+        $this->model = $model;
+    }
+
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return LengthAwarePaginator
+     */
+    public function all(
+        array $columns = ['*'],
+        array $relations = []
+    ): LengthAwarePaginator {
+        return $this->model->with($relations)->paginate(15, $columns);
+    }
+
+    /**
+     * @param array $attributes
+     * @return Model
+     */
+    public function create(array $attributes): Model
+    {
+        return $this->model->create($attributes);
+    }
+
+    /**
+     * @param int $id
+     * @param array $attributes
+     * @return bool
+     */
+    public function update(int $id, array $attributes): bool
+    {
+        return $this->model->find($id)->update($attributes);
+    }
+
+    /**
+     * @param int $id
+     * @return int
+     */
+    public function delete(int $id): int
+    {
+        return $this->model->find($id)->delete();
+    }
+
+    /**
+     * @param int $id
+     * @param array $relations
+     * @param array|string[] $columns
+     * @return Model|null
+     */
+    public function findById(
+        int $id,
+        array $relations = [],
+        array $columns = ['*']
+    ): ?Model {
+        return $this->model
+            ->select($columns)
+            ->with($relations)
+            ->find($id);
+    }
+}
