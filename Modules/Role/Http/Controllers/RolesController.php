@@ -26,7 +26,7 @@ class RolesController extends Controller
     /**
      * @return AnonymousResourceCollection
      */
-    public function index()
+    public function index(): AnonymousResourceCollection
     {
         $roles = $this->roleRepository->all();
 
@@ -37,7 +37,7 @@ class RolesController extends Controller
      * @param Store $request
      * @return JsonResponse
      */
-    public function store(Store $request)
+    public function store(Store $request): JsonResponse
     {
         $request->request->add([
             'created_by' => auth()->user()->id,
@@ -55,33 +55,46 @@ class RolesController extends Controller
         );
     }
 
-    public function show($id)
+    /**
+     * @param $id
+     * @return JsonResponse
+     */
+    public function show($id): JsonResponse
     {
         if (!($role = $this->roleRepository->findById($id))) {
             return $this->apiResponse([], 'Role Not Found', 'error', 404);
         }
-        return $this->apiResponse([
-            'role' => RoleResource::make($role)
-        ]);
+        return $this->apiResponse(['role' => RoleResource::make($role)]);
     }
 
-    public function update(Update $request, $id)
+    /**
+     * @param Update $request
+     * @param $id
+     * @return JsonResponse
+     */
+    public function update(Update $request, $id): JsonResponse
     {
         if (!($role = $this->roleRepository->findById($id))) {
             return $this->apiResponse([], 'Role Not Found', 'error', 404);
         }
-        $request->request->add([
-            'updated_by' => auth()->user()->id
-        ]);
+        $request->request->add(['updated_by' => auth()->user()->id]);
         $this->roleRepository->update($id, $request->except('role_id'));
         return $this->apiResponse(
-            ['user' => RoleResource::make($role->fresh())],
+            ['role' => RoleResource::make($role->fresh())],
             'Role updated successfully'
         );
     }
 
-    public function destroy($id)
+    /**
+     * @param $id
+     * @return JsonResponse
+     */
+    public function destroy($id): JsonResponse
     {
-        //
+        if (!$this->roleRepository->findById($id)) {
+            return $this->apiResponse([], 'Role Not Found', 'error', 404);
+        }
+        $this->roleRepository->delete($id);
+        return $this->apiResponse([], 'Role deleted successfully');
     }
 }

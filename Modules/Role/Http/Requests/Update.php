@@ -29,7 +29,7 @@ class Update extends FormRequest
             'name' => [
                 'required',
                 'string',
-                Rule::unique('roles')->ignore($this->input('user_id'))
+                Rule::unique('roles')->ignore($this->input('role_id'))
             ],
             'status' => ['required', 'in:0,1']
         ];
