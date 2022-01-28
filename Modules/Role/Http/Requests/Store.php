@@ -25,7 +25,8 @@ class Store extends FormRequest
     {
         return [
             'name' => ['required', 'string', 'unique:roles,name'],
-            'status' => ['required', 'in:0,1']
+            'status' => ['required', 'in:0,1'],
+            'permissions' => ['required', 'array']
         ];
     }
 }

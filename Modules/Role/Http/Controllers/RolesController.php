@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 use Modules\Role\Http\Requests\Store;
 use Modules\Role\Http\Requests\Update;
 use Modules\Role\Http\Resources\RoleResource;
@@ -36,19 +37,27 @@ class RolesController extends Controller
     /**
      * @param Store $request
      * @return JsonResponse
+     * @throws \Throwable
      */
     public function store(Store $request): JsonResponse
     {
         $request->request->add([
             'created_by' => auth()->user()->id,
-            'updated_by' => auth()->user()->id
+            'updated_by' => auth()->user()->id,
+            'guard_name' => 'web'
         ]);
+
+        $role = DB::transaction(function ($result) use ($request) {
+            $role = $this->roleRepository->create(
+                $request->except('permissions')
+            );
+            $role->syncPermissions($request->only('permissions'));
+            return $role;
+        });
 
         return $this->apiResponse(
             [
-                'role' => RoleResource::make(
-                    $this->roleRepository->create($request->all())
-                )
+                'role' => RoleResource::make($role)
             ],
             'Roles created successfully',
             statusCode: 201
@@ -71,6 +80,7 @@ class RolesController extends Controller
      * @param Update $request
      * @param $id
      * @return JsonResponse
+     * @throws \Throwable
      */
     public function update(Update $request, $id): JsonResponse
     {
@@ -78,7 +88,15 @@ class RolesController extends Controller
             return $this->apiResponse([], 'Role Not Found', 'error', 404);
         }
         $request->request->add(['updated_by' => auth()->user()->id]);
-        $this->roleRepository->update($id, $request->except('role_id'));
+
+        DB::transaction(function ($result) use ($role, $id, $request) {
+            $this->roleRepository->update(
+                $id,
+                $request->except('permissions', 'role_id')
+            );
+            $role->syncPermissions($request->only('permissions'));
+        });
+
         return $this->apiResponse(
             ['role' => RoleResource::make($role->fresh())],
             'Role updated successfully'
