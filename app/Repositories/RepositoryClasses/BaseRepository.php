@@ -11,7 +11,7 @@ class BaseRepository implements BaseRepositoryInterface
     /**
      * @var Model
      */
-    protected $model;
+    protected Model $model;
 
     public function __construct(Model $model)
     {

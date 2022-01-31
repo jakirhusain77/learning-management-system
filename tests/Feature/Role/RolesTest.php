@@ -36,13 +36,23 @@ class RolesTest extends TestCase
     public function itChecksThatRoleCanBeStored()
     {
         Sanctum::actingAs(User::factory()->create());
+        Permission::create([
+            'name' => 'users.index',
+            'guard_name' => 'web'
+        ]);
+        Permission::create([
+            'name' => 'users.store',
+            'guard_name' => 'web'
+        ]);
         $response = $this->post(route('roles.store'), [
             'name' => 'Admin',
-            'status' => 1
+            'status' => 1,
+            'permissions' => ['users.store', 'users.index']
         ]);
         $response->assertSessionHasNoErrors();
         $response->assertStatus(201);
         $this->assertNotNull($response->json('data.role.id'));
+        $this->assertNotNull($response->json('data.role.permissions'));
         $this->assertEquals(
             'Roles created successfully',
             $response->json('message')
@@ -58,18 +68,37 @@ class RolesTest extends TestCase
             'name' => 'Admin',
             'status' => 1
         ]);
+
+        Permission::create([
+            'name' => 'users.index',
+            'guard_name' => 'web'
+        ]);
+        Permission::create([
+            'name' => 'users.store',
+            'guard_name' => 'web'
+        ]);
+
         $this->actingAs(User::factory()->create());
         $role = Role::findByName('Admin');
         $response = $this->put(route('roles.update', $role->id), [
             'name' => 'Super-Admin',
             'role_id' => $role->id,
-            'status' => 0
+            'status' => 0,
+            'permissions' => ['users.index', 'users.store']
         ]);
         $response->assertOk();
         $this->assertEquals('Super-Admin', $role->fresh()->name);
         $this->assertEquals(0, $role->fresh()->status);
         $this->assertEquals('Super-Admin', $response->json('data.role.name'));
         $this->assertEquals(0, $response->json('data.role.status'));
+        $this->assertEquals(
+            'users.index',
+            $response->json('data.role.permissions')[0]['name']
+        );
+        $this->assertArrayHasKey(
+            'name',
+            $response->json('data.role.permissions')[0]
+        );
     }
 
     /**
