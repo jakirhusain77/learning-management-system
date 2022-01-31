@@ -3,19 +3,21 @@
 namespace Modules\User\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use App\Http\Resources\RoleResource;
+use App\Http\Traits\ActivityLog;
 use App\Models\User;
-use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Modules\User\Http\Requests\Store;
 use Modules\User\Http\Requests\Update;
-use Modules\User\Http\Resources\UserCollection;
 use Modules\User\Http\Resources\UserResource;
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
+use Throwable;
 
 class UserController extends Controller
 {
+    use ActivityLog;
+
     /**
      * @var UserRepositoryInterface
      */
@@ -35,9 +37,10 @@ class UserController extends Controller
      * Store a newly created resource in storage.
      *
      * @param Store $request
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
+     * @throws Throwable
      */
-    public function store(Store $request)
+    public function store(Store $request): JsonResponse
     {
         $request['password'] = Hash::make($request->password);
 
@@ -50,19 +53,21 @@ class UserController extends Controller
 
             // Assigning the request role to user
             $user->assignRole($request->only('role'));
-
+            $this->log($user, auth()->user(), 'user created');
             return $user;
         });
         return $this->apiResponse(
-            [
-                'users' => UserResource::make($user)
-            ],
+            ['users' => UserResource::make($user)],
             'User Created Successfully',
             statusCode: 201
         );
     }
 
-    public function show($id)
+    /**
+     * @param $id
+     * @return JsonResponse
+     */
+    public function show($id): JsonResponse
     {
         if (!($user = $this->userRepository->findById($id))) {
             return $this->apiResponse([], 'User Not Found', 'error', 404);
@@ -70,7 +75,13 @@ class UserController extends Controller
         return $this->apiResponse(['user' => UserResource::make($user)]);
     }
 
-    public function update(Update $request, int $id)
+    /**
+     * @param Update $request
+     * @param int $id
+     * @return JsonResponse
+     * @throws Throwable
+     */
+    public function update(Update $request, int $id): JsonResponse
     {
         if (!($user = $this->userRepository->findById($id))) {
             return $this->apiResponse([], 'User Not Found', 'error', 404);
@@ -99,5 +110,15 @@ class UserController extends Controller
         }
         $this->userRepository->changeStatusDisabled($id);
         return $this->apiResponse([], 'User deleted successfully');
+    }
+
+    public function activity($id)
+    {
+        if (!$this->userRepository->findById($id)) {
+            return $this->apiResponse([], 'User Not Found', 'error', 404);
+        }
+        return $this->apiResponse(
+            $this->logListOfAuthUser(['id', 'description', 'causer_id'], $id)
+        );
     }
 }
