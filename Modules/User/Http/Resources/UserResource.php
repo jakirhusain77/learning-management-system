@@ -28,7 +28,7 @@ class UserResource extends JsonResource
                     'deleted_at'
                 ])
             ),
-            'roles' => RoleResource::make($this->getRoleNames())
+            'roles' => RoleResource::collection($this->roles)
         ];
     }
 }

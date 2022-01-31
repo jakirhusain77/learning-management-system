@@ -17,15 +17,17 @@ class RoleResource extends JsonResource
     public function toArray($request)
     {
         return [
-            'permissions' => PermissionResource::collection($this->permissions),
             $this->merge(
                 Arr::except(parent::toArray($request), [
                     'created_at',
                     'updated_at',
                     'created_by',
-                    'updated_by'
+                    'updated_by',
+                    'pivot',
+                    'guard_name'
                 ])
-            )
+            ),
+            'permissions' => PermissionResource::collection($this->permissions)
         ];
     }
 }

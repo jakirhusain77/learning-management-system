@@ -108,7 +108,10 @@ class UsersTest extends TestCase
             $response->json('data.user.forum_token_time')
         );
         $this->assertEquals('1', $response->json('data.user.status'));
-        $this->assertEquals('admin', $response->json('data.user.roles')[0]);
+        $this->assertEquals(
+            'admin',
+            $response->json('data.user.roles')[0]['name']
+        );
         $this->assertEquals(
             '+913026754565',
             $response->json('data.user.phone')
