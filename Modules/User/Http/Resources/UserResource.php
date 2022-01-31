@@ -2,7 +2,7 @@
 
 namespace Modules\User\Http\Resources;
 
-use App\Http\Resources\RoleResource;
+use Modules\Role\Http\Resources\RoleResource;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;

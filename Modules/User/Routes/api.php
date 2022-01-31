@@ -7,4 +7,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
     ->group(function () {
         Route::apiResource('users', 'UserController');
+        Route::get('/users/{user}/activity', [
+            UserController::class,
+            'activity'
+        ])->name('users.activity');
     });
