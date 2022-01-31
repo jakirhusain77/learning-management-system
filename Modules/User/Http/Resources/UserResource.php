@@ -20,7 +20,6 @@ class UserResource extends JsonResource
     public function toArray($request)
     {
         return [
-            'roles' => RoleResource::make($this->getRoleNames()),
             $this->merge(
                 Arr::except(parent::toArray($request), [
                     'email_verified_at',
@@ -28,7 +27,8 @@ class UserResource extends JsonResource
                     'updated_at',
                     'deleted_at'
                 ])
-            )
+            ),
+            'roles' => RoleResource::make($this->getRoleNames())
         ];
     }
 }

@@ -31,7 +31,8 @@ class Update extends FormRequest
                 'string',
                 Rule::unique('roles')->ignore($this->input('role_id'))
             ],
-            'status' => ['required', 'in:0,1']
+            'status' => ['required', 'in:0,1'],
+            'permissions' => ['required', 'array']
         ];
     }
 }

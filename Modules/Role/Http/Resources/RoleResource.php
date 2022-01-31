@@ -4,6 +4,7 @@ namespace Modules\Role\Http\Resources;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
+use Modules\Permission\Http\Resources\PermissionResource;
 
 class RoleResource extends JsonResource
 {
@@ -15,9 +16,16 @@ class RoleResource extends JsonResource
      */
     public function toArray($request)
     {
-        return Arr::except(parent::toArray($request), [
-            'created_at',
-            'updated_at'
-        ]);
+        return [
+            'permissions' => PermissionResource::collection($this->permissions),
+            $this->merge(
+                Arr::except(parent::toArray($request), [
+                    'created_at',
+                    'updated_at',
+                    'created_by',
+                    'updated_by'
+                ])
+            )
+        ];
     }
 }
