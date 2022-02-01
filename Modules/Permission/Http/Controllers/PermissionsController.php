@@ -46,4 +46,18 @@ class PermissionsController extends Controller
     {
         //
     }
+
+    /**
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function userPermissions()
+    {
+        $permissions = auth()
+            ->user()
+            ->getAllPermissions()
+            ->map(function ($permission) {
+                return $permission->name;
+            });
+        return $this->apiResponse(['permissions' => $permissions]);
+    }
 }
