@@ -2,5 +2,6 @@
     "Auth": true,
     "User": true,
     "Role": true,
-    "Permission": true
+    "Permission": true,
+    "Course": true
 }

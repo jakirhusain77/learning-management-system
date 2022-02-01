@@ -1,11 +1,11 @@
 <?php
 
-namespace App\Http\Resources;
+namespace Modules\Course\Http\Resources;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 
-class RoleResource extends JsonResource
+class CourseBatchResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
@@ -17,7 +17,10 @@ class RoleResource extends JsonResource
     {
         return Arr::except(parent::toArray($request), [
             'created_at',
-            'updated_at'
+            'updated_at',
+            'added_by',
+            'deleted_at',
+            'updated_by'
         ]);
     }
 }

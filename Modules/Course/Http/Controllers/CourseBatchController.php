@@ -1,0 +1,81 @@
+<?php
+
+namespace Modules\Course\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Http\Response;
+use Modules\Course\Http\Requests\StoreAndUpdate;
+use Modules\Course\Http\Resources\CourseBatchResource;
+use Modules\Course\Repositories\Interfaces\CourseBatchesRepositoryInterface;
+
+class CourseBatchController extends Controller
+{
+    private CourseBatchesRepositoryInterface $courseBatchesRepo;
+
+    public function __construct(
+        CourseBatchesRepositoryInterface $courseBatchesRepo
+    )
+    {
+        $this->courseBatchesRepo = $courseBatchesRepo;
+    }
+
+    /**
+     * @return AnonymousResourceCollection
+     */
+    public function index(): AnonymousResourceCollection
+    {
+        return CourseBatchResource::collection($this->courseBatchesRepo->all());
+    }
+
+    /**
+     * @param StoreAndUpdate $request
+     * @return JsonResponse
+     */
+    public function store(StoreAndUpdate $request): JsonResponse
+    {
+        $request->request->add(['added_by' => auth()->user()->id]);
+        $courseBatch = $this->courseBatchesRepo->create($request->all());
+        return $this->apiResponse(
+            ['course_batch' => CourseBatchResource::make($courseBatch)],
+            'Course batch created successfully',
+            statusCode: 201
+        );
+    }
+
+    /**
+     * @param StoreAndUpdate $request
+     * @param $id
+     * @return JsonResponse
+     */
+    public function update(StoreAndUpdate $request, $id): JsonResponse
+    {
+        if (!$this->courseBatchesRepo->findById($id)) {
+            return $this->apiResponse([], 'Course Batch Not Found', 'error', 404);
+        }
+
+        $request->request->add(['updated_by' => auth()->user()->id]);
+        $this->courseBatchesRepo->update($id, $request->all());
+        return $this->apiResponse(
+            [
+                'course_batch' => CourseBatchResource::make(
+                    $this->courseBatchesRepo->findById($id)
+                )
+            ],
+            'Course batch updated successfully'
+        );
+    }
+
+    /**
+     * Remove the specified resource from storage.
+     *
+     * @param int $id
+     * @return Response
+     */
+    public function destroy($id)
+    {
+        //
+    }
+}
