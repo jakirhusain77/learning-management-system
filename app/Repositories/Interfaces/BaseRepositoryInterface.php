@@ -11,11 +11,13 @@ interface BaseRepositoryInterface
     /**
      * @param array|string[] $columns
      * @param array $relations
+     * @param int $count
      * @return LengthAwarePaginator
      */
     public function all(
         array $columns = ['*'],
-        array $relations = []
+        array $relations = [],
+        int $count = 15
     ): LengthAwarePaginator;
 
     /**

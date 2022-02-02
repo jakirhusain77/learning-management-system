@@ -3,5 +3,6 @@
     "User": true,
     "Role": true,
     "Permission": true,
-    "Course": true
+    "Course": true,
+    "CourseCategory": true
 }
