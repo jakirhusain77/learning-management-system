@@ -62,7 +62,7 @@ class RolesTest extends TestCase
     /**
      * @test
      */
-    public function itChecksThatUserCanBeUpdated()
+    public function itChecksThatRoleCanBeUpdated()
     {
         Role::create([
             'name' => 'Admin',
@@ -104,7 +104,7 @@ class RolesTest extends TestCase
     /**
      * @test
      */
-    public function itChecksThatUserCanBeDeleted()
+    public function itChecksThatRoleCanBeDeleted()
     {
         Sanctum::actingAs(User::factory()->create());
         $role = Role::create([

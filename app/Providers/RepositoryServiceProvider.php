@@ -7,6 +7,8 @@ use App\Repositories\RepositoryClasses\BaseRepository;
 use Illuminate\Support\ServiceProvider;
 use Modules\Course\Repositories\Classes\CourseBatchesRepository;
 use Modules\Course\Repositories\Interfaces\CourseBatchesRepositoryInterface;
+use Modules\CourseCategory\Repositories\Classes\CourseCategoryRepository;
+use Modules\CourseCategory\Repositories\Interfaces\CourseCategoryRepositoryInterface;
 use Modules\Permission\Repositories\Classes\PermissionRepository;
 use Modules\Permission\Repositories\Interfaces\PermissionRepositoryInterface;
 use Modules\Role\Repositories\Classes\RoleRepository;
@@ -33,6 +35,10 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             CourseBatchesRepositoryInterface::class,
             CourseBatchesRepository::class
+        );
+        $this->app->bind(
+            CourseCategoryRepositoryInterface::class,
+            CourseCategoryRepository::class
         );
     }
 

@@ -16,7 +16,7 @@ class CourseBatchesControllerTest extends TestCase
     /**
      * @test
      */
-    public function itListsAllRolesInPaginateWay()
+    public function itListsAllCourseBatchesInPaginateWay()
     {
         Sanctum::actingAs(User::factory()->create());
 

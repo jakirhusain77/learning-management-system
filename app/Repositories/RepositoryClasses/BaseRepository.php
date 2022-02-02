@@ -21,13 +21,18 @@ class BaseRepository implements BaseRepositoryInterface
     /**
      * @param array|string[] $columns
      * @param array $relations
+     * @param int $count
      * @return LengthAwarePaginator
      */
     public function all(
         array $columns = ['*'],
-        array $relations = []
+        array $relations = [],
+        int $count = 15
     ): LengthAwarePaginator {
-        return $this->model->with($relations)->paginate(15, $columns);
+        return $this->model
+            ->with($relations)
+            ->latest()
+            ->paginate($count, $columns);
     }
 
     /**
