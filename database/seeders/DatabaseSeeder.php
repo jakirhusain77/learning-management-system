@@ -17,7 +17,8 @@ class DatabaseSeeder extends Seeder
             RolesAndPermissionsSeeder::class,
             UserSeeder::class,
             CourseBatchSeeder::class,
-            CourseCategorySeeder::class
+            CourseCategorySeeder::class,
+            CourseSeeder::class
         ]);
     }
 }

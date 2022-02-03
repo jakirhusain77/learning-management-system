@@ -1,10 +1,10 @@
 <?php
 
-namespace Modules\Course\Database\factories;
+namespace Modules\CourseBatch\Database\factories;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\Course\Entities\CourseBatch;
+use Modules\CourseBatch\Entities\CourseBatch;
 
 class CourseBatchFactory extends Factory
 {

@@ -6,7 +6,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Laravel\Sanctum\Sanctum;
-use Modules\Course\Entities\CourseBatch;
+use Modules\CourseBatch\Entities\CourseBatch;
 use Tests\TestCase;
 
 class CourseBatchesControllerTest extends TestCase

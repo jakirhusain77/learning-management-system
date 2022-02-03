@@ -1,0 +1,155 @@
+<?php
+
+namespace Tests\Feature\Course;
+
+use App\Models\User;
+use Database\Seeders\CourseSeeder;
+use Database\Seeders\DatabaseSeeder;
+use Laravel\Sanctum\Sanctum;
+use Modules\Course\Entities\Course;
+use Modules\CourseBatch\Entities\CourseBatch;
+use Modules\CourseCategory\Entities\CourseCategory;
+use Tests\TestCase;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+
+class CourseControllerTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /**
+     * @test
+     */
+    public function itListsAllCoursesInPaginateWay()
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(CourseSeeder::class);
+        $response = $this->get(route('course.index'));
+        $response->assertOk();
+        $response->assertJsonCount(15, 'data');
+        $this->assertDatabaseCount('courses', 20);
+    }
+
+    /**
+     * @test
+     */
+    public function itChecksThatCourseCanBeStored(): void
+    {
+        $user = User::factory()->create();
+        $courseCategory = CourseCategory::factory()->create();
+        $courseBatch = CourseBatch::factory()->create();
+        Sanctum::actingAs($user);
+
+        $response = $this->post(route('course.store'), [
+            'status' => 0,
+            'course_name' => 'Umaor',
+            'duration_days' => 21,
+            'course_category_id' => $courseCategory->id,
+            'default_evaluator_id' => $user->id,
+            'default_written_evaluator_id' => $user->id,
+            'student_coach_id' => $user->id,
+            'student_writing_coach_id' => $user->id,
+            'course_batch_id' => $courseBatch->id
+        ]);
+
+        $response->assertStatus(201);
+        $this->assertNotNull($response->json('data.course'));
+        $this->assertEquals(
+            'Course created successfully',
+            $response->json('message')
+        );
+        $this->assertEquals('success', $response->json('status'));
+    }
+
+    /**
+     * @test
+     */
+    public function itChecksThatCourseCanBeUpdated(): void
+    {
+        $user = User::factory()->create();
+        $courseCategory = CourseCategory::factory()->create();
+        $courseBatch = CourseBatch::factory()->create();
+
+        $user1 = User::factory()->create();
+        $courseCategory1 = CourseCategory::factory()->create();
+        $courseBatch1 = CourseBatch::factory()->create();
+        Sanctum::actingAs($user);
+
+        $course = $this->post(route('course.store'), [
+            'status' => 0,
+            'course_name' => 'Umaor',
+            'duration_days' => 21,
+            'course_category_id' => $courseCategory->id,
+            'default_evaluator_id' => $user->id,
+            'default_written_evaluator_id' => $user->id,
+            'student_coach_id' => $user->id,
+            'student_writing_coach_id' => $user->id,
+            'course_batch_id' => $courseBatch->id
+        ]);
+
+        $response = $this->put(
+            route('course.update', $course->json('data.course.id')),
+            [
+                'status' => 0,
+                'course_name' => 'Yasir',
+                'duration_days' => 25,
+                'course_category_id' => $courseCategory1->id,
+                'default_evaluator_id' => $user1->id,
+                'default_written_evaluator_id' => $user1->id,
+                'student_coach_id' => $user1->id,
+                'student_writing_coach_id' => $user1->id,
+                'course_batch_id' => $courseBatch1->id
+            ]
+        );
+        $response->assertOk();
+        $this->assertNotNull($response->json('data.course'));
+        $this->assertEquals(
+            'Yasir',
+            $response->json('data.course.course_name')
+        );
+        $this->assertEquals(
+            $user1->id,
+            $response->json('data.course.default_evaluator_id')
+        );
+        $this->assertEquals(
+            $courseCategory1->id,
+            $response->json('data.course.course_category_id')
+        );
+        $this->assertEquals(
+            $courseBatch1->id,
+            $response->json('data.course.course_batch_id')
+        );
+        $this->assertEquals(0, $response->json('data.course.status'));
+        $this->assertEquals(
+            'Course updated successfully',
+            $response->json('message')
+        );
+        $this->assertEquals('success', $response->json('status'));
+    }
+
+    /**
+     * @test
+     */
+    public function itChecksThatWhenTheCourseIsNotFoundItSendsA404Response()
+    {
+        $user = User::factory()->create();
+        $courseCategory = CourseCategory::factory()->create();
+        $courseBatch = CourseBatch::factory()->create();
+        Sanctum::actingAs($user);
+
+        $response = $this->put(route('course.update', 1268376), [
+            'status' => 0,
+            'course_name' => 'Umaor',
+            'duration_days' => 21,
+            'course_category_id' => $courseCategory->id,
+            'default_evaluator_id' => $user->id,
+            'default_written_evaluator_id' => $user->id,
+            'student_coach_id' => $user->id,
+            'student_writing_coach_id' => $user->id,
+            'course_batch_id' => $courseBatch->id
+        ]);
+
+        $response->assertStatus(404);
+        $this->assertEquals('error', $response->json('status'));
+        $this->assertEquals('Course Not Found', $response->json('message'));
+    }
+}

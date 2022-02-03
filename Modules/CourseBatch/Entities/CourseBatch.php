@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Course\Entities;
+namespace Modules\CourseBatch\Entities;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
@@ -24,6 +24,6 @@ class CourseBatch extends Model
 
     protected static function newFactory()
     {
-        return \Modules\Course\Database\factories\CourseBatchFactory::new();
+        return \Modules\CourseBatch\Database\factories\CourseBatchFactory::new();
     }
 }

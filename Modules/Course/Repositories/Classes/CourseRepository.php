@@ -4,20 +4,20 @@ namespace Modules\Course\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
 use Illuminate\Database\Eloquent\Collection;
-use Modules\Course\Entities\CourseBatch;
-use Modules\Course\Repositories\Interfaces\CourseBatchesRepositoryInterface;
+use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
+use Modules\Course\Entities\Course;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Spatie\Permission\Models\Permission;
 
-class CourseBatchesRepository extends BaseRepository implements
-    CourseBatchesRepositoryInterface
+class CourseRepository extends BaseRepository implements
+    CourseRepositoryInterface
 {
     /**
      * UserRepository constructor.
      *
-     * @param CourseBatch $model
+     * @param Course $model
      */
-    public function __construct(CourseBatch $model)
+    public function __construct(Course $model)
     {
         parent::__construct($model);
     }
