@@ -2,10 +2,12 @@
 
 namespace App\Exceptions;
 
+use Illuminate\Auth\AuthenticationException;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Foundation\Exceptions\Handler as ExceptionHandler;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
@@ -54,7 +56,37 @@ class Handler extends ExceptionHandler
     public function render($request, Throwable $exception)
     {
         if ($exception instanceof NotFoundHttpException) {
-            return response()->json(['message' => 'Not Found!'], 404);
+            $response = [
+                'status' => 'error',
+                'message' => 'Url Not Found!',
+                'data' => []
+            ];
+            return response()->json($response, 404);
+        }
+
+        if ($exception instanceof ValidationException) {
+            //custom response
+            $response = [
+                'status' => 'error',
+                'message' => 'The given data is invalid',
+                'data' => [
+                    'errors' => $exception->errors()
+                ]
+            ];
+
+            return response()->json($response, 422);
+        }
+
+        if (
+            $exception instanceof AuthenticationException &&
+            $request->acceptsJson()
+        ) {
+            $response = [
+                'data' => [],
+                'status' => 'error',
+                'message' => 'Unauthenticated'
+            ];
+            return response()->json($response, 401);
         }
 
         return parent::render($request, $exception);

@@ -112,7 +112,11 @@ class UserController extends Controller
         return $this->apiResponse([], 'User deleted successfully');
     }
 
-    public function activity($id)
+    /**
+     * @param $id
+     * @return JsonResponse
+     */
+    public function activity($id): JsonResponse
     {
         if (!$this->userRepository->findById($id)) {
             return $this->apiResponse([], 'User Not Found', 'error', 404);
@@ -120,5 +124,19 @@ class UserController extends Controller
         return $this->apiResponse(
             $this->logListOfAuthUser(['id', 'description', 'causer_id'], $id)
         );
+    }
+
+    /**
+     * @return JsonResponse
+     */
+    public function permissions(): JsonResponse
+    {
+        $permissions = auth()
+            ->user()
+            ->getAllPermissions()
+            ->map(function ($permission) {
+                return $permission->name;
+            });
+        return $this->apiResponse(['permissions' => $permissions]);
     }
 }

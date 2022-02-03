@@ -6,18 +6,22 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\Request;
 use Modules\Permission\Http\Resources\PermissionResource;
 use Modules\Permission\Repositories\Interfaces\PermissionRepositoryInterface;
+use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 
 class PermissionsController extends Controller
 {
     protected PermissionRepositoryInterface $permissionRepository;
+    private UserRepositoryInterface $userRepo;
 
     /**
      * @param PermissionRepositoryInterface $permissionRepository
      */
     public function __construct(
-        PermissionRepositoryInterface $permissionRepository
+        PermissionRepositoryInterface $permissionRepository,
+        UserRepositoryInterface $userRepo
     ) {
         $this->permissionRepository = $permissionRepository;
+        $this->userRepo = $userRepo;
     }
 
     public function index()
@@ -50,14 +54,14 @@ class PermissionsController extends Controller
     /**
      * @return \Illuminate\Http\JsonResponse
      */
-    public function userPermissions()
+    public function userPermissions($id)
     {
-        $permissions = auth()
-            ->user()
-            ->getAllPermissions()
-            ->map(function ($permission) {
-                return $permission->name;
-            });
+        if (!($user = $this->userRepo->findById($id))) {
+            return $this->apiResponse([], 'User Not Found', 'error', 404);
+        }
+        $permissions = $user->getAllPermissions()->map(function ($permission) {
+            return $permission->name;
+        });
         return $this->apiResponse(['permissions' => $permissions]);
     }
 }
