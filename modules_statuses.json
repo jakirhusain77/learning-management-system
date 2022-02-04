@@ -4,5 +4,6 @@
     "Role": true,
     "Permission": true,
     "Course": true,
-    "CourseCategory": true
+    "CourseCategory": true,
+    "CourseBatch": true
 }

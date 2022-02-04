@@ -1,0 +1,68 @@
+<?php
+
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\Migrations\Migration;
+
+class CreateCoursesTable extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::create('courses', function (Blueprint $table) {
+            $table->id();
+            $table->boolean('status')->default(false);
+            $table->string('course_name');
+            $table->integer('duration_days');
+            $table
+                ->foreignId('course_category_id')
+                ->constrained('course_categories', 'id')
+                ->cascadeOnDelete();
+            $table
+                ->foreignId('default_evaluator_id')
+                ->constrained('users', 'id')
+                ->cascadeOnDelete();
+            $table
+                ->foreignId('default_written_evaluator_id')
+                ->constrained('users', 'id')
+                ->cascadeOnDelete();
+            $table
+                ->foreignId('student_coach_id')
+                ->constrained('users', 'id')
+                ->cascadeOnDelete();
+            $table
+                ->foreignId('student_writing_coach_id')
+                ->constrained('users', 'id')
+                ->cascadeOnDelete();
+            $table
+                ->foreignId('course_batch_id')
+                ->constrained('course_batches', 'id')
+                ->cascadeOnDelete();
+            $table
+                ->foreignId('created_by')
+                ->constrained('users', 'id')
+                ->cascadeOnDelete();
+            $table
+                ->foreignId('updated_by')
+                ->nullable()
+                ->constrained('users', 'id')
+                ->cascadeOnDelete();
+            $table->timestamps();
+            $table->softDeletes();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::dropIfExists('courses');
+    }
+}

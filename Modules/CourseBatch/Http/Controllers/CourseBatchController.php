@@ -1,15 +1,15 @@
 <?php
 
-namespace Modules\Course\Http\Controllers;
+namespace Modules\CourseBatch\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
-use Modules\Course\Http\Requests\StoreAndUpdate;
-use Modules\Course\Http\Resources\CourseBatchResource;
-use Modules\Course\Repositories\Interfaces\CourseBatchesRepositoryInterface;
+use Modules\CourseBatch\Http\Requests\StoreAndUpdate;
+use Modules\CourseBatch\Http\Resources\CourseBatchResource;
+use Modules\CourseBatch\Repositories\Interfaces\CourseBatchesRepositoryInterface;
 
 class CourseBatchController extends Controller
 {
@@ -17,8 +17,7 @@ class CourseBatchController extends Controller
 
     public function __construct(
         CourseBatchesRepositoryInterface $courseBatchesRepo
-    )
-    {
+    ) {
         $this->courseBatchesRepo = $courseBatchesRepo;
     }
 
@@ -53,7 +52,12 @@ class CourseBatchController extends Controller
     public function update(StoreAndUpdate $request, $id): JsonResponse
     {
         if (!$this->courseBatchesRepo->findById($id)) {
-            return $this->apiResponse([], 'Course Batch Not Found', 'error', 404);
+            return $this->apiResponse(
+                [],
+                'Course Batch Not Found',
+                'error',
+                404
+            );
         }
 
         $request->request->add(['updated_by' => auth()->user()->id]);

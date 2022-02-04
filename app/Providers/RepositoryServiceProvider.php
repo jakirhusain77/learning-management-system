@@ -5,8 +5,10 @@ namespace App\Providers;
 use App\Repositories\Interfaces\BaseRepositoryInterface;
 use App\Repositories\RepositoryClasses\BaseRepository;
 use Illuminate\Support\ServiceProvider;
-use Modules\Course\Repositories\Classes\CourseBatchesRepository;
-use Modules\Course\Repositories\Interfaces\CourseBatchesRepositoryInterface;
+use Modules\Course\Repositories\Classes\CourseRepository;
+use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
+use Modules\CourseBatch\Repositories\Classes\CourseBatchesRepository;
+use Modules\CourseBatch\Repositories\Interfaces\CourseBatchesRepositoryInterface;
 use Modules\CourseCategory\Repositories\Classes\CourseCategoryRepository;
 use Modules\CourseCategory\Repositories\Interfaces\CourseCategoryRepositoryInterface;
 use Modules\Permission\Repositories\Classes\PermissionRepository;
@@ -35,6 +37,10 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             CourseBatchesRepositoryInterface::class,
             CourseBatchesRepository::class
+        );
+        $this->app->bind(
+            CourseRepositoryInterface::class,
+            CourseRepository::class
         );
         $this->app->bind(
             CourseCategoryRepositoryInterface::class,

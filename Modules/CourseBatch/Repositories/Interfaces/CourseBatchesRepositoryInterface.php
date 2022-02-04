@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Course\Repositories\Interfaces;
+namespace Modules\CourseBatch\Repositories\Interfaces;
 
 use Illuminate\Database\Eloquent\Collection;
 

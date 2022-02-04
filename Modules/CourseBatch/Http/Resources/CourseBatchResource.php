@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Course\Http\Resources;
+namespace Modules\CourseBatch\Http\Resources;
 
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;

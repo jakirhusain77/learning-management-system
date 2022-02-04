@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
-use Modules\Course\Entities\CourseBatch;
+use Modules\CourseBatch\Entities\CourseBatch;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable

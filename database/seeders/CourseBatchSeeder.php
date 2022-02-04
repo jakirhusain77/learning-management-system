@@ -3,7 +3,7 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Modules\Course\Entities\CourseBatch;
+use Modules\CourseBatch\Entities\CourseBatch;
 
 class CourseBatchSeeder extends Seeder
 {
