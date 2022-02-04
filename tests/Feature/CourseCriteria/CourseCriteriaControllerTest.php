@@ -18,7 +18,7 @@ class CourseCriteriaControllerTest extends TestCase
     /**
      * @test
      */
-    public function itChecksThatCourseCanBeStored(): void
+    public function itChecksThatCourseCriteriaCanBeStored(): void
     {
         $user = User::factory()->create();
         $courseCategory = CourseCategory::factory()->create();
@@ -106,7 +106,7 @@ class CourseCriteriaControllerTest extends TestCase
     /**
      * @test
      */
-    public function itChecksThatWhenTheCourseIsNotFoundItSendsA404Response()
+    public function itChecksThatWhenTheCourseCriteriaIsNotFoundItSends404Response(): void
     {
         $user = User::factory()->create();
         $courseCriteria = CourseCriteria::factory()->create();
