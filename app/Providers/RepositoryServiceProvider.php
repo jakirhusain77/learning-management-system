@@ -53,6 +53,7 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             CourseCriteriaRepositoryInterface::class,
             CourseCriteriaRepository::class
+        );
         $this->app->bind(
             CourseCategoryCriteriaRepositoryInterface::class,
             CourseCategoryCriteriaRepository::class
