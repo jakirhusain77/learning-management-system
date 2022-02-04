@@ -1,0 +1,13 @@
+{
+    "name": "CourseCriteria",
+    "alias": "coursecriteria",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\CourseCriteria\\Providers\\CourseCriteriaServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}
