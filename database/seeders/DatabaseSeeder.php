@@ -18,7 +18,8 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             CourseBatchSeeder::class,
             CourseCategorySeeder::class,
-            CourseSeeder::class
+            CourseSeeder::class,
+            CourseCriteriaSeeder::class
         ]);
     }
 }

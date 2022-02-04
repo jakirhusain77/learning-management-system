@@ -2,7 +2,10 @@
 
 namespace Modules\Course\Database\factories;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Modules\CourseBatch\Entities\CourseBatch;
+use Modules\CourseCategory\Entities\CourseCategory;
 
 class CourseFactory extends Factory
 {
@@ -24,14 +27,14 @@ class CourseFactory extends Factory
             'status' => $this->faker->boolean(),
             'course_name' => $this->faker->firstNameMale,
             'duration_days' => $this->faker->numberBetween('10', '30'),
-            'course_category_id' => 1,
-            'default_evaluator_id' => 1,
-            'default_written_evaluator_id' => 1,
-            'student_coach_id' => 1,
-            'student_writing_coach_id' => 1,
-            'course_batch_id' => 1,
-            'created_by' => 1,
-            'updated_by' => 1
+            'course_category_id' => CourseCategory::factory()->create(),
+            'default_evaluator_id' => ($user = User::factory()->create()),
+            'default_written_evaluator_id' => $user->id,
+            'student_coach_id' => $user->id,
+            'student_writing_coach_id' => $user->id,
+            'course_batch_id' => CourseBatch::factory()->create(),
+            'created_by' => $user->id,
+            'updated_by' => $user->id
         ];
     }
 }

@@ -11,6 +11,8 @@ use Modules\CourseBatch\Repositories\Classes\CourseBatchesRepository;
 use Modules\CourseBatch\Repositories\Interfaces\CourseBatchesRepositoryInterface;
 use Modules\CourseCategory\Repositories\Classes\CourseCategoryRepository;
 use Modules\CourseCategory\Repositories\Interfaces\CourseCategoryRepositoryInterface;
+use Modules\CourseCriteria\Repositories\Classes\CourseCriteriaRepository;
+use Modules\CourseCriteria\Repositories\Interfaces\CourseCriteriaRepositoryInterface;
 use Modules\Permission\Repositories\Classes\PermissionRepository;
 use Modules\Permission\Repositories\Interfaces\PermissionRepositoryInterface;
 use Modules\Role\Repositories\Classes\RoleRepository;
@@ -45,6 +47,10 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             CourseCategoryRepositoryInterface::class,
             CourseCategoryRepository::class
+        );
+        $this->app->bind(
+            CourseCriteriaRepositoryInterface::class,
+            CourseCriteriaRepository::class
         );
     }
 
