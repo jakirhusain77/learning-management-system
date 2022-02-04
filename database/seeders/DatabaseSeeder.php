@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Modules\CourseCategoryCriteria\Entities\CourseCategoryCriteria;
 
 class DatabaseSeeder extends Seeder
 {
@@ -18,7 +19,8 @@ class DatabaseSeeder extends Seeder
             UserSeeder::class,
             CourseBatchSeeder::class,
             CourseCategorySeeder::class,
-            CourseSeeder::class
+            CourseSeeder::class,
+            CourseCategoryCriteriaSeeder::class
         ]);
     }
 }
