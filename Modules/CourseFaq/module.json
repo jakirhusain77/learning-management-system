@@ -1,0 +1,13 @@
+{
+    "name": "CourseFaq",
+    "alias": "coursefaq",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\CourseFaq\\Providers\\CourseFaqServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

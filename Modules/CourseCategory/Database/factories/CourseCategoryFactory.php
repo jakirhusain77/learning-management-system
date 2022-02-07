@@ -22,10 +22,9 @@ class CourseCategoryFactory extends Factory
     public function definition()
     {
         return [
-
             'category_name' => $this->faker->name,
             'status' => $this->faker->boolean(),
-            'created_by' => User::query()->first()->id
+            'created_by' => User::factory()->create()
         ];
     }
 }
