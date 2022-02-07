@@ -25,7 +25,7 @@ class CourseBatchFactory extends Factory
         return [
             'status' => $this->faker->boolean(),
             'batch_date' => $this->faker->date(),
-            'added_by' => User::query()->first()->id
+            'added_by' => User::factory()->create()
         ];
     }
 }
