@@ -21,6 +21,10 @@ use Modules\Permission\Repositories\Classes\PermissionRepository;
 use Modules\Permission\Repositories\Interfaces\PermissionRepositoryInterface;
 use Modules\Role\Repositories\Classes\RoleRepository;
 use Modules\Role\Repositories\Interfaces\RoleRepositoryInterface;
+use Modules\Topic\Repositories\Classes\TopicDocDetailRepository;
+use Modules\Topic\Repositories\Classes\TopicRepository;
+use Modules\Topic\Repositories\Interfaces\TopicDocDetailRepositoryInterface;
+use Modules\Topic\Repositories\Interfaces\TopicRepositoryInterface;
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 use Modules\User\Repositories\RepositoryClasses\UserRepository;
 
@@ -63,6 +67,14 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             CourseFaqRepositoryInterface::class,
             CourseFaqRepository::class
+        );
+        $this->app->bind(
+            TopicRepositoryInterface::class,
+            TopicRepository::class
+        );
+        $this->app->bind(
+            TopicDocDetailRepositoryInterface::class,
+            TopicDocDetailRepository::class
         );
     }
 
