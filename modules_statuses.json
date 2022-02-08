@@ -8,5 +8,6 @@
     "CourseBatch": true,
     "CourseCriteria": true,
     "CourseCategoryCriteria": true,
-    "CourseFaq": true
+    "CourseFaq": true,
+    "Topic": true
 }

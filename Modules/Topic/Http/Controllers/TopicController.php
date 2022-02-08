@@ -1,0 +1,28 @@
+<?php
+
+namespace Modules\Topic\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Contracts\Support\Renderable;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\Topic\Http\Resources\TopicResource;
+use Modules\Topic\Repositories\Interfaces\TopicRepositoryInterface;
+
+class TopicController extends Controller
+{
+    private TopicRepositoryInterface $topicRepo;
+
+    public function __construct(TopicRepositoryInterface $topicRepo)
+    {
+        $this->topicRepo = $topicRepo;
+    }
+
+    /**
+     * @return AnonymousResourceCollection
+     */
+    public function index(): AnonymousResourceCollection
+    {
+        return TopicResource::collection($this->topicRepo->all());
+    }
+}
