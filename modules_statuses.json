@@ -9,5 +9,6 @@
     "CourseCriteria": true,
     "CourseCategoryCriteria": true,
     "CourseFaq": true,
-    "Topic": true
+    "Topic": true,
+    "Package": true
 }
