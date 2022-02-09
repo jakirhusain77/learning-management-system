@@ -22,17 +22,7 @@ class CourseCriteriaControllerTest extends TestCase
     {
         $user = User::factory()->create();
         $courseCategory = CourseCategory::factory()->create();
-        $courseBatch = CourseBatch::factory()->create();
-        $course = Course::factory()->create([
-            'course_category_id' => $courseCategory->id,
-            'default_evaluator_id' => $user->id,
-            'default_written_evaluator_id' => $user->id,
-            'student_coach_id' => $user->id,
-            'student_writing_coach_id' => $user->id,
-            'created_by' => $user->id,
-            'updated_by' => $user->id,
-            'course_batch_id' => $courseBatch->id
-        ]);
+        $course = Course::factory()->create();
         Sanctum::actingAs($user);
 
         $response = $this->post(route('course-criteria.store'), [

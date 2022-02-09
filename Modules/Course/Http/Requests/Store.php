@@ -11,7 +11,7 @@ class Store extends FormRequest
      *
      * @return bool
      */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
@@ -27,12 +27,27 @@ class Store extends FormRequest
             'course_name' => 'required|string|max:255',
             'status' => 'required|boolean',
             'duration_days' => 'required|integer',
-            'course_category_id' => 'required|exists:course_categories,id',
-            'default_evaluator_id' => 'required|exists:users,id',
-            'default_written_evaluator_id' => 'required|exists:users,id',
-            'student_coach_id' => 'required|exists:users,id',
-            'student_writing_coach_id' => 'required|exists:users,id',
-            'course_batch_id' => 'required|exists:course_batches,id'
+            'course_category_id' => 'nullable|exists:course_categories,id',
+            'default_evaluator_id' => 'nullable|exists:users,id',
+            'default_written_evaluator_id' => 'nullable|exists:users,id',
+            'student_coach_id' => 'nullable|exists:users,id',
+            'student_writing_coach_id' => 'nullable|exists:users,id',
+            'freelance_id' => 'nullable|exists:users,id',
+            'placement_id' => 'nullable|exists:users,id',
+            'evaluators' => 'nullable|array',
+            'evaluators.*' => 'integer',
+            'mentors' => 'nullable|array',
+            'mentors.*' => 'integer'
         ];
+    }
+
+    /**
+     * @return array
+     */
+    public function validated(): array
+    {
+        return array_merge(parent::validated(), [
+            'created_by' => auth()->user()->id
+        ]);
     }
 }

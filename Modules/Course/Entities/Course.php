@@ -2,10 +2,14 @@
 
 namespace Modules\Course\Entities;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Course\Database\factories\CourseFactory;
+use Modules\CourseCategory\Entities\CourseCategory;
 
 class Course extends Model
 {
@@ -16,5 +20,93 @@ class Course extends Model
     protected static function newFactory()
     {
         return CourseFactory::new();
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function evaluators(): HasMany
+    {
+        return $this->hasMany(CourseEvaluatorMapping::class);
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function mentors(): HasMany
+    {
+        return $this->hasMany(CourseMentorMapping::class);
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function updater(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function defaultEvaluator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'default_evaluator_id');
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function defaultWritingEvaluator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'default_written_evaluator_id');
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function studentCoach(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'student_coach_id');
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function studentWritingCoach(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'student_writing_coach_id');
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function freelancer(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'freelance_id');
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function placement(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'placement_id');
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(CourseCategory::class, 'course_category_id');
     }
 }

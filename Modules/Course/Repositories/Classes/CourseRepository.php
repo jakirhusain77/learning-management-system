@@ -3,11 +3,8 @@
 namespace Modules\Course\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
-use Illuminate\Database\Eloquent\Collection;
-use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
 use Modules\Course\Entities\Course;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Spatie\Permission\Models\Permission;
+use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
 
 class CourseRepository extends BaseRepository implements
     CourseRepositoryInterface
