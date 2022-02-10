@@ -23,7 +23,8 @@ class DatabaseSeeder extends Seeder
             CourseCategoryCriteriaSeeder::class,
             CourseFaqSeeder::class,
             TopicSeeder::class,
-            TopicDocDetailSeeder::class
+            TopicDocDetailSeeder::class,
+            PackageSeeder::class
         ]);
     }
 }
