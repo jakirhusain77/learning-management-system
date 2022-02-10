@@ -5,6 +5,8 @@ namespace Database\Seeders;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 use Modules\Course\Entities\Course;
+use Modules\Course\Entities\CourseEvaluatorMapping;
+use Modules\Course\Entities\CourseMentorMapping;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\CourseCategory\Entities\CourseCategory;
 
@@ -19,7 +21,6 @@ class CourseSeeder extends Seeder
     {
         $user = User::factory()->create();
         $courseCategory = CourseCategory::factory()->create();
-        $courseBatch = CourseBatch::factory()->create();
         Course::factory()
             ->count(20)
             ->create([
@@ -28,9 +29,21 @@ class CourseSeeder extends Seeder
                 'default_written_evaluator_id' => $user->id,
                 'student_coach_id' => $user->id,
                 'student_writing_coach_id' => $user->id,
-                'course_batch_id' => $courseBatch->id,
+                'freelance_id' => $user->id,
+                'placement_id' => $user->id,
                 'created_by' => $user->id,
                 'updated_by' => $user->id
-            ]);
+            ])
+            ->each(static function ($course) use ($user) {
+                CourseEvaluatorMapping::factory()->create([
+                    'course_id' => $course->id,
+                    'evaluator_id' => $user->id
+                ]);
+
+                CourseMentorMapping::factory()->create([
+                    'course_id' => $course->id,
+                    'mentor_id' => $user->id
+                ]);
+            });
     }
 }

@@ -20,27 +20,38 @@ class CreateCoursesTable extends Migration
             $table->integer('duration_days');
             $table
                 ->foreignId('course_category_id')
+                ->nullable()
                 ->constrained('course_categories', 'id')
                 ->cascadeOnDelete();
             $table
                 ->foreignId('default_evaluator_id')
+                ->nullable()
                 ->constrained('users', 'id')
                 ->cascadeOnDelete();
             $table
                 ->foreignId('default_written_evaluator_id')
+                ->nullable()
                 ->constrained('users', 'id')
                 ->cascadeOnDelete();
             $table
                 ->foreignId('student_coach_id')
+                ->nullable()
                 ->constrained('users', 'id')
                 ->cascadeOnDelete();
             $table
                 ->foreignId('student_writing_coach_id')
+                ->nullable()
                 ->constrained('users', 'id')
                 ->cascadeOnDelete();
             $table
-                ->foreignId('course_batch_id')
-                ->constrained('course_batches', 'id')
+                ->foreignId('freelance_id')
+                ->nullable()
+                ->constrained('users', 'id')
+                ->cascadeOnDelete();
+            $table
+                ->foreignId('placement_id')
+                ->nullable()
+                ->constrained('users', 'id')
                 ->cascadeOnDelete();
             $table
                 ->foreignId('created_by')

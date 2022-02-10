@@ -4,7 +4,7 @@ namespace Modules\Course\Database\factories;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\CourseBatch\Entities\CourseBatch;
+use Modules\Course\Entities\Course;
 use Modules\CourseCategory\Entities\CourseCategory;
 
 class CourseFactory extends Factory
@@ -14,7 +14,7 @@ class CourseFactory extends Factory
      *
      * @var string
      */
-    protected $model = \Modules\Course\Entities\Course::class;
+    protected $model = Course::class;
 
     /**
      * Define the model's default state.
@@ -32,7 +32,8 @@ class CourseFactory extends Factory
             'default_written_evaluator_id' => $user->id,
             'student_coach_id' => $user->id,
             'student_writing_coach_id' => $user->id,
-            'course_batch_id' => CourseBatch::factory()->create(),
+            'freelance_id' => $user->id,
+            'placement_id' => $user->id,
             'created_by' => $user->id,
             'updated_by' => $user->id
         ];

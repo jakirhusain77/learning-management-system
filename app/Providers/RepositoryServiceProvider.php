@@ -5,16 +5,20 @@ namespace App\Providers;
 use App\Repositories\Interfaces\BaseRepositoryInterface;
 use App\Repositories\RepositoryClasses\BaseRepository;
 use Illuminate\Support\ServiceProvider;
+use Modules\Course\Repositories\Classes\CourseEvaluatorMappingRepository;
+use Modules\Course\Repositories\Classes\CourseMentorMappingRepository;
 use Modules\Course\Repositories\Classes\CourseRepository;
+use Modules\Course\Repositories\Interfaces\CourseEvaluatorMappingRepositoryInterface;
+use Modules\Course\Repositories\Interfaces\CourseMentorMappingRepositoryInterface;
 use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
 use Modules\CourseBatch\Repositories\Classes\CourseBatchesRepository;
 use Modules\CourseBatch\Repositories\Interfaces\CourseBatchesRepositoryInterface;
 use Modules\CourseCategory\Repositories\Classes\CourseCategoryRepository;
 use Modules\CourseCategory\Repositories\Interfaces\CourseCategoryRepositoryInterface;
-use Modules\CourseCriteria\Repositories\Classes\CourseCriteriaRepository;
-use Modules\CourseCriteria\Repositories\Interfaces\CourseCriteriaRepositoryInterface;
 use Modules\CourseCategoryCriteria\Repositories\Classes\CourseCategoryCriteriaRepository;
 use Modules\CourseCategoryCriteria\Repositories\Interfaces\CourseCategoryCriteriaRepositoryInterface;
+use Modules\CourseCriteria\Repositories\Classes\CourseCriteriaRepository;
+use Modules\CourseCriteria\Repositories\Interfaces\CourseCriteriaRepositoryInterface;
 use Modules\CourseFaq\Repositories\Classes\CourseFaqRepository;
 use Modules\CourseFaq\Repositories\Interfaces\CourseFaqRepositoryInterface;
 use Modules\Package\Repositories\Classes\PackageRepository;
@@ -77,6 +81,14 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             TopicDocDetailRepositoryInterface::class,
             TopicDocDetailRepository::class
+        );
+        $this->app->bind(
+            CourseEvaluatorMappingRepositoryInterface::class,
+            CourseEvaluatorMappingRepository::class
+        );
+        $this->app->bind(
+            CourseMentorMappingRepositoryInterface::class,
+            CourseMentorMappingRepository::class
         );
         $this->app->bind(
             PackageRepositoryInterface::class,

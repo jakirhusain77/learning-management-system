@@ -26,7 +26,8 @@ class CourseControllerTest extends TestCase
         $response = $this->get(route('course.index'));
         $response->assertOk();
         $response->assertJsonCount(15, 'data');
-        $this->assertDatabaseCount('courses', 20);
+        $this->assertNotNull($response->json('meta.total'));
+        $this->assertNotNull($response->json('meta'));
     }
 
     /**
@@ -74,7 +75,7 @@ class CourseControllerTest extends TestCase
         $courseBatch1 = CourseBatch::factory()->create();
         Sanctum::actingAs($user);
 
-        $course = $this->post(route('course.store'), [
+        $course = Course::factory()->create([
             'status' => 0,
             'course_name' => 'Umaor',
             'duration_days' => 21,
@@ -83,23 +84,22 @@ class CourseControllerTest extends TestCase
             'default_written_evaluator_id' => $user->id,
             'student_coach_id' => $user->id,
             'student_writing_coach_id' => $user->id,
-            'course_batch_id' => $courseBatch->id
+            'freelance_id' => $user->id,
+            'placement_id' => $user->id,
+            'created_by' => $user->id,
+            'updated_by' => $user->id
         ]);
 
-        $response = $this->put(
-            route('course.update', $course->json('data.course.id')),
-            [
-                'status' => 0,
-                'course_name' => 'Yasir',
-                'duration_days' => 25,
-                'course_category_id' => $courseCategory1->id,
-                'default_evaluator_id' => $user1->id,
-                'default_written_evaluator_id' => $user1->id,
-                'student_coach_id' => $user1->id,
-                'student_writing_coach_id' => $user1->id,
-                'course_batch_id' => $courseBatch1->id
-            ]
-        );
+        $response = $this->put(route('course.update', $course->id), [
+            'status' => 0,
+            'course_name' => 'Yasir',
+            'duration_days' => 25,
+            'course_category_id' => $courseCategory1->id,
+            'default_evaluator_id' => $user1->id,
+            'default_written_evaluator_id' => $user1->id,
+            'student_coach_id' => $user1->id,
+            'student_writing_coach_id' => $user1->id
+        ]);
         $response->assertOk();
         $this->assertNotNull($response->json('data.course'));
         $this->assertEquals(
@@ -108,15 +108,19 @@ class CourseControllerTest extends TestCase
         );
         $this->assertEquals(
             $user1->id,
-            $response->json('data.course.default_evaluator_id')
+            $response->json('data.course.default_evaluator.id')
         );
         $this->assertEquals(
-            $courseCategory1->id,
-            $response->json('data.course.course_category_id')
+            $user1->id,
+            $response->json('data.course.default_written_evaluator.id')
         );
         $this->assertEquals(
-            $courseBatch1->id,
-            $response->json('data.course.course_batch_id')
+            $user1->id,
+            $response->json('data.course.student_coach.id')
+        );
+        $this->assertEquals(
+            $user1->id,
+            $response->json('data.course.student_writing_coach.id')
         );
         $this->assertEquals(0, $response->json('data.course.status'));
         $this->assertEquals(
