@@ -21,7 +21,9 @@ use Modules\CourseCriteria\Repositories\Classes\CourseCriteriaRepository;
 use Modules\CourseCriteria\Repositories\Interfaces\CourseCriteriaRepositoryInterface;
 use Modules\CourseFaq\Repositories\Classes\CourseFaqRepository;
 use Modules\CourseFaq\Repositories\Interfaces\CourseFaqRepositoryInterface;
+use Modules\Package\Repositories\Classes\PackageCourseMappingRepository;
 use Modules\Package\Repositories\Classes\PackageRepository;
+use Modules\Package\Repositories\Interfaces\PackageCourseMappingRepositoryInterface;
 use Modules\Package\Repositories\Interfaces\PackageRepositoryInterface;
 use Modules\Permission\Repositories\Classes\PermissionRepository;
 use Modules\Permission\Repositories\Interfaces\PermissionRepositoryInterface;
@@ -93,6 +95,10 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             PackageRepositoryInterface::class,
             PackageRepository::class
+        );
+        $this->app->bind(
+            PackageCourseMappingRepositoryInterface::class,
+            PackageCourseMappingRepository::class
         );
     }
 

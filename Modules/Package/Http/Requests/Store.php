@@ -25,17 +25,16 @@ class Store extends FormRequest
     {
         return [
             'name' => 'required|string|max:255',
-            'duration_days' => 'required|integer'
+            'duration_days' => 'required|integer',
+            'courses' => 'nullable|array',
+            'courses.*' => 'integer|exists:courses,id'
         ];
     }
 
-    /**
-     * @return array
-     */
-    public function validated(): array
+    public function messages()
     {
-        return array_merge(parent::validated(), [
-            'created_by' => auth()->user()->id
-        ]);
+        return [
+            'courses.*.exists' => 'Course id does not exist in the database'
+        ];
     }
 }
