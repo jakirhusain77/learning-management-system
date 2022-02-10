@@ -7,18 +7,24 @@ use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 use Modules\Package\Http\Requests\Store;
 use Modules\Package\Http\Requests\Update;
 use Modules\Package\Http\Resources\PackageResource;
+use Modules\Package\Repositories\Interfaces\PackageCourseMappingRepositoryInterface;
 use Modules\Package\Repositories\Interfaces\PackageRepositoryInterface;
 
 class PackageController extends Controller
 {
     private PackageRepositoryInterface $packageRepo;
+    private PackageCourseMappingRepositoryInterface $packageCourseMappingRepo;
 
-    public function __construct(PackageRepositoryInterface $packageRepo)
-    {
+    public function __construct(
+        PackageRepositoryInterface $packageRepo,
+        PackageCourseMappingRepositoryInterface $packageCourseMappingRepo
+    ) {
         $this->packageRepo = $packageRepo;
+        $this->packageCourseMappingRepo = $packageCourseMappingRepo;
     }
 
     /**
@@ -32,10 +38,25 @@ class PackageController extends Controller
     /**
      * @param Store $request
      * @return JsonResponse
+     * @throws \Throwable
      */
     public function store(Store $request): JsonResponse
     {
-        $package = $this->packageRepo->create($request->validated());
+        $request->request->add(['created_by' => auth()->user()->id]);
+        $package = DB::transaction(function () use ($request) {
+            $package = $this->packageRepo->create(
+                $request->only(['name', 'duration_days', 'created_by'])
+            );
+            if ($request->has('courses')) {
+                foreach ($request->courses as $course) {
+                    $this->packageCourseMappingRepo->create([
+                        'package_id' => $package->id,
+                        'course_id' => $course
+                    ]);
+                }
+            }
+            return $package;
+        });
         return $this->apiResponse(
             ['package' => PackageResource::make($package)],
             'Package is created successfully',
@@ -47,13 +68,34 @@ class PackageController extends Controller
      * @param Update $request
      * @param $id
      * @return JsonResponse
+     * @throws \Throwable
      */
     public function update(Update $request, $id): JsonResponse
     {
         if (!$this->packageRepo->findById($id)) {
             return $this->apiResponse([], 'Package Not Found', 'error', 404);
         }
-        $this->packageRepo->update($id, $request->validated());
+        $request->request->add(['updated_by' => auth()->user()->id]);
+        $course = DB::transaction(function () use ($id, $request) {
+            $this->packageRepo->update(
+                $id,
+                $request->only('name', 'duration_days', 'updated_by')
+            );
+            if ($request->has('courses')) {
+                $allCourses = $this->packageCourseMappingRepo->allWithOutPagination(
+                    ['id']
+                );
+                foreach ($allCourses as $course) {
+                    $this->packageCourseMappingRepo->delete($course->id);
+                }
+                foreach ($request->courses as $course) {
+                    $this->packageCourseMappingRepo->create([
+                        'package_id' => $id,
+                        'course_id' => $course
+                    ]);
+                }
+            }
+        });
         return $this->apiResponse(
             [
                 'package' => PackageResource::make(
@@ -67,13 +109,17 @@ class PackageController extends Controller
     /**
      * @param $id
      * @return JsonResponse
+     * @throws \Throwable
      */
     public function destroy($id): JsonResponse
     {
         if (!$this->packageRepo->findById($id)) {
             return $this->apiResponse([], 'Package Not Found', 'error', 404);
         }
-        $this->packageRepo->delete($id);
+        DB::transaction(function () use ($id) {
+            $this->packageCourseMappingRepo->deleteAllRecordsWithId($id);
+            $this->packageRepo->delete($id);
+        });
         return $this->apiResponse([], 'Package deleted successfully');
     }
 }

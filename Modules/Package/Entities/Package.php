@@ -2,8 +2,11 @@
 
 namespace Modules\Package\Entities;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Package\Database\factories\PackageFactory;
 
@@ -16,5 +19,29 @@ class Package extends Model
     protected static function newFactory()
     {
         return PackageFactory::new();
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function courses(): HasMany
+    {
+        return $this->hasMany(PackageCourseMapping::class);
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function updater(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by');
     }
 }

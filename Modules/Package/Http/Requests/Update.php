@@ -15,7 +15,9 @@ class Update extends FormRequest
     {
         return [
             'name' => 'required|string|max:255',
-            'duration_days' => 'required|integer'
+            'duration_days' => 'required|integer',
+            'courses' => 'nullable|array',
+            'courses.*' => 'integer|exists:courses,id'
         ];
     }
 
@@ -27,15 +29,5 @@ class Update extends FormRequest
     public function authorize()
     {
         return true;
-    }
-
-    /**
-     * @return array
-     */
-    public function validated(): array
-    {
-        return array_merge(parent::validated(), [
-            'updated_by' => auth()->user()->id
-        ]);
     }
 }
