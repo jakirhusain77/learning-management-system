@@ -1,0 +1,13 @@
+{
+    "name": "AssignmentTag",
+    "alias": "assignmenttag",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\AssignmentTag\\Providers\\AssignmentTagServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

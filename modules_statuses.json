@@ -10,5 +10,6 @@
     "CourseCategoryCriteria": true,
     "CourseFaq": true,
     "Topic": true,
-    "Package": true
+    "Package": true,
+    "AssignmentTag": true
 }
