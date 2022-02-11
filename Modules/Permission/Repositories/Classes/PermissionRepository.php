@@ -4,9 +4,8 @@ namespace Modules\Permission\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
 use Illuminate\Database\Eloquent\Collection;
+use Modules\Permission\Entities\Permission;
 use Modules\Permission\Repositories\Interfaces\PermissionRepositoryInterface;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Spatie\Permission\Models\Permission;
 
 class PermissionRepository extends BaseRepository implements
     PermissionRepositoryInterface
@@ -26,9 +25,10 @@ class PermissionRepository extends BaseRepository implements
      * @param array $relations
      * @return Collection
      */
-    public function allWithOutPagination(array $columns = ['*'], array $relations = []): Collection
-    {
+    public function allWithOutPagination(
+        array $columns = ['*'],
+        array $relations = []
+    ): Collection {
         return $this->model->with($relations)->get($columns);
     }
-
 }

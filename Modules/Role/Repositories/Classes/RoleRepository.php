@@ -3,8 +3,8 @@
 namespace Modules\Role\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
+use Modules\Role\Entities\Role;
 use Modules\Role\Repositories\Interfaces\RoleRepositoryInterface;
-use Spatie\Permission\Models\Role;
 
 class RoleRepository extends BaseRepository implements RoleRepositoryInterface
 {
