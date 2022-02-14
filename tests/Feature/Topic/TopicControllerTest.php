@@ -5,6 +5,7 @@ namespace Tests\Feature\Topic;
 use App\Models\User;
 use Database\Seeders\TopicSeeder;
 use Laravel\Sanctum\Sanctum;
+use Modules\Topic\Entities\Topic;
 use Tests\TestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 
@@ -18,7 +19,8 @@ class TopicControllerTest extends TestCase
     public function itListsAllTopicsInPaginateWay(): void
     {
         Sanctum::actingAs(User::factory()->create());
-        $this->seed(TopicSeeder::class);
+
+        Topic::factory()->count(10)->create();
         $response = $this->get(route('topics.index'));
         $response->assertOk();
         $response->assertJsonCount(10, 'data');

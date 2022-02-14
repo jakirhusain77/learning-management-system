@@ -21,6 +21,10 @@ class UserSeeder extends Seeder
         ]);
         $user->assignRole('super-admin');
         User::factory()
+            ->hasPackages(10)
+            ->hasTopics(10)
+            ->hasFaqs(10)
+            ->hasCourses(10)
             ->count(10)
             ->create(['email_verified_at' => null])
             ->each(function ($user) {
