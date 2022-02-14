@@ -43,9 +43,7 @@ class CourseResource extends JsonResource
             'mentors' => CourseMentorsMappingResource::collection(
                 $this->mentors
             ),
-            'category' => CourseCategoryResponse::make(
-                $this->category?->only('category_name')
-            ),
+            'category' => $this->category->only('category_name'),
             'default_evaluator' => $this->defaultEvaluator?->only(
                 'id',
                 'first_name',

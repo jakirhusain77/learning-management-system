@@ -15,12 +15,18 @@ class CourseBatchResource extends JsonResource
      */
     public function toArray($request)
     {
-        return Arr::except(parent::toArray($request), [
-            'created_at',
-            'updated_at',
-            'added_by',
-            'deleted_at',
-            'updated_by'
-        ]);
+        return [
+            $this->merge(
+                Arr::except(parent::toArray($request), [
+                    'created_at',
+                    'updated_at',
+                    'deleted_at',
+                    'added_by',
+                    'updated_by'
+                ])
+            ),
+            'creator' => $this->creator->only('id', 'first_name', 'last_name'),
+            'updater' => $this->updater?->only('id', 'first_name', 'last_name')
+        ];
     }
 }

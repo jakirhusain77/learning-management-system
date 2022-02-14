@@ -25,10 +25,14 @@ class UserResource extends JsonResource
                     'email_verified_at',
                     'created_at',
                     'updated_at',
-                    'deleted_at'
+                    'deleted_at',
+                    'created_by',
+                    'updated_by'
                 ])
             ),
-            'roles' => RoleResource::collection($this->roles)
+            'roles' => RoleResource::collection($this->roles),
+            'creator' => $this->creator?->only('id', 'first_name', 'last_name'),
+            'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];
     }
 }

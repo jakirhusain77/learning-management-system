@@ -17,6 +17,7 @@ class RoleResource extends JsonResource
     public function toArray($request)
     {
         return [
+            'permissions' => PermissionResource::collection($this->permissions),
             $this->merge(
                 Arr::except(parent::toArray($request), [
                     'created_at',
@@ -27,7 +28,8 @@ class RoleResource extends JsonResource
                     'guard_name'
                 ])
             ),
-            'permissions' => PermissionResource::collection($this->permissions)
+            'creator' => $this->creator?->only('id', 'first_name', 'last_name'),
+            'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];
     }
 }

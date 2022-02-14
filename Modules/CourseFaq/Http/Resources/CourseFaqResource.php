@@ -15,10 +15,18 @@ class CourseFaqResource extends JsonResource
      */
     public function toArray($request)
     {
-        return Arr::except(parent::toArray($request), [
-            'created_at',
-            'updated_at',
-            'deleted_at'
-        ]);
+        return [
+            $this->merge(
+                Arr::except(parent::toArray($request), [
+                    'created_at',
+                    'updated_at',
+                    'deleted_at',
+                    'created_by',
+                    'updated_by'
+                ])
+            ),
+            'creator' => $this->creator->only('id', 'first_name', 'last_name'),
+            'updater' => $this->updater?->only('id', 'first_name', 'last_name')
+        ];
     }
 }

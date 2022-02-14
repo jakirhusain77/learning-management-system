@@ -3,8 +3,8 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use Spatie\Permission\Models\Permission;
-use Spatie\Permission\Models\Role;
+use Modules\Permission\Entities\Permission;
+use Modules\Role\Entities\Role;
 
 class RolesAndPermissionsSeeder extends Seeder
 {
