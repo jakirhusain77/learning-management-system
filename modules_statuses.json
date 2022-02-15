@@ -11,5 +11,6 @@
     "CourseFaq": true,
     "Topic": true,
     "Package": true,
-    "AssignmentTag": true
+    "AssignmentTag": true,
+    "Assignment": true
 }

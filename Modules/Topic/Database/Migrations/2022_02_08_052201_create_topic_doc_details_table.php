@@ -20,8 +20,8 @@ class CreateTopicDocDetailsTable extends Migration
                 ->constrained('topics', 'id')
                 ->cascadeOnDelete();
             $table->string('title');
-            $table->string('link');
-            $table->longText('note');
+            $table->string('link')->nullable();
+            $table->longText('note')->nullable();
             $table
                 ->foreignId('created_by')
                 ->constrained('users', 'id')
