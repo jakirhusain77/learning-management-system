@@ -14,7 +14,7 @@ class Topic extends Model
 {
     use HasFactory;
 
-    protected $fillable = [];
+    protected $guarded = [];
 
     protected static function newFactory()
     {

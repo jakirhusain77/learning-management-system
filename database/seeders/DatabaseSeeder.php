@@ -25,7 +25,8 @@ class DatabaseSeeder extends Seeder
             TopicSeeder::class,
             TopicDocDetailSeeder::class,
             PackageSeeder::class,
-            AssignmentTagSeeder::class
+            AssignmentTagSeeder::class,
+            AssignmentSeeder::class
         ]);
     }
 }

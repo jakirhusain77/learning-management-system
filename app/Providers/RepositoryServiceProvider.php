@@ -5,6 +5,8 @@ namespace App\Providers;
 use App\Repositories\Interfaces\BaseRepositoryInterface;
 use App\Repositories\RepositoryClasses\BaseRepository;
 use Illuminate\Support\ServiceProvider;
+use Modules\Assignment\Repositories\Classes\AssignmentRepository;
+use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
 use Modules\AssignmentTag\Repositories\Classes\AssignmentTagRepository;
 use Modules\AssignmentTag\Repositories\Interfaces\AssignmentTagRepositoryInterface;
 use Modules\Course\Repositories\Classes\CourseEvaluatorMappingRepository;
@@ -105,6 +107,10 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             AssignmentTagRepositoryInterface::class,
             AssignmentTagRepository::class
+        );
+        $this->app->bind(
+            AssignmentRepositoryInterface::class,
+            AssignmentRepository::class
         );
     }
 
