@@ -34,4 +34,12 @@ class TopicDocDetail extends Model
     {
         return $this->belongsTo(User::class, 'updated_by');
     }
+
+    /**
+     * @return BelongsTo
+     */
+    public function topic(): BelongsTo
+    {
+        return $this->belongsTo(Topic::class);
+    }
 }

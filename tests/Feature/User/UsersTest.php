@@ -21,13 +21,15 @@ class UsersTest extends TestCase
     public function itListsAllUsersInPaginateWay()
     {
         app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
-        app(DatabaseSeeder::class)->call(UserSeeder::class);
         $user = User::factory()->create();
+        User::factory()
+            ->count(10)
+            ->create(['created_by' => $user->id]);
         Sanctum::actingAs($user);
         $response = $this->get('/api/v1/users');
         $response->assertOk();
         //        dd($response->json());
-        $response->assertJsonCount(12, 'data');
+        $response->assertJsonCount(11, 'data');
         $this->assertNotNull($response->json('data')[0]['id']);
         $this->assertNotNull($response->json('meta'));
         $this->assertNotNull($response->json('links'));

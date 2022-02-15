@@ -9,7 +9,13 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Modules\AssignmentTag\Entities\AssignmentTag;
+use Modules\Course\Entities\Course;
 use Modules\CourseBatch\Entities\CourseBatch;
+use Modules\CourseCategory\Entities\CourseCategory;
+use Modules\CourseFaq\Entities\CourseFaq;
+use Modules\Package\Entities\Package;
+use Modules\Topic\Entities\Topic;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
@@ -63,5 +69,47 @@ class User extends Authenticatable
     public function updater(): BelongsTo
     {
         return $this->belongsTo(__CLASS__, 'updated_by');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function assignmentTags(): HasMany
+    {
+        return $this->hasMany(AssignmentTag::class, 'created_by');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function courseCategories(): HasMany
+    {
+        return $this->hasMany(CourseCategory::class, 'created_by');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function packages(): HasMany
+    {
+        return $this->hasMany(Package::class, 'created_by');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function topics(): HasMany
+    {
+        return $this->hasMany(Topic::class, 'created_by');
+    }
+
+    public function faqs(): HasMany
+    {
+        return $this->hasMany(CourseFaq::class, 'created_by');
+    }
+
+    public function courses(): HasMany
+    {
+        return $this->hasMany(Course::class, 'created_by');
     }
 }

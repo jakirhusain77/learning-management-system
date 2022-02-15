@@ -4,6 +4,7 @@ namespace Modules\CourseCategory\Database\factories;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Modules\CourseCategory\Entities\CourseCategory;
 
 class CourseCategoryFactory extends Factory
 {
@@ -12,7 +13,7 @@ class CourseCategoryFactory extends Factory
      *
      * @var string
      */
-    protected $model = \Modules\CourseCategory\Entities\CourseCategory::class;
+    protected $model = CourseCategory::class;
 
     /**
      * Define the model's default state.
@@ -22,7 +23,7 @@ class CourseCategoryFactory extends Factory
     public function definition()
     {
         return [
-            'category_name' => $this->faker->name,
+            'category_name' => $this->faker->name(),
             'status' => $this->faker->boolean(),
             'created_by' => User::factory()->create()
         ];

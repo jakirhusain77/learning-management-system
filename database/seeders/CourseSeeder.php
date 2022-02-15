@@ -9,6 +9,7 @@ use Modules\Course\Entities\CourseEvaluatorMapping;
 use Modules\Course\Entities\CourseMentorMapping;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\CourseCategory\Entities\CourseCategory;
+use Modules\CourseCriteria\Entities\CourseCriteria;
 
 class CourseSeeder extends Seeder
 {
@@ -23,6 +24,8 @@ class CourseSeeder extends Seeder
         $courseCategory = CourseCategory::factory()->create();
         Course::factory()
             ->count(20)
+            ->hasCriteria(10)
+            ->hasFaqs(10)
             ->create([
                 'course_category_id' => $courseCategory->id,
                 'default_evaluator_id' => $user->id,

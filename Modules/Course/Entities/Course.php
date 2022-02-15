@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Course\Database\factories\CourseFactory;
 use Modules\CourseCategory\Entities\CourseCategory;
+use Modules\CourseCriteria\Entities\CourseCriteria;
+use Modules\CourseFaq\Entities\CourseFaq;
 
 class Course extends Model
 {
@@ -108,5 +110,21 @@ class Course extends Model
     public function category(): BelongsTo
     {
         return $this->belongsTo(CourseCategory::class, 'course_category_id');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function criteria(): HasMany
+    {
+        return $this->hasMany(CourseCriteria::class);
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function faqs(): HasMany
+    {
+        return $this->hasMany(CourseFaq::class);
     }
 }

@@ -17,6 +17,7 @@ class TopicSeeder extends Seeder
     {
         $user = User::factory()->create();
         Topic::factory()
+            ->hasDocDetail(3)
             ->count(10)
             ->create(['created_by' => $user->id]);
     }
