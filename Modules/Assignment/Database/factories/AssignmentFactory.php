@@ -29,6 +29,7 @@ class AssignmentFactory extends Factory
             'topic_id' => Topic::factory(),
             'assignment_code' => 'AL-' . $course->id,
             'assignment_download_file' => $this->faker->imageUrl(),
+            'assignment_type' => $this->faker->numberBetween(0, 2),
             'plagiarism' => $this->faker->boolean(),
             'word_count' => $this->faker->numberBetween(500, 3400),
             'ref_assignment_no' => $this->faker->numberBetween(10, 200),
