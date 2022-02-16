@@ -4,8 +4,10 @@ namespace Modules\Assignment\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Modules\Assignment\Http\Requests\StoreAssignmentRequest;
+use Modules\Assignment\Http\Requests\UpdateAssignmentRequest;
 use Modules\Assignment\Http\Resources\AssignmentResource;
 use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
 use Modules\Topic\Repositories\Interfaces\TopicDocDetailRepositoryInterface;
@@ -28,7 +30,10 @@ class AssignmentController extends Controller
         $this->topicDocDetailRepo = $topicDocDetailRepo;
     }
 
-    public function index()
+    /**
+     * @return AnonymousResourceCollection
+     */
+    public function index(): AnonymousResourceCollection
     {
         return AssignmentResource::collection($this->assignmentRepo->all());
     }
@@ -54,6 +59,7 @@ class AssignmentController extends Controller
                 $request->only([
                     'course_id',
                     'assignment_code',
+                    'assignment_type',
                     'topic_id',
                     'assignment_download_file',
                     'plagiarism',
@@ -86,6 +92,71 @@ class AssignmentController extends Controller
             ],
             'Assignment created successfully',
             statusCode: 201
+        );
+    }
+
+    public function show()
+    {
+    }
+
+    /**
+     * @param UpdateAssignmentRequest $request
+     * @param $id
+     * @return JsonResponse
+     * @throws Throwable
+     */
+    public function update(UpdateAssignmentRequest $request, $id): JsonResponse
+    {
+        if (!$this->assignmentRepo->findById($id)) {
+            return $this->apiResponse([], 'Assignment Not Found', 'error', 404);
+        }
+        $previousAssignment = $this->assignmentRepo->findById($id);
+        $request->request->add(['updated_by' => auth()->user()->id]);
+        DB::transaction(function () use ($id, $request, $previousAssignment) {
+            $this->topicRepository->update($previousAssignment->topic_id, [
+                'title' => $request->assignment_topic,
+                'updated_by' => $request->updated_by
+            ]);
+            $this->assignmentRepo->update(
+                $id,
+                $request->only([
+                    'assignment_download_file',
+                    'assignment_type',
+                    'plagiarism',
+                    'word_count',
+                    'ref_assignment_no',
+                    'status',
+                    'updated_by'
+                ])
+            );
+            if ($request->has('topic_content')) {
+                $allDocDetails = $this->topicDocDetailRepo->allWithSpecificTopicWithOutPagination(
+                    $previousAssignment->topic_id,
+                    ['id']
+                );
+                foreach ($allDocDetails as $docDetail) {
+                    $this->topicDocDetailRepo->delete($docDetail->id);
+                }
+                foreach ($request->topic_content as $docDetail) {
+                    $this->topicDocDetailRepo->create([
+                        'topic_id' => $previousAssignment->topic_id,
+                        'title' => $docDetail['title'],
+                        'link' => $docDetail['link'],
+                        'note' => $docDetail['link'],
+                        'created_by' => auth()->user()->id,
+                        'updated_by' => auth()->user()->id
+                    ]);
+                }
+            }
+        });
+
+        return $this->apiResponse(
+            [
+                'assignment' => AssignmentResource::make(
+                    $this->assignmentRepo->findById($id)
+                )
+            ],
+            'Assignment updated successfully'
         );
     }
 }

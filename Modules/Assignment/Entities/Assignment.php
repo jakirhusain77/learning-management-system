@@ -16,6 +16,12 @@ class Assignment extends Model
     use HasFactory;
 
     protected $guarded = [];
+    public const TYPE_SUBJECTIVE = 0;
+    public const TYPE_WRITTEN = 1;
+    public const PLAGIARISM_NO = 0;
+    public const PLAGIARISM_YES = 1;
+    public const STATUS_ACTIVE = 1;
+    public const STATUS_DISABLED = 0;
 
     protected static function newFactory()
     {

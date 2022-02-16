@@ -24,7 +24,10 @@ class TopicResource extends JsonResource
                     'updated_by'
                 ])
             ),
-            'creator' => $this->creator?->only('id', 'first_name', 'last_name'),
+            'doc_details' => TopicDocDetailsResource::collection(
+                $this->docDetail
+            ),
+            'creator' => $this->creator->only('id', 'first_name', 'last_name'),
             'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];
     }

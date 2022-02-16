@@ -3,6 +3,7 @@
 namespace Modules\Assignment\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class StoreAssignmentRequest extends FormRequest
 {
@@ -12,15 +13,27 @@ class StoreAssignmentRequest extends FormRequest
             'course_id' => 'required|exists:courses,id',
             'assignment_download_file' => 'nullable|url',
             'assignment_topic' => 'required|string|max:255',
+            'assignment_type' => ['required', 'integer', 'in:0,1'],
             'plagiarism' => 'required|boolean',
-            'word_count' => 'nullable|integer',
+            'word_count' => 'required|integer',
             'ref_assignment_no' => 'nullable|integer',
             'status' => 'required|boolean',
             'package_id' => 'required|exists:packages,id',
             'topic_content' => 'nullable|array',
-            'topic_content.*.title' => 'required|string|max:255',
-            'topic_content.*.link' => 'nullable|url',
-            'topic_content.*.note' => 'nullable|string'
+            'topic_content.*.title' => [
+                Rule::requiredIf($this->has('topic_content')),
+                'string',
+                'max:255'
+            ],
+            'topic_content.*.link' => [
+                Rule::requiredIf($this->has('topic_content')),
+                'url',
+                'max:255'
+            ],
+            'topic_content.*.note' => [
+                Rule::requiredIf($this->has('topic_content')),
+                'string'
+            ]
         ];
     }
 
