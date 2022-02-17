@@ -123,7 +123,8 @@ class CourseController extends Controller
                 )
             );
             if ($request->has('evaluators')) {
-                $allEvaluators = $this->courseEvaluatorMappingRepo->allWithOutPagination(
+                $allEvaluators = $this->courseEvaluatorMappingRepo->allWithSpecificCourseWithOutPagination(
+                    $id,
                     ['id']
                 );
                 foreach ($allEvaluators as $evaluator) {
@@ -137,7 +138,8 @@ class CourseController extends Controller
                 }
             }
             if ($request->has('mentors')) {
-                $allMentors = $this->courseMentorMappingRepo->allWithOutPagination(
+                $allMentors = $this->courseMentorMappingRepo->allWithSpecificCourseWithOutPagination(
+                    $id,
                     ['id']
                 );
                 foreach ($allMentors as $mentor) {
