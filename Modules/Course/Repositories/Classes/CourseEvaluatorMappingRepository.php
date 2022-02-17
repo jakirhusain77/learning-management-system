@@ -22,10 +22,16 @@ class CourseEvaluatorMappingRepository extends BaseRepository implements
 
     /**
      * @param array $columns
+     * @param int $courseId
      * @return Collection
      */
-    public function allWithOutPagination(array $columns = ['*']): Collection
-    {
-        return $this->model->all($columns);
+    public function allWithSpecificCourseWithOutPagination(
+        int $courseId,
+        array $columns = ['*']
+    ): Collection {
+        return $this->model
+            ->query()
+            ->where('course_id', $courseId)
+            ->get($columns);
     }
 }
