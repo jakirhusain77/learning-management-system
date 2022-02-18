@@ -1,0 +1,54 @@
+<?php
+
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\Migrations\Migration;
+
+class CreateStudentsTable extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::create('students', function (Blueprint $table) {
+            $table->id();
+            $table->string('reg_code')->unique();
+            $table->string('full_name');
+            $table->string('email')->unique();
+            $table->string('phone');
+            $table->string('password');
+            $table->tinyInteger('status');
+            $table->integer('kanboard_id')->nullable();
+            $table->unsignedBigInteger('forum_id')->nullable();
+            $table->string('forum_pass')->nullable();
+            $table->string('forum_access_token')->nullable();
+            $table->timestamp('forum_token_time')->nullable();
+            $table->timestamp('email_verified_at')->nullable();
+            $table->timestamp('last_login')->nullable();
+            $table->rememberToken();
+            $table
+                ->foreignId('created_by')
+                ->constrained('users', 'id')
+                ->cascadeOnDelete();
+            $table
+                ->foreignId('updated_by')
+                ->nullable()
+                ->constrained('users', 'id')
+                ->cascadeOnDelete();
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::dropIfExists('students');
+    }
+}
