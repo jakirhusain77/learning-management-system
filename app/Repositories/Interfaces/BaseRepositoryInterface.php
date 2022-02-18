@@ -50,4 +50,10 @@ interface BaseRepositoryInterface
      * @return int
      */
     public function delete(int $id): int;
+
+    /**
+     * @param array $columns
+     * @return Model|null
+     */
+    public function last(array $columns = ['*']): ?Model;
 }

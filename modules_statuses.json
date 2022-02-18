@@ -12,5 +12,6 @@
     "Topic": true,
     "Package": true,
     "AssignmentTag": true,
-    "Assignment": true
+    "Assignment": true,
+    "Student": true
 }
