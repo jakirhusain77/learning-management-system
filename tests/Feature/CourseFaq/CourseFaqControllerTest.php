@@ -17,7 +17,7 @@ class CourseFaqControllerTest extends TestCase
     /**
      * @test
      */
-    public function itListsAllCourseBatchesInPaginateWay(): void
+    public function itListsAllCourseFaqsInPaginateWay(): void
     {
         Sanctum::actingAs(User::factory()->create());
         $this->seed(CourseFaqSeeder::class);

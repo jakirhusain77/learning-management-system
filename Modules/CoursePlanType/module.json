@@ -1,0 +1,13 @@
+{
+    "name": "CoursePlanType",
+    "alias": "courseplantype",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\CoursePlanType\\Providers\\CoursePlanTypeServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}
