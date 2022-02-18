@@ -33,6 +33,8 @@ use Modules\Permission\Repositories\Classes\PermissionRepository;
 use Modules\Permission\Repositories\Interfaces\PermissionRepositoryInterface;
 use Modules\Role\Repositories\Classes\RoleRepository;
 use Modules\Role\Repositories\Interfaces\RoleRepositoryInterface;
+use Modules\Student\Repositories\Classes\StudentRepository;
+use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 use Modules\Topic\Repositories\Classes\TopicDocDetailRepository;
 use Modules\Topic\Repositories\Classes\TopicRepository;
 use Modules\Topic\Repositories\Interfaces\TopicDocDetailRepositoryInterface;
@@ -111,6 +113,10 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             AssignmentRepositoryInterface::class,
             AssignmentRepository::class
+        );
+        $this->app->bind(
+            StudentRepositoryInterface::class,
+            StudentRepository::class
         );
     }
 

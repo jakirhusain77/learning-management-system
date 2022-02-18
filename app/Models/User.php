@@ -22,9 +22,9 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable, HasRoles, SoftDeletes;
 
-    const USER_BLOCKED = 0;
-    const USER_PENDING = 1;
-    const USER_APPROVED = 2;
+    public const USER_BLOCKED = 0;
+    public const USER_PENDING = 1;
+    public const USER_APPROVED = 2;
     public const USER_DISABLED = 3;
 
     protected $guarded = [];

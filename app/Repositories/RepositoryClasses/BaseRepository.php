@@ -41,7 +41,7 @@ class BaseRepository implements BaseRepositoryInterface
      */
     public function create(array $attributes): Model
     {
-        return $this->model->create($attributes);
+        return $this->model->query()->create($attributes);
     }
 
     /**
@@ -51,7 +51,10 @@ class BaseRepository implements BaseRepositoryInterface
      */
     public function update(int $id, array $attributes): bool
     {
-        return $this->model->find($id)->update($attributes);
+        return $this->model
+            ->query()
+            ->find($id)
+            ->update($attributes);
     }
 
     /**
@@ -60,7 +63,10 @@ class BaseRepository implements BaseRepositoryInterface
      */
     public function delete(int $id): int
     {
-        return $this->model->find($id)->delete();
+        return $this->model
+            ->query()
+            ->find($id)
+            ->delete();
     }
 
     /**
@@ -75,8 +81,21 @@ class BaseRepository implements BaseRepositoryInterface
         array $columns = ['*']
     ): ?Model {
         return $this->model
+            ->query()
             ->select($columns)
             ->with($relations)
             ->find($id);
+    }
+
+    /**
+     * @param array $columns
+     * @return Model|null
+     */
+    public function last(array $columns = ['*']): ?Model
+    {
+        return $this->model
+            ->query()
+            ->orderBy('id', 'DESC')
+            ->first($columns);
     }
 }
