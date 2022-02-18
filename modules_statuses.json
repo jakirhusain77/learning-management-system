@@ -13,5 +13,6 @@
     "Package": true,
     "AssignmentTag": true,
     "Assignment": true,
+    "CoursePlanType": true,
     "Student": true
 }

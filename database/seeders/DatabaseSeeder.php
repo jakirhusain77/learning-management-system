@@ -27,6 +27,7 @@ class DatabaseSeeder extends Seeder
             PackageSeeder::class,
             AssignmentTagSeeder::class,
             AssignmentSeeder::class,
+            CoursePlanTypeSeeder::class,
             StudentSeeder::class
         ]);
     }
