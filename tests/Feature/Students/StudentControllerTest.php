@@ -1,0 +1,144 @@
+<?php
+
+namespace Tests\Feature\Students;
+
+use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Laravel\Sanctum\Sanctum;
+use Modules\Student\Entities\Student;
+use Tests\TestCase;
+
+class StudentControllerTest extends TestCase
+{
+    use RefreshDatabase;
+
+    /**
+     * @test
+     */
+    public function itListsAllStudentsInPaginateWay(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        Student::factory()
+            ->count(10)
+            ->create();
+        $response = $this->get(route('students.index'));
+        $response->assertOk();
+        $response->assertJsonCount(10, 'data');
+        $this->assertNotNull($response->json('meta.total'));
+        $this->assertEquals(10, $response->json('meta.total'));
+    }
+
+    /**
+     * @test
+     */
+    public function itCheckThatStudentCanBeStored(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        Student::factory()->create();
+        $response = $this->post(route('students.store'), [
+            'full_name' => 'Test student name',
+            'email' => 'test@admin.com',
+            'phone' => '+98732918723',
+            'password' => 'Test student name',
+            'password_confirmation' => 'Test student name',
+            'status' => 2,
+            'kanboard_id' => 1,
+            'forum_id' => 1,
+            'forum_pass' => 'password'
+        ]);
+
+        $response->assertStatus(201);
+        $this->assertNotNull($response->json('data.student'));
+        $this->assertEquals(
+            'Student created successfully',
+            $response->json('message')
+        );
+        $this->assertEquals(
+            'Test student name',
+            $response->json('data.student.full_name')
+        );
+        $this->assertEquals(2, $response->json('data.student.status'));
+        $this->assertEquals(
+            'test@admin.com',
+            $response->json('data.student.email')
+        );
+        $this->assertEquals('success', $response->json('status'));
+    }
+
+    /**
+     * @test
+     */
+    public function itChecksThatStudentCanBeUpdated(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $student = Student::factory()->create();
+        $response = $this->put(route('students.update', $student->id), [
+            'student_id' => $student->id,
+            'full_name' => 'Test student name',
+            'email' => 'test@admin.com',
+            'phone' => '+98732918723',
+            'status' => 2
+        ]);
+        $response->assertOk();
+        $this->assertNotNull($response->json('data.student'));
+        $this->assertEquals(
+            'Test student name',
+            $response->json('data.student.full_name')
+        );
+        $this->assertEquals(
+            'test@admin.com',
+            $response->json('data.student.email')
+        );
+
+        $this->assertEquals(
+            '+98732918723',
+            $response->json('data.student.phone')
+        );
+        $this->assertEquals(
+            'Student updated successfully',
+            $response->json('message')
+        );
+        $this->assertEquals('success', $response->json('status'));
+    }
+
+    /**
+     * @test
+     */
+    public function itChecksThatWhenTheStudentIsNotFoundItSendsA404Response(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $student = Student::factory()->create();
+
+        $response = $this->put(route('students.update', 45678), [
+            'student_id' => $student->id,
+            'full_name' => 'Test student name',
+            'email' => 'test@admin.com',
+            'phone' => '+98732918723',
+            'status' => 2
+        ]);
+
+        $response->assertStatus(404);
+        $this->assertEquals('error', $response->json('status'));
+        $this->assertEquals('Student Not Found', $response->json('message'));
+    }
+
+    /**
+     * @test
+     */
+    public function itChecksThatStudentCanBeDeleted(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $student = Student::factory()->create();
+        $response = $this->delete(route('students.destroy', $student->id));
+        $this->assertNull(
+            Student::query()
+                ->where('id', $student->id)
+                ->first()
+        );
+        $this->assertEquals([], $response->json('data'));
+        $this->assertEquals(
+            'Student deleted successfully',
+            $response->json('message')
+        );
+    }
+}
