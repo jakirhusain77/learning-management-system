@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\Student\Http\Requests\StoreStudentRequest;
+use Modules\Student\Http\Requests\UpdateStudentRequest;
 use Modules\Student\Http\Resources\StudentResource;
 use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 
@@ -67,5 +68,47 @@ class StudentController extends Controller
         $lastStudent = $this->studentRepo->last(['id']);
 
         return 'ST-WQ' . $lastStudent->id;
+    }
+
+    /**
+     * @param UpdateStudentRequest $request
+     * @param $id
+     * @return JsonResponse
+     */
+    public function update(UpdateStudentRequest $request, $id): JsonResponse
+    {
+        if (!$this->studentRepo->findById($id)) {
+            return $this->apiResponse([], 'Student Not Found', 'error', 404);
+        }
+        $request->request->add(['updated_by' => auth()->user()->id]);
+        $this->studentRepo->update($id, [
+            'full_name' => $request->full_name,
+            'email' => $request->email,
+            'phone' => $request->phone,
+            'status' => $request->status,
+            'updated_by' => $request->updated_by
+        ]);
+
+        return $this->apiResponse(
+            [
+                'student' => StudentResource::make(
+                    $this->studentRepo->findById($id)
+                )
+            ],
+            'Student updated successfully'
+        );
+    }
+
+    /**
+     * @param $id
+     * @return JsonResponse
+     */
+    public function destroy($id): JsonResponse
+    {
+        if (!$this->studentRepo->findById($id)) {
+            return $this->apiResponse([], 'Student Not Found', 'error', 404);
+        }
+        $this->studentRepo->delete($id);
+        return $this->apiResponse([], 'Student deleted successfully');
     }
 }
