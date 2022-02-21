@@ -27,6 +27,8 @@ use Modules\CourseFaq\Repositories\Classes\CourseFaqRepository;
 use Modules\CourseFaq\Repositories\Interfaces\CourseFaqRepositoryInterface;
 use Modules\CoursePlanType\Repositories\Classes\CoursePlanTypeRepository;
 use Modules\CoursePlanType\Repositories\Interfaces\CoursePlanTypeRepositoryInterface;
+use Modules\Enrollment\Repositories\Classes\EnrollmentRepository;
+use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\Package\Repositories\Classes\PackageCourseMappingRepository;
 use Modules\Package\Repositories\Classes\PackageRepository;
 use Modules\Package\Repositories\Interfaces\PackageCourseMappingRepositoryInterface;
@@ -123,6 +125,10 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             StudentRepositoryInterface::class,
             StudentRepository::class
+        );
+        $this->app->bind(
+            EnrollmentRepositoryInterface::class,
+            EnrollmentRepository::class
         );
     }
 

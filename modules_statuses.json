@@ -14,5 +14,6 @@
     "AssignmentTag": true,
     "Assignment": true,
     "CoursePlanType": true,
-    "Student": true
+    "Student": true,
+    "Enrollment": true
 }
