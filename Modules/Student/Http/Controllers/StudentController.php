@@ -63,11 +63,14 @@ class StudentController extends Controller
     /**
      * @return string
      */
-    private function generateRegistrationCode(): string
+    public function generateRegistrationCode(): string
     {
         $lastStudent = $this->studentRepo->last(['id']);
 
-        return 'ST-WQ' . $lastStudent->id;
+        if ($lastStudent !== null) {
+            return 'ST-WQ' . $lastStudent->id;
+        }
+        return 'ST-WQ-1000';
     }
 
     /**

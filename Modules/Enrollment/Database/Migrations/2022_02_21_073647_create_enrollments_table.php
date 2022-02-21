@@ -1,0 +1,78 @@
+<?php
+
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\Migrations\Migration;
+
+class CreateEnrollmentsTable extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::create('enrollments', function (Blueprint $table) {
+            $table->id();
+            $table->string('enrollment_code');
+            $table
+                ->foreignId('course_id')
+                ->constrained()
+                ->cascadeOnDelete();
+            $table
+                ->foreignId('batch_id')
+                ->constrained('course_batches', 'id')
+                ->cascadeOnDelete();
+            $table->integer('status');
+            $table->integer('bootcamp_id')->nullable();
+            $table->string('bootcamp_name')->nullable();
+            $table->boolean('course_activated')->nullable();
+            $table->timestamp('enrollment_code_created_at')->nullable();
+            $table->timestamp('course_expiry_date')->nullable();
+            $table
+                ->foreignId('course_plan_type_id')
+                ->nullable()
+                ->constrained()
+                ->cascadeOnDelete();
+            $table
+                ->foreignId('student_id')
+                ->constrained()
+                ->cascadeOnDelete();
+            $table
+                ->foreignId('package_id')
+                ->constrained()
+                ->cascadeOnDelete();
+            $table->integer('is_certified');
+            $table
+                ->foreignId('certified_by')
+                ->nullable()
+                ->constrained('users', 'id')
+                ->cascadeOnDelete();
+            $table->datetime('certified_datetime')->nullable();
+            $table->string('certificate_file')->nullable();
+            $table->json('passing_criteria')->nullable();
+            $table->boolean('is_passing_condition_added')->nullable();
+            $table->boolean('request_for_certificate')->nullable();
+            $table->decimal('current_percent', 5, 2)->nullable();
+            $table->decimal('subjective_passing_percent', 5, 2)->nullable();
+            $table->decimal('written_passing_percent', 5, 2)->nullable();
+            $table->boolean('completed')->nullable();
+            $table->timestamp('completed_at')->nullable();
+            $table->boolean('mcq_completed')->nullable();
+            $table->decimal('mcq_score', 5, 2)->nullable();
+            $table->timestamps();
+            $table->softDeletes();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::dropIfExists('enrollments');
+    }
+}

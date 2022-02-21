@@ -88,6 +88,27 @@ class BaseRepository implements BaseRepositoryInterface
     }
 
     /**
+     * @param $value
+     * @param $columnName
+     * @param array $relations
+     * @param array|string[] $columns
+     * @return Model|null
+     */
+    public function find(
+        $columnName,
+        $value,
+        array $relations = [],
+        array $columns = ['*']
+    ): ?Model {
+        return $this->model
+            ->query()
+            ->select($columns)
+            ->with($relations)
+            ->where($columnName, $value)
+            ->first();
+    }
+
+    /**
      * @param array $columns
      * @return Model|null
      */

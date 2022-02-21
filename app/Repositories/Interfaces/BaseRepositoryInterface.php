@@ -21,6 +21,20 @@ interface BaseRepositoryInterface
     ): LengthAwarePaginator;
 
     /**
+     * @param $columnName
+     * @param $value
+     * @param array $relations
+     * @param array|string[] $columns
+     * @return Model|null
+     */
+    public function find(
+        $columnName,
+        $value,
+        array $relations = [],
+        array $columns = ['*']
+    ): ?Model;
+
+    /**
      * @param int $id
      * @param array $relations
      * @param array $columns
