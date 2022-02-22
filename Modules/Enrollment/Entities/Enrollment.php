@@ -2,10 +2,12 @@
 
 namespace Modules\Enrollment\Entities;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\Course\Entities\Course;
+use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Enrollment\Database\factories\EnrollmentFactory;
 use Modules\Package\Entities\Package;
 use Modules\Student\Entities\Student;
@@ -46,5 +48,29 @@ class Enrollment extends Model
     public function student(): BelongsTo
     {
         return $this->belongsTo(Student::class);
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function batch(): BelongsTo
+    {
+        return $this->belongsTo(CourseBatch::class);
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function updater(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by');
     }
 }

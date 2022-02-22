@@ -50,7 +50,8 @@ class EnrollmentFactory extends Factory
             'completed' => $this->faker->boolean(),
             'completed_at' => $this->faker->dateTimeBetween('-1 year'),
             'mcq_completed' => $this->faker->boolean(),
-            'mcq_score' => $this->faker->numberBetween(1, 100)
+            'mcq_score' => $this->faker->numberBetween(1, 100),
+            'created_by' => User::factory()
         ];
     }
 }

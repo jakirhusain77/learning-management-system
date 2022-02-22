@@ -61,6 +61,16 @@ class CreateEnrollmentsTable extends Migration
             $table->timestamp('completed_at')->nullable();
             $table->boolean('mcq_completed')->nullable();
             $table->decimal('mcq_score', 5, 2)->nullable();
+            $table
+                ->foreignId('created_by')
+                ->constrained('users', 'id')
+                ->cascadeOnDelete();
+
+            $table
+                ->foreignId('updated_by')
+                ->nullable()
+                ->constrained('users', 'id')
+                ->cascadeOnDelete();
             $table->timestamps();
             $table->softDeletes();
         });
