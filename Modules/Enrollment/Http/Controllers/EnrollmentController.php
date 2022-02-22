@@ -3,8 +3,10 @@
 namespace Modules\Enrollment\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Http\Requests\StoreEnrollmentRequest;
+use Modules\Enrollment\Http\Requests\UpdateEnrollmentRequest;
 use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\Student\Entities\Student;
@@ -27,7 +29,11 @@ class EnrollmentController extends Controller
         $this->studentRepository = $studentRepository;
     }
 
-    public function store(StoreEnrollmentRequest $request)
+    /**
+     * @param StoreEnrollmentRequest $request
+     * @return JsonResponse
+     */
+    public function store(StoreEnrollmentRequest $request): JsonResponse
     {
         // checking if the email exists in students table
         if (
@@ -93,5 +99,25 @@ class EnrollmentController extends Controller
             return 'EL-' . $lastEnrollment->id;
         }
         return 'EL-1000';
+    }
+
+    public function update(UpdateEnrollmentRequest $request, $id)
+    {
+        if (!$this->enrollmentRepo->findById($id)) {
+            return $this->apiResponse([], 'Enrollment Not Found', 'error', 404);
+        }
+        $this->enrollmentRepo->update(
+            $id,
+            $request->only('status', 'package_id')
+        );
+
+        return $this->apiResponse(
+            [
+                'enrollment' => EnrollmentResource::make(
+                    $this->enrollmentRepo->findById($id)
+                )
+            ],
+            'Enrollment updated successfully'
+        );
     }
 }
