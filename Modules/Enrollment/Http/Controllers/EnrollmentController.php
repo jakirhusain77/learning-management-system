@@ -29,12 +29,18 @@ class EnrollmentController extends Controller
         $this->studentRepository = $studentRepository;
     }
 
+    public function index()
+    {
+        return EnrollmentResource::collection($this->enrollmentRepo->all());
+    }
+
     /**
      * @param StoreEnrollmentRequest $request
      * @return JsonResponse
      */
     public function store(StoreEnrollmentRequest $request): JsonResponse
     {
+        $request->request->add(['created_by' => auth()->user()->id]);
         // checking if the email exists in students table
         if (
             $student = $this->studentRepository->find(
@@ -49,7 +55,8 @@ class EnrollmentController extends Controller
                 'student_id' => $student->id,
                 'package_id' => $request['package_id'],
                 'status' => Enrollment::ACTIVE,
-                'is_certified' => Enrollment::NOT_CERTIFIED
+                'is_certified' => Enrollment::NOT_CERTIFIED,
+                'created_by' => $request['created_by']
             ]);
             return $this->apiResponse(
                 [
@@ -77,7 +84,8 @@ class EnrollmentController extends Controller
             'student_id' => $student->id,
             'package_id' => $request['package_id'],
             'status' => Enrollment::ACTIVE,
-            'is_certified' => Enrollment::NOT_CERTIFIED
+            'is_certified' => Enrollment::NOT_CERTIFIED,
+            'created_by' => $request['created_by']
         ]);
         return $this->apiResponse(
             [
@@ -106,9 +114,10 @@ class EnrollmentController extends Controller
         if (!$this->enrollmentRepo->findById($id)) {
             return $this->apiResponse([], 'Enrollment Not Found', 'error', 404);
         }
+        $request->request->add(['updated_by' => auth()->user()->id]);
         $this->enrollmentRepo->update(
             $id,
-            $request->only('status', 'package_id')
+            $request->only('status', 'package_id', 'updated_by')
         );
 
         return $this->apiResponse(
