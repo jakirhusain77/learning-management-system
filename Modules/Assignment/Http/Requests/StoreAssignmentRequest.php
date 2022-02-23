@@ -18,7 +18,7 @@ class StoreAssignmentRequest extends FormRequest
             'word_count' => 'required|integer',
             'ref_assignment_no' => 'nullable|integer',
             'status' => 'required|boolean',
-            'package_id' => 'required|exists:packages,id',
+            'package_id' => 'nullable|exists:packages,id',
             'topic_content' => 'nullable|array',
             'topic_content.*.title' => [
                 Rule::requiredIf($this->has('topic_content')),

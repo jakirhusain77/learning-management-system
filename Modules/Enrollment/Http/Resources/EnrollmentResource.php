@@ -36,16 +36,8 @@ class EnrollmentResource extends JsonResource
             'package' => $this->package->only('id', 'name'),
             'batch' => $this->batch->only('id', 'batch_date'),
             'student' => $this->student->only('id', 'full_name'),
-            'created_by' => $this->creator?->only(
-                'id',
-                'first_name',
-                'last_name'
-            ),
-            'updated_by' => $this->updater?->only(
-                'id',
-                'first_name',
-                'last_name'
-            )
+            'creator' => $this->creator->only('id', 'first_name', 'last_name'),
+            'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];
     }
 }

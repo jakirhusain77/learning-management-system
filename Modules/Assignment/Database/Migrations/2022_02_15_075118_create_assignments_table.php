@@ -1,8 +1,9 @@
 <?php
 
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+use Modules\Assignment\Entities\Assignment;
 
 class CreateAssignmentsTable extends Migration
 {
@@ -29,7 +30,7 @@ class CreateAssignmentsTable extends Migration
             $table->integer('plagiarism');
             $table->integer('word_count');
             $table->integer('ref_assignment_no')->nullable();
-            $table->integer('status');
+            $table->integer('status')->default(Assignment::STATUS_ACTIVE);
             $table
                 ->foreignId('package_id')
                 ->nullable()
