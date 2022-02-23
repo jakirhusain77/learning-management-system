@@ -15,5 +15,6 @@
     "Assignment": true,
     "CoursePlanType": true,
     "Student": true,
-    "Enrollment": true
+    "Enrollment": true,
+    "StudentAssignment": true
 }
