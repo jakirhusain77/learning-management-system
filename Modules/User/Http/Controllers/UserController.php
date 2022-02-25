@@ -44,7 +44,7 @@ class UserController extends Controller
     {
         $request['password'] = Hash::make($request->password);
 
-        $request->request->add(['created_by' => auth()->user()->id]);
+        $request->request->add(['created_by' => auth('sanctum')->user()->id]);
 
         $user = DB::transaction(function () use ($request) {
             $user = $this->userRepository->create(
