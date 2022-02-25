@@ -47,9 +47,19 @@ class UserController extends Controller
         $request->request->add(['created_by' => auth('sanctum')->user()->id]);
 
         $user = DB::transaction(function () use ($request) {
-            $user = $this->userRepository->create(
-                $request->except(['password_confirmation', 'role'])
-            );
+            $user = $this->userRepository->create([
+                'first_name' => $request['first_name'],
+                'last_name' => $request['last_name'],
+                'email' => $request['email'],
+                'country_code' => $request['country_code'] ?? null,
+                'phone' => $request['phone'] ?? null,
+                'password' => $request['password'],
+                'kanboard_id' => $request['kanboard_id'] ?? null,
+                'forum_text' => $request['forum_text'] ?? null,
+                'forum_token_time' => $request['forum_token_time'] ?? null,
+                'status' => $request['status'],
+                'created_by' => $request['created_by']
+            ]);
 
             // Assigning the request role to user
             $user->assignRole($request->only('role'));

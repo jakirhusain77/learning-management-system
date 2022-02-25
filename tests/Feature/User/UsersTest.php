@@ -56,7 +56,7 @@ class UsersTest extends TestCase
             'forum_token_time' => ' ',
             'status' => '1',
             'role' => 'super-admin',
-            'Phone' => '+913026754565',
+            'phone' => '+913026754565',
             'country_code' => 'IN'
         ]);
         $response->assertSessionHasNoErrors();
