@@ -21,8 +21,6 @@ class UserFactory extends Factory
             'country_code' => $this->faker->countryCode(),
             'phone' => $this->faker->phoneNumber(),
             'status' => $this->faker->numberBetween(0, 2),
-            'created_by' => ($user = User::factory()),
-            'updated_by' => $user,
             'email' => $this->faker->unique()->safeEmail(),
             'email_verified_at' => now(),
             'password' =>
