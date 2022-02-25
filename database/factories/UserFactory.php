@@ -2,6 +2,7 @@
 
 namespace Database\Factories;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
@@ -20,12 +21,13 @@ class UserFactory extends Factory
             'country_code' => $this->faker->countryCode(),
             'phone' => $this->faker->phoneNumber(),
             'status' => $this->faker->numberBetween(0, 2),
-            'created_by' => $this->faker->numberBetween(0, 2),
-            'updated_by' => $this->faker->numberBetween(0, 2),
+            'created_by' => ($user = User::factory()),
+            'updated_by' => $user,
             'email' => $this->faker->unique()->safeEmail(),
             'email_verified_at' => now(),
-            'password' => '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', // password
-            'remember_token' => Str::random(10),
+            'password' =>
+                '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', // password
+            'remember_token' => Str::random(10)
         ];
     }
 
@@ -38,7 +40,7 @@ class UserFactory extends Factory
     {
         return $this->state(function (array $attributes) {
             return [
-                'email_verified_at' => null,
+                'email_verified_at' => null
             ];
         });
     }
