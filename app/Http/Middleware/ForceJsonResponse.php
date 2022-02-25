@@ -6,6 +6,7 @@ use Closure;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Support\Str;
 
 class ForceJsonResponse
 {
@@ -18,7 +19,10 @@ class ForceJsonResponse
      */
     public function handle(Request $request, Closure $next)
     {
-        $request->headers->set('Accept', 'application/json');
+        if (Str::contains($request->fullUrl(), '/api')) {
+            $request->headers->set('Accept', 'application/json');
+            return $next($request);
+        }
         return $next($request);
     }
 }
