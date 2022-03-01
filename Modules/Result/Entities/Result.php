@@ -1,0 +1,50 @@
+<?php
+
+namespace Modules\Result\Entities;
+
+use App\Models\User;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Modules\Result\Database\factories\ResultFactory;
+use Modules\Student\Entities\Student;
+use Modules\StudentAssignment\Entities\StudentAssignment;
+
+class Result extends Model
+{
+    use HasFactory;
+
+    public const ACTIVE = 1;
+    public const PENDING = 2;
+    public const DEACTIVE = 0;
+    protected $guarded = [];
+
+    protected static function newFactory()
+    {
+        return ResultFactory::new();
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function assignment(): BelongsTo
+    {
+        return $this->belongsTo(StudentAssignment::class);
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function student(): BelongsTo
+    {
+        return $this->belongsTo(Student::class);
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function evaluator(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
+    }
+}

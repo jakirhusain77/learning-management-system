@@ -35,6 +35,8 @@ use Modules\Package\Repositories\Interfaces\PackageCourseMappingRepositoryInterf
 use Modules\Package\Repositories\Interfaces\PackageRepositoryInterface;
 use Modules\Permission\Repositories\Classes\PermissionRepository;
 use Modules\Permission\Repositories\Interfaces\PermissionRepositoryInterface;
+use Modules\Result\Repositories\Classes\ResultRepository;
+use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
 use Modules\Role\Repositories\Classes\RoleRepository;
 use Modules\Role\Repositories\Interfaces\RoleRepositoryInterface;
 use Modules\Student\Repositories\Classes\StudentRepository;
@@ -135,6 +137,10 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             StudentAssignmentRepositoryInterface::class,
             StudentAssignmentRepository::class
+        );
+        $this->app->bind(
+            ResultRepositoryInterface::class,
+            ResultRepository::class
         );
     }
 
