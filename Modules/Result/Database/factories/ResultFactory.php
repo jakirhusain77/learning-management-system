@@ -1,0 +1,37 @@
+<?php
+
+namespace Modules\Result\Database\factories;
+
+use App\Models\User;
+use Illuminate\Database\Eloquent\Factories\Factory;
+use Modules\Enrollment\Entities\Enrollment;
+use Modules\Result\Entities\Result;
+use Modules\StudentAssignment\Entities\StudentAssignment;
+
+class ResultFactory extends Factory
+{
+    /**
+     * The name of the factory's corresponding model.
+     *
+     * @var string
+     */
+    protected $model = Result::class;
+
+    /**
+     * Define the model's default state.
+     *
+     * @return array
+     */
+    public function definition()
+    {
+        $studentAssignment = StudentAssignment::factory()->create();
+        return [
+            'assignment_id' => $studentAssignment->id,
+            'student_id' => $studentAssignment->enrollment->student_id,
+            'evaluator_id' => User::factory(),
+            'submitted_date' => $this->faker->dateTime('now'),
+            'submitted_file' => $this->faker->url(),
+            'waive_marks' => $this->faker->numberBetween(6, 10)
+        ];
+    }
+}
