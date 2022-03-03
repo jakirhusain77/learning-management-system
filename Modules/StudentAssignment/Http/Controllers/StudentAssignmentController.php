@@ -39,7 +39,7 @@ class StudentAssignmentController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return StudentAssignmentResource::collection(
-            $this->studentAssignmentRepo->all()
+            $this->studentAssignmentRepo->allWithSearch()
         );
     }
 

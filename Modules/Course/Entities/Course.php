@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Modules\Assignment\Entities\Assignment;
 use Modules\Course\Database\factories\CourseFactory;
 use Modules\CourseCategory\Entities\CourseCategory;
 use Modules\CourseCriteria\Entities\CourseCriteria;
@@ -135,5 +136,13 @@ class Course extends Model
     public function enrollments(): HasMany
     {
         return $this->hasMany(Enrollment::class, 'course_id');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function assignments(): HasMany
+    {
+        return $this->hasMany(Assignment::class, 'course_id');
     }
 }
