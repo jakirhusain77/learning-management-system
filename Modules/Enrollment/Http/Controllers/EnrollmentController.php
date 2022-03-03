@@ -31,7 +31,9 @@ class EnrollmentController extends Controller
 
     public function index()
     {
-        return EnrollmentResource::collection($this->enrollmentRepo->all());
+        return EnrollmentResource::collection(
+            $this->enrollmentRepo->allWithSearch()
+        );
     }
 
     /**

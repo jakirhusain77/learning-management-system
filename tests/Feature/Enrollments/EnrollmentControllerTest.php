@@ -34,6 +34,128 @@ class EnrollmentControllerTest extends TestCase
     /**
      * @test
      */
+    public function itFiltersByCourse(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        Enrollment::factory(3)->create();
+
+        $course = Course::factory()->create();
+        $enrollment = Enrollment::factory()->create([
+            'course_id' => $course->id
+        ]);
+
+        $response = $this->get(
+            route('enrollments.index', ['course' => $course->course_name])
+        );
+
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.course.id', $course->id)
+            ->assertJsonPath('data.0.course.course_name', $course->course_name);
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByCourseBatch(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        Enrollment::factory(5)->create();
+
+        $batch = CourseBatch::factory()->create();
+        $enrollment = Enrollment::factory()
+            ->count(10)
+            ->create([
+                'batch_id' => $batch->id
+            ]);
+
+        $response = $this->get(
+            route('enrollments.index', ['course_batch' => $batch->batch_date])
+        );
+
+        $response
+            ->assertOk()
+            ->assertJsonCount(10, 'data')
+            ->assertJsonPath('data.0.batch.id', $batch->id)
+            ->assertJsonPath('data.0.batch.batch_date', $batch->batch_date);
+    }
+
+    /**
+     * @test
+     */
+    public function itSearchOnlyThoseRecordsWithSpecificCourse(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        Enrollment::factory(10)->create();
+
+        $course = Course::factory()->create();
+        $enrollment = Enrollment::factory()->create([
+            'enrollment_code' => 'EL-4001',
+            'course_id' => $course->id
+        ]);
+        $enrollment1 = Enrollment::factory()->create([
+            'enrollment_code' => 'EL-4002',
+            'course_id' => $course->id
+        ]);
+        $enrollment2 = Enrollment::factory()->create([
+            'enrollment_code' => 'EL-4003',
+            'course_id' => $course->id
+        ]);
+
+        $response = $this->get(
+            route('enrollments.index', [
+                'search' => 'EL-',
+                'course' => $course->course_name
+            ])
+        );
+
+        $response
+            ->assertOk()
+            ->assertJsonCount(3, 'data')
+            ->assertJsonPath('data.0.course.id', $course->id)
+            ->assertJsonPath('data.0.course.course_name', $course->course_name);
+    }
+
+    /**
+     * @test
+     */
+    public function itSearchOnlyThoseRecordsWithSpecificCourseBatch(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        Enrollment::factory(10)->create();
+
+        $batch = CourseBatch::factory()->create();
+        $enrollment = Enrollment::factory()->create([
+            'enrollment_code' => 'EL-4001',
+            'batch_id' => $batch->id
+        ]);
+        $enrollment1 = Enrollment::factory()->create([
+            'enrollment_code' => 'EL-4002',
+            'batch_id' => $batch->id
+        ]);
+        $enrollment2 = Enrollment::factory()->create([
+            'enrollment_code' => 'EL-4003',
+            'batch_id' => $batch->id
+        ]);
+
+        $response = $this->get(
+            route('enrollments.index', [
+                'search' => 'EL-',
+                'course_batch' => $batch->batch_date
+            ])
+        );
+
+        $response
+            ->assertOk()
+            ->assertJsonCount(3, 'data')
+            ->assertJsonPath('data.0.batch.id', $batch->id)
+            ->assertJsonPath('data.0.batch.batch_date', $batch->batch_date);
+    }
+
+    /**
+     * @test
+     */
     public function itCheckThatEnrollmentCanBeStored(): void
     {
         Sanctum::actingAs(User::factory()->create());

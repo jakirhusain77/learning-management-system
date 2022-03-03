@@ -12,6 +12,7 @@ use Modules\Course\Database\factories\CourseFactory;
 use Modules\CourseCategory\Entities\CourseCategory;
 use Modules\CourseCriteria\Entities\CourseCriteria;
 use Modules\CourseFaq\Entities\CourseFaq;
+use Modules\Enrollment\Entities\Enrollment;
 
 class Course extends Model
 {
@@ -126,5 +127,13 @@ class Course extends Model
     public function faqs(): HasMany
     {
         return $this->hasMany(CourseFaq::class);
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(Enrollment::class, 'course_id');
     }
 }
