@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Collection;
 interface StudentAssignmentRepositoryInterface
 {
     /**
-     * @param array|string[] $columns
+     * @param array $columns
      * @param array $relations
      * @param int $count
      * @return LengthAwarePaginator
@@ -18,4 +18,14 @@ interface StudentAssignmentRepositoryInterface
         array $relations = [],
         int $count = 15
     ): LengthAwarePaginator;
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return Collection
+     */
+    public function allWithSearchWithOutPagination(
+        array $columns = ['*'],
+        array $relations = []
+    ): Collection;
 }

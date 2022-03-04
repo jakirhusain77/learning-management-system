@@ -1,4 +1,7 @@
 <?php
+
+use Modules\StudentAssignment\Http\Controllers\StudentAssignmentController;
+
 Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
     ->group(function () {
@@ -6,4 +9,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'student-assignments',
             'StudentAssignmentController'
         );
+        Route::get('/student-assignments/export/csv', [
+            StudentAssignmentController::class,
+            'export'
+        ])->name('student-assignments.export.csv');
     });

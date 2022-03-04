@@ -21,6 +21,16 @@ interface BaseRepositoryInterface
     ): LengthAwarePaginator;
 
     /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return Collection
+     */
+    public function allWithOutPagination(
+        array $columns = ['*'],
+        array $relations = []
+    ): Collection;
+
+    /**
      * @param $columnName
      * @param $value
      * @param array $relations

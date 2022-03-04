@@ -4,6 +4,7 @@ namespace App\Repositories\RepositoryClasses;
 
 use App\Repositories\Interfaces\BaseRepositoryInterface;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 
 class BaseRepository implements BaseRepositoryInterface
@@ -33,6 +34,21 @@ class BaseRepository implements BaseRepositoryInterface
             ->with($relations)
             ->latest()
             ->paginate($count, $columns);
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return Collection
+     */
+    public function allWithOutPagination(
+        array $columns = ['*'],
+        array $relations = []
+    ): Collection {
+        return $this->model
+            ->query()
+            ->with($relations)
+            ->get($columns);
     }
 
     /**
