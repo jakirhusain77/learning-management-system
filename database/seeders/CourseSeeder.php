@@ -26,6 +26,8 @@ class CourseSeeder extends Seeder
             ->count(20)
             ->hasCriteria(10)
             ->hasFaqs(10)
+            ->hasEnrollments(10)
+            ->hasAssignments(10)
             ->create([
                 'course_category_id' => $courseCategory->id,
                 'default_evaluator_id' => $user->id,

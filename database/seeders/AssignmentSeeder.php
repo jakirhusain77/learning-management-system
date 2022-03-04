@@ -15,6 +15,7 @@ class AssignmentSeeder extends Seeder
     public function run()
     {
         Assignment::factory()
+            ->hasStudentAssignments(10)
             ->count(10)
             ->create();
     }
