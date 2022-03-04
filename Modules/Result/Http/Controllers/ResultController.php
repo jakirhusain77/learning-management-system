@@ -24,7 +24,7 @@ class ResultController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
-        return ResultResource::collection($this->resultRepo->all());
+        return ResultResource::collection($this->resultRepo->allWithSearch());
     }
 
     /**

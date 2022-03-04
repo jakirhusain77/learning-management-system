@@ -45,7 +45,7 @@ class EnrollmentControllerTest extends TestCase
         ]);
 
         $response = $this->get(
-            route('enrollments.index', ['course' => $course->course_name])
+            route('enrollments.index', ['course_id' => $course->id])
         );
 
         $response
@@ -71,7 +71,7 @@ class EnrollmentControllerTest extends TestCase
             ]);
 
         $response = $this->get(
-            route('enrollments.index', ['course_batch' => $batch->batch_date])
+            route('enrollments.index', ['course_batch_id' => $batch->id])
         );
 
         $response
@@ -106,7 +106,7 @@ class EnrollmentControllerTest extends TestCase
         $response = $this->get(
             route('enrollments.index', [
                 'search' => 'EL-',
-                'course' => $course->course_name
+                'course_id' => $course->id
             ])
         );
 
@@ -142,7 +142,7 @@ class EnrollmentControllerTest extends TestCase
         $response = $this->get(
             route('enrollments.index', [
                 'search' => 'EL-',
-                'course_batch' => $batch->batch_date
+                'course_batch_id' => $batch->id
             ])
         );
 

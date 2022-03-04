@@ -5,6 +5,7 @@ namespace Modules\Enrollment\Repositories\Classes;
 use App\Repositories\RepositoryClasses\BaseRepository;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 
@@ -35,21 +36,21 @@ class EnrollmentRepository extends BaseRepository implements
         return $this->model
             ->query()
             ->when(
-                request('course_batch') && request('course_batch') !== '',
+                request('course_batch_id') && request('course_batch_id') !== '',
                 fn(Builder $builder) => $builder->whereRelation(
                     'batch',
-                    'batch_date',
+                    'id',
                     '=',
-                    request('course_batch')
+                    request('course_batch_id')
                 )
             )
             ->when(
-                request('course') && request('course') !== '',
+                request('course_id') && request('course_id') !== '',
                 fn(Builder $builder) => $builder->whereRelation(
                     'course',
-                    'course_name',
+                    'id',
                     '=',
-                    request('course')
+                    request('course_id')
                 )
             )
             ->when(
@@ -88,5 +89,71 @@ class EnrollmentRepository extends BaseRepository implements
             ->with($relations)
             ->latest()
             ->paginate($count, $columns);
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return Collection
+     */
+    public function allWithSearchWithOutPagination(
+        array $columns = ['*'],
+        array $relations = []
+    ): Collection {
+        return $this->model
+            ->query()
+            ->when(
+                request('course_batch_id') && request('course_batch_id') !== '',
+                fn(Builder $builder) => $builder->whereRelation(
+                    'batch',
+                    'id',
+                    '=',
+                    request('course_batch_id')
+                )
+            )
+            ->when(
+                request('course_id') && request('course_id') !== '',
+                fn(Builder $builder) => $builder->whereRelation(
+                    'course',
+                    'id',
+                    '=',
+                    request('course_id')
+                )
+            )
+            ->when(
+                request('search') && request('search') !== '',
+                fn(Builder $builder) => $builder
+                    ->where(
+                        'enrollment_code',
+                        'like',
+                        '%' . request('search') . '%'
+                    )
+                    ->orWhereRelation(
+                        'student',
+                        'full_name',
+                        'LIKE',
+                        request('search') . '%'
+                    )
+                    ->orWhereRelation(
+                        'student',
+                        'email',
+                        'LIKE',
+                        request('search') . '%'
+                    )
+                    ->orWhereRelation(
+                        'student',
+                        'phone',
+                        'LIKE',
+                        request('search') . '%'
+                    )
+                    ->orWhereRelation(
+                        'package',
+                        'name',
+                        'LIKE',
+                        request('search') . '%'
+                    )
+            )
+            ->with($relations)
+            ->get($columns);
     }
 }

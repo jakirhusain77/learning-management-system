@@ -4,7 +4,9 @@ namespace Modules\Enrollment\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
+use Maatwebsite\Excel\Excel;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\Enrollment\Exports\EnrollmentExport;
 use Modules\Enrollment\Http\Requests\StoreEnrollmentRequest;
 use Modules\Enrollment\Http\Requests\UpdateEnrollmentRequest;
 use Modules\Enrollment\Http\Resources\EnrollmentResource;
@@ -18,15 +20,18 @@ class EnrollmentController extends Controller
     private EnrollmentRepositoryInterface $enrollmentRepo;
     private StudentController $studentController;
     private StudentRepositoryInterface $studentRepository;
+    private Excel $excel;
 
     public function __construct(
         EnrollmentRepositoryInterface $enrollmentRepo,
         StudentController $studentController,
-        StudentRepositoryInterface $studentRepository
+        StudentRepositoryInterface $studentRepository,
+        Excel $excel
     ) {
         $this->enrollmentRepo = $enrollmentRepo;
         $this->studentController = $studentController;
         $this->studentRepository = $studentRepository;
+        $this->excel = $excel;
     }
 
     public function index()
@@ -129,6 +134,15 @@ class EnrollmentController extends Controller
                 )
             ],
             'Enrollment updated successfully'
+        );
+    }
+
+    public function export()
+    {
+        return $this->excel->download(
+            new EnrollmentExport($this->enrollmentRepo),
+            'enrollments.csv',
+            Excel::CSV
         );
     }
 }

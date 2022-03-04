@@ -6,7 +6,9 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Excel;
 use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
+use Modules\StudentAssignment\Exports\AssignmentExport;
 use Modules\StudentAssignment\Http\Requests\StoreRequest;
 use Modules\StudentAssignment\Http\Requests\UpdateRequest;
 use Modules\StudentAssignment\Http\Resources\StudentAssignmentResource;
@@ -22,15 +24,18 @@ class StudentAssignmentController extends Controller
     private StudentAssignmentRepositoryInterface $studentAssignmentRepo;
     private TopicRepositoryInterface $topicRepo;
     private AssignmentRepositoryInterface $assignmentRepo;
+    private Excel $excel;
 
     public function __construct(
         StudentAssignmentRepositoryInterface $studentAssignmentRepo,
         TopicRepositoryInterface $topicRepo,
-        AssignmentRepositoryInterface $assignmentRepo
+        AssignmentRepositoryInterface $assignmentRepo,
+        Excel $excel
     ) {
         $this->studentAssignmentRepo = $studentAssignmentRepo;
         $this->topicRepo = $topicRepo;
         $this->assignmentRepo = $assignmentRepo;
+        $this->excel = $excel;
     }
 
     /**
@@ -152,6 +157,15 @@ class StudentAssignmentController extends Controller
                 )
             ],
             'Student Assignment updated successfully'
+        );
+    }
+
+    public function export()
+    {
+        return $this->excel->download(
+            new AssignmentExport($this->studentAssignmentRepo),
+            'assignments.csv',
+            Excel::CSV
         );
     }
 }
