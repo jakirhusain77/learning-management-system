@@ -21,7 +21,6 @@ class ResultResource extends JsonResource
                 Arr::except(parent::toArray($request), [
                     'created_at',
                     'updated_at',
-                    'package_id',
                     'evaluator_id',
                     'assignment_id',
                     'student_id'
@@ -33,7 +32,10 @@ class ResultResource extends JsonResource
                 'last_name'
             ),
             'assignment' => StudentAssignmentResource::make($this->assignment),
-            'student' => StudentResource::make($this->student)
+            'student' => StudentResource::make($this->student),
+            'result_scores' => ResultExerciseScoresResource::collection(
+                $this->resultExerciseScores
+            )
         ];
     }
 }

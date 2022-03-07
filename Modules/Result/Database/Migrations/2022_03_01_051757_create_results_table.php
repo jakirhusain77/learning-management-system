@@ -22,7 +22,7 @@ class CreateResultsTable extends Migration
                 ->cascadeOnDelete();
             $table
                 ->foreignId('assignment_id')
-                ->constrained()
+                ->constrained('student_assignments', 'id')
                 ->cascadeOnDelete();
             $table
                 ->foreignId('evaluator_id')

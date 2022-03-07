@@ -3,20 +3,28 @@
 namespace Modules\Result\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use DB;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\Result\Http\Requests\StoreResultRequest;
+use Modules\Result\Http\Requests\UpdateResultRequest;
 use Modules\Result\Http\Resources\ResultResource;
+use Modules\Result\Repositories\Interfaces\ResultExerciseScoreRepositoryInterface;
 use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
+use Throwable;
 
 class ResultController extends Controller
 {
     private ResultRepositoryInterface $resultRepo;
+    private ResultExerciseScoreRepositoryInterface $resultExerciseScoreRepo;
 
-    public function __construct(ResultRepositoryInterface $resultRepo)
-    {
+    public function __construct(
+        ResultRepositoryInterface $resultRepo,
+        ResultExerciseScoreRepositoryInterface $resultExerciseScoreRepo
+    ) {
         $this->resultRepo = $resultRepo;
+        $this->resultExerciseScoreRepo = $resultExerciseScoreRepo;
     }
 
     /**
@@ -30,6 +38,7 @@ class ResultController extends Controller
     /**
      * @param StoreResultRequest $request
      * @return JsonResponse
+     * @throws Throwable
      */
     public function store(StoreResultRequest $request): JsonResponse
     {
@@ -45,15 +54,25 @@ class ResultController extends Controller
 
         // Save the file
         $path = $file->storeAs('assignments/files', $fileName);
-        $result = $this->resultRepo->create([
-            'student_id' => $request['student_id'],
-            'assignment_id' => $request['assignment_id'],
-            'plagiarism_result' => $request['plagiarism_result'] ?? null,
-            'plagiarism_result_file' =>
-                $request['plagiarism_result_file'] ?? null,
-            'submitted_file' => $request['submitted_file']
-        ]);
+        $result = DB::transaction(function () use ($path, $request) {
+            $result = $this->resultRepo->create([
+                'student_id' => $request['student_id'],
+                'assignment_id' => $request['assignment_id'],
+                'plagiarism_result' => $request['plagiarism_result'] ?? null,
+                'plagiarism_result_file' =>
+                    $request['plagiarism_result_file'] ?? null,
+                'submitted_file' => $path
+            ]);
+            for ($i = 0; $i <= $result->assignment->number_of_exercises; $i++) {
+                $this->resultExerciseScoreRepo->create([
+                    'result_id' => $result->id,
+                    'obtain_marks' => 0,
+                    'serial_number' => $i + 1
+                ]);
+            }
 
+            return $result;
+        });
         return $this->apiResponse(
             [
                 'result' => ResultResource::make(
@@ -65,8 +84,55 @@ class ResultController extends Controller
         );
     }
 
-    public function update(Request $request, $id)
+    /**
+     * @param UpdateResultRequest $request
+     * @param $id
+     * @return JsonResponse
+     */
+    public function update(UpdateResultRequest $request, $id): JsonResponse
     {
-        //
+        if (!$this->resultRepo->findById($id)) {
+            return $this->apiResponse([], 'Result Not Found', 'error', 404);
+        }
+        if ($request->file('feedback_file')) {
+            $file = $request->file('feedback_file');
+
+            // Generate a file name with extension
+            $fileName =
+                'file_' .
+                auth()->user()->id .
+                time() .
+                '.' .
+                $file->getClientOriginalExtension();
+
+            // Save the file
+            $originalFileName = $file->getClientOriginalName();
+            $path = $file->storeAs('result/feedback/files', $fileName);
+        }
+
+        $this->resultRepo->update($id, [
+            'feedback_file' => $path ?? null,
+            'feedback_file_original_name' => $originalFileName ?? null,
+            'waive_marks' => $request['waive_marks'] ? 3 : null
+        ]);
+
+        if ($request->has('scores') && !is_null($request['scores'][0])) {
+            foreach ($request['scores'] as $score) {
+                dump($score['obtain_marks']);
+                $this->resultExerciseScoreRepo->updateScore(
+                    $id,
+                    $score['serial_number'],
+                    $score['obtain_marks']
+                );
+            }
+        }
+        return $this->apiResponse(
+            [
+                'result' => ResultResource::make(
+                    $this->resultRepo->findById($id)
+                )
+            ],
+            'Result updated successfully'
+        );
     }
 }
