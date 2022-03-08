@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
 
-class CreateAssignmentTagsTable extends Migration
+class CreateTagsTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,10 +13,13 @@ class CreateAssignmentTagsTable extends Migration
      */
     public function up()
     {
-        Schema::create('assignment_tags', function (Blueprint $table) {
+        Schema::create('tags', function (Blueprint $table) {
             $table->id();
-            $table->string('name');
-            $table->string('type');
+
+            $table->json('name');
+            $table->json('slug');
+            $table->string('type')->nullable();
+            $table->integer('order_column')->nullable();
             $table->boolean('status')->default(true);
             $table
                 ->foreignId('created_by')
@@ -29,6 +32,17 @@ class CreateAssignmentTagsTable extends Migration
                 ->cascadeOnDelete();
             $table->timestamps();
             $table->softDeletes();
+        });
+
+        Schema::create('taggables', function (Blueprint $table) {
+            $table
+                ->foreignId('tag_id')
+                ->constrained()
+                ->cascadeOnDelete();
+
+            $table->morphs('taggable');
+
+            $table->unique(['tag_id', 'taggable_id', 'taggable_type']);
         });
     }
 

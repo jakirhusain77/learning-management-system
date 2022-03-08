@@ -4,24 +4,26 @@ namespace Modules\AssignmentTag\Entities;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
-use Modules\AssignmentTag\Database\factories\AssignmentTagFactory;
+use Modules\AssignmentTag\Database\factories\TagFactory;
+use Spatie\Tags\Tag as SpatieTag;
 
-class AssignmentTag extends Model
+class Tag extends SpatieTag
 {
     use HasFactory, SoftDeletes;
 
-    public const TagTypeBoth = 'both';
-    public const TagTypeWritten = 'written';
-    public const TagTypeSubjective = 'subjective';
+    public const USER_TAG = 'user';
+    public const ASSIGNMENT_TAG = 'assignment';
 
-    protected $guarded = [];
-
+    public static function getLocale(): string
+    {
+        return 'en';
+    }
+    
     protected static function newFactory()
     {
-        return AssignmentTagFactory::new();
+        return TagFactory::new();
     }
 
     /**
