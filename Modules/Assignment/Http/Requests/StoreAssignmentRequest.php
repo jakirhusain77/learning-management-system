@@ -33,6 +33,12 @@ class StoreAssignmentRequest extends FormRequest
             'topic_content.*.note' => [
                 Rule::requiredIf($this->has('topic_content')),
                 'string'
+            ],
+            'tags' => 'nullable|array',
+            'tags.*.id' => [
+                Rule::requiredIf($this->has('tags')),
+                'integer',
+                'exists:tags,id'
             ]
         ];
     }

@@ -16,6 +16,7 @@ class AssignmentSeeder extends Seeder
     {
         Assignment::factory()
             ->hasStudentAssignments(10)
+            ->hasTags(4, ['type' => 'assignment'])
             ->count(10)
             ->create();
     }

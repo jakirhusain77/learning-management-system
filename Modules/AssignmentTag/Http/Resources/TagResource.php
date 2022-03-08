@@ -20,6 +20,7 @@ class TagResource extends JsonResource
                     'created_at',
                     'updated_at',
                     'deleted_at',
+                    'pivot',
                     'created_by',
                     'updated_by'
                 ])
