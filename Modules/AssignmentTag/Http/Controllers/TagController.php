@@ -11,14 +11,14 @@ use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 
 class TagController extends Controller
 {
-    private TagRepositoryInterface $assignmentTagRepo;
+    private TagRepositoryInterface $tagRepo;
 
     /**
-     * @param TagRepositoryInterface $assignmentTagRepo
+     * @param TagRepositoryInterface $tagRepo
      */
-    public function __construct(TagRepositoryInterface $assignmentTagRepo)
+    public function __construct(TagRepositoryInterface $tagRepo)
     {
-        $this->assignmentTagRepo = $assignmentTagRepo;
+        $this->tagRepo = $tagRepo;
     }
 
     /**
@@ -26,7 +26,7 @@ class TagController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
-        return TagResource::collection($this->assignmentTagRepo->all());
+        return TagResource::collection($this->tagRepo->all());
     }
 
     /**
@@ -36,7 +36,7 @@ class TagController extends Controller
     public function store(StoreAndUpdateRequest $request): JsonResponse
     {
         $request->request->add(['created_by' => auth()->user()->id]);
-        $assignmentTag = $this->assignmentTagRepo->create(
+        $assignmentTag = $this->tagRepo->create(
             $request->only(['type', 'name', 'status', 'created_by'])
         );
 
@@ -54,19 +54,17 @@ class TagController extends Controller
      */
     public function update(StoreAndUpdateRequest $request, $id): JsonResponse
     {
-        if (!$this->assignmentTagRepo->findById($id)) {
+        if (!$this->tagRepo->findById($id)) {
             return $this->apiResponse([], 'Tag Not Found', 'error', 404);
         }
         $request->request->add(['updated_by' => auth()->user()->id]);
-        $this->assignmentTagRepo->update(
+        $this->tagRepo->update(
             $id,
             $request->only(['type', 'name', 'status', 'updated_by'])
         );
         return $this->apiResponse(
             [
-                'tag' => TagResource::make(
-                    $this->assignmentTagRepo->findById($id)
-                )
+                'tag' => TagResource::make($this->tagRepo->findById($id))
             ],
             'Tag updated successfully'
         );

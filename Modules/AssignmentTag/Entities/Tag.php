@@ -15,12 +15,14 @@ class Tag extends SpatieTag
 
     public const USER_TAG = 'user';
     public const ASSIGNMENT_TAG = 'assignment';
+    public const ACTIVE = 1;
+    public const DEACTIVE = 0;
 
     public static function getLocale(): string
     {
         return 'en';
     }
-    
+
     protected static function newFactory()
     {
         return TagFactory::new();

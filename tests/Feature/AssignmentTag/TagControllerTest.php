@@ -43,6 +43,10 @@ class TagControllerTest extends TestCase
         $response->assertStatus(201);
         $this->assertNotNull($response->json('data.tag'));
         $this->assertEquals(
+            'test assignment tag',
+            $response->json('data.tag.name.en')
+        );
+        $this->assertEquals(
             'Tag is created successfully',
             $response->json('message')
         );
@@ -71,7 +75,7 @@ class TagControllerTest extends TestCase
         );
         $this->assertEquals(
             'test assignment tag',
-            $response->json('data.tag.name')
+            $response->json('data.tag.name.en')
         );
         $this->assertEquals(1, $response->json('data.tag.status'));
         $this->assertEquals(
