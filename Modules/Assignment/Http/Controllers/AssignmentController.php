@@ -10,6 +10,7 @@ use Modules\Assignment\Http\Requests\StoreAssignmentRequest;
 use Modules\Assignment\Http\Requests\UpdateAssignmentRequest;
 use Modules\Assignment\Http\Resources\AssignmentResource;
 use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
+use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 use Modules\Topic\Repositories\Interfaces\TopicDocDetailRepositoryInterface;
 use Modules\Topic\Repositories\Interfaces\TopicRepositoryInterface;
 use Throwable;
@@ -19,15 +20,18 @@ class AssignmentController extends Controller
     private AssignmentRepositoryInterface $assignmentRepo;
     private TopicRepositoryInterface $topicRepository;
     private TopicDocDetailRepositoryInterface $topicDocDetailRepo;
+    private TagRepositoryInterface $tagRepo;
 
     public function __construct(
         AssignmentRepositoryInterface $assignmentRepo,
         TopicRepositoryInterface $topicRepository,
-        TopicDocDetailRepositoryInterface $topicDocDetailRepo
+        TopicDocDetailRepositoryInterface $topicDocDetailRepo,
+        TagRepositoryInterface $tagRepo
     ) {
         $this->assignmentRepo = $assignmentRepo;
         $this->topicRepository = $topicRepository;
         $this->topicDocDetailRepo = $topicDocDetailRepo;
+        $this->tagRepo = $tagRepo;
     }
 
     /**
@@ -79,6 +83,11 @@ class AssignmentController extends Controller
                         'note' => $docDetail['link'] ?? null,
                         'created_by' => auth()->user()->id
                     ]);
+                }
+            }
+            if (!empty($request->tags)) {
+                foreach ($request->tags as $tag) {
+                    $assignment->tags()->attach($tag['id'], []);
                 }
             }
             return $assignment;
@@ -146,6 +155,13 @@ class AssignmentController extends Controller
                         'created_by' => auth()->user()->id,
                         'updated_by' => auth()->user()->id
                     ]);
+                }
+
+                if (!empty($request->tags) && !is_null($request->tags[0])) {
+                    $tags = collect($request->tags);
+                    $previousAssignment
+                        ->tags()
+                        ->sync($tags->pluck('id')->toArray());
                 }
             }
         });

@@ -7,16 +7,19 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Modules\Assignment\Database\factories\AssignmentFactory;
+use Modules\AssignmentTag\Entities\Tag;
 use Modules\Course\Entities\Course;
 use Modules\Package\Entities\Package;
 use Modules\Student\Entities\Student;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\Topic\Entities\Topic;
+use Spatie\Tags\HasTags;
 
 class Assignment extends Model
 {
-    use HasFactory;
+    use HasFactory, HasTags;
 
     public const TYPE_SUBJECTIVE = 0;
     public const TYPE_WRITTEN = 1;
@@ -26,9 +29,28 @@ class Assignment extends Model
     public const STATUS_DISABLED = 0;
     protected $guarded = [];
 
+    public static function getTagClassName(): string
+    {
+        return Tag::class;
+    }
+
     protected static function newFactory()
     {
         return AssignmentFactory::new();
+    }
+
+    /**
+     * @return MorphToMany
+     */
+    public function tags(): MorphToMany
+    {
+        return $this->morphToMany(
+            self::getTagClassName(),
+            'taggable',
+            'taggables',
+            null,
+            'tag_id'
+        )->orderBy('order_column');
     }
 
     /**

@@ -6,20 +6,19 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\AssignmentTag\Http\Requests\StoreAndUpdateRequest;
-use Modules\AssignmentTag\Http\Resources\AssignmentTagResource;
-use Modules\AssignmentTag\Repositories\Interfaces\AssignmentTagRepositoryInterface;
+use Modules\AssignmentTag\Http\Resources\TagResource;
+use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 
-class AssignmentTagController extends Controller
+class TagController extends Controller
 {
-    private AssignmentTagRepositoryInterface $assignmentTagRepo;
+    private TagRepositoryInterface $tagRepo;
 
     /**
-     * @param AssignmentTagRepositoryInterface $assignmentTagRepo
+     * @param TagRepositoryInterface $tagRepo
      */
-    public function __construct(
-        AssignmentTagRepositoryInterface $assignmentTagRepo
-    ) {
-        $this->assignmentTagRepo = $assignmentTagRepo;
+    public function __construct(TagRepositoryInterface $tagRepo)
+    {
+        $this->tagRepo = $tagRepo;
     }
 
     /**
@@ -27,9 +26,7 @@ class AssignmentTagController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
-        return AssignmentTagResource::collection(
-            $this->assignmentTagRepo->all()
-        );
+        return TagResource::collection($this->tagRepo->all());
     }
 
     /**
@@ -39,13 +36,13 @@ class AssignmentTagController extends Controller
     public function store(StoreAndUpdateRequest $request): JsonResponse
     {
         $request->request->add(['created_by' => auth()->user()->id]);
-        $assignmentTag = $this->assignmentTagRepo->create(
+        $assignmentTag = $this->tagRepo->create(
             $request->only(['type', 'name', 'status', 'created_by'])
         );
 
         return $this->apiResponse(
-            ['assignment_tag' => AssignmentTagResource::make($assignmentTag)],
-            'Assignment Tag is created successfully',
+            ['tag' => TagResource::make($assignmentTag)],
+            'Tag is created successfully',
             statusCode: 201
         );
     }
@@ -57,26 +54,19 @@ class AssignmentTagController extends Controller
      */
     public function update(StoreAndUpdateRequest $request, $id): JsonResponse
     {
-        if (!$this->assignmentTagRepo->findById($id)) {
-            return $this->apiResponse(
-                [],
-                'Assignment Tag Not Found',
-                'error',
-                404
-            );
+        if (!$this->tagRepo->findById($id)) {
+            return $this->apiResponse([], 'Tag Not Found', 'error', 404);
         }
         $request->request->add(['updated_by' => auth()->user()->id]);
-        $this->assignmentTagRepo->update(
+        $this->tagRepo->update(
             $id,
             $request->only(['type', 'name', 'status', 'updated_by'])
         );
         return $this->apiResponse(
             [
-                'assignment_tag' => AssignmentTagResource::make(
-                    $this->assignmentTagRepo->findById($id)
-                )
+                'tag' => TagResource::make($this->tagRepo->findById($id))
             ],
-            'Assignment Tag updated successfully'
+            'Tag updated successfully'
         );
     }
 }

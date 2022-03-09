@@ -6,7 +6,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 
-class AssignmentTagResource extends JsonResource
+class TagResource extends JsonResource
 {
     /**
      * @param Request $request
@@ -20,6 +20,7 @@ class AssignmentTagResource extends JsonResource
                     'created_at',
                     'updated_at',
                     'deleted_at',
+                    'pivot',
                     'created_by',
                     'updated_by'
                 ])

@@ -4,16 +4,16 @@ namespace Modules\AssignmentTag\Database\factories;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\AssignmentTag\Entities\AssignmentTag;
+use Modules\AssignmentTag\Entities\Tag;
 
-class AssignmentTagFactory extends Factory
+class TagFactory extends Factory
 {
     /**
      * The name of the factory's corresponding model.
      *
      * @var string
      */
-    protected $model = \Modules\AssignmentTag\Entities\AssignmentTag::class;
+    protected $model = Tag::class;
 
     /**
      * Define the model's default state.
@@ -24,9 +24,8 @@ class AssignmentTagFactory extends Factory
     {
         return [
             'type' => $this->faker->randomElement([
-                AssignmentTag::TagTypeBoth,
-                AssignmentTag::TagTypeWritten,
-                AssignmentTag::TagTypeSubjective
+                Tag::USER_TAG,
+                Tag::ASSIGNMENT_TAG
             ]),
             'name' => $this->faker->name,
             'status' => $this->faker->boolean,

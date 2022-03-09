@@ -2,5 +2,5 @@
 Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
     ->group(function () {
-        Route::apiResource('assignment-tags', 'AssignmentTagController');
+        Route::apiResource('tags', 'TagController');
     });

@@ -7,8 +7,8 @@ use App\Repositories\RepositoryClasses\BaseRepository;
 use Illuminate\Support\ServiceProvider;
 use Modules\Assignment\Repositories\Classes\AssignmentRepository;
 use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
-use Modules\AssignmentTag\Repositories\Classes\AssignmentTagRepository;
-use Modules\AssignmentTag\Repositories\Interfaces\AssignmentTagRepositoryInterface;
+use Modules\AssignmentTag\Repositories\Classes\TagRepository;
+use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 use Modules\Course\Repositories\Classes\CourseEvaluatorMappingRepository;
 use Modules\Course\Repositories\Classes\CourseMentorMappingRepository;
 use Modules\Course\Repositories\Classes\CourseRepository;
@@ -116,10 +116,7 @@ class RepositoryServiceProvider extends ServiceProvider
             PackageCourseMappingRepositoryInterface::class,
             PackageCourseMappingRepository::class
         );
-        $this->app->bind(
-            AssignmentTagRepositoryInterface::class,
-            AssignmentTagRepository::class
-        );
+        $this->app->bind(TagRepositoryInterface::class, TagRepository::class);
         $this->app->bind(
             AssignmentRepositoryInterface::class,
             AssignmentRepository::class
