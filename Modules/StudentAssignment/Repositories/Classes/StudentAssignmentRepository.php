@@ -3,6 +3,7 @@
 namespace Modules\StudentAssignment\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
+use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -75,6 +76,32 @@ class StudentAssignmentRepository extends BaseRepository implements
                             request('course_id')
                         );
                     }
+                )
+            )
+            ->when(
+                request('date_from') && request('date_from') !== '',
+                function (Builder $builder) {
+                    $dateFrom = Carbon::make(request('date_from'));
+                    if (request('date_to') && request('date_to') !== '') {
+                        $dateTo = Carbon::make(request('date_to'));
+                        dump($dateFrom, $dateTo);
+                        return $builder->whereBetween('created_at', [
+                            $dateFrom,
+                            $dateTo?->addDays()
+                        ]);
+                    }
+
+                    return $builder->where('created_at', '>', $dateFrom);
+                }
+            )
+            ->when(
+                request('date_to') &&
+                    request('date_to') !== '' &&
+                    !request('date_from'),
+                fn(Builder $builder) => $builder->where(
+                    'created_at',
+                    '<',
+                    Carbon::make(request('date_to'))->addDays()
                 )
             )
             ->when(
@@ -168,6 +195,21 @@ class StudentAssignmentRepository extends BaseRepository implements
                         );
                     }
                 )
+            )
+            ->when(
+                request('date_from') && request('date_to') !== '',
+                static function (Builder $builder) {
+                    if (request('date_to') !== '') {
+                        return $builder->whereBetween('created_at', [
+                            request('date_from'),
+                            request('date_to')
+                        ]);
+                    }
+                    return $builder->whereBetween('created_at', [
+                        request('date_from'),
+                        now()
+                    ]);
+                }
             )
             ->when(
                 request('search') && request('search') !== '',

@@ -14,6 +14,7 @@ use Modules\Course\Http\Resources\CourseResource;
 use Modules\Course\Repositories\Interfaces\CourseEvaluatorMappingRepositoryInterface;
 use Modules\Course\Repositories\Interfaces\CourseMentorMappingRepositoryInterface;
 use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
+use Modules\CourseFaq\Http\Resources\CourseFaqResource;
 
 class CourseController extends Controller
 {
@@ -174,5 +175,17 @@ class CourseController extends Controller
         }
         $this->courseRepo->delete($id);
         return $this->apiResponse([], 'Course deleted successfully');
+    }
+
+    /**
+     * @param $id
+     * @return JsonResponse|AnonymousResourceCollection
+     */
+    public function courseFaqs($id)
+    {
+        if (!($course = $this->courseRepo->findById($id))) {
+            return $this->apiResponse([], 'Course Not Found', 'error', 404);
+        }
+        return CourseFaqResource::collection($course->faqs()->paginate());
     }
 }

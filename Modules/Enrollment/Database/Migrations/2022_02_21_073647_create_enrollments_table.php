@@ -22,6 +22,7 @@ class CreateEnrollmentsTable extends Migration
                 ->cascadeOnDelete();
             $table
                 ->foreignId('batch_id')
+                ->nullable()
                 ->constrained('course_batches', 'id')
                 ->cascadeOnDelete();
             $table->integer('status');
@@ -41,6 +42,7 @@ class CreateEnrollmentsTable extends Migration
                 ->cascadeOnDelete();
             $table
                 ->foreignId('package_id')
+                ->nullable()
                 ->constrained()
                 ->cascadeOnDelete();
             $table->integer('is_certified');

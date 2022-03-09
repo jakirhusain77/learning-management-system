@@ -24,7 +24,7 @@ class CourseSeeder extends Seeder
         $courseCategory = CourseCategory::factory()->create();
         Course::factory()
             ->count(20)
-            ->hasCriteria(10)
+            ->hasCriteria()
             ->hasFaqs(10)
             ->hasEnrollments(10)
             ->hasAssignments(10)

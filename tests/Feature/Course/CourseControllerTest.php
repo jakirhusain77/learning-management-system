@@ -19,11 +19,27 @@ class CourseControllerTest extends TestCase
     /**
      * @test
      */
-    public function itListsAllCoursesInPaginateWay()
+    public function itListsAllCoursesInPaginateWay(): void
     {
         Sanctum::actingAs(User::factory()->create());
         app(DatabaseSeeder::class)->call(CourseSeeder::class);
         $response = $this->get(route('course.index'));
+        $response->assertOk();
+        $response->assertJsonCount(15, 'data');
+        $this->assertNotNull($response->json('meta.total'));
+        $this->assertNotNull($response->json('meta'));
+    }
+
+    /**
+     * @test
+     */
+    public function itListsAllCourseFaqsInPaginateWay(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $course = Course::factory()
+            ->hasFaqs(15)
+            ->create();
+        $response = $this->get(route('course.faqs', $course->id));
         $response->assertOk();
         $response->assertJsonCount(15, 'data');
         $this->assertNotNull($response->json('meta.total'));
@@ -133,7 +149,7 @@ class CourseControllerTest extends TestCase
     /**
      * @test
      */
-    public function itChecksThatWhenTheCourseIsNotFoundItSendsA404Response()
+    public function itChecksThatWhenTheCourseIsNotFoundItSendsA404Response(): void
     {
         $user = User::factory()->create();
         $courseCategory = CourseCategory::factory()->create();

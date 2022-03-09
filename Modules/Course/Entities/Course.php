@@ -3,10 +3,11 @@
 namespace Modules\Course\Entities;
 
 use App\Models\User;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Course\Database\factories\CourseFactory;
@@ -115,11 +116,11 @@ class Course extends Model
     }
 
     /**
-     * @return HasMany
+     * @return HasOne
      */
-    public function criteria(): HasMany
+    public function criteria(): HasOne
     {
-        return $this->hasMany(CourseCriteria::class);
+        return $this->hasOne(CourseCriteria::class);
     }
 
     /**

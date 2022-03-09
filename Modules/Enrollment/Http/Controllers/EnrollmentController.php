@@ -3,6 +3,7 @@
 namespace Modules\Enrollment\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Maatwebsite\Excel\Excel;
 use Modules\Enrollment\Entities\Enrollment;
@@ -55,16 +56,7 @@ class EnrollmentController extends Controller
                 $request['email']
             )
         ) {
-            $enrollment = $this->enrollmentRepo->create([
-                'course_id' => $request['course_id'],
-                'batch_id' => $request['batch_id'],
-                'enrollment_code' => $this->generateEnrollmentCode(),
-                'student_id' => $student->id,
-                'package_id' => $request['package_id'],
-                'status' => Enrollment::ACTIVE,
-                'is_certified' => Enrollment::NOT_CERTIFIED,
-                'created_by' => $request['created_by']
-            ]);
+            $enrollment = $this->createEnrollment($request, $student);
             return $this->apiResponse(
                 [
                     'enrollment' => EnrollmentResource::make($enrollment)
@@ -84,16 +76,8 @@ class EnrollmentController extends Controller
             'created_by' => auth()->user()->id
         ]);
 
-        $enrollment = $this->enrollmentRepo->create([
-            'course_id' => $request['course_id'],
-            'batch_id' => $request['batch_id'],
-            'enrollment_code' => $this->generateEnrollmentCode(),
-            'student_id' => $student->id,
-            'package_id' => $request['package_id'],
-            'status' => Enrollment::ACTIVE,
-            'is_certified' => Enrollment::NOT_CERTIFIED,
-            'created_by' => $request['created_by']
-        ]);
+        $enrollment = $this->createEnrollment($request, $student);
+        
         return $this->apiResponse(
             [
                 'enrollment' => EnrollmentResource::make($enrollment)
@@ -124,7 +108,7 @@ class EnrollmentController extends Controller
         $request->request->add(['updated_by' => auth()->user()->id]);
         $this->enrollmentRepo->update(
             $id,
-            $request->only('status', 'package_id', 'updated_by')
+            $request->only('status', 'updated_by')
         );
 
         return $this->apiResponse(
@@ -144,5 +128,24 @@ class EnrollmentController extends Controller
             'enrollments.csv',
             Excel::CSV
         );
+    }
+
+    /**
+     * @param $request
+     * @param $student
+     * @return Model
+     */
+    public function createEnrollment($request, $student): Model
+    {
+        return $this->enrollmentRepo->create([
+            'course_id' => $request['course_id'],
+            'bootcamp_name' => $request['bootcamp_name'] ?? null,
+            'enrollment_code' => $this->generateEnrollmentCode(),
+            'student_id' => $student->id,
+            'package_id' => $request['package_id'] ?? null,
+            'status' => Enrollment::ACTIVE,
+            'is_certified' => Enrollment::NOT_CERTIFIED,
+            'created_by' => $request['created_by']
+        ]);
     }
 }

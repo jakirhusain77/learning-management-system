@@ -23,6 +23,6 @@ class TopicController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
-        return TopicResource::collection($this->topicRepo->all());
+        return TopicResource::collection($this->topicRepo->allWithSearch());
     }
 }
