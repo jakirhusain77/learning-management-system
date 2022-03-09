@@ -3,6 +3,8 @@
 namespace Modules\Topic\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Modules\Topic\Entities\Topic;
 use Modules\Topic\Repositories\Interfaces\TopicRepositoryInterface;
 
@@ -16,5 +18,31 @@ class TopicRepository extends BaseRepository implements TopicRepositoryInterface
     public function __construct(Topic $model)
     {
         parent::__construct($model);
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @param int $count
+     * @return LengthAwarePaginator
+     */
+    public function allWithSearch(
+        array $columns = ['*'],
+        array $relations = [],
+        int $count = 15
+    ): LengthAwarePaginator {
+        return $this->model
+            ->query()
+            ->when(
+                request('search') && request('search') !== '',
+                fn(Builder $builder) => $builder->where(
+                    'title',
+                    'LIKE',
+                    '%' . request('search') . '%'
+                )
+            )
+            ->with($relations)
+            ->latest()
+            ->paginate($count, $columns);
     }
 }

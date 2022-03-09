@@ -3,14 +3,11 @@
 namespace Modules\CourseFaq\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\CourseFaq\Http\Requests\Store;
 use Modules\CourseFaq\Http\Resources\CourseFaqResource;
 use Modules\CourseFaq\Repositories\Interfaces\CourseFaqRepositoryInterface;
-use project\Controller\TodoController;
 
 class CourseFaqController extends Controller
 {
@@ -49,7 +46,7 @@ class CourseFaqController extends Controller
      * @param $id
      * @return JsonResponse
      */
-    public function update(Store $request, $id)
+    public function update(Store $request, $id): JsonResponse
     {
         if (!$this->courseFaqRepo->findById($id)) {
             return $this->apiResponse([], 'Course Faq Not Found', 'error', 404);

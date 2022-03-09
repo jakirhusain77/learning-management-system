@@ -8,6 +8,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use JsonSerializable;
 use Modules\CourseCategory\Http\Resources\CourseCategoryResponse;
+use Modules\CourseCriteria\Http\Resources\CourseCriteriaResourse;
 
 class CourseResource extends JsonResource
 {
@@ -80,7 +81,8 @@ class CourseResource extends JsonResource
                 'id',
                 'first_name',
                 'last_name'
-            )
+            ),
+            'criteria' => CourseCriteriaResourse::make($this->criteria)
         ];
     }
 }

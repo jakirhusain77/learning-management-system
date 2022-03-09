@@ -17,12 +17,12 @@ class StoreEnrollmentRequest extends FormRequest
                 'required',
                 Rule::in([Enrollment::PENDING, Enrollment::ACTIVE])
             ],
-            'email' => ['required'],
-            'phone' => ['required'],
+            'email' => ['required', 'email'],
+            'phone' => ['required', 'string'],
             'password' => ['required', Rules\Password::defaults()],
             'name' => ['required', 'string', 'max:255'],
-            'package_id' => ['required', 'exists:packages,id'],
-            'batch_id' => ['required', 'exists:course_batches,id']
+            'package_id' => ['nullable', 'exists:packages,id'],
+            'bootcamp_name' => ['nullable', 'string', 'max:255']
         ];
     }
 

@@ -1,6 +1,13 @@
 <?php
+
+use Modules\Course\Http\Controllers\CourseController;
+
 Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
     ->group(function () {
         Route::apiResource('course', 'CourseController');
+        Route::get('/{course}/faqs', [
+            CourseController::class,
+            'courseFaqs'
+        ])->name('course.faqs');
     });

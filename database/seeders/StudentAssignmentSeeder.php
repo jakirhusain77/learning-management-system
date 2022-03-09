@@ -16,13 +16,30 @@ class StudentAssignmentSeeder extends Seeder
      */
     public function run()
     {
-        $enrollment = Enrollment::factory()->create();
         $user = User::factory()->create();
         StudentAssignment::factory()
-            ->count(10)
+            ->forAssignment()
+            ->forEnrollment()
+            ->count(5)
             ->create([
-                'enrollment_id' => $enrollment,
-                'created_by' => $user
+                'created_by' => $user,
+                'created_at' => now()->subDays(10)
+            ]);
+        StudentAssignment::factory()
+            ->forAssignment()
+            ->forEnrollment()
+            ->count(5)
+            ->create([
+                'created_by' => $user,
+                'created_at' => now()->subDays(9)
+            ]);
+        StudentAssignment::factory()
+            ->forAssignment()
+            ->forEnrollment()
+            ->count(5)
+            ->create([
+                'created_by' => $user,
+                'created_at' => now()->subDays(8)
             ]);
     }
 }
