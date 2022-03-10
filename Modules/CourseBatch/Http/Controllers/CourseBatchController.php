@@ -4,10 +4,10 @@ namespace Modules\CourseBatch\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
-use Modules\CourseBatch\Http\Requests\StoreAndUpdate;
+use Modules\CourseBatch\Http\Requests\StoreRequest;
+use Modules\CourseBatch\Http\Requests\UpdateRequest;
 use Modules\CourseBatch\Http\Resources\CourseBatchResource;
 use Modules\CourseBatch\Repositories\Interfaces\CourseBatchesRepositoryInterface;
 
@@ -30,13 +30,15 @@ class CourseBatchController extends Controller
     }
 
     /**
-     * @param StoreAndUpdate $request
+     * @param StoreRequest $request
      * @return JsonResponse
      */
-    public function store(StoreAndUpdate $request): JsonResponse
+    public function store(StoreRequest $request): JsonResponse
     {
         $request->request->add(['added_by' => auth()->user()->id]);
-        $courseBatch = $this->courseBatchesRepo->create($request->all());
+        $courseBatch = $this->courseBatchesRepo->create(
+            $request->only(['batch_date', 'status', 'added_by'])
+        );
         return $this->apiResponse(
             ['course_batch' => CourseBatchResource::make($courseBatch)],
             'Course batch created successfully',
@@ -45,11 +47,11 @@ class CourseBatchController extends Controller
     }
 
     /**
-     * @param StoreAndUpdate $request
+     * @param UpdateRequest $request
      * @param $id
      * @return JsonResponse
      */
-    public function update(StoreAndUpdate $request, $id): JsonResponse
+    public function update(UpdateRequest $request, $id): JsonResponse
     {
         if (!$this->courseBatchesRepo->findById($id)) {
             return $this->apiResponse(
@@ -61,7 +63,10 @@ class CourseBatchController extends Controller
         }
 
         $request->request->add(['updated_by' => auth()->user()->id]);
-        $this->courseBatchesRepo->update($id, $request->all());
+        $this->courseBatchesRepo->update(
+            $id,
+            $request->only(['batch_date', 'status', 'updated_by'])
+        );
         return $this->apiResponse(
             [
                 'course_batch' => CourseBatchResource::make(

@@ -15,7 +15,7 @@ class CourseBatchSeeder extends Seeder
     public function run()
     {
         CourseBatch::factory()
-            ->count(50)
+            ->count(10)
             ->create();
     }
 }

@@ -4,7 +4,7 @@ namespace Modules\CourseBatch\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class StoreAndUpdate extends FormRequest
+class StoreRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -24,7 +24,8 @@ class StoreAndUpdate extends FormRequest
     public function rules()
     {
         return [
-            'batch_date' => 'required|date',
+            'batch_date' =>
+                'required|string|max:255|unique:course_batches,batch_date',
             'status' => 'required|boolean'
         ];
     }
