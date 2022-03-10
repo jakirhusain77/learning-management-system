@@ -21,7 +21,22 @@ class ResultSeeder extends Seeder
             ->each(function ($result) {
                 for (
                     $i = 0;
-                    $i <= $result->assignment->number_of_exercises;
+                    $i <= $result->student_assignment->number_of_exercises;
+                    $i++
+                ) {
+                    ResultExerciseScore::factory()->create([
+                        'result_id' => $result->id,
+                        'serial_number' => $i + 1
+                    ]);
+                }
+            });
+        Result::factory()
+            ->count(30)
+            ->create(['is_review_done' => true, 'evaluation_date' => now()])
+            ->each(function ($result) {
+                for (
+                    $i = 0;
+                    $i <= $result->student_assignment->number_of_exercises;
                     $i++
                 ) {
                     ResultExerciseScore::factory()->create([

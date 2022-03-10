@@ -7,7 +7,6 @@ use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\UserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Facades\Hash;
 use Laravel\Sanctum\Sanctum;
 use Tests\TestCase;
 
@@ -18,7 +17,7 @@ class UsersTest extends TestCase
     /**
      * @test
      */
-    public function itListsAllUsersInPaginateWay()
+    public function itListsAllUsersInPaginateWay(): void
     {
         app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
         $user = User::factory()->create();
@@ -38,7 +37,7 @@ class UsersTest extends TestCase
     /**
      * @test
      */
-    public function itChecksThatUserCanBeStored()
+    public function itChecksThatUserCanBeStored(): void
     {
         app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
         app(DatabaseSeeder::class)->call(UserSeeder::class);
@@ -69,7 +68,7 @@ class UsersTest extends TestCase
     /**
      * @test
      */
-    public function itChecksThatUserCanBeUpdated()
+    public function itChecksThatUserCanBeUpdated(): void
     {
         app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
         app(DatabaseSeeder::class)->call(UserSeeder::class);
@@ -121,7 +120,7 @@ class UsersTest extends TestCase
         $this->assertEquals('IN', $response->json('data.user.country_code'));
     }
 
-    public function test_user_can_be_deleted()
+    public function test_user_can_be_deleted(): void
     {
         app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
         app(DatabaseSeeder::class)->call(UserSeeder::class);
@@ -131,9 +130,9 @@ class UsersTest extends TestCase
         Sanctum::actingAs($user);
         $userForDeleting = User::query()->first();
         $this->delete(route('users.destroy', $userForDeleting->id));
-        $this->assertEquals(
-            User::USER_DISABLED,
-            $userForDeleting->fresh()->status
-        );
+        $this->assertSoftDeleted('users', [
+            'id' => $userForDeleting->id,
+            'email' => $userForDeleting->email
+        ]);
     }
 }

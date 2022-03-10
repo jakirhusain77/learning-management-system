@@ -4,6 +4,8 @@ namespace Modules\User\Repositories\RepositoryClasses;
 
 use App\Models\User;
 use App\Repositories\RepositoryClasses\BaseRepository;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 
 class UserRepository extends BaseRepository implements UserRepositoryInterface
@@ -19,35 +21,38 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
     }
 
     /**
-     * @param $search
      * @param array|string[] $columns
-     * @param int $rows
-     * @return \Illuminate\Contracts\Pagination\LengthAwarePaginator|mixed
+     * @param array $relations
+     * @param int $count
+     * @return LengthAwarePaginator
      */
     public function allWithSearch(
-        $search,
         array $columns = ['*'],
-        int $rows = 15
-    ) {
-        if ($search !== '') {
-            return $this->model
-                ->query()
-                ->with(['roles'])
-                ->where('status', '!=', 'D')
-                ->where('username', 'like', '%' . $search . '%')
-                ->orwhere('id', 'like', '%' . $search . '%')
-                ->orwhere('email', 'like', '%' . $search . '%')
-                ->orwhere('name', 'like', '%' . $search . '%')
-                ->latest()
-                ->paginate(15, $columns);
-        }
-
+        array $relations = [],
+        int $count = 15
+    ): LengthAwarePaginator {
         return $this->model
             ->query()
             ->with(['roles'])
-            ->where('status', '!=', 'D')
+            ->where('status', '!=', User::USER_DISABLED)
+            ->when(
+                request('search') && request('search') !== '',
+                fn(Builder $builder) => $builder
+                    ->where('id', 'like', '%' . request('search') . '%')
+                    ->orWhere('email', 'like', '%' . request('search') . '%')
+                    ->orWhere(
+                        'first_name',
+                        'like',
+                        '%' . request('search') . '%'
+                    )
+                    ->orWhere(
+                        'last_name',
+                        'like',
+                        '%' . request('search') . '%'
+                    )
+            )
             ->latest()
-            ->paginate($rows, $columns);
+            ->paginate($count, $columns);
     }
 
     public function changeStatusDisabled($id)

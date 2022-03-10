@@ -4,6 +4,7 @@ namespace Modules\Assignment\Database\factories;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Modules\Assignment\Entities\Assignment;
 use Modules\Course\Entities\Course;
 use Modules\Package\Entities\Package;
 use Modules\Topic\Entities\Topic;
@@ -15,7 +16,7 @@ class AssignmentFactory extends Factory
      *
      * @var string
      */
-    protected $model = \Modules\Assignment\Entities\Assignment::class;
+    protected $model = Assignment::class;
 
     /**
      * Define the model's default state.
@@ -29,7 +30,7 @@ class AssignmentFactory extends Factory
             'topic_id' => Topic::factory(),
             'assignment_code' => 'AL-' . $course->id,
             'assignment_download_file' => $this->faker->imageUrl(),
-            'assignment_type' => $this->faker->numberBetween(0, 2),
+            'assignment_type' => Assignment::TYPE_WRITTEN,
             'plagiarism' => $this->faker->boolean(),
             'word_count' => $this->faker->numberBetween(500, 3400),
             'ref_assignment_no' => $this->faker->numberBetween(10, 200),

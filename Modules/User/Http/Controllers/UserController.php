@@ -4,8 +4,8 @@ namespace Modules\User\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Http\Traits\ActivityLog;
-use App\Models\User;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Modules\User\Http\Requests\Store;
@@ -28,9 +28,12 @@ class UserController extends Controller
         $this->userRepository = $userRepository;
     }
 
-    public function index()
+    /**
+     * @return AnonymousResourceCollection
+     */
+    public function index(): AnonymousResourceCollection
     {
-        return UserResource::collection($this->userRepository->all());
+        return UserResource::collection($this->userRepository->allWithSearch());
     }
 
     /**
@@ -118,7 +121,7 @@ class UserController extends Controller
         if (!$this->userRepository->findById($id)) {
             return $this->apiResponse([], 'User Not Found', 'error', 404);
         }
-        $this->userRepository->changeStatusDisabled($id);
+        $this->userRepository->delete($id);
         return $this->apiResponse([], 'User deleted successfully');
     }
 

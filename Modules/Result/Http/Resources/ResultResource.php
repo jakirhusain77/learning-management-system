@@ -31,7 +31,16 @@ class ResultResource extends JsonResource
                 'first_name',
                 'last_name'
             ),
-            'assignment' => StudentAssignmentResource::make($this->assignment),
+            'student_assignment' => $this->student_assignment->only(
+                'id',
+                'enrollment_id',
+                'assignment_id',
+                'submission_last_date',
+                'submit_counter',
+                'status',
+                'number_of_exercises',
+                'mandatory'
+            ),
             'student' => StudentResource::make($this->student),
             'result_scores' => ResultExerciseScoresResource::collection(
                 $this->resultExerciseScores

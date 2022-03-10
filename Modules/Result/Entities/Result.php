@@ -28,9 +28,9 @@ class Result extends Model
     /**
      * @return BelongsTo
      */
-    public function assignment(): BelongsTo
+    public function student_assignment(): BelongsTo
     {
-        return $this->belongsTo(StudentAssignment::class);
+        return $this->belongsTo(StudentAssignment::class, 'assignment_id');
     }
 
     /**
