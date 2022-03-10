@@ -84,7 +84,6 @@ class StudentAssignmentRepository extends BaseRepository implements
                     $dateFrom = Carbon::make(request('date_from'));
                     if (request('date_to') && request('date_to') !== '') {
                         $dateTo = Carbon::make(request('date_to'));
-                        dump($dateFrom, $dateTo);
                         return $builder->whereBetween('created_at', [
                             $dateFrom,
                             $dateTo?->addDays()
@@ -197,19 +196,30 @@ class StudentAssignmentRepository extends BaseRepository implements
                 )
             )
             ->when(
-                request('date_from') && request('date_to') !== '',
-                static function (Builder $builder) {
-                    if (request('date_to') !== '') {
+                request('date_from') && request('date_from') !== '',
+                function (Builder $builder) {
+                    $dateFrom = Carbon::make(request('date_from'));
+                    if (request('date_to') && request('date_to') !== '') {
+                        $dateTo = Carbon::make(request('date_to'));
+                        dump($dateFrom, $dateTo);
                         return $builder->whereBetween('created_at', [
-                            request('date_from'),
-                            request('date_to')
+                            $dateFrom,
+                            $dateTo?->addDays()
                         ]);
                     }
-                    return $builder->whereBetween('created_at', [
-                        request('date_from'),
-                        now()
-                    ]);
+
+                    return $builder->where('created_at', '>', $dateFrom);
                 }
+            )
+            ->when(
+                request('date_to') &&
+                    request('date_to') !== '' &&
+                    !request('date_from'),
+                fn(Builder $builder) => $builder->where(
+                    'created_at',
+                    '<',
+                    Carbon::make(request('date_to'))->addDays()
+                )
             )
             ->when(
                 request('search') && request('search') !== '',

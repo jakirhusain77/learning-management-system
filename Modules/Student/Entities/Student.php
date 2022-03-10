@@ -6,7 +6,9 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Laravel\Sanctum\HasApiTokens;
+use Modules\Result\Entities\Result;
 use Modules\Student\Database\factories\StudentFactory;
 
 class Student extends Model
@@ -17,12 +19,6 @@ class Student extends Model
     public const DISABLED = 2;
     public const ACTIVE = 1;
     protected $guarded = [];
-
-    protected static function newFactory()
-    {
-        return StudentFactory::new();
-    }
-
     protected $hidden = ['password', 'remember_token'];
     protected $casts = [
         'status' => 'integer',
@@ -30,6 +26,11 @@ class Student extends Model
         'forum_token_time' => 'datetime',
         'last_login' => 'datetime'
     ];
+
+    protected static function newFactory()
+    {
+        return StudentFactory::new();
+    }
 
     /**
      * @return BelongsTo
@@ -45,5 +46,13 @@ class Student extends Model
     public function updater(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function results(): HasMany
+    {
+        return $this->hasMany(Result::class);
     }
 }

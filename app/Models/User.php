@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
-use Modules\AssignmentTag\Entities\AssignmentTag;
+use Modules\AssignmentTag\Entities\Tag;
 use Modules\Course\Entities\Course;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\CourseCategory\Entities\CourseCategory;
@@ -74,9 +74,9 @@ class User extends Authenticatable
     /**
      * @return HasMany
      */
-    public function assignmentTags(): HasMany
+    public function tags(): HasMany
     {
-        return $this->hasMany(AssignmentTag::class, 'created_by');
+        return $this->hasMany(Tag::class, 'created_by');
     }
 
     /**

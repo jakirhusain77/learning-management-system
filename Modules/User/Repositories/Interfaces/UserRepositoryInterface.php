@@ -2,19 +2,21 @@
 
 namespace Modules\User\Repositories\Interfaces;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+
 interface UserRepositoryInterface
 {
     /**
-     * @param $search
      * @param array|string[] $columns
-     * @param int $rows
-     * @return mixed
+     * @param array $relations
+     * @param int $count
+     * @return LengthAwarePaginator
      */
     public function allWithSearch(
-        $search,
         array $columns = ['*'],
-        int $rows = 15
-    );
+        array $relations = [],
+        int $count = 15
+    ): LengthAwarePaginator;
 
     /**
      * @param $id
