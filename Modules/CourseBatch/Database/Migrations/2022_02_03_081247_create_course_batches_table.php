@@ -15,7 +15,7 @@ class CreateCourseBatchesTable extends Migration
     {
         Schema::create('course_batches', function (Blueprint $table) {
             $table->id();
-            $table->date('batch_date');
+            $table->string('batch_date')->unique();
             $table
                 ->foreignId('added_by')
                 ->constrained('users', 'id')

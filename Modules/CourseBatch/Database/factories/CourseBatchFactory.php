@@ -24,7 +24,10 @@ class CourseBatchFactory extends Factory
     {
         return [
             'status' => $this->faker->boolean(),
-            'batch_date' => $this->faker->date(),
+            'batch_date' =>
+                $this->faker->monthName .
+                '-' .
+                $this->faker->numberBetween(2000, 100000000),
             'added_by' => User::factory()->create()
         ];
     }

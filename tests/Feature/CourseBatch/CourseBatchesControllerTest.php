@@ -16,7 +16,7 @@ class CourseBatchesControllerTest extends TestCase
     /**
      * @test
      */
-    public function itListsAllCourseBatchesInPaginateWay()
+    public function itListsAllCourseBatchesInPaginateWay(): void
     {
         Sanctum::actingAs(User::factory()->create());
 
@@ -39,7 +39,7 @@ class CourseBatchesControllerTest extends TestCase
 
         $response = $this->post(route('course-batches.store'), [
             'status' => 1,
-            'batch_date' => '2022-01-18'
+            'batch_date' => 'JAN-2020'
         ]);
 
         $response->assertStatus(201);
@@ -59,17 +59,12 @@ class CourseBatchesControllerTest extends TestCase
         $user = User::factory()->create();
         Sanctum::actingAs($user);
 
-        $courseBatch = $this->post(route('course-batches.store'), [
-            'status' => 1,
-            'batch_date' => '2022-01-18'
-        ]);
+        $courseBatch = CourseBatch::factory()->create();
 
         $response = $this->put(
-            route(
-                'course-batches.update',
-                $courseBatch->json('data.course_batch.id')
-            ),
+            route('course-batches.update', $courseBatch->id),
             [
+                'batch_id' => $courseBatch->id,
                 'status' => 0,
                 'batch_date' => '2022-01-20'
             ]
@@ -91,14 +86,16 @@ class CourseBatchesControllerTest extends TestCase
     /**
      * @test
      */
-    public function itChecksThatWhenTheCourseBatchIsNotFoundItSendsA404Response()
+    public function itChecksThatWhenTheCourseBatchIsNotFoundItSendsA404Response(): void
     {
         $user = User::factory()->create();
         Sanctum::actingAs($user);
+        $courseBatch = CourseBatch::factory()->create();
 
-        $response = $this->put(route('course-batches.update', 1268376), [
+        $response = $this->put(route('course-batches.update', 3456789), [
+            'batch_id' => $courseBatch->id,
             'status' => 0,
-            'batch_date' => '2022-01-20'
+            'batch_date' => 'FEB-2020'
         ]);
 
         $response->assertStatus(404);
