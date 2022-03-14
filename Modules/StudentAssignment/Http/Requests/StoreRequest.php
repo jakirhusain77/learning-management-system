@@ -11,7 +11,8 @@ class StoreRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'enrollment_id' => ['required', 'exists:enrollments,id'],
+            'enrollment_ids' => ['required', 'array'],
+            'enrollment_ids.*' => ['required', 'exists:enrollments,id'],
             'submission_last_date' => ['required', 'date', 'date_format:Y-m-d'],
             'number_of_exercises' => ['required', 'numeric', 'min:1', 'max:10'],
             'course_id' => 'required|exists:courses,id',
@@ -34,5 +35,16 @@ class StoreRequest extends FormRequest
     public function authorize(): bool
     {
         return true;
+    }
+
+    public function messages()
+    {
+        return [
+            'enrollment_ids.required' => 'Enrollment IDs must be provided',
+            'enrollment_ids.array' => 'Enrollment IDs must be an array',
+            'enrollment_ids.*.required' => 'Enrollment IDs must be provided',
+            'enrollment_ids.*.exists' =>
+                'Enrollment IDs should exist in enrollments table'
+        ];
     }
 }

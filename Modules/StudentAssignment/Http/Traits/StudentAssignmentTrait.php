@@ -28,13 +28,17 @@ trait StudentAssignmentTrait
 
     /**
      * @param $request
+     * @param $enrollmentId
      * @param $assignmentId
      * @return Model
      */
-    public function createStudentAssignment($request, $assignmentId): Model
-    {
+    public function createStudentAssignment(
+        $request,
+        $enrollmentId,
+        $assignmentId
+    ): Model {
         return $this->studentAssignmentRepo->create([
-            'enrollment_id' => $request['enrollment_id'],
+            'enrollment_id' => $enrollmentId,
             'assignment_id' => $assignmentId,
             'submission_last_date' => $request['submission_last_date'],
             'number_of_exercises' => $request['number_of_exercises'],

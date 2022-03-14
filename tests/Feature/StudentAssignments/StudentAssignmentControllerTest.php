@@ -275,10 +275,16 @@ class StudentAssignmentControllerTest extends TestCase
     {
         Sanctum::actingAs(User::factory()->create());
         $enrollment = Enrollment::factory()->create();
+        $enrollment1 = Enrollment::factory()->create();
+        $enrollment2 = Enrollment::factory()->create();
         $package = Package::factory()->create();
         $course = Course::factory()->create();
         $response = $this->post(route('student-assignments.store'), [
-            'enrollment_id' => $enrollment->id,
+            'enrollment_ids' => [
+                $enrollment->id,
+                $enrollment1->id,
+                $enrollment2->id
+            ],
             'submission_last_date' => '2022-01-19',
             'number_of_exercises' => 7,
             'course_id' => $course->id,
@@ -289,24 +295,12 @@ class StudentAssignmentControllerTest extends TestCase
             'word_count' => 1500
         ]);
         $response->assertStatus(201);
-        $this->assertNotNull($response->json('data.student_assignment'));
+        $this->assertDatabaseCount('student_assignments', 3);
+        $this->assertEquals('success', $response->json('status'));
         $this->assertEquals(
-            'Student Assignment created successfully',
+            'Student Assignments created successfully',
             $response->json('message')
         );
-        $this->assertEquals(
-            $enrollment->id,
-            $response->json('data.student_assignment.enrollment.id')
-        );
-        $this->assertEquals(
-            StudentAssignment::STATUS_ACTIVE,
-            $response->json('data.student_assignment.status')
-        );
-        $this->assertEquals(
-            7,
-            $response->json('data.student_assignment.number_of_exercises')
-        );
-        $this->assertEquals('success', $response->json('status'));
     }
 
     /**

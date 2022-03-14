@@ -56,6 +56,8 @@ class StudentAssignmentController extends Controller
     public function store(StoreRequest $request): JsonResponse
     {
         $request->request->add(['created_by' => auth()->user()->id]);
+
+        // If we found a topic then
         if (
             $topic = $this->topicRepo->find(
                 'title',
@@ -67,39 +69,35 @@ class StudentAssignmentController extends Controller
                 $request
             ) {
                 $assignment = $this->createAssignment($request, $topic->id);
-                return $this->createStudentAssignment(
-                    $request,
-                    $assignment->id
-                );
+                foreach ($request['enrollment_ids'] as $id) {
+                    $this->createStudentAssignment(
+                        $request,
+                        $id,
+                        $assignment->id
+                    );
+                }
             });
             return $this->apiResponse(
-                [
-                    'student_assignment' => StudentAssignmentResource::make(
-                        $studentAssignment
-                    )
-                ],
-                'Student Assignment created successfully',
+                [],
+                'Student Assignments created successfully',
                 statusCode: 201
             );
         }
 
+        // If we didn't find a topic then
         $studentAssignment = DB::transaction(function () use ($request) {
             $topic = $this->topicRepo->create([
                 'title' => $request['assignment_topic'],
                 'created_by' => $request['created_by']
             ]);
             $assignment = $this->createAssignment($request, $topic->id);
-            return $this->createStudentAssignment($request, $assignment->id);
+            foreach ($request['enrollment_ids'] as $id) {
+                $this->createStudentAssignment($request, $id, $assignment->id);
+            }
         });
         return $this->apiResponse(
-            [
-                'student_assignment' => StudentAssignmentResource::make(
-                    $this->studentAssignmentRepo->findById(
-                        $studentAssignment->id
-                    )
-                )
-            ],
-            'Student Assignment created successfully',
+            [],
+            'Student Assignments created successfully',
             statusCode: 201
         );
     }
