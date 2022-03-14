@@ -6,6 +6,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
     ->group(function () {
         Route::apiResource('enrollments', 'EnrollmentController');
+        Route::post('/enrollments/package', [
+            EnrollmentController::class,
+            'storePackage'
+        ])->name('enrollments.package.store');
         Route::get('/enrollments/export/csv', [
             EnrollmentController::class,
             'export'

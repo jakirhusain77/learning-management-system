@@ -9,6 +9,7 @@ use Modules\Course\Entities\Course;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Package\Entities\Package;
+use Modules\Student\Entities\Student;
 use Tests\TestCase;
 
 class EnrollmentControllerTest extends TestCase
@@ -160,7 +161,7 @@ class EnrollmentControllerTest extends TestCase
     {
         Sanctum::actingAs(User::factory()->create());
         $course = Course::factory()->create();
-        $package = Package::factory()->create();
+        $batch = CourseBatch::factory()->create();
         $response = $this->post(route('enrollments.store'), [
             'course_id' => $course->id,
             'status' => Enrollment::ACTIVE,
@@ -168,7 +169,7 @@ class EnrollmentControllerTest extends TestCase
             'phone' => '+12893712983',
             'password' => 'password',
             'name' => 'Umair Raza',
-            'package_id' => $package->id,
+            'batch_id' => $batch->id,
             'bootcamp_name' => 'Test boot camp'
         ]);
 
@@ -180,8 +181,8 @@ class EnrollmentControllerTest extends TestCase
         );
         $this->assertEquals('success', $response->json('status'));
         $this->assertEquals(
-            $package->id,
-            $response->json('data.enrollment.package.id')
+            $batch->id,
+            $response->json('data.enrollment.batch.id')
         );
         $this->assertEquals(
             $course->id,
@@ -191,6 +192,30 @@ class EnrollmentControllerTest extends TestCase
             'Test boot camp',
             $response->json('data.enrollment.bootcamp_name')
         );
+    }
+
+    /**
+     * @test
+     */
+    public function itCheckThatPackageEnrollmentCanBeStored(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $student = Student::factory()->create();
+        $package = Package::factory()
+            ->hasCourses(10)
+            ->create();
+        $response = $this->post(route('enrollments.package.store'), [
+            'package_id' => $package->id,
+            'student_id' => $student->id
+        ]);
+
+        $response->assertStatus(201);
+        $this->assertEquals(
+            'Enrollments created successfully',
+            $response->json('message')
+        );
+        $this->assertDatabaseCount('enrollments', 10);
+        $this->assertEquals('success', $response->json('status'));
     }
 
     /**
