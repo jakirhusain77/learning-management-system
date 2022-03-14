@@ -25,8 +25,8 @@ class StudentFactory extends Factory
         return [
             'reg_code' => 'AL-' . $this->faker->unique()->randomNumber(),
             'full_name' => $this->faker->name(),
-            'email' => $this->faker->safeEmail(),
-            'phone' => $this->faker->phoneNumber(),
+            'email' => $this->faker->unique()->safeEmail(),
+            'phone' => $this->faker->unique()->phoneNumber(),
             'password' =>
                 '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi',
             'status' => $this->faker->randomElement([

@@ -7,6 +7,8 @@ use DB;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Maatwebsite\Excel\Excel;
+use Modules\Result\Exports\ResultExport;
 use Modules\Result\Http\Requests\StoreResultRequest;
 use Modules\Result\Http\Requests\UpdateResultRequest;
 use Modules\Result\Http\Resources\ResultResource;
@@ -18,13 +20,16 @@ class ResultController extends Controller
 {
     private ResultRepositoryInterface $resultRepo;
     private ResultExerciseScoreRepositoryInterface $resultExerciseScoreRepo;
+    private Excel $excel;
 
     public function __construct(
         ResultRepositoryInterface $resultRepo,
-        ResultExerciseScoreRepositoryInterface $resultExerciseScoreRepo
+        ResultExerciseScoreRepositoryInterface $resultExerciseScoreRepo,
+        Excel $excel
     ) {
         $this->resultRepo = $resultRepo;
         $this->resultExerciseScoreRepo = $resultExerciseScoreRepo;
+        $this->excel = $excel;
     }
 
     /**
@@ -133,6 +138,15 @@ class ResultController extends Controller
                 )
             ],
             'Result updated successfully'
+        );
+    }
+
+    public function export()
+    {
+        return $this->excel->download(
+            new ResultExport($this->resultRepo),
+            'results.csv',
+            Excel::CSV
         );
     }
 }

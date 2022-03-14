@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\CourseCategory\Database\factories\CourseCategoryFactory;
 use Modules\CourseCategoryCriteria\Entities\CourseCategoryCriteria;
@@ -39,10 +40,10 @@ class CourseCategory extends Model
     }
 
     /**
-     * @return HasMany
+     * @return HasOne
      */
-    public function categoryCriteria(): HasMany
+    public function criteria(): HasOne
     {
-        return $this->hasMany(CourseCategoryCriteria::class, 'category_id');
+        return $this->hasOne(CourseCategoryCriteria::class, 'category_id');
     }
 }
