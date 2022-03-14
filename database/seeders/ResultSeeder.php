@@ -16,7 +16,7 @@ class ResultSeeder extends Seeder
     public function run()
     {
         Result::factory()
-            ->count(30)
+            ->count(100)
             ->create()
             ->each(function ($result) {
                 for (
@@ -31,7 +31,7 @@ class ResultSeeder extends Seeder
                 }
             });
         Result::factory()
-            ->count(30)
+            ->count(100)
             ->create(['is_review_done' => true, 'evaluation_date' => now()])
             ->each(function ($result) {
                 for (

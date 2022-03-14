@@ -3,9 +3,8 @@
 namespace Modules\CourseCategory\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\CourseCategory\Http\Requests\Store;
 use Modules\CourseCategory\Http\Resources\CourseCategoryResponse;
 use Modules\CourseCategory\Repositories\Interfaces\CourseCategoryRepositoryInterface;
@@ -21,12 +20,12 @@ class CourseCategoryController extends Controller
     }
 
     /**
-     * @return JsonResponse
+     * @return AnonymousResourceCollection
      */
-    public function index(): JsonResponse
+    public function index(): AnonymousResourceCollection
     {
-        return $this->apiResponse(
-            CourseCategoryResponse::collection($this->courseCategoryRepo->all())
+        return CourseCategoryResponse::collection(
+            $this->courseCategoryRepo->all()
         );
     }
 

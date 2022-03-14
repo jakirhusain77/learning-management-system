@@ -21,15 +21,14 @@ class CourseSeeder extends Seeder
     public function run()
     {
         $user = User::factory()->create();
-        $courseCategory = CourseCategory::factory()->create();
         Course::factory()
             ->count(20)
             ->hasCriteria()
             ->hasFaqs(10)
+            ->hasCategory()
             ->hasEnrollments(10)
             ->hasAssignments(10)
             ->create([
-                'course_category_id' => $courseCategory->id,
                 'default_evaluator_id' => $user->id,
                 'default_written_evaluator_id' => $user->id,
                 'student_coach_id' => $user->id,
