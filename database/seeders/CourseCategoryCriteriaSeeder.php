@@ -15,6 +15,7 @@ class CourseCategoryCriteriaSeeder extends Seeder
     public function run()
     {
         CourseCategoryCriteria::factory()
+            ->forCategory()
             ->count(50)
             ->create();
     }

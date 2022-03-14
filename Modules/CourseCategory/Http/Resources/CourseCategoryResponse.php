@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use JsonSerializable;
+use Modules\CourseCategoryCriteria\Http\Resources\CourseCategoryCriteriaResourse;
 
 class CourseCategoryResponse extends JsonResource
 {
@@ -28,6 +29,7 @@ class CourseCategoryResponse extends JsonResource
                     'updated_by'
                 ])
             ),
+            'criteria' => CourseCategoryCriteriaResourse::make($this->criteria),
             'creator' => $this->creator->only('id', 'first_name', 'last_name'),
             'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];
