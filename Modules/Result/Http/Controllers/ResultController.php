@@ -5,7 +5,6 @@ namespace Modules\Result\Http\Controllers;
 use App\Http\Controllers\Controller;
 use DB;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Maatwebsite\Excel\Excel;
 use Modules\Result\Exports\ResultExport;
@@ -68,7 +67,11 @@ class ResultController extends Controller
                     $request['plagiarism_result_file'] ?? null,
                 'submitted_file' => $path
             ]);
-            for ($i = 0; $i <= $result->assignment->number_of_exercises; $i++) {
+            for (
+                $i = 0;
+                $i < $result->student_assignment->number_of_exercises;
+                $i++
+            ) {
                 $this->resultExerciseScoreRepo->create([
                     'result_id' => $result->id,
                     'obtain_marks' => 0,
@@ -123,7 +126,6 @@ class ResultController extends Controller
 
         if ($request->has('scores') && !is_null($request['scores'][0])) {
             foreach ($request['scores'] as $score) {
-                dump($score['obtain_marks']);
                 $this->resultExerciseScoreRepo->updateScore(
                     $id,
                     $score['serial_number'],
