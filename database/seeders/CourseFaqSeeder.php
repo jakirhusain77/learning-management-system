@@ -16,10 +16,10 @@ class CourseFaqSeeder extends Seeder
      */
     public function run()
     {
-        $course = Course::factory()->create();
         $user = User::factory()->create();
         CourseFaq::factory()
+            ->forCourse()
             ->count(20)
-            ->create(['course_id' => $course->id, 'created_by' => $user->id]);
+            ->create(['created_by' => $user->id]);
     }
 }

@@ -23,7 +23,6 @@ class DatabaseSeeder extends Seeder
             CourseCategoryCriteriaSeeder::class,
             CourseFaqSeeder::class,
             TopicSeeder::class,
-            TopicDocDetailSeeder::class,
             PackageSeeder::class,
             TagSeeder::class,
             AssignmentSeeder::class,

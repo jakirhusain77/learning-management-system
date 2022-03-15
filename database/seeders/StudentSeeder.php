@@ -17,7 +17,7 @@ class StudentSeeder extends Seeder
     {
         Student::factory()
             ->forCreator()
-            ->count(20)
+            ->count(10)
             ->create();
     }
 }

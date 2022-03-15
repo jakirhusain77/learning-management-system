@@ -15,7 +15,7 @@ class ResultSeeder extends Seeder
     public function run()
     {
         Result::factory()
-            ->count(100)
+            ->count(10)
             ->hasResultExerciseScores([
                 'serial_number' => 1
             ])
@@ -30,7 +30,7 @@ class ResultSeeder extends Seeder
             ])
             ->create();
         Result::factory()
-            ->count(100)
+            ->count(10)
             ->hasResultExerciseScores([
                 'serial_number' => 1
             ])

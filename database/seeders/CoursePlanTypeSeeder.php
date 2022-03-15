@@ -15,9 +15,9 @@ class CoursePlanTypeSeeder extends Seeder
      */
     public function run()
     {
-        $user = User::factory()->create();
         CoursePlanType::factory()
+            ->forCreator()
             ->count(4)
-            ->create(['created_by' => $user->id]);
+            ->create();
     }
 }

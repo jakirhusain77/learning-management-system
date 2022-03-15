@@ -22,12 +22,12 @@ class CourseSeeder extends Seeder
     {
         $user = User::factory()->create();
         Course::factory()
-            ->count(20)
+            ->count(10)
             ->hasCriteria()
             ->hasFaqs(10)
             ->hasCategory()
-            ->hasEnrollments(10)
-            ->hasAssignments(10)
+            ->hasEnrollments(5)
+            ->hasAssignments(5)
             ->create([
                 'default_evaluator_id' => $user->id,
                 'default_written_evaluator_id' => $user->id,

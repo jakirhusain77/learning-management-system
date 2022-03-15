@@ -14,7 +14,8 @@ class TagSeeder extends Seeder
     public function run(): void
     {
         Tag::factory()
-            ->count(20)
-            ->create(['created_by' => User::factory()->create()]);
+            ->forCreator()
+            ->count(10)
+            ->create();
     }
 }

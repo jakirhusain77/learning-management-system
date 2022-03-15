@@ -19,8 +19,8 @@ class PackageSeeder extends Seeder
     public function run()
     {
         Package::factory()
-            ->count(200)
-            ->hasCourses(10)
+            ->count(20)
+            ->hasCourses(3)
             ->create();
     }
 }

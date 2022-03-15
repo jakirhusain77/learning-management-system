@@ -17,7 +17,7 @@ class EnrollmentSeeder extends Seeder
     {
         Enrollment::factory()
             ->forCreator()
-            ->count(50)
+            ->count(10)
             ->create();
     }
 }
