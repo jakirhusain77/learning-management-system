@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Modules\Result\Entities\Result;
-use Modules\Result\Entities\ResultExerciseScore;
 
 class ResultSeeder extends Seeder
 {
@@ -17,33 +16,33 @@ class ResultSeeder extends Seeder
     {
         Result::factory()
             ->count(100)
-            ->create()
-            ->each(function ($result) {
-                for (
-                    $i = 0;
-                    $i <= $result->student_assignment->number_of_exercises;
-                    $i++
-                ) {
-                    ResultExerciseScore::factory()->create([
-                        'result_id' => $result->id,
-                        'serial_number' => $i + 1
-                    ]);
-                }
-            });
+            ->hasResultExerciseScores([
+                'serial_number' => 1
+            ])
+            ->hasResultExerciseScores([
+                'serial_number' => 2
+            ])
+            ->hasResultExerciseScores([
+                'serial_number' => 3
+            ])
+            ->hasResultExerciseScores([
+                'serial_number' => 4
+            ])
+            ->create();
         Result::factory()
             ->count(100)
-            ->create(['is_review_done' => true, 'evaluation_date' => now()])
-            ->each(function ($result) {
-                for (
-                    $i = 0;
-                    $i <= $result->student_assignment->number_of_exercises;
-                    $i++
-                ) {
-                    ResultExerciseScore::factory()->create([
-                        'result_id' => $result->id,
-                        'serial_number' => $i + 1
-                    ]);
-                }
-            });
+            ->hasResultExerciseScores([
+                'serial_number' => 1
+            ])
+            ->hasResultExerciseScores([
+                'serial_number' => 2
+            ])
+            ->hasResultExerciseScores([
+                'serial_number' => 3
+            ])
+            ->hasResultExerciseScores([
+                'serial_number' => 4
+            ])
+            ->create(['is_review_done' => true, 'evaluation_date' => now()]);
     }
 }

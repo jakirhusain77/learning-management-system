@@ -15,9 +15,9 @@ class EnrollmentSeeder extends Seeder
      */
     public function run()
     {
-        $user = User::factory()->create();
         Enrollment::factory()
-            ->count(100)
-            ->create(['created_by' => $user]);
+            ->forCreator()
+            ->count(50)
+            ->create();
     }
 }

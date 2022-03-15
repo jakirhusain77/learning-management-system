@@ -15,9 +15,9 @@ class StudentSeeder extends Seeder
      */
     public function run()
     {
-        $user = User::factory()->create();
         Student::factory()
+            ->forCreator()
             ->count(20)
-            ->create(['created_by' => $user->id]);
+            ->create();
     }
 }

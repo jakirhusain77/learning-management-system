@@ -20,7 +20,7 @@ class DatabaseSeeder extends Seeder
             CourseCategorySeeder::class,
             CourseSeeder::class,
             CourseCriteriaSeeder::class,
-            //            CourseCategoryCriteriaSeeder::class,
+            CourseCategoryCriteriaSeeder::class,
             CourseFaqSeeder::class,
             TopicSeeder::class,
             TopicDocDetailSeeder::class,

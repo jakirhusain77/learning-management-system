@@ -34,6 +34,7 @@ class StudentFactory extends Factory
                 Student::ACTIVE,
                 Student::DISABLED
             ]),
+            'created_by' => User::factory()
         ];
     }
 }
