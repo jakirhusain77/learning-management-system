@@ -19,7 +19,9 @@ class TagControllerTest extends TestCase
     public function itListsAllTagsInPaginateWay(): void
     {
         Sanctum::actingAs(User::factory()->create());
-        $this->seed(TagSeeder::class);
+        Tag::factory()
+            ->count(20)
+            ->create();
         $response = $this->get(route('tags.index'));
         $response->assertOk();
         $response->assertJsonCount(15, 'data');
