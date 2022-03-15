@@ -137,15 +137,15 @@ class StudentAssignmentControllerTest extends TestCase
 
         $course = Course::factory()->create();
         $enrollment = Enrollment::factory()->create([
-            'enrollment_code' => 'EL-4001',
+            'enrollment_code' => 'LS-4001',
             'course_id' => $course->id
         ]);
         $enrollment1 = Enrollment::factory()->create([
-            'enrollment_code' => 'EL-4002',
+            'enrollment_code' => 'LS-4002',
             'course_id' => $course->id
         ]);
         $enrollment2 = Enrollment::factory()->create([
-            'enrollment_code' => 'EL-4003',
+            'enrollment_code' => 'LS-4003',
             'course_id' => $course->id
         ]);
 
@@ -162,7 +162,7 @@ class StudentAssignmentControllerTest extends TestCase
         $response = $this->get(
             route('student-assignments.index', [
                 'course_id' => $course->id,
-                'search' => 'EL-4'
+                'search' => 'LS-4'
             ])
         );
 
@@ -186,15 +186,15 @@ class StudentAssignmentControllerTest extends TestCase
 
         $batch = CourseBatch::factory()->create();
         $enrollment = Enrollment::factory()->create([
-            'enrollment_code' => 'EL-4001',
+            'enrollment_code' => 'LS-4001',
             'batch_id' => $batch->id
         ]);
         $enrollment1 = Enrollment::factory()->create([
-            'enrollment_code' => 'EL-4002',
+            'enrollment_code' => 'LS-4002',
             'batch_id' => $batch->id
         ]);
         $enrollment2 = Enrollment::factory()->create([
-            'enrollment_code' => 'EL-4003',
+            'enrollment_code' => 'LS-4003',
             'batch_id' => $batch->id
         ]);
 
@@ -210,7 +210,7 @@ class StudentAssignmentControllerTest extends TestCase
 
         $response = $this->get(
             route('student-assignments.index', [
-                'search' => 'EL-',
+                'search' => 'LS-',
                 'course_batch_id' => $batch->id
             ])
         );
@@ -231,32 +231,17 @@ class StudentAssignmentControllerTest extends TestCase
     public function itSearchOnlyThoseRecordsWithSpecificTopic(): void
     {
         Sanctum::actingAs(User::factory()->create());
-        StudentAssignment::factory(10)->create();
-
         $topic = Topic::factory()->create();
         $assignment = Assignment::factory()->create([
             'topic_id' => $topic->id
         ]);
-        $assignment1 = Assignment::factory()->create([
-            'topic_id' => $topic->id
-        ]);
-        $assignment2 = Assignment::factory()->create([
-            'topic_id' => $topic->id
-        ]);
 
-        StudentAssignment::factory()->create([
+        StudentAssignment::factory(3)->create([
             'assignment_id' => $assignment->id
         ]);
-        StudentAssignment::factory()->create([
-            'assignment_id' => $assignment1->id
-        ]);
-        StudentAssignment::factory()->create([
-            'assignment_id' => $assignment2->id
-        ]);
-
         $response = $this->get(
             route('student-assignments.index', [
-                'search' => 'EL-',
+                'search' => 'LS',
                 'topic_id' => $topic->id
             ])
         );

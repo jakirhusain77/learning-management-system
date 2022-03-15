@@ -6,6 +6,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
     ->group(function () {
         Route::apiResource('enrollments', 'EnrollmentController');
+        Route::post('/enrollments/add/batch', [
+            EnrollmentController::class,
+            'addBatch'
+        ])->name('enrollments.add.batch');
         Route::post('/enrollments/package', [
             EnrollmentController::class,
             'storePackage'

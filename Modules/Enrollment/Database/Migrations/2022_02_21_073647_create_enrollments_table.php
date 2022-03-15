@@ -15,7 +15,10 @@ class CreateEnrollmentsTable extends Migration
     {
         Schema::create('enrollments', function (Blueprint $table) {
             $table->id();
-            $table->string('enrollment_code');
+            $table
+                ->string('enrollment_code')
+                ->unique()
+                ->nullable();
             $table
                 ->foreignId('course_id')
                 ->constrained()
