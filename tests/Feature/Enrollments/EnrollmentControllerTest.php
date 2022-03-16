@@ -35,6 +35,22 @@ class EnrollmentControllerTest extends TestCase
     /**
      * @test
      */
+    public function itGivesBackSingleEnrollment(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $enrollment = Enrollment::factory()->create();
+
+        $response = $this->get(route('enrollments.show', $enrollment->id));
+
+        $response->assertOk();
+        $this->assertNotNull($response->json('data.enrollment'));
+        $this->assertEquals('success', $response->json('status'));
+    }
+
+    /**
+     * @test
+     */
     public function itFiltersByCourse(): void
     {
         Sanctum::actingAs(User::factory()->create());
@@ -92,21 +108,21 @@ class EnrollmentControllerTest extends TestCase
 
         $course = Course::factory()->create();
         $enrollment = Enrollment::factory()->create([
-            'enrollment_code' => 'EL-4001',
+            'enrollment_code' => 'LS-4001',
             'course_id' => $course->id
         ]);
         $enrollment1 = Enrollment::factory()->create([
-            'enrollment_code' => 'EL-4002',
+            'enrollment_code' => 'LS-4002',
             'course_id' => $course->id
         ]);
         $enrollment2 = Enrollment::factory()->create([
-            'enrollment_code' => 'EL-4003',
+            'enrollment_code' => 'LS-4003',
             'course_id' => $course->id
         ]);
 
         $response = $this->get(
             route('enrollments.index', [
-                'search' => 'EL-',
+                'search' => 'LS-',
                 'course_id' => $course->id
             ])
         );
@@ -128,21 +144,21 @@ class EnrollmentControllerTest extends TestCase
 
         $batch = CourseBatch::factory()->create();
         $enrollment = Enrollment::factory()->create([
-            'enrollment_code' => 'EL-4001',
+            'enrollment_code' => 'LS-4001',
             'batch_id' => $batch->id
         ]);
         $enrollment1 = Enrollment::factory()->create([
-            'enrollment_code' => 'EL-4002',
+            'enrollment_code' => 'LS-4002',
             'batch_id' => $batch->id
         ]);
         $enrollment2 = Enrollment::factory()->create([
-            'enrollment_code' => 'EL-4003',
+            'enrollment_code' => 'LS-4003',
             'batch_id' => $batch->id
         ]);
 
         $response = $this->get(
             route('enrollments.index', [
-                'search' => 'EL-',
+                'search' => 'LS-',
                 'course_batch_id' => $batch->id
             ])
         );
@@ -161,7 +177,6 @@ class EnrollmentControllerTest extends TestCase
     {
         Sanctum::actingAs(User::factory()->create());
         $course = Course::factory()->create();
-        $batch = CourseBatch::factory()->create();
         $response = $this->post(route('enrollments.store'), [
             'course_id' => $course->id,
             'status' => Enrollment::ACTIVE,
@@ -169,7 +184,6 @@ class EnrollmentControllerTest extends TestCase
             'phone' => '+12893712983',
             'password' => 'password',
             'name' => 'Umair Raza',
-            'batch_id' => $batch->id,
             'bootcamp_name' => 'Test boot camp'
         ]);
 
@@ -181,10 +195,6 @@ class EnrollmentControllerTest extends TestCase
         );
         $this->assertEquals('success', $response->json('status'));
         $this->assertEquals(
-            $batch->id,
-            $response->json('data.enrollment.batch.id')
-        );
-        $this->assertEquals(
             $course->id,
             $response->json('data.enrollment.course.id')
         );
@@ -192,6 +202,47 @@ class EnrollmentControllerTest extends TestCase
             'Test boot camp',
             $response->json('data.enrollment.bootcamp_name')
         );
+    }
+
+    /**
+     * @test
+     */
+    public function itCheckThatBatchCanBeAddedToEnrollment(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $enrollment1 = Enrollment::factory()->create([
+            'enrollment_code' => null,
+            'batch_id' => null
+        ]);
+        $enrollment2 = Enrollment::factory()->create([
+            'enrollment_code' => null,
+            'batch_id' => null
+        ]);
+        $enrollment3 = Enrollment::factory()->create([
+            'enrollment_code' => null,
+            'batch_id' => null
+        ]);
+        $this->assertNull($enrollment1->enrollment_code);
+        $this->assertNull($enrollment1->batch_id);
+
+        $batch = CourseBatch::factory()->create();
+        $response = $this->post(route('enrollments.add.batch'), [
+            'enrollment_ids' => [
+                $enrollment1->id,
+                $enrollment2->id,
+                $enrollment3->id
+            ],
+            'batch_id' => $batch->id
+        ]);
+
+        $response->assertOk();
+        $this->assertNotNull($enrollment1->fresh()->enrollment_code);
+        $this->assertNotNull($enrollment1->fresh()->batch_id);
+        $this->assertNotNull($enrollment2->fresh()->enrollment_code);
+        $this->assertNotNull($enrollment2->fresh()->batch_id);
+        $this->assertNotNull($enrollment3->fresh()->enrollment_code);
+        $this->assertNotNull($enrollment3->fresh()->batch_id);
+        $this->assertEquals('success', $response->json('status'));
     }
 
     /**

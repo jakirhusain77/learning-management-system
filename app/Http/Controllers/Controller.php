@@ -19,12 +19,16 @@ class Controller extends BaseController
      * @param int $statusCode
      * @return JsonResponse
      */
-    public function apiResponse($data, string $message = 'Success', string $status = 'success', int $statusCode = 200): JsonResponse
-    {
+    public function apiResponse(
+        $data,
+        string $message = 'Success',
+        string $status = 'success',
+        int $statusCode = 200
+    ): JsonResponse {
         $response = [
             'data' => $data,
             'message' => $message,
-            'status' => $status,
+            'status' => $status
         ];
         return response()->json($response, $statusCode);
     }

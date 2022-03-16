@@ -21,8 +21,6 @@ class StoreEnrollmentRequest extends FormRequest
             'phone' => ['required', 'string'],
             'password' => ['required', Password::defaults()],
             'name' => ['required', 'string', 'max:255'],
-            'package_id' => ['nullable', 'exists:packages,id'],
-            'batch_id' => ['required', 'exists:course_batches,id'],
             'bootcamp_name' => ['nullable', 'string', 'max:255']
         ];
     }
