@@ -19,21 +19,22 @@ class RolesTest extends TestCase
     /**
      * @test
      */
-    public function itListsAllRolesInPaginateWay()
+    public function itListsAllRolesInPaginateWay(): void
     {
         Sanctum::actingAs(User::factory()->create());
         app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
 
         $response = $this->get(route('roles.index'));
         $response->assertOk();
-        $response->assertJsonCount(4, 'data');
+        $response->assertJsonCount(5, 'data');
         $this->assertEquals('super-admin', $response->json('data')[0]['name']);
+        $this->assertEquals('admin', $response->json('data')[1]['name']);
     }
 
     /**
      * @test
      */
-    public function itChecksThatRoleCanBeStored()
+    public function itChecksThatRoleCanBeStored(): void
     {
         Sanctum::actingAs(User::factory()->create());
         Permission::create([
@@ -62,7 +63,7 @@ class RolesTest extends TestCase
     /**
      * @test
      */
-    public function itChecksThatRoleCanBeUpdated()
+    public function itChecksThatRoleCanBeUpdated(): void
     {
         Role::create([
             'name' => 'Admin',
@@ -104,7 +105,7 @@ class RolesTest extends TestCase
     /**
      * @test
      */
-    public function itChecksThatRoleCanBeDeleted()
+    public function itChecksThatRoleCanBeDeleted(): void
     {
         Sanctum::actingAs(User::factory()->create());
         $role = Role::create([

@@ -5,6 +5,7 @@ namespace Modules\Topic\Repositories\Classes;
 use App\Repositories\RepositoryClasses\BaseRepository;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Modules\Topic\Entities\Topic;
 use Modules\Topic\Repositories\Interfaces\TopicRepositoryInterface;
 
@@ -44,5 +45,23 @@ class TopicRepository extends BaseRepository implements TopicRepositoryInterface
             ->with($relations)
             ->latest()
             ->paginate($count, $columns);
+    }
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchTopics(array $columns = ['id', 'title']): Collection
+    {
+        return $this->model
+            ->query()
+            ->when(
+                request('search') && request('search') !== '',
+                fn(Builder $builder) => $builder
+                    ->where('id', 'LIKE', '%' . request('search') . '%')
+                    ->orWhere('title', 'LIKE', '%' . request('search') . '%')
+            )
+            ->limit(20)
+            ->get($columns);
     }
 }
