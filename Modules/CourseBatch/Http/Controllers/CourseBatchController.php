@@ -78,13 +78,10 @@ class CourseBatchController extends Controller
     }
 
     /**
-     * Remove the specified resource from storage.
-     *
-     * @param int $id
-     * @return Response
+     * @return JsonResponse
      */
-    public function destroy($id)
+    public function search(): JsonResponse
     {
-        //
+        return $this->apiResponse($this->courseBatchesRepo->searchBatches());
     }
 }

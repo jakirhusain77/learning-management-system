@@ -2,8 +2,15 @@
 
 namespace Modules\Course\Repositories\Interfaces;
 
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 
 interface CourseRepositoryInterface
 {
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchCourses(
+        array $columns = ['id', 'course_name']
+    ): Collection;
 }

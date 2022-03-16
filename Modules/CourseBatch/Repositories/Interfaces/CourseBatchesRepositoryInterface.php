@@ -2,8 +2,15 @@
 
 namespace Modules\CourseBatch\Repositories\Interfaces;
 
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 
 interface CourseBatchesRepositoryInterface
 {
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchBatches(
+        array $columns = ['id', 'batch_date']
+    ): Collection;
 }

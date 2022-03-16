@@ -24,10 +24,10 @@ class StudentFactory extends Factory
     public function definition()
     {
         return [
-            'reg_code' => 'AL-' . $this->faker->unique()->randomNumber(),
+            'reg_code' => 'LS/' . $this->faker->unique()->randomNumber(),
             'full_name' => $this->faker->name(),
-            'email' => $this->faker->safeEmail(),
-            'phone' => $this->faker->phoneNumber(),
+            'email' => $this->faker->unique()->safeEmail(),
+            'phone' => $this->faker->unique()->phoneNumber(),
             'password' => Hash::make('password'),
             'status' => $this->faker->randomElement([
                 Student::PENDING,
