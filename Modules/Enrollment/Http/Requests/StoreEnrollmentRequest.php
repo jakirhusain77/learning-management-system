@@ -19,7 +19,6 @@ class StoreEnrollmentRequest extends FormRequest
             ],
             'email' => ['required', 'email'],
             'phone' => ['required', 'string'],
-            'password' => ['required', Password::defaults()],
             'name' => ['required', 'string', 'max:255'],
             'bootcamp_name' => ['nullable', 'string', 'max:255']
         ];
