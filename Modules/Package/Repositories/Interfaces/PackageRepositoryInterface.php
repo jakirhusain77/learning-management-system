@@ -2,8 +2,13 @@
 
 namespace Modules\Package\Repositories\Interfaces;
 
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Collection;
 
 interface PackageRepositoryInterface
 {
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchPackages(array $columns = ['id', 'name']): Collection;
 }

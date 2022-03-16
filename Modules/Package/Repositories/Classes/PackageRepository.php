@@ -3,8 +3,9 @@
 namespace Modules\Package\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
-use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 use Modules\Package\Entities\Package;
 use Modules\Package\Repositories\Interfaces\PackageRepositoryInterface;
 
@@ -19,5 +20,23 @@ class PackageRepository extends BaseRepository implements
     public function __construct(Package $model)
     {
         parent::__construct($model);
+    }
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchPackages(array $columns = ['id', 'name']): Collection
+    {
+        return $this->model
+            ->query()
+            ->when(
+                request('search') && request('search') !== '',
+                fn(Builder $builder) => $builder
+                    ->where('id', 'LIKE', '%' . request('search') . '%')
+                    ->orWhere('name', 'LIKE', '%' . request('search') . '%')
+            )
+            ->limit(20)
+            ->get($columns);
     }
 }

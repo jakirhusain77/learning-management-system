@@ -122,4 +122,12 @@ class PackageController extends Controller
         });
         return $this->apiResponse([], 'Package deleted successfully');
     }
+
+    /**
+     * @return JsonResponse
+     */
+    public function search(): JsonResponse
+    {
+        return $this->apiResponse($this->packageRepo->searchPackages());
+    }
 }

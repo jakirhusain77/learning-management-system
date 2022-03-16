@@ -188,4 +188,12 @@ class CourseController extends Controller
         }
         return CourseFaqResource::collection($course->faqs()->paginate());
     }
+
+    /**
+     * @return JsonResponse
+     */
+    public function search(): JsonResponse
+    {
+        return $this->apiResponse($this->courseRepo->searchCourses());
+    }
 }
