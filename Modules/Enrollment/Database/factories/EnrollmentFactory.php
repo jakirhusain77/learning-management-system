@@ -35,7 +35,7 @@ class EnrollmentFactory extends Factory
             'bootcamp_name' => $this->faker->name(),
             'course_activated' => $this->faker->boolean(),
             'enrollment_code_created_at' => $this->faker->dateTime(),
-            'course_expiry_date' => $this->faker->dateTime('+1 year'),
+            'course_expiry_date' => $this->faker->dateTime(),
             'student_id' => Student::factory(),
             'package_id' => Package::factory(),
             'is_certified' => $this->faker->boolean(80),

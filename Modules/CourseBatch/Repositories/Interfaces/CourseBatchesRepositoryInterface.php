@@ -13,4 +13,12 @@ interface CourseBatchesRepositoryInterface
     public function searchBatches(
         array $columns = ['id', 'batch_date']
     ): Collection;
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchBatchesWithArray(
+        array $columns = ['id', 'batch_date']
+    ): Collection;
 }

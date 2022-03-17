@@ -84,6 +84,39 @@ class EnrollmentControllerTest extends TestCase
     /**
      * @test
      */
+    public function itFiltersByPackage(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        Enrollment::factory(3)->create();
+
+        $package = Package::factory()->create();
+        $package1 = Package::factory()->create();
+        Enrollment::factory()->create([
+            'package_id' => $package->id
+        ]);
+        Enrollment::factory()->create([
+            'package_id' => $package1->id
+        ]);
+        Enrollment::factory()->create([
+            'package_id' => $package->id
+        ]);
+
+        $response = $this->get(
+            route('enrollments.index', [
+                'package_id[]' => [$package->id, $package1->id]
+            ])
+        );
+
+        $response
+            ->assertOk()
+            ->assertJsonCount(3, 'data')
+            ->assertJsonPath('data.0.package.id', $package->id)
+            ->assertJsonPath('data.0.package.name', $package->name);
+    }
+
+    /**
+     * @test
+     */
     public function itFiltersByCourseBatch(): void
     {
         Sanctum::actingAs(User::factory()->create());

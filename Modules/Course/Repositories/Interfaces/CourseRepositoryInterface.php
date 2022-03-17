@@ -13,4 +13,12 @@ interface CourseRepositoryInterface
     public function searchCourses(
         array $columns = ['id', 'course_name']
     ): Collection;
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchCoursesWithArray(
+        array $columns = ['id', 'course_name']
+    ): Collection;
 }

@@ -39,4 +39,23 @@ class PackageRepository extends BaseRepository implements
             ->limit(20)
             ->get($columns);
     }
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchPackagesWithArray(
+        array $columns = ['id', 'name']
+    ): Collection {
+        return $this->model
+            ->query()
+            ->when(
+                request('search') && request('search') !== '',
+                fn(Builder $builder) => $builder->whereIn(
+                    'id',
+                    request('search')
+                )
+            )
+            ->get($columns);
+    }
 }
