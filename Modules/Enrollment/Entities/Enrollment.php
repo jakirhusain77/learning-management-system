@@ -45,6 +45,14 @@ class Enrollment extends Model
     /**
      * @return BelongsTo
      */
+    public function referencePackage(): BelongsTo
+    {
+        return $this->belongsTo(Package::class, 'reference_package');
+    }
+
+    /**
+     * @return BelongsTo
+     */
     public function student(): BelongsTo
     {
         return $this->belongsTo(Student::class);
