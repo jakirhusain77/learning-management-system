@@ -37,30 +37,24 @@ class EnrollmentRepository extends BaseRepository implements
             ->query()
             ->when(
                 request('course_batch_id') && request('course_batch_id') !== '',
-                fn(Builder $builder) => $builder->whereRelation(
-                    'batch',
-                    'id',
-                    '=',
-                    request('course_batch_id')
-                )
+                fn(Builder $builder) => $builder->whereHas('batch', function (
+                    Builder $query
+                ) {
+                    $query->whereIn('id', request('course_batch_id'));
+                })
             )
             ->when(
                 request('course_id') && request('course_id') !== '',
-                fn(Builder $builder) => $builder->whereRelation(
-                    'course',
-                    'id',
-                    '=',
-                    request('course_id')
-                )
+                fn(Builder $builder) => $builder->whereHas('course', function (
+                    Builder $query
+                ) {
+                    $query->whereIn('id', request('course_id'));
+                })
             )
             ->when(
                 request('search') && request('search') !== '',
                 fn(Builder $builder) => $builder
-                    ->where(
-                        'enrollment_code',
-                        'like',
-                        '%' . request('search') . '%'
-                    )
+                    ->where('enrollment_code', 'like', request('search') . '%')
                     ->orWhereRelation(
                         'student',
                         'full_name',
@@ -104,30 +98,24 @@ class EnrollmentRepository extends BaseRepository implements
             ->query()
             ->when(
                 request('course_batch_id') && request('course_batch_id') !== '',
-                fn(Builder $builder) => $builder->whereRelation(
-                    'batch',
-                    'id',
-                    '=',
-                    request('course_batch_id')
-                )
+                fn(Builder $builder) => $builder->whereHas('batch', function (
+                    Builder $query
+                ) {
+                    $query->whereIn('id', request('course_batch_id'));
+                })
             )
             ->when(
                 request('course_id') && request('course_id') !== '',
-                fn(Builder $builder) => $builder->whereRelation(
-                    'course',
-                    'id',
-                    '=',
-                    request('course_id')
-                )
+                fn(Builder $builder) => $builder->whereHas('course', function (
+                    Builder $query
+                ) {
+                    $query->whereIn('id', request('course_id'));
+                })
             )
             ->when(
                 request('search') && request('search') !== '',
                 fn(Builder $builder) => $builder
-                    ->where(
-                        'enrollment_code',
-                        'like',
-                        '%' . request('search') . '%'
-                    )
+                    ->where('enrollment_code', 'like', request('search') . '%')
                     ->orWhereRelation(
                         'student',
                         'full_name',
@@ -154,6 +142,7 @@ class EnrollmentRepository extends BaseRepository implements
                     )
             )
             ->with($relations)
+            ->latest()
             ->get($columns);
     }
 }

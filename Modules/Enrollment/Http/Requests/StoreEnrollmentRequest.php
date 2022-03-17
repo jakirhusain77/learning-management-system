@@ -13,6 +13,7 @@ class StoreEnrollmentRequest extends FormRequest
     {
         return [
             'course_id' => ['required', 'exists:courses,id'],
+            'reference_package' => ['nullable', 'exists:packages,id'],
             'status' => [
                 'required',
                 Rule::in([Enrollment::PENDING, Enrollment::ACTIVE])
