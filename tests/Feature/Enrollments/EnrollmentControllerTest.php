@@ -198,8 +198,8 @@ class EnrollmentControllerTest extends TestCase
             $response->json('data.enrollment.course.id')
         );
         $this->assertEquals(
-            $package->id,
-            $response->json('data.enrollment.reference_package.id')
+            $package->name,
+            $response->json('data.enrollment.reference_package.name')
         );
         $this->assertEquals(
             'Test boot camp',
