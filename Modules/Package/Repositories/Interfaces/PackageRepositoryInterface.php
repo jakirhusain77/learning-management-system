@@ -11,4 +11,12 @@ interface PackageRepositoryInterface
      * @return Collection
      */
     public function searchPackages(array $columns = ['id', 'name']): Collection;
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchPackagesWithArray(
+        array $columns = ['id', 'name']
+    ): Collection;
 }

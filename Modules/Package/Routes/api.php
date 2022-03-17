@@ -10,4 +10,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
             PackageController::class,
             'search'
         ])->name('packages.search');
+        Route::get('/search/specific-packages', [
+            PackageController::class,
+            'searchPackagesWithArray'
+        ])->name('packages.specific.search');
     });

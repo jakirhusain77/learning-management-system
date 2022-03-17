@@ -84,4 +84,14 @@ class CourseBatchController extends Controller
     {
         return $this->apiResponse($this->courseBatchesRepo->searchBatches());
     }
+
+    /**
+     * @return JsonResponse
+     */
+    public function searchBatchesWithArray(): JsonResponse
+    {
+        return $this->apiResponse(
+            $this->courseBatchesRepo->searchBatchesWithArray()
+        );
+    }
 }

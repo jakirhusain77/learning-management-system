@@ -10,6 +10,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             CourseController::class,
             'search'
         ])->name('course.search');
+        Route::get('/search/specific-courses', [
+            CourseController::class,
+            'searchCoursesWithArray'
+        ])->name('course.specific.search');
         Route::get('/{course}/faqs', [
             CourseController::class,
             'courseFaqs'

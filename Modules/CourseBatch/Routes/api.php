@@ -10,4 +10,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
             CourseBatchController::class,
             'search'
         ])->name('course-batches.search');
+        Route::get('/search/specific-course-batches', [
+            CourseBatchController::class,
+            'searchBatchesWithArray'
+        ])->name('course-batches.specific.search');
     });

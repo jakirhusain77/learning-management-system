@@ -52,6 +52,14 @@ class EnrollmentRepository extends BaseRepository implements
                 })
             )
             ->when(
+                request('package_id') && request('package_id') !== '',
+                fn(Builder $builder) => $builder->whereHas('package', function (
+                    Builder $query
+                ) {
+                    $query->whereIn('id', request('package_id'));
+                })
+            )
+            ->when(
                 request('search') && request('search') !== '',
                 fn(Builder $builder) => $builder
                     ->where('enrollment_code', 'like', request('search') . '%')
@@ -110,6 +118,14 @@ class EnrollmentRepository extends BaseRepository implements
                     Builder $query
                 ) {
                     $query->whereIn('id', request('course_id'));
+                })
+            )
+            ->when(
+                request('package_id') && request('package_id') !== '',
+                fn(Builder $builder) => $builder->whereHas('package', function (
+                    Builder $query
+                ) {
+                    $query->whereIn('id', request('package_id'));
                 })
             )
             ->when(

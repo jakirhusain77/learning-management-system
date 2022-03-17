@@ -43,4 +43,23 @@ class CourseBatchesRepository extends BaseRepository implements
             ->limit(20)
             ->get($columns);
     }
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchBatchesWithArray(
+        array $columns = ['id', 'batch_date']
+    ): Collection {
+        return $this->model
+            ->query()
+            ->when(
+                request('search') && request('search') !== '',
+                fn(Builder $builder) => $builder->whereIn(
+                    'id',
+                    request('search')
+                )
+            )
+            ->get($columns);
+    }
 }

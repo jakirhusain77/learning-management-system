@@ -196,4 +196,12 @@ class CourseController extends Controller
     {
         return $this->apiResponse($this->courseRepo->searchCourses());
     }
+
+    /**
+     * @return JsonResponse
+     */
+    public function searchCoursesWithArray(): JsonResponse
+    {
+        return $this->apiResponse($this->courseRepo->searchCoursesWithArray());
+    }
 }
