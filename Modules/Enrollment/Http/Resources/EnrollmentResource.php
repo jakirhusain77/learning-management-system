@@ -29,11 +29,13 @@ class EnrollmentResource extends JsonResource
                     'course_id',
                     'batch_id',
                     'package_id',
-                    'created_by'
+                    'created_by',
+                    'reference_package'
                 ])
             ),
             'course' => $this->course->only('id', 'course_name'),
             'package' => $this->package?->only('id', 'name'),
+            'reference_package' => $this->referencePackage?->only('name'),
             'batch' => $this->batch?->only('id', 'batch_date'),
             'student' => $this->student->only(
                 'id',

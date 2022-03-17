@@ -57,17 +57,26 @@ class EnrollmentControllerTest extends TestCase
         Enrollment::factory(3)->create();
 
         $course = Course::factory()->create();
-        $enrollment = Enrollment::factory()->create([
+        $course1 = Course::factory()->create();
+        Enrollment::factory()->create([
+            'course_id' => $course->id
+        ]);
+        Enrollment::factory()->create([
+            'course_id' => $course1->id
+        ]);
+        Enrollment::factory()->create([
             'course_id' => $course->id
         ]);
 
         $response = $this->get(
-            route('enrollments.index', ['course_id' => $course->id])
+            route('enrollments.index', [
+                'course_id[]' => [$course->id, $course1->id]
+            ])
         );
 
         $response
             ->assertOk()
-            ->assertJsonCount(1, 'data')
+            ->assertJsonCount(3, 'data')
             ->assertJsonPath('data.0.course.id', $course->id)
             ->assertJsonPath('data.0.course.course_name', $course->course_name);
     }
@@ -81,19 +90,26 @@ class EnrollmentControllerTest extends TestCase
         Enrollment::factory(5)->create();
 
         $batch = CourseBatch::factory()->create();
-        $enrollment = Enrollment::factory()
-            ->count(10)
-            ->create([
-                'batch_id' => $batch->id
-            ]);
+        $batch1 = CourseBatch::factory()->create();
+        Enrollment::factory()->create([
+            'batch_id' => $batch->id
+        ]);
+        Enrollment::factory()->create([
+            'batch_id' => $batch1->id
+        ]);
+        Enrollment::factory()->create([
+            'batch_id' => $batch1->id
+        ]);
 
         $response = $this->get(
-            route('enrollments.index', ['course_batch_id' => $batch->id])
+            route('enrollments.index', [
+                'course_batch_id[]' => [$batch->id, $batch1->id]
+            ])
         );
 
         $response
             ->assertOk()
-            ->assertJsonCount(10, 'data')
+            ->assertJsonCount(3, 'data')
             ->assertJsonPath('data.0.batch.id', $batch->id)
             ->assertJsonPath('data.0.batch.batch_date', $batch->batch_date);
     }
@@ -104,34 +120,25 @@ class EnrollmentControllerTest extends TestCase
     public function itSearchOnlyThoseRecordsWithSpecificCourse(): void
     {
         Sanctum::actingAs(User::factory()->create());
-        Enrollment::factory(10)->create();
-
         $course = Course::factory()->create();
-        $enrollment = Enrollment::factory()->create([
-            'enrollment_code' => 'LS-4001',
-            'course_id' => $course->id
-        ]);
-        $enrollment1 = Enrollment::factory()->create([
-            'enrollment_code' => 'LS-4002',
-            'course_id' => $course->id
-        ]);
-        $enrollment2 = Enrollment::factory()->create([
-            'enrollment_code' => 'LS-4003',
-            'course_id' => $course->id
-        ]);
+        $enrollment = Enrollment::factory()
+            ->count(5)
+            ->create([
+                'course_id' => $course->id
+            ]);
+        Enrollment::factory(10)->create();
 
         $response = $this->get(
             route('enrollments.index', [
-                'search' => 'LS-',
-                'course_id' => $course->id
+                'search' => 'LS',
+                'course_id[]' => $course->id
             ])
         );
 
-        $response
-            ->assertOk()
-            ->assertJsonCount(3, 'data')
-            ->assertJsonPath('data.0.course.id', $course->id)
-            ->assertJsonPath('data.0.course.course_name', $course->course_name);
+        $response->assertOk();
+        foreach ($response->json('data') as $data) {
+            $this->assertEquals($course->id, $data['course']['id']);
+        }
     }
 
     /**
@@ -143,31 +150,23 @@ class EnrollmentControllerTest extends TestCase
         Enrollment::factory(10)->create();
 
         $batch = CourseBatch::factory()->create();
-        $enrollment = Enrollment::factory()->create([
-            'enrollment_code' => 'LS-4001',
-            'batch_id' => $batch->id
-        ]);
-        $enrollment1 = Enrollment::factory()->create([
-            'enrollment_code' => 'LS-4002',
-            'batch_id' => $batch->id
-        ]);
-        $enrollment2 = Enrollment::factory()->create([
-            'enrollment_code' => 'LS-4003',
-            'batch_id' => $batch->id
-        ]);
+        Enrollment::factory()
+            ->count(5)
+            ->create([
+                'batch_id' => $batch->id
+            ]);
 
         $response = $this->get(
             route('enrollments.index', [
-                'search' => 'LS-',
-                'course_batch_id' => $batch->id
+                'search' => 'LS',
+                'course_batch_id[]' => $batch->id
             ])
         );
 
-        $response
-            ->assertOk()
-            ->assertJsonCount(3, 'data')
-            ->assertJsonPath('data.0.batch.id', $batch->id)
-            ->assertJsonPath('data.0.batch.batch_date', $batch->batch_date);
+        $response->assertOk();
+        foreach ($response->json('data') as $data) {
+            $this->assertEquals($batch->id, $data['batch']['id']);
+        }
     }
 
     /**
@@ -177,16 +176,16 @@ class EnrollmentControllerTest extends TestCase
     {
         Sanctum::actingAs(User::factory()->create());
         $course = Course::factory()->create();
+        $package = Package::factory()->create();
         $response = $this->post(route('enrollments.store'), [
             'course_id' => $course->id,
             'status' => Enrollment::ACTIVE,
             'email' => 'uamir@admin.com',
             'phone' => '+12893712983',
-            'password' => 'password',
             'name' => 'Umair Raza',
+            'reference_package' => $package->id,
             'bootcamp_name' => 'Test boot camp'
         ]);
-
         $response->assertStatus(201);
         $this->assertNotNull($response->json('data.enrollment'));
         $this->assertEquals(
@@ -197,6 +196,10 @@ class EnrollmentControllerTest extends TestCase
         $this->assertEquals(
             $course->id,
             $response->json('data.enrollment.course.id')
+        );
+        $this->assertEquals(
+            $package->name,
+            $response->json('data.enrollment.reference_package.name')
         );
         $this->assertEquals(
             'Test boot camp',

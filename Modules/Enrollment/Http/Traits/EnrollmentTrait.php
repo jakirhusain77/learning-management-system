@@ -19,6 +19,7 @@ trait EnrollmentTrait
     {
         return $this->enrollmentRepo->create([
             'course_id' => $request['course_id'],
+            'reference_package' => $request['reference_package'] ?? null,
             'bootcamp_name' => $request['bootcamp_name'] ?? null,
             'student_id' => $student->id,
             'status' => Enrollment::ACTIVE,

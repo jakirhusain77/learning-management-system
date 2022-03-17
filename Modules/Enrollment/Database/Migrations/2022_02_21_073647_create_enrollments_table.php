@@ -54,6 +54,11 @@ class CreateEnrollmentsTable extends Migration
                 ->nullable()
                 ->constrained('users', 'id')
                 ->cascadeOnDelete();
+            $table
+                ->foreignId('reference_package')
+                ->nullable()
+                ->constrained('packages', 'id')
+                ->cascadeOnDelete();
             $table->datetime('certified_datetime')->nullable();
             $table->string('certificate_file')->nullable();
             $table->json('passing_criteria')->nullable();
