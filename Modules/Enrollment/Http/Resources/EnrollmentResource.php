@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use JsonSerializable;
+use Modules\Assignment\Entities\Assignment;
 
 class EnrollmentResource extends JsonResource
 {
@@ -44,6 +45,13 @@ class EnrollmentResource extends JsonResource
                 'phone'
             ),
             'creator' => $this->creator->only('id', 'first_name', 'last_name'),
+            'total_exercises' => $this->course->assignments->count(),
+            'witten_exercises' => $this->course->assignments
+                ->where('assignment_type', '=', Assignment::TYPE_WRITTEN)
+                ->count(),
+            'subjective_exercises' => $this->course->assignments
+                ->where('assignment_type', '=', Assignment::TYPE_SUBJECTIVE)
+                ->count(),
             'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];
     }

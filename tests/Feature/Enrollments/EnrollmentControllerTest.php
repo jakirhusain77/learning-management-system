@@ -5,6 +5,7 @@ namespace Tests\Feature\Enrollments;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
+use Modules\Assignment\Entities\Assignment;
 use Modules\Course\Entities\Course;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Enrollment\Entities\Enrollment;
@@ -352,5 +353,58 @@ class EnrollmentControllerTest extends TestCase
         $response->assertStatus(404);
         $this->assertEquals('error', $response->json('status'));
         $this->assertEquals('Enrollment Not Found', $response->json('message'));
+    }
+
+    /**
+     * @test
+     */
+    public function itCheckThatTotalExerciseAreInTheListingResponse(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        Course::factory()
+            ->hasEnrollments(5)
+            ->hasAssignments(5)
+            ->create();
+        $response = $this->get(route('enrollments.index'));
+        $response->assertOk();
+        $response->assertJsonCount(5, 'data');
+        $this->assertNotNull($response->json('data.0.total_exercises'));
+        $this->assertEquals(5, $response->json('data.0.total_exercises'));
+    }
+
+    /**
+     * @test
+     */
+    public function itCheckThatWrittenExerciseAreInTheListingResponse(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        Course::factory()
+            ->hasEnrollments(5)
+            ->hasAssignments(5, ['assignment_type' => Assignment::TYPE_WRITTEN])
+            ->create();
+        $response = $this->get(route('enrollments.index'));
+        $response->assertOk();
+        $response->assertJsonCount(5, 'data');
+        $this->assertNotNull($response->json('data.0.witten_exercises'));
+        $this->assertEquals(5, $response->json('data.0.witten_exercises'));
+    }
+
+    /**
+     * @test
+     */
+    public function itCheckThatSubjectiveExerciseAreInTheListingResponse(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        Course::factory()
+            ->hasEnrollments(5)
+            ->hasAssignments(5, [
+                'assignment_type' => Assignment::TYPE_SUBJECTIVE
+            ])
+            ->create();
+        $response = $this->get(route('enrollments.index'));
+        $response->assertOk();
+        $response->assertJsonCount(5, 'data');
+        $this->assertNotNull($response->json('data.0.subjective_exercises'));
+        $this->assertEquals(5, $response->json('data.0.subjective_exercises'));
     }
 }
