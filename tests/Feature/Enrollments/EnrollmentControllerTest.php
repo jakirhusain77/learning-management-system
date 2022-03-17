@@ -199,7 +199,7 @@ class EnrollmentControllerTest extends TestCase
         );
         $this->assertEquals(
             $package->id,
-            $response->json('data.enrollment.reference_package')
+            $response->json('data.enrollment.reference_package.id')
         );
         $this->assertEquals(
             'Test boot camp',
