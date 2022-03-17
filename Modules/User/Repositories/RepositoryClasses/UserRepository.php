@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Repositories\RepositoryClasses\BaseRepository;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 
 class UserRepository extends BaseRepository implements UserRepositoryInterface
@@ -61,5 +62,34 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             ->query()
             ->find($id)
             ->update(['status' => User::USER_DISABLED]);
+    }
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchEvaluators(
+        array $columns = ['id', 'last_name', 'first_name']
+    ): Collection {
+        return $this->model
+            ->query()
+            ->when(
+                request('search') && request('search') !== '',
+                fn(Builder $builder) => $builder
+                    ->where('id', 'LIKE', '%' . request('search') . '%')
+                    ->orWhere(
+                        'last_name',
+                        'LIKE',
+                        '%' . request('search') . '%'
+                    )
+                    ->orWhere(
+                        'first_name',
+                        'LIKE',
+                        '%' . request('search') . '%'
+                    )
+            )
+            ->role('evaluator')
+            ->limit(20)
+            ->get($columns);
     }
 }

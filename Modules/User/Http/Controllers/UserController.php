@@ -152,4 +152,12 @@ class UserController extends Controller
             });
         return $this->apiResponse(['permissions' => $permissions]);
     }
+
+    /**
+     * @return JsonResponse
+     */
+    public function search(): JsonResponse
+    {
+        return $this->apiResponse($this->userRepository->searchEvaluators());
+    }
 }

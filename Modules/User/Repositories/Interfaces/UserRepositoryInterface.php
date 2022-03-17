@@ -3,6 +3,7 @@
 namespace Modules\User\Repositories\Interfaces;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 
 interface UserRepositoryInterface
 {
@@ -23,4 +24,12 @@ interface UserRepositoryInterface
      * @return mixed
      */
     public function changeStatusDisabled($id);
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchEvaluators(
+        array $columns = ['id', 'first_name', 'last_name']
+    ): Collection;
 }

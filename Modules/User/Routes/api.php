@@ -15,4 +15,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
             UserController::class,
             'activity'
         ])->name('users.activity');
+        Route::get('/search/evaluators', [
+            UserController::class,
+            'search'
+        ])->name('users.evaluators.search');
     });

@@ -8,5 +8,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('topics', [TopicController::class, 'index'])->name(
             'topics.index'
         );
+        Route::get('/search/topics', [TopicController::class, 'search'])->name(
+            'topics.search'
+        );
         Route::apiResource('topic-doc-details', 'TopicDocDetailsController');
     });

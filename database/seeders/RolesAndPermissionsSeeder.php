@@ -40,7 +40,7 @@ class RolesAndPermissionsSeeder extends Seeder
         Role::create([
             'status' => 1,
             'name' => 'admin'
-        ])->givePermissionTo(['users.update', 'users.delete']);
+        ])->givePermissionTo(Permission::all());
         Role::create([
             'status' => 1,
             'name' => 'director'
@@ -49,5 +49,9 @@ class RolesAndPermissionsSeeder extends Seeder
             'status' => 1,
             'name' => 'manager'
         ])->givePermissionTo(Permission::all());
+        Role::create([
+            'status' => 1,
+            'name' => 'evaluator'
+        ])->givePermissionTo(['users.update', 'users.delete']);
     }
 }

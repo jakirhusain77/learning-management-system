@@ -4,6 +4,7 @@ namespace Modules\Topic\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Contracts\Support\Renderable;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\Topic\Http\Resources\TopicResource;
@@ -24,5 +25,13 @@ class TopicController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return TopicResource::collection($this->topicRepo->allWithSearch());
+    }
+
+    /**
+     * @return JsonResponse
+     */
+    public function search(): JsonResponse
+    {
+        return $this->apiResponse($this->topicRepo->searchTopics());
     }
 }

@@ -3,6 +3,7 @@
 namespace Modules\Topic\Repositories\Interfaces;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 
 interface TopicRepositoryInterface
 {
@@ -17,4 +18,10 @@ interface TopicRepositoryInterface
         array $relations = [],
         int $count = 15
     ): LengthAwarePaginator;
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchTopics(array $columns = ['id', 'title']): Collection;
 }
