@@ -34,4 +34,12 @@ interface EnrollmentRepositoryInterface
     public function active();
 
     public function deactive();
+
+    /**
+     * @param array $ids
+     * @return int
+     */
+    public function activate(array $ids): int;
+
+    public function findByEnrollmentCode($enrollment_code);
 }

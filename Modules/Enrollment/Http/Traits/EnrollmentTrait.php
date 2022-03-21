@@ -116,4 +116,16 @@ trait EnrollmentTrait
             'deactive' => $this->enrollmentRepo->deactive()
         ]);
     }
+
+    public function activate(Request $request)
+    {
+        $data = Validator::make($request->all(), [
+            'ids' => ['nullable', 'array'],
+            'ids.*' => ['required', 'exists:enrollments,id']
+        ])->validate();
+
+        $this->enrollmentRepo->activate($data['ids']);
+
+        return $this->apiResponse([], 'Enrollment activated successfully');
+    }
 }

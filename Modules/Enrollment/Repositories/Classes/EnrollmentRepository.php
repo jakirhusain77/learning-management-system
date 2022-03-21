@@ -6,6 +6,7 @@ use App\Repositories\RepositoryClasses\BaseRepository;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 
@@ -183,5 +184,29 @@ class EnrollmentRepository extends BaseRepository implements
             ->where('status', Enrollment::PENDING)
             ->get()
             ->count();
+    }
+
+    /**
+     * @param array $ids
+     * @return int
+     */
+    public function activate(array $ids): int
+    {
+        return $this->model
+            ->query()
+            ->whereIn('id', $ids)
+            ->update(['status' => Enrollment::ACTIVE]);
+    }
+
+    /**
+     * @param $enrollment_code
+     * @return Model|null
+     */
+    public function findByEnrollmentCode($enrollment_code): ?Model
+    {
+        return $this->model
+            ->query()
+            ->where('enrollment_code', $enrollment_code)
+            ->first();
     }
 }
