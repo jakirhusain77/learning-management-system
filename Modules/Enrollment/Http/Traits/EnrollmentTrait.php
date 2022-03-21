@@ -12,9 +12,33 @@ use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Exports\EnrollmentExport;
 use Modules\Enrollment\Http\Requests\EnrollmentCsvImportRequest;
 use Modules\Enrollment\Imports\EnrollmentImport;
+use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
+use Modules\Package\Repositories\Interfaces\PackageCourseMappingRepositoryInterface;
+use Modules\Student\Http\Controllers\StudentController;
+use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 
 trait EnrollmentTrait
 {
+    private EnrollmentRepositoryInterface $enrollmentRepo;
+    private StudentController $studentController;
+    private StudentRepositoryInterface $studentRepository;
+    private Excel $excel;
+    private PackageCourseMappingRepositoryInterface $packageCourseMappingRepo;
+
+    public function __construct(
+        EnrollmentRepositoryInterface $enrollmentRepo,
+        StudentController $studentController,
+        StudentRepositoryInterface $studentRepository,
+        Excel $excel,
+        PackageCourseMappingRepositoryInterface $packageCourseMappingRepo
+    ) {
+        $this->enrollmentRepo = $enrollmentRepo;
+        $this->studentController = $studentController;
+        $this->studentRepository = $studentRepository;
+        $this->excel = $excel;
+        $this->packageCourseMappingRepo = $packageCourseMappingRepo;
+    }
+
     /**
      * @param $request
      * @param $student
@@ -77,8 +101,9 @@ trait EnrollmentTrait
      * @param EnrollmentCsvImportRequest $request
      * @return JsonResponse
      */
-    public function import(EnrollmentCsvImportRequest $request): JsonResponse
-    {
+    public function importFile(
+        EnrollmentCsvImportRequest $request
+    ): JsonResponse {
         $import = new EnrollmentImport(
             auth()->user()->id,
             $this->studentRepository,
@@ -92,20 +117,6 @@ trait EnrollmentTrait
         }
 
         return $this->apiResponse('', 'Enrollments created by import file');
-    }
-
-    /**
-     * @param int $enrollmentId
-     * @param int $courseId
-     * @param int $batchId
-     * @return string
-     */
-    protected function generateEnrollmentCodeForCourse(
-        int $enrollmentId,
-        int $courseId,
-        int $batchId
-    ): string {
-        return 'LS/' . $courseId . '/' . $batchId . '/' . $enrollmentId;
     }
 
     public function total()
@@ -127,5 +138,19 @@ trait EnrollmentTrait
         $this->enrollmentRepo->activate($data['ids']);
 
         return $this->apiResponse([], 'Enrollment activated successfully');
+    }
+
+    /**
+     * @param int $enrollmentId
+     * @param int $courseId
+     * @param int $batchId
+     * @return string
+     */
+    protected function generateEnrollmentCodeForCourse(
+        int $enrollmentId,
+        int $courseId,
+        int $batchId
+    ): string {
+        return 'LS/' . $courseId . '/' . $batchId . '/' . $enrollmentId;
     }
 }

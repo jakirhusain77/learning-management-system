@@ -3,6 +3,8 @@
 namespace Modules\Student\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Modules\Student\Entities\Student;
 use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 
@@ -17,5 +19,29 @@ class StudentRepository extends BaseRepository implements
     public function __construct(Student $model)
     {
         parent::__construct($model);
+    }
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchStudentsWithCustomResponse(
+        array $columns = ['id', 'full_name', 'reg_code']
+    ): Collection {
+        return $this->model
+            ->query()
+            ->when(
+                request('search') && request('search') !== '',
+                fn(Builder $builder) => $builder
+                    ->where('id', 'LIKE', '%' . request('search') . '%')
+                    ->orWhere(
+                        'full_name',
+                        'LIKE',
+                        '%' . request('search') . '%'
+                    )
+                    ->orWhere('reg_code', 'LIKE', '%' . request('search') . '%')
+            )
+            ->limit(20)
+            ->get($columns);
     }
 }

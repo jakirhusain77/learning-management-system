@@ -7,6 +7,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\Student\Http\Requests\StoreStudentRequest;
 use Modules\Student\Http\Requests\UpdateStudentRequest;
+use Modules\Student\Http\Resources\StudentCustomSearchResource;
 use Modules\Student\Http\Resources\StudentResource;
 use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 
@@ -113,5 +114,15 @@ class StudentController extends Controller
         }
         $this->studentRepo->delete($id);
         return $this->apiResponse([], 'Student deleted successfully');
+    }
+
+    /**
+     * @return AnonymousResourceCollection
+     */
+    public function searchCustom(): AnonymousResourceCollection
+    {
+        return StudentCustomSearchResource::collection(
+            $this->studentRepo->searchStudentsWithCustomResponse()
+        );
     }
 }

@@ -7,7 +7,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
     ->group(function () {
         Route::post('/enrollments/import', [
             EnrollmentController::class,
-            'import'
+            'importFile'
         ])->name('enrollments.import');
         Route::get('/enrollments/total', [
             EnrollmentController::class,

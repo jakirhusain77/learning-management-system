@@ -2,7 +2,6 @@
 
 namespace Modules\Enrollment\Imports;
 
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -16,6 +15,7 @@ use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithChunkReading;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\Enrollment\Http\Traits\EnrollmentTrait;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\Student\Entities\Student;
 use Modules\Student\Http\Controllers\StudentController;
@@ -23,13 +23,12 @@ use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 
 class EnrollmentImport implements
     ToCollection,
-    ShouldQueue,
     WithChunkReading,
     WithHeadingRow,
     SkipsOnError,
     SkipsOnFailure
 {
-    use Importable, SkipsErrors, SkipsFailures;
+    use Importable, SkipsErrors, SkipsFailures, EnrollmentTrait;
 
     private StudentRepositoryInterface $studentRepository;
     private EnrollmentRepositoryInterface $enrollmentRepo;
@@ -58,6 +57,7 @@ class EnrollmentImport implements
             '*.full_name' => ['required', 'string', 'max:255'],
             '*.phone' => ['required'],
             '*.course' => ['required', 'exists:courses,id'],
+            '*.batch' => ['required', 'exists:course_batches,id'],
             '*.reference_package' => ['nullable', 'exists:packages,id']
         ])->validate();
         foreach ($collection as $row) {
@@ -88,13 +88,22 @@ class EnrollmentImport implements
 
     public function createCourseEnrollment($row, $student)
     {
-        $this->enrollmentRepo->create([
+        $enrollment = $this->enrollmentRepo->create([
             'course_id' => $row['course'],
             'reference_package' => $row['reference_package'] ?? null,
             'student_id' => $student->id,
             'status' => Enrollment::ACTIVE,
             'is_certified' => Enrollment::NOT_CERTIFIED,
             'created_by' => $this->authID
+        ]);
+
+        $this->enrollmentRepo->update($enrollment->id, [
+            'batch_id' => $row['batch'],
+            'enrollment_code' => $this->generateEnrollmentCodeForCourse(
+                $enrollment->id,
+                $row['course'],
+                $row['batch']
+            )
         ]);
     }
 
