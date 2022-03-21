@@ -2,6 +2,7 @@
 
 namespace Modules\Enrollment\Imports;
 
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
@@ -22,6 +23,7 @@ use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 
 class EnrollmentImport implements
     ToCollection,
+    ShouldQueue,
     WithChunkReading,
     WithHeadingRow,
     SkipsOnError,

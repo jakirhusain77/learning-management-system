@@ -8,6 +8,8 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Maatwebsite\Excel\Excel;
 use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
+use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
+use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\StudentAssignment\Exports\AssignmentExport;
 use Modules\StudentAssignment\Http\Requests\StoreRequest;
 use Modules\StudentAssignment\Http\Requests\UpdateRequest;
@@ -25,17 +27,23 @@ class StudentAssignmentController extends Controller
     private TopicRepositoryInterface $topicRepo;
     private AssignmentRepositoryInterface $assignmentRepo;
     private Excel $excel;
+    private EnrollmentRepositoryInterface $enrollmentRepo;
+    private TagRepositoryInterface $tagRepo;
 
     public function __construct(
         StudentAssignmentRepositoryInterface $studentAssignmentRepo,
         TopicRepositoryInterface $topicRepo,
         AssignmentRepositoryInterface $assignmentRepo,
-        Excel $excel
+        Excel $excel,
+        EnrollmentRepositoryInterface $enrollmentRepo,
+        TagRepositoryInterface $tagRepo
     ) {
         $this->studentAssignmentRepo = $studentAssignmentRepo;
         $this->topicRepo = $topicRepo;
         $this->assignmentRepo = $assignmentRepo;
         $this->excel = $excel;
+        $this->enrollmentRepo = $enrollmentRepo;
+        $this->tagRepo = $tagRepo;
     }
 
     /**

@@ -8,7 +8,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::post('/enrollments/import', [
             EnrollmentController::class,
             'import'
-        ])->name('enrollment.import');
+        ])->name('enrollments.import');
         Route::get('/enrollments/total', [
             EnrollmentController::class,
             'total'
@@ -26,8 +26,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
             EnrollmentController::class,
             'export'
         ])->name('enrollment.export.csv');
-        //        Route::post('/enrollments/make/active', [
-        //            EnrollmentController::class,
-        //            'activate'
-        //        ])->name('enrollments.make.active');
+        Route::post('/enrollments/make/active', [
+            EnrollmentController::class,
+            'activate'
+        ])->name('enrollments.make.active');
     });
