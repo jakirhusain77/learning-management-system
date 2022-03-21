@@ -1,0 +1,106 @@
+<?php
+
+namespace Modules\Enrollment\Imports;
+
+use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use Maatwebsite\Excel\Concerns\Importable;
+use Maatwebsite\Excel\Concerns\SkipsErrors;
+use Maatwebsite\Excel\Concerns\SkipsFailures;
+use Maatwebsite\Excel\Concerns\SkipsOnError;
+use Maatwebsite\Excel\Concerns\SkipsOnFailure;
+use Maatwebsite\Excel\Concerns\ToCollection;
+use Maatwebsite\Excel\Concerns\WithChunkReading;
+use Maatwebsite\Excel\Concerns\WithHeadingRow;
+use Modules\Enrollment\Entities\Enrollment;
+use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
+use Modules\Student\Entities\Student;
+use Modules\Student\Http\Controllers\StudentController;
+use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
+
+class EnrollmentImport implements
+    ToCollection,
+    WithChunkReading,
+    WithHeadingRow,
+    SkipsOnError,
+    SkipsOnFailure
+{
+    use Importable, SkipsErrors, SkipsFailures;
+
+    private StudentRepositoryInterface $studentRepository;
+    private EnrollmentRepositoryInterface $enrollmentRepo;
+    private int $authID;
+    private StudentController $studentController;
+
+    public function __construct(
+        $authID,
+        StudentRepositoryInterface $studentRepository,
+        EnrollmentRepositoryInterface $enrollmentRepo,
+        StudentController $studentController
+    ) {
+        $this->studentRepository = $studentRepository;
+        $this->enrollmentRepo = $enrollmentRepo;
+        $this->authID = $authID;
+        $this->studentController = $studentController;
+    }
+
+    /**
+     * @param Collection $collection
+     */
+    public function collection(Collection $collection)
+    {
+        Validator::make($collection->toArray(), [
+            '*.email' => ['required', 'email'],
+            '*.full_name' => ['required', 'string', 'max:255'],
+            '*.phone' => ['required'],
+            '*.course' => ['required', 'exists:courses,id'],
+            '*.reference_package' => ['nullable', 'exists:packages,id']
+        ])->validate();
+        foreach ($collection as $row) {
+            // checking if the email exists in students table
+            if (
+                $student = $this->studentRepository->find(
+                    'email',
+                    $row['email']
+                )
+            ) {
+                $enrollment = $this->createCourseEnrollment($row, $student);
+            } else {
+                $password = Str::random(8);
+
+                $student = $this->studentRepository->create([
+                    'full_name' => $row['full_name'],
+                    'reg_code' => $this->studentController->generateRegistrationCode(),
+                    'email' => $row['email'],
+                    'phone' => $row['phone'],
+                    'password' => Hash::make($password),
+                    'status' => Student::ACTIVE,
+                    'created_by' => $this->authID
+                ]);
+                $this->createCourseEnrollment($row, $student);
+            }
+        }
+    }
+
+    public function createCourseEnrollment($row, $student)
+    {
+        $this->enrollmentRepo->create([
+            'course_id' => $row['course'],
+            'reference_package' => $row['reference_package'] ?? null,
+            'student_id' => $student->id,
+            'status' => Enrollment::ACTIVE,
+            'is_certified' => Enrollment::NOT_CERTIFIED,
+            'created_by' => $this->authID
+        ]);
+    }
+
+    /**
+     * @return int
+     */
+    public function chunkSize(): int
+    {
+        return 1000;
+    }
+}
