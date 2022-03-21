@@ -28,4 +28,10 @@ interface EnrollmentRepositoryInterface
         array $columns = ['*'],
         array $relations = []
     ): Collection;
+
+    public function total();
+
+    public function active();
+
+    public function deactive();
 }

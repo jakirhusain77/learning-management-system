@@ -3,10 +3,15 @@
 namespace Modules\Enrollment\Http\Traits;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Excel;
+use Maatwebsite\Excel\Validators\ValidationException;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Exports\EnrollmentExport;
-use Modules\Enrollment\Http\Controllers\EnrollmentController;
+use Modules\Enrollment\Http\Requests\EnrollmentCsvImportRequest;
+use Modules\Enrollment\Imports\EnrollmentImport;
 
 trait EnrollmentTrait
 {
@@ -32,7 +37,7 @@ trait EnrollmentTrait
      * @param $request
      * @param $courseId
      */
-    public function createPackageEnrollment($request, $courseId)
+    public function createPackageEnrollment($request, $courseId): void
     {
         $enrollment = $this->enrollmentRepo->create([
             'course_id' => $courseId,
@@ -49,6 +54,16 @@ trait EnrollmentTrait
         ]);
     }
 
+    /**
+     * @param int $enrollmentId
+     * @return string
+     */
+    protected function generateEnrollmentCodeForPackage(
+        int $enrollmentId
+    ): string {
+        return 'LS/BWAP/' . $enrollmentId;
+    }
+
     public function export()
     {
         return $this->excel->download(
@@ -56,6 +71,27 @@ trait EnrollmentTrait
             'enrollments.csv',
             Excel::CSV
         );
+    }
+
+    /**
+     * @param EnrollmentCsvImportRequest $request
+     * @return JsonResponse
+     */
+    public function import(EnrollmentCsvImportRequest $request): JsonResponse
+    {
+        $import = new EnrollmentImport(
+            auth()->user()->id,
+            $this->studentRepository,
+            $this->enrollmentRepo,
+            $this->studentController
+        );
+        try {
+            $import->import($request->file('file'));
+        } catch (ValidationException $e) {
+            return $e->failures();
+        }
+
+        return $this->apiResponse('', 'Enrollments created by import file');
     }
 
     /**
@@ -72,13 +108,12 @@ trait EnrollmentTrait
         return 'LS/' . $courseId . '/' . $batchId . '/' . $enrollmentId;
     }
 
-    /**
-     * @param int $enrollmentId
-     * @return string
-     */
-    protected function generateEnrollmentCodeForPackage(
-        int $enrollmentId
-    ): string {
-        return 'LS/BWAP/' . $enrollmentId;
+    public function total()
+    {
+        return $this->apiResponse([
+            'total' => $this->enrollmentRepo->total(),
+            'active' => $this->enrollmentRepo->active(),
+            'deactive' => $this->enrollmentRepo->deactive()
+        ]);
     }
 }

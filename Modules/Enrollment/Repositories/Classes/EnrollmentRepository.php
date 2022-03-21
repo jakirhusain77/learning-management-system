@@ -161,4 +161,27 @@ class EnrollmentRepository extends BaseRepository implements
             ->latest()
             ->get($columns);
     }
+
+    public function total()
+    {
+        return $this->model->all()->count();
+    }
+
+    public function active()
+    {
+        return $this->model
+            ->query()
+            ->where('status', Enrollment::ACTIVE)
+            ->get()
+            ->count();
+    }
+
+    public function deactive()
+    {
+        return $this->model
+            ->query()
+            ->where('status', Enrollment::PENDING)
+            ->get()
+            ->count();
+    }
 }
