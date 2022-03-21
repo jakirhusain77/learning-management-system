@@ -26,7 +26,6 @@ use PhpOffice\PhpSpreadsheet\Shared\Date;
 
 class StudentAssignmentImport implements
     ToCollection,
-    ShouldQueue,
     WithChunkReading,
     WithHeadingRow,
     SkipsOnError,
