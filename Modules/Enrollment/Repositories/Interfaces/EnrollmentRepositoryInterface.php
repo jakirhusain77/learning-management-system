@@ -29,11 +29,20 @@ interface EnrollmentRepositoryInterface
         array $relations = []
     ): Collection;
 
-    public function total();
+    /**
+     * @return int
+     */
+    public function total(): int;
 
-    public function active();
+    /**
+     * @return int
+     */
+    public function active(): int;
 
-    public function deactive();
+    /**
+     * @return int
+     */
+    public function deactive(): int;
 
     /**
      * @param array $ids
