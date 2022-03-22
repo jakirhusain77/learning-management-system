@@ -15,8 +15,6 @@ class StoreRequest extends FormRequest
             'enrollment_ids.*' => ['required', 'exists:enrollments,id'],
             'submission_last_date' => ['required', 'date', 'date_format:Y-m-d'],
             'number_of_exercises' => ['required', 'numeric', 'min:1', 'max:10'],
-            'course_id' => 'required|exists:courses,id',
-            'package_id' => 'required|exists:packages,id',
             'assignment_download_file' => 'nullable|url',
             'assignment_topic' => 'required|string|max:255',
             'assignment_type' => [
