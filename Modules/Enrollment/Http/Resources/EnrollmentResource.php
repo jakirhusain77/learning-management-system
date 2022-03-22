@@ -52,6 +52,8 @@ class EnrollmentResource extends JsonResource
             'subjective_exercises' => $this->course->assignments
                 ->where('assignment_type', '=', Assignment::TYPE_SUBJECTIVE)
                 ->count(),
+            'witten_exercises_completed' => 0,
+            'subjective_exercises_completed' => 0,
             'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];
     }
