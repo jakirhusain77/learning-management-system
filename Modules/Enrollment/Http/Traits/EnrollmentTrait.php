@@ -119,7 +119,10 @@ trait EnrollmentTrait
         return $this->apiResponse('', 'Enrollments created by import file');
     }
 
-    public function total()
+    /**
+     * @return JsonResponse
+     */
+    public function total(): JsonResponse
     {
         return $this->apiResponse([
             'total' => $this->enrollmentRepo->total(),
@@ -128,7 +131,11 @@ trait EnrollmentTrait
         ]);
     }
 
-    public function activate(Request $request)
+    /**
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function activate(Request $request): JsonResponse
     {
         $data = Validator::make($request->all(), [
             'ids' => ['nullable', 'array'],
