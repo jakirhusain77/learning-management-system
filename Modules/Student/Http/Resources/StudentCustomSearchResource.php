@@ -21,7 +21,10 @@ class StudentCustomSearchResource extends JsonResource
                     'reg_code'
                 ])
             ),
-            'name' => $this->full_name . '/' . $this->reg_code
+            'name' => $this->full_name,
+            'email' => $this->email,
+            'phone' => $this->phone,
+            'pattern' => $this->full_name . '/' . $this->reg_code
         ];
     }
 }
