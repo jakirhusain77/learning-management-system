@@ -26,7 +26,7 @@ class StudentRepository extends BaseRepository implements
      * @return Collection
      */
     public function searchStudentsWithCustomResponse(
-        array $columns = ['id', 'full_name', 'reg_code']
+        array $columns = ['id', 'full_name', 'email', 'phone', 'reg_code']
     ): Collection {
         return $this->model
             ->query()
