@@ -64,7 +64,6 @@ class StudentAssignmentController extends Controller
     public function store(StoreRequest $request): JsonResponse
     {
         $request->request->add(['created_by' => auth()->user()->id]);
-
         // If we found a topic then
         if (
             $topic = $this->topicRepo->find(
@@ -76,8 +75,13 @@ class StudentAssignmentController extends Controller
                 $topic,
                 $request
             ) {
-                $assignment = $this->createAssignment($request, $topic->id);
                 foreach ($request['enrollment_ids'] as $id) {
+                    $enrollment = $this->enrollmentRepo->find('id', $id);
+                    $assignment = $this->createAssignment(
+                        $request,
+                        $topic->id,
+                        $enrollment
+                    );
                     $this->createStudentAssignment(
                         $request,
                         $id,
@@ -98,8 +102,13 @@ class StudentAssignmentController extends Controller
                 'title' => $request['assignment_topic'],
                 'created_by' => $request['created_by']
             ]);
-            $assignment = $this->createAssignment($request, $topic->id);
             foreach ($request['enrollment_ids'] as $id) {
+                $enrollment = $this->enrollmentRepo->find('id', $id);
+                $assignment = $this->createAssignment(
+                    $request,
+                    $topic->id,
+                    $enrollment
+                );
                 $this->createStudentAssignment($request, $id, $assignment->id);
             }
         });

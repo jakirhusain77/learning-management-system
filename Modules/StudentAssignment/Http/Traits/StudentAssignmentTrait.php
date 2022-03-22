@@ -13,19 +13,20 @@ trait StudentAssignmentTrait
     /**
      * @param $request
      * @param $topicId
+     * @param $enrollment
      * @return Model
      */
-    public function createAssignment($request, $topicId): Model
+    public function createAssignment($request, $topicId, $enrollment): Model
     {
         return $this->assignmentRepo->create([
-            'course_id' => $request['course_id'],
-            'assignment_code' => 'AL-' . $request['course_id'],
+            'course_id' => $enrollment['course_id'],
+            'assignment_code' => 'AL-' . $enrollment['course_id'],
             'assignment_type' => $request['assignment_type'],
             'topic_id' => $topicId,
             'assignment_download_file' => $request['assignment_download_file'],
             'plagiarism' => $request['plagiarism'],
             'word_count' => $request['word_count'],
-            'package_id' => $request['package_id'],
+            'package_id' => $enrollment['package_id'],
             'created_by' => $request['created_by']
         ]);
     }
