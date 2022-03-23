@@ -96,4 +96,14 @@ class CourseCategoryController extends Controller
         $this->courseCategoryRepo->delete($id);
         return $this->apiResponse([], 'Course Category deleted successfully');
     }
+
+    /**
+     * @return JsonResponse
+     */
+    public function search(): JsonResponse
+    {
+        return $this->apiResponse(
+            $this->courseCategoryRepo->searchCourseCategories()
+        );
+    }
 }

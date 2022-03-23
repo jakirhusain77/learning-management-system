@@ -57,7 +57,7 @@ class EnrollmentExport implements
             $enrollment->student->email,
             $enrollment->student->phone,
             $enrollment->course->course_name,
-            $enrollment->batch->batch_date,
+            $enrollment->batch?->batch_date,
             $enrollment->status === Enrollment::ACTIVE ? 'ACTIVE' : 'DEACTIVE'
         ];
     }

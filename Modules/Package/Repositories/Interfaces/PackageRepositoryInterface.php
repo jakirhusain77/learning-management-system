@@ -19,4 +19,12 @@ interface PackageRepositoryInterface
     public function searchPackagesWithArray(
         array $columns = ['id', 'name']
     ): Collection;
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchPackagesWithCourses(
+        array $columns = ['id', 'name']
+    ): Collection;
 }
