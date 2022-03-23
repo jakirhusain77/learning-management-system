@@ -9,5 +9,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             StudentController::class,
             'searchCustom'
         ])->name('students.custom.search');
+        Route::get('/search/students', [
+            StudentController::class,
+            'search'
+        ])->name('students.search');
         Route::apiResource('students', 'StudentController');
     });

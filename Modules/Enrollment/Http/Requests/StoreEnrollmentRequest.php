@@ -4,7 +4,6 @@ namespace Modules\Enrollment\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Illuminate\Validation\Rules\Password;
 use Modules\Enrollment\Entities\Enrollment;
 
 class StoreEnrollmentRequest extends FormRequest
@@ -21,6 +20,7 @@ class StoreEnrollmentRequest extends FormRequest
             'email' => ['required', 'email'],
             'phone' => ['required', 'string'],
             'name' => ['required', 'string', 'max:255'],
+            'batch_id' => ['nullable', 'exists:course_batches,id'],
             'bootcamp_name' => ['nullable', 'string', 'max:255']
         ];
     }
