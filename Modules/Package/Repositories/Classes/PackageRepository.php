@@ -64,4 +64,30 @@ class PackageRepository extends BaseRepository implements
             )
             ->get($columns);
     }
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchPackagesWithCourses(
+        array $columns = ['id', 'name']
+    ): Collection {
+        return $this->model
+            ->query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->whereHas('courses')
+            ->limit(10)
+            ->get($columns);
+    }
 }
