@@ -141,4 +141,42 @@ class StudentControllerTest extends TestCase
             $response->json('message')
         );
     }
+
+    /**
+     * @test
+     */
+    public function itCheckThatStudentSmallSearchIsWorking(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        Student::factory()
+            ->count(5)
+            ->create(['full_name' => 'Ameer']);
+        Student::factory()
+            ->count(5)
+            ->create(['full_name' => 'Noor']);
+        $response = $this->get(route('students.search', ['search' => 'A']));
+        $response->assertOk()->assertJsonCount(5, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itCheckThatStudentSmallCustomSearchIsWorking(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $student = Student::factory()->create(['full_name' => 'Ameer']);
+        Student::factory()->create(['full_name' => 'Ali']);
+        Student::factory()->create(['full_name' => 'Azhar']);
+        Student::factory()
+            ->count(5)
+            ->create(['full_name' => 'Noor']);
+        $response = $this->get(
+            route('students.custom.search', ['search' => 'A'])
+        );
+        $response->assertOk()->assertJsonCount(3);
+        $this->assertEquals(
+            $student->full_name . '/' . $student->reg_code,
+            $response->json()[0]['pattern']
+        );
+    }
 }
