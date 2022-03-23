@@ -4,6 +4,8 @@ namespace Modules\StudentAssignment\Http\Traits;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Validators\ValidationException;
 use Modules\Enrollment\Http\Requests\EnrollmentCsvImportRequest;
 use Modules\StudentAssignment\Imports\StudentAssignmentImport;
@@ -52,13 +54,26 @@ trait StudentAssignmentTrait
     }
 
     /**
-     * @param EnrollmentCsvImportRequest $request
+     * @param Request $request
      * @return JsonResponse
      */
-    public function import(EnrollmentCsvImportRequest $request): JsonResponse
+    public function import(Request $request): JsonResponse
     {
+        Validator::make(
+            [
+                'file' => $request->file,
+                'extension' => strtolower(
+                    $request->file->getClientOriginalExtension()
+                )
+            ],
+            [
+                'file' => 'required',
+                'extension' => 'required|in:csv,xlsx'
+            ]
+        );
         $import = new StudentAssignmentImport(
             auth()->user()->id,
+            $request->file->getClientOriginalExtension(),
             $this->topicRepo,
             $this->enrollmentRepo,
             $this->assignmentRepo,
