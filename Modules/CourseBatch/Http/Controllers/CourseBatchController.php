@@ -36,11 +36,19 @@ class CourseBatchController extends Controller
     public function store(StoreRequest $request): JsonResponse
     {
         $request->request->add(['added_by' => auth()->user()->id]);
-        $courseBatch = $this->courseBatchesRepo->create(
-            $request->only(['batch_date', 'status', 'added_by'])
-        );
+        $courseBatch = $this->courseBatchesRepo->create([
+            'batch_date' => $request['batch_date'],
+            'status' => $request['status'],
+            'start_date' => $request['start_date'] ?? null,
+            'date_of_compilation' => $request['date_of_compilation'] ?? null,
+            'added_by' => $request['added_by']
+        ]);
         return $this->apiResponse(
-            ['course_batch' => CourseBatchResource::make($courseBatch)],
+            [
+                'course_batch' => CourseBatchResource::make(
+                    $this->courseBatchesRepo->findById($courseBatch->id)
+                )
+            ],
             'Course batch created successfully',
             statusCode: 201
         );
@@ -53,7 +61,7 @@ class CourseBatchController extends Controller
      */
     public function update(UpdateRequest $request, $id): JsonResponse
     {
-        if (!$this->courseBatchesRepo->findById($id)) {
+        if (!($batch = $this->courseBatchesRepo->findById($id))) {
             return $this->apiResponse(
                 [],
                 'Course Batch Not Found',
@@ -63,10 +71,14 @@ class CourseBatchController extends Controller
         }
 
         $request->request->add(['updated_by' => auth()->user()->id]);
-        $this->courseBatchesRepo->update(
-            $id,
-            $request->only(['batch_date', 'status', 'updated_by'])
-        );
+        $this->courseBatchesRepo->update($id, [
+            'batch_date' => $request['batch_date'],
+            'status' => $request['status'],
+            'start_date' => $request['start_date'] ?? $batch->start_date,
+            'date_of_compilation' =>
+                $request['date_of_compilation'] ?? $batch->date_of_compilation,
+            'updated_by' => $request['updated_by']
+        ]);
         return $this->apiResponse(
             [
                 'course_batch' => CourseBatchResource::make(

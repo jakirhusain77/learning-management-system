@@ -26,7 +26,10 @@ class StoreRequest extends FormRequest
         return [
             'batch_date' =>
                 'required|string|max:255|unique:course_batches,batch_date',
-            'status' => 'required|boolean'
+            'status' => 'required|boolean',
+            'start_date' => 'nullable|date|date_format:Y-m-d|after:yesterday',
+            'date_of_compilation' =>
+                'nullable|date|date_format:Y-m-d|after:start_date'
         ];
     }
 }

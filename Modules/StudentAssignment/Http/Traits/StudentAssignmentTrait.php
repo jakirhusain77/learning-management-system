@@ -59,11 +59,16 @@ trait StudentAssignmentTrait
      */
     public function import(Request $request): JsonResponse
     {
+        if (!$request->has('file')) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'file' => 'File is required'
+            ]);
+        }
         Validator::make(
             [
-                'file' => $request->file,
+                'file' => $request->file('file'),
                 'extension' => strtolower(
-                    $request->file->getClientOriginalExtension()
+                    $request->file('file')?->getClientOriginalExtension()
                 )
             ],
             [
