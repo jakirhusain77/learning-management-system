@@ -40,7 +40,6 @@ class UsersTest extends TestCase
     public function itChecksThatUserCanBeStored(): void
     {
         app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
-        app(DatabaseSeeder::class)->call(UserSeeder::class);
         $user = User::factory()->create();
         Sanctum::actingAs($user);
 
@@ -71,7 +70,6 @@ class UsersTest extends TestCase
     public function itChecksThatUserCanBeUpdated(): void
     {
         app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
-        app(DatabaseSeeder::class)->call(UserSeeder::class);
 
         $user = User::factory()->create();
         $user->assignRole('super-admin');
@@ -134,5 +132,177 @@ class UsersTest extends TestCase
             'id' => $userForDeleting->id,
             'email' => $userForDeleting->email
         ]);
+    }
+
+    /**
+     * @test
+     */
+    public function itSearchUsersWithTheRoleEvaluator(): void
+    {
+        app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
+
+        $user = User::factory()->create();
+        $user->assignRole('super-admin');
+        Sanctum::actingAs($user);
+        User::factory()
+            ->count(7)
+            ->create()
+            ->each(function ($user) {
+                $user->assignRole('admin');
+            });
+        User::factory()
+            ->count(5)
+            ->create()
+            ->each(function ($user) {
+                $user->assignRole('evaluator');
+            });
+
+        $response = $this->get(route('users.search', ['type' => 'evaluator']));
+        $response->assertOk()->assertJsonCount(5, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itSearchUsersWithTheRoleStudentCoach(): void
+    {
+        app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
+
+        $user = User::factory()->create();
+        $user->assignRole('super-admin');
+        Sanctum::actingAs($user);
+        User::factory()
+            ->count(2)
+            ->create()
+            ->each(function ($user) {
+                $user->assignRole('admin');
+            });
+        User::factory()
+            ->count(5)
+            ->create()
+            ->each(function ($user) {
+                $user->assignRole('student coach');
+            });
+
+        $response = $this->get(
+            route('users.search', ['type' => 'student-coach'])
+        );
+        $response->assertOk()->assertJsonCount(5, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itSearchUsersWithTheRoleWritingCoach(): void
+    {
+        app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
+
+        $user = User::factory()->create();
+        $user->assignRole('super-admin');
+        Sanctum::actingAs($user);
+        User::factory()
+            ->count(7)
+            ->create()
+            ->each(function ($user) {
+                $user->assignRole('admin');
+            });
+        User::factory()
+            ->count(5)
+            ->create()
+            ->each(function ($user) {
+                $user->assignRole('writing coach');
+            });
+
+        $response = $this->get(
+            route('users.search', ['type' => 'writing-coach'])
+        );
+        $response->assertOk()->assertJsonCount(5, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itSearchUsersWithTheRoleCareerGuide(): void
+    {
+        app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
+
+        $user = User::factory()->create();
+        $user->assignRole('super-admin');
+        Sanctum::actingAs($user);
+        User::factory()
+            ->count(3)
+            ->create()
+            ->each(function ($user) {
+                $user->assignRole('admin');
+            });
+        User::factory()
+            ->count(5)
+            ->create()
+            ->each(function ($user) {
+                $user->assignRole('career guide');
+            });
+
+        $response = $this->get(
+            route('users.search', ['type' => 'career-guide'])
+        );
+        $response->assertOk()->assertJsonCount(5, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itSearchUsersWithTheRolePlacementsTeam(): void
+    {
+        app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
+
+        $user = User::factory()->create();
+        $user->assignRole('super-admin');
+        Sanctum::actingAs($user);
+        User::factory()
+            ->count(7)
+            ->create()
+            ->each(function ($user) {
+                $user->assignRole('admin');
+            });
+        User::factory()
+            ->count(5)
+            ->create()
+            ->each(function ($user) {
+                $user->assignRole('placements team');
+            });
+
+        $response = $this->get(
+            route('users.search', ['type' => 'placements-team'])
+        );
+        $response->assertOk()->assertJsonCount(5, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itSearchUsersWithTheRoleFreelancingTeam(): void
+    {
+        app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
+
+        $user = User::factory()->create();
+        $user->assignRole('super-admin');
+        Sanctum::actingAs($user);
+        User::factory()
+            ->count(3)
+            ->create()
+            ->each(function ($user) {
+                $user->assignRole('admin');
+            });
+        User::factory()
+            ->count(5)
+            ->create()
+            ->each(function ($user) {
+                $user->assignRole('freelancing team');
+            });
+
+        $response = $this->get(
+            route('users.search', ['type' => 'freelancing-team'])
+        );
+        $response->assertOk()->assertJsonCount(5, 'data');
     }
 }

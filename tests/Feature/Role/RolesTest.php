@@ -26,7 +26,7 @@ class RolesTest extends TestCase
 
         $response = $this->get(route('roles.index'));
         $response->assertOk();
-        $response->assertJsonCount(5, 'data');
+        $response->assertJsonCount(10, 'data');
         $this->assertEquals('super-admin', $response->json('data')[0]['name']);
         $this->assertEquals('admin', $response->json('data')[1]['name']);
     }

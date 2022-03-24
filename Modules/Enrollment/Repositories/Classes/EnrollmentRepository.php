@@ -37,6 +37,70 @@ class EnrollmentRepository extends BaseRepository implements
         return $this->searchQuery($relations)->paginate($count, $columns);
     }
 
+    private function searchQuery($relations)
+    {
+        return $this->model
+            ->query()
+            ->when(
+                !is_null(request('course_batch_id')),
+                fn(Builder $builder) => $builder->whereIn(
+                    'batch_id',
+                    request('course_batch_id')
+                )
+            )
+            ->when(
+                !is_null(request('course_id')),
+                fn(Builder $builder) => $builder->whereIn(
+                    'course_id',
+                    request('course_id')
+                )
+            )
+            ->when(
+                !is_null(request('package_id')),
+                fn(Builder $builder) => $builder->whereIn(
+                    'package_id',
+                    request('package_id')
+                )
+            )
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where(
+                            'enrollment_code',
+                            'like',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'student',
+                            'full_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'student',
+                            'email',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'student',
+                            'phone',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'package',
+                            'name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->with($relations)
+            ->latest();
+    }
+
     /**
      * @param array $columns
      * @param array $relations
@@ -105,67 +169,28 @@ class EnrollmentRepository extends BaseRepository implements
             ->first();
     }
 
-    private function searchQuery($relations)
-    {
+    /**
+     * @param array $columns
+     * @return \Illuminate\Support\Collection
+     */
+    public function searchEnrollments(
+        array $columns = ['id', 'enrollment_code']
+    ): \Illuminate\Support\Collection {
         return $this->model
             ->query()
-            ->when(
-                !is_null(request('course_batch_id')),
-                fn(Builder $builder) => $builder->whereIn(
-                    'batch_id',
-                    request('course_batch_id')
-                )
-            )
-            ->when(
-                !is_null(request('course_id')),
-                fn(Builder $builder) => $builder->whereIn(
-                    'course_id',
-                    request('course_id')
-                )
-            )
-            ->when(
-                !is_null(request('package_id')),
-                fn(Builder $builder) => $builder->whereIn(
-                    'package_id',
-                    request('package_id')
-                )
-            )
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where(
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
                             'enrollment_code',
-                            'like',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
-                            'student',
-                            'full_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
-                            'student',
-                            'email',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
-                            'student',
-                            'phone',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
-                            'package',
-                            'name',
                             'LIKE',
                             '%' . request('search') . '%'
                         );
                 })
             )
-            ->with($relations)
-            ->latest();
+            ->limit(10)
+            ->get($columns);
     }
 }
