@@ -13,13 +13,16 @@ class UpdateRequest extends FormRequest
             'batch_id' => 'required|integer|exists:course_batches,id',
             'batch_date' => [
                 'required',
-                Rule::unique('course_batches')->ignore(
+                Rule::unique('course_batches', 'batch_date')->ignore(
                     $this->input('batch_id')
                 ),
                 'string',
                 'max:255'
             ],
-            'status' => 'required|boolean'
+            'status' => 'required|boolean',
+            'start_date' => 'nullable|date|date_format:Y-m-d|after:yesterday',
+            'date_of_compilation' =>
+                'nullable|date|date_format:Y-m-d|after:start_date'
         ];
     }
 
