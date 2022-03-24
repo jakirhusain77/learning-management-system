@@ -68,7 +68,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
      * @param array $columns
      * @return Collection
      */
-    public function searchEvaluators(
+    public function searchUsers(
         array $columns = ['id', 'last_name', 'first_name']
     ): Collection {
         return $this->model
