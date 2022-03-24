@@ -10,13 +10,12 @@ Route::middleware(['auth:sanctum', 'json.response'])
             UserController::class,
             'permissions'
         ])->name('permissions.user.index');
-        Route::apiResource('users', 'UserController');
         Route::get('/users/{user}/activity', [
             UserController::class,
             'activity'
         ])->name('users.activity');
-        Route::get('/search/evaluators', [
-            UserController::class,
-            'search'
-        ])->name('users.evaluators.search');
+        Route::get('/search/users', [UserController::class, 'search'])->name(
+            'users.search'
+        );
+        Route::apiResource('users', 'UserController');
     });

@@ -53,5 +53,25 @@ class RolesAndPermissionsSeeder extends Seeder
             'status' => 1,
             'name' => 'evaluator'
         ])->givePermissionTo(['users.update', 'users.delete']);
+        Role::create([
+            'status' => 1,
+            'name' => 'student coach'
+        ])->givePermissionTo(['users.update', 'users.delete']);
+        Role::create([
+            'status' => 1,
+            'name' => 'writing coach'
+        ])->givePermissionTo(['users.update', 'users.delete']);
+        Role::create([
+            'status' => 1,
+            'name' => 'career guide'
+        ])->givePermissionTo(['users.update', 'users.delete']);
+        Role::create([
+            'status' => 1,
+            'name' => 'placements team'
+        ])->givePermissionTo(['users.update', 'users.delete']);
+        Role::create([
+            'status' => 1,
+            'name' => 'freelancing team'
+        ])->givePermissionTo(['users.update', 'users.delete']);
     }
 }

@@ -195,4 +195,12 @@ class EnrollmentController extends Controller
             'Batch id added to enrollments successfully'
         );
     }
+
+    /**
+     * @return JsonResponse
+     */
+    public function search(): JsonResponse
+    {
+        return $this->apiResponse($this->enrollmentRepo->searchEnrollments());
+    }
 }
