@@ -64,4 +64,19 @@ class CourseRepository extends BaseRepository implements
             )
             ->get($columns);
     }
+
+    /**
+     * @param int $currentId
+     * @param int $newId
+     * @return int
+     */
+    public function updateTheCourseCategoriesToNew(
+        int $currentId,
+        int $newId
+    ): int {
+        return $this->model
+            ->query()
+            ->where('course_category_id', $currentId)
+            ->update(['course_category_id' => $newId]);
+    }
 }

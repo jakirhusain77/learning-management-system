@@ -21,4 +21,14 @@ interface CourseRepositoryInterface
     public function searchCoursesWithArray(
         array $columns = ['id', 'course_name']
     ): Collection;
+
+    /**
+     * @param int $currentId
+     * @param int $newId
+     * @return int
+     */
+    public function updateTheCourseCategoriesToNew(
+        int $currentId,
+        int $newId
+    ): int;
 }
