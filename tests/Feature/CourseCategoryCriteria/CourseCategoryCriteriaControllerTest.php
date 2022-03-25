@@ -18,9 +18,8 @@ class CourseCategoryCriteriaControllerTest extends TestCase
      */
     public function itChecksThatCourseCategoryCriteriaCanBeStored(): void
     {
-        $user = User::factory()->create();
         $courseCategory = CourseCategory::factory()->create();
-        Sanctum::actingAs($user);
+        Sanctum::actingAs(User::factory()->create());
 
         $response = $this->post(route('course-category-criteria.store'), [
             'category_id' => $courseCategory->id,
@@ -29,12 +28,11 @@ class CourseCategoryCriteriaControllerTest extends TestCase
             'min_attempt_exercises_percent' => 6,
             'no_writing_assignments' => 6,
             'writing_assignments_marks' => 6,
-            'lms_mcq' => 6,
+            'lms_mcq' => false,
             'pass_marks_needed_percent' => 6,
             'pass_marks_needed' => 6,
             'total_marks' => 6
         ]);
-
         $response->assertStatus(201);
         $this->assertNotNull($response->json('data.course_category_criteria'));
         $this->assertEquals(
@@ -66,7 +64,7 @@ class CourseCategoryCriteriaControllerTest extends TestCase
                 'min_attempt_exercises_percent' => 6,
                 'no_writing_assignments' => 10,
                 'writing_assignments_marks' => 6,
-                'lms_mcq' => 6,
+                'lms_mcq' => true,
                 'pass_marks_needed_percent' => 6,
                 'pass_marks_needed' => 6,
                 'total_marks' => 6
@@ -113,7 +111,7 @@ class CourseCategoryCriteriaControllerTest extends TestCase
                 'min_attempt_exercises_percent' => 6,
                 'no_writing_assignments' => 10,
                 'writing_assignments_marks' => 6,
-                'lms_mcq' => 6,
+                'lms_mcq' => false,
                 'pass_marks_needed_percent' => 6,
                 'pass_marks_needed' => 6,
                 'total_marks' => 6
