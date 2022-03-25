@@ -90,6 +90,32 @@ class CourseBatchController extends Controller
     }
 
     /**
+     * @param $id
+     * @return JsonResponse
+     */
+    public function destroy($id): JsonResponse
+    {
+        if (!($courseBatch = $this->courseBatchesRepo->findById($id))) {
+            return $this->apiResponse(
+                [],
+                'Course Batch Not Found',
+                'error',
+                404
+            );
+        }
+        if ($courseBatch->enrollments()->count() > 0) {
+            return $this->apiResponse(
+                [],
+                'Can not delete Batch because it is associated with enrollments',
+                'error',
+                422
+            );
+        }
+        $this->courseBatchesRepo->delete($id);
+        return $this->apiResponse([], 'Course Batch deleted successfully');
+    }
+
+    /**
      * @return JsonResponse
      */
     public function search(): JsonResponse
