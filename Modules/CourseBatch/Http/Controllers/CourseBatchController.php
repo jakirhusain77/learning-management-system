@@ -26,7 +26,9 @@ class CourseBatchController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
-        return CourseBatchResource::collection($this->courseBatchesRepo->all());
+        return CourseBatchResource::collection(
+            $this->courseBatchesRepo->allWithSearch()
+        );
     }
 
     /**
