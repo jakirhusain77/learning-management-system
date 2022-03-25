@@ -26,6 +26,7 @@ class CourseCategoryController extends Controller
     {
         return CourseCategoryResponse::collection(
             $this->courseCategoryRepo->all()
+            $this->courseCategoryRepo->allWithSearch()
         );
     }
 
