@@ -7,6 +7,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
 use Modules\CourseCategory\Http\Requests\Store;
+use Modules\CourseCategory\Http\Requests\TransferToNewCategoryRequest;
 use Modules\CourseCategory\Http\Requests\UpdateRequest;
 use Modules\CourseCategory\Http\Resources\CourseCategoryResponse;
 use Modules\CourseCategory\Repositories\Interfaces\CourseCategoryRepositoryInterface;
@@ -141,12 +142,20 @@ class CourseCategoryController extends Controller
      */
     public function destroy($id): JsonResponse
     {
-        if (!$this->courseCategoryRepo->findById($id)) {
+        if (!($category = $this->courseCategoryRepo->findById($id))) {
             return $this->apiResponse(
                 [],
                 'Course Category Not Found',
                 'error',
                 404
+            );
+        }
+        if ($category->courses()->count() > 0) {
+            return $this->apiResponse(
+                [],
+                'Course Category is associated with courses',
+                'error',
+                statusCode: 422
             );
         }
         $this->courseCategoryRepo->delete($id);
@@ -161,5 +170,25 @@ class CourseCategoryController extends Controller
         return $this->apiResponse(
             $this->courseCategoryRepo->searchCourseCategories()
         );
+    }
+
+    public function transferToOther(
+        TransferToNewCategoryRequest $request
+    ): JsonResponse {
+        if (
+            $this->courseCategoryRepo->findById($request->current_id)
+                ?->courses()->count() > 0
+        ) {
+            $this->courseRepo->updateTheCourseCategoriesToNew(
+                $request->current_id,
+                $request->new_id
+            );
+
+            return $this->apiResponse(
+                [],
+                'Courses updated with new course category id'
+            );
+        }
+        return $this->apiResponse([], 'Nothing to update');
     }
 }

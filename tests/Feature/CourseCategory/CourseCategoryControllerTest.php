@@ -4,6 +4,7 @@ namespace Tests\Feature\CourseCategory;
 
 use App\Models\User;
 use Laravel\Sanctum\Sanctum;
+use Modules\Course\Entities\Course;
 use Modules\CourseCategory\Entities\CourseCategory;
 use Tests\TestCase;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -250,6 +251,25 @@ class CourseCategoryControllerTest extends TestCase
     /**
      * @test
      */
+    public function itChecksWhenTheCourseCategoryIsAssociatedWithCourseThenItSendsResponse422(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $courseCategory = CourseCategory::factory()
+            ->hasCourses(2)
+            ->create();
+        $response = $this->delete(
+            route('course-categories.destroy', $courseCategory->id)
+        )->assertStatus(422);
+        $this->assertEquals([], $response->json('data'));
+        $this->assertEquals(
+            'Course Category is associated with courses',
+            $response->json('message')
+        );
+    }
+
+    /**
+     * @test
+     */
     public function itChecksThatCourseCategoryCanBeDeleted(): void
     {
         Sanctum::actingAs(User::factory()->create());
@@ -265,6 +285,49 @@ class CourseCategoryControllerTest extends TestCase
         $this->assertEquals([], $response->json('data'));
         $this->assertEquals(
             'Course Category deleted successfully',
+            $response->json('message')
+        );
+    }
+
+    /**
+     * @test
+     */
+    public function itCheckThatOldCourseCategoryIdIsUpdatedWithNew(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $courseCategory = CourseCategory::factory()->create();
+        $course = Course::factory()->create([
+            'course_category_id' => $courseCategory->id
+        ]);
+        $course1 = Course::factory()->create([
+            'course_category_id' => $courseCategory->id
+        ]);
+        $course2 = Course::factory()->create([
+            'course_category_id' => $courseCategory->id
+        ]);
+        $newCategory = CourseCategory::factory()->create();
+
+        $response = $this->post(route('course-categories.transfer-to-other'), [
+            'current_id' => $courseCategory->id,
+            'new_id' => $newCategory->id
+        ]);
+
+        $response->assertOk();
+
+        $this->assertEquals(
+            $newCategory->id,
+            $course->fresh()->course_category_id
+        );
+        $this->assertEquals(
+            $newCategory->id,
+            $course1->fresh()->course_category_id
+        );
+        $this->assertEquals(
+            $newCategory->id,
+            $course2->fresh()->course_category_id
+        );
+        $this->assertEquals(
+            'Courses updated with new course category id',
             $response->json('message')
         );
     }
