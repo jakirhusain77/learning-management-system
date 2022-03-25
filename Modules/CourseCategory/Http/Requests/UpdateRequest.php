@@ -16,7 +16,7 @@ class UpdateRequest extends FormRequest
                 'nullable',
                 'string',
                 Rule::unique('course_categories', 'category_name')->ignore(
-                    $this->input('category_id')
+                    $this->input('course_category_id')
                 ),
                 'max:255'
             ],
