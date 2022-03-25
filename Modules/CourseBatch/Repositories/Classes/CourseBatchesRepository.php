@@ -3,6 +3,7 @@
 namespace Modules\CourseBatch\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Modules\CourseBatch\Entities\CourseBatch;
@@ -19,6 +20,38 @@ class CourseBatchesRepository extends BaseRepository implements
     public function __construct(CourseBatch $model)
     {
         parent::__construct($model);
+    }
+
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @param int $count
+     * @return LengthAwarePaginator
+     */
+    public function allWithSearch(
+        array $columns = ['*'],
+        array $relations = [],
+        int $count = 15
+    ): LengthAwarePaginator {
+        return $this->searchQuery($relations)->paginate($count, $columns);
+    }
+
+    private function searchQuery($relations)
+    {
+        return $this->model
+            ->query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query->where(
+                        'batch_date',
+                        'like',
+                        '%' . request('search') . '%'
+                    );
+                })
+            )
+            ->with($relations)
+            ->latest();
     }
 
     /**
