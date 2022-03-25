@@ -30,7 +30,7 @@ class Update extends FormRequest
             'min_attempt_exercises_percent' => 'nullable|integer|min:0',
             'no_writing_assignments' => 'nullable|integer|min:0',
             'writing_assignments_marks' => 'nullable|integer|min:0',
-            'lms_mcq' => 'nullable|integer|min:0',
+            'lms_mcq' => 'nullable|boolean',
             'pass_marks_needed_percent' => 'nullable|integer|min:0',
             'pass_marks_needed' => 'nullable|integer|min:0',
             'total_marks' => 'nullable|integer|min:0'
