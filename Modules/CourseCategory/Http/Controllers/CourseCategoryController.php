@@ -25,7 +25,6 @@ class CourseCategoryController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return CourseCategoryResponse::collection(
-            $this->courseCategoryRepo->all()
             $this->courseCategoryRepo->allWithSearch()
         );
     }
