@@ -24,9 +24,10 @@ class UpdateTopicDocDetail extends FormRequest
     public function rules()
     {
         return [
-            'title' => 'required|string|max:255',
-            'link' => 'required|url',
-            'note' => 'required|string'
+            'topic_id' => ['nullable', 'exists:topics,id'],
+            'title' => 'nullable|string|max:255',
+            'link' => 'nullable|url',
+            'note' => 'nullable|string'
         ];
     }
 
