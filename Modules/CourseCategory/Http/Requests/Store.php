@@ -36,22 +36,18 @@ class Store extends FormRequest
             ],
             'status' => ['required', 'boolean'],
             'minimum_exercises' => [
-                Rule::requiredIf(
-                    $this->has('each_exercises_marks') ||
-                        $this->has('pass_marks_needed_percent') ||
-                        $this->has('pass_marks_needed') ||
-                        $this->has('total_marks')
-                ),
+                'required_with:each_exercises_marks,
+                pass_marks_needed_percent,
+                pass_marks_needed,
+                total_marks,',
                 'integer',
                 'min:0'
             ],
             'each_exercises_marks' => [
-                Rule::requiredIf(
-                    $this->has('minimum_exercises') ||
-                        $this->has('pass_marks_needed_percent') ||
-                        $this->has('pass_marks_needed') ||
-                        $this->has('total_marks')
-                ),
+                'required_with:minimum_exercises,
+                pass_marks_needed_percent,
+                pass_marks_needed,
+                total_marks,',
                 'integer',
                 'min:0'
             ],
@@ -60,32 +56,26 @@ class Store extends FormRequest
             'writing_assignments_marks' => 'nullable|integer|min:0',
             'lms_mcq' => 'nullable|boolean',
             'pass_marks_needed_percent' => [
-                Rule::requiredIf(
-                    $this->has('minimum_exercises') ||
-                        $this->has('each_exercises_marks') ||
-                        $this->has('pass_marks_needed') ||
-                        $this->has('total_marks')
-                ),
+                'required_with:minimum_exercises,
+                each_exercises_marks,
+                pass_marks_needed,
+                total_marks',
                 'integer',
                 'min:0'
             ],
             'pass_marks_needed' => [
-                Rule::requiredIf(
-                    $this->has('minimum_exercises') ||
-                        $this->has('each_exercises_marks') ||
-                        $this->has('pass_marks_needed_percent') ||
-                        $this->has('total_marks')
-                ),
+                'required_with:minimum_exercises,
+                each_exercises_marks,
+                pass_marks_needed_percent,
+                total_marks,',
                 'integer',
                 'min:0'
             ],
             'total_marks' => [
-                Rule::requiredIf(
-                    $this->has('minimum_exercises') ||
-                        $this->has('each_exercises_marks') ||
-                        $this->has('pass_marks_needed_percent') ||
-                        $this->has('pass_marks_needed')
-                ),
+                'required_with:minimum_exercises,
+                each_exercises_marks,
+                pass_marks_needed_percent,
+                pass_marks_needed,',
                 'integer',
                 'min:0'
             ]
