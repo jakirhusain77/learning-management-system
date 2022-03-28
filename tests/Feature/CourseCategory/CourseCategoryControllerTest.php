@@ -121,7 +121,8 @@ class CourseCategoryControllerTest extends TestCase
             [
                 'status' => 0,
                 'category_name' => 'umair2',
-                'course_category_id' => $courseCategory->id
+                'course_category_id' => $courseCategory->id,
+                'add_or_not' => 0
             ]
         );
         $response->assertOk();
@@ -157,6 +158,7 @@ class CourseCategoryControllerTest extends TestCase
                 'course_category_id' => $courseCategory->id,
                 'minimum_exercises' => 1,
                 'each_exercises_marks' => 1,
+                'add_or_not' => 1,
                 'min_attempt_exercises_percent' => 1,
                 'no_writing_assignments' => 1,
                 'writing_assignments_marks' => 1,
@@ -237,7 +239,8 @@ class CourseCategoryControllerTest extends TestCase
         $response = $this->put(route('course-categories.update', 1268376), [
             'status' => 0,
             'category_name' => 'ahkjsdhkaj',
-            'course_category_id' => $courseCategory->id
+            'course_category_id' => $courseCategory->id,
+            'add_or_not' => 0
         ]);
 
         $response->assertStatus(404);

@@ -20,16 +20,18 @@ class UpdateRequest extends FormRequest
                 ),
                 'max:255'
             ],
+            'add_or_not' => ['required', 'boolean'],
             'status' => ['nullable', 'boolean'],
-            'minimum_exercises' => 'nullable|integer|min:0',
-            'each_exercises_marks' => 'nullable|integer|min:0',
+            'minimum_exercises' => 'required_if:add_or_not,1|integer|min:0',
+            'each_exercises_marks' => 'required_if:add_or_not,1|integer|min:0',
             'min_attempt_exercises_percent' => 'nullable|integer|min:0',
             'no_writing_assignments' => 'nullable|integer|min:0',
             'writing_assignments_marks' => 'nullable|integer|min:0',
             'lms_mcq' => 'nullable|integer|min:0',
-            'pass_marks_needed_percent' => 'nullable|integer|min:0',
-            'pass_marks_needed' => 'nullable|integer|min:0',
-            'total_marks' => 'nullable|integer|min:0'
+            'pass_marks_needed_percent' =>
+                'required_if:add_or_not,1|integer|min:0',
+            'pass_marks_needed' => 'required_if:add_or_not,1|integer|min:0',
+            'total_marks' => 'required_if:add_or_not,1|integer|min:0'
         ];
     }
 
