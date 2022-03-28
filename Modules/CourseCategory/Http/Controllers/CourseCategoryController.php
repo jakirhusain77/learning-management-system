@@ -111,18 +111,35 @@ class CourseCategoryController extends Controller
                 'updated_by'
             ])
         );
-
-        if ($courseCategory->criteria) {
-            $request->request->add(['category_id' => $courseCategory->id]);
-            $this->courseCategoryCriteriaRepo->update(
-                $courseCategory->criteria->id,
-                $request->except([
-                    'category_name',
-                    'status',
-                    'course_category_id',
-                    'parent_id',
-                    'updated_by'
-                ])
+        if ($request['add_or_not'] == 1) {
+            if ($courseCategory->criteria) {
+                $this->courseCategoryCriteriaRepo->update(
+                    $courseCategory->criteria->id,
+                    $request->except([
+                        'category_name',
+                        'status',
+                        'add_or_not',
+                        'course_category_id',
+                        'parent_id',
+                        'updated_by'
+                    ])
+                );
+            } else {
+                $request->request->add(['category_id' => $courseCategory->id]);
+                $this->courseCategoryCriteriaRepo->create(
+                    $request->except([
+                        'category_name',
+                        'status',
+                        'add_or_not',
+                        'course_category_id',
+                        'parent_id',
+                        'updated_by'
+                    ])
+                );
+            }
+        } elseif ($request['add_or_not'] == 0 && $courseCategory->criteria) {
+            $this->courseCategoryCriteriaRepo->delete(
+                $courseCategory->criteria->id
             );
         }
 
@@ -167,9 +184,14 @@ class CourseCategoryController extends Controller
      */
     public function search(): JsonResponse
     {
-        return $this->apiResponse(
-            $this->courseCategoryRepo->searchCourseCategories()
-        );
+        $data = $this->courseCategoryRepo->searchCourseCategories();
+        if (!is_null(request('except'))) {
+            $rejected = $data->reject(function ($item) {
+                return $item['id'] == request('except');
+            });
+            return $this->apiResponse($rejected->values()->all());
+        }
+        return $this->apiResponse($data);
     }
 
     public function transferToOther(
