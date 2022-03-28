@@ -181,7 +181,7 @@ trait EnrollmentTrait
     public function activate(Request $request): JsonResponse
     {
         $data = Validator::make($request->all(), [
-            'ids' => ['nullable', 'array'],
+            'ids' => ['required', 'array'],
             'ids.*' => ['required', 'exists:enrollments,id']
         ])->validate();
 

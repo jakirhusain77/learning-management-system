@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\CourseFaq\Http\Requests\Store;
+use Modules\CourseFaq\Http\Requests\UpdateRequest;
 use Modules\CourseFaq\Http\Resources\CourseFaqResource;
 use Modules\CourseFaq\Repositories\Interfaces\CourseFaqRepositoryInterface;
 
@@ -33,32 +34,51 @@ class CourseFaqController extends Controller
     public function store(Store $request): JsonResponse
     {
         $request->request->add(['created_by' => auth()->user()->id]);
-        $courseFaq = $this->courseFaqRepo->create($request->all());
+        $courseFaq = $this->courseFaqRepo->create(
+            $request->only([
+                'course_id',
+                'question',
+                'answer',
+                'status',
+                'created_by'
+            ])
+        );
         return $this->apiResponse(
-            ['course_faq' => CourseFaqResource::make($courseFaq)],
+            [
+                'course_faq' => CourseFaqResource::make(
+                    $this->courseFaqRepo->findById($courseFaq->id)
+                )
+            ],
             'Course Faq is created successfully',
             statusCode: 201
         );
     }
 
     /**
-     * @param Store $request
+     * @param UpdateRequest $request
      * @param $id
      * @return JsonResponse
      */
-    public function update(Store $request, $id): JsonResponse
+    public function update(UpdateRequest $request, $id): JsonResponse
     {
-        if (!$this->courseFaqRepo->findById($id)) {
+        if (!($courseFaq = $this->courseFaqRepo->findById($id))) {
             return $this->apiResponse([], 'Course Faq Not Found', 'error', 404);
         }
         $request->request->add(['updated_by' => auth()->user()->id]);
 
-        $this->courseFaqRepo->update($id, $request->all());
+        $this->courseFaqRepo->update(
+            $id,
+            $request->only([
+                'course_id',
+                'question',
+                'answer',
+                'status',
+                'updated_by'
+            ])
+        );
         return $this->apiResponse(
             [
-                'course_faq' => CourseFaqResource::make(
-                    $this->courseFaqRepo->findById($id)
-                )
+                'course_faq' => CourseFaqResource::make($courseFaq->fresh())
             ],
             'Course Faq updated successfully'
         );

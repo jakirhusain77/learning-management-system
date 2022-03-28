@@ -47,10 +47,9 @@ class CourseCategoryCriteriaControllerTest extends TestCase
      */
     public function itChecksThatCourseCategoryCriteriaCanBeUpdated(): void
     {
-        $user = User::factory()->create();
         $courseCategory = CourseCategory::factory()->create();
         $courseCategoryCriteria = CourseCategoryCriteria::factory()->create();
-        Sanctum::actingAs($user);
+        Sanctum::actingAs(User::factory()->create());
 
         $response = $this->put(
             route(
