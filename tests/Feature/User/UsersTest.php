@@ -8,6 +8,7 @@ use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\UserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
+use Modules\Role\Entities\Role;
 use Tests\TestCase;
 
 class UsersTest extends TestCase
@@ -70,10 +71,9 @@ class UsersTest extends TestCase
     public function itChecksThatUserCanBeUpdated(): void
     {
         app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
-
         $user = User::factory()->create();
-        $user->assignRole('super-admin');
         Sanctum::actingAs($user);
+        $user->assignRole('super-admin');
 
         $response = $this->put(route('users.update', $user->id), [
             'first_name' => 'Umair',
@@ -121,12 +121,12 @@ class UsersTest extends TestCase
     public function test_user_can_be_deleted(): void
     {
         app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
-        app(DatabaseSeeder::class)->call(UserSeeder::class);
 
         $user = User::factory()->create();
-        $user->assignRole('super-admin');
         Sanctum::actingAs($user);
-        $userForDeleting = User::query()->first();
+        $user->assignRole('super-admin');
+
+        $userForDeleting = User::factory()->create();
         $this->delete(route('users.destroy', $userForDeleting->id));
         $this->assertSoftDeleted('users', [
             'id' => $userForDeleting->id,
@@ -142,8 +142,8 @@ class UsersTest extends TestCase
         app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
 
         $user = User::factory()->create();
-        $user->assignRole('super-admin');
         Sanctum::actingAs($user);
+        $user->assignRole('super-admin');
         User::factory()
             ->count(7)
             ->create()
@@ -169,8 +169,8 @@ class UsersTest extends TestCase
         app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
 
         $user = User::factory()->create();
-        $user->assignRole('super-admin');
         Sanctum::actingAs($user);
+        $user->assignRole('super-admin');
         User::factory()
             ->count(2)
             ->create()
@@ -198,8 +198,8 @@ class UsersTest extends TestCase
         app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
 
         $user = User::factory()->create();
-        $user->assignRole('super-admin');
         Sanctum::actingAs($user);
+        $user->assignRole('super-admin');
         User::factory()
             ->count(7)
             ->create()
@@ -227,8 +227,8 @@ class UsersTest extends TestCase
         app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
 
         $user = User::factory()->create();
-        $user->assignRole('super-admin');
         Sanctum::actingAs($user);
+        $user->assignRole('super-admin');
         User::factory()
             ->count(3)
             ->create()
@@ -256,8 +256,8 @@ class UsersTest extends TestCase
         app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
 
         $user = User::factory()->create();
-        $user->assignRole('super-admin');
         Sanctum::actingAs($user);
+        $user->assignRole('super-admin');
         User::factory()
             ->count(7)
             ->create()
@@ -285,8 +285,8 @@ class UsersTest extends TestCase
         app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
 
         $user = User::factory()->create();
-        $user->assignRole('super-admin');
         Sanctum::actingAs($user);
+        $user->assignRole('super-admin');
         User::factory()
             ->count(3)
             ->create()

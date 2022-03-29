@@ -4,10 +4,13 @@ namespace Modules\Role\Entities;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Spatie\Permission\Models\Role as SpatieRole;
 
 class Role extends SpatieRole
 {
+    use SoftDeletes;
+
     /**
      * @return BelongsTo
      */

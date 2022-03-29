@@ -3,6 +3,9 @@
 namespace Modules\Role\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Modules\Role\Entities\Role;
 use Modules\Role\Repositories\Interfaces\RoleRepositoryInterface;
 
@@ -23,27 +26,65 @@ class RoleRepository extends BaseRepository implements RoleRepositoryInterface
         return $this->model
             ->query()
             ->where('name', $name)
-            ->get()
             ->first();
     }
 
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @param int $count
+     * @return LengthAwarePaginator
+     */
     public function allWithSearch(
-        $search,
         array $columns = ['*'],
-        int $rows = 15
-    ) {
-        if ($search !== '') {
-            return $this->model
-                ->query()
-                ->where('id', 'like', '%' . $search . '%')
-                ->orwhere('name', 'like', '%' . $search . '%')
-                ->latest()
-                ->paginate($rows, $columns);
-        }
+        array $relations = [],
+        int $count = 15
+    ): LengthAwarePaginator {
+        return $this->searchQuery($relations)->paginate($count, $columns);
+    }
 
+    private function searchQuery($relations)
+    {
         return $this->model
             ->query()
-            ->latest()
-            ->paginate($rows, $columns);
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->with($relations)
+            ->latest();
+    }
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchRoles(array $columns = ['id', 'name']): Collection
+    {
+        return $this->model
+            ->query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('status', '=', 1)
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->limit(10)
+            ->get($columns);
     }
 }

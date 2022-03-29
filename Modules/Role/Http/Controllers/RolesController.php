@@ -4,13 +4,15 @@ namespace Modules\Role\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Modules\Role\Http\Requests\Store;
+use Modules\Role\Http\Requests\TransferToNewRoleRequest;
 use Modules\Role\Http\Requests\Update;
 use Modules\Role\Http\Resources\RoleResource;
+use Modules\Role\Repositories\Interfaces\ModelHasRoleRepositoryInterface;
 use Modules\Role\Repositories\Interfaces\RoleRepositoryInterface;
+use Throwable;
 
 class RolesController extends Controller
 {
@@ -18,10 +20,14 @@ class RolesController extends Controller
      * @var RoleRepositoryInterface
      */
     protected RoleRepositoryInterface $roleRepository;
+    private ModelHasRoleRepositoryInterface $modelHasRoleRepo;
 
-    public function __construct(RoleRepositoryInterface $roleRepository)
-    {
+    public function __construct(
+        RoleRepositoryInterface $roleRepository,
+        ModelHasRoleRepositoryInterface $modelHasRoleRepo
+    ) {
         $this->roleRepository = $roleRepository;
+        $this->modelHasRoleRepo = $modelHasRoleRepo;
     }
 
     /**
@@ -29,15 +35,13 @@ class RolesController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
-        $roles = $this->roleRepository->all();
-
-        return RoleResource::collection($roles);
+        return RoleResource::collection($this->roleRepository->allWithSearch());
     }
 
     /**
      * @param Store $request
      * @return JsonResponse
-     * @throws \Throwable
+     * @throws Throwable
      */
     public function store(Store $request): JsonResponse
     {
@@ -80,7 +84,7 @@ class RolesController extends Controller
      * @param Update $request
      * @param $id
      * @return JsonResponse
-     * @throws \Throwable
+     * @throws Throwable
      */
     public function update(Update $request, $id): JsonResponse
     {
@@ -109,10 +113,50 @@ class RolesController extends Controller
      */
     public function destroy($id): JsonResponse
     {
-        if (!$this->roleRepository->findById($id)) {
+        if (!($role = $this->roleRepository->findById($id))) {
             return $this->apiResponse([], 'Role Not Found', 'error', 404);
+        }
+        if ($role->users()->count() > 0) {
+            return $this->apiResponse(
+                [],
+                'Roles is assigned to users',
+                'error',
+                statusCode: 422
+            );
         }
         $this->roleRepository->delete($id);
         return $this->apiResponse([], 'Role deleted successfully');
+    }
+
+    /**
+     * @return JsonResponse
+     */
+    public function search(): JsonResponse
+    {
+        $data = $this->roleRepository->searchRoles();
+        if (!is_null(request('except'))) {
+            $rejected = $data->reject(function ($item) {
+                return $item['id'] == request('except');
+            });
+            return $this->apiResponse($rejected->values()->all());
+        }
+        return $this->apiResponse($data);
+    }
+
+    public function transferToOther(
+        TransferToNewRoleRequest $request
+    ): JsonResponse {
+        if (
+            $this->roleRepository->findById($request->current_id)
+                ?->users()->count() > 0
+        ) {
+            $this->modelHasRoleRepo->updateTheRolesToNew(
+                $request->current_id,
+                $request->new_id
+            );
+
+            return $this->apiResponse([], 'Users updated with new role');
+        }
+        return $this->apiResponse([], 'Nothing to update');
     }
 }
