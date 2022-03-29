@@ -26,6 +26,12 @@ class Update extends FormRequest
     {
         return [
             'user_id' => ['required', 'integer', 'exists:users,id'],
+            'title' => [
+                'required',
+                'string',
+                'max:10',
+                'in:Mr.,Mrs.,Other'
+            ],
             'first_name' => [
                 'required',
                 'string',

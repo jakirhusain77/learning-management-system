@@ -52,6 +52,7 @@ class UserController extends Controller
 
         $user = DB::transaction(function () use ($request) {
             $user = $this->userRepository->create([
+                'title' => $request['title'],
                 'first_name' => $request['first_name'],
                 'last_name' => $request['last_name'],
                 'email' => $request['email'],

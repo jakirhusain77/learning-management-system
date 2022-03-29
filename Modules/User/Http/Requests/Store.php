@@ -24,6 +24,12 @@ class Store extends FormRequest
     public function rules()
     {
         return [
+            'title' => [
+                'required',
+                'string',
+                'max:10',
+                'in:Mr.,Mrs.,Other'
+            ],
             'first_name' => [
                 'required',
                 'string',
