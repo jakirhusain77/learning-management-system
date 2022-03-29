@@ -26,6 +26,12 @@ class Update extends FormRequest
     {
         return [
             'user_id' => ['required', 'integer', 'exists:users,id'],
+            'title' => [
+                'required',
+                'string',
+                'max:10',
+                'in:Mr.,Mrs.,Other'
+            ],
             'first_name' => [
                 'required',
                 'string',
@@ -52,7 +58,8 @@ class Update extends FormRequest
                 Rule::unique('users')->ignore($this->input('user_id'))
             ],
             'status' => ['required', 'in:0,1,2,3'],
-            'role' => ['required', 'exists:roles,name']
+            'role' => ['required', 'exists:roles,name'],
+            'job_role' => ['required', 'exists:job_roles,id']
         ];
     }
 }

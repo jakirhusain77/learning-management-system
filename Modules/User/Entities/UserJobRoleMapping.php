@@ -13,26 +13,22 @@ class UserJobRoleMapping extends Model
 {
     use HasFactory;
 
-    protected $fillable = [];
+    protected $guarded = [];
 
     protected static function newFactory()
     {
         return UserJobRoleMappingFactory::new();
     }
 
-    /**
-     * @return HasOne
-     */
-    public function user(): HasOne
+    
+    public function user()
     {
-        return $this->hasOne(User::class);
+        return $this->belongsTo(User::class);
     }
 
-    /**
-     * @return HasOne
-     */
-    public function job_role(): HasOne
+   
+    public function job_role() 
     {
-        return $this->hasOne(JobRole::class, 'job_role_id');
+        return $this->belongsTo(JobRole::class, 'job_role_id');
     }
 }

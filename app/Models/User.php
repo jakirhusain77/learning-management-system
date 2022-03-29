@@ -16,6 +16,7 @@ use Modules\CourseCategory\Entities\CourseCategory;
 use Modules\CourseFaq\Entities\CourseFaq;
 use Modules\Package\Entities\Package;
 use Modules\Topic\Entities\Topic;
+use Modules\User\Entities\UserJobRoleMapping;
 use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
@@ -111,5 +112,10 @@ class User extends Authenticatable
     public function courses(): HasMany
     {
         return $this->hasMany(Course::class, 'created_by');
+    }
+
+    public function job_roles(): HasMany
+    {
+        return $this->hasMany(UserJobRoleMapping::class, 'user_id');
     }
 }

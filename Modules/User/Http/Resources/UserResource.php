@@ -3,6 +3,7 @@
 namespace Modules\User\Http\Resources;
 
 use Modules\Role\Http\Resources\RoleResource;
+use Modules\User\Http\Resources\JobRoleMappingResource;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -19,6 +20,7 @@ class UserResource extends JsonResource
      */
     public function toArray($request)
     {
+
         return [
             $this->merge(
                 Arr::except(parent::toArray($request), [
@@ -31,6 +33,7 @@ class UserResource extends JsonResource
                 ])
             ),
             'roles' => RoleResource::collection($this->roles),
+            'job_role' => JobRoleMappingResource::collection($this->job_roles),
             'creator' => $this->creator?->only('id', 'first_name', 'last_name'),
             'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];

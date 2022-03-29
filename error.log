@@ -1,0 +1,1 @@
+[Thu Mar 24 16:50:22.286181 2022] [php7:error] [pid 5634] [client 127.0.0.1:57214] PHP Fatal error:  Composer detected issues in your platform: Your Composer dependencies require a PHP version ">= 8.0.2". You are running 7.4.28. in /home/lawsikho/assignment-portal-api/vendor/composer/platform_check.php on line 24
