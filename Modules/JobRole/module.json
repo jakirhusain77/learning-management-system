@@ -1,0 +1,13 @@
+{
+    "name": "JobRole",
+    "alias": "jobrole",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\JobRole\\Providers\\JobRoleServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}
