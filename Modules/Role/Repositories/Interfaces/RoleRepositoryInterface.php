@@ -2,17 +2,26 @@
 
 namespace Modules\Role\Repositories\Interfaces;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
+
 interface RoleRepositoryInterface
 {
     /**
-     * @param $search
-     * @param array|string[] $columns
-     * @param int $rows
-     * @return mixed
+     * @param array $columns
+     * @param array $relations
+     * @param int $count
+     * @return LengthAwarePaginator
      */
     public function allWithSearch(
-        $search,
         array $columns = ['*'],
-        int $rows = 15
-    );
+        array $relations = [],
+        int $count = 15
+    ): LengthAwarePaginator;
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchRoles(array $columns = ['id', 'name']): Collection;
 }

@@ -17,16 +17,20 @@ class RolesAndPermissionsSeeder extends Seeder
 
         // create permissions
         Permission::create([
-            'name' => 'users.index'
+            'name' => 'users.index',
+            'guard_name' => 'sanctum'
         ]);
         Permission::create([
-            'name' => 'users.store'
+            'name' => 'users.store',
+            'guard_name' => 'sanctum'
         ]);
         Permission::create([
-            'name' => 'users.update'
+            'name' => 'users.update',
+            'guard_name' => 'sanctum'
         ]);
         Permission::create([
-            'name' => 'users.delete'
+            'name' => 'users.delete',
+            'guard_name' => 'sanctum'
         ]);
 
         // create roles and assign created permissions
@@ -35,43 +39,53 @@ class RolesAndPermissionsSeeder extends Seeder
 
         Role::create([
             'status' => 1,
-            'name' => 'super-admin'
+            'name' => 'super-admin',
+            'guard_name' => 'sanctum'
         ])->givePermissionTo(Permission::all());
         Role::create([
             'status' => 1,
-            'name' => 'admin'
+            'name' => 'admin',
+            'guard_name' => 'sanctum'
         ])->givePermissionTo(Permission::all());
         Role::create([
             'status' => 1,
-            'name' => 'director'
+            'name' => 'director',
+            'guard_name' => 'sanctum'
         ])->givePermissionTo(Permission::all());
         Role::create([
             'status' => 1,
-            'name' => 'manager'
+            'name' => 'manager',
+            'guard_name' => 'sanctum'
         ])->givePermissionTo(Permission::all());
         Role::create([
             'status' => 1,
-            'name' => 'evaluator'
+            'name' => 'evaluator',
+            'guard_name' => 'sanctum'
         ])->givePermissionTo(['users.update', 'users.delete']);
         Role::create([
             'status' => 1,
-            'name' => 'student coach'
+            'name' => 'student coach',
+            'guard_name' => 'sanctum'
         ])->givePermissionTo(['users.update', 'users.delete']);
         Role::create([
             'status' => 1,
-            'name' => 'writing coach'
+            'name' => 'writing coach',
+            'guard_name' => 'sanctum'
         ])->givePermissionTo(['users.update', 'users.delete']);
         Role::create([
             'status' => 1,
-            'name' => 'career guide'
+            'name' => 'career guide',
+            'guard_name' => 'sanctum'
         ])->givePermissionTo(['users.update', 'users.delete']);
         Role::create([
             'status' => 1,
-            'name' => 'placements team'
+            'name' => 'placements team',
+            'guard_name' => 'sanctum'
         ])->givePermissionTo(['users.update', 'users.delete']);
         Role::create([
             'status' => 1,
-            'name' => 'freelancing team'
+            'name' => 'freelancing team',
+            'guard_name' => 'sanctum'
         ])->givePermissionTo(['users.update', 'users.delete']);
     }
 }

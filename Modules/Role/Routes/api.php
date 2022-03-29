@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Http\Request;
+use Modules\Role\Http\Controllers\RolesController;
 
 /*
 |--------------------------------------------------------------------------
@@ -16,5 +17,12 @@ use Illuminate\Http\Request;
 Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
     ->group(function () {
+        Route::get('/search/roles', [RolesController::class, 'search'])->name(
+            'roles.search'
+        );
+        Route::post('/roles/transfer-to-other', [
+            RolesController::class,
+            'transferToOther'
+        ])->name('roles.transfer-to-other');
         Route::apiResource('roles', 'RolesController');
     });

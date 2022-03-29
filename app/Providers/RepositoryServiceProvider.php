@@ -39,7 +39,9 @@ use Modules\Result\Repositories\Classes\ResultExerciseScoreRepository;
 use Modules\Result\Repositories\Classes\ResultRepository;
 use Modules\Result\Repositories\Interfaces\ResultExerciseScoreRepositoryInterface;
 use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
+use Modules\Role\Repositories\Classes\ModelHasRoleRepository;
 use Modules\Role\Repositories\Classes\RoleRepository;
+use Modules\Role\Repositories\Interfaces\ModelHasRoleRepositoryInterface;
 use Modules\Role\Repositories\Interfaces\RoleRepositoryInterface;
 use Modules\Student\Repositories\Classes\StudentRepository;
 use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
@@ -147,6 +149,10 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             ResultExerciseScoreRepositoryInterface::class,
             ResultExerciseScoreRepository::class
+        );
+        $this->app->bind(
+            ModelHasRoleRepositoryInterface::class,
+            ModelHasRoleRepository::class
         );
     }
 

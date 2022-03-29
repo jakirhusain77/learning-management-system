@@ -3,10 +3,7 @@
 namespace Tests\Feature\Role;
 
 use App\Models\User;
-use Database\Seeders\DatabaseSeeder;
-use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Laravel\Sanctum\Sanctum;
 use Spatie\Permission\Models\Permission;
 use Spatie\Permission\Models\Role;
@@ -22,11 +19,18 @@ class RolesTest extends TestCase
     public function itListsAllRolesInPaginateWay(): void
     {
         Sanctum::actingAs(User::factory()->create());
-        app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
+        Role::create([
+            'status' => 1,
+            'name' => 'super-admin'
+        ]);
+        Role::create([
+            'status' => 1,
+            'name' => 'admin'
+        ]);
 
         $response = $this->get(route('roles.index'));
         $response->assertOk();
-        $response->assertJsonCount(10, 'data');
+        $response->assertJsonCount(2, 'data');
         $this->assertEquals('super-admin', $response->json('data')[0]['name']);
         $this->assertEquals('admin', $response->json('data')[1]['name']);
     }
@@ -114,7 +118,7 @@ class RolesTest extends TestCase
         ]);
 
         $response = $this->delete(route('roles.destroy', $role->id));
-        $this->assertNull($role->fresh());
+        $this->assertSoftDeleted('roles', ['id' => $role->id]);
         $this->assertEquals([], $response->json('data'));
     }
 }
