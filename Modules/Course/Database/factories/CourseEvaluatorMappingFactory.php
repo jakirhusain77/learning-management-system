@@ -24,8 +24,8 @@ class CourseEvaluatorMappingFactory extends Factory
     public function definition()
     {
         return [
-            'course_id' => Course::factory()->create(),
-            'evaluator_id' => User::factory()->create()
+            'course_id' => Course::factory(),
+            'evaluator_id' => User::factory()
         ];
     }
 }

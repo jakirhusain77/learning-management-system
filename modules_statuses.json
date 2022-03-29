@@ -17,5 +17,6 @@
     "Student": true,
     "Enrollment": true,
     "StudentAssignment": true,
-    "Result": true
+    "Result": true,
+    "JobRole": true
 }
