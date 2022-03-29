@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Hash;
 use Modules\User\Http\Requests\Store;
 use Modules\User\Http\Requests\Update;
 use Modules\User\Http\Resources\UserResource;
+use Modules\User\Http\Resources\UserSearchResource;
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 use Throwable;
 
@@ -158,6 +159,8 @@ class UserController extends Controller
      */
     public function search(): JsonResponse
     {
-        return $this->apiResponse($this->userRepository->searchEvaluators());
+        return $this->apiResponse(
+            UserSearchResource::collection($this->userRepository->searchUsers())
+        );
     }
 }

@@ -3,11 +3,11 @@
 namespace Modules\CourseCategory\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Modules\CourseCategory\Entities\CourseCategory;
 use Modules\CourseCategory\Repositories\Interfaces\CourseCategoryRepositoryInterface;
-use Spatie\Permission\Models\Permission;
 
 class CourseCategoryRepository extends BaseRepository implements
     CourseCategoryRepositoryInterface
@@ -20,5 +20,62 @@ class CourseCategoryRepository extends BaseRepository implements
     public function __construct(CourseCategory $model)
     {
         parent::__construct($model);
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @param int $count
+     * @return LengthAwarePaginator
+     */
+    public function allWithSearch(
+        array $columns = ['*'],
+        array $relations = [],
+        int $count = 15
+    ): LengthAwarePaginator {
+        return $this->searchQuery($relations)->paginate($count, $columns);
+    }
+
+    private function searchQuery($relations)
+    {
+        return $this->model
+            ->query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query->where(
+                        'category_name',
+                        'like',
+                        '%' . request('search') . '%'
+                    );
+                })
+            )
+            ->with($relations)
+            ->latest();
+    }
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchCourseCategories(
+        array $columns = ['id', 'category_name']
+    ): Collection {
+        return $this->model
+            ->query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'category_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->limit(10)
+            ->get($columns);
     }
 }

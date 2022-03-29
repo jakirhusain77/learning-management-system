@@ -23,10 +23,10 @@ class CreateCourseCategoryCriteriasTable extends Migration
                 ->cascadeOnDelete();
             $table->integer('minimum_exercises');
             $table->integer('each_exercises_marks');
-            $table->integer('min_attempt_exercises_percent');
-            $table->integer('no_writing_assignments');
-            $table->integer('writing_assignments_marks');
-            $table->integer('lms_mcq');
+            $table->integer('min_attempt_exercises_percent')->nullable();
+            $table->integer('no_writing_assignments')->nullable();
+            $table->integer('writing_assignments_marks')->nullable();
+            $table->boolean('lms_mcq')->default(false);
             $table->integer('pass_marks_needed_percent');
             $table->integer('pass_marks_needed');
             $table->integer('total_marks');

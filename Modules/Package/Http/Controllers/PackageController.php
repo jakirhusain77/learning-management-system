@@ -140,4 +140,14 @@ class PackageController extends Controller
             $this->packageRepo->searchPackagesWithArray()
         );
     }
+
+    /**
+     * @return JsonResponse
+     */
+    public function searchPackagesWithCourses(): JsonResponse
+    {
+        return $this->apiResponse(
+            $this->packageRepo->searchPackagesWithCourses()
+        );
+    }
 }

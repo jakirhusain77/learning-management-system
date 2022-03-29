@@ -25,6 +25,7 @@ class CourseBatchResource extends JsonResource
                     'updated_by'
                 ])
             ),
+            'total_enrollment' => $this->enrollments()?->count(),
             'creator' => $this->creator->only('id', 'first_name', 'last_name'),
             'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];

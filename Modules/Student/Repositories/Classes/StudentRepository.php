@@ -26,7 +26,7 @@ class StudentRepository extends BaseRepository implements
      * @return Collection
      */
     public function searchStudentsWithCustomResponse(
-        array $columns = ['id', 'full_name', 'reg_code']
+        array $columns = ['id', 'full_name', 'email', 'phone', 'reg_code']
     ): Collection {
         return $this->model
             ->query()
@@ -41,7 +41,34 @@ class StudentRepository extends BaseRepository implements
                     )
                     ->orWhere('reg_code', 'LIKE', '%' . request('search') . '%')
             )
-            ->limit(20)
+            ->limit(10)
+            ->get($columns);
+    }
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchStudents(
+        array $columns = ['id', 'full_name']
+    ): Collection {
+        return $this->model
+            ->query()
+            ->when(
+                request('search') && request('search') !== '',
+                fn(Builder $builder) => $builder->where(function (
+                    Builder $query
+                ) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'full_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->limit(10)
             ->get($columns);
     }
 }

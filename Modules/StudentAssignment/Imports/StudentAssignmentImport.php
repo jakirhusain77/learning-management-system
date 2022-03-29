@@ -3,6 +3,7 @@
 namespace Modules\StudentAssignment\Imports;
 
 use Carbon\Carbon;
+use DateTime;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
@@ -39,9 +40,11 @@ class StudentAssignmentImport implements
     private AssignmentRepositoryInterface $assignmentRepo;
     private StudentAssignmentRepositoryInterface $studentAssignmentRepo;
     private TagRepositoryInterface $tagRepo;
+    private string $fileExtension;
 
     public function __construct(
         int $authId,
+        string $fileExtension,
         TopicRepositoryInterface $topicRepo,
         EnrollmentRepositoryInterface $enrollmentRepo,
         AssignmentRepositoryInterface $assignmentRepo,
@@ -54,6 +57,7 @@ class StudentAssignmentImport implements
         $this->assignmentRepo = $assignmentRepo;
         $this->studentAssignmentRepo = $studentAssignmentRepo;
         $this->tagRepo = $tagRepo;
+        $this->fileExtension = $fileExtension;
     }
 
     /**
@@ -127,9 +131,15 @@ class StudentAssignmentImport implements
             $this->studentAssignmentRepo->create([
                 'enrollment_id' => $enrollment->id,
                 'assignment_id' => $assignment->id,
-                'submission_last_date' => Carbon::instance(
-                    Date::excelToDateTimeObject($row['last_date'])
-                ),
+                'submission_last_date' =>
+                    $this->fileExtension === 'xlsx'
+                        ? Carbon::instance(
+                            Date::excelToDateTimeObject($row['last_date'])
+                        )
+                        : DateTime::createFromFormat(
+                            'd/m/Y',
+                            $row['last_date']
+                        ),
                 'number_of_exercises' => $row['exercises'],
                 'created_by' => $this->authId
             ]);

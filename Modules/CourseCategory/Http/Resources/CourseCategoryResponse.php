@@ -30,6 +30,7 @@ class CourseCategoryResponse extends JsonResource
                 ])
             ),
             'criteria' => CourseCategoryCriteriaResourse::make($this->criteria),
+            'total_courses' => $this->courses()?->count(),
             'creator' => $this->creator->only('id', 'first_name', 'last_name'),
             'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];

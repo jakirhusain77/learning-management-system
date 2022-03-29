@@ -15,8 +15,12 @@ Route::middleware(['auth:sanctum', 'json.response'])
         ])->name('enrollments.total');
         Route::post('/enrollments/package', [
             EnrollmentController::class,
-            'storePackage'
+            'storePackageEnrollment'
         ])->name('enrollments.package.store');
+        Route::get('/search/enrollments', [
+            EnrollmentController::class,
+            'search'
+        ])->name('enrollments.search');
         Route::apiResource('enrollments', 'EnrollmentController');
         Route::post('/enrollments/add/batch', [
             EnrollmentController::class,

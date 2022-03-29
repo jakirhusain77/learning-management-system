@@ -116,7 +116,7 @@ class CoursePlanTypeControllerTest extends TestCase
         $response->assertStatus(422);
         $this->assertEquals('error', $response->json('status'));
         $this->assertEquals(
-            'The given data is invalid',
+            'Form validation failed',
             $response->json('message')
         );
     }

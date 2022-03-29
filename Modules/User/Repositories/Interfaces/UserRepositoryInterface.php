@@ -29,7 +29,7 @@ interface UserRepositoryInterface
      * @param array $columns
      * @return Collection
      */
-    public function searchEvaluators(
+    public function searchUsers(
         array $columns = ['id', 'first_name', 'last_name']
     ): Collection;
 }

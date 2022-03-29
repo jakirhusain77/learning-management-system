@@ -68,7 +68,7 @@ class Handler extends ExceptionHandler
             //custom response
             $response = [
                 'status' => 'error',
-                'message' => 'The given data is invalid',
+                'message' => 'Form validation failed',
                 'data' => [
                     'errors' => $exception->errors()
                 ]
@@ -84,7 +84,7 @@ class Handler extends ExceptionHandler
             $response = [
                 'data' => [],
                 'status' => 'error',
-                'message' => 'Unauthenticated'
+                'message' => 'User is Unauthenticated'
             ];
             return response()->json($response, 401);
         }

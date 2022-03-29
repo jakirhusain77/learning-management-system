@@ -125,4 +125,12 @@ class StudentController extends Controller
             $this->studentRepo->searchStudentsWithCustomResponse()
         );
     }
+
+    /**
+     * @return JsonResponse
+     */
+    public function search(): JsonResponse
+    {
+        return $this->apiResponse($this->studentRepo->searchStudents());
+    }
 }

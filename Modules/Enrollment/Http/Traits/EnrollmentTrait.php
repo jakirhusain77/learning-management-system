@@ -11,6 +11,7 @@ use Maatwebsite\Excel\Validators\ValidationException;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Exports\EnrollmentExport;
 use Modules\Enrollment\Http\Requests\EnrollmentCsvImportRequest;
+use Modules\Enrollment\Http\Requests\StoreEnrollmentRequest;
 use Modules\Enrollment\Imports\EnrollmentImport;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\Package\Repositories\Interfaces\PackageCourseMappingRepositoryInterface;
@@ -40,12 +41,35 @@ trait EnrollmentTrait
     }
 
     /**
-     * @param $request
+     * @param StoreEnrollmentRequest $request
      * @param $student
      * @return Model
      */
-    public function createCourseEnrollment($request, $student): Model
-    {
+    public function createCourseEnrollment(
+        StoreEnrollmentRequest $request,
+        $student
+    ): Model {
+        if ($request->has('batch_id')) {
+            $enrollment = $this->enrollmentRepo->create([
+                'course_id' => $request['course_id'],
+                'reference_package' => $request['reference_package'] ?? null,
+                'bootcamp_name' => $request['bootcamp_name'] ?? null,
+                'batch_id' => $request['batch_id'],
+                'student_id' => $student->id,
+                'status' => Enrollment::ACTIVE,
+                'is_certified' => Enrollment::NOT_CERTIFIED,
+                'created_by' => $request['created_by']
+            ]);
+            $this->enrollmentRepo->update($enrollment->id, [
+                'batch_id' => $request['batch_id'],
+                'enrollment_code' => $this->generateEnrollmentCodeForCourse(
+                    $enrollment->id,
+                    $request['course_id'],
+                    $request['batch_id']
+                )
+            ]);
+            return $enrollment;
+        }
         return $this->enrollmentRepo->create([
             'course_id' => $request['course_id'],
             'reference_package' => $request['reference_package'] ?? null,
@@ -58,13 +82,32 @@ trait EnrollmentTrait
     }
 
     /**
+     * @param int $enrollmentId
+     * @param int $courseId
+     * @param int $batchId
+     * @return string
+     */
+    protected function generateEnrollmentCodeForCourse(
+        int $enrollmentId,
+        int $courseId,
+        int $batchId
+    ): string {
+        return 'LS/' . $courseId . '/' . $batchId . '/' . $enrollmentId;
+    }
+
+    /**
      * @param $request
      * @param $courseId
+     * @param $packageId
      */
-    public function createPackageEnrollment($request, $courseId): void
-    {
+    public function createPackageEnrollment(
+        $request,
+        $courseId,
+        $packageId
+    ): void {
         $enrollment = $this->enrollmentRepo->create([
             'course_id' => $courseId,
+            'package_id' => $packageId,
             'student_id' => $request['student_id'],
             'status' => Enrollment::ACTIVE,
             'is_certified' => Enrollment::NOT_CERTIFIED,
@@ -119,7 +162,10 @@ trait EnrollmentTrait
         return $this->apiResponse('', 'Enrollments created by import file');
     }
 
-    public function total()
+    /**
+     * @return JsonResponse
+     */
+    public function total(): JsonResponse
     {
         return $this->apiResponse([
             'total' => $this->enrollmentRepo->total(),
@@ -128,29 +174,19 @@ trait EnrollmentTrait
         ]);
     }
 
-    public function activate(Request $request)
+    /**
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function activate(Request $request): JsonResponse
     {
         $data = Validator::make($request->all(), [
-            'ids' => ['nullable', 'array'],
+            'ids' => ['required', 'array'],
             'ids.*' => ['required', 'exists:enrollments,id']
         ])->validate();
 
         $this->enrollmentRepo->activate($data['ids']);
 
         return $this->apiResponse([], 'Enrollment activated successfully');
-    }
-
-    /**
-     * @param int $enrollmentId
-     * @param int $courseId
-     * @param int $batchId
-     * @return string
-     */
-    protected function generateEnrollmentCodeForCourse(
-        int $enrollmentId,
-        int $courseId,
-        int $batchId
-    ): string {
-        return 'LS/' . $courseId . '/' . $batchId . '/' . $enrollmentId;
     }
 }

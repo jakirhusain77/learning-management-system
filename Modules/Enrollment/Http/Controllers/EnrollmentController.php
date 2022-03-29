@@ -86,7 +86,9 @@ class EnrollmentController extends Controller
             $enrollment = $this->createCourseEnrollment($request, $student);
             return $this->apiResponse(
                 [
-                    'enrollment' => EnrollmentResource::make($enrollment)
+                    'enrollment' => EnrollmentResource::make(
+                        $this->enrollmentRepo->findById($enrollment->id)
+                    )
                 ],
                 'Enrollment created successfully',
                 statusCode: 201
@@ -108,7 +110,9 @@ class EnrollmentController extends Controller
 
         return $this->apiResponse(
             [
-                'enrollment' => EnrollmentResource::make($enrollment)
+                'enrollment' => EnrollmentResource::make(
+                    $this->enrollmentRepo->findById($enrollment->id)
+                )
             ],
             'Enrollment created successfully',
             statusCode: 201
@@ -119,7 +123,7 @@ class EnrollmentController extends Controller
      * @param StorePackageEnrollmentRequest $request
      * @return JsonResponse
      */
-    public function storePackage(
+    public function storePackageEnrollment(
         StorePackageEnrollmentRequest $request
     ): JsonResponse {
         $request->request->add(['created_by' => auth()->user()->id]);
@@ -128,7 +132,11 @@ class EnrollmentController extends Controller
             $request['package_id']
         );
         foreach ($packageCourses as $course) {
-            $this->createPackageEnrollment($request, $course->course_id);
+            $this->createPackageEnrollment(
+                $request,
+                $course->course_id,
+                $request['package_id']
+            );
         }
         return $this->apiResponse(
             [],
@@ -186,5 +194,13 @@ class EnrollmentController extends Controller
             [],
             'Batch id added to enrollments successfully'
         );
+    }
+
+    /**
+     * @return JsonResponse
+     */
+    public function search(): JsonResponse
+    {
+        return $this->apiResponse($this->enrollmentRepo->searchEnrollments());
     }
 }

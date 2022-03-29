@@ -206,7 +206,7 @@ class EnrollmentControllerTest extends TestCase
     /**
      * @test
      */
-    public function itCheckThatEnrollmentCanBeStored(): void
+    public function itCheckThatCourseEnrollmentCanBeStoredWithoutBatch(): void
     {
         Sanctum::actingAs(User::factory()->create());
         $course = Course::factory()->create();
@@ -230,6 +230,53 @@ class EnrollmentControllerTest extends TestCase
         $this->assertEquals(
             $course->id,
             $response->json('data.enrollment.course.id')
+        );
+        $this->assertEquals(
+            $package->name,
+            $response->json('data.enrollment.reference_package.name')
+        );
+        $this->assertEquals(
+            'Test boot camp',
+            $response->json('data.enrollment.bootcamp_name')
+        );
+    }
+
+    /**
+     * @test
+     */
+    public function itCheckThatCourseEnrollmentCanBeStoredWithBatch(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $course = Course::factory()->create();
+        $package = Package::factory()->create();
+        $batch = CourseBatch::factory()->create();
+        $response = $this->post(route('enrollments.store'), [
+            'course_id' => $course->id,
+            'status' => Enrollment::ACTIVE,
+            'email' => 'uamir@admin.com',
+            'phone' => '+12893712983',
+            'name' => 'Umair Raza',
+            'reference_package' => $package->id,
+            'bootcamp_name' => 'Test boot camp',
+            'batch_id' => $batch->id
+        ]);
+        $response->assertStatus(201);
+        $this->assertNotNull($response->json('data.enrollment'));
+        $this->assertEquals(
+            'Enrollment created successfully',
+            $response->json('message')
+        );
+        $this->assertEquals('success', $response->json('status'));
+        $this->assertEquals(
+            $course->id,
+            $response->json('data.enrollment.course.id')
+        );
+        $this->assertEquals(
+            $batch->id,
+            $response->json('data.enrollment.batch.id')
+        );
+        $this->assertNotNull(
+            $response->json('data.enrollment.enrollment_code')
         );
         $this->assertEquals(
             $package->name,

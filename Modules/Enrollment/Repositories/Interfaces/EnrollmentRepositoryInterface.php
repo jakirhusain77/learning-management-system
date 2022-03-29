@@ -4,6 +4,7 @@ namespace Modules\Enrollment\Repositories\Interfaces;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Database\Eloquent\Model;
 
 interface EnrollmentRepositoryInterface
 {
@@ -29,11 +30,20 @@ interface EnrollmentRepositoryInterface
         array $relations = []
     ): Collection;
 
-    public function total();
+    /**
+     * @return int
+     */
+    public function total(): int;
 
-    public function active();
+    /**
+     * @return int
+     */
+    public function active(): int;
 
-    public function deactive();
+    /**
+     * @return int
+     */
+    public function deactive(): int;
 
     /**
      * @param array $ids
@@ -41,5 +51,17 @@ interface EnrollmentRepositoryInterface
      */
     public function activate(array $ids): int;
 
-    public function findByEnrollmentCode($enrollment_code);
+    /**
+     * @param $enrollment_code
+     * @return Model|null
+     */
+    public function findByEnrollmentCode($enrollment_code): ?Model;
+
+    /**
+     * @param array $columns
+     * @return \Illuminate\Support\Collection
+     */
+    public function searchEnrollments(
+        array $columns = ['id', 'enrollment_code']
+    ): \Illuminate\Support\Collection;
 }

@@ -68,13 +68,13 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
      * @param array $columns
      * @return Collection
      */
-    public function searchEvaluators(
+    public function searchUsers(
         array $columns = ['id', 'last_name', 'first_name']
     ): Collection {
         return $this->model
             ->query()
             ->when(
-                request('search') && request('search') !== '',
+                !is_null(request('search')),
                 fn(Builder $builder) => $builder
                     ->where('id', 'LIKE', '%' . request('search') . '%')
                     ->orWhere(
@@ -88,8 +88,39 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
                         '%' . request('search') . '%'
                     )
             )
-            ->role('evaluator')
-            ->limit(20)
+            ->when(
+                !is_null(request('type')) && request('type') === 'evaluator',
+                fn(Builder $builder) => $builder->role('evaluator')
+            )
+            ->when(
+                !is_null(request('type')) &&
+                    request('type') === 'student-coach',
+                fn(Builder $builder) => $builder->role('student coach')
+            )
+            ->when(
+                !is_null(request('type')) &&
+                    request('type') === 'writing-coach',
+                fn(Builder $builder) => $builder->role('writing coach')
+            )
+            ->when(
+                !is_null(request('type')) && request('type') === 'career-guide',
+                fn(Builder $builder) => $builder->role('career guide')
+            )
+            ->when(
+                !is_null(request('type')) && request('type') === 'mentor',
+                fn(Builder $builder) => $builder->role('mentor')
+            )
+            ->when(
+                !is_null(request('type')) &&
+                    request('type') === 'placements-team',
+                fn(Builder $builder) => $builder->role('placements team')
+            )
+            ->when(
+                !is_null(request('type')) &&
+                    request('type') === 'freelancing-team',
+                fn(Builder $builder) => $builder->role('freelancing team')
+            )
+            ->limit(10)
             ->get($columns);
     }
 }
