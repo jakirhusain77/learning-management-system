@@ -51,6 +51,8 @@ use Modules\Topic\Repositories\Interfaces\TopicDocDetailRepositoryInterface;
 use Modules\Topic\Repositories\Interfaces\TopicRepositoryInterface;
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 use Modules\User\Repositories\RepositoryClasses\UserRepository;
+use Modules\User\Repositories\Interfaces\JobRoleMappingRepositoryInterface;
+use Modules\User\Repositories\RepositoryClasses\JobRoleMappingRepository;
 
 class RepositoryServiceProvider extends ServiceProvider
 {
@@ -63,6 +65,7 @@ class RepositoryServiceProvider extends ServiceProvider
     {
         $this->app->bind(BaseRepositoryInterface::class, BaseRepository::class);
         $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
+        $this->app->bind(JobRoleMappingRepositoryInterface::class, JobRoleMappingRepository::class);
         $this->app->bind(RoleRepositoryInterface::class, RoleRepository::class);
         $this->app->bind(
             PermissionRepositoryInterface::class,
