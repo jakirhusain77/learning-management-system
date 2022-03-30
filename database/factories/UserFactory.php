@@ -16,7 +16,8 @@ class UserFactory extends Factory
     public function definition()
     {
         return [
-            'first_name' => $this->faker->firstName(),
+            'title' => $this->faker->randomElement(['Mr.', 'Mrs.']),
+            'first_name' => $this->faker->firstNameMale(),
             'last_name' => $this->faker->lastName(),
             'country_code' => $this->faker->countryCode(),
             'phone' => $this->faker->phoneNumber(),

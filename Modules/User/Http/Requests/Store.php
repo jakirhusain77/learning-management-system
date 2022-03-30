@@ -3,6 +3,7 @@
 namespace Modules\User\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class Store extends FormRequest
 {
@@ -24,12 +25,7 @@ class Store extends FormRequest
     public function rules()
     {
         return [
-            'title' => [
-                'required',
-                'string',
-                'max:10',
-                'in:Mr.,Mrs.,Other'
-            ],
+            'title' => ['required', 'string', 'max:10', 'in:Mr.,Mrs.,Other'],
             'first_name' => [
                 'required',
                 'string',
@@ -57,14 +53,18 @@ class Store extends FormRequest
                 'regex:/(9[976]\d|8[987530]\d|6[987]\d|5[90]\d|42\d|3[875]\d|2[98654321]\d|9[8543210]|8[6421]|6[6543210]|5[87654321]|4[987654310]|3[9643210]|2[70]|7|1)\d{1,14}$/'
             ],
             'password' => ['required', 'string', 'max:255', 'confirmed'],
-            'kanboard_id' => ['nullable', 'integer', 'max:255'],
             'created_by' => ['nullable', 'integer', 'exists:users,id'],
             'updated_by' => ['nullable', 'integer', 'exists:users,id'],
+            'kanboard_id' => ['nullable', 'integer', 'max:255'],
             'forum_text' => ['nullable', 'string', 'max:255'],
             'forum_token_time' => ['nullable', 'string', 'max:255'],
             'status' => ['required', 'in:0,1,2,3'],
             'role' => ['required', 'exists:roles,name'],
-            'job_role' => ['required', 'exists:job_roles,id']
+            'job_roles' => ['nullable', 'array'],
+            'job_roles.*' => [
+                Rule::requiredIf($this->has('job_roles')),
+                'exists:job_roles,id'
+            ]
         ];
     }
 }

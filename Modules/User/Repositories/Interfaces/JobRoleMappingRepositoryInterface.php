@@ -6,10 +6,9 @@ use Illuminate\Database\Eloquent\Collection;
 
 interface JobRoleMappingRepositoryInterface
 {
-
-	/**
+    /**
      * @param $id
      * @return mixed
      */
-    public function deleteJobRoleMapping($id);
+    public function deleteJobRoleMapping($id): mixed;
 }
