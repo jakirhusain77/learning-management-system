@@ -23,9 +23,9 @@ class CourseCategoryFactory extends Factory
     public function definition()
     {
         return [
-            'category_name' => $this->faker->name(),
+            'category_name' => $this->faker->unique()->name(),
             'status' => $this->faker->boolean(),
-            'created_by' => User::factory()->create()
+            'created_by' => User::factory()
         ];
     }
 }

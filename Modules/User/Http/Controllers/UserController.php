@@ -12,8 +12,8 @@ use Modules\User\Http\Requests\Store;
 use Modules\User\Http\Requests\Update;
 use Modules\User\Http\Resources\UserResource;
 use Modules\User\Http\Resources\UserSearchResource;
-use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 use Modules\User\Repositories\Interfaces\JobRoleMappingRepositoryInterface;
+use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 use Throwable;
 
 class UserController extends Controller
@@ -25,8 +25,10 @@ class UserController extends Controller
      */
     protected UserRepositoryInterface $userRepository;
 
-    public function __construct(UserRepositoryInterface $userRepository, JobRoleMappingRepositoryInterface $userJobRoleMapRepo)
-    {
+    public function __construct(
+        UserRepositoryInterface $userRepository,
+        JobRoleMappingRepositoryInterface $userJobRoleMapRepo
+    ) {
         $this->userRepository = $userRepository;
         $this->userJobRoleMapRepo = $userJobRoleMapRepo;
     }
@@ -48,35 +50,30 @@ class UserController extends Controller
      */
     public function store(Store $request): JsonResponse
     {
-        // $job_roles = $request['job_role'] ?? null;
-        // foreach($job_roles as $job_role) {
-        // print_r($job_role);            
-        // }
-        // die(__FILE__.':'.__LINE__);
         $request['password'] = Hash::make($request->password);
 
         $request->request->add(['created_by' => auth('sanctum')->user()->id]);
 
         $user = DB::transaction(function () use ($request) {
-            $user = $this->userRepository->create([
-                'title' => $request['title'],
-                'first_name' => $request['first_name'],
-                'last_name' => $request['last_name'],
-                'email' => $request['email'],
-                'country_code' => $request['country_code'] ?? null,
-                'phone' => $request['phone'] ?? null,
-                'password' => $request['password'],
-                'kanboard_id' => $request['kanboard_id'] ?? null,
-                'forum_text' => $request['forum_text'] ?? null,
-                'forum_token_time' => $request['forum_token_time'] ?? null,
-                'status' => $request['status'],
-                'created_by' => $request['created_by']
-            ]);
+            $user = $this->userRepository->create(
+                $request->only([
+                    'title',
+                    'first_name',
+                    'last_name',
+                    'email',
+                    'country_code',
+                    'phone',
+                    'password',
+                    'kanboard_id',
+                    'forum_text',
+                    'forum_token_time',
+                    'status',
+                    'created_by'
+                ])
+            );
 
-            $job_roles = $request['job_role'] ?? null;
-
-            if($job_roles){
-                foreach($job_roles as $job_role) {
+            if (!is_null($request['job_roles'])) {
+                foreach ($request['job_roles'] as $job_role) {
                     $jobMap = $this->userJobRoleMapRepo->create([
                         'user_id' => $user->id,
                         'job_role_id' => $job_role
@@ -90,7 +87,7 @@ class UserController extends Controller
             return $user;
         });
         return $this->apiResponse(
-            ['users' => UserResource::make($user)],
+            ['user' => UserResource::make($user->fresh())],
             'User Created Successfully',
             statusCode: 201
         );
@@ -125,14 +122,24 @@ class UserController extends Controller
         DB::transaction(function () use ($user, $request, $id) {
             $this->userRepository->update(
                 $id,
-                $request->except(['job_role', 'role', 'user_id'])
+                $request->only([
+                    'title',
+                    'first_name',
+                    'last_name',
+                    'email',
+                    'country_code',
+                    'phone',
+                    'password',
+                    'kanboard_id',
+                    'forum_text',
+                    'forum_token_time',
+                    'status',
+                    'updated_by'
+                ])
             );
-            $job_roles = $request['job_role'] ?? null;
-
-
-            if(!is_null($request['job_role'])){
+            if (!is_null($request['job_roles'])) {
                 $del = $this->userJobRoleMapRepo->deleteJobRoleMapping($id);
-                foreach($request['job_role'] as $job_role) {                
+                foreach ($request['job_roles'] as $job_role) {
                     $jobMap = $this->userJobRoleMapRepo->create([
                         'user_id' => $id,
                         'job_role_id' => $job_role

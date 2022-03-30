@@ -27,7 +27,7 @@ class UserSeeder extends Seeder
             ->hasCourses(2)
             ->count(10)
             ->create(['email_verified_at' => null])
-            ->each(function ($user) {
+            ->each(function (User $user) {
                 $user->assignRole('admin');
             });
         User::factory()

@@ -45,6 +45,7 @@ class UsersTest extends TestCase
         Sanctum::actingAs($user);
 
         $response = $this->post(route('users.store'), [
+            'title' => 'Mr.',
             'first_name' => 'Umair',
             'last_name' => 'Raza',
             'email' => 'uamir@admin.com',
@@ -58,11 +59,23 @@ class UsersTest extends TestCase
             'phone' => '+913026754565',
             'country_code' => 'IN'
         ]);
-        $response->assertSessionHasNoErrors();
+        $response->assertSessionHasNoErrors()->assertStatus(201);
         $this->assertEquals(
             'User Created Successfully',
             $response->json('message')
         );
+        $this->assertEquals('Umair', $response->json('data.user.first_name'));
+        $this->assertEquals('Raza', $response->json('data.user.last_name'));
+        $this->assertEquals(
+            'uamir@admin.com',
+            $response->json('data.user.email')
+        );
+        $this->assertEquals('121', $response->json('data.user.kanboard_id'));
+        $this->assertEquals(
+            'text line',
+            $response->json('data.user.forum_text')
+        );
+        $this->assertDatabaseHas('users', ['email' => 'uamir@admin.com']);
     }
 
     /**

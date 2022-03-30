@@ -6,7 +6,8 @@ use App\Repositories\RepositoryClasses\BaseRepository;
 use Modules\User\Entities\UserJobRoleMapping;
 use Modules\User\Repositories\Interfaces\JobRoleMappingRepositoryInterface;
 
-class JobRoleMappingRepository extends BaseRepository implements JobRoleMappingRepositoryInterface
+class JobRoleMappingRepository extends BaseRepository implements
+    JobRoleMappingRepositoryInterface
 {
     /**
      * UserRepository constructor.
@@ -18,12 +19,15 @@ class JobRoleMappingRepository extends BaseRepository implements JobRoleMappingR
         parent::__construct($model);
     }
 
-    public function deleteJobRoleMapping($id)
+    /**
+     * @param $id
+     * @return mixed
+     */
+    public function deleteJobRoleMapping($id): mixed
     {
-          
         return $this->model
             ->query()
             ->where('user_id', $id)
             ->delete();
-        }
+    }
 }
