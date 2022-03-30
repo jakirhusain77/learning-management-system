@@ -18,7 +18,4 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'users.search'
         );
         Route::apiResource('users', 'UserController');
-        Route::get('/countries', [UserController::class, 'countries'])->name(
-            'countries.index'
-        );
     });

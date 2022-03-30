@@ -9,6 +9,8 @@ use Modules\Assignment\Repositories\Classes\AssignmentRepository;
 use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
 use Modules\AssignmentTag\Repositories\Classes\TagRepository;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
+use Modules\Country\Repositories\Classes\CountryRepository;
+use Modules\Country\Repositories\Interfaces\CountryRepositoryInterface;
 use Modules\Course\Repositories\Classes\CourseEvaluatorMappingRepository;
 use Modules\Course\Repositories\Classes\CourseMentorMappingRepository;
 use Modules\Course\Repositories\Classes\CourseRepository;
@@ -162,6 +164,10 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             JobRoleRepositoryInterface::class,
             JobRoleRepository::class
+        );
+        $this->app->bind(
+            CountryRepositoryInterface::class,
+            CountryRepository::class
         );
     }
 
