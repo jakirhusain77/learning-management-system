@@ -29,6 +29,8 @@ use Modules\CoursePlanType\Repositories\Classes\CoursePlanTypeRepository;
 use Modules\CoursePlanType\Repositories\Interfaces\CoursePlanTypeRepositoryInterface;
 use Modules\Enrollment\Repositories\Classes\EnrollmentRepository;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
+use Modules\JobRole\Repositories\Classes\JobRoleRepository;
+use Modules\JobRole\Repositories\Interfaces\JobRoleRepositoryInterface;
 use Modules\Package\Repositories\Classes\PackageCourseMappingRepository;
 use Modules\Package\Repositories\Classes\PackageRepository;
 use Modules\Package\Repositories\Interfaces\PackageCourseMappingRepositoryInterface;
@@ -51,10 +53,10 @@ use Modules\Topic\Repositories\Classes\TopicDocDetailRepository;
 use Modules\Topic\Repositories\Classes\TopicRepository;
 use Modules\Topic\Repositories\Interfaces\TopicDocDetailRepositoryInterface;
 use Modules\Topic\Repositories\Interfaces\TopicRepositoryInterface;
-use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
-use Modules\User\Repositories\RepositoryClasses\UserRepository;
 use Modules\User\Repositories\Interfaces\JobRoleMappingRepositoryInterface;
+use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 use Modules\User\Repositories\RepositoryClasses\JobRoleMappingRepository;
+use Modules\User\Repositories\RepositoryClasses\UserRepository;
 
 class RepositoryServiceProvider extends ServiceProvider
 {
@@ -67,7 +69,10 @@ class RepositoryServiceProvider extends ServiceProvider
     {
         $this->app->bind(BaseRepositoryInterface::class, BaseRepository::class);
         $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
-        $this->app->bind(JobRoleMappingRepositoryInterface::class, JobRoleMappingRepository::class);
+        $this->app->bind(
+            JobRoleMappingRepositoryInterface::class,
+            JobRoleMappingRepository::class
+        );
         $this->app->bind(RoleRepositoryInterface::class, RoleRepository::class);
         $this->app->bind(
             PermissionRepositoryInterface::class,
@@ -153,6 +158,10 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             ModelHasRoleRepositoryInterface::class,
             ModelHasRoleRepository::class
+        );
+        $this->app->bind(
+            JobRoleRepositoryInterface::class,
+            JobRoleRepository::class
         );
     }
 

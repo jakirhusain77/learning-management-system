@@ -56,12 +56,12 @@ class TopicRepository extends BaseRepository implements TopicRepositoryInterface
         return $this->model
             ->query()
             ->when(
-                request('search') && request('search') !== '',
+                !is_null(request('search')),
                 fn(Builder $builder) => $builder
                     ->where('id', 'LIKE', '%' . request('search') . '%')
                     ->orWhere('title', 'LIKE', '%' . request('search') . '%')
             )
-            ->limit(20)
+            ->limit(10)
             ->get($columns);
     }
 }

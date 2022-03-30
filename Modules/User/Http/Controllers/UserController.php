@@ -6,8 +6,10 @@ use App\Http\Controllers\Controller;
 use App\Http\Traits\ActivityLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Modules\User\Http\Requests\Store;
 use Modules\User\Http\Requests\Update;
 use Modules\User\Http\Resources\UserResource;
@@ -200,5 +202,23 @@ class UserController extends Controller
         return $this->apiResponse(
             UserSearchResource::collection($this->userRepository->searchUsers())
         );
+    }
+
+    /**
+     * @throws \Exception
+     */
+    public function countries()
+    {
+        if (Cache::has('countries')) {
+            return Cache::get('countries');
+        }
+        $response = Http::get('https://restcountries.com/v3.1/all?fields=cca2');
+        $collection = $response->collect();
+        $collection->reject(function ($item) {
+            return $item['cca2'] = 'IN';
+        });
+        $collection->prepend(['cca2' => 'IN']);
+        Cache::forever('countries', $collection->values()->all());
+        return $collection->values()->all();
     }
 }
