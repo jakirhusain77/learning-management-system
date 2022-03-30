@@ -318,4 +318,16 @@ class UsersTest extends TestCase
         );
         $response->assertOk()->assertJsonCount(5, 'data');
     }
+
+    /**
+     * @test
+     */
+    public function itChecksCountriesListIsWorking(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $response = $this->get(route('countries.index'));
+        $response->assertOk();
+
+        $this->assertEquals('IN', $response->json('0.cca2'));
+    }
 }
