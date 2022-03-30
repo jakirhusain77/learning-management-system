@@ -203,22 +203,4 @@ class UserController extends Controller
             UserSearchResource::collection($this->userRepository->searchUsers())
         );
     }
-
-    /**
-     * @throws \Exception
-     */
-    public function countries()
-    {
-        if (Cache::has('countries')) {
-            return Cache::get('countries');
-        }
-        $response = Http::get('https://restcountries.com/v3.1/all?fields=cca2');
-        $collection = $response->collect();
-        $collection->reject(function ($item) {
-            return $item['cca2'] = 'IN';
-        });
-        $collection->prepend(['cca2' => 'IN']);
-        Cache::forever('countries', $collection->values()->all());
-        return $collection->values()->all();
-    }
 }

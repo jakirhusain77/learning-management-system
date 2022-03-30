@@ -19,7 +19,7 @@ class UserFactory extends Factory
             'title' => $this->faker->randomElement(['Mr.', 'Mrs.']),
             'first_name' => $this->faker->firstNameMale(),
             'last_name' => $this->faker->lastName(),
-            'country_code' => $this->faker->countryCode(),
+            'country_code' => $this->faker->country(),
             'phone' => $this->faker->phoneNumber(),
             'status' => $this->faker->numberBetween(0, 2),
             'email' => $this->faker->unique()->safeEmail(),
