@@ -3,14 +3,12 @@
 namespace Tests\Feature\Course;
 
 use App\Models\User;
-use Database\Seeders\CourseSeeder;
-use Database\Seeders\DatabaseSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Modules\Course\Entities\Course;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\CourseCategory\Entities\CourseCategory;
 use Tests\TestCase;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 
 class CourseControllerTest extends TestCase
 {
@@ -22,10 +20,29 @@ class CourseControllerTest extends TestCase
     public function itListsAllCoursesInPaginateWay(): void
     {
         Sanctum::actingAs(User::factory()->create());
-        app(DatabaseSeeder::class)->call(CourseSeeder::class);
+        Course::factory()
+            ->count(15)
+            ->create();
         $response = $this->get(route('course.index'));
         $response->assertOk();
         $response->assertJsonCount(15, 'data');
+        $this->assertNotNull($response->json('meta.total'));
+        $this->assertNotNull($response->json('meta'));
+    }
+
+    /**
+     * @test
+     */
+    public function itSearchListOfCourses(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        Course::factory()->create(['course_name' => 'Umair']);
+        Course::factory()->create(['course_name' => 'Yasir']);
+        Course::factory()->create(['course_name' => 'Umair1']);
+        Course::factory()->create(['course_name' => 'Masir']);
+        $response = $this->get(route('course.index', ['search' => 'U']));
+        $response->assertOk();
+        $response->assertJsonCount(2, 'data');
         $this->assertNotNull($response->json('meta.total'));
         $this->assertNotNull($response->json('meta'));
     }

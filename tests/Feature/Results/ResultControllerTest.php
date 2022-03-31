@@ -7,6 +7,9 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
+use Modules\Course\Entities\Course;
+use Modules\CourseBatch\Entities\CourseBatch;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\Result\Entities\Result;
 use Modules\Student\Entities\Student;
 use Modules\StudentAssignment\Entities\StudentAssignment;
@@ -29,6 +32,141 @@ class ResultControllerTest extends TestCase
         $response->assertOk();
         $response->assertJsonCount(15, 'data');
         $this->assertEquals(20, $response->json('meta.total'));
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByCourse(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        Result::factory()
+            ->count(3)
+            ->create();
+
+        $course = Course::factory()->create();
+
+        $enrollment = Enrollment::factory()->create([
+            'course_id' => $course->id
+        ]);
+        $studentAssignment = StudentAssignment::factory()->create([
+            'enrollment_id' => $enrollment->id
+        ]);
+        Result::factory()->create(['assignment_id' => $studentAssignment->id]);
+
+        $response = $this->get(
+            route('results.index', ['course_id' => $course->id])
+        );
+
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath(
+                'data.0.student_assignment.id',
+                $studentAssignment->id
+            )
+            ->assertJsonPath(
+                'data.0.student_assignment.enrollment_id',
+                $studentAssignment->enrollment_id
+            );
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByBatch(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        Result::factory()
+            ->count(3)
+            ->create();
+
+        $batch = CourseBatch::factory()->create();
+
+        $enrollment = Enrollment::factory()->create([
+            'batch_id' => $batch->id
+        ]);
+        $studentAssignment = StudentAssignment::factory()->create([
+            'enrollment_id' => $enrollment->id
+        ]);
+        Result::factory()->create(['assignment_id' => $studentAssignment->id]);
+
+        $response = $this->get(
+            route('results.index', ['batch_id' => $batch->id])
+        );
+
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath(
+                'data.0.student_assignment.id',
+                $studentAssignment->id
+            )
+            ->assertJsonPath(
+                'data.0.student_assignment.enrollment_id',
+                $studentAssignment->enrollment_id
+            );
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByStudent(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        Result::factory()
+            ->count(5)
+            ->create();
+
+        $student = Student::factory()->create();
+
+        Result::factory()->create(['student_id' => $student->id]);
+
+        $response = $this->get(
+            route('results.index', ['student' => $student->id])
+        );
+
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.student.id', $student->id)
+            ->assertJsonPath('data.0.student.full_name', $student->full_name);
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByEvaluator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        Result::factory()
+            ->count(5)
+            ->create();
+
+        $evaluator = User::factory()->create();
+
+        Result::factory()->create(['evaluator_id' => $evaluator->id]);
+
+        $response = $this->get(
+            route('results.index', ['evaluator' => $evaluator->id])
+        );
+
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.evaluator.id', $evaluator->id)
+            ->assertJsonPath(
+                'data.0.evaluator.first_name',
+                $evaluator->first_name
+            )
+            ->assertJsonPath(
+                'data.0.evaluator.last_name',
+                $evaluator->last_name
+            );
     }
 
     /**
