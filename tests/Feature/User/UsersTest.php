@@ -29,7 +29,6 @@ class UsersTest extends TestCase
         Sanctum::actingAs($user);
         $response = $this->get('/api/v1/users');
         $response->assertOk();
-        //        dd($response->json());
         $response->assertJsonCount(11, 'data');
         $this->assertNotNull($response->json('data')[0]['id']);
         $this->assertNotNull($response->json('meta'));

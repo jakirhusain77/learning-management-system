@@ -168,7 +168,6 @@ class StudentAssignmentControllerTest extends TestCase
 
         $response
             ->assertOk()
-            //            ->assertJsonCount(3, 'data')
             ->assertJsonPath('data.0.enrollment.course.id', $course->id)
             ->assertJsonPath(
                 'data.0.enrollment.course.course_name',
