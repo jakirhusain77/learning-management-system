@@ -18,7 +18,10 @@ class CreateUsersTable extends Migration
             $table->string('first_name');
             $table->string('last_name');
             $table->string('email')->unique();
-            $table->string('country_code');
+            $table
+                ->foreignId('country_id')
+                ->constrained('countries', 'id')
+                ->cascadeOnDelete();
             $table->string('phone');
             $table->tinyInteger('status');
             $table->integer('kanboard_id')->nullable();

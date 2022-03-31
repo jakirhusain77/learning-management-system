@@ -2,9 +2,9 @@
 
 namespace Database\Factories;
 
-use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
+use Modules\Country\Entities\Country;
 
 class UserFactory extends Factory
 {
@@ -19,7 +19,7 @@ class UserFactory extends Factory
             'title' => $this->faker->randomElement(['Mr.', 'Mrs.']),
             'first_name' => $this->faker->firstNameMale(),
             'last_name' => $this->faker->lastName(),
-            'country_code' => $this->faker->country(),
+            'country_id' => Country::factory(),
             'phone' => $this->faker->phoneNumber(),
             'status' => $this->faker->numberBetween(0, 2),
             'email' => $this->faker->unique()->safeEmail(),
@@ -33,7 +33,7 @@ class UserFactory extends Factory
     /**
      * Indicate that the model's email address should be unverified.
      *
-     * @return \Illuminate\Database\Eloquent\Factories\Factory
+     * @return Factory
      */
     public function unverified()
     {

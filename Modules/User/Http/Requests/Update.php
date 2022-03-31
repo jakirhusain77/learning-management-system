@@ -45,7 +45,7 @@ class Update extends FormRequest
                 'max:255',
                 Rule::unique('users', 'email')->ignore($this->input('user_id'))
             ],
-            'country_code' => ['nullable', 'alpha_num'],
+            'country_id' => ['nullable', 'exists:countries,id'],
             'phone' => [
                 'nullable',
                 'string',
