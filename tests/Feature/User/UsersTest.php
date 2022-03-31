@@ -130,8 +130,8 @@ class UsersTest extends TestCase
             $response->json('data.user.phone')
         );
         $this->assertEquals(
-            $country->id,
-            $response->json('data.user.country_id')
+            $country->name,
+            $response->json('data.user.country.name')
         );
     }
 
