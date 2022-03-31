@@ -25,7 +25,8 @@ class PermissionResource extends JsonResource
                     'updated_at',
                     'pivot',
                     'created_by',
-                    'updated_by'
+                    'updated_by',
+                    'guard_name'
                 ])
             ),
             'creator' => $this->creator?->only('id', 'first_name', 'last_name'),

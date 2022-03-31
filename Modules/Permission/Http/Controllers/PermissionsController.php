@@ -3,7 +3,10 @@
 namespace Modules\Permission\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\Permission\Http\Resources\PermissionForRoleCreationResource;
 use Modules\Permission\Http\Resources\PermissionResource;
 use Modules\Permission\Repositories\Interfaces\PermissionRepositoryInterface;
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
@@ -15,6 +18,7 @@ class PermissionsController extends Controller
 
     /**
      * @param PermissionRepositoryInterface $permissionRepository
+     * @param UserRepositoryInterface $userRepo
      */
     public function __construct(
         PermissionRepositoryInterface $permissionRepository,
@@ -24,35 +28,28 @@ class PermissionsController extends Controller
         $this->userRepo = $userRepo;
     }
 
-    public function index()
+    /**
+     * @return AnonymousResourceCollection
+     */
+    public function index(): AnonymousResourceCollection
     {
         return PermissionResource::collection(
             $this->permissionRepository->all()
         );
     }
 
-    public function store(Request $request)
+    /**
+     * @return AnonymousResourceCollection
+     */
+    public function listForRoleCreation(): AnonymousResourceCollection
     {
-        //
-    }
-
-    public function show($id)
-    {
-        //
-    }
-
-    public function update(Request $request, $id)
-    {
-        //
-    }
-
-    public function destroy($id)
-    {
-        //
+        return PermissionForRoleCreationResource::collection(
+            $this->permissionRepository->all()
+        );
     }
 
     /**
-     * @return \Illuminate\Http\JsonResponse
+     * @return JsonResponse
      */
     public function userPermissions($id)
     {

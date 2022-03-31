@@ -21,6 +21,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             PermissionsController::class,
             'index'
         ])->name('permissions.index');
+        Route::get('/permissions-for-role-creation', [
+            PermissionsController::class,
+            'listForRoleCreation'
+        ])->name('permissions.list-for-role-creation');
         Route::get('/permissions/users/{user}', [
             PermissionsController::class,
             'userPermissions'
