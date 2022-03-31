@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Jobrole\Http\Resources;
+namespace Modules\JobRole\Http\Resources;
 
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Request;
@@ -22,9 +22,9 @@ class JobRoleResource extends JsonResource
             $this->merge(
                 Arr::except(parent::toArray($request), [
                     'created_at',
-                    'updated_at',
+                    'updated_at'
                 ])
-            ),
+            )
         ];
     }
 }
