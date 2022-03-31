@@ -3,9 +3,7 @@
 namespace Modules\Course\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Modules\Course\Http\Requests\Store;
@@ -15,6 +13,7 @@ use Modules\Course\Repositories\Interfaces\CourseEvaluatorMappingRepositoryInter
 use Modules\Course\Repositories\Interfaces\CourseMentorMappingRepositoryInterface;
 use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
 use Modules\CourseFaq\Http\Resources\CourseFaqResource;
+use Throwable;
 
 class CourseController extends Controller
 {
@@ -37,13 +36,13 @@ class CourseController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
-        return CourseResource::collection($this->courseRepo->all());
+        return CourseResource::collection($this->courseRepo->allWithSearch());
     }
 
     /**
      * @param Store $request
      * @return JsonResponse
-     * @throws \Throwable
+     * @throws Throwable
      */
     public function store(Store $request): JsonResponse
     {
@@ -97,7 +96,7 @@ class CourseController extends Controller
      * @param Update $request
      * @param $id
      * @return JsonResponse
-     * @throws \Throwable
+     * @throws Throwable
      */
     public function update(Update $request, $id): JsonResponse
     {
