@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Modules\Role\Http\Requests\Store;
 use Modules\Role\Http\Requests\TransferToNewRoleRequest;
 use Modules\Role\Http\Requests\Update;
+use Modules\Role\Http\Resources\RoleCollectionResource;
 use Modules\Role\Http\Resources\RoleResource;
 use Modules\Role\Repositories\Interfaces\ModelHasRoleRepositoryInterface;
 use Modules\Role\Repositories\Interfaces\RoleRepositoryInterface;
@@ -35,7 +36,9 @@ class RolesController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
-        return RoleResource::collection($this->roleRepository->allWithSearch());
+        return RoleCollectionResource::collection(
+            $this->roleRepository->allWithSearch()
+        );
     }
 
     /**
@@ -47,8 +50,7 @@ class RolesController extends Controller
     {
         $request->request->add([
             'created_by' => auth()->user()->id,
-            'updated_by' => auth()->user()->id,
-            'guard_name' => 'web'
+            'updated_by' => auth()->user()->id
         ]);
 
         $role = DB::transaction(function ($result) use ($request) {
@@ -61,7 +63,7 @@ class RolesController extends Controller
 
         return $this->apiResponse(
             [
-                'role' => RoleResource::make($role)
+                'role' => RoleResource::make($role->fresh())
             ],
             'Roles created successfully',
             statusCode: 201

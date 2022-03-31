@@ -10,27 +10,54 @@ class RolesAndPermissionsSeeder extends Seeder
 {
     public function run()
     {
-        // Reset cached roles and permissions
-        app()[
-            \Spatie\Permission\PermissionRegistrar::class
-        ]->forgetCachedPermissions();
-
         // create permissions
+        $permission = Permission::create([
+            'name' => 'users',
+            'guard_name' => 'sanctum'
+        ]);
         Permission::create([
             'name' => 'users.index',
-            'guard_name' => 'sanctum'
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission->id
         ]);
         Permission::create([
             'name' => 'users.store',
-            'guard_name' => 'sanctum'
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission->id
         ]);
         Permission::create([
             'name' => 'users.update',
-            'guard_name' => 'sanctum'
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission->id
         ]);
         Permission::create([
             'name' => 'users.delete',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission->id
+        ]);
+        $permission1 = Permission::create([
+            'name' => 'courses',
             'guard_name' => 'sanctum'
+        ]);
+        Permission::create([
+            'name' => 'courses.index',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission1->id
+        ]);
+        Permission::create([
+            'name' => 'courses.store',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission1->id
+        ]);
+        Permission::create([
+            'name' => 'courses.update',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission1->id
+        ]);
+        Permission::create([
+            'name' => 'courses.delete',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission1->id
         ]);
 
         // create roles and assign created permissions

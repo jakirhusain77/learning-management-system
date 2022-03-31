@@ -42,12 +42,10 @@ class RolesTest extends TestCase
     {
         Sanctum::actingAs(User::factory()->create());
         Permission::create([
-            'name' => 'users.index',
-            'guard_name' => 'web'
+            'name' => 'users.index'
         ]);
         Permission::create([
-            'name' => 'users.store',
-            'guard_name' => 'web'
+            'name' => 'users.store'
         ]);
         $response = $this->post(route('roles.store'), [
             'name' => 'Admin',
