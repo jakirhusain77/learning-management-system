@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
 class CreateCountriesTable extends Migration
 {
@@ -21,7 +21,6 @@ class CreateCountriesTable extends Migration
             $table->string('iso3', 3)->nullable();
             $table->integer('num_code')->nullable();
             $table->integer('phone_code');
-            $table->timestamps();
         });
     }
 

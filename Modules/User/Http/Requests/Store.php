@@ -45,7 +45,7 @@ class Store extends FormRequest
                 'max:255',
                 'unique:users'
             ],
-            'country_code' => ['nullable', 'alpha_num'],
+            'country_id' => ['required', 'exists:countries,id'],
             'phone' => [
                 'required',
                 'unique:users',

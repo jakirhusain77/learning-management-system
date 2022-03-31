@@ -3,12 +3,12 @@
 namespace Tests\Feature\User;
 
 use App\Models\User;
+use Database\Seeders\CountrySeeder;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\RolesAndPermissionsSeeder;
-use Database\Seeders\UserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
-use Modules\Role\Entities\Role;
+use Modules\Country\Entities\Country;
 use Tests\TestCase;
 
 class UsersTest extends TestCase
@@ -21,6 +21,7 @@ class UsersTest extends TestCase
     public function itListsAllUsersInPaginateWay(): void
     {
         app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
+        app(DatabaseSeeder::class)->call(CountrySeeder::class);
         $user = User::factory()->create();
         User::factory()
             ->count(10)
@@ -41,8 +42,8 @@ class UsersTest extends TestCase
     public function itChecksThatUserCanBeStored(): void
     {
         app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
-        $user = User::factory()->create();
-        Sanctum::actingAs($user);
+        Sanctum::actingAs(User::factory()->create());
+        $country = Country::query()->first();
 
         $response = $this->post(route('users.store'), [
             'title' => 'Mr.',
@@ -57,7 +58,7 @@ class UsersTest extends TestCase
             'status' => '1',
             'role' => 'super-admin',
             'phone' => '+913026754565',
-            'country_code' => 'IN'
+            'country_id' => $country->id
         ]);
         $response->assertSessionHasNoErrors()->assertStatus(201);
         $this->assertEquals(
@@ -86,7 +87,7 @@ class UsersTest extends TestCase
         app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
         $user = User::factory()->create();
         Sanctum::actingAs($user);
-        $user->assignRole('super-admin');
+        $country = Country::query()->first();
 
         $response = $this->put(route('users.update', $user->id), [
             'first_name' => 'Umair',
@@ -99,7 +100,7 @@ class UsersTest extends TestCase
             'status' => '1',
             'role' => 'admin',
             'phone' => '+913026754565',
-            'country_code' => 'IN'
+            'country_id' => $country->id
         ]);
 
         $response->assertSessionHasNoErrors();
@@ -128,7 +129,10 @@ class UsersTest extends TestCase
             '+913026754565',
             $response->json('data.user.phone')
         );
-        $this->assertEquals('IN', $response->json('data.user.country_code'));
+        $this->assertEquals(
+            $country->id,
+            $response->json('data.user.country_id')
+        );
     }
 
     public function test_user_can_be_deleted(): void

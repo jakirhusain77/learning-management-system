@@ -10,6 +10,7 @@ use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Modules\AssignmentTag\Entities\Tag;
+use Modules\Country\Entities\Country;
 use Modules\Course\Entities\Course;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\CourseCategory\Entities\CourseCategory;
@@ -23,12 +24,11 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable, HasRoles, SoftDeletes;
 
-    protected string $guard_name = 'sanctum';
     public const USER_BLOCKED = 0;
     public const USER_PENDING = 1;
     public const USER_APPROVED = 2;
     public const USER_DISABLED = 3;
-
+    protected string $guard_name = 'sanctum';
     protected $guarded = [];
     /**
      * The attributes that should be hidden for serialization.
@@ -44,9 +44,7 @@ class User extends Authenticatable
      */
     protected $casts = [
         'status' => 'integer',
-        'email_verified_at' => 'datetime',
-        'updated_by' => 'integer',
-        'created_at' => 'integer'
+        'email_verified_at' => 'datetime'
     ];
 
     /**
@@ -105,18 +103,35 @@ class User extends Authenticatable
         return $this->hasMany(Topic::class, 'created_by');
     }
 
+    /**
+     * @return HasMany
+     */
     public function faqs(): HasMany
     {
         return $this->hasMany(CourseFaq::class, 'created_by');
     }
 
+    /**
+     * @return HasMany
+     */
     public function courses(): HasMany
     {
         return $this->hasMany(Course::class, 'created_by');
     }
 
+    /**
+     * @return HasMany
+     */
     public function job_roles(): HasMany
     {
         return $this->hasMany(UserJobRoleMapping::class, 'user_id');
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function country(): BelongsTo
+    {
+        return $this->belongsTo(Country::class);
     }
 }
