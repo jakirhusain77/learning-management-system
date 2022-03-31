@@ -31,4 +31,20 @@ class PermissionRepository extends BaseRepository implements
     ): Collection {
         return $this->model->with($relations)->get($columns);
     }
+
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return Collection
+     */
+    public function allPermissionsWhichAreOnlyParent(
+        array $columns = ['*'],
+        array $relations = []
+    ): Collection {
+        return $this->model
+            ->query()
+            ->whereNull('parent_id')
+            ->with($relations)
+            ->get($columns);
+    }
 }

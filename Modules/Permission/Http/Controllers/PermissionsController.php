@@ -44,7 +44,7 @@ class PermissionsController extends Controller
     public function listForRoleCreation(): AnonymousResourceCollection
     {
         return PermissionForRoleCreationResource::collection(
-            $this->permissionRepository->all()
+            $this->permissionRepository->allPermissionsWhichAreOnlyParent()
         );
     }
 
