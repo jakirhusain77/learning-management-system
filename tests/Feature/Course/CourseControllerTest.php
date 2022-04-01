@@ -8,6 +8,7 @@ use Laravel\Sanctum\Sanctum;
 use Modules\Course\Entities\Course;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\CourseCategory\Entities\CourseCategory;
+use Modules\Enrollment\Entities\Enrollment;
 use Tests\TestCase;
 
 class CourseControllerTest extends TestCase
@@ -40,7 +41,7 @@ class CourseControllerTest extends TestCase
         Course::factory()->create(['course_name' => 'Yasir']);
         Course::factory()->create(['course_name' => 'Umair1']);
         Course::factory()->create(['course_name' => 'Masir']);
-        $response = $this->get(route('course.index', ['search' => 'U']));
+        $response = $this->get(route('course.index', ['search' => 'Umair']));
         $response->assertOk();
         $response->assertJsonCount(2, 'data');
         $this->assertNotNull($response->json('meta.total'));
@@ -188,5 +189,39 @@ class CourseControllerTest extends TestCase
         $response->assertStatus(404);
         $this->assertEquals('error', $response->json('status'));
         $this->assertEquals('Course Not Found', $response->json('message'));
+    }
+
+    /**
+     * @test
+     */
+    public function itCheckThatOldCourseIdIsUpdatedWithNew(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $course = Course::factory()->create();
+        $enrollment = Enrollment::factory()->create([
+            'course_id' => $course->id
+        ]);
+        $enrollment1 = Enrollment::factory()->create([
+            'course_id' => $course->id
+        ]);
+        $enrollment2 = Enrollment::factory()->create([
+            'course_id' => $course->id
+        ]);
+        $newCourse = Course::factory()->create();
+
+        $response = $this->post(route('course.transfer-to-other'), [
+            'current_id' => $course->id,
+            'new_id' => $newCourse->id
+        ]);
+
+        $response->assertOk();
+
+        $this->assertEquals($newCourse->id, $enrollment->fresh()->course_id);
+        $this->assertEquals($newCourse->id, $enrollment1->fresh()->course_id);
+        $this->assertEquals($newCourse->id, $enrollment2->fresh()->course_id);
+        $this->assertEquals(
+            'Enrollments updated with new course id',
+            $response->json('message')
+        );
     }
 }

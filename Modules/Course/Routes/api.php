@@ -5,7 +5,6 @@ use Modules\Course\Http\Controllers\CourseController;
 Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
     ->group(function () {
-        Route::apiResource('course', 'CourseController');
         Route::get('/search/courses', [
             CourseController::class,
             'search'
@@ -18,4 +17,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             CourseController::class,
             'courseFaqs'
         ])->name('course.faqs');
+        Route::post('/course/transfer-to-other', [
+            CourseController::class,
+            'transferToOther'
+        ])->name('course.transfer-to-other');
+        Route::apiResource('course', 'CourseController');
     });

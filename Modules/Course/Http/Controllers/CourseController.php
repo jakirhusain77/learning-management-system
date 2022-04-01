@@ -7,12 +7,14 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Modules\Course\Http\Requests\Store;
+use Modules\Course\Http\Requests\TransferEnrollmentToNewCourseRequest;
 use Modules\Course\Http\Requests\Update;
 use Modules\Course\Http\Resources\CourseResource;
 use Modules\Course\Repositories\Interfaces\CourseEvaluatorMappingRepositoryInterface;
 use Modules\Course\Repositories\Interfaces\CourseMentorMappingRepositoryInterface;
 use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
 use Modules\CourseFaq\Http\Resources\CourseFaqResource;
+use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Throwable;
 
 class CourseController extends Controller
@@ -20,15 +22,18 @@ class CourseController extends Controller
     private CourseRepositoryInterface $courseRepo;
     private CourseEvaluatorMappingRepositoryInterface $courseEvaluatorMappingRepo;
     private CourseMentorMappingRepositoryInterface $courseMentorMappingRepo;
+    private EnrollmentRepositoryInterface $enrollmentRepo;
 
     public function __construct(
         CourseRepositoryInterface $courseRepo,
         CourseEvaluatorMappingRepositoryInterface $courseEvaluatorMappingRepo,
-        CourseMentorMappingRepositoryInterface $courseMentorMappingRepo
+        CourseMentorMappingRepositoryInterface $courseMentorMappingRepo,
+        EnrollmentRepositoryInterface $enrollmentRepo
     ) {
         $this->courseRepo = $courseRepo;
         $this->courseEvaluatorMappingRepo = $courseEvaluatorMappingRepo;
         $this->courseMentorMappingRepo = $courseMentorMappingRepo;
+        $this->enrollmentRepo = $enrollmentRepo;
     }
 
     /**
@@ -193,7 +198,14 @@ class CourseController extends Controller
      */
     public function search(): JsonResponse
     {
-        return $this->apiResponse($this->courseRepo->searchCourses());
+        $data = $this->courseRepo->searchCourses();
+        if (!is_null(request('except'))) {
+            $rejected = $data->reject(function ($item) {
+                return $item['id'] == request('except');
+            });
+            return $this->apiResponse($rejected->values()->all());
+        }
+        return $this->apiResponse($data);
     }
 
     /**
@@ -202,5 +214,26 @@ class CourseController extends Controller
     public function searchCoursesWithArray(): JsonResponse
     {
         return $this->apiResponse($this->courseRepo->searchCoursesWithArray());
+    }
+
+    public function transferToOther(
+        TransferEnrollmentToNewCourseRequest $request
+    ): JsonResponse {
+        // If the course is related to Enrollments then we will transfer it
+        if (
+            $this->courseRepo->findById($request->current_id)
+                ?->enrollments->count() > 0
+        ) {
+            $this->enrollmentRepo->updateTheCourseIdToNewId(
+                $request->current_id,
+                $request->new_id
+            );
+
+            return $this->apiResponse(
+                [],
+                'Enrollments updated with new course id'
+            );
+        }
+        return $this->apiResponse([], 'Nothing to update');
     }
 }

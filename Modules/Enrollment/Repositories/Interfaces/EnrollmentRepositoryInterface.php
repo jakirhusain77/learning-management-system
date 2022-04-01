@@ -3,8 +3,8 @@
 namespace Modules\Enrollment\Repositories\Interfaces;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Support\Collection;
 
 interface EnrollmentRepositoryInterface
 {
@@ -59,9 +59,16 @@ interface EnrollmentRepositoryInterface
 
     /**
      * @param array $columns
-     * @return \Illuminate\Support\Collection
+     * @return Collection
      */
     public function searchEnrollments(
         array $columns = ['id', 'enrollment_code']
-    ): \Illuminate\Support\Collection;
+    ): Collection;
+
+    /**
+     * @param int $currentId
+     * @param int $newId
+     * @return int
+     */
+    public function updateTheCourseIdToNewId(int $currentId, int $newId): int;
 }
