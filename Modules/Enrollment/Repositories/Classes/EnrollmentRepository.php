@@ -193,4 +193,17 @@ class EnrollmentRepository extends BaseRepository implements
             ->limit(10)
             ->get($columns);
     }
+
+    /**
+     * @param int $currentId
+     * @param int $newId
+     * @return int
+     */
+    public function updateTheCourseIdToNewId(int $currentId, int $newId): int
+    {
+        return $this->model
+            ->query()
+            ->where('course_id', $currentId)
+            ->update(['course_id' => $newId]);
+    }
 }

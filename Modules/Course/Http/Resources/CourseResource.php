@@ -38,6 +38,7 @@ class CourseResource extends JsonResource
                     'created_by'
                 ])
             ),
+            'enrollments_count' => $this->enrollments->count(),
             'evaluators' => CourseEvaluatorsMappingResource::collection(
                 $this->evaluators
             ),
