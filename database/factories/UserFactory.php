@@ -19,7 +19,15 @@ class UserFactory extends Factory
             'title' => $this->faker->randomElement(['Mr.', 'Mrs.']),
             'first_name' => $this->faker->firstNameMale(),
             'last_name' => $this->faker->lastName(),
-            'country_id' => Country::factory(),
+            'country_id' => Country::query()->firstOrCreate([
+                'id' => 99,
+                'short' => 'IN',
+                'name' => 'INDIA',
+                'common_name' => 'India',
+                'iso3' => 'IND',
+                'num_code' => 356,
+                'phone_code' => 91
+            ]),
             'phone' => $this->faker->phoneNumber(),
             'status' => $this->faker->numberBetween(0, 2),
             'email' => $this->faker->unique()->safeEmail(),

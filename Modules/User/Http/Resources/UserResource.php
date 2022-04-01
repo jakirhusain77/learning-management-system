@@ -35,7 +35,7 @@ class UserResource extends JsonResource
             'roles' => RoleResource::collection($this->roles),
             'job_roles' => JobRoleMappingResource::collection($this->job_roles),
             'creator' => $this->creator?->only('id', 'first_name', 'last_name'),
-            'country' => $this->country->only('short', 'name'),
+            'country' => $this->country->only('id', 'short', 'name'),
             'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];
     }
