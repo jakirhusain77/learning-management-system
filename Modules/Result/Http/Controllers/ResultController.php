@@ -63,6 +63,7 @@ class ResultController extends Controller
                 'student_id' => $request['student_id'],
                 'assignment_id' => $request['assignment_id'],
                 'plagiarism_result' => $request['plagiarism_result'] ?? null,
+                'submitted_date' => today()->format('Y-m-d'),
                 'plagiarism_result_file' =>
                     $request['plagiarism_result_file'] ?? null,
                 'submitted_file' => $path

@@ -172,6 +172,231 @@ class ResultControllerTest extends TestCase
     /**
      * @test
      */
+    public function itFiltersBySubmittedDateFrom(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        Result::factory()->create([
+            'submitted_date' => today()
+                ->subDays(5)
+                ->format('Y-m-d')
+        ]);
+        Result::factory()->create([
+            'submitted_date' => today()->format('Y-m-d')
+        ]);
+        $response = $this->get(
+            route('results.index', [
+                'submitted_date_from' => today()->format('Y-m-d')
+            ])
+        );
+
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.submitted_date', today()->format('Y-m-d'));
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersBySubmittedDateTo(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        Result::factory()->create([
+            'submitted_date' => today()
+                ->subDays(5)
+                ->format('Y-m-d')
+        ]);
+        Result::factory()->create([
+            'submitted_date' => today()->format('Y-m-d')
+        ]);
+        Result::factory()->create([
+            'submitted_date' => today()
+                ->addDays(2)
+                ->format('Y-m-d')
+        ]);
+        $response = $this->get(
+            route('results.index', [
+                'submitted_date_to' => today()->format('Y-m-d')
+            ])
+        );
+
+        $response
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath(
+                'data.0.submitted_date',
+                today()
+                    ->subDays(5)
+                    ->format('Y-m-d')
+            )
+            ->assertJsonPath('data.1.submitted_date', today()->format('Y-m-d'));
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersBySubmittedDateFromAndSubmittedDateTo(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        Result::factory()->create([
+            'submitted_date' => today()
+                ->subDays(5)
+                ->format('Y-m-d')
+        ]);
+        Result::factory()->create([
+            'submitted_date' => today()->format('Y-m-d')
+        ]);
+        Result::factory()->create([
+            'submitted_date' => today()
+                ->addDay()
+                ->format('Y-m-d')
+        ]);
+        Result::factory()->create([
+            'submitted_date' => today()
+                ->addDays(5)
+                ->format('Y-m-d')
+        ]);
+        $response = $this->get(
+            route('results.index', [
+                'submitted_date_from' => today()->format('Y-m-d'),
+                'submitted_date_to' => today()
+                    ->addDay()
+                    ->format('Y-m-d')
+            ])
+        );
+
+        $response
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath('data.0.submitted_date', today()->format('Y-m-d'));
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByEvaluationDateFrom(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        Result::factory()->create([
+            'evaluation_date' => today()
+                ->subDays(5)
+                ->format('Y-m-d')
+        ]);
+        Result::factory()->create([
+            'evaluation_date' => today()->format('Y-m-d')
+        ]);
+        $response = $this->get(
+            route('results.index', [
+                'evaluation_date_from' => today()->format('Y-m-d')
+            ])
+        );
+
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath(
+                'data.0.evaluation_date',
+                today()->format('Y-m-d')
+            );
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByEvaluationDateTo(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        Result::factory()->create([
+            'evaluation_date' => today()
+                ->subDays(5)
+                ->format('Y-m-d')
+        ]);
+        Result::factory()->create([
+            'evaluation_date' => today()->format('Y-m-d')
+        ]);
+        Result::factory()->create([
+            'evaluation_date' => today()
+                ->addDays(2)
+                ->format('Y-m-d')
+        ]);
+        $response = $this->get(
+            route('results.index', [
+                'evaluation_date_to' => today()->format('Y-m-d')
+            ])
+        );
+
+        $response
+            ->assertOk()
+            ->assertJsonCount(2, 'data')
+            ->assertJsonPath(
+                'data.0.evaluation_date',
+                today()
+                    ->subDays(5)
+                    ->format('Y-m-d')
+            )
+            ->assertJsonPath(
+                'data.1.evaluation_date',
+                today()->format('Y-m-d')
+            );
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByEvaluationDateFromAndEvaluationDateTo(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        Result::factory()
+            ->count(5)
+            ->create([
+                'evaluation_date' => today()
+                    ->subDays(5)
+                    ->format('Y-m-d')
+            ]);
+        Result::factory()
+            ->count(5)
+            ->create(['evaluation_date' => today()->format('Y-m-d')]);
+        Result::factory()
+            ->count(5)
+            ->create([
+                'evaluation_date' => today()
+                    ->addDay()
+                    ->format('Y-m-d')
+            ]);
+        Result::factory()
+            ->count(5)
+            ->create([
+                'evaluation_date' => today()
+                    ->addDays(5)
+                    ->format('Y-m-d')
+            ]);
+        $response = $this->get(
+            route('results.index', [
+                'evaluation_date_from' => today()->format('Y-m-d'),
+                'evaluation_date_to' => today()
+                    ->addDay()
+                    ->format('Y-m-d')
+            ])
+        );
+
+        $response
+            ->assertOk()
+            ->assertJsonCount(10, 'data')
+            ->assertJsonPath(
+                'data.0.evaluation_date',
+                today()->format('Y-m-d')
+            );
+    }
+
+    /**
+     * @test
+     */
     public function itCheckThatResultCanBeStored(): void
     {
         Storage::fake();
@@ -197,6 +422,14 @@ class ResultControllerTest extends TestCase
         $this->assertEquals(
             'Result created successfully',
             $response->json('message')
+        );
+        $this->assertEquals(
+            $student->id,
+            $response->json('data.result.student.id')
+        );
+        $this->assertEquals(
+            today()->format('Y-m-d'),
+            $response->json('data.result.submitted_date')
         );
         $this->assertEquals('success', $response->json('status'));
     }

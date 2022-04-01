@@ -29,7 +29,8 @@ class ResultFactory extends Factory
             'assignment_id' => $studentAssignment->id,
             'student_id' => $studentAssignment->enrollment->student_id,
             'evaluator_id' => User::factory(),
-            'submitted_date' => $this->faker->dateTime('now'),
+            'submitted_date' => $this->faker->date('Y-m-d', '+1 year'),
+            'evaluation_date' => $this->faker->date('Y-m-d', '+1 year'),
             'submitted_file' => $this->faker->url(),
             'waive_marks' => $this->faker->numberBetween(6, 10)
         ];

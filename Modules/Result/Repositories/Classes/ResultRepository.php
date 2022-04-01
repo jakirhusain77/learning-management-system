@@ -100,78 +100,68 @@ class ResultRepository extends BaseRepository implements
                     request('student')
                 )
             )
-            ->when(
-                request('submitted_date_from') &&
-                    request('submitted_date_from') !== '',
-                function (Builder $builder) {
-                    $submittedDateFrom = Carbon::make(
-                        request('submitted_date_from')
-                    );
-                    if (
-                        request('submitted_date_to') &&
-                        request('submitted_date_to') !== ''
-                    ) {
-                        $submittedDateTo = Carbon::make(
-                            request('submitted_date_to')
-                        );
-                        return $builder->whereBetween('submitted_date', [
-                            $submittedDateFrom,
-                            $submittedDateTo?->addDays()
-                        ]);
-                    }
-
-                    return $builder->where(
-                        'submitted_date',
-                        '>',
-                        $submittedDateFrom
-                    );
+            ->when(!is_null(request('submitted_date_from')), function (
+                Builder $builder
+            ) {
+                $submittedDateFrom = Carbon::make(
+                    request('submitted_date_from')
+                )?->subDay()->format('Y-m-d');
+                if (!is_null(request('submitted_date_to'))) {
+                    $submittedDateTo = Carbon::make(
+                        request('submitted_date_to')
+                    )?->addDay()->format('Y-m-d');
+                    return $builder->whereBetween('submitted_date', [
+                        $submittedDateFrom,
+                        $submittedDateTo
+                    ]);
                 }
-            )
+
+                return $builder->where(
+                    'submitted_date',
+                    '>',
+                    $submittedDateFrom
+                );
+            })
             ->when(
-                request('submitted_date_to') &&
-                    request('submitted_date_to') !== '' &&
+                !is_null(request('submitted_date_to')) &&
                     !request('submitted_date_from'),
                 fn(Builder $builder) => $builder->where(
                     'submitted_date',
                     '<',
-                    Carbon::make(request('submitted_date_to'))->addDays()
+                    Carbon::make(request('submitted_date_to'))
+                        ?->addDay()->format('Y-m-d')
                 )
             )
-            ->when(
-                request('evaluation_date_from') &&
-                    request('evaluation_date_from') !== '',
-                function (Builder $builder) {
-                    $submittedDateFrom = Carbon::make(
-                        request('evaluation_date_from')
-                    );
-                    if (
-                        request('evaluation_date_to') &&
-                        request('evaluation_date_to') !== ''
-                    ) {
-                        $submittedDateTo = Carbon::make(
-                            request('evaluation_date_to')
-                        );
-                        return $builder->whereBetween('evaluation_date', [
-                            $submittedDateFrom,
-                            $submittedDateTo?->addDays()
-                        ]);
-                    }
-
-                    return $builder->where(
-                        'evaluation_date',
-                        '>',
-                        $submittedDateFrom
-                    );
+            ->when(!is_null(request('evaluation_date_from')), function (
+                Builder $builder
+            ) {
+                $submittedDateFrom = Carbon::make(
+                    request('evaluation_date_from')
+                )?->subDay()->format('Y-m-d');
+                if (!is_null(request('evaluation_date_to'))) {
+                    $submittedDateTo = Carbon::make(
+                        request('evaluation_date_to')
+                    )?->addDay()->format('Y-m-d');
+                    return $builder->whereBetween('evaluation_date', [
+                        $submittedDateFrom,
+                        $submittedDateTo
+                    ]);
                 }
-            )
+
+                return $builder->where(
+                    'evaluation_date',
+                    '>',
+                    $submittedDateFrom
+                );
+            })
             ->when(
-                request('evaluation_date_to') &&
-                    request('evaluation_date_to') !== '' &&
+                !is_null(request('evaluation_date_to')) &&
                     !request('evaluation_date_from'),
                 fn(Builder $builder) => $builder->where(
                     'evaluation_date',
                     '<',
-                    Carbon::make(request('evaluation_date_to'))->addDays()
+                    Carbon::make(request('evaluation_date_to'))
+                        ?->addDays()->format('Y-m-d')
                 )
             )
             ->when(

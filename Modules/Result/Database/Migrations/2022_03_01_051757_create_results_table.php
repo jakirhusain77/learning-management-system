@@ -32,13 +32,13 @@ class CreateResultsTable extends Migration
             $table->integer('status')->default(Result::ACTIVE);
             $table->integer('plagiarism_result')->nullable();
             $table->string('plagiarism_result_file')->nullable();
-            $table->timestamp('submitted_date');
+            $table->date('submitted_date');
             $table->string('submitted_file');
             $table->string('feedback_file')->nullable();
             $table->string('feedback_file_original_name')->nullable();
 
             $table->timestamp('mail_notification_sent_date')->nullable();
-            $table->timestamp('evaluation_date')->nullable();
+            $table->date('evaluation_date')->nullable();
             $table->integer('is_email_sent')->default('0');
             $table->text('feedback_to_student')->nullable();
             $table->boolean('is_review_done')->default(false);
