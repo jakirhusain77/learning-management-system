@@ -7,17 +7,16 @@ use Illuminate\Http\JsonResponse;
 use Modules\CourseCriteria\Http\Requests\Store;
 use Modules\CourseCriteria\Http\Requests\Update;
 use Modules\CourseCriteria\Http\Resources\CourseCriteriaResourse;
-use Modules\CourseCriteria\Http\Resources\CourseCriteriaResponse;
 use Modules\CourseCriteria\Repositories\Interfaces\CourseCriteriaRepositoryInterface;
 
 class CourseCriteriaController extends Controller
 {
-    private CourseCriteriaRepositoryInterface $courseCriteriaRepository;
+    private CourseCriteriaRepositoryInterface $courseCriteriaRepo;
 
     public function __construct(
-        CourseCriteriaRepositoryInterface $courseCriteriaRepository
+        CourseCriteriaRepositoryInterface $courseCriteriaRepo
     ) {
-        $this->courseCriteriaRepository = $courseCriteriaRepository;
+        $this->courseCriteriaRepo = $courseCriteriaRepo;
     }
 
     /**
@@ -26,9 +25,7 @@ class CourseCriteriaController extends Controller
      */
     public function store(Store $request): JsonResponse
     {
-        $courseCriteria = $this->courseCriteriaRepository->create(
-            $request->all()
-        );
+        $courseCriteria = $this->courseCriteriaRepo->create($request->all());
 
         return $this->apiResponse(
             [
@@ -48,7 +45,7 @@ class CourseCriteriaController extends Controller
      */
     public function update(Update $request, $id): JsonResponse
     {
-        if (!$this->courseCriteriaRepository->findById($id)) {
+        if (!$this->courseCriteriaRepo->findById($id)) {
             return $this->apiResponse(
                 [],
                 'Course Criteria Not Found',
@@ -57,14 +54,32 @@ class CourseCriteriaController extends Controller
             );
         }
 
-        $this->courseCriteriaRepository->update($id, $request->all());
+        $this->courseCriteriaRepo->update($id, $request->all());
         return $this->apiResponse(
             [
                 'course_criteria' => CourseCriteriaResourse::make(
-                    $this->courseCriteriaRepository->findById($id)
+                    $this->courseCriteriaRepo->findById($id)
                 )
             ],
             'Course Criteria updated successfully'
         );
+    }
+
+    /**
+     * @param $id
+     * @return JsonResponse
+     */
+    public function destroy($id): JsonResponse
+    {
+        if (!$this->courseCriteriaRepo->findById($id)) {
+            return $this->apiResponse(
+                [],
+                'Course Criteria Not Found',
+                'error',
+                404
+            );
+        }
+        $this->courseCriteriaRepo->delete($id);
+        return $this->apiResponse([], 'Course Criteria deleted successfully');
     }
 }
