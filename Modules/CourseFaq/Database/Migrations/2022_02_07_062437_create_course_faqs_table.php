@@ -19,8 +19,8 @@ class CreateCourseFaqsTable extends Migration
                 ->foreignId('course_id')
                 ->constrained()
                 ->cascadeOnDelete();
-            $table->string('question');
-            $table->string('answer');
+            $table->longText('question');
+            $table->longText('answer');
             $table->boolean('status')->default(true);
             $table
                 ->foreignId('created_by')
