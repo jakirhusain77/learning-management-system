@@ -3,12 +3,11 @@
 namespace Tests\Feature\CourseFaq;
 
 use App\Models\User;
-use Database\Seeders\CourseFaqSeeder;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Modules\Course\Entities\Course;
 use Modules\CourseFaq\Entities\CourseFaq;
 use Tests\TestCase;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 
 class CourseFaqControllerTest extends TestCase
 {
@@ -20,18 +19,39 @@ class CourseFaqControllerTest extends TestCase
     public function itListsAllCourseFaqsInPaginateWay(): void
     {
         Sanctum::actingAs(User::factory()->create());
-        $this->seed(CourseFaqSeeder::class);
+        CourseFaq::factory()
+            ->count(5)
+            ->create();
         $response = $this->get(route('course-faqs.index'));
         $response->assertOk();
-        $response->assertJsonCount(15, 'data');
-        $this->assertEquals(20, $response->json('meta.total'));
-        $this->assertDatabaseCount('course_faqs', 20);
+        $response->assertJsonCount(5, 'data');
+        $this->assertEquals(5, $response->json('meta.total'));
+        $this->assertDatabaseCount('course_faqs', 5);
     }
 
     /**
      * @test
      */
-    public function itCheckThatCourseFaqCanBeStored()
+    public function itSearchListOfCourseFaqs(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        CourseFaq::factory()->create(['question' => 'Umair']);
+        CourseFaq::factory()->create(['question' => 'Yasir Raza']);
+        CourseFaq::factory()->create(['question' => 'Umair1']);
+        CourseFaq::factory()->create(['question' => 'Masir Ali']);
+        $response = $this->get(
+            route('course-faqs.index', ['search' => 'Umair'])
+        );
+        $response->assertOk();
+        $response->assertJsonCount(2, 'data');
+        $this->assertNotNull($response->json('meta.total'));
+        $this->assertNotNull($response->json('meta'));
+    }
+
+    /**
+     * @test
+     */
+    public function itCheckThatCourseFaqCanBeStored(): void
     {
         Sanctum::actingAs(User::factory()->create());
         $course = Course::factory()->create();
@@ -64,13 +84,9 @@ class CourseFaqControllerTest extends TestCase
      */
     public function itChecksThatCourseFaqCanBeUpdated(): void
     {
-        $user = User::factory()->create();
-        $course = Course::factory()->create();
-        Sanctum::actingAs($user);
-        $this->seed(CourseFaqSeeder::class);
-        $courseFaq = CourseFaq::query()->first();
+        Sanctum::actingAs(User::factory()->create());
+        $courseFaq = CourseFaq::factory()->create();
         $response = $this->put(route('course-faqs.update', $courseFaq->id), [
-            'course_id' => $course->id,
             'question' => 'Question was created for this course',
             'answer' => 'Answer was created for this course',
             'status' => 0
@@ -98,15 +114,8 @@ class CourseFaqControllerTest extends TestCase
      */
     public function itChecksThatWhenTheCourseFaqIsNotFoundItSendsA404Response(): void
     {
-        $user = User::factory()->create();
-        $course = Course::factory()->create();
-        Sanctum::actingAs($user);
-        $response = $this->put(route('course-faqs.update', 45678), [
-            'course_id' => $course->id,
-            'question' => 'Question was created for this course',
-            'answer' => 'Answer was created for this course',
-            'status' => 0
-        ]);
+        Sanctum::actingAs(User::factory()->create());
+        $response = $this->put(route('course-faqs.update', 45678));
 
         $response->assertStatus(404);
         $this->assertEquals('error', $response->json('status'));
@@ -121,15 +130,11 @@ class CourseFaqControllerTest extends TestCase
         Sanctum::actingAs(User::factory()->create());
         $courseFaq = CourseFaq::factory()->create();
         $response = $this->delete(route('course-faqs.destroy', $courseFaq->id));
-        $this->assertNull(
-            CourseFaq::query()
-                ->where('id', $courseFaq->id)
-                ->first()
-        );
         $this->assertEquals([], $response->json('data'));
         $this->assertEquals(
             'Course Faq deleted successfully',
             $response->json('message')
         );
+        $this->assertSoftDeleted('course_faqs', ['id' => $courseFaq->id]);
     }
 }

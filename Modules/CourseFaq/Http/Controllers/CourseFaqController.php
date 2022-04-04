@@ -24,7 +24,9 @@ class CourseFaqController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
-        return CourseFaqResource::collection($this->courseFaqRepo->all());
+        return CourseFaqResource::collection(
+            $this->courseFaqRepo->allWithSearch()
+        );
     }
 
     /**
@@ -68,13 +70,7 @@ class CourseFaqController extends Controller
 
         $this->courseFaqRepo->update(
             $id,
-            $request->only([
-                'course_id',
-                'question',
-                'answer',
-                'status',
-                'updated_by'
-            ])
+            $request->only(['question', 'answer', 'status', 'updated_by'])
         );
         return $this->apiResponse(
             [
