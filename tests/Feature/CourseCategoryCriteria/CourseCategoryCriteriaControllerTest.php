@@ -3,11 +3,11 @@
 namespace Tests\Feature\CourseCategoryCriteria;
 
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Modules\CourseCategory\Entities\CourseCategory;
 use Modules\CourseCategoryCriteria\Entities\CourseCategoryCriteria;
 use Tests\TestCase;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 
 class CourseCategoryCriteriaControllerTest extends TestCase
 {
@@ -47,9 +47,8 @@ class CourseCategoryCriteriaControllerTest extends TestCase
      */
     public function itChecksThatCourseCategoryCriteriaCanBeUpdated(): void
     {
-        $courseCategory = CourseCategory::factory()->create();
-        $courseCategoryCriteria = CourseCategoryCriteria::factory()->create();
         Sanctum::actingAs(User::factory()->create());
+        $courseCategoryCriteria = CourseCategoryCriteria::factory()->create();
 
         $response = $this->put(
             route(
@@ -57,7 +56,6 @@ class CourseCategoryCriteriaControllerTest extends TestCase
                 $courseCategoryCriteria->id
             ),
             [
-                'category_id' => $courseCategory->id,
                 'minimum_exercises' => 9,
                 'each_exercises_marks' => 9,
                 'min_attempt_exercises_percent' => 6,
@@ -72,7 +70,7 @@ class CourseCategoryCriteriaControllerTest extends TestCase
         $response->assertOk();
         $this->assertNotNull($response->json('data.course_category_criteria'));
         $this->assertEquals(
-            $courseCategory->id,
+            $courseCategoryCriteria->category_id,
             $response->json('data.course_category_criteria.category_id')
         );
         $this->assertEquals(

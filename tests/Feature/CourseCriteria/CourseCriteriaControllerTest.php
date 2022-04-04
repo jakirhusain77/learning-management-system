@@ -3,13 +3,11 @@
 namespace Tests\Feature\CourseCriteria;
 
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Modules\Course\Entities\Course;
-use Modules\CourseBatch\Entities\CourseBatch;
-use Modules\CourseCategory\Entities\CourseCategory;
 use Modules\CourseCriteria\Entities\CourseCriteria;
 use Tests\TestCase;
-use Illuminate\Foundation\Testing\RefreshDatabase;
 
 class CourseCriteriaControllerTest extends TestCase
 {
@@ -20,10 +18,8 @@ class CourseCriteriaControllerTest extends TestCase
      */
     public function itChecksThatCourseCriteriaCanBeStored(): void
     {
-        $user = User::factory()->create();
-        $courseCategory = CourseCategory::factory()->create();
+        Sanctum::actingAs(User::factory()->create());
         $course = Course::factory()->create();
-        Sanctum::actingAs($user);
 
         $response = $this->post(route('course-criteria.store'), [
             'course_id' => $course->id,
@@ -32,7 +28,7 @@ class CourseCriteriaControllerTest extends TestCase
             'min_attempt_exercises_percent' => 6,
             'no_writing_assignments' => 6,
             'writing_assignments_marks' => 6,
-            'lms_mcq' => 6,
+            'lms_mcq' => true,
             'pass_marks_needed_percent' => 6,
             'pass_marks_needed' => 6,
             'total_marks' => 6
@@ -52,21 +48,18 @@ class CourseCriteriaControllerTest extends TestCase
      */
     public function itChecksThatCourseCriteriaCanBeUpdated(): void
     {
-        $user = User::factory()->create();
-        $course = Course::factory()->create();
+        Sanctum::actingAs(User::factory()->create());
         $courseCriteria = CourseCriteria::factory()->create();
-        Sanctum::actingAs($user);
 
         $response = $this->put(
             route('course-criteria.update', $courseCriteria->id),
             [
-                'course_id' => $course->id,
                 'minimum_exercises' => 9,
                 'each_exercises_marks' => 9,
                 'min_attempt_exercises_percent' => 6,
                 'no_writing_assignments' => 10,
                 'writing_assignments_marks' => 6,
-                'lms_mcq' => 6,
+                'lms_mcq' => false,
                 'pass_marks_needed_percent' => 6,
                 'pass_marks_needed' => 6,
                 'total_marks' => 6
@@ -75,16 +68,16 @@ class CourseCriteriaControllerTest extends TestCase
         $response->assertOk();
         $this->assertNotNull($response->json('data.course_criteria'));
         $this->assertEquals(
-            $course->id,
-            $response->json('data.course_criteria.course_id')
-        );
-        $this->assertEquals(
             9,
             $response->json('data.course_criteria.minimum_exercises')
         );
         $this->assertEquals(
             9,
             $response->json('data.course_criteria.each_exercises_marks')
+        );
+        $this->assertEquals(
+            false,
+            $response->json('data.course_criteria.lms_mcq')
         );
         $this->assertEquals(
             'Course Criteria updated successfully',
@@ -98,18 +91,16 @@ class CourseCriteriaControllerTest extends TestCase
      */
     public function itChecksThatWhenTheCourseCriteriaIsNotFoundItSends404Response(): void
     {
-        $user = User::factory()->create();
+        Sanctum::actingAs(User::factory()->create());
         $courseCriteria = CourseCriteria::factory()->create();
-        Sanctum::actingAs($user);
 
         $response = $this->put(route('course-criteria.update', 1268376), [
-            'course_id' => $courseCriteria->course_id,
             'minimum_exercises' => 9,
             'each_exercises_marks' => 9,
             'min_attempt_exercises_percent' => 6,
             'no_writing_assignments' => 10,
             'writing_assignments_marks' => 6,
-            'lms_mcq' => 6,
+            'lms_mcq' => true,
             'pass_marks_needed_percent' => 6,
             'pass_marks_needed' => 6,
             'total_marks' => 6

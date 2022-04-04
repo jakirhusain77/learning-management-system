@@ -25,7 +25,22 @@ class CourseCriteriaController extends Controller
      */
     public function store(Store $request): JsonResponse
     {
-        $courseCriteria = $this->courseCriteriaRepo->create($request->all());
+        $courseCriteria = $this->courseCriteriaRepo->create(
+            $request
+                ->safe()
+                ->only([
+                    'course_id',
+                    'minimum_exercises',
+                    'each_exercises_marks',
+                    'min_attempt_exercises_percent',
+                    'no_writing_assignments',
+                    'writing_assignments_marks',
+                    'lms_mcq',
+                    'pass_marks_needed_percent',
+                    'pass_marks_needed',
+                    'total_marks'
+                ])
+        );
 
         return $this->apiResponse(
             [
@@ -54,7 +69,22 @@ class CourseCriteriaController extends Controller
             );
         }
 
-        $this->courseCriteriaRepo->update($id, $request->all());
+        $this->courseCriteriaRepo->update(
+            $id,
+            $request
+                ->safe()
+                ->only([
+                    'minimum_exercises',
+                    'each_exercises_marks',
+                    'min_attempt_exercises_percent',
+                    'no_writing_assignments',
+                    'writing_assignments_marks',
+                    'lms_mcq',
+                    'pass_marks_needed_percent',
+                    'pass_marks_needed',
+                    'total_marks'
+                ])
+        );
         return $this->apiResponse(
             [
                 'course_criteria' => CourseCriteriaResourse::make(
