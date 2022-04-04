@@ -24,7 +24,8 @@ class Store extends FormRequest
     public function rules()
     {
         return [
-            'category_id' => 'required|exists:course_categories,id',
+            'category_id' =>
+                'required|exists:course_categories,id|unique:course_category_criterias,category_id',
             'minimum_exercises' => 'required|integer|min:0',
             'each_exercises_marks' => 'required|integer|min:0',
             'min_attempt_exercises_percent' => 'nullable|integer|min:0',

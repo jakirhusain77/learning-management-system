@@ -28,7 +28,20 @@ class CourseCategoryCriteriaController extends Controller
     public function store(Store $request): JsonResponse
     {
         $courseCriteria = $this->courseCategoryCriteriaRepo->create(
-            $request->all()
+            $request
+                ->safe()
+                ->only([
+                    'category_id',
+                    'minimum_exercises',
+                    'each_exercises_marks',
+                    'min_attempt_exercises_percent',
+                    'no_writing_assignments',
+                    'writing_assignments_marks',
+                    'lms_mcq',
+                    'pass_marks_needed_percent',
+                    'pass_marks_needed',
+                    'total_marks'
+                ])
         );
 
         return $this->apiResponse(
@@ -60,18 +73,19 @@ class CourseCategoryCriteriaController extends Controller
 
         $this->courseCategoryCriteriaRepo->update(
             $id,
-            $request->only([
-                'category_id',
-                'minimum_exercises',
-                'each_exercises_marks',
-                'min_attempt_exercises_percent',
-                'no_writing_assignments',
-                'writing_assignments_marks',
-                'lms_mcq',
-                'pass_marks_needed_percent',
-                'pass_marks_needed',
-                'total_marks'
-            ])
+            $request
+                ->safe()
+                ->only([
+                    'minimum_exercises',
+                    'each_exercises_marks',
+                    'min_attempt_exercises_percent',
+                    'no_writing_assignments',
+                    'writing_assignments_marks',
+                    'lms_mcq',
+                    'pass_marks_needed_percent',
+                    'pass_marks_needed',
+                    'total_marks'
+                ])
         );
         return $this->apiResponse(
             [

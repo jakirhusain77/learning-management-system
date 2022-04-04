@@ -24,7 +24,6 @@ class Update extends FormRequest
     public function rules()
     {
         return [
-            'category_id' => 'required|exists:course_categories,id',
             'minimum_exercises' => 'nullable|integer|min:0',
             'each_exercises_marks' => 'nullable|integer|min:0',
             'min_attempt_exercises_percent' => 'nullable|integer|min:0',
