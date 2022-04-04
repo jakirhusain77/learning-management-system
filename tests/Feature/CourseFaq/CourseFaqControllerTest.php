@@ -39,7 +39,14 @@ class CourseFaqControllerTest extends TestCase
         $response = $this->post(route('course-faqs.store'), [
             'course_id' => $course->id,
             'question' => 'Question was created for this course',
-            'answer' => 'Answer was created for this course',
+            'answer' => 'Answer was created for this course
+            Answer was created for this course
+            Answer was created for this course
+            Answer was created for this course
+            Answer was created for this course
+            Answer was created for this course
+            Answer was created for this course
+            ',
             'status' => 1
         ]);
 
