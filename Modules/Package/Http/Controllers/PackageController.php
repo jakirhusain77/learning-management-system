@@ -32,7 +32,7 @@ class PackageController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
-        return PackageResource::collection($this->packageRepo->all());
+        return PackageResource::collection($this->packageRepo->allWithSearch());
     }
 
     /**

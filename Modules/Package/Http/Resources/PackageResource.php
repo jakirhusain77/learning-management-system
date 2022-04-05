@@ -2,17 +2,19 @@
 
 namespace Modules\Package\Http\Resources;
 
+use Illuminate\Contracts\Support\Arrayable;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
-use Modules\User\Http\Resources\UserResource;
+use JsonSerializable;
 
 class PackageResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
      *
-     * @param \Illuminate\Http\Request $request
-     * @return array|\Illuminate\Contracts\Support\Arrayable|\JsonSerializable
+     * @param Request $request
+     * @return array|Arrayable|JsonSerializable
      */
     public function toArray($request)
     {
@@ -29,6 +31,8 @@ class PackageResource extends JsonResource
             'courses' => PackageCourseMappingResource::collection(
                 $this->courses
             ),
+            'courses_count' => $this->courses->count(),
+            'enrollments_count' => $this->enrollments->count(),
             'creator' => $this->creator->only('id', 'first_name', 'last_name'),
             'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];
