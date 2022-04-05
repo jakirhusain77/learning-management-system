@@ -81,6 +81,26 @@ class CourseFaqController extends Controller
     }
 
     /**
+     * @return JsonResponse|AnonymousResourceCollection
+     */
+    public function searchSpecificCourseFaqs()
+    {
+        if (!is_null(request('course_id'))) {
+            return CourseFaqResource::collection(
+                $this->courseFaqRepo->searchSpecificCourseFaqs(
+                    request('course_id')
+                )
+            );
+        }
+        return $this->apiResponse(
+            [],
+            'Please provide course id in the parameters',
+            'error',
+            404
+        );
+    }
+
+    /**
      * @param $id
      * @return JsonResponse
      */

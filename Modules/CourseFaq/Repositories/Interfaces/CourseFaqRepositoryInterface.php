@@ -17,4 +17,16 @@ interface CourseFaqRepositoryInterface
         array $relations = [],
         int $count = 15
     ): LengthAwarePaginator;
+
+    /**
+     * @param array $columns
+     * @param int $count
+     * @param int $courseId
+     * @return LengthAwarePaginator
+     */
+    public function searchSpecificCourseFaqs(
+        int $courseId,
+        array $columns = ['*'],
+        int $count = 15
+    ): LengthAwarePaginator;
 }
