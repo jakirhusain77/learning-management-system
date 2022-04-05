@@ -51,6 +51,44 @@ class CourseFaqControllerTest extends TestCase
     /**
      * @test
      */
+    public function itSearchListOfFaqsWithSpecificCourse(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $course = Course::factory()->create();
+        CourseFaq::factory()
+            ->count(3)
+            ->create(['course_id' => $course->id]);
+        CourseFaq::factory()->create([
+            'question' => 'Test question 1',
+            'course_id' => $course->id
+        ]);
+        CourseFaq::factory()->create([
+            'question' => 'Test question 12',
+            'course_id' => $course->id
+        ]);
+        CourseFaq::factory()->create([
+            'question' => 'Test question 13',
+            'course_id' => $course->id
+        ]);
+        $response = $this->get(
+            route('course-faqs.with-specific-course.search', [
+                'search' => 'Test',
+                'course_id' => $course->id
+            ])
+        );
+        $response->assertOk();
+        $response
+            ->assertJsonCount(3, 'data')
+            ->assertJsonPath('data.0.course_id', $course->id)
+            ->assertJsonPath('data.1.course_id', $course->id)
+            ->assertJsonPath('data.2.course_id', $course->id);
+        $this->assertNotNull($response->json('meta.total'));
+        $this->assertNotNull($response->json('meta'));
+    }
+
+    /**
+     * @test
+     */
     public function itCheckThatCourseFaqCanBeStored(): void
     {
         Sanctum::actingAs(User::factory()->create());
