@@ -3,16 +3,16 @@
 namespace Modules\Package\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Modules\Package\Http\Requests\Store;
 use Modules\Package\Http\Requests\Update;
 use Modules\Package\Http\Resources\PackageResource;
+use Modules\Package\Http\Resources\PackageShowResource;
 use Modules\Package\Repositories\Interfaces\PackageCourseMappingRepositoryInterface;
 use Modules\Package\Repositories\Interfaces\PackageRepositoryInterface;
+use Throwable;
 
 class PackageController extends Controller
 {
@@ -36,9 +36,23 @@ class PackageController extends Controller
     }
 
     /**
+     * @param $id
+     * @return JsonResponse
+     */
+    public function show($id): JsonResponse
+    {
+        if (!($package = $this->packageRepo->findById($id))) {
+            return $this->apiResponse([], 'Package Not Found', 'error', 404);
+        }
+        return $this->apiResponse([
+            'package' => PackageShowResource::make($package)
+        ]);
+    }
+
+    /**
      * @param Store $request
      * @return JsonResponse
-     * @throws \Throwable
+     * @throws Throwable
      */
     public function store(Store $request): JsonResponse
     {
@@ -68,7 +82,7 @@ class PackageController extends Controller
      * @param Update $request
      * @param $id
      * @return JsonResponse
-     * @throws \Throwable
+     * @throws Throwable
      */
     public function update(Update $request, $id): JsonResponse
     {
@@ -109,7 +123,7 @@ class PackageController extends Controller
     /**
      * @param $id
      * @return JsonResponse
-     * @throws \Throwable
+     * @throws Throwable
      */
     public function destroy($id): JsonResponse
     {
