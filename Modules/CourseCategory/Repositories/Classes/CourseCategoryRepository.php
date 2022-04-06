@@ -39,7 +39,7 @@ class CourseCategoryRepository extends BaseRepository implements
     private function searchQuery($relations)
     {
         return $this->model
-            ->query()
+            ::query()
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
@@ -62,7 +62,7 @@ class CourseCategoryRepository extends BaseRepository implements
         array $columns = ['id', 'category_name']
     ): Collection {
         return $this->model
-            ->query()
+            ::query()
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
@@ -77,5 +77,16 @@ class CourseCategoryRepository extends BaseRepository implements
             )
             ->limit(10)
             ->get($columns);
+    }
+
+    /**
+     * @return Collection
+     */
+    public function categoriesWithCourses(): Collection
+    {
+        return $this->model
+            ::query()
+            ->has('courses')
+            ->get(['id', 'category_name']);
     }
 }

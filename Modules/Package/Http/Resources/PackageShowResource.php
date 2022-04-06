@@ -31,7 +31,9 @@ class PackageShowResource extends JsonResource
                 ])
             ),
             'course_categories' => CourseCategoryTreeResource::customCollection(
-                CourseCategory::all(),
+                CourseCategory::query()
+                    ->has('courses')
+                    ->get(['id', 'category_name']),
                 $this->courses->pluck('course_id')
             ),
             'creator' => $this->creator->only('id', 'first_name', 'last_name'),

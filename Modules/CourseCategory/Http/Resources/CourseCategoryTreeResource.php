@@ -33,6 +33,9 @@ class CourseCategoryTreeResource extends JsonResource
             'courses' => CourseForCategoryTreeResource::customCollection(
                 $this->courses,
                 self::$packageCourses
+            ),
+            'checked' => $this->isChecked(
+                $this->courses->pluck('id')->toArray()
             )
         ];
     }
@@ -43,5 +46,16 @@ class CourseCategoryTreeResource extends JsonResource
     ): AnonymousResourceCollection {
         self::$packageCourses = $data;
         return parent::collection($resource);
+    }
+
+    /**
+     * @param $courses
+     * @return bool
+     */
+    private function isChecked($courses): bool
+    {
+        $matched = array_intersect($courses, self::$packageCourses->toArray());
+        $diff = array_diff($courses, $matched);
+        return count($diff) <= count($matched);
     }
 }

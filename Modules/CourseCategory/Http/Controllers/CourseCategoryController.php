@@ -221,10 +221,7 @@ class CourseCategoryController extends Controller
     public function listForPackageCreation(): AnonymousResourceCollection
     {
         return CourseCategoriesForPackageCreationResource::collection(
-            $this->courseCategoryRepo->allWithOutPagination([
-                'id',
-                'category_name'
-            ])
+            $this->courseCategoryRepo->categoriesWithCourses()
         );
     }
 }
