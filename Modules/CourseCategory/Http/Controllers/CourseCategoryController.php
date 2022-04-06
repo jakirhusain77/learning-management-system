@@ -9,6 +9,7 @@ use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
 use Modules\CourseCategory\Http\Requests\Store;
 use Modules\CourseCategory\Http\Requests\TransferToNewCategoryRequest;
 use Modules\CourseCategory\Http\Requests\UpdateRequest;
+use Modules\CourseCategory\Http\Resources\CourseCategoriesForPackageCreationResource;
 use Modules\CourseCategory\Http\Resources\CourseCategoryResponse;
 use Modules\CourseCategory\Repositories\Interfaces\CourseCategoryRepositoryInterface;
 use Modules\CourseCategoryCriteria\Repositories\Interfaces\CourseCategoryCriteriaRepositoryInterface;
@@ -212,5 +213,18 @@ class CourseCategoryController extends Controller
             );
         }
         return $this->apiResponse([], 'Nothing to update');
+    }
+
+    /**
+     * @return AnonymousResourceCollection
+     */
+    public function listForPackageCreation(): AnonymousResourceCollection
+    {
+        return CourseCategoriesForPackageCreationResource::collection(
+            $this->courseCategoryRepo->allWithOutPagination([
+                'id',
+                'category_name'
+            ])
+        );
     }
 }
