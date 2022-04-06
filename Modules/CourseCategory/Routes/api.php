@@ -13,5 +13,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             CourseCategoryController::class,
             'transferToOther'
         ])->name('course-categories.transfer-to-other');
+        Route::get('/course-categories-for-package-creation', [
+            CourseCategoryController::class,
+            'listForPackageCreation'
+        ])->name('course-categories.list-for-package-creation');
         Route::apiResource('course-categories', 'CourseCategoryController');
     });
