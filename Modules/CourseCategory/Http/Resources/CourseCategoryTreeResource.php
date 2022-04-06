@@ -55,7 +55,6 @@ class CourseCategoryTreeResource extends JsonResource
     private function isChecked($courses): bool
     {
         $matched = array_intersect($courses, self::$packageCourses->toArray());
-        $diff = array_diff($courses, $matched);
-        return count($diff) <= count($matched);
+        return count($matched) === count($courses);
     }
 }

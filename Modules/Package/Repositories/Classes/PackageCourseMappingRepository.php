@@ -27,7 +27,7 @@ class PackageCourseMappingRepository extends BaseRepository implements
     public function coursesWithSpecificPackage($packageId): Collection
     {
         return $this->model
-            ->query()
+            ::query()
             ->where('package_id', $packageId)
             ->get(['id', 'course_id']);
     }
@@ -39,7 +39,7 @@ class PackageCourseMappingRepository extends BaseRepository implements
     public function deleteAllRecordsWithId($id): mixed
     {
         return $this->model
-            ->query()
+            ::query()
             ->where('package_id', $id)
             ->delete();
     }

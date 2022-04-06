@@ -40,7 +40,8 @@ class EnrollmentRepository extends BaseRepository implements
     private function searchQuery($relations)
     {
         return $this->model
-            ->query()
+            ::query()
+            ->where('status', Enrollment::ACTIVE)
             ->when(
                 !is_null(request('course_batch_id')),
                 fn(Builder $builder) => $builder->whereIn(
@@ -127,7 +128,7 @@ class EnrollmentRepository extends BaseRepository implements
     public function active(): int
     {
         return $this->model
-            ->query()
+            ::query()
             ->where('status', Enrollment::ACTIVE)
             ->get()
             ->count();
@@ -139,7 +140,7 @@ class EnrollmentRepository extends BaseRepository implements
     public function deactive(): int
     {
         return $this->model
-            ->query()
+            ::query()
             ->where('status', Enrollment::PENDING)
             ->get()
             ->count();
@@ -152,9 +153,22 @@ class EnrollmentRepository extends BaseRepository implements
     public function activate(array $ids): int
     {
         return $this->model
-            ->query()
+            ::query()
             ->whereIn('id', $ids)
             ->update(['status' => Enrollment::ACTIVE]);
+    }
+
+    /**
+     * @param int $id
+     * @param array $attributes
+     * @return int
+     */
+    public function updateCertifiedStatus(int $id, array $attributes): int
+    {
+        return $this->model
+            ::query()
+            ->where('id', $id)
+            ->update($attributes);
     }
 
     /**
@@ -164,7 +178,7 @@ class EnrollmentRepository extends BaseRepository implements
     public function findByEnrollmentCode($enrollment_code): ?Model
     {
         return $this->model
-            ->query()
+            ::query()
             ->where('enrollment_code', $enrollment_code)
             ->first();
     }
@@ -177,7 +191,7 @@ class EnrollmentRepository extends BaseRepository implements
         array $columns = ['id', 'enrollment_code']
     ): \Illuminate\Support\Collection {
         return $this->model
-            ->query()
+            ::query()
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
@@ -202,7 +216,7 @@ class EnrollmentRepository extends BaseRepository implements
     public function updateTheCourseIdToNewId(int $currentId, int $newId): int
     {
         return $this->model
-            ->query()
+            ::query()
             ->where('course_id', $currentId)
             ->update(['course_id' => $newId]);
     }

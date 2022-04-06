@@ -26,7 +26,7 @@ class JobRoleMappingRepository extends BaseRepository implements
     public function deleteJobRoleMapping($id): mixed
     {
         return $this->model
-            ->query()
+            ::query()
             ->where('user_id', $id)
             ->delete();
     }

@@ -18,6 +18,7 @@ class Enrollment extends Model
 
     public const PENDING = 0;
     public const ACTIVE = 1;
+    public const CERTIFIED = 1;
     public const NOT_CERTIFIED = 0;
     protected $guarded = [];
 

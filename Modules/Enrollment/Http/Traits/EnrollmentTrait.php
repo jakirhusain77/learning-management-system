@@ -6,12 +6,15 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Excel;
 use Maatwebsite\Excel\Validators\ValidationException;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Exports\EnrollmentExport;
 use Modules\Enrollment\Http\Requests\EnrollmentCsvImportRequest;
+use Modules\Enrollment\Http\Requests\StoreBatchRequest;
 use Modules\Enrollment\Http\Requests\StoreEnrollmentRequest;
+use Modules\Enrollment\Http\Requests\StorePackageEnrollmentRequest;
 use Modules\Enrollment\Imports\EnrollmentImport;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\Package\Repositories\Interfaces\PackageCourseMappingRepositoryInterface;
@@ -95,42 +98,6 @@ trait EnrollmentTrait
         return 'LS/' . $courseId . '/' . $batchId . '/' . $enrollmentId;
     }
 
-    /**
-     * @param $request
-     * @param $courseId
-     * @param $packageId
-     */
-    public function createPackageEnrollment(
-        $request,
-        $courseId,
-        $packageId
-    ): void {
-        $enrollment = $this->enrollmentRepo->create([
-            'course_id' => $courseId,
-            'package_id' => $packageId,
-            'student_id' => $request['student_id'],
-            'status' => Enrollment::ACTIVE,
-            'is_certified' => Enrollment::NOT_CERTIFIED,
-            'created_by' => $request['created_by']
-        ]);
-
-        $this->enrollmentRepo->update($enrollment->id, [
-            'enrollment_code' => $this->generateEnrollmentCodeForPackage(
-                $enrollment->id
-            )
-        ]);
-    }
-
-    /**
-     * @param int $enrollmentId
-     * @return string
-     */
-    protected function generateEnrollmentCodeForPackage(
-        int $enrollmentId
-    ): string {
-        return 'LS/BWAP/' . $enrollmentId;
-    }
-
     public function export()
     {
         return $this->excel->download(
@@ -188,5 +155,133 @@ trait EnrollmentTrait
         $this->enrollmentRepo->activate($data['ids']);
 
         return $this->apiResponse([], 'Enrollment activated successfully');
+    }
+
+    /**
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function updateCertifiedStatus(Request $request): JsonResponse
+    {
+        $data = Validator::make($request->all(), [
+            'id' => ['required', 'exists:enrollments,id'],
+            'status' => [
+                'required',
+                Rule::in([Enrollment::CERTIFIED, Enrollment::NOT_CERTIFIED])
+            ]
+        ])->validate();
+
+        $this->enrollmentRepo->updateCertifiedStatus($data['id'], [
+            'is_certified' => $data['status'],
+            'certified_by' => ($data['status'] = Enrollment::NOT_CERTIFIED
+                ? null
+                : auth()->user()->id),
+            'certified_datetime' => ($data['status'] = Enrollment::NOT_CERTIFIED
+                ? null
+                : now())
+        ]);
+
+        return $this->apiResponse([], 'Enrollment status updated successfully');
+    }
+
+    /**
+     * @param StoreBatchRequest $request
+     * @return JsonResponse
+     */
+    public function addBatch(StoreBatchRequest $request): JsonResponse
+    {
+        foreach ($request->enrollment_ids as $enrollment) {
+            $dbEnrollment = $this->enrollmentRepo->findById($enrollment);
+
+            if ($dbEnrollment !== null) {
+                $this->enrollmentRepo->update($enrollment, [
+                    'batch_id' => $request['batch_id'],
+                    'enrollment_code' => $this->generateEnrollmentCodeForCourse(
+                        $enrollment,
+                        $dbEnrollment->course->id,
+                        $request['batch_id']
+                    )
+                ]);
+            }
+        }
+
+        return $this->apiResponse(
+            [],
+            'Batch id added to enrollments successfully'
+        );
+    }
+
+    /**
+     * @return JsonResponse
+     */
+    public function search(): JsonResponse
+    {
+        return $this->apiResponse($this->enrollmentRepo->searchEnrollments());
+    }
+
+    /**
+     * @param StorePackageEnrollmentRequest $request
+     * @return JsonResponse
+     */
+    public function storePackageEnrollment(
+        StorePackageEnrollmentRequest $request
+    ): JsonResponse {
+        $request->request->add(['created_by' => auth()->user()->id]);
+
+        // Getting all the course that are associated with the Package
+
+        $packageCourses = $this->packageCourseMappingRepo->coursesWithSpecificPackage(
+            $request['package_id']
+        );
+
+        foreach ($packageCourses as $course) {
+            $this->createPackageEnrollment(
+                $request,
+                $course->course_id,
+                $request['package_id']
+            );
+        }
+
+        return $this->apiResponse(
+            [],
+            'Enrollments created successfully',
+            statusCode: 201
+        );
+    }
+
+    /**
+     * @param $request
+     * @param $courseId
+     * @param $packageId
+     */
+    public function createPackageEnrollment(
+        $request,
+        $courseId,
+        $packageId
+    ): void {
+        $enrollment = $this->enrollmentRepo->create([
+            'course_id' => $courseId,
+            'package_id' => $packageId,
+            'student_id' => $request['student_id'],
+            'status' => Enrollment::ACTIVE,
+            'is_certified' => Enrollment::NOT_CERTIFIED,
+            'created_by' => $request['created_by']
+        ]);
+
+        $this->enrollmentRepo->update($enrollment->id, [
+            'enrollment_code' => $this->generateEnrollmentCodeForPackage(
+                $enrollment->id
+            )
+        ]);
+    }
+
+    /**
+     * @param int $enrollmentId
+     * @return string
+     */
+    protected function generateEnrollmentCodeForPackage(
+        int $enrollmentId
+    ): string {
+        return 'LS/BWAP/' . $enrollmentId;
     }
 }

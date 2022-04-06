@@ -33,7 +33,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
         int $count = 15
     ): LengthAwarePaginator {
         return $this->model
-            ->query()
+            ::query()
             ->with(['roles'])
             ->where('status', '!=', User::USER_DISABLED)
             ->when(
@@ -59,7 +59,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
     public function changeStatusDisabled($id)
     {
         return $this->model
-            ->query()
+            ::query()
             ->find($id)
             ->update(['status' => User::USER_DISABLED]);
     }
@@ -72,7 +72,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
         array $columns = ['id', 'last_name', 'first_name']
     ): Collection {
         return $this->model
-            ->query()
+            ::query()
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder

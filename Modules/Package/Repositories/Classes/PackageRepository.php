@@ -39,7 +39,7 @@ class PackageRepository extends BaseRepository implements
     private function searchQuery($relations)
     {
         return $this->model
-            ->query()
+            ::query()
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
@@ -63,7 +63,7 @@ class PackageRepository extends BaseRepository implements
     public function searchPackages(array $columns = ['id', 'name']): Collection
     {
         return $this->model
-            ->query()
+            ::query()
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
@@ -88,7 +88,7 @@ class PackageRepository extends BaseRepository implements
         array $columns = ['id', 'name']
     ): Collection {
         return $this->model
-            ->query()
+            ::query()
             ->when(
                 request('search') && request('search') !== '',
                 fn(Builder $builder) => $builder->whereIn(
@@ -107,7 +107,7 @@ class PackageRepository extends BaseRepository implements
         array $columns = ['id', 'name']
     ): Collection {
         return $this->model
-            ->query()
+            ::query()
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
