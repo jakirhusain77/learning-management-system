@@ -30,7 +30,7 @@ class EnrollmentFactory extends Factory
             'course_id' => Course::factory(),
             'enrollment_code' => 'LS/' . $this->faker->unique()->randomNumber(),
             'batch_id' => CourseBatch::factory(),
-            'status' => $this->faker->boolean(50),
+            'status' => true,
             'bootcamp_id' => $this->faker->numberBetween(1, 10000),
             'bootcamp_name' => $this->faker->name(),
             'course_activated' => $this->faker->boolean(),

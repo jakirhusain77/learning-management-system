@@ -96,12 +96,9 @@ class PackageController extends Controller
                 $request->only('name', 'duration_days', 'updated_by')
             );
             if ($request->has('courses')) {
-                $allCourses = $this->packageCourseMappingRepo->allWithOutPagination(
-                    ['id']
+                $allCourses = $this->packageCourseMappingRepo->deleteAllRecordsWithId(
+                    $id
                 );
-                foreach ($allCourses as $course) {
-                    $this->packageCourseMappingRepo->delete($course->id);
-                }
                 foreach ($request->courses as $course) {
                     $this->packageCourseMappingRepo->create([
                         'package_id' => $id,

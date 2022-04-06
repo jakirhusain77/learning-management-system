@@ -52,6 +52,13 @@ interface EnrollmentRepositoryInterface
     public function activate(array $ids): int;
 
     /**
+     * @param int $id
+     * @param array $attributes
+     * @return int
+     */
+    public function updateCertifiedStatus(int $id, array $attributes): int;
+
+    /**
      * @param $enrollment_code
      * @return Model|null
      */

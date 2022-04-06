@@ -7,42 +7,15 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
-use Maatwebsite\Excel\Excel;
-use Modules\Enrollment\Http\Requests\StoreBatchRequest;
 use Modules\Enrollment\Http\Requests\StoreEnrollmentRequest;
-use Modules\Enrollment\Http\Requests\StorePackageEnrollmentRequest;
 use Modules\Enrollment\Http\Requests\UpdateEnrollmentRequest;
 use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Enrollment\Http\Traits\EnrollmentTrait;
-use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
-use Modules\Package\Repositories\Interfaces\PackageCourseMappingRepositoryInterface;
 use Modules\Student\Entities\Student;
-use Modules\Student\Http\Controllers\StudentController;
-use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 
 class EnrollmentController extends Controller
 {
     use EnrollmentTrait;
-
-    private EnrollmentRepositoryInterface $enrollmentRepo;
-    private StudentController $studentController;
-    private StudentRepositoryInterface $studentRepository;
-    private Excel $excel;
-    private PackageCourseMappingRepositoryInterface $packageCourseMappingRepo;
-
-    public function __construct(
-        EnrollmentRepositoryInterface $enrollmentRepo,
-        StudentController $studentController,
-        StudentRepositoryInterface $studentRepository,
-        Excel $excel,
-        PackageCourseMappingRepositoryInterface $packageCourseMappingRepo
-    ) {
-        $this->enrollmentRepo = $enrollmentRepo;
-        $this->studentController = $studentController;
-        $this->studentRepository = $studentRepository;
-        $this->excel = $excel;
-        $this->packageCourseMappingRepo = $packageCourseMappingRepo;
-    }
 
     /**
      * @return AnonymousResourceCollection
@@ -87,7 +60,7 @@ class EnrollmentController extends Controller
             return $this->apiResponse(
                 [
                     'enrollment' => EnrollmentResource::make(
-                        $this->enrollmentRepo->findById($enrollment->id)
+                        $enrollment->fresh()
                     )
                 ],
                 'Enrollment created successfully',
@@ -110,37 +83,9 @@ class EnrollmentController extends Controller
 
         return $this->apiResponse(
             [
-                'enrollment' => EnrollmentResource::make(
-                    $this->enrollmentRepo->findById($enrollment->id)
-                )
+                'enrollment' => EnrollmentResource::make($enrollment->fresh())
             ],
             'Enrollment created successfully',
-            statusCode: 201
-        );
-    }
-
-    /**
-     * @param StorePackageEnrollmentRequest $request
-     * @return JsonResponse
-     */
-    public function storePackageEnrollment(
-        StorePackageEnrollmentRequest $request
-    ): JsonResponse {
-        $request->request->add(['created_by' => auth()->user()->id]);
-
-        $packageCourses = $this->packageCourseMappingRepo->coursesWithSpecificPackage(
-            $request['package_id']
-        );
-        foreach ($packageCourses as $course) {
-            $this->createPackageEnrollment(
-                $request,
-                $course->course_id,
-                $request['package_id']
-            );
-        }
-        return $this->apiResponse(
-            [],
-            'Enrollments created successfully',
             statusCode: 201
         );
     }
@@ -152,7 +97,7 @@ class EnrollmentController extends Controller
      */
     public function update(UpdateEnrollmentRequest $request, $id): JsonResponse
     {
-        if (!$this->enrollmentRepo->findById($id)) {
+        if (!($enrollment = $this->enrollmentRepo->findById($id))) {
             return $this->apiResponse([], 'Enrollment Not Found', 'error', 404);
         }
         $request->request->add(['updated_by' => auth()->user()->id]);
@@ -163,44 +108,9 @@ class EnrollmentController extends Controller
 
         return $this->apiResponse(
             [
-                'enrollment' => EnrollmentResource::make(
-                    $this->enrollmentRepo->findById($id)
-                )
+                'enrollment' => EnrollmentResource::make($enrollment->fresh())
             ],
             'Enrollment updated successfully'
         );
-    }
-
-    /**
-     * @param StoreBatchRequest $request
-     * @return JsonResponse
-     */
-    public function addBatch(StoreBatchRequest $request): JsonResponse
-    {
-        foreach ($request->enrollment_ids as $enrollment) {
-            $dbEnrollment = $this->enrollmentRepo->findById($enrollment);
-
-            $this->enrollmentRepo->update($enrollment, [
-                'batch_id' => $request['batch_id'],
-                'enrollment_code' => $this->generateEnrollmentCodeForCourse(
-                    $enrollment,
-                    $dbEnrollment->course->id,
-                    $request['batch_id']
-                )
-            ]);
-        }
-
-        return $this->apiResponse(
-            [],
-            'Batch id added to enrollments successfully'
-        );
-    }
-
-    /**
-     * @return JsonResponse
-     */
-    public function search(): JsonResponse
-    {
-        return $this->apiResponse($this->enrollmentRepo->searchEnrollments());
     }
 }

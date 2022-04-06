@@ -43,7 +43,8 @@ class ResultRepository extends BaseRepository implements
     protected function searchQuery()
     {
         return $this->model
-            ->query()
+            ::query()
+            ->where('status', Result::ACTIVE)
             ->when(
                 !is_null(request('evaluator')),
                 fn(Builder $builder) => $builder->where(

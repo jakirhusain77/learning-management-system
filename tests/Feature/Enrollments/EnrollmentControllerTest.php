@@ -24,13 +24,44 @@ class EnrollmentControllerTest extends TestCase
     {
         Sanctum::actingAs(User::factory()->create());
         Enrollment::factory()
-            ->count(20)
+            ->count(5)
             ->create();
         $response = $this->get(route('enrollments.index'));
         $response->assertOk();
-        $response->assertJsonCount(15, 'data');
+        $response->assertJsonCount(5, 'data');
         $this->assertNotNull($response->json('meta.total'));
-        $this->assertEquals(20, $response->json('meta.total'));
+        $this->assertEquals(5, $response->json('meta.total'));
+    }
+
+    /**
+     * @test
+     */
+    public function itChecksThatListsAllEnrollmentsInPaginateWayOnlyContainsActiveEnrollments(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        Enrollment::factory()
+            ->count(3)
+            ->create();
+        Enrollment::factory()
+            ->count(2)
+            ->create(['status' => Enrollment::PENDING]);
+        $response = $this->get(route('enrollments.index'));
+        $response->assertOk();
+        $response->assertJsonCount(3, 'data');
+        $this->assertNotNull($response->json('meta.total'));
+        $this->assertEquals(3, $response->json('meta.total'));
+        $this->assertEquals(
+            Enrollment::ACTIVE,
+            $response->json('data.0.status')
+        );
+        $this->assertEquals(
+            Enrollment::ACTIVE,
+            $response->json('data.1.status')
+        );
+        $this->assertEquals(
+            Enrollment::ACTIVE,
+            $response->json('data.2.status')
+        );
     }
 
     /**
@@ -99,7 +130,7 @@ class EnrollmentControllerTest extends TestCase
             'package_id' => $package1->id
         ]);
         Enrollment::factory()->create([
-            'package_id' => $package->id
+            'package_id' => $package1->id
         ]);
 
         $response = $this->get(
@@ -383,6 +414,34 @@ class EnrollmentControllerTest extends TestCase
             $enrollment->bootcamp_name,
             $response->json('data.enrollment.bootcamp_name')
         );
+    }
+
+    /**
+     * @test
+     */
+    public function itChecksThatEnrollmentCertifiedStatusCanBeUpdated(): void
+    {
+        Sanctum::actingAs($user = User::factory()->create());
+        $enrollment = Enrollment::factory()->create([
+            'status' => Enrollment::NOT_CERTIFIED
+        ]);
+        $response = $this->put(route('enrollments.status.update'), [
+            'id' => $enrollment->id,
+            'status' => Enrollment::CERTIFIED
+        ]);
+        $response->assertOk();
+        $this->assertEquals(
+            'Enrollment status updated successfully',
+            $response->json('message')
+        );
+        $this->assertEquals('success', $response->json('status'));
+
+        $this->assertEquals(
+            Enrollment::CERTIFIED,
+            $enrollment->fresh()->is_certified
+        );
+        $this->assertEquals($user->id, $enrollment->fresh()->certified_by);
+        $this->assertEquals(now(), $enrollment->fresh()->certified_datetime);
     }
 
     /**

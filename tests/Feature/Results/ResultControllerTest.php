@@ -26,12 +26,30 @@ class ResultControllerTest extends TestCase
     {
         Sanctum::actingAs(User::factory()->create());
         Result::factory()
-            ->count(20)
+            ->count(5)
             ->create();
         $response = $this->get(route('results.index'));
         $response->assertOk();
-        $response->assertJsonCount(15, 'data');
-        $this->assertEquals(20, $response->json('meta.total'));
+        $response->assertJsonCount(5, 'data');
+        $this->assertEquals(5, $response->json('meta.total'));
+    }
+
+    /**
+     * @test
+     */
+    public function itChecksThatListsAllResultsInPaginateWayOnlyContainsActiveResults(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        Result::factory()
+            ->count(3)
+            ->create();
+        Result::factory()
+            ->count(2)
+            ->create(['status' => Result::PENDING]);
+        $response = $this->get(route('results.index'));
+        $response->assertOk();
+        $response->assertJsonCount(3, 'data');
+        $this->assertEquals(3, $response->json('meta.total'));
     }
 
     /**
@@ -352,6 +370,7 @@ class ResultControllerTest extends TestCase
     {
         Sanctum::actingAs(User::factory()->create());
 
+        // Results evaluated 5 days ago
         Result::factory()
             ->count(5)
             ->create([
@@ -359,16 +378,23 @@ class ResultControllerTest extends TestCase
                     ->subDays(5)
                     ->format('Y-m-d')
             ]);
+
+        // Result evaluated today
         Result::factory()
             ->count(5)
             ->create(['evaluation_date' => today()->format('Y-m-d')]);
+
+        // Result will be evaluated tomorrow
         Result::factory()
             ->count(5)
             ->create([
                 'evaluation_date' => today()
                     ->addDay()
-                    ->format('Y-m-d')
+                    ->format('Y-m-d'),
+                'created_at' => now()->addMinutes(10)
             ]);
+
+        // Result will be evaluated after 5 days
         Result::factory()
             ->count(5)
             ->create([
@@ -390,7 +416,9 @@ class ResultControllerTest extends TestCase
             ->assertJsonCount(10, 'data')
             ->assertJsonPath(
                 'data.0.evaluation_date',
-                today()->format('Y-m-d')
+                today()
+                    ->addDay()
+                    ->format('Y-m-d')
             );
     }
 

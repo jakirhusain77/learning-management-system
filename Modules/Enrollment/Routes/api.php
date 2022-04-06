@@ -5,6 +5,10 @@ use Modules\Enrollment\Http\Controllers\EnrollmentController;
 Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
     ->group(function () {
+        Route::put('/enrollments/certificate/status/update', [
+            EnrollmentController::class,
+            'updateCertifiedStatus'
+        ])->name('enrollments.status.update');
         Route::post('/enrollments/import', [
             EnrollmentController::class,
             'importFile'

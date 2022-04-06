@@ -38,7 +38,7 @@ class CourseFaqRepository extends BaseRepository implements
     private function searchQuery($relations)
     {
         return $this->model
-            ->query()
+            ::query()
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
@@ -80,7 +80,7 @@ class CourseFaqRepository extends BaseRepository implements
     private function searchQueryForSpecificCourse($courseId)
     {
         return $this->model
-            ->query()
+            ::query()
             ->where('course_id', $courseId)
             ->when(
                 !is_null(request('search')),
