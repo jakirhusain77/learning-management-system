@@ -35,9 +35,9 @@ class Update extends FormRequest
             'freelance_id' => 'nullable|exists:users,id',
             'placement_id' => 'nullable|exists:users,id',
             'evaluators' => 'nullable|array',
-            'evaluators.*' => 'integer',
+            'evaluators.*' => 'integer|exists:users,id',
             'mentors' => 'nullable|array',
-            'mentors.*' => 'integer'
+            'mentors.*' => 'integer|exists:users,id'
         ];
     }
 }
