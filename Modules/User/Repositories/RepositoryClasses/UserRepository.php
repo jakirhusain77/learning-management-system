@@ -37,20 +37,38 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             ->with(['roles'])
             ->where('status', '!=', User::USER_DISABLED)
             ->when(
-                request('search') && request('search') !== '',
-                fn(Builder $builder) => $builder
-                    ->where('id', 'like', '%' . request('search') . '%')
-                    ->orWhere('email', 'like', '%' . request('search') . '%')
-                    ->orWhere(
-                        'first_name',
-                        'like',
-                        '%' . request('search') . '%'
-                    )
-                    ->orWhere(
-                        'last_name',
-                        'like',
-                        '%' . request('search') . '%'
-                    )
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function (
+                    Builder $query
+                ) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'email',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'title',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'first_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'last_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'full_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
             )
             ->latest()
             ->paginate($count, $columns);
