@@ -159,16 +159,20 @@ class EnrollmentRepository extends BaseRepository implements
     }
 
     /**
-     * @param int $id
-     * @param array $attributes
+     * @param array $ids
+     * @param int $userId
      * @return int
      */
-    public function updateCertifiedStatus(int $id, array $attributes): int
+    public function updateCertifiedStatus(array $ids, int $userId): int
     {
         return $this->model
             ::query()
-            ->where('id', $id)
-            ->update($attributes);
+            ->whereIn('id', $ids)
+            ->update([
+                'is_certified' => Enrollment::CERTIFIED,
+                'certified_by' => $userId,
+                'certified_datetime' => now()
+            ]);
     }
 
     /**

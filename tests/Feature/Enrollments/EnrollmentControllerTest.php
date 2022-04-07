@@ -363,6 +363,39 @@ class EnrollmentControllerTest extends TestCase
     /**
      * @test
      */
+    public function itChecksThatEnrollmentCanBeCertified(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $enrollment1 = Enrollment::factory()->create([
+            'is_certified' => 0
+        ]);
+        $enrollment2 = Enrollment::factory()->create([
+            'is_certified' => 0
+        ]);
+        $enrollment3 = Enrollment::factory()->create([
+            'is_certified' => 0
+        ]);
+        $response = $this->post(route('enrollments.certify'), [
+            'enrollment_ids' => [
+                $enrollment1->id,
+                $enrollment2->id,
+                $enrollment3->id
+            ]
+        ]);
+
+        $response->assertOk();
+        $this->assertEquals(1, $enrollment1->fresh()->is_certified);
+        $this->assertEquals(now(), $enrollment1->fresh()->certified_datetime);
+        $this->assertEquals(1, $enrollment2->fresh()->is_certified);
+        $this->assertEquals(now(), $enrollment2->fresh()->certified_datetime);
+        $this->assertEquals(1, $enrollment3->fresh()->is_certified);
+        $this->assertEquals(now(), $enrollment3->fresh()->certified_datetime);
+        $this->assertEquals('success', $response->json('status'));
+    }
+
+    /**
+     * @test
+     */
     public function itCheckThatPackageEnrollmentCanBeStored(): void
     {
         Sanctum::actingAs(User::factory()->create());
@@ -426,7 +459,7 @@ class EnrollmentControllerTest extends TestCase
             'status' => Enrollment::NOT_CERTIFIED
         ]);
         $response = $this->put(route('enrollments.status.update'), [
-            'id' => $enrollment->id,
+            'enrollment_id' => $enrollment->id,
             'status' => Enrollment::CERTIFIED
         ]);
         $response->assertOk();
