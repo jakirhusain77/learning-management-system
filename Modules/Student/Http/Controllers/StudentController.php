@@ -25,7 +25,7 @@ class StudentController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
-        return StudentResource::collection($this->studentRepo->all());
+        return StudentResource::collection($this->studentRepo->allWithSearch());
     }
 
     /**

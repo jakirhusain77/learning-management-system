@@ -19,13 +19,32 @@ class StudentControllerTest extends TestCase
     {
         Sanctum::actingAs(User::factory()->create());
         Student::factory()
-            ->count(10)
+            ->count(3)
             ->create();
         $response = $this->get(route('students.index'));
         $response->assertOk();
-        $response->assertJsonCount(10, 'data');
+        $response->assertJsonCount(3, 'data');
         $this->assertNotNull($response->json('meta.total'));
-        $this->assertEquals(10, $response->json('meta.total'));
+        $this->assertEquals(3, $response->json('meta.total'));
+    }
+
+    /**
+     * @test
+     */
+    public function itSearchListOfStudents(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        Student::factory()->create(['full_name' => 'Umair123']);
+        Student::factory()->create(['full_name' => 'Yasir Raza']);
+        Student::factory()->create(['full_name' => 'Umair123']);
+        Student::factory()->create(['full_name' => 'Masir Ali']);
+        $response = $this->get(
+            route('students.index', ['search' => 'Umair12'])
+        );
+        $response->assertOk();
+        $response->assertJsonCount(2, 'data');
+        $this->assertNotNull($response->json('meta.total'));
+        $this->assertNotNull($response->json('meta'));
     }
 
     /**
