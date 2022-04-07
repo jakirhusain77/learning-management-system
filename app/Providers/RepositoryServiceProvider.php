@@ -49,6 +49,10 @@ use Modules\Role\Repositories\Interfaces\ModelHasRoleRepositoryInterface;
 use Modules\Role\Repositories\Interfaces\RoleRepositoryInterface;
 use Modules\Student\Repositories\Classes\StudentRepository;
 use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
+use Modules\Student\Repositories\Classes\StudentInternalNotesRepository;
+use Modules\Student\Repositories\Interfaces\StudentInternalNotesRepositoryInterface;
+use Modules\Student\Repositories\Classes\InternalNotesHistoryRepository;
+use Modules\Student\Repositories\Interfaces\InternalNotesHistoryRepositoryInterface;
 use Modules\StudentAssignment\Repositories\Classes\StudentAssignmentRepository;
 use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
 use Modules\Topic\Repositories\Classes\TopicDocDetailRepository;
@@ -140,6 +144,14 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             StudentRepositoryInterface::class,
             StudentRepository::class
+        );
+        $this->app->bind(
+            StudentInternalNotesRepositoryInterface::class,
+            StudentInternalNotesRepository::class
+        );
+        $this->app->bind(
+            InternalNotesHistoryRepositoryInterface::class,
+            InternalNotesHistoryRepository::class
         );
         $this->app->bind(
             EnrollmentRepositoryInterface::class,
