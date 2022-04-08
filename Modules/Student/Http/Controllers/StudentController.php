@@ -177,7 +177,7 @@ class StudentController extends Controller
                     $this->stuNoteRepo->findById($student->id)
                 )
             ],
-            'Student created successfully',
+            'Student Internal Notes created successfully',
             statusCode: 201
         );
     }
@@ -228,7 +228,7 @@ class StudentController extends Controller
 
         return $this->apiResponse(
             [
-                'Notes' => StudentInternalNotesResource::make(
+                'notes' => StudentInternalNotesResource::make(
                     $this->stuNoteRepo->findById($notes)
                 )
             ],

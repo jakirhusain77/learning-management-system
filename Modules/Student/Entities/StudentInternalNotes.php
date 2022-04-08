@@ -8,8 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Laravel\Sanctum\HasApiTokens;
-use Modules\Result\Entities\Result;
-use Modules\Student\Database\factories\StudentFactory;
+use Modules\Student\Database\factories\StudentInternalNotesFactory;
 
 class StudentInternalNotes extends Model
 {
