@@ -259,12 +259,16 @@ class StudentController extends Controller
         return $this->apiResponse([], 'Internal Notes deleted successfully');
     }
 
-    /**
-     * @return AnonymousResourceCollection
+   
+     /**
+     * @param $id
+     * @return JsonResponse
      */
-    public function fetchStudentProfile($id): AnonymousResourceCollection
+    public function fetchStudentProfile($id): JsonResponse
     {
-        return StudentResource::collection($this->studentRepo->findById($id));
+        $fecth = $this->studentRepo->findById($id);
+        return $this->apiResponse($fecth, 'Profile successfully loaded', 'Success', 200);
+        
     }
 
 
