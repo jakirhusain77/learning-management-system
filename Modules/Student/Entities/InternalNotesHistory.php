@@ -15,7 +15,6 @@ class InternalNotesHistory extends Model
 {
     use HasFactory, HasApiTokens;
 
-    
     protected $guarded = [];
     protected $table = 'internal_notes_history';
 
@@ -27,19 +26,4 @@ class InternalNotesHistory extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    // /**
-    //  * @return BelongsTo
-    //  */
-    // public function updater(): BelongsTo
-    // {
-    //     return $this->belongsTo(User::class, 'updated_by');
-    // }
-
-    // /**
-    //  * @return HasMany
-    //  */
-    // public function results(): HasMany
-    // {
-    //     return $this->hasMany(Result::class);
-    // }
 }

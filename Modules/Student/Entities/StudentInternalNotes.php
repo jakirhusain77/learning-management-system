@@ -15,9 +15,12 @@ class StudentInternalNotes extends Model
 {
     use HasFactory, HasApiTokens;
 
-    
     protected $guarded = [];
+    const Active = 1;
+    const Deactive = 2;
+    const Pending = 3;
 
+    const Edited = 1;
     /**
      * @return BelongsTo
      */
@@ -32,13 +35,5 @@ class StudentInternalNotes extends Model
     public function updater(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by');
-    }
-
-    /**
-     * @return HasMany
-     */
-    public function results(): HasMany
-    {
-        return $this->hasMany(Result::class);
     }
 }

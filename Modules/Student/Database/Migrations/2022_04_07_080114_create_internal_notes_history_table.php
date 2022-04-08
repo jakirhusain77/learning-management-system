@@ -15,10 +15,13 @@ class CreateInternalNotesHistoryTable extends Migration
     {
         Schema::create('internal_notes_history', function (Blueprint $table) {
             $table->id();
-            $table->integer('student_id');
+            $table
+                ->foreignId('student_id')
+                ->constrained('students', 'id')
+                ->cascadeOnDelete();
             $table->integer('internal_note_id');
-            $table->string('notes');            
-            $table->enum('status', ['P', 'A', 'D'])->default('A');
+            $table->string('notes');
+            $table->tinyInteger('status')->default('1');
             $table
                 ->foreignId('created_by')
                 ->constrained('users', 'id')

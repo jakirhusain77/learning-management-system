@@ -18,13 +18,15 @@ use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 use Modules\Student\Repositories\Interfaces\StudentInternalNotesRepositoryInterface;
 use Modules\Student\Repositories\Interfaces\InternalNotesHistoryRepositoryInterface;
 
-
 class StudentController extends Controller
 {
     private StudentRepositoryInterface $studentRepo;
 
-    public function __construct(StudentRepositoryInterface $studentRepo, StudentInternalNotesRepositoryInterface $stuNoteRepo, InternalNotesHistoryRepositoryInterface $intNoHisRepo)
-    {
+    public function __construct(
+        StudentRepositoryInterface $studentRepo,
+        StudentInternalNotesRepositoryInterface $stuNoteRepo,
+        InternalNotesHistoryRepositoryInterface $intNoHisRepo
+    ) {
         $this->studentRepo = $studentRepo;
         $this->stuNoteRepo = $stuNoteRepo;
         $this->intNoHisRepo = $intNoHisRepo;
@@ -144,25 +146,28 @@ class StudentController extends Controller
         return $this->apiResponse($this->studentRepo->searchStudents());
     }
 
-
     /**
-    * @return AnonymousResourceCollection
-    */
+     * @return AnonymousResourceCollection
+     */
     public function fetchInternalNotes($id): AnonymousResourceCollection
-    {      
-        return StudentInternalNotesResource::collection($this->stuNoteRepo->getInternalNotes($id));
+    {
+        return StudentInternalNotesResource::collection(
+            $this->stuNoteRepo->getInternalNotes($id)
+        );
     }
 
     /**
      * @param StoreStudentInternalNotesRequest $request
      * @return JsonResponse
      */
-    public function storeInternalNotes(StoreStudentInternalNotesRequest $request, $student_id=''): JsonResponse
-    {
+    public function storeInternalNotes(
+        StoreStudentInternalNotesRequest $request,
+        $student_id = ''
+    ): JsonResponse {
         $request->request->add(['created_by' => auth()->user()->id]);
         $student = $this->stuNoteRepo->create([
-            'notes' => $request->notes,  
-            'student_id' => $student_id,          
+            'notes' => $request->notes,
+            'student_id' => $student_id,
             'created_by' => $request->created_by
         ]);
 
@@ -177,47 +182,54 @@ class StudentController extends Controller
         );
     }
 
-
     /**
      * @param UpdateStudentInternalNotesRequest $request
      * @param $id
      * @return JsonResponse
      */
-    public function updateInternalNotes(UpdateStudentInternalNotesRequest $request, $id): JsonResponse
-    {
-        if (!$this->stuNoteRepo->findById($id)) {
-            return $this->apiResponse([], 'Internal Note Not Found', 'error', 404);
+    public function updateInternalNotes(
+        UpdateStudentInternalNotesRequest $request,
+        $id
+    ): JsonResponse {
+        if (!($fetch = $this->stuNoteRepo->findById($id))) {
+            return $this->apiResponse(
+                [],
+                'Internal Note Not Found',
+                'error',
+                404
+            );
         }
         $request->request->add(['updated_by' => auth()->user()->id]);
-        $fetch = $this->stuNoteRepo->findById($id);
 
-        if($fetch->history_tab_id == null){
-            $noteId = $fetch->id;
-        } else {
-            $noteId = $fetch->history_tab_id;
-        }      
-        
-        $notes = DB::transaction(function () use ($request,$fetch,$id,$noteId) {
+        $notes = DB::transaction(function () use ($request, $fetch, $id) {
             $this->stuNoteRepo->delete($id);
             $this->intNoHisRepo->create([
                 'student_id' => $fetch->student_id,
-                'internal_note_id' => $noteId,
-                'notes' => $fetch->notes,  
+                'internal_note_id' =>
+                    $fetch->history_tab_id == null
+                        ? $fetch->id
+                        : $fetch->history_tab_id,
+                'notes' => $fetch->notes,
                 'created_by' => $fetch->created_by
             ]);
             $updated_note = $this->stuNoteRepo->create([
                 'student_id' => $fetch->student_id,
-                'history_tab_id' => $noteId,
+                'history_tab_id' =>
+                    $fetch->history_tab_id == null
+                        ? $fetch->id
+                        : $fetch->history_tab_id,
                 'notes' => $request->notes,
-                'is_edited' => 'Y',
+                'is_edited' => '1',
                 'created_by' => $fetch->created_by,
-                'updated_by' =>$request->updated_by
+                'updated_by' => $request->updated_by
             ]);
+            return $updated_note->id;
         });
+
         return $this->apiResponse(
             [
                 'Notes' => StudentInternalNotesResource::make(
-                    $this->stuNoteRepo->last()
+                    $this->stuNoteRepo->findById($notes)
                 )
             ],
             'Internal Note Updated Successfully'
@@ -230,17 +242,17 @@ class StudentController extends Controller
      */
     public function destroyInternalNotes($id): JsonResponse
     {
-        if (!$this->stuNoteRepo->findById($id)) {
+        if (!($fetch = $this->stuNoteRepo->findById($id))) {
             return $this->apiResponse([], 'Student Not Found', 'error', 404);
         }
-        $fetch = $this->stuNoteRepo->findById($id);
-        $notes = DB::transaction(function () use ($fetch,$id) {
+        ;
+        $notes = DB::transaction(function () use ($fetch, $id) {
             $this->stuNoteRepo->delete($id);
             $this->intNoHisRepo->create([
                 'student_id' => $fetch->student_id,
                 'internal_note_id' => $fetch->id,
                 'notes' => $fetch->notes,
-                'status' => 'D',
+                'status' => '0',
                 'created_by' => $fetch->created_by
             ]);
         });

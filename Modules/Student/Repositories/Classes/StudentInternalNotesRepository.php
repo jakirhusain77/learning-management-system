@@ -21,15 +21,15 @@ class StudentInternalNotesRepository extends BaseRepository implements
         parent::__construct($model);
     }
 
-   /**
+    /**
      * @param $id
      * @return mixed
      */
-    public function getInternalNotes($id): mixed{
+    public function getInternalNotes($id): mixed
+    {
         return $this->model
             ::query()
             ->where('student_id', $id)
             ->get();
     }
-   
 }
