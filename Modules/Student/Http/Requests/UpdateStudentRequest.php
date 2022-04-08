@@ -12,17 +12,17 @@ class UpdateStudentRequest extends FormRequest
     {
         return [
             'student_id' => 'required|exists:students,id',
-            'full_name' => ['required', 'string', 'max:255'],
+            'full_name' => ['nullable', 'string', 'max:255'],
             'email' => [
-                'required',
+                'nullable',
                 'email',
                 Rule::unique('students', 'email')->ignore(
                     $this->input('student_id')
                 )
             ],
-            'phone' => ['required', 'string'],
+            'phone' => ['nullable', 'string'],
             'status' => [
-                'required',
+                'nullable',
                 'integer',
                 Rule::in([Student::PENDING, Student::ACTIVE, Student::DISABLED])
             ]

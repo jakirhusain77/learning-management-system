@@ -4,7 +4,9 @@ namespace Tests\Feature\Students;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Laravel\Sanctum\Sanctum;
+use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
 use Tests\TestCase;
 
@@ -50,10 +52,9 @@ class StudentControllerTest extends TestCase
     /**
      * @test
      */
-    public function itCheckThatStudentCanBeStored(): void
+    public function itCheckThatStudentCanBeStoredWithPassword(): void
     {
         Sanctum::actingAs(User::factory()->create());
-        Student::factory()->create();
         $response = $this->post(route('students.store'), [
             'full_name' => 'Test student name',
             'email' => 'test@admin.com',
@@ -66,6 +67,39 @@ class StudentControllerTest extends TestCase
             'forum_pass' => 'password'
         ]);
 
+        $response->assertStatus(201);
+        $this->assertNotNull($response->json('data.student'));
+        $this->assertEquals(
+            'Student created successfully',
+            $response->json('message')
+        );
+        $this->assertEquals(
+            'Test student name',
+            $response->json('data.student.full_name')
+        );
+        $this->assertEquals(2, $response->json('data.student.status'));
+        $this->assertEquals(
+            'test@admin.com',
+            $response->json('data.student.email')
+        );
+        $this->assertEquals('success', $response->json('status'));
+    }
+
+    /**
+     * @test
+     */
+    public function itCheckThatStudentCanBeStoredWithOutPassword(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        Mail::fake();
+        $response = $this->post(route('students.store'), [
+            'full_name' => 'Test student name',
+            'email' => 'test@admin.com',
+            'phone' => '+98732918723',
+            'status' => 2
+        ]);
+
+        Mail::assertQueued(StudentPasswordGeneration::class);
         $response->assertStatus(201);
         $this->assertNotNull($response->json('data.student'));
         $this->assertEquals(
