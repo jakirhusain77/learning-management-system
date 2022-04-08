@@ -9,6 +9,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             EnrollmentController::class,
             'updateCertifiedStatus'
         ])->name('enrollments.status.update');
+        Route::post('/enrollments/certify', [
+            EnrollmentController::class,
+            'certify'
+        ])->name('enrollments.certify');
         Route::post('/enrollments/import', [
             EnrollmentController::class,
             'importFile'

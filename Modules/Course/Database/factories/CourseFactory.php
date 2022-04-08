@@ -25,9 +25,9 @@ class CourseFactory extends Factory
     {
         return [
             'status' => $this->faker->boolean(),
-            'course_name' => $this->faker->firstNameMale,
+            'course_name' => $this->faker->unique()->firstNameMale,
             'duration_days' => $this->faker->numberBetween('10', '30'),
-            'course_category_id' => CourseCategory::factory()->create(),
+            'course_category_id' => CourseCategory::factory(),
             'default_evaluator_id' => ($user = User::factory()->create()),
             'default_written_evaluator_id' => $user->id,
             'student_coach_id' => $user->id,

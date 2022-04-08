@@ -16,9 +16,10 @@ class UserFactory extends Factory
     public function definition()
     {
         return [
-            'title' => $this->faker->randomElement(['Mr.', 'Mrs.']),
-            'first_name' => $this->faker->firstNameMale(),
-            'last_name' => $this->faker->lastName(),
+            'title' => ($title = $this->faker->randomElement(['Mr.', 'Mrs.'])),
+            'first_name' => ($firstName = $this->faker->firstNameMale()),
+            'last_name' => ($lastName = $this->faker->lastName()),
+            'full_name' => $title . ' ' . $firstName . ' ' . $lastName,
             'country_id' => Country::query()->firstOrCreate([
                 'id' => 99,
                 'short' => 'IN',

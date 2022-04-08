@@ -52,11 +52,11 @@ interface EnrollmentRepositoryInterface
     public function activate(array $ids): int;
 
     /**
-     * @param int $id
-     * @param array $attributes
+     * @param array $ids
+     * @param int $userId
      * @return int
      */
-    public function updateCertifiedStatus(int $id, array $attributes): int;
+    public function updateCertifiedStatus(array $ids, int $userId): int;
 
     /**
      * @param $enrollment_code

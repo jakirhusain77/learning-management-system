@@ -24,7 +24,8 @@ class Store extends FormRequest
     public function rules()
     {
         return [
-            'course_name' => 'required|string|max:255',
+            'course_name' =>
+                'required|string|max:255|unique:courses,course_name',
             'status' => 'required|boolean',
             'duration_days' => 'required|integer',
             'course_category_id' => 'nullable|exists:course_categories,id',
@@ -35,9 +36,9 @@ class Store extends FormRequest
             'freelance_id' => 'nullable|exists:users,id',
             'placement_id' => 'nullable|exists:users,id',
             'evaluators' => 'nullable|array',
-            'evaluators.*' => 'integer',
+            'evaluators.*' => 'integer|exists:users,id',
             'mentors' => 'nullable|array',
-            'mentors.*' => 'integer'
+            'mentors.*' => 'integer|exists:users,id'
         ];
     }
 

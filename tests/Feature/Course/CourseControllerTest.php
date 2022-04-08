@@ -6,6 +6,8 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Modules\Course\Entities\Course;
+use Modules\Course\Entities\CourseEvaluatorMapping;
+use Modules\Course\Entities\CourseMentorMapping;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\CourseCategory\Entities\CourseCategory;
 use Modules\Enrollment\Entities\Enrollment;
@@ -102,11 +104,8 @@ class CourseControllerTest extends TestCase
     {
         $user = User::factory()->create();
         $courseCategory = CourseCategory::factory()->create();
-        $courseBatch = CourseBatch::factory()->create();
-
         $user1 = User::factory()->create();
         $courseCategory1 = CourseCategory::factory()->create();
-        $courseBatch1 = CourseBatch::factory()->create();
         Sanctum::actingAs($user);
 
         $course = Course::factory()->create([
@@ -126,6 +125,7 @@ class CourseControllerTest extends TestCase
 
         $response = $this->put(route('course.update', $course->id), [
             'status' => 0,
+            'course_id' => $course->id,
             'course_name' => 'Yasir',
             'duration_days' => 25,
             'course_category_id' => $courseCategory1->id,
@@ -167,23 +167,76 @@ class CourseControllerTest extends TestCase
     /**
      * @test
      */
+    public function itChecksThatCourseMentorMappingsCanBeRemoved(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $course = Course::factory()->create();
+        CourseMentorMapping::factory()->create([
+            'course_id' => $course->id
+        ]);
+        CourseMentorMapping::factory()->create([
+            'course_id' => $course->id
+        ]);
+        CourseMentorMapping::factory()->create([
+            'course_id' => $course->id
+        ]);
+
+        $this->assertCount(3, $course->mentors);
+
+        $response = $this->put(route('course.update', $course->id), [
+            'course_id' => $course->id,
+            'remove_mentors' => 1
+        ]);
+        $response->assertOk()->assertJsonCount(0, 'data.course.mentors');
+        $this->assertEquals(
+            'Course updated successfully',
+            $response->json('message')
+        );
+        $this->assertEquals('success', $response->json('status'));
+    }
+
+    /**
+     * @test
+     */
+    public function itChecksThatCourseEvaluatorMappingsCanBeRemoved(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $course = Course::factory()->create();
+        CourseEvaluatorMapping::factory()->create([
+            'course_id' => $course->id
+        ]);
+        CourseEvaluatorMapping::factory()->create([
+            'course_id' => $course->id
+        ]);
+        CourseEvaluatorMapping::factory()->create([
+            'course_id' => $course->id
+        ]);
+
+        $this->assertCount(3, $course->evaluators);
+
+        $response = $this->put(route('course.update', $course->id), [
+            'course_id' => $course->id,
+            'remove_evaluators' => 1
+        ]);
+        $response->assertOk()->assertJsonCount(0, 'data.course.evaluators');
+        $this->assertEquals(
+            'Course updated successfully',
+            $response->json('message')
+        );
+        $this->assertEquals('success', $response->json('status'));
+    }
+
+    /**
+     * @test
+     */
     public function itChecksThatWhenTheCourseIsNotFoundItSendsA404Response(): void
     {
-        $user = User::factory()->create();
-        $courseCategory = CourseCategory::factory()->create();
-        $courseBatch = CourseBatch::factory()->create();
-        Sanctum::actingAs($user);
-
+        Sanctum::actingAs(User::factory()->create());
+        $course = Course::factory()->create();
         $response = $this->put(route('course.update', 1268376), [
-            'status' => 0,
-            'course_name' => 'Umaor',
-            'duration_days' => 21,
-            'course_category_id' => $courseCategory->id,
-            'default_evaluator_id' => $user->id,
-            'default_written_evaluator_id' => $user->id,
-            'student_coach_id' => $user->id,
-            'student_writing_coach_id' => $user->id,
-            'course_batch_id' => $courseBatch->id
+            'course_id' => $course->id
         ]);
 
         $response->assertStatus(404);

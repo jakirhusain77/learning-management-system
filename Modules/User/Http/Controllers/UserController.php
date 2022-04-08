@@ -6,10 +6,8 @@ use App\Http\Controllers\Controller;
 use App\Http\Traits\ActivityLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Http;
 use Modules\User\Http\Requests\Store;
 use Modules\User\Http\Requests\Update;
 use Modules\User\Http\Resources\UserResource;
@@ -54,7 +52,15 @@ class UserController extends Controller
     {
         $request['password'] = Hash::make($request->password);
 
-        $request->request->add(['created_by' => auth('sanctum')->user()->id]);
+        $request->request->add(['created_by' => auth()->user()->id]);
+        $request->request->add([
+            'full_name' =>
+                $request->title .
+                ' ' .
+                $request->first_name .
+                ' ' .
+                $request->last_name
+        ]);
 
         $user = DB::transaction(function () use ($request) {
             $user = $this->userRepository->create(
@@ -62,6 +68,7 @@ class UserController extends Controller
                     'title',
                     'first_name',
                     'last_name',
+                    'full_name',
                     'email',
                     'country_id',
                     'phone',
@@ -121,6 +128,15 @@ class UserController extends Controller
 
         $request->request->add(['updated_by' => auth()->user()->id]);
 
+        $request->request->add([
+            'full_name' =>
+                ($request->title ?? $user->title) .
+                ' ' .
+                ($request->first_name ?? $user->first_name) .
+                ' ' .
+                ($request->last_name ?? $user->last_name)
+        ]);
+
         DB::transaction(function () use ($user, $request, $id) {
             $this->userRepository->update(
                 $id,
@@ -128,6 +144,7 @@ class UserController extends Controller
                     'title',
                     'first_name',
                     'last_name',
+                    'full_name',
                     'email',
                     'country_id',
                     'phone',

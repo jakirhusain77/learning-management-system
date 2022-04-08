@@ -164,14 +164,14 @@ trait EnrollmentTrait
     public function updateCertifiedStatus(Request $request): JsonResponse
     {
         $data = Validator::make($request->all(), [
-            'id' => ['required', 'exists:enrollments,id'],
+            'enrollment_id' => ['required', 'exists:enrollments,id'],
             'status' => [
                 'required',
                 Rule::in([Enrollment::CERTIFIED, Enrollment::NOT_CERTIFIED])
             ]
         ])->validate();
 
-        $this->enrollmentRepo->updateCertifiedStatus($data['id'], [
+        $this->enrollmentRepo->update($data['enrollment_id'], [
             'is_certified' => $data['status'],
             'certified_by' => ($data['status'] = Enrollment::NOT_CERTIFIED
                 ? null
@@ -182,6 +182,25 @@ trait EnrollmentTrait
         ]);
 
         return $this->apiResponse([], 'Enrollment status updated successfully');
+    }
+
+    /**
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function certify(Request $request): JsonResponse
+    {
+        $data = Validator::make($request->all(), [
+            'enrollment_ids' => ['required', 'array'],
+            'enrollment_ids.*' => ['required', 'exists:enrollments,id']
+        ])->validate();
+
+        $this->enrollmentRepo->updateCertifiedStatus(
+            $data['enrollment_ids'],
+            auth()->user()->id
+        );
+
+        return $this->apiResponse([], 'Enrollments certified successfully');
     }
 
     /**
