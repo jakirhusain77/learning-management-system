@@ -15,7 +15,7 @@ class StoreStudentRequest extends FormRequest
             'full_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'unique:students,email'],
             'phone' => ['required', 'string'],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'password' => ['nullable', 'confirmed', Rules\Password::defaults()],
             'status' => [
                 'required',
                 'integer',
