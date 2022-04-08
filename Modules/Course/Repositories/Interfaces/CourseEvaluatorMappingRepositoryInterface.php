@@ -15,4 +15,10 @@ interface CourseEvaluatorMappingRepositoryInterface
         int $courseId,
         array $columns = ['*']
     ): Collection;
+
+    /**
+     * @param $id
+     * @return mixed
+     */
+    public function deleteAllRecordsWithSpecificCourseID($id): mixed;
 }

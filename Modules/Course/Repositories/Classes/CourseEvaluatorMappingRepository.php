@@ -30,8 +30,20 @@ class CourseEvaluatorMappingRepository extends BaseRepository implements
         array $columns = ['*']
     ): Collection {
         return $this->model
-            ->query()
+            ::query()
             ->where('course_id', $courseId)
             ->get($columns);
+    }
+
+    /**
+     * @param $id
+     * @return mixed
+     */
+    public function deleteAllRecordsWithSpecificCourseID($id): mixed
+    {
+        return $this->model
+            ::query()
+            ->where('course_id', $id)
+            ->delete();
     }
 }

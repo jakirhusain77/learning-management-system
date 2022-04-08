@@ -24,7 +24,8 @@ class Store extends FormRequest
     public function rules()
     {
         return [
-            'course_name' => 'required|string|max:255',
+            'course_name' =>
+                'required|string|max:255|unique:courses,course_name',
             'status' => 'required|boolean',
             'duration_days' => 'required|integer',
             'course_category_id' => 'nullable|exists:course_categories,id',
