@@ -258,4 +258,14 @@ class StudentController extends Controller
         });
         return $this->apiResponse([], 'Internal Notes deleted successfully');
     }
+
+    /**
+     * @return AnonymousResourceCollection
+     */
+    public function fetchStudentProfile($id): AnonymousResourceCollection
+    {
+        return StudentResource::collection($this->studentRepo->findById($id));
+    }
+
+
 }

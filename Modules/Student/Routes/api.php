@@ -19,4 +19,6 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::put('/students/update-internal-note/{id}', [StudentController::class, 'updateInternalNotes'])->name('students.internalNotes.update');
         Route::delete('/students/delete-internal-note/{id}', [StudentController::class, 'destroyInternalNotes'])->name('students.internalNotes.delete');
         
+        Route::get('/students-profile/{student_id}', [StudentController::class, 'fetchStudentProfile'])->name('students.profile.show');
+        
     });
