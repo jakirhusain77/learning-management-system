@@ -1,0 +1,90 @@
+<?php
+
+namespace Modules\Student\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Arr;
+
+class StudentIndexResource extends JsonResource
+{
+    /**
+     * @param Request $request
+     * @return array
+     */
+    public function toArray($request)
+    {
+        return [
+            $this->merge(
+                Arr::except(parent::toArray($request), [
+                    'created_at',
+                    'updated_at',
+                    'created_by',
+                    'updated_by'
+                ])
+            ),
+            'courses' => $this->courses($this->enrollments),
+            'bootcamp' => $this->bootcamp($this->enrollments),
+            'packages' => EnrollmentsForStudentResource::collection(
+                $this->customizeEnrollments($this->enrollments)
+            ),
+            'creator' => $this->creator->only('id', 'first_name', 'last_name'),
+            'updater' => $this->updater?->only('id', 'first_name', 'last_name')
+        ];
+    }
+
+    protected function bootcamp($list)
+    {
+        $enrollments = collect($list);
+        $tree = collect([]);
+        // First filter the enrollments where bootcamp is not null
+        $enrollments
+            ->whereNotNull('bootcamp_name')
+            ->map(static function ($enrollment) use ($tree) {
+                if (!$tree->has($enrollment->bootcamp_name)) {
+                    $tree->put($enrollment->bootcamp_name, [
+                        [
+                            'course_name' => $enrollment->course->course_name,
+                            'course_batch' => $enrollment?->batch->batch_date
+                        ]
+                    ]);
+                } else {
+                    $newArray = collect($tree[$enrollment->bootcamp_name]);
+                    $newArray->push([
+                        'course_name' => $enrollment->course->course_name,
+                        'course_batch' => $enrollment?->batch->batch_date
+                    ]);
+                    $tree[$enrollment->bootcamp_name] = $newArray->unique(
+                        'course_name'
+                    );
+                }
+            });
+
+        return $tree->unique()->all();
+    }
+
+    protected function courses($list)
+    {
+        $enrollments = collect($list);
+        $tree = collect([]);
+        // First filter the enrollments where bootcamp is not null
+        $enrollments->map(static function ($enrollment) use ($tree) {
+            $tree->push([
+                'course_name' => $enrollment->course->course_name,
+                'course_batch' => $enrollment?->batch->batch_date
+            ]);
+        });
+
+        return $tree->unique()->all();
+    }
+
+    /**
+     * @param $enrollments
+     * @return array
+     */
+    protected function customizeEnrollments($enrollments): array
+    {
+        $collection = collect($enrollments);
+        return $collection->unique('package_id')->all();
+    }
+}
