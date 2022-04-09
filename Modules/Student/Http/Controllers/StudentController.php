@@ -12,6 +12,7 @@ use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Http\Requests\StoreStudentRequest;
 use Modules\Student\Http\Requests\UpdateStudentRequest;
 use Modules\Student\Http\Resources\StudentCustomSearchResource;
+use Modules\Student\Http\Resources\StudentIndexResource;
 use Modules\Student\Http\Resources\StudentResource;
 use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 
@@ -29,7 +30,9 @@ class StudentController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
-        return StudentResource::collection($this->studentRepo->allWithSearch());
+        return StudentIndexResource::collection(
+            $this->studentRepo->allWithSearch()
+        );
     }
 
     /**
