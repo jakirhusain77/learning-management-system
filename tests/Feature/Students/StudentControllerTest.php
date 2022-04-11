@@ -154,24 +154,22 @@ class StudentControllerTest extends TestCase
      */
     public function itChecksThatStudentCanBeUpdated(): void
     {
-        Sanctum::actingAs(User::factory()->create());
+        Sanctum::actingAs($user = User::factory()->create());
+        $tag1 = Tag::factory()->create(['created_by' => $user]);
+        $tag2 = Tag::factory()->create(['created_by' => $user]);
         $student = Student::factory()->create();
         $response = $this->put(route('students.update', $student->id), [
             'student_id' => $student->id,
             'full_name' => 'Test student name',
-            'email' => 'test@admin.com',
             'phone' => '+98732918723',
-            'status' => 2
+            'status' => 2,
+            'tags' => [['id' => $tag1->id], ['id' => $tag2->id]]
         ]);
-        $response->assertOk();
+        $response->assertOk()->assertJsonCount(2, 'data.student.tags');
         $this->assertNotNull($response->json('data.student'));
         $this->assertEquals(
             'Test student name',
             $response->json('data.student.full_name')
-        );
-        $this->assertEquals(
-            'test@admin.com',
-            $response->json('data.student.email')
         );
 
         $this->assertEquals(

@@ -5,13 +5,13 @@ namespace Modules\Enrollment\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
 use Modules\Enrollment\Http\Requests\StoreEnrollmentRequest;
 use Modules\Enrollment\Http\Requests\UpdateEnrollmentRequest;
 use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Enrollment\Http\Traits\EnrollmentTrait;
 use Modules\Student\Entities\Student;
+use Throwable;
 
 class EnrollmentController extends Controller
 {
@@ -45,6 +45,7 @@ class EnrollmentController extends Controller
     /**
      * @param StoreEnrollmentRequest $request
      * @return JsonResponse
+     * @throws Throwable
      */
     public function store(StoreEnrollmentRequest $request): JsonResponse
     {
@@ -56,7 +57,13 @@ class EnrollmentController extends Controller
                 $request['email']
             )
         ) {
-            $enrollment = $this->createCourseEnrollment($request, $student);
+            $enrollment = DB::transaction(function () use ($student, $request) {
+                if ($request->has('tags')) {
+                    $tags = collect($request->tags);
+                    $student->tags()->sync($tags->pluck('id')->toArray());
+                }
+                return $this->createCourseEnrollment($request, $student);
+            });
             return $this->apiResponse(
                 [
                     'enrollment' => EnrollmentResource::make(
@@ -67,20 +74,23 @@ class EnrollmentController extends Controller
                 statusCode: 201
             );
         }
-        $password = Str::random(8);
 
-        $student = $this->studentRepository->create([
-            'full_name' => $request['name'],
-            'reg_code' => $this->studentController->generateRegistrationCode(),
-            'email' => $request['email'],
-            'phone' => $request['phone'],
-            'password' => Hash::make($password),
-            'status' => Student::ACTIVE,
-            'created_by' => auth()->user()->id
-        ]);
-
-        $enrollment = $this->createCourseEnrollment($request, $student);
-
+        $enrollment = DB::transaction(function () use ($student, $request) {
+            $student = $this->studentRepository->create([
+                'full_name' => $request['name'],
+                'reg_code' => $this->studentController->generateRegistrationCode(),
+                'email' => $request['email'],
+                'phone' => $request['phone'],
+                'password' => $this->studentController->generatePassword($request),
+                'status' => Student::ACTIVE,
+                'created_by' => auth()->user()->id
+            ]);
+            if ($request->has('tags')) {
+                $tags = collect($request->tags);
+                $student->tags()->sync($tags->pluck('id')->toArray());
+            }
+            return $this->createCourseEnrollment($request, $student);
+        });
         return $this->apiResponse(
             [
                 'enrollment' => EnrollmentResource::make($enrollment->fresh())

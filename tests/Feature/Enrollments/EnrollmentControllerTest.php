@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Modules\Assignment\Entities\Assignment;
+use Modules\AssignmentTag\Entities\Tag;
 use Modules\Course\Entities\Course;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Enrollment\Entities\Enrollment;
@@ -317,6 +318,59 @@ class EnrollmentControllerTest extends TestCase
             'Test boot camp',
             $response->json('data.enrollment.bootcamp_name')
         );
+    }
+
+    /**
+     * @test
+     */
+    public function itCheckThatCourseEnrollmentCanBeStoredWithTagsForStudent(): void
+    {
+        Sanctum::actingAs($user = User::factory()->create());
+        $course = Course::factory()->create();
+        $package = Package::factory()->create();
+        $batch = CourseBatch::factory()->create();
+        $tag1 = Tag::factory()->create(['created_by' => $user]);
+        $tag2 = Tag::factory()->create(['created_by' => $user]);
+        $response = $this->post(route('enrollments.store'), [
+            'course_id' => $course->id,
+            'status' => Enrollment::ACTIVE,
+            'email' => 'uamir@admin.com',
+            'phone' => '+12893712983',
+            'name' => 'Umair Raza',
+            'reference_package' => $package->id,
+            'bootcamp_name' => 'Test boot camp',
+            'batch_id' => $batch->id,
+            'tags' => [['id' => $tag1->id], ['id' => $tag2->id]]
+        ]);
+        $student = Student::query()->first();
+
+        $response->assertStatus(201);
+        $this->assertNotNull($response->json('data.enrollment'));
+        $this->assertEquals(
+            'Enrollment created successfully',
+            $response->json('message')
+        );
+        $this->assertEquals('success', $response->json('status'));
+        $this->assertEquals(
+            $course->id,
+            $response->json('data.enrollment.course.id')
+        );
+        $this->assertEquals(
+            $batch->id,
+            $response->json('data.enrollment.batch.id')
+        );
+        $this->assertNotNull(
+            $response->json('data.enrollment.enrollment_code')
+        );
+        $this->assertEquals(
+            $package->name,
+            $response->json('data.enrollment.reference_package.name')
+        );
+        $this->assertEquals(
+            'Test boot camp',
+            $response->json('data.enrollment.bootcamp_name')
+        );
+        $this->assertCount(2, $student->tags);
     }
 
     /**

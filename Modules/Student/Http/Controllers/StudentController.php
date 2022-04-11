@@ -16,6 +16,7 @@ use Modules\Student\Http\Resources\StudentCustomSearchResource;
 use Modules\Student\Http\Resources\StudentIndexResource;
 use Modules\Student\Http\Resources\StudentResource;
 use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
+use Throwable;
 
 class StudentController extends Controller
 {
@@ -111,6 +112,7 @@ class StudentController extends Controller
      * @param UpdateStudentRequest $request
      * @param $id
      * @return JsonResponse
+     * @throws Throwable
      */
     public function update(UpdateStudentRequest $request, $id): JsonResponse
     {
@@ -118,16 +120,19 @@ class StudentController extends Controller
             return $this->apiResponse([], 'Student Not Found', 'error', 404);
         }
         $request->request->add(['updated_by' => auth()->user()->id]);
-        $this->studentRepo->update(
-            $id,
-            $request->only([
-                'full_name',
-                'email',
-                'phone',
-                'status',
-                'updated_by'
-            ])
-        );
+        DB::transaction(function () use ($student, $request, $id) {
+            $this->studentRepo->update(
+                $id,
+                $request->only(['full_name', 'phone', 'status', 'updated_by'])
+            );
+            if (!empty($request->tags)) {
+                $tags = collect($request->tags);
+                $student->tags()->sync($tags->pluck('id')->toArray());
+            }
+            if ($request->has('remove_tags')) {
+                $student->tags()->detach();
+            }
+        });
 
         return $this->apiResponse(
             [
