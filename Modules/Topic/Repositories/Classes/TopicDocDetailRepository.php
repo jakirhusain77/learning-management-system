@@ -30,8 +30,20 @@ class TopicDocDetailRepository extends BaseRepository implements
         array $columns = ['*']
     ): Collection {
         return $this->model
-            ->query()
+            ::query()
             ->where('topic_id', $topicId)
             ->get($columns);
+    }
+
+    /**
+     * @param $id
+     * @return mixed
+     */
+    public function deleteAllRecordsWithId($id): mixed
+    {
+        return $this->model
+            ::query()
+            ->where('topic_id', $id)
+            ->delete();
     }
 }

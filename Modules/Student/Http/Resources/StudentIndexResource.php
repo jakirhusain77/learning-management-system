@@ -5,6 +5,7 @@ namespace Modules\Student\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
+use Modules\AssignmentTag\Http\Resources\TagResource;
 
 class StudentIndexResource extends JsonResource
 {
@@ -28,6 +29,7 @@ class StudentIndexResource extends JsonResource
             'packages' => EnrollmentsForStudentResource::collection(
                 $this->customizeEnrollments($this->enrollments)
             ),
+            'tags' => TagResource::collection($this->tags),
             'creator' => $this->creator->only('id', 'first_name', 'last_name'),
             'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];

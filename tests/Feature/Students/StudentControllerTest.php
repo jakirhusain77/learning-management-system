@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Laravel\Sanctum\Sanctum;
+use Modules\AssignmentTag\Entities\Tag;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
 use Tests\TestCase;
@@ -81,6 +82,36 @@ class StudentControllerTest extends TestCase
         $this->assertEquals(
             'test@admin.com',
             $response->json('data.student.email')
+        );
+        $this->assertEquals('success', $response->json('status'));
+    }
+
+    /**
+     * @test
+     */
+    public function itChecksThatStudentCanBeStoredAndTagsCanBeAttached(): void
+    {
+        Sanctum::actingAs($user = User::factory()->create());
+        $tag1 = Tag::factory()->create(['created_by' => $user]);
+        $tag2 = Tag::factory()->create(['created_by' => $user]);
+        $response = $this->post(route('students.store'), [
+            'full_name' => 'Test student name',
+            'email' => 'test@admin.com',
+            'phone' => '+98732918723',
+            'password' => 'Test student name',
+            'password_confirmation' => 'Test student name',
+            'status' => 2,
+            'kanboard_id' => 1,
+            'forum_id' => 1,
+            'forum_pass' => 'password',
+            'tags' => [['id' => $tag1->id], ['id' => $tag2->id]]
+        ]);
+
+        $response->assertStatus(201)->assertJsonCount(2, 'data.student.tags');
+        $this->assertNotNull($response->json('data.student'));
+        $this->assertEquals(
+            'Student created successfully',
+            $response->json('message')
         );
         $this->assertEquals('success', $response->json('status'));
     }
