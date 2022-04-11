@@ -5,6 +5,7 @@ namespace Modules\Student\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
@@ -42,22 +43,31 @@ class StudentController extends Controller
     public function store(StoreStudentRequest $request): JsonResponse
     {
         $request->request->add(['created_by' => auth()->user()->id]);
-        $student = $this->studentRepo->create([
-            'full_name' => $request->full_name,
-            'reg_code' => $this->generateRegistrationCode(),
-            'email' => $request->email,
-            'phone' => $request->phone,
-            'password' => $request->has('password')
-                ? Hash::make($request->password)
-                : $this->generatePassword($request),
-            'status' => $request->status,
-            'kanboard_id' => $request->kanboard_id ?? null,
-            'forum_id' => $request->forum_id ?? null,
-            'forum_pass' => $request->forum_pass ?? null,
-            'forum_access_token' => $request->forum_access_token ?? null,
-            'forum_token_time' => $request->forum_token_time ?? null,
-            'created_by' => $request->created_by
-        ]);
+        $student = DB::transaction(function () use ($request) {
+            $student = $this->studentRepo->create([
+                'full_name' => $request->full_name,
+                'reg_code' => $this->generateRegistrationCode(),
+                'email' => $request->email,
+                'phone' => $request->phone,
+                'password' => $request->has('password')
+                    ? Hash::make($request->password)
+                    : $this->generatePassword($request),
+                'status' => $request->status,
+                'kanboard_id' => $request->kanboard_id ?? null,
+                'forum_id' => $request->forum_id ?? null,
+                'forum_pass' => $request->forum_pass ?? null,
+                'forum_access_token' => $request->forum_access_token ?? null,
+                'forum_token_time' => $request->forum_token_time ?? null,
+                'created_by' => $request->created_by
+            ]);
+
+            if (!empty($request->tags)) {
+                foreach ($request->tags as $tag) {
+                    $student->tags()->attach($tag['id'], []);
+                }
+            }
+            return $student;
+        });
 
         return $this->apiResponse(
             [

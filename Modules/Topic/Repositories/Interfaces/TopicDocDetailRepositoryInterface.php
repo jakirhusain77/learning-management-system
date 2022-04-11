@@ -15,4 +15,10 @@ interface TopicDocDetailRepositoryInterface
         int $topicId,
         array $columns = ['*']
     ): Collection;
+
+    /**
+     * @param $id
+     * @return mixed
+     */
+    public function deleteAllRecordsWithId($id): mixed;
 }

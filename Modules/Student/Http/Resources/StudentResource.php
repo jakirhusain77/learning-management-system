@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use JsonSerializable;
+use Modules\AssignmentTag\Http\Resources\TagResource;
 
 class StudentResource extends JsonResource
 {
@@ -27,6 +28,7 @@ class StudentResource extends JsonResource
                     'updated_by'
                 ])
             ),
+            'tags' => TagResource::collection($this->tags),
             'creator' => $this->creator->only('id', 'first_name', 'last_name'),
             'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];
