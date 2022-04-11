@@ -25,11 +25,12 @@ class TagFactory extends Factory
         return [
             'type' => $this->faker->randomElement([
                 Tag::USER_TAG,
-                Tag::ASSIGNMENT_TAG
+                Tag::ASSIGNMENT_TAG,
+                Tag::STUDENT_TAG
             ]),
             'name' => $this->faker->name,
             'status' => $this->faker->boolean,
-            'created_by' => User::factory()->create()
+            'created_by' => User::factory()
         ];
     }
 }
