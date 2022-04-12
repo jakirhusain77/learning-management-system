@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Student\Repositories\Interfaces;
+namespace Modules\InternalNotes\Repositories\Interfaces;
 
 use Illuminate\Support\Collection;
 

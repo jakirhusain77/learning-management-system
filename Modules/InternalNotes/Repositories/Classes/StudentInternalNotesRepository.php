@@ -1,12 +1,12 @@
 <?php
 
-namespace Modules\Student\Repositories\Classes;
+namespace Modules\InternalNotes\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
-use Modules\Student\Entities\StudentInternalNotes;
-use Modules\Student\Repositories\Interfaces\StudentInternalNotesRepositoryInterface;
+use Modules\InternalNotes\Entities\StudentInternalNotes;
+use Modules\InternalNotes\Repositories\Interfaces\StudentInternalNotesRepositoryInterface;
 
 class StudentInternalNotesRepository extends BaseRepository implements
     StudentInternalNotesRepositoryInterface
