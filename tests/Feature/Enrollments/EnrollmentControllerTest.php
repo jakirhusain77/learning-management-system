@@ -340,7 +340,11 @@ class EnrollmentControllerTest extends TestCase
             'reference_package' => $package->id,
             'bootcamp_name' => 'Test boot camp',
             'batch_id' => $batch->id,
-            'tags' => [['id' => $tag1->id], ['id' => $tag2->id]]
+            'tags' => [
+                ['key' => $tag1->id, 'value' => $tag1->name],
+                ['key' => $tag2->id, 'value' => $tag2->name],
+                ['key' => 0, 'value' => 'test 12']
+            ]
         ]);
         $student = Student::query()->first();
 
@@ -370,7 +374,7 @@ class EnrollmentControllerTest extends TestCase
             'Test boot camp',
             $response->json('data.enrollment.bootcamp_name')
         );
-        $this->assertCount(2, $student->tags);
+        $this->assertCount(3, $student->tags);
     }
 
     /**

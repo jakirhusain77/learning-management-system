@@ -32,7 +32,12 @@ class UpdateAssignmentRequest extends FormRequest
                 'string'
             ],
             'tags' => 'nullable|array',
-            'tags.*.id' => ['integer', 'exists:tags,id']
+            'tags.*.key' => [Rule::requiredIf($this->has('tags')), 'integer'],
+            'tags.*.value' => [
+                Rule::requiredIf($this->has('tags')),
+                'string',
+                'max:255'
+            ]
         ];
     }
 

@@ -9,8 +9,6 @@ use Laravel\Sanctum\Sanctum;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
-use Modules\Student\Entities\StudentInternalNotes;
-
 use Tests\TestCase;
 
 class StudentControllerTest extends TestCase
@@ -106,10 +104,14 @@ class StudentControllerTest extends TestCase
             'kanboard_id' => 1,
             'forum_id' => 1,
             'forum_pass' => 'password',
-            'tags' => [['id' => $tag1->id], ['id' => $tag2->id]]
+            'tags' => [
+                ['key' => $tag1->id, 'value' => $tag1->name],
+                ['key' => $tag2->id, 'value' => $tag2->name],
+                ['key' => 0, 'value' => 'test 12']
+            ]
         ]);
 
-        $response->assertStatus(201)->assertJsonCount(2, 'data.student.tags');
+        $response->assertStatus(201)->assertJsonCount(3, 'data.student.tags');
         $this->assertNotNull($response->json('data.student'));
         $this->assertEquals(
             'Student created successfully',
@@ -165,9 +167,13 @@ class StudentControllerTest extends TestCase
             'full_name' => 'Test student name',
             'phone' => '+98732918723',
             'status' => 2,
-            'tags' => [['id' => $tag1->id], ['id' => $tag2->id]]
+            'tags' => [
+                ['key' => $tag1->id, 'value' => $tag1->name],
+                ['key' => $tag2->id, 'value' => $tag2->name],
+                ['key' => 0, 'value' => 'test 12']
+            ]
         ]);
-        $response->assertOk()->assertJsonCount(2, 'data.student.tags');
+        $response->assertOk()->assertJsonCount(3, 'data.student.tags');
         $this->assertNotNull($response->json('data.student'));
         $this->assertEquals(
             'Test student name',
@@ -271,11 +277,14 @@ class StudentControllerTest extends TestCase
     {
         Sanctum::actingAs(User::factory()->create());
         $student = Student::factory()->create();
-        $response = $this->post(route('students.internalNotes.add', $student->id), [
+        $response = $this->post(
+            route('students.internalNotes.add', $student->id),
+            [
                 'notes' => 'lorem ipsum dolor',
                 'student_id' => $student->id,
                 'created_by' => User::factory()
-        ]);
+            ]
+        );
 
         $response->assertStatus(201);
         $this->assertNotNull($response->json('data.student'));
@@ -292,9 +301,7 @@ class StudentControllerTest extends TestCase
             $student->id,
             $response->json('data.student.student_id')
         );
-       
+
         $this->assertEquals('success', $response->json('status'));
     }
-
-   
 }
