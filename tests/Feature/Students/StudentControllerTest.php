@@ -9,6 +9,8 @@ use Laravel\Sanctum\Sanctum;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
+use Modules\Student\Entities\StudentInternalNotes;
+
 use Tests\TestCase;
 
 class StudentControllerTest extends TestCase
@@ -261,4 +263,38 @@ class StudentControllerTest extends TestCase
             $response->json()[0]['pattern']
         );
     }
+
+    /**
+     * @test
+     */
+    public function itChecksThatStudentInternalNotesStoreIsWorking(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $student = Student::factory()->create();
+        $response = $this->post(route('students.internalNotes.add', $student->id), [
+                'notes' => 'lorem ipsum dolor',
+                'student_id' => $student->id,
+                'created_by' => User::factory()
+        ]);
+
+        $response->assertStatus(201);
+        $this->assertNotNull($response->json('data.student'));
+        $this->assertEquals(
+            'Student Internal Notes created successfully',
+            $response->json('message')
+        );
+        $this->assertEquals(
+            'lorem ipsum dolor',
+            $response->json('data.student.notes')
+        );
+
+        $this->assertEquals(
+            $student->id,
+            $response->json('data.student.student_id')
+        );
+       
+        $this->assertEquals('success', $response->json('status'));
+    }
+
+   
 }
