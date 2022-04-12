@@ -15,18 +15,19 @@ class CreateStudentsInternalNotesTable extends Migration
     {
         Schema::create('students_internal_notes', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('student_id')
+            $table
+                ->foreignId('student_id')
                 ->constrained('students', 'id')
                 ->cascadeOnDelete();
-            $table->string('notes');
             $table->integer('history_tab_id')->nullable();
-            $table->integer('status')->default('1');
-            $table->integer('is_edited')->default('0');
+            $table->string('notes');
+            $table->tinyInteger('status')->default('1');
+            $table->tinyInteger('is_edited')->nullable();
             $table
                 ->foreignId('created_by')
                 ->constrained('users', 'id')
                 ->cascadeOnDelete();
-            $table
+                $table
                 ->foreignId('updated_by')
                 ->nullable()
                 ->constrained('users', 'id')
