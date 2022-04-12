@@ -19,5 +19,6 @@
     "StudentAssignment": true,
     "Result": true,
     "JobRole": true,
-    "Country": true
+    "Country": true,
+    "InternalNotes": true
 }
