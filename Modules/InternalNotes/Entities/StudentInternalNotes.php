@@ -6,22 +6,18 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
-use Illuminate\Database\Eloquent\Relations\HasMany;
-use Laravel\Sanctum\HasApiTokens;
 
 class StudentInternalNotes extends Model
 {
-    use HasFactory, HasApiTokens;
+    use HasFactory;
 
+    public const Active = 1;
+    public const Deactive = 2;
+    public const Pending = 3;
+    public const Edited = 1;
     protected $guarded = [];
-    const Active = 1;
-    const Deactive = 2;
-    const Pending = 3;
-
     protected $table = 'students_internal_notes';
 
-
-    const Edited = 1;
     /**
      * @return BelongsTo
      */
@@ -38,4 +34,3 @@ class StudentInternalNotes extends Model
         return $this->belongsTo(User::class, 'updated_by');
     }
 }
-

@@ -10,6 +10,7 @@ use Modules\Assignment\Http\Requests\StoreAssignmentRequest;
 use Modules\Assignment\Http\Requests\UpdateAssignmentRequest;
 use Modules\Assignment\Http\Resources\AssignmentResource;
 use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
+use Modules\AssignmentTag\Entities\Tag;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 use Modules\Topic\Repositories\Interfaces\TopicDocDetailRepositoryInterface;
 use Modules\Topic\Repositories\Interfaces\TopicRepositoryInterface;
@@ -85,11 +86,8 @@ class AssignmentController extends Controller
                     ]);
                 }
             }
-            if (!empty($request->tags)) {
-                foreach ($request->tags as $tag) {
-                    $assignment->tags()->attach($tag['id'], []);
-                }
-            }
+            $this->attachTags($request, $assignment);
+
             return $assignment;
         });
 
@@ -113,10 +111,9 @@ class AssignmentController extends Controller
         if (!($assignment = $this->assignmentRepo->findById($id))) {
             return $this->apiResponse([], 'Assignment Not Found', 'error', 404);
         }
-        $previousAssignment = $this->assignmentRepo->findById($id);
         $request->request->add(['updated_by' => auth()->user()->id]);
-        DB::transaction(function () use ($id, $request, $previousAssignment) {
-            $this->topicRepository->update($previousAssignment->topic_id, [
+        DB::transaction(function () use ($id, $request, $assignment) {
+            $this->topicRepository->update($assignment->topic_id, [
                 'title' => $request->assignment_topic,
                 'updated_by' => $request->updated_by
             ]);
@@ -134,11 +131,11 @@ class AssignmentController extends Controller
             );
             if ($request->has('topic_content')) {
                 $this->topicDocDetailRepo->deleteAllRecordsWithId(
-                    $previousAssignment->topic_id
+                    $assignment->topic_id
                 );
                 foreach ($request->topic_content as $docDetail) {
                     $this->topicDocDetailRepo->create([
-                        'topic_id' => $previousAssignment->topic_id,
+                        'topic_id' => $assignment->topic_id,
                         'title' => $docDetail['title'],
                         'link' => $docDetail['link'],
                         'note' => $docDetail['link'],
@@ -147,12 +144,7 @@ class AssignmentController extends Controller
                     ]);
                 }
             }
-            if (!empty($request->tags) && !is_null($request->tags[0])) {
-                $tags = collect($request->tags);
-                $previousAssignment
-                    ->tags()
-                    ->sync($tags->pluck('id')->toArray());
-            }
+            $this->syncTags($request, $assignment);
         });
 
         return $this->apiResponse(
@@ -161,5 +153,55 @@ class AssignmentController extends Controller
             ],
             'Assignment updated successfully'
         );
+    }
+
+    /**
+     * @param $request
+     * @param $assignment
+     * @return void
+     */
+    private function attachTags($request, $assignment): void
+    {
+        if ($request->has('tags')) {
+            foreach ($request->tags as $item) {
+                if ($item['key'] == 0) {
+                    $newTag = $this->tagRepo->create([
+                        'type' => Tag::ASSIGNMENT_TAG,
+                        'name' => $item['value'],
+                        'status' => Tag::ACTIVE,
+                        'created_by' => auth()->user()->id
+                    ]);
+                    $assignment->tags()->attach($newTag->id, []);
+                } elseif ($tag = $this->tagRepo->findById($item['key'])) {
+                    $assignment->tags()->attach($tag->id, []);
+                }
+            }
+        }
+    }
+
+    /**
+     * @param $request
+     * @param $assignment
+     * @return void
+     */
+    private function syncTags($request, $assignment): void
+    {
+        if ($request->has('tags')) {
+            $tagIds = collect([]);
+            foreach ($request->tags as $item) {
+                if ($item['key'] == 0) {
+                    $newTag = $this->tagRepo->create([
+                        'type' => Tag::STUDENT_TAG,
+                        'name' => $item['value'],
+                        'status' => Tag::ACTIVE,
+                        'created_by' => auth()->user()->id
+                    ]);
+                    $tagIds->push($newTag->id);
+                } elseif ($tag = $this->tagRepo->findById($item['key'])) {
+                    $tagIds->push($tag->id);
+                }
+            }
+            $assignment->tags()->sync($tagIds->all());
+        }
     }
 }

@@ -31,6 +31,10 @@ use Modules\CoursePlanType\Repositories\Classes\CoursePlanTypeRepository;
 use Modules\CoursePlanType\Repositories\Interfaces\CoursePlanTypeRepositoryInterface;
 use Modules\Enrollment\Repositories\Classes\EnrollmentRepository;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
+use Modules\InternalNotes\Repositories\Classes\InternalNotesHistoryRepository;
+use Modules\InternalNotes\Repositories\Classes\StudentInternalNotesRepository;
+use Modules\InternalNotes\Repositories\Interfaces\InternalNotesHistoryRepositoryInterface;
+use Modules\InternalNotes\Repositories\Interfaces\StudentInternalNotesRepositoryInterface;
 use Modules\JobRole\Repositories\Classes\JobRoleRepository;
 use Modules\JobRole\Repositories\Interfaces\JobRoleRepositoryInterface;
 use Modules\Package\Repositories\Classes\PackageCourseMappingRepository;
@@ -49,12 +53,6 @@ use Modules\Role\Repositories\Interfaces\ModelHasRoleRepositoryInterface;
 use Modules\Role\Repositories\Interfaces\RoleRepositoryInterface;
 use Modules\Student\Repositories\Classes\StudentRepository;
 use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
-
-use Modules\InternalNotes\Repositories\Classes\StudentInternalNotesRepository;
-use Modules\InternalNotes\Repositories\Interfaces\StudentInternalNotesRepositoryInterface;
-use Modules\InternalNotes\Repositories\Classes\InternalNotesHistoryRepository;
-use Modules\InternalNotes\Repositories\Interfaces\InternalNotesHistoryRepositoryInterface;
-
 use Modules\StudentAssignment\Repositories\Classes\StudentAssignmentRepository;
 use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
 use Modules\Topic\Repositories\Classes\TopicDocDetailRepository;

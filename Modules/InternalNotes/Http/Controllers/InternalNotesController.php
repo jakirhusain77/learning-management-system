@@ -4,21 +4,18 @@ namespace Modules\InternalNotes\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Str;
+use Illuminate\Support\Facades\DB;
 use Modules\InternalNotes\Http\Requests\StoreStudentInternalNotesRequest;
 use Modules\InternalNotes\Http\Requests\UpdateStudentInternalNotesRequest;
 use Modules\InternalNotes\Http\Resources\StudentInternalNotesResource;
-use Modules\InternalNotes\Http\Resources\InternalNotesHistoryResource;
-use Modules\InternalNotes\Repositories\Interfaces\StudentInternalNotesRepositoryInterface;
 use Modules\InternalNotes\Repositories\Interfaces\InternalNotesHistoryRepositoryInterface;
-use Throwable;
+use Modules\InternalNotes\Repositories\Interfaces\StudentInternalNotesRepositoryInterface;
 
 class InternalNotesController extends Controller
 {
+    protected StudentInternalNotesRepositoryInterface $stuNoteRepo;
+    protected InternalNotesHistoryRepositoryInterface $intNoHisRepo;
 
     public function __construct(
         StudentInternalNotesRepositoryInterface $stuNoteRepo,
@@ -29,6 +26,7 @@ class InternalNotesController extends Controller
     }
 
     /**
+     * @param $id
      * @return AnonymousResourceCollection
      */
     public function show($id): AnonymousResourceCollection
@@ -48,7 +46,7 @@ class InternalNotesController extends Controller
         $request->request->add(['created_by' => auth()->user()->id]);
         $student = $this->stuNoteRepo->create([
             'notes' => $request->notes,
-            'student_id' =>  $request->student_id,
+            'student_id' => $request->student_id,
             'created_by' => $request->created_by
         ]);
 
@@ -67,6 +65,7 @@ class InternalNotesController extends Controller
      * @param UpdateStudentInternalNotesRequest $request
      * @param $id
      * @return JsonResponse
+     * @throws \Throwable
      */
     public function update(
         UpdateStudentInternalNotesRequest $request,
@@ -82,7 +81,11 @@ class InternalNotesController extends Controller
         }
         $request->request->add(['updated_by' => auth()->user()->id]);
 
-        $notes = DB::transaction(function () use ($request, $internalNotes, $id) {
+        $notes = DB::transaction(function () use (
+            $request,
+            $internalNotes,
+            $id
+        ) {
             $this->stuNoteRepo->delete($id);
             $this->intNoHisRepo->create([
                 'student_id' => $internalNotes->student_id,
@@ -120,13 +123,13 @@ class InternalNotesController extends Controller
     /**
      * @param $id
      * @return JsonResponse
+     * @throws \Throwable
      */
     public function destroy($id): JsonResponse
     {
         if (!($internalNotes = $this->stuNoteRepo->findById($id))) {
             return $this->apiResponse([], 'Student Not Found', 'error', 404);
         }
-        ;
         $notes = DB::transaction(function () use ($internalNotes, $id) {
             $this->stuNoteRepo->delete($id);
             $this->intNoHisRepo->create([

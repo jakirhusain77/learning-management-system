@@ -7,6 +7,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\AssignmentTag\Http\Requests\StoreAndUpdateRequest;
 use Modules\AssignmentTag\Http\Resources\TagResource;
+use Modules\AssignmentTag\Http\Resources\TagSearchResource;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 
 class TagController extends Controller
@@ -54,7 +55,7 @@ class TagController extends Controller
      */
     public function update(StoreAndUpdateRequest $request, $id): JsonResponse
     {
-        if (!$this->tagRepo->findById($id)) {
+        if (!($tag = $this->tagRepo->findById($id))) {
             return $this->apiResponse([], 'Tag Not Found', 'error', 404);
         }
         $request->request->add(['updated_by' => auth()->user()->id]);
@@ -64,9 +65,21 @@ class TagController extends Controller
         );
         return $this->apiResponse(
             [
-                'tag' => TagResource::make($this->tagRepo->findById($id))
+                'tag' => TagResource::make($tag->fresh())
             ],
             'Tag updated successfully'
         );
+    }
+
+    /**
+     * @return array
+     */
+    public function search(): array
+    {
+        return [
+            'data' => TagSearchResource::collection(
+                $this->tagRepo->searchTags()
+            )
+        ];
     }
 }

@@ -35,10 +35,11 @@ class StoreAssignmentRequest extends FormRequest
                 'string'
             ],
             'tags' => 'nullable|array',
-            'tags.*.id' => [
+            'tags.*.key' => [Rule::requiredIf($this->has('tags')), 'integer'],
+            'tags.*.value' => [
                 Rule::requiredIf($this->has('tags')),
-                'integer',
-                'exists:tags,id'
+                'string',
+                'max:255'
             ]
         ];
     }

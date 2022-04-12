@@ -4,11 +4,13 @@ namespace Modules\Student\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Modules\AssignmentTag\Entities\Tag;
+use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Http\Requests\StoreStudentRequest;
 use Modules\Student\Http\Requests\UpdateStudentRequest;
@@ -20,13 +22,15 @@ use Throwable;
 
 class StudentController extends Controller
 {
-    private StudentRepositoryInterface $studentRepo;
+    protected StudentRepositoryInterface $studentRepo;
+    protected TagRepositoryInterface $tagRepo;
 
     public function __construct(
-        StudentRepositoryInterface $studentRepo
+        StudentRepositoryInterface $studentRepo,
+        TagRepositoryInterface $tagRepo
     ) {
         $this->studentRepo = $studentRepo;
-       
+        $this->tagRepo = $tagRepo;
     }
 
     /**
@@ -42,6 +46,7 @@ class StudentController extends Controller
     /**
      * @param StoreStudentRequest $request
      * @return JsonResponse
+     * @throws Throwable
      */
     public function store(StoreStudentRequest $request): JsonResponse
     {
@@ -64,11 +69,7 @@ class StudentController extends Controller
                 'created_by' => $request->created_by
             ]);
 
-            if (!empty($request->tags)) {
-                foreach ($request->tags as $tag) {
-                    $student->tags()->attach($tag['id'], []);
-                }
-            }
+            $this->attachTags($request, $student);
             return $student;
         });
 
@@ -111,6 +112,30 @@ class StudentController extends Controller
     }
 
     /**
+     * @param $request
+     * @param $student
+     * @return void
+     */
+    private function attachTags($request, $student): void
+    {
+        if ($request->has('tags')) {
+            foreach ($request->tags as $item) {
+                if ($item['key'] == 0) {
+                    $newTag = $this->tagRepo->create([
+                        'type' => Tag::STUDENT_TAG,
+                        'name' => $item['value'],
+                        'status' => Tag::ACTIVE,
+                        'created_by' => auth()->user()->id
+                    ]);
+                    $student->tags()->attach($newTag->id, []);
+                } elseif ($tag = $this->tagRepo->findById($item['key'])) {
+                    $student->tags()->attach($tag->id, []);
+                }
+            }
+        }
+    }
+
+    /**
      * @param UpdateStudentRequest $request
      * @param $id
      * @return JsonResponse
@@ -127,10 +152,7 @@ class StudentController extends Controller
                 $id,
                 $request->only(['full_name', 'phone', 'status', 'updated_by'])
             );
-            if (!empty($request->tags)) {
-                $tags = collect($request->tags);
-                $student->tags()->sync($tags->pluck('id')->toArray());
-            }
+            $this->syncTags($request, $student);
             if ($request->has('remove_tags')) {
                 $student->tags()->detach();
             }
@@ -145,15 +167,45 @@ class StudentController extends Controller
     }
 
     /**
+     * @param $request
+     * @param $student
+     * @return void
+     */
+    private function syncTags($request, $student): void
+    {
+        if ($request->has('tags')) {
+            $tagIds = collect([]);
+            foreach ($request->tags as $item) {
+                if ($item['key'] == 0) {
+                    $newTag = $this->tagRepo->create([
+                        'type' => Tag::STUDENT_TAG,
+                        'name' => $item['value'],
+                        'status' => Tag::ACTIVE,
+                        'created_by' => auth()->user()->id
+                    ]);
+                    $tagIds->push($newTag->id);
+                } elseif ($tag = $this->tagRepo->findById($item['key'])) {
+                    $tagIds->push($tag->id);
+                }
+            }
+            $student->tags()->sync($tagIds->all());
+        }
+    }
+
+    /**
      * @param $id
      * @return JsonResponse
+     * @throws Throwable
      */
     public function destroy($id): JsonResponse
     {
-        if (!$this->studentRepo->findById($id)) {
+        if (!($student = $this->studentRepo->findById($id))) {
             return $this->apiResponse([], 'Student Not Found', 'error', 404);
         }
-        $this->studentRepo->delete($id);
+        DB::transaction(function () use ($id, $student) {
+            $student->tags()->sync([]);
+            $this->studentRepo->delete($id);
+        });
         return $this->apiResponse([], 'Student deleted successfully');
     }
 
