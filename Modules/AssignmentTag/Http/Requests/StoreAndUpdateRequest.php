@@ -13,7 +13,7 @@ class StoreAndUpdateRequest extends FormRequest
         return [
             'type' => [
                 'required',
-                Rule::in([Tag::ASSIGNMENT_TAG, Tag::USER_TAG])
+                Rule::in([Tag::ASSIGNMENT_TAG, Tag::USER_TAG, Tag::STUDENT_TAG])
             ],
             'name' => 'required|string|max:255',
             'status' => 'required|boolean'

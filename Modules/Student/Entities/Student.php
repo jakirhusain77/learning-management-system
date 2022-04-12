@@ -7,13 +7,17 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Laravel\Sanctum\HasApiTokens;
+use Modules\AssignmentTag\Entities\Tag;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\Result\Entities\Result;
 use Modules\Student\Database\factories\StudentFactory;
+use Spatie\Tags\HasTags;
 
 class Student extends Model
 {
-    use HasFactory, HasApiTokens;
+    use HasFactory, HasApiTokens, HasTags;
 
     public const PENDING = 0;
     public const DISABLED = 2;
@@ -30,6 +34,25 @@ class Student extends Model
     protected static function newFactory()
     {
         return StudentFactory::new();
+    }
+
+    /**
+     * @return MorphToMany
+     */
+    public function tags(): MorphToMany
+    {
+        return $this->morphToMany(
+            self::getTagClassName(),
+            'taggable',
+            'taggables',
+            null,
+            'tag_id'
+        )->orderBy('order_column');
+    }
+
+    public static function getTagClassName(): string
+    {
+        return Tag::class;
     }
 
     /**
@@ -54,5 +77,13 @@ class Student extends Model
     public function results(): HasMany
     {
         return $this->hasMany(Result::class);
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(Enrollment::class, 'student_id');
     }
 }

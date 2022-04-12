@@ -15,7 +15,7 @@ class StoreStudentRequest extends FormRequest
             'full_name' => ['required', 'string', 'max:255'],
             'email' => ['required', 'email', 'unique:students,email'],
             'phone' => ['required', 'string'],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'password' => ['nullable', 'confirmed', Rules\Password::defaults()],
             'status' => [
                 'required',
                 'integer',
@@ -25,7 +25,12 @@ class StoreStudentRequest extends FormRequest
             'forum_id' => ['nullable', 'integer'],
             'forum_pass' => ['nullable', 'string'],
             'forum_access_token' => ['nullable', 'string'],
-            'forum_token_time' => ['nullable', 'string']
+            'forum_token_time' => ['nullable', 'string'],
+            'tags' => 'nullable|array',
+            'tags.*.id' => [
+                Rule::requiredIf($this->has('tags')),
+                'exists:tags,id'
+            ]
         ];
     }
 

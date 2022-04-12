@@ -100,11 +100,16 @@ trait EnrollmentTrait
 
     public function export()
     {
-        return $this->excel->download(
-            new EnrollmentExport($this->enrollmentRepo),
-            'enrollments.csv',
-            Excel::CSV
-        );
+        $file_name = 'enrollments.csv';
+        $export = [
+            'file_name' => $file_name,
+            'data' => $this->excel->download(
+                new EnrollmentExport($this->enrollmentRepo),
+                $file_name,
+                Excel::CSV
+            )
+        ];
+        return $export;
     }
 
     /**

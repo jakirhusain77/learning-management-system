@@ -95,17 +95,11 @@ class AssignmentController extends Controller
 
         return $this->apiResponse(
             [
-                'assignment' => AssignmentResource::make(
-                    $this->assignmentRepo->findById($assignment->id)
-                )
+                'assignment' => AssignmentResource::make($assignment->fresh())
             ],
             'Assignment created successfully',
             statusCode: 201
         );
-    }
-
-    public function show()
-    {
     }
 
     /**
@@ -116,7 +110,7 @@ class AssignmentController extends Controller
      */
     public function update(UpdateAssignmentRequest $request, $id): JsonResponse
     {
-        if (!$this->assignmentRepo->findById($id)) {
+        if (!($assignment = $this->assignmentRepo->findById($id))) {
             return $this->apiResponse([], 'Assignment Not Found', 'error', 404);
         }
         $previousAssignment = $this->assignmentRepo->findById($id);
@@ -139,13 +133,9 @@ class AssignmentController extends Controller
                 ])
             );
             if ($request->has('topic_content')) {
-                $allDocDetails = $this->topicDocDetailRepo->allWithSpecificTopicWithOutPagination(
-                    $previousAssignment->topic_id,
-                    ['id']
+                $this->topicDocDetailRepo->deleteAllRecordsWithId(
+                    $previousAssignment->topic_id
                 );
-                foreach ($allDocDetails as $docDetail) {
-                    $this->topicDocDetailRepo->delete($docDetail->id);
-                }
                 foreach ($request->topic_content as $docDetail) {
                     $this->topicDocDetailRepo->create([
                         'topic_id' => $previousAssignment->topic_id,
@@ -156,21 +146,18 @@ class AssignmentController extends Controller
                         'updated_by' => auth()->user()->id
                     ]);
                 }
-
-                if (!empty($request->tags) && !is_null($request->tags[0])) {
-                    $tags = collect($request->tags);
-                    $previousAssignment
-                        ->tags()
-                        ->sync($tags->pluck('id')->toArray());
-                }
+            }
+            if (!empty($request->tags) && !is_null($request->tags[0])) {
+                $tags = collect($request->tags);
+                $previousAssignment
+                    ->tags()
+                    ->sync($tags->pluck('id')->toArray());
             }
         });
 
         return $this->apiResponse(
             [
-                'assignment' => AssignmentResource::make(
-                    $this->assignmentRepo->findById($id)
-                )
+                'assignment' => AssignmentResource::make($assignment->fresh())
             ],
             'Assignment updated successfully'
         );
