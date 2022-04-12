@@ -16,8 +16,6 @@ use Modules\Student\Http\Resources\StudentCustomSearchResource;
 use Modules\Student\Http\Resources\StudentIndexResource;
 use Modules\Student\Http\Resources\StudentResource;
 use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
-use Modules\Student\Repositories\Interfaces\StudentInternalNotesRepositoryInterface;
-use Modules\Student\Repositories\Interfaces\InternalNotesHistoryRepositoryInterface;
 use Throwable;
 
 class StudentController extends Controller
@@ -25,13 +23,10 @@ class StudentController extends Controller
     private StudentRepositoryInterface $studentRepo;
 
     public function __construct(
-        StudentRepositoryInterface $studentRepo,
-        StudentInternalNotesRepositoryInterface $stuNoteRepo,
-        InternalNotesHistoryRepositoryInterface $intNoHisRepo
+        StudentRepositoryInterface $studentRepo
     ) {
         $this->studentRepo = $studentRepo;
-        $this->stuNoteRepo = $stuNoteRepo;
-        $this->intNoHisRepo = $intNoHisRepo;
+       
     }
 
     /**
