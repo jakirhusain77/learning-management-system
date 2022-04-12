@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Excel;
 use Maatwebsite\Excel\Validators\ValidationException;
+use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Exports\EnrollmentExport;
 use Modules\Enrollment\Http\Requests\EnrollmentCsvImportRequest;
@@ -28,19 +29,22 @@ trait EnrollmentTrait
     private StudentRepositoryInterface $studentRepository;
     private Excel $excel;
     private PackageCourseMappingRepositoryInterface $packageCourseMappingRepo;
+    private TagRepositoryInterface $tagRepo;
 
     public function __construct(
         EnrollmentRepositoryInterface $enrollmentRepo,
         StudentController $studentController,
         StudentRepositoryInterface $studentRepository,
         Excel $excel,
-        PackageCourseMappingRepositoryInterface $packageCourseMappingRepo
+        PackageCourseMappingRepositoryInterface $packageCourseMappingRepo,
+        TagRepositoryInterface $tagRepo
     ) {
         $this->enrollmentRepo = $enrollmentRepo;
         $this->studentController = $studentController;
         $this->studentRepository = $studentRepository;
         $this->excel = $excel;
         $this->packageCourseMappingRepo = $packageCourseMappingRepo;
+        $this->tagRepo = $tagRepo;
     }
 
     /**

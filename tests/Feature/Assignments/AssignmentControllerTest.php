@@ -96,11 +96,15 @@ class AssignmentControllerTest extends TestCase
                     'note' => 'Test note for the topic'
                 ]
             ],
-            'tags' => [['id' => $tag1->id], ['id' => $tag2->id]]
+            'tags' => [
+                ['key' => $tag1->id, 'value' => $tag1->name],
+                ['key' => $tag2->id, 'value' => $tag2->name],
+                ['key' => 0, 'value' => 'test 12']
+            ]
         ]);
         $response->assertStatus(201);
         $this->assertNotNull($response->json('data.assignment'));
-        $response->assertJsonCount(2, 'data.assignment.tags');
+        $response->assertJsonCount(3, 'data.assignment.tags');
         $this->assertEquals(
             'Assignment created successfully',
             $response->json('message')
@@ -185,7 +189,11 @@ class AssignmentControllerTest extends TestCase
                     'note' => 'Test note for the topic 3'
                 ]
             ],
-            'tags' => [['id' => $tag1->id], ['id' => $tag2->id]]
+            'tags' => [
+                ['key' => $tag1->id, 'value' => $tag1->name],
+                ['key' => $tag2->id, 'value' => $tag2->name],
+                ['key' => 0, 'value' => 'test 12']
+            ]
         ]);
         $response->assertOk();
         $this->assertNotNull($response->json('data.assignment'));
@@ -198,7 +206,7 @@ class AssignmentControllerTest extends TestCase
             $response->json('data.assignment.status')
         );
         $response->assertJsonCount(2, 'data.assignment.topic.doc_details');
-        $response->assertJsonCount(2, 'data.assignment.tags');
+        $response->assertJsonCount(3, 'data.assignment.tags');
         $this->assertEquals(
             'Assignment updated successfully',
             $response->json('message')
