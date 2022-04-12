@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Student\Http\Resources;
+namespace Modules\InternalNotes\Http\Resources;
 
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Request;

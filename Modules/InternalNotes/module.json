@@ -1,0 +1,13 @@
+{
+    "name": "InternalNotes",
+    "alias": "internalnotes",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\InternalNotes\\Providers\\InternalNotesServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

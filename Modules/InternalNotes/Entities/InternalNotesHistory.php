@@ -1,6 +1,6 @@
 <?php
 
-namespace Modules\Student\Entities;
+namespace Modules\InternalNotes\Entities;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
@@ -8,18 +8,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Laravel\Sanctum\HasApiTokens;
-use Modules\Student\Database\factories\StudentInternalNotesFactory;
 
-class StudentInternalNotes extends Model
+class InternalNotesHistory extends Model
 {
     use HasFactory, HasApiTokens;
 
     protected $guarded = [];
-    const Active = 1;
-    const Deactive = 2;
-    const Pending = 3;
+    protected $table = 'internal_notes_history';
 
-    const Edited = 1;
     /**
      * @return BelongsTo
      */
@@ -28,11 +24,4 @@ class StudentInternalNotes extends Model
         return $this->belongsTo(User::class, 'created_by');
     }
 
-    /**
-     * @return BelongsTo
-     */
-    public function updater(): BelongsTo
-    {
-        return $this->belongsTo(User::class, 'updated_by');
-    }
 }
