@@ -19,7 +19,12 @@ class UpdateStudentRequest extends FormRequest
                 Rule::in([Student::PENDING, Student::ACTIVE, Student::DISABLED])
             ],
             'tags' => 'nullable|array',
-            'tags.*.id' => ['required_with:tags', 'exists:tags,id'],
+            'tags.*.key' => [Rule::requiredIf($this->has('tags')), 'integer'],
+            'tags.*.value' => [
+                Rule::requiredIf($this->has('tags')),
+                'string',
+                'max:255'
+            ],
             'remove_tags' => ['nullable', 'boolean']
         ];
     }

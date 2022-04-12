@@ -32,7 +32,32 @@ class TagControllerTest extends TestCase
     /**
      * @test
      */
-    public function itCheckThatTagCanBeStored()
+    public function itSearchPackagesWithType(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        Tag::factory()->create(['name' => 'Umair', 'type' => Tag::STUDENT_TAG]);
+        Tag::factory()->create(['name' => 'Yasir Raza']);
+        Tag::factory()->create([
+            'name' => 'Umair1',
+            'type' => Tag::STUDENT_TAG
+        ]);
+        Tag::factory()->create(['name' => 'Masir Ali']);
+        $response = $this->get(
+            route('tags.search', [
+                'search' => 'Umair',
+                'type' => Tag::STUDENT_TAG
+            ])
+        );
+        $response->assertOk();
+        $response->assertJsonCount(2, 'data');
+        $this->assertEquals('Umair', $response->json('data.0.name'));
+        $this->assertEquals('Umair1', $response->json('data.1.name'));
+    }
+
+    /**
+     * @test
+     */
+    public function itCheckThatTagCanBeStored(): void
     {
         Sanctum::actingAs(User::factory()->create());
 

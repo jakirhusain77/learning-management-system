@@ -1,12 +1,11 @@
 <?php
 
-namespace Modules\Student\Repositories\Interfaces;
-
-use Illuminate\Support\Collection;
+namespace Modules\InternalNotes\Repositories\Interfaces;
 
 interface StudentInternalNotesRepositoryInterface
 {
     /**
+     *
      * @param $id
      * @return mixed
      */

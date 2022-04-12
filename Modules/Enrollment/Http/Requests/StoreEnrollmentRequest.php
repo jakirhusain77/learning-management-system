@@ -21,7 +21,14 @@ class StoreEnrollmentRequest extends FormRequest
             'phone' => ['required', 'string'],
             'name' => ['required', 'string', 'max:255'],
             'batch_id' => ['nullable', 'exists:course_batches,id'],
-            'bootcamp_name' => ['nullable', 'string', 'max:255']
+            'bootcamp_name' => ['nullable', 'string', 'max:255'],
+            'tags' => 'nullable|array',
+            'tags.*.key' => [Rule::requiredIf($this->has('tags')), 'integer'],
+            'tags.*.value' => [
+                Rule::requiredIf($this->has('tags')),
+                'string',
+                'max:255'
+            ]
         ];
     }
 

@@ -1,10 +1,10 @@
 <?php
 
-namespace Modules\Student\Http\Requests;
+namespace Modules\InternalNotes\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
-use Modules\Student\Entities\StudentInternalNotes;
+use Modules\InternalNotes\Entities\StudentInternalNotes;
 
 class UpdateStudentInternalNotesRequest extends FormRequest
 {

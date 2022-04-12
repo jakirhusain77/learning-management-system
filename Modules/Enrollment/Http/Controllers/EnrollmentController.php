@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
+use Modules\AssignmentTag\Entities\Tag;
 use Modules\Enrollment\Http\Requests\StoreEnrollmentRequest;
 use Modules\Enrollment\Http\Requests\UpdateEnrollmentRequest;
 use Modules\Enrollment\Http\Resources\EnrollmentResource;
@@ -58,10 +59,8 @@ class EnrollmentController extends Controller
             )
         ) {
             $enrollment = DB::transaction(function () use ($student, $request) {
-                if ($request->has('tags')) {
-                    $tags = collect($request->tags);
-                    $student->tags()->sync($tags->pluck('id')->toArray());
-                }
+                // Attach Tags to Student model
+                $this->attachTags($request, $student);
                 return $this->createCourseEnrollment($request, $student);
             });
             return $this->apiResponse(
@@ -81,14 +80,14 @@ class EnrollmentController extends Controller
                 'reg_code' => $this->studentController->generateRegistrationCode(),
                 'email' => $request['email'],
                 'phone' => $request['phone'],
-                'password' => $this->studentController->generatePassword($request),
+                'password' => $this->studentController->generatePassword(
+                    $request
+                ),
                 'status' => Student::ACTIVE,
                 'created_by' => auth()->user()->id
             ]);
-            if ($request->has('tags')) {
-                $tags = collect($request->tags);
-                $student->tags()->sync($tags->pluck('id')->toArray());
-            }
+            // Attach Tags to Student model
+            $this->attachTags($request, $student);
             return $this->createCourseEnrollment($request, $student);
         });
         return $this->apiResponse(
@@ -122,5 +121,24 @@ class EnrollmentController extends Controller
             ],
             'Enrollment updated successfully'
         );
+    }
+
+    private function attachTags($request, $student)
+    {
+        if ($request->has('tags')) {
+            foreach ($request->tags as $item) {
+                if ($item['key'] == 0) {
+                    $newTag = $this->tagRepo->create([
+                        'type' => Tag::STUDENT_TAG,
+                        'name' => $item['value'],
+                        'status' => Tag::ACTIVE,
+                        'created_by' => auth()->user()->id
+                    ]);
+                    $student->tags()->attach($newTag->id, []);
+                } elseif ($tag = $this->tagRepo->findById($item['key'])) {
+                    $student->tags()->attach($tag->id, []);
+                }
+            }
+        }
     }
 }

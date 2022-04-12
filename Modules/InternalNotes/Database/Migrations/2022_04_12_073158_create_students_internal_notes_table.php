@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
 
-class CreateStudentInternalNotesTable extends Migration
+class CreateStudentsInternalNotesTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,7 +13,7 @@ class CreateStudentInternalNotesTable extends Migration
      */
     public function up()
     {
-        Schema::create('student_internal_notes', function (Blueprint $table) {
+        Schema::create('students_internal_notes', function (Blueprint $table) {
             $table->id();
             $table
                 ->foreignId('student_id')
@@ -43,6 +43,6 @@ class CreateStudentInternalNotesTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('student_internal_notes');
+        Schema::dropIfExists('students_internal_notes');
     }
 }

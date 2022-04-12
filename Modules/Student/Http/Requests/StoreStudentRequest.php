@@ -27,9 +27,11 @@ class StoreStudentRequest extends FormRequest
             'forum_access_token' => ['nullable', 'string'],
             'forum_token_time' => ['nullable', 'string'],
             'tags' => 'nullable|array',
-            'tags.*.id' => [
+            'tags.*.key' => [Rule::requiredIf($this->has('tags')), 'integer'],
+            'tags.*.value' => [
                 Rule::requiredIf($this->has('tags')),
-                'exists:tags,id'
+                'string',
+                'max:255'
             ]
         ];
     }
