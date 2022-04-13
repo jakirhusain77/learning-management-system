@@ -14,15 +14,15 @@ use Modules\InternalNotes\Repositories\Interfaces\StudentInternalNotesRepository
 
 class InternalNotesController extends Controller
 {
-    protected StudentInternalNotesRepositoryInterface $stuNoteRepo;
-    protected InternalNotesHistoryRepositoryInterface $intNoHisRepo;
+    protected StudentInternalNotesRepositoryInterface $studentInternalNoteRepo;
+    protected InternalNotesHistoryRepositoryInterface $intarnalNotesHistoryRepo;
 
     public function __construct(
-        StudentInternalNotesRepositoryInterface $stuNoteRepo,
-        InternalNotesHistoryRepositoryInterface $intNoHisRepo
+        StudentInternalNotesRepositoryInterface $studentInternalNoteRepo,
+        InternalNotesHistoryRepositoryInterface $intarnalNotesHistoryRepo
     ) {
-        $this->stuNoteRepo = $stuNoteRepo;
-        $this->intNoHisRepo = $intNoHisRepo;
+        $this->studentInternalNoteRepo = $studentInternalNoteRepo;
+        $this->intarnalNotesHistoryRepo = $intarnalNotesHistoryRepo;
     }
 
     /**
@@ -32,7 +32,7 @@ class InternalNotesController extends Controller
     public function show($id): AnonymousResourceCollection
     {
         return StudentInternalNotesResource::collection(
-            $this->stuNoteRepo->getInternalNotes($id)
+            $this->studentInternalNoteRepo->getInternalNotes($id)
         );
     }
 
@@ -44,7 +44,7 @@ class InternalNotesController extends Controller
         StoreStudentInternalNotesRequest $request
     ): JsonResponse {
         $request->request->add(['created_by' => auth()->user()->id]);
-        $student = $this->stuNoteRepo->create([
+        $student = $this->studentInternalNoteRepo->create([
             'notes' => $request->notes,
             'student_id' => $request->student_id,
             'created_by' => $request->created_by,
@@ -53,8 +53,8 @@ class InternalNotesController extends Controller
 
         return $this->apiResponse(
             [
-                'student' => StudentInternalNotesResource::make(
-                    $this->stuNoteRepo->findById($student->id)
+                'notes' => StudentInternalNotesResource::make(
+                    $this->studentInternalNoteRepo->findById($student->id)
                 )
             ],
             'Student Internal Notes created successfully',
@@ -72,7 +72,7 @@ class InternalNotesController extends Controller
         UpdateStudentInternalNotesRequest $request,
         $id
     ): JsonResponse {
-        if (!($internalNotes = $this->stuNoteRepo->findById($id))) {
+        if (!($internalNotes = $this->studentInternalNoteRepo->findById($id))) {
             return $this->apiResponse(
                 [],
                 'Internal Note Not Found',
@@ -87,7 +87,7 @@ class InternalNotesController extends Controller
             $internalNotes,
             $id
         ) {
-            $this->intNoHisRepo->create([
+            $this->intarnalNotesHistoryRepo->create([
                 'student_id' => $internalNotes->student_id,
                 'internal_note_id' =>
                     $internalNotes->history_tab_id == null
@@ -96,7 +96,7 @@ class InternalNotesController extends Controller
                 'notes' => $internalNotes->notes,
                 'created_by' => $internalNotes->created_by
             ]);
-            $updated_note = $this->stuNoteRepo->update($id,[
+            $updated_note = $this->studentInternalNoteRepo->update($id,[
                 'history_tab_id' =>
                     $internalNotes->history_tab_id == null
                         ? $internalNotes->id
@@ -111,7 +111,7 @@ class InternalNotesController extends Controller
         return $this->apiResponse(
             [
                 'notes' => StudentInternalNotesResource::make(
-                    $this->stuNoteRepo->findById($id)
+                    $this->studentInternalNoteRepo->findById($id)
                 )
             ],
             'Internal Note Updated Successfully'
@@ -125,12 +125,12 @@ class InternalNotesController extends Controller
      */
     public function destroy($id): JsonResponse
     {
-        if (!($internalNotes = $this->stuNoteRepo->findById($id))) {
+        if (!($internalNotes = $this->studentInternalNoteRepo->findById($id))) {
             return $this->apiResponse([], 'Student Not Found', 'error', 404);
         }
         $notes = DB::transaction(function () use ($internalNotes, $id) {
-            $this->stuNoteRepo->delete($id);
-            $this->intNoHisRepo->create([
+            $this->studentInternalNoteRepo->delete($id);
+            $this->intarnalNotesHistoryRepo->create([
                 'student_id' => $internalNotes->student_id,
                 'internal_note_id' => $internalNotes->id,
                 'notes' => $internalNotes->notes,
