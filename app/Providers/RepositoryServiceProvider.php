@@ -145,14 +145,17 @@ class RepositoryServiceProvider extends ServiceProvider
             StudentRepositoryInterface::class,
             StudentRepository::class
         );
-        $this->app->bind(
-            StudentInternalNotesRepositoryInterface::class,
-            StudentInternalNotesRepository::class
-        );
+
         $this->app->bind(
             InternalNotesHistoryRepositoryInterface::class,
             InternalNotesHistoryRepository::class
         );
+
+        $this->app->bind(
+            StudentInternalNotesRepositoryInterface::class,
+            StudentInternalNotesRepository::class
+        );
+
         $this->app->bind(
             EnrollmentRepositoryInterface::class,
             EnrollmentRepository::class

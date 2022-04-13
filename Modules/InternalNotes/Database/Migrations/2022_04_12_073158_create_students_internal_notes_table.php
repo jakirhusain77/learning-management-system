@@ -33,6 +33,7 @@ class CreateStudentsInternalNotesTable extends Migration
                 ->constrained('users', 'id')
                 ->cascadeOnDelete();
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 
