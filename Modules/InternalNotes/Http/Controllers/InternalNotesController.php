@@ -47,7 +47,8 @@ class InternalNotesController extends Controller
         $student = $this->stuNoteRepo->create([
             'notes' => $request->notes,
             'student_id' => $request->student_id,
-            'created_by' => $request->created_by
+            'created_by' => $request->created_by,
+            'updated_at' => null
         ]);
 
         return $this->apiResponse(
@@ -86,7 +87,6 @@ class InternalNotesController extends Controller
             $internalNotes,
             $id
         ) {
-            $this->stuNoteRepo->delete($id);
             $this->intNoHisRepo->create([
                 'student_id' => $internalNotes->student_id,
                 'internal_note_id' =>
@@ -96,18 +96,16 @@ class InternalNotesController extends Controller
                 'notes' => $internalNotes->notes,
                 'created_by' => $internalNotes->created_by
             ]);
-            $updated_note = $this->stuNoteRepo->create([
-                'student_id' => $internalNotes->student_id,
+            $updated_note = $this->stuNoteRepo->update($id,[
                 'history_tab_id' =>
                     $internalNotes->history_tab_id == null
                         ? $internalNotes->id
                         : $internalNotes->history_tab_id,
                 'notes' => $request->notes,
-                'is_edited' => '1',
-                'created_by' => $internalNotes->created_by,
-                'updated_by' => $request->updated_by
+                'is_edited' => '1',                
+                'updated_by' => $request->updated_by,
             ]);
-            return $updated_note->id;
+            return $updated_note;
         });
 
         return $this->apiResponse(
