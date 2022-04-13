@@ -4,6 +4,7 @@ namespace Tests\Feature\Enrollments;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Mail;
 use Laravel\Sanctum\Sanctum;
 use Modules\Assignment\Entities\Assignment;
 use Modules\AssignmentTag\Entities\Tag;
@@ -11,6 +12,7 @@ use Modules\Course\Entities\Course;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Package\Entities\Package;
+use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
 use Tests\TestCase;
 
@@ -243,6 +245,7 @@ class EnrollmentControllerTest extends TestCase
         Sanctum::actingAs(User::factory()->create());
         $course = Course::factory()->create();
         $package = Package::factory()->create();
+        Mail::fake();
         $response = $this->post(route('enrollments.store'), [
             'course_id' => $course->id,
             'status' => Enrollment::ACTIVE,
@@ -253,6 +256,8 @@ class EnrollmentControllerTest extends TestCase
             'bootcamp_name' => 'Test boot camp'
         ]);
         $response->assertStatus(201);
+        Mail::assertQueued(StudentPasswordGeneration::class);
+
         $this->assertNotNull($response->json('data.enrollment'));
         $this->assertEquals(
             'Enrollment created successfully',
@@ -282,6 +287,7 @@ class EnrollmentControllerTest extends TestCase
         $course = Course::factory()->create();
         $package = Package::factory()->create();
         $batch = CourseBatch::factory()->create();
+        Mail::fake();
         $response = $this->post(route('enrollments.store'), [
             'course_id' => $course->id,
             'status' => Enrollment::ACTIVE,
@@ -293,6 +299,7 @@ class EnrollmentControllerTest extends TestCase
             'batch_id' => $batch->id
         ]);
         $response->assertStatus(201);
+        Mail::assertQueued(StudentPasswordGeneration::class);
         $this->assertNotNull($response->json('data.enrollment'));
         $this->assertEquals(
             'Enrollment created successfully',
@@ -331,6 +338,7 @@ class EnrollmentControllerTest extends TestCase
         $batch = CourseBatch::factory()->create();
         $tag1 = Tag::factory()->create(['created_by' => $user]);
         $tag2 = Tag::factory()->create(['created_by' => $user]);
+        Mail::fake();
         $response = $this->post(route('enrollments.store'), [
             'course_id' => $course->id,
             'status' => Enrollment::ACTIVE,
@@ -347,7 +355,7 @@ class EnrollmentControllerTest extends TestCase
             ]
         ]);
         $student = Student::query()->first();
-
+        Mail::assertQueued(StudentPasswordGeneration::class);
         $response->assertStatus(201);
         $this->assertNotNull($response->json('data.enrollment'));
         $this->assertEquals(

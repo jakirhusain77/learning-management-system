@@ -25,7 +25,7 @@ class StudentFactory extends Factory
     {
         return [
             'reg_code' => 'LS/' . $this->faker->unique()->randomNumber(),
-            'full_name' => $this->faker->name(),
+            'full_name' => $this->faker->unique()->name(),
             'email' => $this->faker->unique()->safeEmail(),
             'phone' => $this->faker->unique()->phoneNumber(),
             'password' => Hash::make('password'),

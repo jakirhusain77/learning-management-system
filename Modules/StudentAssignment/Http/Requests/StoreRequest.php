@@ -26,7 +26,14 @@ class StoreRequest extends FormRequest
                 ])
             ],
             'plagiarism' => 'required|boolean',
-            'word_count' => 'required|integer'
+            'word_count' => 'required|integer',
+            'tags' => 'nullable|array',
+            'tags.*.key' => [Rule::requiredIf($this->has('tags')), 'integer'],
+            'tags.*.value' => [
+                Rule::requiredIf($this->has('tags')),
+                'string',
+                'max:255'
+            ]
         ];
     }
 

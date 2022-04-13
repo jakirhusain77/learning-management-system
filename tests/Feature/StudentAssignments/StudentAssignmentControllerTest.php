@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Modules\Assignment\Entities\Assignment;
+use Modules\AssignmentTag\Entities\Tag;
 use Modules\Course\Entities\Course;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Enrollment\Entities\Enrollment;
@@ -290,6 +291,47 @@ class StudentAssignmentControllerTest extends TestCase
     /**
      * @test
      */
+    public function itCheckThatStudentAssignmentCanBeStoredAndTagsAreAttachedToAssignment(): void
+    {
+        Sanctum::actingAs($user = User::factory()->create());
+        $enrollment = Enrollment::factory()->create();
+        $package = Package::factory()->create();
+        $course = Course::factory()->create();
+        $tag1 = Tag::factory()->create(['created_by' => $user]);
+        $tag2 = Tag::factory()->create(['created_by' => $user]);
+        $response = $this->post(route('student-assignments.store'), [
+            'enrollment_ids' => [$enrollment->id],
+            'submission_last_date' => '2022-01-19',
+            'number_of_exercises' => 7,
+            'course_id' => $course->id,
+            'package_id' => $package->id,
+            'assignment_topic' => 'Test topic',
+            'assignment_type' => Assignment::TYPE_WRITTEN,
+            'plagiarism' => true,
+            'word_count' => 1500,
+            'tags' => [
+                ['key' => $tag1->id, 'value' => $tag1->name],
+                ['key' => $tag2->id, 'value' => $tag2->name],
+                ['key' => 0, 'value' => 'test 12']
+            ]
+        ]);
+        $studentAssignment = StudentAssignment::query()->first();
+        $assignment = Assignment::query()->first();
+        $response->assertStatus(201);
+        $this->assertDatabaseCount('student_assignments', 1);
+        $this->assertEquals('success', $response->json('status'));
+        $this->assertEquals($studentAssignment->assignment_id, $assignment->id);
+        $this->assertCount(3, $assignment->tags);
+
+        $this->assertEquals(
+            'Student Assignments created successfully',
+            $response->json('message')
+        );
+    }
+
+    /**
+     * @test
+     */
     public function itChecksThatStudentAssignmentCanBeUpdated(): void
     {
         Sanctum::actingAs(User::factory()->create());
@@ -323,6 +365,49 @@ class StudentAssignmentControllerTest extends TestCase
     /**
      * @test
      */
+    public function itChecksThatStudentAssignmentCanBeUpdatedAndTagsCanBeSynced(): void
+    {
+        Sanctum::actingAs($user = User::factory()->create());
+        $tag1 = Tag::factory()->create(['created_by' => $user]);
+        $tag2 = Tag::factory()->create(['created_by' => $user]);
+        $studentAssignment = StudentAssignment::factory()->create();
+        $response = $this->put(
+            route('student-assignments.update', $studentAssignment->id),
+            [
+                'submission_last_date' => '2022-01-19',
+                'number_of_exercises' => 7,
+                'assignment_topic' => 'Test topic',
+                'assignment_download_file' => 'https://www.google.com',
+                'assignment_type' => Assignment::TYPE_WRITTEN,
+                'plagiarism' => true,
+                'word_count' => 1500,
+                'tags' => [
+                    ['key' => $tag1->id, 'value' => $tag1->name],
+                    ['key' => $tag2->id, 'value' => $tag2->name],
+                    ['key' => 0, 'value' => 'test 12'],
+                    ['key' => 0, 'value' => 'test 1223'],
+                    ['key' => 0, 'value' => 'test 1223324']
+                ]
+            ]
+        );
+        $response->assertOk();
+        $this->assertNotNull($response->json('data.student_assignment'));
+        $this->assertEquals(
+            7,
+            $response->json('data.student_assignment.number_of_exercises')
+        );
+        $this->assertCount(5, $studentAssignment->assignment->tags);
+        $this->assertEquals('success', $response->json('status'));
+        $this->assertEquals(
+            'Student Assignment updated successfully',
+            $response->json('message')
+        );
+        $this->assertEquals('success', $response->json('status'));
+    }
+
+    /**
+     * @test
+     */
     public function itChecksThatWhenTheStudentAssignmentIsNotFoundItSendsA404Response(): void
     {
         Sanctum::actingAs(User::factory()->create());
@@ -341,6 +426,27 @@ class StudentAssignmentControllerTest extends TestCase
         $this->assertEquals('error', $response->json('status'));
         $this->assertEquals(
             'Student Assignment Not Found',
+            $response->json('message')
+        );
+    }
+
+    /**
+     * @test
+     */
+    public function itChecksThatStudentAssignmentCanBeDeletedWithOnlyTheStatusActive(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $studentAssignment = StudentAssignment::factory()->create([
+            'status' => StudentAssignment::STATUS_ACTIVE
+        ]);
+        $response = $this->delete(
+            route('student-assignments.destroy', $studentAssignment->id)
+        );
+        $this->assertDeleted('student_assignments', [
+            'id' => $studentAssignment->id
+        ]);
+        $this->assertEquals(
+            'Student Assignment deleted successfully',
             $response->json('message')
         );
     }

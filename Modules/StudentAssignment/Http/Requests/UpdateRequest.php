@@ -11,20 +11,27 @@ class UpdateRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'submission_last_date' => ['required', 'date', 'date_format:Y-m-d'],
-            'number_of_exercises' => ['required', 'numeric', 'min:1', 'max:10'],
+            'submission_last_date' => ['nullable', 'date', 'date_format:Y-m-d'],
+            'number_of_exercises' => ['nullable', 'numeric', 'min:1', 'max:10'],
             'assignment_download_file' => 'nullable|url',
-            'assignment_topic' => 'required|string|max:255',
+            'assignment_topic' => 'nullable|string|max:255',
             'assignment_type' => [
-                'required',
+                'nullable',
                 'integer',
                 Rule::in([
                     Assignment::TYPE_SUBJECTIVE,
                     Assignment::TYPE_WRITTEN
                 ])
             ],
-            'plagiarism' => 'required|boolean',
-            'word_count' => 'required|integer'
+            'plagiarism' => 'nullable|boolean',
+            'word_count' => 'nullable|integer',
+            'tags' => 'nullable|array',
+            'tags.*.key' => [Rule::requiredIf($this->has('tags')), 'integer'],
+            'tags.*.value' => [
+                Rule::requiredIf($this->has('tags')),
+                'string',
+                'max:255'
+            ]
         ];
     }
 
