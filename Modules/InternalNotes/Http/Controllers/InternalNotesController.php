@@ -111,7 +111,7 @@ class InternalNotesController extends Controller
         return $this->apiResponse(
             [
                 'notes' => StudentInternalNotesResource::make(
-                    $this->stuNoteRepo->findById($notes)
+                    $this->stuNoteRepo->findById($id)
                 )
             ],
             'Internal Note Updated Successfully'
