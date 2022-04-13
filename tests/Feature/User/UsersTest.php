@@ -23,10 +23,10 @@ class UsersTest extends TestCase
         app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
         app(DatabaseSeeder::class)->call(CountrySeeder::class);
         $user = User::factory()->create();
+        Sanctum::actingAs($user);
         User::factory()
             ->count(10)
             ->create(['created_by' => $user->id]);
-        Sanctum::actingAs($user);
         $response = $this->get('/api/v1/users');
         $response->assertOk();
         $response->assertJsonCount(11, 'data');

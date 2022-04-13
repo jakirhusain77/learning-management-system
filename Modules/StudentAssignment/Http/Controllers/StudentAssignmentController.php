@@ -6,45 +6,16 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
-use Maatwebsite\Excel\Excel;
-use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
-use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
-use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
-use Modules\StudentAssignment\Exports\AssignmentExport;
+use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Requests\StoreRequest;
 use Modules\StudentAssignment\Http\Requests\UpdateRequest;
 use Modules\StudentAssignment\Http\Resources\StudentAssignmentResource;
 use Modules\StudentAssignment\Http\Traits\StudentAssignmentTrait;
-use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
-use Modules\Topic\Repositories\Interfaces\TopicRepositoryInterface;
 use Throwable;
 
 class StudentAssignmentController extends Controller
 {
     use StudentAssignmentTrait;
-
-    private StudentAssignmentRepositoryInterface $studentAssignmentRepo;
-    private TopicRepositoryInterface $topicRepo;
-    private AssignmentRepositoryInterface $assignmentRepo;
-    private Excel $excel;
-    private EnrollmentRepositoryInterface $enrollmentRepo;
-    private TagRepositoryInterface $tagRepo;
-
-    public function __construct(
-        StudentAssignmentRepositoryInterface $studentAssignmentRepo,
-        TopicRepositoryInterface $topicRepo,
-        AssignmentRepositoryInterface $assignmentRepo,
-        Excel $excel,
-        EnrollmentRepositoryInterface $enrollmentRepo,
-        TagRepositoryInterface $tagRepo
-    ) {
-        $this->studentAssignmentRepo = $studentAssignmentRepo;
-        $this->topicRepo = $topicRepo;
-        $this->assignmentRepo = $assignmentRepo;
-        $this->excel = $excel;
-        $this->enrollmentRepo = $enrollmentRepo;
-        $this->tagRepo = $tagRepo;
-    }
 
     /**
      * @return AnonymousResourceCollection
@@ -77,11 +48,15 @@ class StudentAssignmentController extends Controller
             ) {
                 foreach ($request['enrollment_ids'] as $id) {
                     $enrollment = $this->enrollmentRepo->find('id', $id);
+                    // create assignment
                     $assignment = $this->createAssignment(
                         $request,
                         $topic->id,
                         $enrollment
                     );
+                    // Attach Tags to Assignment
+                    $this->attachTags($request, $assignment);
+                    // create student assignment
                     $this->createStudentAssignment(
                         $request,
                         $id,
@@ -104,11 +79,19 @@ class StudentAssignmentController extends Controller
             ]);
             foreach ($request['enrollment_ids'] as $id) {
                 $enrollment = $this->enrollmentRepo->find('id', $id);
+
+                // create assignment
                 $assignment = $this->createAssignment(
                     $request,
                     $topic->id,
                     $enrollment
                 );
+
+                // Attach Tags to Assignment
+                $this->attachTags($request, $assignment);
+
+                // create student assignment
+
                 $this->createStudentAssignment($request, $id, $assignment->id);
             }
         });
@@ -147,23 +130,29 @@ class StudentAssignmentController extends Controller
             $topic,
             $request
         ) {
-            $this->topicRepo->update($topic->id, [
-                'title' => $request['assignment_topic'],
-                'updated_by' => $request['updated_by']
-            ]);
-            $this->studentAssignmentRepo->update($id, [
-                'submission_last_date' => $request['submission_last_date'],
-                'number_of_exercises' => $request['number_of_exercises'],
-                'updated_by' => $request['updated_by']
-            ]);
-            $this->assignmentRepo->update($studentAssignment->assignment_id, [
-                'assignment_download_file' =>
-                    $request['assignment_download_file'],
-                'assignment_type' => $request['assignment_type'],
-                'plagiarism' => $request['plagiarism'],
-                'word_count' => $request['word_count'],
-                'updated_by' => $request['updated_by']
-            ]);
+            $this->topicRepo->update(
+                $topic->id,
+                $request->only(['title', 'updated_by'])
+            );
+            $this->studentAssignmentRepo->update(
+                $id,
+                $request->only([
+                    'submission_last_date',
+                    'number_of_exercises',
+                    'updated_by'
+                ])
+            );
+            $this->assignmentRepo->update(
+                $studentAssignment->assignment_id,
+                $request->only([
+                    'assignment_download_file',
+                    'assignment_type',
+                    'plagiarism',
+                    'word_count',
+                    'updated_by'
+                ])
+            );
+            $this->syncTags($request, $studentAssignment->assignment);
         });
         return $this->apiResponse(
             [
@@ -175,12 +164,34 @@ class StudentAssignmentController extends Controller
         );
     }
 
-    public function export()
+    /**
+     * @param $id
+     * @return JsonResponse
+     */
+    public function destroy($id): JsonResponse
     {
-        return $this->excel->download(
-            new AssignmentExport($this->studentAssignmentRepo),
-            'assignments.csv',
-            Excel::CSV
+        if (
+            !($studentAssignment = $this->studentAssignmentRepo->findById($id))
+        ) {
+            return $this->apiResponse(
+                [],
+                'Student Assignment Not Found',
+                'error',
+                404
+            );
+        }
+        if ($studentAssignment->status !== StudentAssignment::STATUS_ACTIVE) {
+            return $this->apiResponse(
+                [],
+                'Student Assignment with status active only can be deleted',
+                'error',
+                404
+            );
+        }
+        $this->studentAssignmentRepo->delete($id);
+        return $this->apiResponse(
+            [],
+            'Student Assignment deleted successfully'
         );
     }
 }

@@ -3,13 +3,15 @@
 namespace Tests\Feature\InternalNotes;
 
 use App\Models\User;
+use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Modules\Student\Entities\Student;
-
 use Tests\TestCase;
 
 class InternalNotesControllerTest extends TestCase
 {
+    use RefreshDatabase;
+
     /**
      * @test
      */
@@ -41,6 +43,7 @@ class InternalNotesControllerTest extends TestCase
 
         $this->assertEquals('success', $response->json('status'));
     }
+
     /**
      * @test
      */

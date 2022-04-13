@@ -101,6 +101,30 @@ class AssignmentController extends Controller
     }
 
     /**
+     * @param $request
+     * @param $assignment
+     * @return void
+     */
+    private function attachTags($request, $assignment): void
+    {
+        if ($request->has('tags')) {
+            foreach ($request->tags as $item) {
+                if ($item['key'] == 0) {
+                    $newTag = $this->tagRepo->create([
+                        'type' => Tag::ASSIGNMENT_TAG,
+                        'name' => $item['value'],
+                        'status' => Tag::ACTIVE,
+                        'created_by' => auth()->user()->id
+                    ]);
+                    $assignment->tags()->attach($newTag->id, []);
+                } elseif ($tag = $this->tagRepo->findById($item['key'])) {
+                    $assignment->tags()->attach($tag->id, []);
+                }
+            }
+        }
+    }
+
+    /**
      * @param UpdateAssignmentRequest $request
      * @param $id
      * @return JsonResponse
@@ -160,30 +184,6 @@ class AssignmentController extends Controller
      * @param $assignment
      * @return void
      */
-    private function attachTags($request, $assignment): void
-    {
-        if ($request->has('tags')) {
-            foreach ($request->tags as $item) {
-                if ($item['key'] == 0) {
-                    $newTag = $this->tagRepo->create([
-                        'type' => Tag::ASSIGNMENT_TAG,
-                        'name' => $item['value'],
-                        'status' => Tag::ACTIVE,
-                        'created_by' => auth()->user()->id
-                    ]);
-                    $assignment->tags()->attach($newTag->id, []);
-                } elseif ($tag = $this->tagRepo->findById($item['key'])) {
-                    $assignment->tags()->attach($tag->id, []);
-                }
-            }
-        }
-    }
-
-    /**
-     * @param $request
-     * @param $assignment
-     * @return void
-     */
     private function syncTags($request, $assignment): void
     {
         if ($request->has('tags')) {
@@ -191,7 +191,7 @@ class AssignmentController extends Controller
             foreach ($request->tags as $item) {
                 if ($item['key'] == 0) {
                     $newTag = $this->tagRepo->create([
-                        'type' => Tag::STUDENT_TAG,
+                        'type' => Tag::ASSIGNMENT_TAG,
                         'name' => $item['value'],
                         'status' => Tag::ACTIVE,
                         'created_by' => auth()->user()->id

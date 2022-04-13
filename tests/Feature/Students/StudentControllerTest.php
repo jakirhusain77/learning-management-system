@@ -94,12 +94,11 @@ class StudentControllerTest extends TestCase
         Sanctum::actingAs($user = User::factory()->create());
         $tag1 = Tag::factory()->create(['created_by' => $user]);
         $tag2 = Tag::factory()->create(['created_by' => $user]);
+        Mail::fake();
         $response = $this->post(route('students.store'), [
             'full_name' => 'Test student name',
             'email' => 'test@admin.com',
             'phone' => '+98732918723',
-            'password' => 'Test student name',
-            'password_confirmation' => 'Test student name',
             'status' => 2,
             'kanboard_id' => 1,
             'forum_id' => 1,
@@ -110,6 +109,7 @@ class StudentControllerTest extends TestCase
                 ['key' => 0, 'value' => 'test 12']
             ]
         ]);
+        Mail::assertQueued(StudentPasswordGeneration::class);
 
         $response->assertStatus(201)->assertJsonCount(3, 'data.student.tags');
         $this->assertNotNull($response->json('data.student'));

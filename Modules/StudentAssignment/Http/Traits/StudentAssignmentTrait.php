@@ -6,12 +6,42 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
+use Maatwebsite\Excel\Excel;
 use Maatwebsite\Excel\Validators\ValidationException;
-use Modules\Enrollment\Http\Requests\EnrollmentCsvImportRequest;
+use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
+use Modules\AssignmentTag\Entities\Tag;
+use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
+use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
+use Modules\StudentAssignment\Exports\AssignmentExport;
 use Modules\StudentAssignment\Imports\StudentAssignmentImport;
+use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
+use Modules\Topic\Repositories\Interfaces\TopicRepositoryInterface;
 
 trait StudentAssignmentTrait
 {
+    private StudentAssignmentRepositoryInterface $studentAssignmentRepo;
+    private TopicRepositoryInterface $topicRepo;
+    private AssignmentRepositoryInterface $assignmentRepo;
+    private Excel $excel;
+    private EnrollmentRepositoryInterface $enrollmentRepo;
+    private TagRepositoryInterface $tagRepo;
+
+    public function __construct(
+        StudentAssignmentRepositoryInterface $studentAssignmentRepo,
+        TopicRepositoryInterface $topicRepo,
+        AssignmentRepositoryInterface $assignmentRepo,
+        Excel $excel,
+        EnrollmentRepositoryInterface $enrollmentRepo,
+        TagRepositoryInterface $tagRepo
+    ) {
+        $this->studentAssignmentRepo = $studentAssignmentRepo;
+        $this->topicRepo = $topicRepo;
+        $this->assignmentRepo = $assignmentRepo;
+        $this->excel = $excel;
+        $this->enrollmentRepo = $enrollmentRepo;
+        $this->tagRepo = $tagRepo;
+    }
+
     /**
      * @param $request
      * @param $topicId
@@ -92,5 +122,64 @@ trait StudentAssignmentTrait
         }
 
         return $this->apiResponse('', 'Assignments created by import file');
+    }
+
+    public function export()
+    {
+        return $this->excel->download(
+            new AssignmentExport($this->studentAssignmentRepo),
+            'assignments.csv',
+            Excel::CSV
+        );
+    }
+
+    /**
+     * @param $request
+     * @param $assignment
+     * @return void
+     */
+    private function attachTags($request, $assignment): void
+    {
+        if ($request->has('tags')) {
+            foreach ($request->tags as $item) {
+                if ($item['key'] == 0) {
+                    $newTag = $this->tagRepo->create([
+                        'type' => Tag::ASSIGNMENT_TAG,
+                        'name' => $item['value'],
+                        'status' => Tag::ACTIVE,
+                        'created_by' => auth()->user()->id
+                    ]);
+                    $assignment->tags()->attach($newTag->id, []);
+                } elseif ($tag = $this->tagRepo->findById($item['key'])) {
+                    $assignment->tags()->attach($tag->id, []);
+                }
+            }
+        }
+    }
+
+    /**
+     * @param $request
+     * @param $assignment
+     * @return void
+     */
+    private function syncTags($request, $assignment): void
+    {
+        if ($request->has('tags')) {
+            $tagIds = collect([]);
+            foreach ($request->tags as $item) {
+                if ($item['key'] == 0) {
+                    $newTag = $this->tagRepo->create([
+                        'type' => Tag::ASSIGNMENT_TAG,
+                        'name' => $item['value'],
+                        'status' => Tag::ACTIVE,
+                        'created_by' => auth()->user()->id
+                    ]);
+                    $tagIds->push($newTag->id);
+                } elseif ($tag = $this->tagRepo->findById($item['key'])) {
+                    $tagIds->push($tag->id);
+                }
+            }
+            $assignment->tags()->sync($tagIds->all());
+        }
     }
 }
