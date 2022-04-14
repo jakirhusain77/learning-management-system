@@ -6,7 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
-use Modules\AssignmentTag\Entities\Tag;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Http\Requests\StoreEnrollmentRequest;
 use Modules\Enrollment\Http\Requests\UpdateEnrollmentRequest;
 use Modules\Enrollment\Http\Resources\EnrollmentResource;
@@ -29,15 +29,11 @@ class EnrollmentController extends Controller
     }
 
     /**
-     * @param $id
+     * @param Enrollment $enrollment
      * @return JsonResponse
      */
-    public function show($id): JsonResponse
+    public function show(Enrollment $enrollment): JsonResponse
     {
-        if (!($enrollment = $this->enrollmentRepo->findById($id))) {
-            return $this->apiResponse([], 'Enrollment Not Found', 'error', 404);
-        }
-
         return $this->apiResponse([
             'enrollment' => EnrollmentResource::make($enrollment)
         ]);
@@ -101,17 +97,16 @@ class EnrollmentController extends Controller
 
     /**
      * @param UpdateEnrollmentRequest $request
-     * @param $id
+     * @param Enrollment $enrollment
      * @return JsonResponse
      */
-    public function update(UpdateEnrollmentRequest $request, $id): JsonResponse
-    {
-        if (!($enrollment = $this->enrollmentRepo->findById($id))) {
-            return $this->apiResponse([], 'Enrollment Not Found', 'error', 404);
-        }
+    public function update(
+        UpdateEnrollmentRequest $request,
+        Enrollment $enrollment
+    ): JsonResponse {
         $request->request->add(['updated_by' => auth()->user()->id]);
         $this->enrollmentRepo->update(
-            $id,
+            $enrollment->id,
             $request->only('status', 'updated_by')
         );
 
@@ -121,24 +116,5 @@ class EnrollmentController extends Controller
             ],
             'Enrollment updated successfully'
         );
-    }
-
-    private function attachTags($request, $student)
-    {
-        if ($request->has('tags')) {
-            foreach ($request->tags as $item) {
-                if ($item['key'] == 0) {
-                    $newTag = $this->tagRepo->create([
-                        'type' => Tag::STUDENT_TAG,
-                        'name' => $item['value'],
-                        'status' => Tag::ACTIVE,
-                        'created_by' => auth()->user()->id
-                    ]);
-                    $student->tags()->attach($newTag->id, []);
-                } elseif ($tag = $this->tagRepo->findById($item['key'])) {
-                    $student->tags()->attach($tag->id, []);
-                }
-            }
-        }
     }
 }

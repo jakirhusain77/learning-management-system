@@ -76,6 +76,16 @@ class Handler extends ExceptionHandler
 
             return response()->json($response, 422);
         }
+        if ($exception instanceof ModelNotFoundException) {
+            //custom response
+            $response = [
+                'status' => 'error',
+                'message' => 'Resource Not Found',
+                'data' => []
+            ];
+
+            return response()->json($response, 404);
+        }
 
         if (
             $exception instanceof AuthenticationException &&

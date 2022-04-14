@@ -3,35 +3,23 @@
 namespace Modules\Student\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
-use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Str;
-use Modules\AssignmentTag\Entities\Tag;
-use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
-use Modules\Student\Emails\StudentPasswordGeneration;
+use Modules\Enrollment\Http\Resources\EnrollmentResource;
+use Modules\Student\Entities\Student;
 use Modules\Student\Http\Requests\StoreStudentRequest;
 use Modules\Student\Http\Requests\UpdateStudentRequest;
-use Modules\Student\Http\Resources\StudentCustomSearchResource;
 use Modules\Student\Http\Resources\StudentIndexResource;
 use Modules\Student\Http\Resources\StudentResource;
-use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
+use Modules\Student\Http\Traits\StudentTrait;
 use Throwable;
 
 class StudentController extends Controller
 {
-    protected StudentRepositoryInterface $studentRepo;
-    protected TagRepositoryInterface $tagRepo;
-
-    public function __construct(
-        StudentRepositoryInterface $studentRepo,
-        TagRepositoryInterface $tagRepo
-    ) {
-        $this->studentRepo = $studentRepo;
-        $this->tagRepo = $tagRepo;
-    }
+    use StudentTrait;
 
     /**
      * @return AnonymousResourceCollection
@@ -41,6 +29,32 @@ class StudentController extends Controller
         return StudentIndexResource::collection(
             $this->studentRepo->allWithSearch()
         );
+    }
+
+    /**
+     * @param Student $student
+     * @return JsonResponse
+     */
+    public function show(Student $student): JsonResponse
+    {
+        return $this->apiResponse([
+            'student' => StudentResource::make($student),
+            'enrollment_form_data' => $student
+                ->enrollmentQuestionAnswers()
+                ->chunkMap(function ($answer) {
+                    return [
+                        'question' => $answer->question->question,
+                        'answer' => $answer->answer
+                    ];
+                }),
+            'enrollments' => EnrollmentResource::collection(
+                $this->studentSimpleEnrollment($student)
+            ),
+            'packages' => $this->studentPackageEnrollmentPackageNames($student),
+            'bootcamps' => $this->studentBootcampsEnrollmentBootcampNames(
+                $student
+            )
+        ]);
     }
 
     /**
@@ -83,59 +97,6 @@ class StudentController extends Controller
     }
 
     /**
-     * @return string
-     */
-    public function generateRegistrationCode(): string
-    {
-        $lastStudent = $this->studentRepo->last(['id']);
-
-        if ($lastStudent !== null) {
-            return 'ST-WQ' . $lastStudent->id;
-        }
-        return 'ST-WQ-1000';
-    }
-
-    /**
-     * @param $request
-     * @return string
-     */
-    public function generatePassword($request): string
-    {
-        $password = Str::random(8);
-        Mail::to($request->email)->queue(
-            new StudentPasswordGeneration([
-                'full_name' => $request->full_name,
-                'password' => $password
-            ])
-        );
-        return Hash::make($password);
-    }
-
-    /**
-     * @param $request
-     * @param $student
-     * @return void
-     */
-    private function attachTags($request, $student): void
-    {
-        if ($request->has('tags')) {
-            foreach ($request->tags as $item) {
-                if ($item['key'] == 0) {
-                    $newTag = $this->tagRepo->create([
-                        'type' => Tag::STUDENT_TAG,
-                        'name' => $item['value'],
-                        'status' => Tag::ACTIVE,
-                        'created_by' => auth()->user()->id
-                    ]);
-                    $student->tags()->attach($newTag->id, []);
-                } elseif ($tag = $this->tagRepo->findById($item['key'])) {
-                    $student->tags()->attach($tag->id, []);
-                }
-            }
-        }
-    }
-
-    /**
      * @param UpdateStudentRequest $request
      * @param $id
      * @return JsonResponse
@@ -167,32 +128,6 @@ class StudentController extends Controller
     }
 
     /**
-     * @param $request
-     * @param $student
-     * @return void
-     */
-    private function syncTags($request, $student): void
-    {
-        if ($request->has('tags')) {
-            $tagIds = collect([]);
-            foreach ($request->tags as $item) {
-                if ($item['key'] == 0) {
-                    $newTag = $this->tagRepo->create([
-                        'type' => Tag::STUDENT_TAG,
-                        'name' => $item['value'],
-                        'status' => Tag::ACTIVE,
-                        'created_by' => auth()->user()->id
-                    ]);
-                    $tagIds->push($newTag->id);
-                } elseif ($tag = $this->tagRepo->findById($item['key'])) {
-                    $tagIds->push($tag->id);
-                }
-            }
-            $student->tags()->sync($tagIds->all());
-        }
-    }
-
-    /**
      * @param $id
      * @return JsonResponse
      * @throws Throwable
@@ -207,23 +142,5 @@ class StudentController extends Controller
             $this->studentRepo->delete($id);
         });
         return $this->apiResponse([], 'Student deleted successfully');
-    }
-
-    /**
-     * @return AnonymousResourceCollection
-     */
-    public function searchCustom(): AnonymousResourceCollection
-    {
-        return StudentCustomSearchResource::collection(
-            $this->studentRepo->searchStudentsWithCustomResponse()
-        );
-    }
-
-    /**
-     * @return JsonResponse
-     */
-    public function search(): JsonResponse
-    {
-        return $this->apiResponse($this->studentRepo->searchStudents());
     }
 }
