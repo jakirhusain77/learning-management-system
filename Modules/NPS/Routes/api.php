@@ -1,18 +1,11 @@
 <?php
 
-use Illuminate\Http\Request;
+use Modules\NPS\Http\Controllers\NPSController;
 
-/*
-|--------------------------------------------------------------------------
-| API Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register API routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| is assigned the "api" middleware group. Enjoy building your API!
-|
-*/
+Route::middleware(['auth:sanctum', 'json.response'])
+    ->prefix('v1')
+    ->group(function () {
+        // Route::apiResource('nps', 'NPSController');
 
-Route::middleware('auth:api')->get('/nps', function (Request $request) {
-    return $request->user();
-});
+        Route::get('/nps/reasons', [ NPSController::class, 'getNPSFormReason'])->name('nps.reasons');
+    });

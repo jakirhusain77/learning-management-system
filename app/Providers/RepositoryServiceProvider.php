@@ -37,6 +37,8 @@ use Modules\InternalNotes\Repositories\Interfaces\InternalNotesHistoryRepository
 use Modules\InternalNotes\Repositories\Interfaces\StudentInternalNotesRepositoryInterface;
 use Modules\JobRole\Repositories\Classes\JobRoleRepository;
 use Modules\JobRole\Repositories\Interfaces\JobRoleRepositoryInterface;
+use Modules\NPS\Repositories\Classes\NPSFormReasonRepository;
+use Modules\NPS\Repositories\Interfaces\NPSFormReasonRepositoryInterface;
 use Modules\Package\Repositories\Classes\PackageCourseMappingRepository;
 use Modules\Package\Repositories\Classes\PackageRepository;
 use Modules\Package\Repositories\Interfaces\PackageCourseMappingRepositoryInterface;
@@ -154,6 +156,10 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             StudentInternalNotesRepositoryInterface::class,
             StudentInternalNotesRepository::class
+        );
+        $this->app->bind(
+            NPSFormReasonRepositoryInterface::class,
+            NPSFormReasonRepository::class
         );
 
         $this->app->bind(

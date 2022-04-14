@@ -20,5 +20,6 @@
     "Result": true,
     "JobRole": true,
     "Country": true,
-    "InternalNotes": true
+    "InternalNotes": true,
+    "NPS": true
 }
