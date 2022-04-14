@@ -20,7 +20,7 @@ class CreateNpsFormReasonMapingTable extends Migration
                 ->constrained('nps_form', 'id')
                 ->cascadeOnDelete();
             $table
-                ->foreignId('resons_id')
+                ->foreignId('reason_id')
                 ->constrained('nps_form_reason', 'id')
                 ->cascadeOnDelete();
             $table->timestamps();
