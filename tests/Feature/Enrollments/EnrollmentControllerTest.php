@@ -142,11 +142,7 @@ class EnrollmentControllerTest extends TestCase
             ])
         );
 
-        $response
-            ->assertOk()
-            ->assertJsonCount(3, 'data')
-            ->assertJsonPath('data.0.package.id', $package->id)
-            ->assertJsonPath('data.0.package.name', $package->name);
+        $response->assertOk()->assertJsonCount(3, 'data');
     }
 
     /**
@@ -175,11 +171,7 @@ class EnrollmentControllerTest extends TestCase
             ])
         );
 
-        $response
-            ->assertOk()
-            ->assertJsonCount(3, 'data')
-            ->assertJsonPath('data.0.batch.id', $batch->id)
-            ->assertJsonPath('data.0.batch.batch_date', $batch->batch_date);
+        $response->assertOk()->assertJsonCount(3, 'data');
     }
 
     /**
@@ -557,7 +549,7 @@ class EnrollmentControllerTest extends TestCase
 
         $response->assertStatus(404);
         $this->assertEquals('error', $response->json('status'));
-        $this->assertEquals('Enrollment Not Found', $response->json('message'));
+        $this->assertEquals('Resource Not Found', $response->json('message'));
     }
 
     /**

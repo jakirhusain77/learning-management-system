@@ -7,6 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Laravel\Sanctum\Sanctum;
 use Modules\AssignmentTag\Entities\Tag;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
 use Tests\TestCase;
@@ -48,6 +49,53 @@ class StudentControllerTest extends TestCase
         $response->assertJsonCount(2, 'data');
         $this->assertNotNull($response->json('meta.total'));
         $this->assertNotNull($response->json('meta'));
+    }
+
+    /**
+     * @test
+     */
+    public function itGivesBackSingleStudent(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $student = Student::factory()
+            ->hasEnrollmentQuestionAnswers(3)
+            ->create();
+        // Simple course enrollments
+        Enrollment::factory()
+            ->count(2)
+            ->create([
+                'student_id' => $student->id,
+                'package_id' => null,
+                'bootcamp_name' => null,
+                'bootcamp_id' => null
+            ]);
+        // Package Enrollments
+        Enrollment::factory()
+            ->count(2)
+            ->create([
+                'student_id' => $student->id,
+                'package_id' => null
+            ]);
+
+        // Bootcamp Enrollments
+        Enrollment::factory()
+            ->count(2)
+            ->create([
+                'student_id' => $student->id,
+                'bootcamp_name' => null,
+                'bootcamp_id' => null
+            ]);
+        $response = $this->get(route('students.show', $student->id));
+
+        $response
+            ->assertOk()
+            ->assertJsonCount(2, 'data.enrollments')
+            ->assertJsonCount(3, 'data.enrollment_form_data')
+            ->assertJsonCount(2, 'data.packages')
+            ->assertJsonCount(2, 'data.bootcamps');
+        $this->assertNotNull($response->json('data.student'));
+        $this->assertEquals('success', $response->json('status'));
     }
 
     /**

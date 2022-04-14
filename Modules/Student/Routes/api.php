@@ -14,5 +14,4 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'search'
         ])->name('students.search');
         Route::apiResource('students', 'StudentController');
-        
     });
