@@ -32,4 +32,22 @@ NPSFormRepositoryInterface
             ->where('survey_type', $survey_type)
             ->count();
     }
+
+    /**
+     * @param $id
+     * @param $course_id
+     * @param $batch_id
+     * @param $survey_type
+     * @return mixed
+     */
+    public function checkIfDuplicate($id,$survey_type,$course_id,$batch_id): mixed
+    {
+        return $this->model
+            ::query()
+            ->where('student_id', $id)
+            ->where('course_id', $course_id)
+            ->where('batch_id', $batch_id)
+            ->where('survey_type', $survey_type)
+            ->count();
+    }
 }

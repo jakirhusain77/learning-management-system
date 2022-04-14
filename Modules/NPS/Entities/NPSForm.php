@@ -16,6 +16,7 @@ class NPSForm extends Model
     public const SURVEY_TYPE_1 = 'one_month';
     public const SURVEY_TYPE_2 = 'completed';
     protected $table = 'nps_form';
+    protected $guarded = [];
 
     
     /**

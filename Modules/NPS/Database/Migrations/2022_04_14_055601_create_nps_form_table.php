@@ -34,9 +34,9 @@ class CreateNpsFormTable extends Migration
                 ->cascadeOnDelete();
             $table->string('survey_type')->default(NPSForm::SURVEY_TYPE_1);
             $table->string('rating');
-            $table->string('reason');
-            $table->string('experience');
-            $table->string('suggestions');
+            $table->string('reason')->nullable();
+            $table->string('experience')->nullable();
+            $table->string('suggestions')->nullable();
             $table->timestamps();
         });
     }

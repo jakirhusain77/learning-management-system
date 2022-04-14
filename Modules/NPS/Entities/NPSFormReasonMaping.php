@@ -9,10 +9,8 @@ class NPSFormReasonMaping extends Model
 {
     use HasFactory;
 
-    protected $fillable = [];
+   
+    protected $fillable = 'nps_id';
     
-    protected static function newFactory()
-    {
-        return \Modules\NPS\Database\factories\NPSFormReasonMapingFactory::new();
-    }
+  
 }

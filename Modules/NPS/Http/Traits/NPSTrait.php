@@ -8,6 +8,7 @@ use Modules\NPS\Entities\NPSForm;
 use Modules\NPS\Http\Resources\NPSFormReasonResource;
 use Modules\NPS\Http\Resources\NPSFormResource;
 use Modules\NPS\Http\Resources\NPSSurveyResource;
+use Modules\NPS\Repositories\Interfaces\NPSFormReasonMapinRepositoryInterface;
 use Modules\NPS\Repositories\Interfaces\NPSFormReasonRepositoryInterface;
 use Modules\NPS\Repositories\Interfaces\NPSFormRepositoryInterface;
 
@@ -15,15 +16,18 @@ trait NPSTrait
 {
     private NPSFormRepositoryInterface $NPSFormRepository;
     private NPSFormReasonRepositoryInterface $NPSFormReasonRepository;
+    private NPSFormReasonMapinRepositoryInterface $NPSFormReasonMapinRepository;
     private EnrollmentRepositoryInterface $EnrollmentRepository;
 
     public function __construct(
         NPSFormRepositoryInterface $NPSFormRepository,
         NPSFormReasonRepositoryInterface $NPSFormReasonRepository,
+        NPSFormReasonMapinRepositoryInterface $NPSFormReasonMapinRepository,
         EnrollmentRepositoryInterface $EnrollmentRepository
     ) {
         $this->NPSFormReasonRepository = $NPSFormReasonRepository;
         $this->EnrollmentRepository = $EnrollmentRepository;
+        $this->NPSFormReasonMapinRepository= $NPSFormReasonMapinRepository;
         $this->NPSFormRepository = $NPSFormRepository;
     }
 
