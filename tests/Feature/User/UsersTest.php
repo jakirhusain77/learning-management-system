@@ -52,6 +52,7 @@ class UsersTest extends TestCase
             'password' => 'password',
             'password_confirmation' => 'password',
             'kanboard_id' => '121',
+            'calendly_link' => 'http://calendly.com',
             'forum_text' => 'text line',
             'forum_token_time' => ' ',
             'status' => '1',
@@ -69,6 +70,10 @@ class UsersTest extends TestCase
         $this->assertEquals(
             'uamir@admin.com',
             $response->json('data.user.email')
+        );
+        $this->assertEquals(
+            'http://calendly.com',
+            $response->json('data.user.calendly_link')
         );
         $this->assertEquals('121', $response->json('data.user.kanboard_id'));
         $this->assertEquals(
@@ -98,6 +103,7 @@ class UsersTest extends TestCase
             'forum_token_time' => ' ',
             'status' => '1',
             'role' => 'admin',
+            'calendly_link' => 'http://calendly.com',
             'phone' => '+913026754565',
             'country_id' => $country->id
         ]);
@@ -109,6 +115,10 @@ class UsersTest extends TestCase
         $this->assertEquals(
             'uamir@admin.com',
             $response->json('data.user.email')
+        );
+        $this->assertEquals(
+            'http://calendly.com',
+            $response->json('data.user.calendly_link')
         );
         $this->assertEquals('121', $response->json('data.user.kanboard_id'));
         $this->assertEquals(
