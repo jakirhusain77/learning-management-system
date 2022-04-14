@@ -3,17 +3,49 @@
 namespace Modules\NPS\Entities;
 
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Modules\Course\Entities\Course;
+use Modules\CourseBatch\Entities\CourseBatch;
+use Modules\Enrollment\Entities\Enrollment;
+use Modules\Student\Entities\Student;
+
 
 class NPSForm extends Model
 {
-    use HasFactory;
-
+    
     public const SURVEY_TYPE_1 = 'one_month';
     public const SURVEY_TYPE_2 = 'completed';
+    protected $table = 'nps_form';
+
     
-    protected static function newFactory()
+    /**
+     * @return BelongsTo
+     */
+    public function course(): BelongsTo
     {
-        return \Modules\NPS\Database\factories\NPSFormFactory::new();
+        return $this->belongsTo(Course::class);
+    }
+
+     /**
+     * @return BelongsTo
+     */
+    public function student(): BelongsTo
+    {
+        return $this->belongsTo(Student::class);
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function batch(): BelongsTo
+    {
+        return $this->belongsTo(CourseBatch::class);
+    }
+    /**
+     * @return BelongsTo
+     */
+    public function enrollmentId(): BelongsTo
+    {
+        return $this->belongsTo(Enrollment::class);
     }
 }

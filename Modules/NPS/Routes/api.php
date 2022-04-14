@@ -8,4 +8,5 @@ Route::middleware(['auth:sanctum', 'json.response'])
         // Route::apiResource('nps', 'NPSController');
 
         Route::get('/nps/reasons', [ NPSController::class, 'getNPSFormReason'])->name('nps.reasons');
+        Route::get('/nps/surveyData/{id}', [ NPSController::class, 'getSurveyData'])->name('nps.surveyData');
     });
