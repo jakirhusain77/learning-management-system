@@ -29,7 +29,11 @@ use Modules\CourseFaq\Repositories\Classes\CourseFaqRepository;
 use Modules\CourseFaq\Repositories\Interfaces\CourseFaqRepositoryInterface;
 use Modules\CoursePlanType\Repositories\Classes\CoursePlanTypeRepository;
 use Modules\CoursePlanType\Repositories\Interfaces\CoursePlanTypeRepositoryInterface;
+use Modules\Enrollment\Repositories\Classes\EnrollmentQuestionAnswerRepository;
+use Modules\Enrollment\Repositories\Classes\EnrollmentQuestionRepository;
 use Modules\Enrollment\Repositories\Classes\EnrollmentRepository;
+use Modules\Enrollment\Repositories\Interfaces\EnrollmentQuestionAnswerRepositoryInterface;
+use Modules\Enrollment\Repositories\Interfaces\EnrollmentQuestionRepositoryInterface;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\InternalNotes\Repositories\Classes\InternalNotesHistoryRepository;
 use Modules\InternalNotes\Repositories\Classes\StudentInternalNotesRepository;
@@ -159,6 +163,14 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             EnrollmentRepositoryInterface::class,
             EnrollmentRepository::class
+        );
+        $this->app->bind(
+            EnrollmentQuestionRepositoryInterface::class,
+            EnrollmentQuestionRepository::class
+        );
+        $this->app->bind(
+            EnrollmentQuestionAnswerRepositoryInterface::class,
+            EnrollmentQuestionAnswerRepository::class
         );
         $this->app->bind(
             StudentAssignmentRepositoryInterface::class,
