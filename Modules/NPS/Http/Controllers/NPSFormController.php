@@ -24,9 +24,18 @@ class NPSFormController extends Controller
      */
     public function index() : AnonymousResourceCollection
     {
-        // return $this->apiResponse($this->npsFormRepo->getList());
         return NPSFormResource::collection(
             $this->npsFormRepo->getList()
+        );
+    }
+
+    /**
+     * @return AnonymousResourceCollection
+     */
+    public function search(): AnonymousResourceCollection
+    {
+        return NPSFormResource::collection(
+            $this->npsFormRepo->NPSFormSearch()
         );
     }
 }

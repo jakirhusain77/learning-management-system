@@ -12,4 +12,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
             NPSFormController::class,
             'index'
         ])->name('nps.index');
+        Route::get('nps-search', [
+            NPSFormController::class,
+            'search'
+        ])->name('nps.search');
     });

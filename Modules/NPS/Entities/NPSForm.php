@@ -35,7 +35,7 @@ class NPSForm extends Model
      */
     public function student() : BelongsTo
     {
-        return $this->belongsTo(Student::class, 'id');
+        return $this->belongsTo(Student::class, 'student_id');
     }
 
     /**
@@ -43,7 +43,7 @@ class NPSForm extends Model
      */
     public function enrollment() : BelongsTo
     {
-        return $this->belongsTo(Enrollment::class, 'id');
+        return $this->belongsTo(Enrollment::class, 'enrollment_id');
     }
 
     /**
@@ -51,7 +51,7 @@ class NPSForm extends Model
      */
     public function course() : BelongsTo
     {
-        return $this->belongsTo(Course::class, 'id');
+        return $this->belongsTo(Course::class, 'course_id');
     }
 
     /**
@@ -59,6 +59,6 @@ class NPSForm extends Model
      */
     public function batch() : BelongsTo
     {
-        return $this->belongsTo(CourseBatch::class, 'id');
+        return $this->belongsTo(CourseBatch::class, 'batch_id');
     }
 }

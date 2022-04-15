@@ -93,6 +93,6 @@ class Student extends Model
      */
     public function npsform() : HasMany
     {
-        return $this->hasMany(NPSForm::class, 'student_id');
+        return $this->hasMany(NPSForm::class, 'id');
     }
 }
