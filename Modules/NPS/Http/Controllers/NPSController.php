@@ -4,6 +4,7 @@ namespace Modules\NPS\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Modules\NPS\Http\Requests\StoreNPSRequest;
 use Modules\NPS\Http\Resources\NPSFormResource;
@@ -13,7 +14,15 @@ class NPSController extends Controller
 {
     use NPSTrait;
 
-
+    /**
+     * @return AnonymousResourceCollection
+     */
+    public function index(): AnonymousResourceCollection
+    {
+        return NPSFormResource::collection(
+            $this->NPSFormRepository->allWithSearch()
+        );
+    }
 
      /**
      * @param StoreNPSRequest $request

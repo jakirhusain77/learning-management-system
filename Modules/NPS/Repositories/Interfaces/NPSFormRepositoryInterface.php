@@ -2,6 +2,8 @@
 
 namespace Modules\NPS\Repositories\Interfaces;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+
 interface NPSFormRepositoryInterface
 {
   /**
@@ -19,4 +21,16 @@ interface NPSFormRepositoryInterface
      * @return mixed
      */
     public function checkIfDuplicate($id,$survey_type,$course_id,$batch_id): mixed;
+
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @param int $count
+     * @return LengthAwarePaginator
+     */
+    public function allWithSearch(
+      array $columns = ['*'],
+      array $relations = [],
+      int $count = 15
+  ): LengthAwarePaginator;
 }

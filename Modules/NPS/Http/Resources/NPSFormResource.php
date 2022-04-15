@@ -21,7 +21,7 @@ class NPSFormResource extends JsonResource
         return [
             $this->merge(
                 Arr::except(parent::toArray($request), [
-                    'created_at',
+                    // 'created_at',
                     'updated_at'
                 ])
             ),
