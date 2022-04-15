@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
+use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentQuestionAnswerRepositoryInterface;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentQuestionRepositoryInterface;
 use Modules\Student\Emails\StudentPasswordGeneration;
@@ -119,6 +120,23 @@ trait StudentTrait
     }
 
     /**
+     * @param Student $student
+     * @return JsonResponse
+     */
+    public function show_enrollments(Student $student): JsonResponse
+    {
+        return apiResponse([
+            'enrollments' => EnrollmentResource::collection(
+                $this->studentSimpleEnrollment($student)
+            ),
+            'packages' => $this->studentPackageEnrollmentPackageNames($student),
+            'bootcamps' => $this->studentBootcampsEnrollmentBootcampNames(
+                $student
+            )
+        ]);
+    }
+
+    /**
      * @param $request
      * @param $student
      * @return void
@@ -178,6 +196,7 @@ trait StudentTrait
             ->enrollments()
             ->whereNull('package_id')
             ->whereNull('bootcamp_id')
+            ->whereNull('bootcamp_name')
             ->get();
     }
 
@@ -192,9 +211,15 @@ trait StudentTrait
             ->enrollments()
             ->whereNotNull('package_id')
             ->whereNull('bootcamp_id')
-            ->get('package_id')
-            ->map(function ($student) {
-                return $student->package->name;
+            ->whereNull('bootcamp_name')
+            ->whereNull('batch_id')
+            ->get(['package_id', 'created_at'])
+            ->map(function ($enrollment) {
+                return [
+                    'package_name' => $enrollment->package->name,
+                    'package_id' => $enrollment->package->id,
+                    'package_assign_date' => $enrollment->created_at->diffForHumans()
+                ];
             })
             ->unique();
     }
@@ -210,8 +235,14 @@ trait StudentTrait
             ->enrollments()
             ->whereNotNull('bootcamp_id')
             ->whereNull('package_id')
-            ->get('bootcamp_name')
-            ->pluck('bootcamp_name')
-            ->unique();
+            ->get(['bootcamp_id', 'bootcamp_name', 'created_at'])
+            ->map(function ($enrollment) {
+                return [
+                    'bootcamp_id' => $enrollment->bootcamp_id,
+                    'bootcamp_name' => $enrollment->bootcamp_name,
+                    'bootcamp_assign_date' => $enrollment->created_at->diffForHumans()
+                ];
+            })
+            ->unique('bootcamp_id');
     }
 }
