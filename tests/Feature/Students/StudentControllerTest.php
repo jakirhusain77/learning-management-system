@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Mail;
 use Laravel\Sanctum\Sanctum;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\Package\Entities\Package;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
 use Tests\TestCase;
@@ -213,6 +214,64 @@ class StudentControllerTest extends TestCase
         $this->assertNotNull('data.enrollments');
         $this->assertNotNull('data.packages');
         $this->assertNotNull('data.bootcamp');
+        $this->assertEquals('Success', $response->json('message'));
+        $this->assertEquals('success', $response->json('status'));
+    }
+
+    /**
+     * @test
+     */
+    public function itListsAllTheStudentPackageEnrollments(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $package = Package::factory()->create();
+        $student = Student::factory()->create();
+        // Package Enrollments
+        Enrollment::factory()
+            ->count(4)
+            ->create([
+                'student_id' => $student->id,
+                'batch_id' => null,
+                'bootcamp_name' => null,
+                'bootcamp_id' => null,
+                'package_id' => $package->id
+            ]);
+        $response = $this->get(
+            route('students.package.enrollments', [$package->id, $student->id])
+        );
+        $response
+            ->assertOk()
+            ->assertJsonCount(4, 'data.enrollments')
+            ->assertJsonPath('data.enrollments.0.package.id', $package->id);
+        $this->assertNotNull('data.enrollments');
+        $this->assertEquals('Success', $response->json('message'));
+        $this->assertEquals('success', $response->json('status'));
+    }
+
+    /**
+     * @test
+     */
+    public function itListsAllTheStudentBootcampEnrollments(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $student = Student::factory()->create();
+        // Bootcamp Enrollments
+        Enrollment::factory()
+            ->count(4)
+            ->create([
+                'student_id' => $student->id,
+                'package_id' => null,
+                'bootcamp_id' => 100,
+                'bootcamp_name' => 'test 1'
+            ]);
+        $response = $this->get(
+            route('students.bootcamp.enrollments', [100, $student->id])
+        );
+        $response
+            ->assertOk()
+            ->assertJsonCount(4, 'data.enrollments')
+            ->assertJsonPath('data.enrollments.0.bootcamp_id', 100);
+        $this->assertNotNull('data.enrollments');
         $this->assertEquals('Success', $response->json('message'));
         $this->assertEquals('success', $response->json('status'));
     }

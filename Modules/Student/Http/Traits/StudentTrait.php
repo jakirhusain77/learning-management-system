@@ -13,6 +13,7 @@ use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentQuestionAnswerRepositoryInterface;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentQuestionRepositoryInterface;
+use Modules\Package\Entities\Package;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
 use Modules\Student\Http\Resources\StudentCustomSearchResource;
@@ -137,6 +138,104 @@ trait StudentTrait
     }
 
     /**
+     * @param Student $student
+     * @return Collection
+     */
+    protected function studentSimpleEnrollment(Student $student): Collection
+    {
+        return $student
+            ->enrollments()
+            ->whereNull('package_id')
+            ->whereNull('bootcamp_id')
+            ->whereNull('bootcamp_name')
+            ->get();
+    }
+
+    /**
+     * @param Student $student
+     * @return Collection|\Illuminate\Support\Collection
+     */
+    protected function studentPackageEnrollmentPackageNames(
+        Student $student
+    ): Collection|\Illuminate\Support\Collection {
+        return $student
+            ->enrollments()
+            ->whereNotNull('package_id')
+            ->whereNull('bootcamp_id')
+            ->whereNull('bootcamp_name')
+            ->whereNull('batch_id')
+            ->get(['package_id', 'created_at'])
+            ->map(function ($enrollment) {
+                return [
+                    'package_name' => $enrollment->package->name,
+                    'package_id' => $enrollment->package->id,
+                    'package_assign_date' => $enrollment->created_at
+                ];
+            })
+            ->unique();
+    }
+
+    /**
+     * @param Student $student
+     * @return \Illuminate\Support\Collection
+     */
+    protected function studentBootcampsEnrollmentBootcampNames(
+        Student $student
+    ): \Illuminate\Support\Collection {
+        return $student
+            ->enrollments()
+            ->whereNotNull('bootcamp_id')
+            ->whereNull('package_id')
+            ->get(['bootcamp_id', 'bootcamp_name', 'created_at'])
+            ->map(function ($enrollment) {
+                return [
+                    'bootcamp_id' => $enrollment->bootcamp_id,
+                    'bootcamp_name' => $enrollment->bootcamp_name,
+                    'bootcamp_assign_date' => $enrollment->created_at
+                ];
+            })
+            ->unique('bootcamp_id');
+    }
+
+    /**
+     * @param Package $package
+     * @param Student $student
+     * @return JsonResponse
+     */
+    public function show_package_enrollments(
+        Package $package,
+        Student $student
+    ): JsonResponse {
+        return apiResponse([
+            'enrollments' => EnrollmentResource::collection(
+                $student
+                    ->enrollments()
+                    ->where('package_id', $package->id)
+                    ->get()
+            )
+        ]);
+    }
+
+    /**
+     * @param int $bootcamp
+     * @param Student $student
+     * @return JsonResponse
+     */
+    public function show_bootcamp_enrollments(
+        int $bootcamp,
+        Student $student
+    ): JsonResponse {
+        return apiResponse([
+            'enrollments' => EnrollmentResource::collection(
+                $student
+                    ->enrollments()
+                    ->where('bootcamp_id', $bootcamp)
+                    ->get()
+            )
+        ]);
+    }
+
+    /**
      * @param $request
      * @param $student
      * @return void
@@ -184,65 +283,5 @@ trait StudentTrait
             }
             $student->tags()->sync($tagIds->all());
         }
-    }
-
-    /**
-     * @param Student $student
-     * @return Collection
-     */
-    protected function studentSimpleEnrollment(Student $student): Collection
-    {
-        return $student
-            ->enrollments()
-            ->whereNull('package_id')
-            ->whereNull('bootcamp_id')
-            ->whereNull('bootcamp_name')
-            ->get();
-    }
-
-    /**
-     * @param Student $student
-     * @return Collection|\Illuminate\Support\Collection
-     */
-    protected function studentPackageEnrollmentPackageNames(
-        Student $student
-    ): Collection|\Illuminate\Support\Collection {
-        return $student
-            ->enrollments()
-            ->whereNotNull('package_id')
-            ->whereNull('bootcamp_id')
-            ->whereNull('bootcamp_name')
-            ->whereNull('batch_id')
-            ->get(['package_id', 'created_at'])
-            ->map(function ($enrollment) {
-                return [
-                    'package_name' => $enrollment->package->name,
-                    'package_id' => $enrollment->package->id,
-                    'package_assign_date' => $enrollment->created_at->diffForHumans()
-                ];
-            })
-            ->unique();
-    }
-
-    /**
-     * @param Student $student
-     * @return \Illuminate\Support\Collection
-     */
-    protected function studentBootcampsEnrollmentBootcampNames(
-        Student $student
-    ): \Illuminate\Support\Collection {
-        return $student
-            ->enrollments()
-            ->whereNotNull('bootcamp_id')
-            ->whereNull('package_id')
-            ->get(['bootcamp_id', 'bootcamp_name', 'created_at'])
-            ->map(function ($enrollment) {
-                return [
-                    'bootcamp_id' => $enrollment->bootcamp_id,
-                    'bootcamp_name' => $enrollment->bootcamp_name,
-                    'bootcamp_assign_date' => $enrollment->created_at->diffForHumans()
-                ];
-            })
-            ->unique('bootcamp_id');
     }
 }

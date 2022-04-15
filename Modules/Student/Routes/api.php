@@ -26,5 +26,13 @@ Route::middleware(['auth:sanctum', 'json.response'])
             StudentController::class,
             'show_enrollments'
         ])->name('students.enrollments');
+        Route::get('/students/package/{package}/enrollments/{student}', [
+            StudentController::class,
+            'show_package_enrollments'
+        ])->name('students.package.enrollments');
+        Route::get('/students/bootcamp/{bootcamp}/enrollments/{student}', [
+            StudentController::class,
+            'show_bootcamp_enrollments'
+        ])->name('students.bootcamp.enrollments');
         Route::apiResource('students', 'StudentController');
     });
