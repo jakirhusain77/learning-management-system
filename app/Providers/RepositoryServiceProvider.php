@@ -63,6 +63,8 @@ use Modules\User\Repositories\Interfaces\JobRoleMappingRepositoryInterface;
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 use Modules\User\Repositories\RepositoryClasses\JobRoleMappingRepository;
 use Modules\User\Repositories\RepositoryClasses\UserRepository;
+use Modules\NPS\Repositories\Interfaces\NPSFormRepositoryInterface;
+use Modules\NPS\Repositories\Classes\NPSFormRepository;
 
 class RepositoryServiceProvider extends ServiceProvider
 {
@@ -183,6 +185,10 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             CountryRepositoryInterface::class,
             CountryRepository::class
+        );
+        $this->app->bind(
+            NPSFormRepositoryInterface::class,
+            NPSFormRepository::class
         );
     }
 

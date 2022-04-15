@@ -2,14 +2,14 @@
 
 use App\Models\User;
 use Illuminate\Support\Facades\Route;
-use Modules\NPS\Http\Controllers\NPSController;
+use Modules\NPS\Http\Controllers\NPSFormController;
 
 
 Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
     ->group(function () {
-        Route::get('/val', [
-            NPSController::class,
+        Route::get('npsform', [
+            NPSFormController::class,
             'index'
         ])->name('nps.index');
     });

@@ -45,4 +45,12 @@ class CourseBatch extends Model
     {
         return $this->hasMany(Enrollment::class, 'batch_id');
     }
+
+    /**
+     * @return HasMany
+     */
+    public function npsform() : HasMany
+    {
+        return $this->hasMany(NPSForm::class, 'batch_id');
+    }
 }
