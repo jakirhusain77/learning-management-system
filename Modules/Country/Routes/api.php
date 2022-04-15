@@ -10,4 +10,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
             CountryController::class,
             'search'
         ])->name('countries.search');
+
+        Route::apiResource('countries', 'CountryController');
+
     });

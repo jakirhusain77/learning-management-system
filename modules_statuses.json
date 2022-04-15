@@ -21,5 +21,6 @@
     "JobRole": true,
     "Country": true,
     "InternalNotes": true,
-    "NPS": true
+    "NPS": true,
+    "State": true
 }

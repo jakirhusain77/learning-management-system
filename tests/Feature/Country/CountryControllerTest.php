@@ -34,4 +34,15 @@ class CountryControllerTest extends TestCase
         $response = $this->get(route('countries.search', ['search' => 'pk']));
         $response->assertOk()->assertJsonCount(2, 'data');
     }
+
+    /**
+     * @test
+     */
+    public function itChecksGetAllCountriesListIsWorking(): void
+    {
+        app(DatabaseSeeder::class)->call(CountrySeeder::class);
+        Sanctum::actingAs(User::factory()->create());
+        $response = $this->get(route('countries.index'));
+        $response->assertOk()->assertJsonCount(239, 'data');
+    }
 }

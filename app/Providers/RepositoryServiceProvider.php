@@ -57,6 +57,8 @@ use Modules\Role\Repositories\Classes\ModelHasRoleRepository;
 use Modules\Role\Repositories\Classes\RoleRepository;
 use Modules\Role\Repositories\Interfaces\ModelHasRoleRepositoryInterface;
 use Modules\Role\Repositories\Interfaces\RoleRepositoryInterface;
+use Modules\State\Repositories\Classes\StateRepository;
+use Modules\State\Repositories\Interfaces\StateRepositoryInterface;
 use Modules\Student\Repositories\Classes\StudentRepository;
 use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 use Modules\StudentAssignment\Repositories\Classes\StudentAssignmentRepository;
@@ -202,6 +204,10 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             CountryRepositoryInterface::class,
             CountryRepository::class
+        );
+        $this->app->bind(
+            StateRepositoryInterface::class,
+            StateRepository::class
         );
     }
 
