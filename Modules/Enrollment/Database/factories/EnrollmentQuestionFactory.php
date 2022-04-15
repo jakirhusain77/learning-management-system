@@ -23,7 +23,7 @@ class EnrollmentQuestionFactory extends Factory
     {
         return [
             'category_type' => ENrollmentQuestion::ENROLLMENT_TYPE,
-            'question' => $this->faker->sentence()
+            'question' => $this->faker->unique()->sentence()
         ];
     }
 }

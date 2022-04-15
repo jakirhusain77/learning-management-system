@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
+use Modules\Enrollment\Repositories\Interfaces\EnrollmentQuestionAnswerRepositoryInterface;
+use Modules\Enrollment\Repositories\Interfaces\EnrollmentQuestionRepositoryInterface;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
 use Modules\Student\Http\Resources\StudentCustomSearchResource;
@@ -20,13 +22,19 @@ trait StudentTrait
 {
     protected StudentRepositoryInterface $studentRepo;
     protected TagRepositoryInterface $tagRepo;
+    private EnrollmentQuestionRepositoryInterface $enrollmentQuestionRepo;
+    private EnrollmentQuestionAnswerRepositoryInterface $enrollmentQuestionAnswerRepo;
 
     public function __construct(
         StudentRepositoryInterface $studentRepo,
-        TagRepositoryInterface $tagRepo
+        TagRepositoryInterface $tagRepo,
+        EnrollmentQuestionRepositoryInterface $enrollmentQuestionRepo,
+        EnrollmentQuestionAnswerRepositoryInterface $enrollmentQuestionAnswerRepo
     ) {
         $this->studentRepo = $studentRepo;
         $this->tagRepo = $tagRepo;
+        $this->enrollmentQuestionRepo = $enrollmentQuestionRepo;
+        $this->enrollmentQuestionAnswerRepo = $enrollmentQuestionAnswerRepo;
     }
 
     /**
@@ -84,6 +92,29 @@ trait StudentTrait
     {
         return apiResponse([
             'profile' => StudentResource::make($student)
+        ]);
+    }
+
+    /**
+     * @param Student $student
+     * @return JsonResponse
+     */
+    public function show_enrollment_form_data(Student $student): JsonResponse
+    {
+        $questions = $this->enrollmentQuestionRepo->allWithOutPagination();
+        return apiResponse([
+            'enrollment_form_data' => $questions->map(function ($question) use (
+                $student
+            ) {
+                return [
+                    'question' => $question->question,
+                    'answer' => $this->enrollmentQuestionAnswerRepo->specificStudentWithSpecificQuestion(
+                        $student->id,
+                        $question->id,
+                        ['is_other', 'answer']
+                    )
+                ];
+            })
         ]);
     }
 
@@ -154,8 +185,9 @@ trait StudentTrait
      * @param Student $student
      * @return Collection|\Illuminate\Support\Collection
      */
-    protected function studentPackageEnrollmentPackageNames(Student $student)
-    {
+    protected function studentPackageEnrollmentPackageNames(
+        Student $student
+    ): Collection|\Illuminate\Support\Collection {
         return $student
             ->enrollments()
             ->whereNotNull('package_id')

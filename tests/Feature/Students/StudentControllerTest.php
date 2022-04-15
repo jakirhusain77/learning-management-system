@@ -155,6 +155,24 @@ class StudentControllerTest extends TestCase
     /**
      * @test
      */
+    public function itListsAllTheStudentEnrollmentFormDataQuestionsAndAnswers(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $student = Student::factory()
+            ->hasEnrollmentQuestionAnswers(3)
+            ->create();
+        $response = $this->get(
+            route('students.enrollment-form-data', $student->id)
+        );
+        $response->assertOk()->assertJsonCount(3, 'data.enrollment_form_data');
+        $this->assertNotNull('data.enrollment_form_data.0.answer');
+        $this->assertEquals('Success', $response->json('message'));
+        $this->assertEquals('success', $response->json('status'));
+    }
+
+    /**
+     * @test
+     */
     public function itCheckThatStudentCanBeStoredWithPassword(): void
     {
         Sanctum::actingAs(User::factory()->create());
