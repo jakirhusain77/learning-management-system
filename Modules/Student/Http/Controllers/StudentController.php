@@ -3,7 +3,6 @@
 namespace Modules\Student\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
@@ -37,7 +36,7 @@ class StudentController extends Controller
      */
     public function show(Student $student): JsonResponse
     {
-        return $this->apiResponse([
+        return apiResponse([
             'student' => StudentResource::make($student),
             'enrollment_form_data' => $student
                 ->enrollmentQuestionAnswers()
@@ -87,7 +86,7 @@ class StudentController extends Controller
             return $student;
         });
 
-        return $this->apiResponse(
+        return apiResponse(
             [
                 'student' => StudentResource::make($student->fresh())
             ],
@@ -105,7 +104,7 @@ class StudentController extends Controller
     public function update(UpdateStudentRequest $request, $id): JsonResponse
     {
         if (!($student = $this->studentRepo->findById($id))) {
-            return $this->apiResponse([], 'Student Not Found', 'error', 404);
+            return apiResponse([], 'Student Not Found', 'error', 404);
         }
         $request->request->add(['updated_by' => auth()->user()->id]);
         DB::transaction(function () use ($student, $request, $id) {
@@ -119,7 +118,7 @@ class StudentController extends Controller
             }
         });
 
-        return $this->apiResponse(
+        return apiResponse(
             [
                 'student' => StudentResource::make($student->fresh())
             ],
@@ -135,12 +134,12 @@ class StudentController extends Controller
     public function destroy($id): JsonResponse
     {
         if (!($student = $this->studentRepo->findById($id))) {
-            return $this->apiResponse([], 'Student Not Found', 'error', 404);
+            return apiResponse([], 'Student Not Found', 'error', 404);
         }
         DB::transaction(function () use ($id, $student) {
             $student->tags()->sync([]);
             $this->studentRepo->delete($id);
         });
-        return $this->apiResponse([], 'Student deleted successfully');
+        return apiResponse([], 'Student deleted successfully');
     }
 }

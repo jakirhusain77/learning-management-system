@@ -13,6 +13,7 @@ use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
 use Modules\Student\Http\Resources\StudentCustomSearchResource;
+use Modules\Student\Http\Resources\StudentResource;
 use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 
 trait StudentTrait
@@ -33,7 +34,7 @@ trait StudentTrait
      */
     public function search(): JsonResponse
     {
-        return $this->apiResponse($this->studentRepo->searchStudents());
+        return apiResponse($this->studentRepo->searchStudents());
     }
 
     /**
@@ -73,6 +74,17 @@ trait StudentTrait
         return StudentCustomSearchResource::collection(
             $this->studentRepo->searchStudentsWithCustomResponse()
         );
+    }
+
+    /**
+     * @param Student $student
+     * @return JsonResponse
+     */
+    public function show_profile(Student $student): JsonResponse
+    {
+        return apiResponse([
+            'profile' => StudentResource::make($student)
+        ]);
     }
 
     /**

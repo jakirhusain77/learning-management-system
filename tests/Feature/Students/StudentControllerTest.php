@@ -101,6 +101,60 @@ class StudentControllerTest extends TestCase
     /**
      * @test
      */
+    public function itGivesBackStudentProfile(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $student = Student::factory()->create();
+        $response = $this->get(route('students.profile.show', $student->id));
+        $response->assertOk();
+        $this->assertNotNull($response->json('data.profile'));
+        $this->assertEquals('success', $response->json('status'));
+        $this->assertEquals($student->id, $response->json('data.profile.id'));
+        $this->assertEquals(
+            $student->reg_code,
+            $response->json('data.profile.reg_code')
+        );
+        $this->assertEquals(
+            $student->email,
+            $response->json('data.profile.email')
+        );
+        $this->assertEquals(
+            $student->phone,
+            $response->json('data.profile.phone')
+        );
+        $this->assertEquals(
+            $student->date_of_birth,
+            $response->json('data.profile.date_of_birth')
+        );
+        $this->assertEquals(
+            $student->address,
+            $response->json('data.profile.address')
+        );
+        $this->assertEquals(
+            $student->gender,
+            $response->json('data.profile.gender')
+        );
+        $this->assertEquals(
+            $student->linked_in_link,
+            $response->json('data.profile.linked_in_link')
+        );
+        $this->assertEquals(
+            $student->city,
+            $response->json('data.profile.city')
+        );
+        $this->assertEquals(
+            $student->state,
+            $response->json('data.profile.state')
+        );
+        $this->assertEquals(
+            $student->country,
+            $response->json('data.profile.country')
+        );
+    }
+
+    /**
+     * @test
+     */
     public function itCheckThatStudentCanBeStoredWithPassword(): void
     {
         Sanctum::actingAs(User::factory()->create());
