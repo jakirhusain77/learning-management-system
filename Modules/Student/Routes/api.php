@@ -13,5 +13,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             StudentController::class,
             'search'
         ])->name('students.search');
+        Route::get('/students/profile/{student}', [
+            StudentController::class,
+            'show_profile'
+        ])->name('students.profile.show');
         Route::apiResource('students', 'StudentController');
     });
