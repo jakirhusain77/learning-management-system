@@ -75,7 +75,9 @@ class StudentControllerTest extends TestCase
             ->count(2)
             ->create([
                 'student_id' => $student->id,
-                'package_id' => null
+                'batch_id' => null,
+                'bootcamp_name' => null,
+                'bootcamp_id' => null
             ]);
 
         // Bootcamp Enrollments
@@ -83,8 +85,7 @@ class StudentControllerTest extends TestCase
             ->count(2)
             ->create([
                 'student_id' => $student->id,
-                'bootcamp_name' => null,
-                'bootcamp_id' => null
+                'package_id' => null
             ]);
         $response = $this->get(route('students.show', $student->id));
 
@@ -166,6 +167,52 @@ class StudentControllerTest extends TestCase
         );
         $response->assertOk()->assertJsonCount(3, 'data.enrollment_form_data');
         $this->assertNotNull('data.enrollment_form_data.0.answer');
+        $this->assertEquals('Success', $response->json('message'));
+        $this->assertEquals('success', $response->json('status'));
+    }
+
+    /**
+     * @test
+     */
+    public function itListsAllTheStudentSimplePackageAndBootcampEnrollments(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $student = Student::factory()->create();
+        // Simple course enrollments
+        Enrollment::factory()
+            ->count(2)
+            ->create([
+                'student_id' => $student->id,
+                'package_id' => null,
+                'bootcamp_name' => null,
+                'bootcamp_id' => null
+            ]);
+        // Package Enrollments
+        Enrollment::factory()
+            ->count(2)
+            ->create([
+                'student_id' => $student->id,
+                'batch_id' => null,
+                'bootcamp_name' => null,
+                'bootcamp_id' => null
+            ]);
+
+        // Bootcamp Enrollments
+        Enrollment::factory()
+            ->count(2)
+            ->create([
+                'student_id' => $student->id,
+                'package_id' => null
+            ]);
+        $response = $this->get(route('students.enrollments', $student->id));
+        $response
+            ->assertOk()
+            ->assertJsonCount(2, 'data.enrollments')
+            ->assertJsonCount(2, 'data.packages')
+            ->assertJsonCount(2, 'data.bootcamps');
+        $this->assertNotNull('data.enrollments');
+        $this->assertNotNull('data.packages');
+        $this->assertNotNull('data.bootcamp');
         $this->assertEquals('Success', $response->json('message'));
         $this->assertEquals('success', $response->json('status'));
     }

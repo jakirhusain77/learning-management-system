@@ -22,5 +22,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             StudentController::class,
             'show_enrollment_form_data'
         ])->name('students.enrollment-form-data');
+        Route::get('/students/enrollments/{student}', [
+            StudentController::class,
+            'show_enrollments'
+        ])->name('students.enrollments');
         Route::apiResource('students', 'StudentController');
     });
