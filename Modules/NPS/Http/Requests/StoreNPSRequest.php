@@ -3,6 +3,8 @@
 namespace Modules\NPS\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Modules\NPS\Entities\NPSForm;
 
 class StoreNPSRequest extends FormRequest
 {
@@ -16,12 +18,13 @@ class StoreNPSRequest extends FormRequest
         return [
             'rating' => ['required', 'string', 'max:255'],
             'answer' => ['required', 'string', 'max:255'],
-            'enrollId' => ['required'],
-            'student_id' => ['required'],
-            'courseId' => ['required'],
-            'batchId' => ['required'],
-            'reason'=> ['required'],
-            'surveyType' => ['required']       
+            'enrollment_id' => ['required',"exists:enrollments,id"],
+            'student_id' => ['required',"exists:students,id"],
+            'course_id' => ['required',"exists:courses,id"],
+            'batch_id' => ['required',"exists:course_batches,id"],
+            'reasons'=> ['required','array'],
+            'reasons.*' => ['exists:nps_form_reason,id'],
+            'survey_type' => ['required',Rule::in([NPSForm::SURVEY_TYPE_1, NPSForm::SURVEY_TYPE_2])]       
         ];
     }
 

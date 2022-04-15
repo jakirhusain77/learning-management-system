@@ -2,13 +2,19 @@
 
 namespace Modules\NPS\Entities;
 
+use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Modules\NPS\Database\factories\NPSFormReasonFactory;
 
 class NPSFormReason extends Model
 {
+    use HasFactory;
 
     protected $fillable = [];
     protected $table = 'nps_form_reason';
 
-
+    protected static function newFactory()
+    {
+        return NPSFormReasonFactory::new();
+    }
 }

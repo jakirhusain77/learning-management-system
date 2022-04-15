@@ -10,7 +10,8 @@ class NPSFormReasonMaping extends Model
     use HasFactory;
 
    
-    protected $fillable = 'nps_id';
+    protected $guarded = [];
+    protected $table = 'nps_form_reason_maping';
     
   
 }

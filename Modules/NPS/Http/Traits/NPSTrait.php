@@ -75,25 +75,6 @@ trait NPSTrait
         );
 
         $allreasons = $this->getNPSFormReason();
-        $res = [
-            'status' => 1,
-            'survey_status' => NPSForm::SURVEY_TYPE_1,
-            'name' => $surveyData->student->full_name,
-            'Email' => $surveyData->student->email,
-            'courseName' => $surveyData->course->course_name
-                ? $surveyData->course->course_name
-                : '',
-            'batchName' => $surveyData->batch->batch_date
-                ? $surveyData->batch->batch_date
-                : '',
-            'course_id' => $surveyData->course->course_id
-                ? $surveyData->course->id
-                : '',
-            'batch_id' => $surveyData->batch->id ? $surveyData->batch->id : '',
-            'enrollId' => $surveyData->id ? $surveyData->id : '',
-            'resones' => $allreasons,
-            'message' => ''
-        ];
 
         if (
             $surveyData->enrollment_code_created_at &&
