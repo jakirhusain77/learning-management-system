@@ -14,6 +14,31 @@ class NPSController extends Controller
      */
     public function index()
     {
+        return response([
+            "totalEligible"     => 56,
+            "totalSubmitted"    => "9 (16.07%)",
+            "countPro"          => "3(33.33%)",
+            "countPassive"      => "3(33.33%)",
+            "countDetractor"    => "3(33.33%)",
+            "nps"               => 0,
+            "allData"           => [
+                ["Number", "Count", "{role: \"style\"}"], 
+                [0, 0, "color:#f5685a"], 
+                [1, 0, "color:#f5685a"],
+                [2, 0, "color:#f5685a"],
+                [3, 0, "color:#f5685a"],
+                [4, 2, "color:#f5685a"],
+                [5, 0, "color:#f5685a"],
+                [6, 1, "color:#f5685a"],
+                [7, 3, "color:#f5685a"],
+                [8, 0, "color:#f5685a"],
+                [9, 1, "color:#f5685a"],
+                [10, 2, "color:#f5685a"],
+            ]
+        ]);
+        return response([
+            
+        ]);
         return view('nps::index');
     }
 
