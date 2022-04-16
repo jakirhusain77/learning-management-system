@@ -2,10 +2,8 @@
 
 namespace Modules\NPS\Http\Traits;
 
-use DB;
 use Illuminate\Http\JsonResponse;
 use Modules\NPS\Entities\NPSForm;
-use Modules\NPS\Repositories\Interfaces\NPSFormRepositoryInterface;
 
 trait NPSTrait{
 
@@ -41,7 +39,7 @@ trait NPSTrait{
                     }
                 }
             }
-            array_push($allData, [$i, $val]);
+            array_push($allData, [$i, $val]); // main array generating from here
             $val = 0;
         }
 
