@@ -67,6 +67,10 @@ use Modules\Student\Repositories\Classes\StudentRepository;
 use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 use Modules\StudentAssignment\Repositories\Classes\StudentAssignmentRepository;
 use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
+use Modules\StudentDegree\Repositories\Classes\StudentDegreeRepository;
+use Modules\StudentDegree\Repositories\Interfaces\StudentDegreeRepositoryInterface;
+use Modules\StudentUniversity\Repositories\Classes\StudentUniversityRepository;
+use Modules\StudentUniversity\Repositories\Interfaces\StudentUniversityRepositoryInterface;
 use Modules\Topic\Repositories\Classes\TopicDocDetailRepository;
 use Modules\Topic\Repositories\Classes\TopicRepository;
 use Modules\Topic\Repositories\Interfaces\TopicDocDetailRepositoryInterface;
@@ -220,6 +224,14 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             StateRepositoryInterface::class,
             StateRepository::class
+        );
+        $this->app->bind(
+            StudentUniversityRepositoryInterface::class,
+            StudentUniversityRepository::class
+        );
+        $this->app->bind(
+            StudentDegreeRepositoryInterface::class,
+            StudentDegreeRepository::class
         );
     }
 
