@@ -32,7 +32,8 @@ class DatabaseSeeder extends Seeder
             StudentSeeder::class,
             EnrollmentSeeder::class,
             StudentAssignmentSeeder::class,
-            ResultSeeder::class
+            ResultSeeder::class,
+            EnrollmentQuestionSeeder::class
         ]);
     }
 }

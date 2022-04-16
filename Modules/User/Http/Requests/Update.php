@@ -45,6 +45,13 @@ class Update extends FormRequest
                 'max:255',
                 Rule::unique('users', 'email')->ignore($this->input('user_id'))
             ],
+            'calendly_link' => [
+                'nullable',
+                'url',
+                Rule::unique('users', 'calendly_link')->ignore(
+                    $this->input('user_id')
+                )
+            ],
             'country_id' => ['nullable', 'exists:countries,id'],
             'phone' => [
                 'nullable',
