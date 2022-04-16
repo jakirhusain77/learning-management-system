@@ -8,10 +8,13 @@ use Illuminate\Http\Request;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\NPS\Http\Resources\NPSFormResource;
+use Modules\NPS\Http\Traits\NPSTrait;
 use Modules\NPS\Repositories\Interfaces\NPSFormRepositoryInterface;
 
 class NPSFormController extends Controller
 {
+    use NPSTrait;
+    
     private NPSFormRepositoryInterface $npsFormRepo;
 
     public function __construct(NPSFormRepositoryInterface $npsFormRepo)

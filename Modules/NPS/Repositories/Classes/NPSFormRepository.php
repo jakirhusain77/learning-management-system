@@ -41,8 +41,10 @@ NPSFormRepositoryInterface
     }
 
     /**
-     * @param array $columns
-     * @return \Illuminate\Support\Collection
+     * @param array|string[] $columns
+     * @param array $relations
+     * @param int $count
+     * @return LengthAwarePaginator
      */
     public function NPSFormSearch(
         array $columns = ['*'],
