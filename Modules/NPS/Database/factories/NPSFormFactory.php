@@ -34,7 +34,7 @@ class NPSFormFactory extends Factory
                                     NPSForm::SURVEY_TYPE_1,
                                     NPSForm::SURVEY_TYPE_2
                                 ]),
-            'rating'        => $this->faker->numberBetween(1, 10),
+            'rating'        => $this->faker->numberBetween(0, 10),
             'reason'        => $this->faker->text(200),
             'experience'    => $this->faker->text(120),
             'suggestions'   => $this->faker->text(80),
