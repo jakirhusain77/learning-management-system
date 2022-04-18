@@ -36,6 +36,8 @@ class DatabaseSeeder extends Seeder
             NPSFormSeeder::class,
             NPSFormReasonSeeder::class,
             NPSFormReasonMapingSeeder::class,
+            EnrollmentQuestionSeeder::class,
+            StateSeeder::class
         ]);
     }
 }

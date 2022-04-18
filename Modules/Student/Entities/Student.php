@@ -12,6 +12,7 @@ use Laravel\Sanctum\HasApiTokens;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\NPS\Entities\NPSForm;
+use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
 use Modules\Result\Entities\Result;
 use Modules\Student\Database\factories\StudentFactory;
 use Spatie\Tags\HasTags;
@@ -93,6 +94,14 @@ class Student extends Model
      */
     public function npsform() : HasMany
     {
-        return $this->hasMany(NPSForm::class, 'id');
+        return $this->hasMany(NPSForm::class, 'student_id');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function enrollmentQuestionAnswers(): HasMany
+    {
+        return $this->hasMany(EnrollmentQuestionAnswer::class, 'student_id');
     }
 }

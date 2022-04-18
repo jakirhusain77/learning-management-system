@@ -2,6 +2,8 @@
 namespace Modules\NPS\Database\factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
+use Modules\NPS\Entities\NPSFormReason;
 
 class NPSFormReasonFactory extends Factory
 {
@@ -10,7 +12,7 @@ class NPSFormReasonFactory extends Factory
      *
      * @var string
      */
-    protected $model = \Modules\NPS\Entities\NPSFormReason::class;
+    protected $model = NPSFormReason::class;
 
     /**
      * Define the model's default state.

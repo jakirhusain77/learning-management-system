@@ -2,8 +2,8 @@
 
 namespace Modules\NPS\Entities;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\Course\Entities\Course;
 use Modules\CourseBatch\Entities\CourseBatch;
@@ -20,45 +20,45 @@ class NPSForm extends Model
      *
      * @var string
      */
-    protected $table = 'nps_form';
 
     public const SURVEY_TYPE_1 = 'one_month';
     public const SURVEY_TYPE_2 = 'completed';
-    
+    protected $table = 'nps_form';
+    protected $guarded = [];
+
     protected static function newFactory()
     {
         return NPSFormFactory::new();
     }
-
+    
     /**
      * @return BelongsTo
      */
-    public function student() : BelongsTo
+    public function course(): BelongsTo
     {
-        return $this->belongsTo(Student::class, 'student_id');
+        return $this->belongsTo(Course::class);
+    }
+
+     /**
+     * @return BelongsTo
+     */
+    public function student(): BelongsTo
+    {
+        return $this->belongsTo(Student::class);
     }
 
     /**
      * @return BelongsTo
      */
-    public function enrollment() : BelongsTo
+    public function batch(): BelongsTo
     {
-        return $this->belongsTo(Enrollment::class, 'enrollment_id');
+        return $this->belongsTo(CourseBatch::class);
     }
-
     /**
      * @return BelongsTo
      */
-    public function course() : BelongsTo
+    public function enrollment(): BelongsTo
     {
-        return $this->belongsTo(Course::class, 'course_id');
-    }
-
-    /**
-     * @return BelongsTo
-     */
-    public function batch() : BelongsTo
-    {
-        return $this->belongsTo(CourseBatch::class, 'batch_id');
+        return $this->belongsTo(Enrollment::class);
     }
 }

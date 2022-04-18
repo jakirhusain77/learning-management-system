@@ -29,7 +29,11 @@ use Modules\CourseFaq\Repositories\Classes\CourseFaqRepository;
 use Modules\CourseFaq\Repositories\Interfaces\CourseFaqRepositoryInterface;
 use Modules\CoursePlanType\Repositories\Classes\CoursePlanTypeRepository;
 use Modules\CoursePlanType\Repositories\Interfaces\CoursePlanTypeRepositoryInterface;
+use Modules\Enrollment\Repositories\Classes\EnrollmentQuestionAnswerRepository;
+use Modules\Enrollment\Repositories\Classes\EnrollmentQuestionRepository;
 use Modules\Enrollment\Repositories\Classes\EnrollmentRepository;
+use Modules\Enrollment\Repositories\Interfaces\EnrollmentQuestionAnswerRepositoryInterface;
+use Modules\Enrollment\Repositories\Interfaces\EnrollmentQuestionRepositoryInterface;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\InternalNotes\Repositories\Classes\InternalNotesHistoryRepository;
 use Modules\InternalNotes\Repositories\Classes\StudentInternalNotesRepository;
@@ -37,6 +41,12 @@ use Modules\InternalNotes\Repositories\Interfaces\InternalNotesHistoryRepository
 use Modules\InternalNotes\Repositories\Interfaces\StudentInternalNotesRepositoryInterface;
 use Modules\JobRole\Repositories\Classes\JobRoleRepository;
 use Modules\JobRole\Repositories\Interfaces\JobRoleRepositoryInterface;
+use Modules\NPS\Repositories\Classes\NPSFormReasonMapinRepository;
+use Modules\NPS\Repositories\Classes\NPSFormReasonRepository;
+use Modules\NPS\Repositories\Classes\NPSFormRepository;
+use Modules\NPS\Repositories\Interfaces\NPSFormReasonMapinRepositoryInterface;
+use Modules\NPS\Repositories\Interfaces\NPSFormReasonRepositoryInterface;
+use Modules\NPS\Repositories\Interfaces\NPSFormRepositoryInterface;
 use Modules\Package\Repositories\Classes\PackageCourseMappingRepository;
 use Modules\Package\Repositories\Classes\PackageRepository;
 use Modules\Package\Repositories\Interfaces\PackageCourseMappingRepositoryInterface;
@@ -51,10 +61,16 @@ use Modules\Role\Repositories\Classes\ModelHasRoleRepository;
 use Modules\Role\Repositories\Classes\RoleRepository;
 use Modules\Role\Repositories\Interfaces\ModelHasRoleRepositoryInterface;
 use Modules\Role\Repositories\Interfaces\RoleRepositoryInterface;
+use Modules\State\Repositories\Classes\StateRepository;
+use Modules\State\Repositories\Interfaces\StateRepositoryInterface;
 use Modules\Student\Repositories\Classes\StudentRepository;
 use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 use Modules\StudentAssignment\Repositories\Classes\StudentAssignmentRepository;
 use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
+use Modules\StudentDegree\Repositories\Classes\StudentDegreeRepository;
+use Modules\StudentDegree\Repositories\Interfaces\StudentDegreeRepositoryInterface;
+use Modules\StudentUniversity\Repositories\Classes\StudentUniversityRepository;
+use Modules\StudentUniversity\Repositories\Interfaces\StudentUniversityRepositoryInterface;
 use Modules\Topic\Repositories\Classes\TopicDocDetailRepository;
 use Modules\Topic\Repositories\Classes\TopicRepository;
 use Modules\Topic\Repositories\Interfaces\TopicDocDetailRepositoryInterface;
@@ -63,8 +79,6 @@ use Modules\User\Repositories\Interfaces\JobRoleMappingRepositoryInterface;
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 use Modules\User\Repositories\RepositoryClasses\JobRoleMappingRepository;
 use Modules\User\Repositories\RepositoryClasses\UserRepository;
-use Modules\NPS\Repositories\Interfaces\NPSFormRepositoryInterface;
-use Modules\NPS\Repositories\Classes\NPSFormRepository;
 
 class RepositoryServiceProvider extends ServiceProvider
 {
@@ -157,10 +171,31 @@ class RepositoryServiceProvider extends ServiceProvider
             StudentInternalNotesRepositoryInterface::class,
             StudentInternalNotesRepository::class
         );
+        $this->app->bind(
+            NPSFormRepositoryInterface::class,
+            NPSFormRepository::class
+        );
+        $this->app->bind(
+            NPSFormReasonRepositoryInterface::class,
+            NPSFormReasonRepository::class
+        );
+
+        $this->app->bind(
+            NPSFormReasonMapinRepositoryInterface::class,
+            NPSFormReasonMapinRepository::class
+        );
 
         $this->app->bind(
             EnrollmentRepositoryInterface::class,
             EnrollmentRepository::class
+        );
+        $this->app->bind(
+            EnrollmentQuestionRepositoryInterface::class,
+            EnrollmentQuestionRepository::class
+        );
+        $this->app->bind(
+            EnrollmentQuestionAnswerRepositoryInterface::class,
+            EnrollmentQuestionAnswerRepository::class
         );
         $this->app->bind(
             StudentAssignmentRepositoryInterface::class,
@@ -187,8 +222,16 @@ class RepositoryServiceProvider extends ServiceProvider
             CountryRepository::class
         );
         $this->app->bind(
-            NPSFormRepositoryInterface::class,
-            NPSFormRepository::class
+            StateRepositoryInterface::class,
+            StateRepository::class
+        );
+        $this->app->bind(
+            StudentUniversityRepositoryInterface::class,
+            StudentUniversityRepository::class
+        );
+        $this->app->bind(
+            StudentDegreeRepositoryInterface::class,
+            StudentDegreeRepository::class
         );
     }
 

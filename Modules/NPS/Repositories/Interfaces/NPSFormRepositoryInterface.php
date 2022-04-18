@@ -3,11 +3,25 @@
 namespace Modules\NPS\Repositories\Interfaces;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Support\Collection;
 
 interface NPSFormRepositoryInterface
 {
+  /**
+     * @param $id
+     * @param $survey_type
+     * @return mixed
+     */
+    public function getNPSData($id,$survey_type): mixed;
+
+    /**
+     * @param $id
+     * @param $course_id
+     * @param $batch_id
+     * @param $survey_type
+     * @return mixed
+     */
+    public function checkIfDuplicate($id,$survey_type,$course_id,$batch_id): mixed;
+
     /**
      * @param array|string[] $columns
      * @param array $relations
@@ -31,4 +45,16 @@ interface NPSFormRepositoryInterface
         array $relations = [],
         int $count = 15
     ): LengthAwarePaginator;
+
+     /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @param int $count
+     * @return LengthAwarePaginator
+     */
+    public function allWithSearch(
+      array $columns = ['*'],
+      array $relations = [],
+      int $count = 15
+  ): LengthAwarePaginator;
 }

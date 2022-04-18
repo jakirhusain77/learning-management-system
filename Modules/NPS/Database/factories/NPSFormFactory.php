@@ -8,7 +8,6 @@ use Modules\Enrollment\Entities\Enrollment;
 use Modules\NPS\Entities\NPSForm;
 use Modules\Student\Entities\Student;
 
-
 class NPSFormFactory extends Factory
 {
     /**

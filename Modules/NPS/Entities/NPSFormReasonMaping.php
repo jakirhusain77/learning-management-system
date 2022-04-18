@@ -16,8 +16,7 @@ class NPSFormReasonMaping extends Model
      * @var string
      */
     protected $table = 'nps_form_reason_maping';
-
-    protected $fillable = [];
+    protected $guarded = [];
     
     protected static function newFactory()
     {

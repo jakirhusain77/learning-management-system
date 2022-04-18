@@ -13,4 +13,10 @@ interface CountryRepositoryInterface
     public function searchCountries(
         array $columns = ['id', 'short', 'common_name', 'name']
     ): Collection;
+
+     /**
+     * @return Collection
+     */
+    public function getAllCountry(): Collection;
+
 }

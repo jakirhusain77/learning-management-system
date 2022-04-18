@@ -4,6 +4,7 @@ namespace Modules\User\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Http\Traits\ActivityLog;
+use App\Models\User;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
@@ -72,6 +73,7 @@ class UserController extends Controller
                     'email',
                     'country_id',
                     'phone',
+                    'calendly_link',
                     'password',
                     'kanboard_id',
                     'forum_text',
@@ -103,29 +105,22 @@ class UserController extends Controller
     }
 
     /**
-     * @param $id
+     * @param User $user
      * @return JsonResponse
      */
-    public function show($id): JsonResponse
+    public function show(User $user): JsonResponse
     {
-        if (!($user = $this->userRepository->findById($id))) {
-            return $this->apiResponse([], 'User Not Found', 'error', 404);
-        }
         return $this->apiResponse(['user' => UserResource::make($user)]);
     }
 
     /**
      * @param Update $request
-     * @param int $id
+     * @param User $user
      * @return JsonResponse
      * @throws Throwable
      */
-    public function update(Update $request, int $id): JsonResponse
+    public function update(Update $request, User $user): JsonResponse
     {
-        if (!($user = $this->userRepository->findById($id))) {
-            return $this->apiResponse([], 'User Not Found', 'error', 404);
-        }
-
         $request->request->add(['updated_by' => auth()->user()->id]);
 
         $request->request->add([
@@ -137,9 +132,9 @@ class UserController extends Controller
                 ($request->last_name ?? $user->last_name)
         ]);
 
-        DB::transaction(function () use ($user, $request, $id) {
+        DB::transaction(function () use ($user, $request) {
             $this->userRepository->update(
-                $id,
+                $user->id,
                 $request->only([
                     'title',
                     'first_name',
@@ -148,6 +143,7 @@ class UserController extends Controller
                     'email',
                     'country_id',
                     'phone',
+                    'calendly_link',
                     'password',
                     'kanboard_id',
                     'forum_text',
@@ -157,15 +153,17 @@ class UserController extends Controller
                 ])
             );
             if (!is_null($request['job_roles'])) {
-                $del = $this->userJobRoleMapRepo->deleteJobRoleMapping($id);
+                $del = $this->userJobRoleMapRepo->deleteJobRoleMapping(
+                    $user->id
+                );
                 foreach ($request['job_roles'] as $job_role) {
                     $jobMap = $this->userJobRoleMapRepo->create([
-                        'user_id' => $id,
+                        'user_id' => $user->id,
                         'job_role_id' => $job_role
                     ]);
                 }
             }
-            $user->fresh()->syncRoles([$request->only('role')]);
+            $user->fresh()?->syncRoles([$request->only('role')]);
         });
 
         return $this->apiResponse(
@@ -174,12 +172,13 @@ class UserController extends Controller
         );
     }
 
-    public function destroy($id)
+    /**
+     * @param User $user
+     * @return JsonResponse
+     */
+    public function destroy(User $user): JsonResponse
     {
-        if (!$this->userRepository->findById($id)) {
-            return $this->apiResponse([], 'User Not Found', 'error', 404);
-        }
-        $this->userRepository->delete($id);
+        $this->userRepository->delete($user->id);
         return $this->apiResponse([], 'User deleted successfully');
     }
 

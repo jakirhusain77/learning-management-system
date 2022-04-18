@@ -1,0 +1,114 @@
+<?php
+
+namespace Modules\NPS\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
+use Modules\NPS\Http\Requests\StoreNPSRequest;
+use Modules\NPS\Http\Resources\NPSFormResource;
+use Modules\NPS\Http\Traits\NPSTrait;
+
+class NPSController extends Controller
+{
+    use NPSTrait;
+
+    /**
+     * @return AnonymousResourceCollection
+     */
+    public function index(): AnonymousResourceCollection
+    {
+        return NPSFormResource::collection(
+            $this->NPSFormRepository->allWithSearch()
+        );
+    }
+
+     /**
+     * @param StoreNPSRequest $request
+     * @return JsonResponse
+     */
+    public function store(
+        StoreNPSRequest $request
+    ): JsonResponse {
+
+        $count = $this->NPSFormRepository->checkIfDuplicate(
+            $request->student_id,
+            $request->surveyType,
+            $request->courseId,
+            $request->batchId 
+        );
+
+        if($count > 0){
+            $res = array(
+                "status" => 1,
+                "message" => ""
+            );
+            return $this->apiResponse(
+                $res,
+                'NPS Already submitted',
+                statusCode: 201
+            );
+        }
+        $npsData =DB::transaction(function () use ($request) {
+            if($request->rating > 8){
+                $nps = $this->NPSFormRepository->create([
+                    'student_id' => $request->student_id,   //needs to be dynamic
+                    'enrollment_id' => $request->enrollment_id ,
+                    'course_id' => $request->course_id ,
+                    'batch_id' => $request->batch_id ,
+                    'survey_type' => $request->survey_type,
+                    'rating' => $request->rating,
+                    'suggestions' => $request->answer,
+                    'reason' => 'N'         
+                    
+                ]);
+            } elseif($request->rating > 6) {
+                $nps = $this->NPSFormRepository->create([
+                    'student_id' => $request->student_id,   //needs to be dynamic
+                    'enrollment_id' => $request->enrollment_id ,
+                    'course_id' => $request->course_id ,
+                    'batch_id' => $request->batch_id ,
+                    'survey_type' => $request->survey_type,
+                    'rating' => $request->rating,
+                    'experience' => $request->answer,
+                    'reason' => 'N'         
+                    
+                ]);
+            } else {
+                $nps = $this->NPSFormRepository->create([
+                    'student_id' => $request->student_id,   //needs to be dynamic
+                    'enrollment_id' => $request->enrollment_id ,
+                    'course_id' => $request->course_id ,
+                    'batch_id' => $request->batch_id ,
+                    'survey_type' => $request->survey_type,
+                    'rating' => $request->rating,
+                    'experience' => $request->answer,
+                    'reason' => 'Y'         
+                    
+                ]);
+            }
+
+            foreach($request->reasons as $val){
+                    $NPSReasonMaping = $this->NPSFormReasonMapinRepository->create([
+                        'nps_id' => $nps->id,
+                        'reason_id' => $val
+                    ]) ;
+            }
+
+            return $nps;
+        });
+
+        return $this->apiResponse($npsData,'NPS Submitted successfully',statusCode: 201 );
+    }
+
+    /**
+     * @return AnonymousResourceCollection
+     */
+    public function search(): AnonymousResourceCollection
+    {
+        return NPSFormResource::collection(
+            $this->NPSFormRepository->NPSFormSearch()
+        );
+    }
+}

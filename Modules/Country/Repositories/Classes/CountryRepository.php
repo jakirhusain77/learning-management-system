@@ -55,4 +55,12 @@ class CountryRepository extends BaseRepository implements
             ->limit(20)
             ->get($columns);
     }
+
+    /**
+     * @return Collection
+     */
+    public function getAllCountry(): Collection
+    {
+        return $this->model->all();
+    }
 }

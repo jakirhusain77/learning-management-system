@@ -45,6 +45,11 @@ class Store extends FormRequest
                 'max:255',
                 'unique:users'
             ],
+            'calendly_link' => [
+                'nullable',
+                'url',
+                'unique:users,calendly_link'
+            ],
             'country_id' => ['required', 'exists:countries,id'],
             'phone' => [
                 'required',
