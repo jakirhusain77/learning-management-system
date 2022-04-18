@@ -23,5 +23,13 @@ class EnrollmentQuestionSeeder extends Seeder
         EnrollmentQuestion::factory()->create([
             'question' => 'Are you working currently?'
         ]);
+
+        EnrollmentQuestion::factory()->create([
+            'question' => 'What are the educational degrees and diplomas that you hold?'
+        ]);
+
+        EnrollmentQuestion::factory()->create([
+            'question' => 'Name of college/university where you obtained a degree from'
+        ]);
     }
 }
