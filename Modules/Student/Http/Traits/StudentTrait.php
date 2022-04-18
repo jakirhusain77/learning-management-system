@@ -200,39 +200,40 @@ trait StudentTrait
     /**
      * @param Package $package
      * @param Student $student
-     * @return JsonResponse
+     * @return AnonymousResourceCollection
      */
     public function show_package_enrollments(
         Package $package,
         Student $student
-    ): JsonResponse {
-        return apiResponse([
-            'enrollments' => EnrollmentResource::collection(
-                $student
-                    ->enrollments()
-                    ->where('package_id', $package->id)
-                    ->get()
-            )
-        ]);
+    ): AnonymousResourceCollection {
+        return EnrollmentResource::collection(
+            $student
+                ->enrollments()
+                ->where('package_id', $package->id)
+                ->whereNull('bootcamp_id')
+                ->whereNull('bootcamp_name')
+                ->whereNull('batch_id')
+                ->paginate(15)
+        );
     }
 
     /**
      * @param int $bootcamp
      * @param Student $student
-     * @return JsonResponse
+     * @return AnonymousResourceCollection
      */
     public function show_bootcamp_enrollments(
         int $bootcamp,
         Student $student
-    ): JsonResponse {
-        return apiResponse([
-            'enrollments' => EnrollmentResource::collection(
-                $student
-                    ->enrollments()
-                    ->where('bootcamp_id', $bootcamp)
-                    ->get()
-            )
-        ]);
+    ): AnonymousResourceCollection {
+        return EnrollmentResource::collection(
+            $student
+                ->enrollments()
+                ->whereNotNull('bootcamp_id')
+                ->where('bootcamp_id', $bootcamp)
+                ->whereNull('package_id')
+                ->paginate(15)
+        );
     }
 
     /**
