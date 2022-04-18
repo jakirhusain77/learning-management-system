@@ -65,6 +65,7 @@ trait NPSTrait
             $mcqVaild = 'Y';
         }
 
+
         $npsCountOneMonth = $this->NPSFormRepository->getNPSData(
             $id,
             NPSForm::SURVEY_TYPE_1
@@ -82,89 +83,79 @@ trait NPSTrait
                 strtotime('-30 days') &&
             $npsCountOneMonth == 0
         ) {
-            $res = [
+            return $this->apiResponse( [
                 'status' => 1,
                 'survey_status' => NPSForm::SURVEY_TYPE_1,
                 'name' => $surveyData->student->full_name,
-                'Email' => $surveyData->student->email,
-                'courseName' => $surveyData->course->course_name
-                    ? $surveyData->course->course_name
-                    : '',
-                'batchName' => $surveyData->batch->batch_date
-                    ? $surveyData->batch->batch_date
-                    : '',
+                'email' => $surveyData->student->email,
+                'course_name' => $surveyData->course->course_name
+                    ?? '',
+                'batch_name' => $surveyData->batch->batch_date
+                    ?? '',
                 'course_id' => $surveyData->course->id
-                    ? $surveyData->course->id
-                    : '',
+                    ??'',
                 'batch_id' => $surveyData->batch->id
-                    ? $surveyData->batch->id
-                    : '',
-                'enrollId' => $surveyData->id ? $surveyData->id : '',
+                    ?? '',
+                'enrollment_Id' => $surveyData->id ?? '',
                 'resones' => $allreasons,
                 'message' => ''
-            ];
-        } elseif (
+            ]);
+        }
+
+        if (
             $surveyData->completed == 1 &&
             $surveyData->mcq_completed == 1 &&
             $mcqVaild == 'Y' &&
             $npsCountComplete == 0
         ) {
-            $res = [
+            return $this->apiResponse([
                 'status' => 1,
                 'survey_status' => NPSForm::SURVEY_TYPE_2,
                 'name' => $surveyData->student->full_name,
-                'Email' => $surveyData->student->email,
-                'courseName' => $surveyData->course->course_name
-                    ? $surveyData->course->course_name
-                    : '',
-                'batchName' => $surveyData->batch->batch_date
-                    ? $surveyData->batch->batch_date
-                    : '',
+                'email' => $surveyData->student->email,
+                'course_name' => $surveyData->course->course_name
+                    ?? '',
+                'batch_name' => $surveyData->batch->batch_date
+                    ?? '',
                 'course_id' => $surveyData->course->id
-                    ? $surveyData->course->id
-                    : '',
+                    ?? '',
                 'batch_id' => $surveyData->batch->id
-                    ? $surveyData->batch->id
-                    : '',
-                'enrollId' => $surveyData->id ? $surveyData->id : '',
+                    ?? '',
+                'enrollment_Id' => $surveyData->id ? $surveyData->id : '',
                 'resones' => $allreasons,
                 'message' => ''
-            ];
-        } elseif (
+            ]);
+        }
+
+        if (
             $surveyData->completed == 1 &&
             $surveyData->mcq_completed == 0 &&
             $mcqVaild == 'N' &&
             $npsCountComplete == 0
         ) {
-            $res = [
+            return $this->apiResponse([
                 'status' => 1,
                 'survey_status' => NPSForm::SURVEY_TYPE_2,
                 'name' => $surveyData->student->full_name,
-                'Email' => $surveyData->student->email,
-                'courseName' => $surveyData->course->course_name
-                    ? $surveyData->course->course_name
-                    : '',
-                'batchName' => $surveyData->batch->batch_date
-                    ? $surveyData->batch->batch_date
-                    : '',
+                'email' => $surveyData->student->email,
+                'course_name' => $surveyData->course->course_name
+                    ??'',
+                'batch_name' => $surveyData->batch->batch_date
+                    ??'',
                 'course_id' => $surveyData->course->id
-                    ? $surveyData->course->id
-                    : '',
+                    ?? '',
                 'batch_id' => $surveyData->batch->id
-                    ? $surveyData->batch->id
-                    : '',
-                'enrollId' => $surveyData->id ? $surveyData->id : '',
+                    ?? '',
+                'enrollment_Id' => $surveyData->id ?? '',
                 'resones' => $allreasons,
                 'message' => ''
-            ];
-        } else {
-            $res = [
-                'status' => 1,
-                'message' => 'survey Not needed '
-            ];
-        }
-
-        return $this->apiResponse($res);
+            ]);
+        } 
+        
+        return $this->apiResponse( [
+            'status' => 1,
+            'message' => 'survey Not needed '
+        ]);
     }
 
 
