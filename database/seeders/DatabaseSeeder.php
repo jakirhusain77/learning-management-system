@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RolesAndPermissionsSeeder::class,
             CountrySeeder::class,
+            EnrollmentQuestionSeeder::class,
             UserSeeder::class,
             JobRoleSeeder::class,
             CourseBatchSeeder::class,
@@ -36,7 +37,6 @@ class DatabaseSeeder extends Seeder
             NPSFormSeeder::class,
             NPSFormReasonSeeder::class,
             NPSFormReasonMapingSeeder::class,
-            EnrollmentQuestionSeeder::class,
             StateSeeder::class
         ]);
     }
