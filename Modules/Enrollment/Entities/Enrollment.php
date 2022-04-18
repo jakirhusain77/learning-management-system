@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\Course\Entities\Course;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Enrollment\Database\factories\EnrollmentFactory;
@@ -81,5 +82,13 @@ class Enrollment extends Model
     public function updater(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function npsform() : HasMany
+    {
+        return $this->hasMany(NPSForm::class, 'enrollment_id');
     }
 }

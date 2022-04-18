@@ -15,6 +15,17 @@ class CountryController extends Controller
         $this->countryRepo = $countryRepo;
     }
 
+
+    /**
+     * @return JsonResponse
+     */
+    public function index(): JsonResponse
+    {
+       
+        return $this->apiResponse($this->countryRepo->getAllCountry());
+
+    }
+
     /**
      * @return JsonResponse
      */

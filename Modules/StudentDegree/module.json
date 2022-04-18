@@ -1,0 +1,13 @@
+{
+    "name": "StudentDegree",
+    "alias": "studentdegree",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\StudentDegree\\Providers\\StudentDegreeServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

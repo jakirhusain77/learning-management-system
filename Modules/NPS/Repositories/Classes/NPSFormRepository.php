@@ -1,0 +1,202 @@
+<?php
+
+namespace Modules\NPS\Repositories\Classes;
+
+use App\Repositories\RepositoryClasses\BaseRepository;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
+use Illuminate\Database\Eloquent\Model;
+use Modules\NPS\Entities\NPSForm;
+use Modules\NPS\Repositories\Interfaces\NPSFormRepositoryInterface;
+
+class NPSFormRepository extends BaseRepository implements
+    NPSFormRepositoryInterface
+{
+    /**
+     * UserRepository constructor.
+     *
+     * @param NPSForm $model
+     */
+    public function __construct(NPSForm $model)
+    {
+        parent::__construct($model);
+    }
+
+    /**
+    * @param array|string[] $columns
+     * @param array $relations
+     * @param int $count
+     * @return LengthAwarePaginator
+     */
+    public function getList(
+        array $columns = ['*'],
+        array $relations = [],
+        int $count = 3
+    ): LengthAwarePaginator
+    {
+        return $this->model
+            ->query()
+            ->paginate($count);
+    }
+
+    /**
+     * @param $id
+     * @param $survey_type
+     * @return mixed
+     */
+    public function getNPSData($id, $survey_type): mixed
+    {
+        return $this->model
+            ::query()
+            ->where('enrollment_id', $id)
+            ->where('survey_type', $survey_type)
+            ->count();
+    }
+
+    /**
+     * @param $id
+     * @param $course_id
+     * @param $batch_id
+     * @param $survey_type
+     * @return mixed
+     */
+    public function checkIfDuplicate(
+        $id,
+        $survey_type,
+        $course_id,
+        $batch_id
+    ): mixed {
+        return $this->model
+            ::query()
+            ->where('student_id', $id)
+            ->where('course_id', $course_id)
+            ->where('batch_id', $batch_id)
+            ->where('survey_type', $survey_type)
+            ->count();
+    }
+
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @param int $count
+     * @return LengthAwarePaginator
+     */
+    public function allWithSearch(
+        array $columns = ['*'],
+        array $relations = [],
+        int $count = 15
+    ): LengthAwarePaginator {
+        return $this->searchQuery($relations)->paginate($count, $columns);
+    }
+
+     /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @param int $count
+     * @return LengthAwarePaginator
+     */
+    public function NPSFormSearch(
+        array $columns = ['*'],
+        array $relations = [],
+        int $count = 15
+    ): LengthAwarePaginator {
+        return $this->searchQuery($relations)->paginate($count, $columns);
+    }
+
+    private function searchQuery($relations)
+    {
+        return $this->model
+            ::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->WhereRelation(
+                            'student',
+                            'full_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'student',
+                            'email',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'student',
+                            'phone',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'course',
+                            'course_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'batch',
+                            'batch_date',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->when(
+                !is_null(request('reasons')),
+                fn(Builder $builder) => $builder->where(
+                    'reason',
+                    request('reasons')
+                )
+            )
+            ->when(
+                !is_null(request('rating')),
+                fn(Builder $builder) => $builder->where(
+                    'rating',
+                    request('rating')
+                )
+            )
+            ->when(
+                !is_null(request('historical_date_range')),
+                fn(Builder $builder) => $builder->where(
+                    'created_at',
+                    '<=',
+                    date(
+                        'Y-m-d',
+                        strtotime(
+                            '-' . request('historical_date_range') . ' day'
+                        )
+                    ) . ' 23:59:59'
+                )
+            )
+            ->when(
+                !is_null(request('current_date_range')),
+                fn(Builder $builder) => $builder->whereBetween('created_at', [
+                    date(
+                        'Y-m-d',
+                        strtotime('-' . request('current_date_range') . ' day')
+                    ),
+                    date('Y-m-d')." 23:59:59"
+                ])
+            )
+
+            ->when(
+                !is_null(request('course_batch_id')),
+                fn(Builder $builder) => $builder->whereIn(
+                    'batch_id',
+                    request('course_batch_id')
+                )
+            )
+            ->when(
+                !is_null(request('course_id')),
+                fn(Builder $builder) => $builder->whereIn(
+                    'course_id',
+                    request('course_id')
+                )
+            )
+            ->with($relations)
+            ->latest();
+    }
+}

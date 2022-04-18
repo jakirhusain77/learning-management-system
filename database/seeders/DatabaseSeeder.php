@@ -33,7 +33,11 @@ class DatabaseSeeder extends Seeder
             EnrollmentSeeder::class,
             StudentAssignmentSeeder::class,
             ResultSeeder::class,
-            EnrollmentQuestionSeeder::class
+            NPSFormSeeder::class,
+            NPSFormReasonSeeder::class,
+            NPSFormReasonMapingSeeder::class,
+            EnrollmentQuestionSeeder::class,
+            StateSeeder::class
         ]);
     }
 }

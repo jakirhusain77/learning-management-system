@@ -146,4 +146,12 @@ class Course extends Model
     {
         return $this->hasMany(Assignment::class, 'course_id');
     }
+
+    /**
+     * @return HasMany
+     */
+    public function npsform() : HasMany
+    {
+        return $this->hasMany(NPSForm::class, 'course_id');
+    }
 }

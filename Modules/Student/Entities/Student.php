@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Laravel\Sanctum\HasApiTokens;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\NPS\Entities\NPSForm;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
 use Modules\Result\Entities\Result;
 use Modules\Student\Database\factories\StudentFactory;
@@ -86,6 +87,14 @@ class Student extends Model
     public function enrollments(): HasMany
     {
         return $this->hasMany(Enrollment::class, 'student_id');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function npsform() : HasMany
+    {
+        return $this->hasMany(NPSForm::class, 'student_id');
     }
 
     /**

@@ -1,0 +1,13 @@
+{
+    "name": "NPS",
+    "alias": "nps",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\NPS\\Providers\\NPSServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}
