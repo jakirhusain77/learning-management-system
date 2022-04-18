@@ -24,5 +24,6 @@
     "NPS": true,
     "State": true,
     "StudentUniversity": true,
-    "StudentDegree": true
+    "StudentDegree": true,
+    "AssignmentCSAT": true
 }
