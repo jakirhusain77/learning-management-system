@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
 use Modules\Course\Entities\Course;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Enrollment\Database\factories\EnrollmentFactory;
@@ -91,4 +92,12 @@ class Enrollment extends Model
     {
         return $this->hasMany(NPSForm::class, 'enrollment_id');
     }
+
+    /**
+     * @return HasMany
+     */
+    public function assignmentCSATForm() : HasMany
+    {
+        return $this->hasMany(AssignmentCSATForm::class, 'enrollment_id');
+    }    
 }

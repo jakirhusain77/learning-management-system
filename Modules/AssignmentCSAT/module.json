@@ -1,0 +1,13 @@
+{
+    "name": "AssignmentCSAT",
+    "alias": "assignmentcsat",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\AssignmentCSAT\\Providers\\AssignmentCSATServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}
