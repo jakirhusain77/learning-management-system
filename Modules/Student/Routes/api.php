@@ -34,5 +34,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             StudentController::class,
             'show_bootcamp_enrollments'
         ])->name('students.bootcamp.enrollments');
+        Route::post('/students/search/index', [
+            StudentController::class,
+            'index'
+        ])->name('students.filters.index');
         Route::apiResource('students', 'StudentController');
     });
