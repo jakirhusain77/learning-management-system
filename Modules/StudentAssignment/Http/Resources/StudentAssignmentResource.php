@@ -28,6 +28,8 @@ class StudentAssignmentResource extends JsonResource
                     'created_by'
                 ])
             ),
+            'added_date' => $this->created_at,
+            'updated_date' => $this->updated_at,
             'enrollment' => EnrollmentResource::make($this->enrollment),
             'assignment' => AssignmentResource::make($this->assignment),
             'creator' => $this->creator->only('id', 'first_name', 'last_name'),

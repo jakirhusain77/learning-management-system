@@ -11,9 +11,11 @@ interface StudentRepositoryInterface
      * @param array $columns
      * @param array $relations
      * @param int $count
+     * @param $data
      * @return LengthAwarePaginator
      */
     public function allWithSearch(
+        $data,
         array $columns = ['*'],
         array $relations = [],
         int $count = 15

@@ -144,7 +144,7 @@ class AssignmentControllerTest extends TestCase
         $response->assertOk();
         $this->assertNotNull($response->json('data.assignment'));
         $this->assertEquals(
-            Assignment::TYPE_SUBJECTIVE,
+            'Subjective',
             $response->json('data.assignment.assignment_type')
         );
         $this->assertEquals(
@@ -198,7 +198,7 @@ class AssignmentControllerTest extends TestCase
         $response->assertOk();
         $this->assertNotNull($response->json('data.assignment'));
         $this->assertEquals(
-            Assignment::TYPE_SUBJECTIVE,
+            'Subjective',
             $response->json('data.assignment.assignment_type')
         );
         $this->assertEquals(
