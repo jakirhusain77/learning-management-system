@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Laravel\Sanctum\HasApiTokens;
 use Modules\AssignmentTag\Entities\Tag;
+use Modules\ClassCSAT\Entities\ClassCSATForm;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\NPS\Entities\NPSForm;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
@@ -103,5 +104,13 @@ class Student extends Model
     public function enrollmentQuestionAnswers(): HasMany
     {
         return $this->hasMany(EnrollmentQuestionAnswer::class, 'student_id');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function classcsat() : HasMany
+    {
+        return $this->hasMany(ClassCSATForm::class);
     }
 }

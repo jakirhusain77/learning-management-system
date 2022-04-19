@@ -1,0 +1,13 @@
+{
+    "name": "ClassCSAT",
+    "alias": "classcsat",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\ClassCSAT\\Providers\\ClassCSATServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}
