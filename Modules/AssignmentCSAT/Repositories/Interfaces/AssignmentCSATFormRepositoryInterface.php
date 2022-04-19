@@ -1,0 +1,46 @@
+<?php
+
+namespace Modules\AssignmentCSAT\Repositories\Interfaces;
+
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Collection;
+
+interface AssignmentCSATFormRepositoryInterface
+{
+
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @param int $count
+     * @return LengthAwarePaginator
+     */
+    public function allWithSearch(
+        array $columns = ['*'],
+        array $relations = [],
+        int $count = 15
+    ): LengthAwarePaginator;
+
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function graphSearch(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
+
+    /**
+     * @param $student_id
+     * @param $assignment_id
+     * @param $enrollment_id
+     * @param $package_id
+     * Display a listing of the resource.
+     * @return mixed
+     */
+    public function checkIfDuplicate($student_id,$assignment_id,$enrollment_id=null,$package_id=null): mixed;
+
+
+
+}

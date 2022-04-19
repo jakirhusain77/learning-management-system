@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Package\Database\factories\PackageFactory;
 
@@ -28,6 +29,14 @@ class Package extends Model
     public function courses(): HasMany
     {
         return $this->hasMany(PackageCourseMapping::class);
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function assignmentCSATForm() : HasMany
+    {
+        return $this->hasMany(AssignmentCSATForm::class, 'package_id');
     }
 
     /**

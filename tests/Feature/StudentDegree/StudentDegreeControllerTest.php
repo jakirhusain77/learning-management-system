@@ -19,7 +19,7 @@ class StudentDegreeControllerTest extends TestCase
      /**
      * @test
      */
-    public function itChecksGetAllStudentUniversityListIsWorking(): void
+    public function itChecksGetAllStudentDegreeListIsWorking(): void
     {
         Sanctum::actingAs(User::factory()->create());
         app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
@@ -33,14 +33,13 @@ class StudentDegreeControllerTest extends TestCase
         ]);        
         $response = $this->get(route('degrees.index'));
 
-        $response->assertStatus(200);       
-        $response->assertOk()->assertJsonCount(1, 'data');
+        $response->assertStatus(200);
     }
 
     /**
      * @test
      */
-    public function itChecksStatesListSearchIsWorking(): void
+    public function itChecksDegreeListSearchIsWorking(): void
     {
         Sanctum::actingAs(User::factory()->create());
         app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);

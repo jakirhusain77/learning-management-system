@@ -17,6 +17,7 @@ class DatabaseSeeder extends Seeder
             RolesAndPermissionsSeeder::class,
             CountrySeeder::class,
             EnrollmentQuestionSeeder::class,
+            AssignmentCSATFormReasonsSeeder::class,
             UserSeeder::class,
             JobRoleSeeder::class,
             CourseBatchSeeder::class,
@@ -37,6 +38,8 @@ class DatabaseSeeder extends Seeder
             NPSFormSeeder::class,
             NPSFormReasonSeeder::class,
             NPSFormReasonMapingSeeder::class,
+            AssignmentCSATFormSeeder::class,
+            AssignmentCSATFormReasonsMappingSeeder::class,
             StateSeeder::class
         ]);
     }

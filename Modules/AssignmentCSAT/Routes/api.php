@@ -1,18 +1,15 @@
 <?php
 
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use Modules\AssignmentCSAT\Http\Controllers\AssignmentCSATController;
 
-/*
-|--------------------------------------------------------------------------
-| API Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register API routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| is assigned the "api" middleware group. Enjoy building your API!
-|
-*/
-
-Route::middleware('auth:api')->get('/assignmentcsat', function (Request $request) {
-    return $request->user();
-});
+Route::middleware(['auth:sanctum', 'json.response'])
+    ->prefix('v1')
+    ->group(function () {
+        Route::get('/assignment-csat/graph-index', [
+            AssignmentCSATController::class,
+            'graph_index'
+        ])->name('assignment-csat.graph_index');
+        Route::get('/assignment-csat/reasons', [ AssignmentCSATController::class, 'getCSATFormReason'])->name('assignment-csat.reasons');
+        Route::apiResource('assignment-csat', 'AssignmentCSATController');
+    });

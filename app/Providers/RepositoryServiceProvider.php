@@ -7,6 +7,12 @@ use App\Repositories\RepositoryClasses\BaseRepository;
 use Illuminate\Support\ServiceProvider;
 use Modules\Assignment\Repositories\Classes\AssignmentRepository;
 use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
+use Modules\AssignmentCSAT\Repositories\Classes\AssignmentCSATFormReasonsMappingRepository;
+use Modules\AssignmentCSAT\Repositories\Classes\AssignmentCSATFormReasonsRepository;
+use Modules\AssignmentCSAT\Repositories\Classes\AssignmentCSATFormRepository;
+use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormReasonsMappingRepositoryInterface;
+use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormReasonsRepositoryInterface;
+use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormRepositoryInterface;
 use Modules\AssignmentTag\Repositories\Classes\TagRepository;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 use Modules\Country\Repositories\Classes\CountryRepository;
@@ -232,6 +238,18 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             StudentDegreeRepositoryInterface::class,
             StudentDegreeRepository::class
+        );
+        $this->app->bind(
+            AssignmentCSATFormRepositoryInterface::class,
+            AssignmentCSATFormRepository::class
+        );
+        $this->app->bind(
+            AssignmentCSATFormReasonsRepositoryInterface::class,
+            AssignmentCSATFormReasonsRepository::class
+        );
+        $this->app->bind(
+            AssignmentCSATFormReasonsMappingRepositoryInterface::class,
+            AssignmentCSATFormReasonsMappingRepository::class
         );
     }
 

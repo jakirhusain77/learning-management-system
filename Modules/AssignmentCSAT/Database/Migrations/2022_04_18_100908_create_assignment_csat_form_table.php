@@ -15,6 +15,35 @@ class CreateAssignmentCsatFormTable extends Migration
     {
         Schema::create('assignment_csat_form', function (Blueprint $table) {
             $table->id();
+            $table
+                ->foreignId('student_id')
+                ->constrained('students', 'id')
+                ->cascadeOnDelete();
+            $table
+                ->foreignId('enrollment_id')
+                ->nullable()
+                ->constrained('enrollments', 'id')
+                ->cascadeOnDelete();
+            $table
+                ->foreignId('assignment_id')
+                ->constrained('assignments', 'id')
+                ->cascadeOnDelete();
+            $table
+                ->foreignId('course_id')
+                ->constrained('courses', 'id')
+                ->cascadeOnDelete();
+            $table
+                ->foreignId('batch_id')
+                ->constrained('course_batches', 'id')
+                ->cascadeOnDelete();
+            $table
+                ->foreignId('package_id')
+                ->nullable()
+                ->constrained('packages', 'id')
+                ->cascadeOnDelete();
+            $table->integer('rating');
+            $table->string('other')->nullable();
+            $table->string('comment')->nullable();
 
             $table->timestamps();
         });

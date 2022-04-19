@@ -4,7 +4,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
 
-class CreateAssignmentCsatFormReasonMapingTable extends Migration
+class CreateAssignmentCsatFormReasonsTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,9 +13,10 @@ class CreateAssignmentCsatFormReasonMapingTable extends Migration
      */
     public function up()
     {
-        Schema::create('assignment_csat_form_reason_maping', function (Blueprint $table) {
+        Schema::create('assignment_csat_form_reasons', function (Blueprint $table) {
             $table->id();
-
+            $table->string('question');
+            $table->integer('parent_id')->nullable();
             $table->timestamps();
         });
     }
@@ -27,6 +28,6 @@ class CreateAssignmentCsatFormReasonMapingTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('assignment_csat_form_reason_maping');
+        Schema::dropIfExists('assignment_csat_form_reasons');
     }
 }

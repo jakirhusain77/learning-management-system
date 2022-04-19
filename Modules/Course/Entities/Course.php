@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Assignment\Entities\Assignment;
+use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
 use Modules\Course\Database\factories\CourseFactory;
 use Modules\CourseCategory\Entities\CourseCategory;
 use Modules\CourseCriteria\Entities\CourseCriteria;
@@ -153,5 +154,13 @@ class Course extends Model
     public function npsform() : HasMany
     {
         return $this->hasMany(NPSForm::class, 'course_id');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function assignmentCSATForm() : HasMany
+    {
+        return $this->hasMany(AssignmentCSATForm::class, 'course_id');
     }
 }

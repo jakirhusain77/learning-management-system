@@ -40,7 +40,7 @@ class StudentUniversityControllerTest extends TestCase
     /**
      * @test
      */
-    public function itChecksStatesListSearchIsWorking(): void
+    public function itChecksUniversityListSearchIsWorking(): void
     {
         Sanctum::actingAs(User::factory()->create());
         app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
