@@ -5,6 +5,7 @@ namespace Modules\Assignment\Http\Resources;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Modules\Assignment\Entities\Assignment;
 use Modules\AssignmentTag\Http\Resources\TagResource;
 use Modules\Topic\Http\Resources\TopicResource;
 
@@ -25,9 +26,17 @@ class AssignmentResource extends JsonResource
                     'updated_by',
                     'package_id',
                     'course_id',
-                    'topic_id'
+                    'topic_id',
+                    'plagiarism',
+                    'assignment_type'
                 ])
             ),
+            'plagiarism' =>
+                $this->plagiarism === Assignment::PLAGIARISM_YES ? 'Yes' : 'No',
+            'assignment_type' =>
+                $this->assignment_type === Assignment::TYPE_WRITTEN
+                    ? 'Written'
+                    : 'Subjective',
             'course' => $this->course->only('id', 'course_name'),
             'topic' => TopicResource::make($this->topic),
             'tags' => TagResource::collection($this->tags),
