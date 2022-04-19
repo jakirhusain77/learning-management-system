@@ -26,11 +26,7 @@ class EnrollmentQuestionAnswerFactory extends Factory
         return [
             'student_id' => Student::factory(),
             'user_type' => EnrollmentQuestionAnswer::TYPE_STUDENT,
-            'question_id' => EnrollmentQuestion::query()->firstOrCreate([
-                'id' => 1,
-                'question' => 'What are your top skills?',
-                'category_type' => 'enrollment'
-            ]),
+            'question_id' => $this->faker->randomElement([1, 2, 3, 4, 5]),
             'answer' => $this->faker->sentence(),
             'is_other' => $this->faker->randomElement(['Y', 'N'])
         ];

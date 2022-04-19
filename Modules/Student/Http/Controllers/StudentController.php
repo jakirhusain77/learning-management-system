@@ -4,9 +4,11 @@ namespace Modules\Student\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Validator;
 use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Student\Entities\Student;
 use Modules\Student\Http\Requests\StoreStudentRequest;
@@ -21,12 +23,24 @@ class StudentController extends Controller
     use StudentTrait;
 
     /**
+     * @param Request $request
      * @return AnonymousResourceCollection
      */
-    public function index(): AnonymousResourceCollection
+    public function index(Request $request): AnonymousResourceCollection
     {
+        $data = Validator::make($request->all(), [
+            'data' => ['nullable', 'array'],
+            'data.*.question_id' => [
+                'required_with:data',
+                'exists:enrollment_questions,id'
+            ],
+            'data.*.question_operator' => ['required_with:data', 'in:and,or'],
+            'data.*.options' => ['required_with:data', 'array'],
+            'data.*.options.*' => ['required_with:data', 'string']
+        ])->validate();
+
         return StudentIndexResource::collection(
-            $this->studentRepo->allWithSearch()
+            $this->studentRepo->allWithSearch($data['data'] ?? [])
         );
     }
 
