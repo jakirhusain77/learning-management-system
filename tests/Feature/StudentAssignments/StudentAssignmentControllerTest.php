@@ -54,7 +54,7 @@ class StudentAssignmentControllerTest extends TestCase
         ]);
 
         $response = $this->get(
-            route('student-assignments.index', ['course_id' => $course->id])
+            route('student-assignments.index', ['course_id' => [$course->id]])
         );
 
         $response
@@ -85,7 +85,7 @@ class StudentAssignmentControllerTest extends TestCase
         ]);
         $response = $this->get(
             route('student-assignments.index', [
-                'course_batch_id' => $batch->id
+                'course_batch_id' => [$batch->id]
             ])
         );
 
@@ -117,7 +117,7 @@ class StudentAssignmentControllerTest extends TestCase
         ]);
         $response = $this->get(
             route('student-assignments.index', [
-                'topic_id' => $topic->id
+                'topic_id' => [$topic->id]
             ])
         );
 
@@ -162,7 +162,7 @@ class StudentAssignmentControllerTest extends TestCase
 
         $response = $this->get(
             route('student-assignments.index', [
-                'course_id' => $course->id,
+                'course_id' => [$course->id],
                 'search' => 'LS-4'
             ])
         );
@@ -211,7 +211,7 @@ class StudentAssignmentControllerTest extends TestCase
         $response = $this->get(
             route('student-assignments.index', [
                 'search' => 'LS-',
-                'course_batch_id' => $batch->id
+                'course_batch_id' => [$batch->id]
             ])
         );
 
@@ -242,7 +242,7 @@ class StudentAssignmentControllerTest extends TestCase
         $response = $this->get(
             route('student-assignments.index', [
                 'search' => 'LS',
-                'topic_id' => $topic->id
+                'topic_id' => [$topic->id]
             ])
         );
 

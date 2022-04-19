@@ -161,12 +161,12 @@ class StudentControllerTest extends TestCase
     {
         Sanctum::actingAs(User::factory()->create());
         $student = Student::factory()
-            ->hasEnrollmentQuestionAnswers(3)
+            ->hasEnrollmentQuestionAnswers(1)
             ->create();
         $response = $this->get(
             route('students.enrollment-form-data', $student->id)
         );
-        $response->assertOk()->assertJsonCount(3, 'data.enrollment_form_data');
+        $response->assertOk()->assertJsonCount(1, 'data.enrollment_form_data');
         $this->assertNotNull('data.enrollment_form_data.0.answer');
         $this->assertEquals('Success', $response->json('message'));
         $this->assertEquals('success', $response->json('status'));
@@ -241,11 +241,9 @@ class StudentControllerTest extends TestCase
         );
         $response
             ->assertOk()
-            ->assertJsonCount(4, 'data.enrollments')
-            ->assertJsonPath('data.enrollments.0.package.id', $package->id);
-        $this->assertNotNull('data.enrollments');
-        $this->assertEquals('Success', $response->json('message'));
-        $this->assertEquals('success', $response->json('status'));
+            ->assertJsonCount(4, 'data')
+            ->assertJsonPath('data.0.package.id', $package->id);
+        $this->assertNotNull('data');
     }
 
     /**
@@ -269,11 +267,9 @@ class StudentControllerTest extends TestCase
         );
         $response
             ->assertOk()
-            ->assertJsonCount(4, 'data.enrollments')
-            ->assertJsonPath('data.enrollments.0.bootcamp_id', 100);
-        $this->assertNotNull('data.enrollments');
-        $this->assertEquals('Success', $response->json('message'));
-        $this->assertEquals('success', $response->json('status'));
+            ->assertJsonCount(4, 'data')
+            ->assertJsonPath('data.0.bootcamp_id', 100);
+        $this->assertNotNull('data');
     }
 
     /**
