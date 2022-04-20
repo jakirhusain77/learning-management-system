@@ -5,6 +5,7 @@ namespace Modules\StudentAssignment\Http\Traits;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Excel;
 use Maatwebsite\Excel\Validators\ValidationException;
@@ -14,9 +15,11 @@ use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\StudentAssignment\Exports\AssignmentExport;
 use Modules\StudentAssignment\Http\Requests\DestroyMultipleRequest;
+use Modules\StudentAssignment\Http\Requests\UpdateMultipleRequest;
 use Modules\StudentAssignment\Imports\StudentAssignmentImport;
 use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
 use Modules\Topic\Repositories\Interfaces\TopicRepositoryInterface;
+use Throwable;
 
 trait StudentAssignmentTrait
 {
@@ -41,6 +44,165 @@ trait StudentAssignmentTrait
         $this->excel = $excel;
         $this->enrollmentRepo = $enrollmentRepo;
         $this->tagRepo = $tagRepo;
+    }
+
+    /**
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function import(Request $request): JsonResponse
+    {
+        if (!$request->has('file')) {
+            throw \Illuminate\Validation\ValidationException::withMessages([
+                'file' => 'File is required'
+            ]);
+        }
+        Validator::make(
+            [
+                'file' => $request->file('file'),
+                'extension' => strtolower(
+                    $request->file('file')?->getClientOriginalExtension()
+                )
+            ],
+            [
+                'file' => 'required',
+                'extension' => 'required|in:csv,xlsx'
+            ]
+        );
+        $import = new StudentAssignmentImport(
+            auth()->user()->id,
+            $request->file->getClientOriginalExtension(),
+            $this->topicRepo,
+            $this->enrollmentRepo,
+            $this->assignmentRepo,
+            $this->studentAssignmentRepo,
+            $this->tagRepo
+        );
+        try {
+            $import->import($request->file('file'));
+        } catch (ValidationException $e) {
+            return $e->failures();
+        }
+
+        return apiResponse('', 'Assignments created by import file');
+    }
+
+    public function export()
+    {
+        return $this->excel->download(
+            new AssignmentExport($this->studentAssignmentRepo),
+            'assignments.csv',
+            Excel::CSV
+        );
+    }
+
+    /**
+     * @param DestroyMultipleRequest $request
+     * @return JsonResponse
+     */
+    public function destroyMultiple(
+        DestroyMultipleRequest $request
+    ): JsonResponse {
+        $this->studentAssignmentRepo->deleteMultipleWhereStatusIsNotSubmitted(
+            $request->ids
+        );
+        return apiResponse([], 'Student Assignments deleted successfully');
+    }
+
+    /**
+     * @param UpdateMultipleRequest $request
+     * @return JsonResponse
+     * @throws Throwable
+     */
+    public function updateMultiple(UpdateMultipleRequest $request): JsonResponse
+    {
+        $request->request->add(['updated_by' => auth()->user()->id]);
+
+        // If we found a topic then
+        if (
+            $topic = $this->topicRepo->find(
+                'title',
+                $request['assignment_topic']
+            )
+        ) {
+            DB::transaction(function () use ($topic, $request) {
+                $this->workingForUpdatingMultiple($request, $topic);
+            });
+            return apiResponse(
+                [],
+                'Student Assignments updated successfully',
+                statusCode: 200
+            );
+        }
+
+        // If we didn't find a topic then
+        DB::transaction(function () use ($request) {
+            $topic = $this->topicRepo->create([
+                'title' => $request['assignment_topic'],
+                'created_by' => $request['updated_by']
+            ]);
+            $this->workingForUpdatingMultiple($request, $topic);
+        });
+        return apiResponse(
+            [],
+            'Student Assignments updated successfully',
+            statusCode: 200
+        );
+    }
+
+    private function workingForUpdatingMultiple($request, $topic): void
+    {
+        $request->request->add(['topic_id' => $topic->id]);
+        foreach ($request['ids'] as $id) {
+            $studentAssignment = $this->studentAssignmentRepo->find('id', $id);
+            $this->studentAssignmentRepo->update(
+                $studentAssignment?->id,
+                $request->only([
+                    'submission_last_date',
+                    'number_of_exercises',
+                    'updated_by'
+                ])
+            );
+            $this->assignmentRepo->update(
+                $studentAssignment?->assignment_id,
+                $request->only([
+                    'assignment_download_file',
+                    'assignment_type',
+                    'topic_id',
+                    'plagiarism',
+                    'word_count',
+                    'updated_by'
+                ])
+            );
+            // Sync Tags
+            $this->syncTags($request, $studentAssignment?->assignment);
+        }
+    }
+
+    /**
+     * @param $request
+     * @param $assignment
+     * @return void
+     */
+    private function syncTags($request, $assignment): void
+    {
+        if ($request->has('tags')) {
+            $tagIds = collect([]);
+            foreach ($request->tags as $item) {
+                if ($item['key'] == 0) {
+                    $newTag = $this->tagRepo->create([
+                        'type' => Tag::ASSIGNMENT_TAG,
+                        'name' => $item['value'],
+                        'status' => Tag::ACTIVE,
+                        'created_by' => auth()->user()->id
+                    ]);
+                    $tagIds->push($newTag->id);
+                } elseif ($tag = $this->tagRepo->findById($item['key'])) {
+                    $tagIds->push($tag->id);
+                }
+            }
+            $assignment->tags()->sync($tagIds->all());
+        }
     }
 
     /**
@@ -85,72 +247,6 @@ trait StudentAssignmentTrait
     }
 
     /**
-     * @param Request $request
-     * @return JsonResponse
-     */
-    public function import(Request $request): JsonResponse
-    {
-        if (!$request->has('file')) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'file' => 'File is required'
-            ]);
-        }
-        Validator::make(
-            [
-                'file' => $request->file('file'),
-                'extension' => strtolower(
-                    $request->file('file')?->getClientOriginalExtension()
-                )
-            ],
-            [
-                'file' => 'required',
-                'extension' => 'required|in:csv,xlsx'
-            ]
-        );
-        $import = new StudentAssignmentImport(
-            auth()->user()->id,
-            $request->file->getClientOriginalExtension(),
-            $this->topicRepo,
-            $this->enrollmentRepo,
-            $this->assignmentRepo,
-            $this->studentAssignmentRepo,
-            $this->tagRepo
-        );
-        try {
-            $import->import($request->file('file'));
-        } catch (ValidationException $e) {
-            return $e->failures();
-        }
-
-        return $this->apiResponse('', 'Assignments created by import file');
-    }
-
-    public function export()
-    {
-        return $this->excel->download(
-            new AssignmentExport($this->studentAssignmentRepo),
-            'assignments.csv',
-            Excel::CSV
-        );
-    }
-
-    /**
-     * @param DestroyMultipleRequest $request
-     * @return JsonResponse
-     */
-    public function destroyMultiple(
-        DestroyMultipleRequest $request
-    ): JsonResponse {
-        $this->studentAssignmentRepo->deleteMultipleWhereStatusIsNotSubmitted(
-            $request->ids
-        );
-        return $this->apiResponse(
-            [],
-            'Student Assignments deleted successfully'
-        );
-    }
-
-    /**
      * @param $request
      * @param $assignment
      * @return void
@@ -171,32 +267,6 @@ trait StudentAssignmentTrait
                     $assignment->tags()->attach($tag->id, []);
                 }
             }
-        }
-    }
-
-    /**
-     * @param $request
-     * @param $assignment
-     * @return void
-     */
-    private function syncTags($request, $assignment): void
-    {
-        if ($request->has('tags')) {
-            $tagIds = collect([]);
-            foreach ($request->tags as $item) {
-                if ($item['key'] == 0) {
-                    $newTag = $this->tagRepo->create([
-                        'type' => Tag::ASSIGNMENT_TAG,
-                        'name' => $item['value'],
-                        'status' => Tag::ACTIVE,
-                        'created_by' => auth()->user()->id
-                    ]);
-                    $tagIds->push($newTag->id);
-                } elseif ($tag = $this->tagRepo->findById($item['key'])) {
-                    $tagIds->push($tag->id);
-                }
-            }
-            $assignment->tags()->sync($tagIds->all());
         }
     }
 }

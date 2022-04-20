@@ -144,7 +144,7 @@ class UsersTest extends TestCase
         );
     }
 
-    public function test_user_can_be_deleted(): void
+    public function itChecksThatUserCanBeDeleted(): void
     {
         app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
 
