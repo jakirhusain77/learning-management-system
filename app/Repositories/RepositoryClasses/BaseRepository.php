@@ -31,6 +31,7 @@ class BaseRepository implements BaseRepositoryInterface
         int $count = 15
     ): LengthAwarePaginator {
         return $this->model
+            ::query()
             ->with($relations)
             ->latest()
             ->paginate($count, $columns);
@@ -77,6 +78,18 @@ class BaseRepository implements BaseRepositoryInterface
     public function delete(int $id): int
     {
         return $this->model::query()->find($id)?->delete();
+    }
+
+    /**
+     * @param array $ids
+     * @return int
+     */
+    public function deleteMultiple(array $ids): int
+    {
+        return $this->model
+            ::query()
+            ->whereIn('id', $ids)
+            ->delete();
     }
 
     /**

@@ -198,4 +198,17 @@ class StudentAssignmentRepository extends BaseRepository implements
 
         return true;
     }
+
+    /**
+     * @param array $ids
+     * @return int
+     */
+    public function deleteMultipleWhereStatusIsNotSubmitted(array $ids): int
+    {
+        return $this->model
+            ::query()
+            ->where('status', '!=', StudentAssignment::STATUS_SUBMITTED)
+            ->whereIn('id', $ids)
+            ->delete();
+    }
 }

@@ -15,6 +15,7 @@ class StudentAssignment extends Model
     use HasFactory;
 
     public const STATUS_ACTIVE = 1;
+    public const STATUS_SUBMITTED = 3;
     public const STATUS_PENDING = 2;
     public const STATUS_DISABLED = 0;
     protected $guarded = [];
