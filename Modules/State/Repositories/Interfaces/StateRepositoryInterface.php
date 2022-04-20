@@ -2,6 +2,7 @@
 
 namespace Modules\State\Repositories\Interfaces;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
 interface StateRepositoryInterface
@@ -20,6 +21,4 @@ interface StateRepositoryInterface
      * @return Collection
      */
     public function getAllState(): Collection;
-
-
 }

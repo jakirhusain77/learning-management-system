@@ -21,7 +21,7 @@ class StateRepository extends BaseRepository implements
      * @return Collection
      */
     public function searchStates(
-        array $columns = ['id', 'name']
+        array $columns = ['id', 'name','country_id']
     ): Collection {
         return $this->model
             ->query()
@@ -32,7 +32,10 @@ class StateRepository extends BaseRepository implements
                         ->where('name', 'LIKE', '%' . request('search') . '%');
                 })
             )
-            ->limit(20)
+            ->when(
+                !is_null(request('count')),
+                fn(Builder $builder) => $builder->limit(request('count'))
+            )
             ->get($columns);
     }
 

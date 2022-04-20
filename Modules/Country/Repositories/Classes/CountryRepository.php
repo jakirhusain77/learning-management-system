@@ -52,7 +52,10 @@ class CountryRepository extends BaseRepository implements
                         );
                 })
             )
-            ->limit(20)
+            ->when(
+                !is_null(request('count')),
+                fn(Builder $builder) => $builder->limit(request('count'))
+            )
             ->get($columns);
     }
 
