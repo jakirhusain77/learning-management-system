@@ -424,10 +424,6 @@ class StudentAssignmentControllerTest extends TestCase
 
         $response->assertStatus(404);
         $this->assertEquals('error', $response->json('status'));
-        $this->assertEquals(
-            'Student Assignment Not Found',
-            $response->json('message')
-        );
     }
 
     /**
@@ -447,6 +443,64 @@ class StudentAssignmentControllerTest extends TestCase
         ]);
         $this->assertEquals(
             'Student Assignment deleted successfully',
+            $response->json('message')
+        );
+    }
+
+    /**
+     * @test
+     */
+    public function itChecksThatMultipleStudentAssignmentCanBeDeleted(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $studentAssignment = StudentAssignment::factory()->create();
+        $studentAssignment1 = StudentAssignment::factory()->create();
+        $response = $this->delete(
+            route('student-assignments.delete-multiple'),
+            ['ids' => [$studentAssignment->id, $studentAssignment1->id]]
+        );
+        $this->assertDeleted('student_assignments', [
+            'id' => $studentAssignment->id
+        ]);
+        $this->assertDeleted('student_assignments', [
+            'id' => $studentAssignment1->id
+        ]);
+        $this->assertEquals(
+            'Student Assignments deleted successfully',
+            $response->json('message')
+        );
+    }
+
+    /**
+     * @test
+     */
+    public function itChecksThatMultipleStudentAssignmentCanBeDeletedWhereTheStatusIsNotSubmitted(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $studentAssignment = StudentAssignment::factory()->create([
+            'status' => StudentAssignment::STATUS_SUBMITTED
+        ]);
+        $studentAssignment1 = StudentAssignment::factory()->create();
+        $studentAssignment2 = StudentAssignment::factory()->create();
+        $response = $this->delete(
+            route('student-assignments.delete-multiple'),
+            [
+                'ids' => [
+                    $studentAssignment->id,
+                    $studentAssignment2->id,
+                    $studentAssignment1->id
+                ]
+            ]
+        );
+        $this->assertModelExists($studentAssignment);
+        $this->assertDeleted('student_assignments', [
+            'id' => $studentAssignment2->id
+        ]);
+        $this->assertDeleted('student_assignments', [
+            'id' => $studentAssignment1->id
+        ]);
+        $this->assertEquals(
+            'Student Assignments deleted successfully',
             $response->json('message')
         );
     }

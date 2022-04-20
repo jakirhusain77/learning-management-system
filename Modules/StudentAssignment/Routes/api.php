@@ -9,6 +9,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             StudentAssignmentController::class,
             'import'
         ])->name('student-assignments.import');
+        Route::delete('/student-assignments/delete-multiple', [
+            StudentAssignmentController::class,
+            'destroyMultiple'
+        ])->name('student-assignments.delete-multiple');
         Route::apiResource(
             'student-assignments',
             'StudentAssignmentController'

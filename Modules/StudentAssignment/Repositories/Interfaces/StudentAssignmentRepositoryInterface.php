@@ -28,4 +28,10 @@ interface StudentAssignmentRepositoryInterface
         array $columns = ['*'],
         array $relations = []
     ): Collection;
+
+    /**
+     * @param array $ids
+     * @return int
+     */
+    public function deleteMultipleWhereStatusIsNotSubmitted(array $ids): int;
 }

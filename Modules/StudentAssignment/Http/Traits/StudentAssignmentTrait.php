@@ -13,6 +13,7 @@ use Modules\AssignmentTag\Entities\Tag;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\StudentAssignment\Exports\AssignmentExport;
+use Modules\StudentAssignment\Http\Requests\DestroyMultipleRequest;
 use Modules\StudentAssignment\Imports\StudentAssignmentImport;
 use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
 use Modules\Topic\Repositories\Interfaces\TopicRepositoryInterface;
@@ -130,6 +131,22 @@ trait StudentAssignmentTrait
             new AssignmentExport($this->studentAssignmentRepo),
             'assignments.csv',
             Excel::CSV
+        );
+    }
+
+    /**
+     * @param DestroyMultipleRequest $request
+     * @return JsonResponse
+     */
+    public function destroyMultiple(
+        DestroyMultipleRequest $request
+    ): JsonResponse {
+        $this->studentAssignmentRepo->deleteMultipleWhereStatusIsNotSubmitted(
+            $request->ids
+        );
+        return $this->apiResponse(
+            [],
+            'Student Assignments deleted successfully'
         );
     }
 

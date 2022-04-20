@@ -2,9 +2,9 @@
 
 namespace App\Repositories\Interfaces;
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 interface BaseRepositoryInterface
 {
@@ -80,4 +80,10 @@ interface BaseRepositoryInterface
      * @return Model|null
      */
     public function last(array $columns = ['*']): ?Model;
+
+    /**
+     * @param array $ids
+     * @return int
+     */
+    public function deleteMultiple(array $ids): int;
 }
