@@ -62,18 +62,6 @@ ClassCSATFormRepositoryInterface
                             'phone',
                             'LIKE',
                             '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
-                            'course',
-                            'course_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
-                            'batch',
-                            'batch_date',
-                            'LIKE',
-                            '%' . request('search') . '%'
                         );
                 })
             )
@@ -89,6 +77,16 @@ ClassCSATFormRepositoryInterface
                 fn(Builder $builder) => $builder->where(
                     'rating',
                     request('rating')
+                )
+            )
+            ->when(
+                !is_null(request('up_rating') && request('down_rating')),
+                fn(Builder $builder) => $builder->whereBetween(
+                    'rating',
+                    [
+                        request('down_rating'), 
+                        request('up_rating')
+                    ]
                 )
             )
             ->when(
@@ -132,4 +130,19 @@ ClassCSATFormRepositoryInterface
             ->with($relations)
             ->latest();
     }
+
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @param int $count
+     * @return mixed
+     */
+    public function graphSearch(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed {
+        return $this->searchQuery($relations)->get($columns);
+
+    }
+
 }

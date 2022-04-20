@@ -12,7 +12,7 @@ class ClassCSATForm extends Model
 {
     use HasFactory;
 
-    protected $fillable = [];
+    protected $guarded = [];
 
     protected $table = "class_csat_form";
     

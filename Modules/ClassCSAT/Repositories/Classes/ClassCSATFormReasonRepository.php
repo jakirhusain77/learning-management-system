@@ -4,10 +4,7 @@ namespace Modules\ClassCSAT\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
-use Illuminate\Database\Eloquent\Model;
-use Modules\ClassCSAT\Entities\ClassCSATForm;
 use Modules\ClassCSAT\Entities\ClassCSATFormReason;
 use Modules\ClassCSAT\Repositories\Interfaces\ClassCSATFormReasonRepositoryInterface;
 
@@ -22,5 +19,19 @@ ClassCSATFormReasonRepositoryInterface
     public function __construct(ClassCSATFormReason $model)
     {
         parent::__construct($model);
+    }
+
+    /**
+     * @param $studentId
+     * @param $questionId
+     * @param string[] $columns
+     * @return Collection
+     */
+    public function questions(
+        array $columns = ['*']
+    ): Collection {
+        return $this->model
+            ->query()
+            ->get();
     }
 }

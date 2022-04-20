@@ -14,8 +14,6 @@ class ClassCSATFormReasonSeeder extends Seeder
      */
     public function run()
     {
-        ClassCSATFormReason::factory()
-                            ->count(5)
-                            ->create();
+        ClassCSATFormReason::factory()->create();
     }
 }

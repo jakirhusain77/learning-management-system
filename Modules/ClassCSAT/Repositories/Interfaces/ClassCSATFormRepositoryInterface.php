@@ -17,4 +17,15 @@ interface ClassCSATFormRepositoryInterface
         array $relations = [],
         int $count = 15
     ): LengthAwarePaginator;
+
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function graphSearch(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
+
 }

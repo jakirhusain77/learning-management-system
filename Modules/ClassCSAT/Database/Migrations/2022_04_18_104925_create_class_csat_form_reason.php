@@ -16,7 +16,7 @@ class CreateClassCsatFormReason extends Migration
         Schema::create('class_csat_form_reason', function (Blueprint $table) {
             $table->id();
             $table->string('question');
-            $table->integer('parent_id');
+            $table->integer('parent_id')->nullable();
             $table->timestamps();
         });
     }

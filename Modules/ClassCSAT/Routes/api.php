@@ -7,9 +7,15 @@ use Modules\ClassCSAT\Http\Controllers\ClassCSATController;
 Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
     ->group(function () {
-        Route::get('class-csat-index', [
+        
+        Route::apiResource('class-csat', 'ClassCSATController');
+        Route::get('class-csat-questions', [
             ClassCSATController::class,
-            'index'
-        ])->name('class_csat.index');
+            'questions'
+        ])->name('class-csat.questions');
+        Route::get('class-csat-graph-index', [
+            ClassCSATController::class,
+            'graph_index'
+        ])->name('class-csat.graph_index');
 
     });
