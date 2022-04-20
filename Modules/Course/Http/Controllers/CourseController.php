@@ -7,34 +7,14 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Modules\Course\Http\Requests\Store;
-use Modules\Course\Http\Requests\TransferEnrollmentToNewCourseRequest;
 use Modules\Course\Http\Requests\Update;
 use Modules\Course\Http\Resources\CourseResource;
-use Modules\Course\Repositories\Interfaces\CourseEvaluatorMappingRepositoryInterface;
-use Modules\Course\Repositories\Interfaces\CourseMentorMappingRepositoryInterface;
-use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
-use Modules\CourseFaq\Http\Resources\CourseFaqResource;
-use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
+use Modules\Course\Http\Traits\CourseTrait;
 use Throwable;
 
 class CourseController extends Controller
 {
-    private CourseRepositoryInterface $courseRepo;
-    private CourseEvaluatorMappingRepositoryInterface $courseEvaluatorMappingRepo;
-    private CourseMentorMappingRepositoryInterface $courseMentorMappingRepo;
-    private EnrollmentRepositoryInterface $enrollmentRepo;
-
-    public function __construct(
-        CourseRepositoryInterface $courseRepo,
-        CourseEvaluatorMappingRepositoryInterface $courseEvaluatorMappingRepo,
-        CourseMentorMappingRepositoryInterface $courseMentorMappingRepo,
-        EnrollmentRepositoryInterface $enrollmentRepo
-    ) {
-        $this->courseRepo = $courseRepo;
-        $this->courseEvaluatorMappingRepo = $courseEvaluatorMappingRepo;
-        $this->courseMentorMappingRepo = $courseMentorMappingRepo;
-        $this->enrollmentRepo = $enrollmentRepo;
-    }
+    use CourseTrait;
 
     /**
      * @return AnonymousResourceCollection
@@ -86,7 +66,7 @@ class CourseController extends Controller
             }
             return $course;
         });
-        return $this->apiResponse(
+        return apiResponse(
             [
                 'course' => CourseResource::make(
                     $this->courseRepo->findById($course->id)
@@ -106,7 +86,7 @@ class CourseController extends Controller
     public function update(Update $request, $id): JsonResponse
     {
         if (!($course = $this->courseRepo->findById($id))) {
-            return $this->apiResponse([], 'Course Not Found', 'error', 404);
+            return apiResponse([], 'Course Not Found', 'error', 404);
         }
 
         $request->request->add(['updated_by' => auth()->user()->id]);
@@ -166,7 +146,7 @@ class CourseController extends Controller
                 );
             }
         });
-        return $this->apiResponse(
+        return apiResponse(
             [
                 'course' => CourseResource::make($course->fresh())
             ],
@@ -181,65 +161,9 @@ class CourseController extends Controller
     public function destroy($id): JsonResponse
     {
         if (!$this->courseRepo->findById($id)) {
-            return $this->apiResponse([], 'Course Not Found', 'error', 404);
+            return apiResponse([], 'Course Not Found', 'error', 404);
         }
         $this->courseRepo->delete($id);
-        return $this->apiResponse([], 'Course deleted successfully');
-    }
-
-    /**
-     * @param $id
-     * @return JsonResponse|AnonymousResourceCollection
-     */
-    public function courseFaqs($id)
-    {
-        if (!($course = $this->courseRepo->findById($id))) {
-            return $this->apiResponse([], 'Course Not Found', 'error', 404);
-        }
-        return CourseFaqResource::collection($course->faqs()->paginate());
-    }
-
-    /**
-     * @return JsonResponse
-     */
-    public function search(): JsonResponse
-    {
-        $data = $this->courseRepo->searchCourses();
-        if (!is_null(request('except'))) {
-            $rejected = $data->reject(function ($item) {
-                return $item['id'] == request('except');
-            });
-            return $this->apiResponse($rejected->values()->all());
-        }
-        return $this->apiResponse($data);
-    }
-
-    /**
-     * @return JsonResponse
-     */
-    public function searchCoursesWithArray(): JsonResponse
-    {
-        return $this->apiResponse($this->courseRepo->searchCoursesWithArray());
-    }
-
-    public function transferToOther(
-        TransferEnrollmentToNewCourseRequest $request
-    ): JsonResponse {
-        // If the course is related to Enrollments then we will transfer it
-        if (
-            $this->courseRepo->findById($request->current_id)
-                ?->enrollments->count() > 0
-        ) {
-            $this->enrollmentRepo->updateTheCourseIdToNewId(
-                $request->current_id,
-                $request->new_id
-            );
-
-            return $this->apiResponse(
-                [],
-                'Enrollments updated with new course id'
-            );
-        }
-        return $this->apiResponse([], 'Nothing to update');
+        return apiResponse([], 'Course deleted successfully');
     }
 }
