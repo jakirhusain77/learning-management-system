@@ -36,6 +36,26 @@ class CourseControllerTest extends TestCase
     /**
      * @test
      */
+    public function itListsAllCoursesForAssignmentInPaginateWay(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        Course::factory()
+            ->count(15)
+            ->create();
+        $response = $this->get(route('course.index-for-assignment-library'));
+        $response->assertOk();
+        $response->assertJsonCount(15, 'data');
+        $this->assertNotNull($response->json('data.0.id'));
+        $this->assertNotNull($response->json('data.0.course_name'));
+        $this->assertNotNull($response->json('data.0.duration_days'));
+        $this->assertNotNull($response->json('data.0.assignments_count'));
+        $this->assertNotNull($response->json('meta.total'));
+        $this->assertNotNull($response->json('meta'));
+    }
+
+    /**
+     * @test
+     */
     public function itSearchListOfCourses(): void
     {
         Sanctum::actingAs(User::factory()->create());

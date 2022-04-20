@@ -39,7 +39,7 @@ class CourseRepository extends BaseRepository implements
     private function searchQuery($relations)
     {
         return $this->model
-            ->query()
+            ::query()
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function (
@@ -72,7 +72,7 @@ class CourseRepository extends BaseRepository implements
         array $columns = ['id', 'course_name']
     ): Collection {
         return $this->model
-            ->query()
+            ::query()
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
@@ -97,7 +97,7 @@ class CourseRepository extends BaseRepository implements
         array $columns = ['id', 'course_name']
     ): Collection {
         return $this->model
-            ->query()
+            ::query()
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->whereIn(
@@ -118,8 +118,20 @@ class CourseRepository extends BaseRepository implements
         int $newId
     ): int {
         return $this->model
-            ->query()
+            ::query()
             ->where('course_category_id', $currentId)
             ->update(['course_category_id' => $newId]);
+    }
+
+    /**
+     * @param int $count
+     * @return LengthAwarePaginator
+     */
+    public function coursesWithCount($count = 15): LengthAwarePaginator
+    {
+        return $this->model
+            ::query()
+            ->withCount(['assignments'])
+            ->paginate(15);
     }
 }
