@@ -11,9 +11,8 @@ use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
 use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormRepositoryInterface;
 
 class AssignmentCSATFormRepository extends BaseRepository implements
-AssignmentCSATFormRepositoryInterface
+    AssignmentCSATFormRepositoryInterface
 {
-
     /**
      * UserRepository constructor.
      *
@@ -23,7 +22,7 @@ AssignmentCSATFormRepositoryInterface
     {
         parent::__construct($model);
     }
-      /**
+    /**
      * @param array|string[] $columns
      * @param array $relations
      * @param int $count
@@ -33,7 +32,7 @@ AssignmentCSATFormRepositoryInterface
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): LengthAwarePaginator{
+    ): LengthAwarePaginator {
         return $this->searchQuery($relations)->paginate($count, $columns);
     }
 
@@ -48,7 +47,6 @@ AssignmentCSATFormRepositoryInterface
         array $relations = []
     ): mixed {
         return $this->searchQuery($relations)->get($columns);
-
     }
 
     /**
@@ -59,28 +57,29 @@ AssignmentCSATFormRepositoryInterface
      * Display a listing of the resource.
      * @return mixed
      */
-    public function checkIfDuplicate($student_id,$assignment_id,$enrollment_id=null,$package_id=null): mixed
-    {
-       if($enrollment_id !== null){
-           return $this->model
-            ::query()
+    public function checkIfDuplicate(
+        $student_id,
+        $assignment_id,
+        $enrollment_id = null,
+        $package_id = null
+    ): mixed {
+        if ($enrollment_id !== null) {
+            return $this->model
+                ::query()
                 ->where('student_id', $student_id)
                 ->where('assignment_id', $assignment_id)
                 ->where('enrollment_id', $enrollment_id)
                 ->count();
-
-       }
-       if($package_id !== null){
-           return $this->model
-            ::query()
+        }
+        if ($package_id !== null) {
+            return $this->model
+                ::query()
                 ->where('student_id', $student_id)
                 ->where('assignment_id', $assignment_id)
                 ->where('package_id', $enrollment_id)
                 ->count();
-       }
+        }
     }
-
-
 
     private function searchQuery($relations)
     {
@@ -117,11 +116,12 @@ AssignmentCSATFormRepositoryInterface
                 })
             )
             ->when(
-                !is_null(request('rating')),
-                fn(Builder $builder) => $builder->where(
-                    'rating',
-                    request('rating')
-                )
+                !is_null(request('down_rating')) &&
+                    !is_null(request('up_rating')),
+                fn(Builder $builder) => $builder->whereBetween('rating', [
+                    request('down_rating'),
+                    request('up_rating')
+                ])
             )
             ->when(
                 !is_null(request('historical_date_range')),
@@ -143,7 +143,7 @@ AssignmentCSATFormRepositoryInterface
                         'Y-m-d',
                         strtotime('-' . request('current_date_range') . ' day')
                     ),
-                    date('Y-m-d')." 23:59:59"
+                    date('Y-m-d') . ' 23:59:59'
                 ])
             )
 
