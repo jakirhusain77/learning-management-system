@@ -8,6 +8,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Str;
+use Maatwebsite\Excel\Excel;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 use Modules\Enrollment\Http\Resources\EnrollmentResource;
@@ -16,9 +17,11 @@ use Modules\Enrollment\Repositories\Interfaces\EnrollmentQuestionRepositoryInter
 use Modules\Package\Entities\Package;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
+use Modules\Student\Exports\StudentExport;
 use Modules\Student\Http\Resources\StudentCustomSearchResource;
 use Modules\Student\Http\Resources\StudentResource;
 use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
+use Storage;
 
 trait StudentTrait
 {
@@ -26,17 +29,20 @@ trait StudentTrait
     protected TagRepositoryInterface $tagRepo;
     private EnrollmentQuestionRepositoryInterface $enrollmentQuestionRepo;
     private EnrollmentQuestionAnswerRepositoryInterface $enrollmentQuestionAnswerRepo;
+    private Excel $excel;
 
     public function __construct(
         StudentRepositoryInterface $studentRepo,
         TagRepositoryInterface $tagRepo,
         EnrollmentQuestionRepositoryInterface $enrollmentQuestionRepo,
-        EnrollmentQuestionAnswerRepositoryInterface $enrollmentQuestionAnswerRepo
+        EnrollmentQuestionAnswerRepositoryInterface $enrollmentQuestionAnswerRepo,
+        Excel $excel
     ) {
         $this->studentRepo = $studentRepo;
         $this->tagRepo = $tagRepo;
         $this->enrollmentQuestionRepo = $enrollmentQuestionRepo;
         $this->enrollmentQuestionAnswerRepo = $enrollmentQuestionAnswerRepo;
+        $this->excel = $excel;
     }
 
     /**
@@ -284,5 +290,20 @@ trait StudentTrait
             }
             $student->tags()->sync($tagIds->all());
         }
+    }
+
+    public function export()
+    {
+        // return storage_path('app/public');
+        $file_name = 'Student.csv';
+        $export = [
+            'file_name' => $file_name,
+            'data' => $this->excel->store(
+                new StudentExport($this->studentRepo),
+                storage_path($file_name), 'public',
+                Excel::CSV
+            )
+        ];
+        return $export;
     }
 }

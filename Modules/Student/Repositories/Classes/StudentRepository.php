@@ -43,6 +43,21 @@ class StudentRepository extends BaseRepository implements
         );
     }
 
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @param $data
+     * @return Collection
+     */
+    public function allWithSearchWithOutPagination(
+        $data,
+        array $columns = ['*'],
+        array $relations = []
+    ): Collection{
+        return $this->searchQuery($data, $relations)->get($columns);
+    }
+
     private function searchQuery($data, $relations)
     {
         $data = collect($data);

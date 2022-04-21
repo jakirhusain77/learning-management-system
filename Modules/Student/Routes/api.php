@@ -38,5 +38,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             StudentController::class,
             'index'
         ])->name('students.filters.index');
+        Route::post('/students/export', [
+            StudentController::class,
+            'export'
+        ])->name('students.export');
         Route::apiResource('students', 'StudentController');
     });
