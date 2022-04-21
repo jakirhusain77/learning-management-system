@@ -14,7 +14,7 @@ class EnrollmentRepository extends BaseRepository implements
     EnrollmentRepositoryInterface
 {
     /**
-     * UserRepository constructor.
+     * Enrollment Repository constructor.
      *
      * @param Enrollment $model
      */

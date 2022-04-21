@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
 use Modules\CourseBatch\Database\factories\CourseBatchFactory;
 use Modules\Enrollment\Entities\Enrollment;
 
@@ -53,4 +54,13 @@ class CourseBatch extends Model
     {
         return $this->hasMany(NPSForm::class, 'batch_id');
     }
+
+    /**
+     * @return HasMany
+     */
+    public function assignmentCSATForm() : HasMany
+    {
+        return $this->hasMany(AssignmentCSATForm::class, 'batch_id');
+    }
+    
 }

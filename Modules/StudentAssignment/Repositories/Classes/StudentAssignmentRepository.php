@@ -7,6 +7,7 @@ use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Validator;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
 
@@ -43,46 +44,40 @@ class StudentAssignmentRepository extends BaseRepository implements
     protected function searchQuery()
     {
         return $this->model
-            ->query()
+            ::query()
             ->when(
-                request('course_batch_id') && request('course_batch_id') !== '',
+                !is_null(request('course_batch_id')) &&
+                    $this->checkCourseBatchIds(request('course_batch_id')),
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollment',
-                    function ($query) {
-                        $query->whereRelation(
-                            'batch',
-                            'id',
-                            '=',
-                            request('course_batch_id')
-                        );
+                    function (Builder $query) {
+                        $query->whereHas('batch', function (Builder $query) {
+                            $query->whereIn('id', request('course_batch_id'));
+                        });
                     }
                 )
             )
             ->when(
-                request('topic_id') && request('topic_id') !== '',
+                !is_null(request('course_id')) &&
+                    $this->checkCourseIds(request('course_id')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollment',
+                    function (Builder $query) {
+                        $query->whereHas('course', function (Builder $query) {
+                            $query->whereIn('id', request('course_id'));
+                        });
+                    }
+                )
+            )
+            ->when(
+                !is_null(request('topic_id')) &&
+                    $this->checkTopicIds(request('topic_id')),
                 fn(Builder $builder) => $builder->whereHas(
                     'assignment',
-                    function ($query) {
-                        $query->whereRelation(
-                            'topic',
-                            'id',
-                            '=',
-                            request('topic_id')
-                        );
-                    }
-                )
-            )
-            ->when(
-                request('course_id') && request('course_id') !== '',
-                fn(Builder $builder) => $builder->whereHas(
-                    'enrollment',
-                    function ($query) {
-                        $query->whereRelation(
-                            'course',
-                            'id',
-                            '=',
-                            request('course_id')
-                        );
+                    function (Builder $query) {
+                        $query->whereHas('topic', function (Builder $query) {
+                            $query->whereIn('id', request('topic_id'));
+                        });
                     }
                 )
             )
@@ -160,5 +155,60 @@ class StudentAssignmentRepository extends BaseRepository implements
             ->with($relations)
             ->latest()
             ->get($columns);
+    }
+
+    private function checkCourseBatchIds($data): bool
+    {
+        Validator::make(
+            ['ids' => $data],
+            ['ids' => ['array'], 'ids.*' => ['exists:course_batches,id']],
+            [
+                'ids.array' => 'Course batches id should be an array',
+                'ids.*.exists' => 'Id should exist in the course batches'
+            ]
+        )->validate();
+
+        return true;
+    }
+
+    private function checkCourseIds($data): bool
+    {
+        Validator::make(
+            ['ids' => $data],
+            ['ids' => ['array'], 'ids.*' => ['exists:courses,id']],
+            [
+                'ids.array' => 'Course id should be an array',
+                'ids.*.exists' => 'Id should exist in the courses'
+            ]
+        )->validate();
+
+        return true;
+    }
+
+    private function checkTopicIds($data): bool
+    {
+        Validator::make(
+            ['ids' => $data],
+            ['ids' => ['array'], 'ids.*' => ['exists:topics,id']],
+            [
+                'ids.array' => 'Topics id should be an array',
+                'ids.*.exists' => 'Id should exist in the topics'
+            ]
+        )->validate();
+
+        return true;
+    }
+
+    /**
+     * @param array $ids
+     * @return int
+     */
+    public function deleteMultipleWhereStatusIsNotSubmitted(array $ids): int
+    {
+        return $this->model
+            ::query()
+            ->where('status', '!=', StudentAssignment::STATUS_SUBMITTED)
+            ->whereIn('id', $ids)
+            ->delete();
     }
 }

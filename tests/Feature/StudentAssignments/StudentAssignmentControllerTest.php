@@ -54,7 +54,7 @@ class StudentAssignmentControllerTest extends TestCase
         ]);
 
         $response = $this->get(
-            route('student-assignments.index', ['course_id' => $course->id])
+            route('student-assignments.index', ['course_id' => [$course->id]])
         );
 
         $response
@@ -85,7 +85,7 @@ class StudentAssignmentControllerTest extends TestCase
         ]);
         $response = $this->get(
             route('student-assignments.index', [
-                'course_batch_id' => $batch->id
+                'course_batch_id' => [$batch->id]
             ])
         );
 
@@ -117,7 +117,7 @@ class StudentAssignmentControllerTest extends TestCase
         ]);
         $response = $this->get(
             route('student-assignments.index', [
-                'topic_id' => $topic->id
+                'topic_id' => [$topic->id]
             ])
         );
 
@@ -162,7 +162,7 @@ class StudentAssignmentControllerTest extends TestCase
 
         $response = $this->get(
             route('student-assignments.index', [
-                'course_id' => $course->id,
+                'course_id' => [$course->id],
                 'search' => 'LS-4'
             ])
         );
@@ -211,7 +211,7 @@ class StudentAssignmentControllerTest extends TestCase
         $response = $this->get(
             route('student-assignments.index', [
                 'search' => 'LS-',
-                'course_batch_id' => $batch->id
+                'course_batch_id' => [$batch->id]
             ])
         );
 
@@ -242,7 +242,7 @@ class StudentAssignmentControllerTest extends TestCase
         $response = $this->get(
             route('student-assignments.index', [
                 'search' => 'LS',
-                'topic_id' => $topic->id
+                'topic_id' => [$topic->id]
             ])
         );
 
@@ -365,6 +365,116 @@ class StudentAssignmentControllerTest extends TestCase
     /**
      * @test
      */
+    public function itChecksThatMultipleStudentAssignmentCanBeUpdated(): void
+    {
+        Sanctum::actingAs($user = User::factory()->create());
+        $tag1 = Tag::factory()->create(['created_by' => $user]);
+        $tag2 = Tag::factory()->create(['created_by' => $user]);
+        $studentAssignment = StudentAssignment::factory()->create();
+        $studentAssignment1 = StudentAssignment::factory()->create();
+        $studentAssignment2 = StudentAssignment::factory()->create();
+        $response = $this->put(
+            route(
+                'student-assignments.update-multiple',
+                $studentAssignment->id
+            ),
+            [
+                'ids' => [
+                    $studentAssignment->id,
+                    $studentAssignment1->id,
+                    $studentAssignment2->id
+                ],
+                'submission_last_date' => '2022-01-19',
+                'number_of_exercises' => 7,
+                'assignment_topic' => 'Test topic',
+                'assignment_download_file' => 'https://www.google.com',
+                'assignment_type' => Assignment::TYPE_WRITTEN,
+                'plagiarism' => true,
+                'word_count' => 1500,
+                'tags' => [
+                    ['key' => $tag1->id, 'value' => $tag1->name],
+                    ['key' => $tag2->id, 'value' => $tag2->name],
+                    ['key' => 0, 'value' => 'test 12'],
+                    ['key' => 0, 'value' => 'test 1223'],
+                    ['key' => 0, 'value' => 'test 1223324']
+                ]
+            ]
+        );
+        $response->assertOk();
+        $this->assertEquals(
+            '2022-01-19',
+            $studentAssignment->fresh()->submission_last_date
+        );
+        $this->assertEquals(
+            7,
+            $studentAssignment->fresh()->number_of_exercises
+        );
+        $this->assertEquals(
+            Assignment::TYPE_WRITTEN,
+            $studentAssignment->fresh()->assignment->assignment_type
+        );
+        $this->assertEquals(
+            1,
+            $studentAssignment->fresh()->assignment->plagiarism
+        );
+        $this->assertEquals(
+            1500,
+            $studentAssignment->fresh()->assignment->word_count
+        );
+        $this->assertCount(5, $studentAssignment->fresh()->assignment->tags);
+        $this->assertEquals(
+            '2022-01-19',
+            $studentAssignment1->fresh()->submission_last_date
+        );
+        $this->assertEquals(
+            7,
+            $studentAssignment1->fresh()->number_of_exercises
+        );
+        $this->assertEquals(
+            Assignment::TYPE_WRITTEN,
+            $studentAssignment1->fresh()->assignment->assignment_type
+        );
+        $this->assertEquals(
+            1,
+            $studentAssignment1->fresh()->assignment->plagiarism
+        );
+        $this->assertEquals(
+            1500,
+            $studentAssignment1->fresh()->assignment->word_count
+        );
+        $this->assertCount(5, $studentAssignment1->fresh()->assignment->tags);
+        $this->assertEquals(
+            '2022-01-19',
+            $studentAssignment2->fresh()->submission_last_date
+        );
+        $this->assertEquals(
+            7,
+            $studentAssignment2->fresh()->number_of_exercises
+        );
+        $this->assertEquals(
+            Assignment::TYPE_WRITTEN,
+            $studentAssignment2->fresh()->assignment->assignment_type
+        );
+        $this->assertEquals(
+            1,
+            $studentAssignment2->fresh()->assignment->plagiarism
+        );
+        $this->assertEquals(
+            1500,
+            $studentAssignment2->fresh()->assignment->word_count
+        );
+        $this->assertCount(5, $studentAssignment2->fresh()->assignment->tags);
+        $this->assertEquals('success', $response->json('status'));
+        $this->assertEquals(
+            'Student Assignments updated successfully',
+            $response->json('message')
+        );
+        $this->assertEquals('success', $response->json('status'));
+    }
+
+    /**
+     * @test
+     */
     public function itChecksThatStudentAssignmentCanBeUpdatedAndTagsCanBeSynced(): void
     {
         Sanctum::actingAs($user = User::factory()->create());
@@ -424,10 +534,6 @@ class StudentAssignmentControllerTest extends TestCase
 
         $response->assertStatus(404);
         $this->assertEquals('error', $response->json('status'));
-        $this->assertEquals(
-            'Student Assignment Not Found',
-            $response->json('message')
-        );
     }
 
     /**
@@ -447,6 +553,64 @@ class StudentAssignmentControllerTest extends TestCase
         ]);
         $this->assertEquals(
             'Student Assignment deleted successfully',
+            $response->json('message')
+        );
+    }
+
+    /**
+     * @test
+     */
+    public function itChecksThatMultipleStudentAssignmentCanBeDeleted(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $studentAssignment = StudentAssignment::factory()->create();
+        $studentAssignment1 = StudentAssignment::factory()->create();
+        $response = $this->delete(
+            route('student-assignments.delete-multiple'),
+            ['ids' => [$studentAssignment->id, $studentAssignment1->id]]
+        );
+        $this->assertDeleted('student_assignments', [
+            'id' => $studentAssignment->id
+        ]);
+        $this->assertDeleted('student_assignments', [
+            'id' => $studentAssignment1->id
+        ]);
+        $this->assertEquals(
+            'Student Assignments deleted successfully',
+            $response->json('message')
+        );
+    }
+
+    /**
+     * @test
+     */
+    public function itChecksThatMultipleStudentAssignmentCanBeDeletedWhereTheStatusIsNotSubmitted(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $studentAssignment = StudentAssignment::factory()->create([
+            'status' => StudentAssignment::STATUS_SUBMITTED
+        ]);
+        $studentAssignment1 = StudentAssignment::factory()->create();
+        $studentAssignment2 = StudentAssignment::factory()->create();
+        $response = $this->delete(
+            route('student-assignments.delete-multiple'),
+            [
+                'ids' => [
+                    $studentAssignment->id,
+                    $studentAssignment2->id,
+                    $studentAssignment1->id
+                ]
+            ]
+        );
+        $this->assertModelExists($studentAssignment);
+        $this->assertDeleted('student_assignments', [
+            'id' => $studentAssignment2->id
+        ]);
+        $this->assertDeleted('student_assignments', [
+            'id' => $studentAssignment1->id
+        ]);
+        $this->assertEquals(
+            'Student Assignments deleted successfully',
             $response->json('message')
         );
     }

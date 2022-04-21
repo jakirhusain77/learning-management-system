@@ -44,4 +44,10 @@ interface CourseRepositoryInterface
         int $currentId,
         int $newId
     ): int;
+
+    /**
+     * @param int $count
+     * @return LengthAwarePaginator
+     */
+    public function coursesWithCount($count = 15): LengthAwarePaginator;
 }

@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Modules\Assignment\Database\factories\AssignmentFactory;
+use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\Course\Entities\Course;
 use Modules\Package\Entities\Package;
@@ -26,7 +27,7 @@ class Assignment extends Model
     public const PLAGIARISM_NO = 0;
     public const PLAGIARISM_YES = 1;
     public const STATUS_ACTIVE = 1;
-    public const STATUS_DISABLED = 0;
+    public const STATUS_DEACTIVE = 0;
     protected $guarded = [];
 
     public static function getTagClassName(): string
@@ -59,6 +60,14 @@ class Assignment extends Model
     public function studentAssignments(): HasMany
     {
         return $this->hasMany(StudentAssignment::class, 'assignment_id');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function assignmentCSATForm(): HasMany
+    {
+        return $this->hasMany(AssignmentCSATForm::class, 'assignment_id');
     }
 
     /**

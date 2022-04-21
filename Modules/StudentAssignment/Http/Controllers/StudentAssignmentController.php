@@ -104,38 +104,25 @@ class StudentAssignmentController extends Controller
 
     /**
      * @param UpdateRequest $request
-     * @param $id
+     * @param StudentAssignment $studentAssignment
      * @return JsonResponse
      * @throws Throwable
      */
-    public function update(UpdateRequest $request, $id): JsonResponse
-    {
-        if (
-            !($studentAssignment = $this->studentAssignmentRepo->findById($id))
-        ) {
-            return $this->apiResponse(
-                [],
-                'Student Assignment Not Found',
-                'error',
-                404
-            );
-        }
+    public function update(
+        UpdateRequest $request,
+        StudentAssignment $studentAssignment
+    ): JsonResponse {
         $request->request->add(['updated_by' => auth()->user()->id]);
         $topic = $this->topicRepo->findById(
             $studentAssignment->assignment->topic_id
         );
-        DB::transaction(function () use (
-            $studentAssignment,
-            $id,
-            $topic,
-            $request
-        ) {
+        DB::transaction(function () use ($studentAssignment, $topic, $request) {
             $this->topicRepo->update(
                 $topic->id,
                 $request->only(['title', 'updated_by'])
             );
             $this->studentAssignmentRepo->update(
-                $id,
+                $studentAssignment->id,
                 $request->only([
                     'submission_last_date',
                     'number_of_exercises',
@@ -157,7 +144,7 @@ class StudentAssignmentController extends Controller
         return $this->apiResponse(
             [
                 'student_assignment' => StudentAssignmentResource::make(
-                    $this->studentAssignmentRepo->findById($id)
+                    $studentAssignment->fresh()
                 )
             ],
             'Student Assignment updated successfully'
@@ -171,16 +158,9 @@ class StudentAssignmentController extends Controller
     public function destroy($id): JsonResponse
     {
         if (
-            !($studentAssignment = $this->studentAssignmentRepo->findById($id))
+            $this->studentAssignmentRepo->findById($id)->status !==
+            StudentAssignment::STATUS_ACTIVE
         ) {
-            return $this->apiResponse(
-                [],
-                'Student Assignment Not Found',
-                'error',
-                404
-            );
-        }
-        if ($studentAssignment->status !== StudentAssignment::STATUS_ACTIVE) {
             return $this->apiResponse(
                 [],
                 'Student Assignment with status active only can be deleted',

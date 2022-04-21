@@ -26,7 +26,7 @@ class EnrollmentQuestionAnswerFactory extends Factory
         return [
             'student_id' => Student::factory(),
             'user_type' => EnrollmentQuestionAnswer::TYPE_STUDENT,
-            'question_id' => EnrollmentQuestion::factory(),
+            'question_id' => $this->faker->randomElement([1, 2, 3, 4, 5]),
             'answer' => $this->faker->sentence(),
             'is_other' => $this->faker->randomElement(['Y', 'N'])
         ];

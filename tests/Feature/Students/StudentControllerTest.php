@@ -3,11 +3,15 @@
 namespace Tests\Feature\Students;
 
 use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\EnrollmentQuestionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Laravel\Sanctum\Sanctum;
 use Modules\AssignmentTag\Entities\Tag;
+use Modules\Course\Entities\Course;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
 use Modules\Package\Entities\Package;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
@@ -36,6 +40,2202 @@ class StudentControllerTest extends TestCase
     /**
      * @test
      */
+    public function itFiltersByCourse(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $course = Course::factory()->create();
+        Student::factory()
+            ->count(3)
+            ->has(Enrollment::factory())
+            ->create();
+        $student = Student::factory()
+            ->has(
+                Enrollment::factory([
+                    'course_id' => $course->id
+                ])
+            )
+            ->create();
+        $response = $this->post(
+            route('students.filters.index', ['course_id' => $course->id])
+        );
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+        $this->assertEquals(
+            $student->enrollments->first()->course->id,
+            $course->id
+        );
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo1WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(3)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 2
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 1,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 1,
+            'answer' => 'test1'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 1,
+                    'question_operator' => 'and',
+                    'options' => ['test', 'test1']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itReturnsZeroByQuestionNo1WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(3)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 2
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 1,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 1,
+            'answer' => 'test1'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 1,
+                    'question_operator' => 'and',
+                    'options' => ['test', '876vhgs']
+                ]
+            ]
+        ]);
+        $response->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo1WithOrOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(3)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 2
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 1,
+            'answer' => 'test'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 1,
+                    'question_operator' => 'or',
+                    'options' => ['test', 'test1']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo2WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(3)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 3
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 2,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 2,
+            'answer' => 'test2'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 2,
+                    'question_operator' => 'and',
+                    'options' => ['test', 'test2']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itReturnsZeroByQuestionNo2WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(3)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 3
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 2,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 2,
+            'answer' => 'test2'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 2,
+                    'question_operator' => 'and',
+                    'options' => ['test', '876vhgs']
+                ]
+            ]
+        ]);
+        $response->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo2WithOrOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(3)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 3
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 2,
+            'answer' => 'test'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 2,
+                    'question_operator' => 'or',
+                    'options' => ['test', 'test2']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo3WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(3)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 4
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 3,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 3,
+            'answer' => 'test3'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 3,
+                    'question_operator' => 'and',
+                    'options' => ['test', 'test3']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itReturnsZeroByQuestionNo3WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(3)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 4
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 3,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 3,
+            'answer' => 'test3'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 3,
+                    'question_operator' => 'and',
+                    'options' => ['test', '876vhgs']
+                ]
+            ]
+        ]);
+        $response->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo3WithOrOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(3)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 4
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 3,
+            'answer' => 'test'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 3,
+                    'question_operator' => 'or',
+                    'options' => ['test', 'test3']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo4WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(4)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 5
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 4,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 4,
+            'answer' => 'test4'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 4,
+                    'question_operator' => 'and',
+                    'options' => ['test', 'test4']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itReturnsZeroByQuestionNo4WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(3)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 5
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 4,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 4,
+            'answer' => 'test4'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 4,
+                    'question_operator' => 'and',
+                    'options' => ['test', '876vhgs']
+                ]
+            ]
+        ]);
+        $response->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo4WithOrOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(3)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 5
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 4,
+            'answer' => 'test'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 4,
+                    'question_operator' => 'or',
+                    'options' => ['test', 'test4']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo5WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(5)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 6
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 5,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 5,
+            'answer' => 'test5'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 5,
+                    'question_operator' => 'and',
+                    'options' => ['test', 'test5']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itReturnsZeroByQuestionNo5WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(3)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 6
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 5,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 5,
+            'answer' => 'test5'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 5,
+                    'question_operator' => 'and',
+                    'options' => ['test', '876vhgs']
+                ]
+            ]
+        ]);
+        $response->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo5WithOrOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(3)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 6
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 5,
+            'answer' => 'test'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 5,
+                    'question_operator' => 'or',
+                    'options' => ['test', 'test5']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo6WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 6,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 6,
+            'answer' => 'test6'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 6,
+                    'question_operator' => 'and',
+                    'options' => ['test', 'test6']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itReturnsZeroByQuestionNo6WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 6,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 6,
+            'answer' => 'test6'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 6,
+                    'question_operator' => 'and',
+                    'options' => ['test', '876vhgs']
+                ]
+            ]
+        ]);
+        $response->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo6WithOrOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 6,
+            'answer' => 'test'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 6,
+                    'question_operator' => 'or',
+                    'options' => ['test', 'test6']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo7WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 7,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 7,
+            'answer' => 'test7'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 7,
+                    'question_operator' => 'and',
+                    'options' => ['test', 'test7']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itReturnsZeroByQuestionNo7WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 7,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 7,
+            'answer' => 'test7'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 7,
+                    'question_operator' => 'and',
+                    'options' => ['test', '877vhgs']
+                ]
+            ]
+        ]);
+        $response->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo7WithOrOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 7,
+            'answer' => 'test'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 7,
+                    'question_operator' => 'or',
+                    'options' => ['test', 'test7']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo8WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 8,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 8,
+            'answer' => 'test8'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 8,
+                    'question_operator' => 'and',
+                    'options' => ['test', 'test8']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itReturnsZeroByQuestionNo8WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 8,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 8,
+            'answer' => 'test8'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 8,
+                    'question_operator' => 'and',
+                    'options' => ['test', '878vhgs']
+                ]
+            ]
+        ]);
+        $response->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo8WithOrOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 8,
+            'answer' => 'test'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 8,
+                    'question_operator' => 'or',
+                    'options' => ['test', 'test8']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo9WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 9,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 9,
+            'answer' => 'test9'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 9,
+                    'question_operator' => 'and',
+                    'options' => ['test', 'test9']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itReturnsZeroByQuestionNo9WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 9,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 9,
+            'answer' => 'test9'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 9,
+                    'question_operator' => 'and',
+                    'options' => ['test', '879vhgs']
+                ]
+            ]
+        ]);
+        $response->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo9WithOrOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 9,
+            'answer' => 'test'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 9,
+                    'question_operator' => 'or',
+                    'options' => ['test', 'test9']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo10WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 10,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 10,
+            'answer' => 'test10'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 10,
+                    'question_operator' => 'and',
+                    'options' => ['test', 'test10']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itReturnsZeroByQuestionNo10WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 10,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 10,
+            'answer' => 'test10'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 10,
+                    'question_operator' => 'and',
+                    'options' => ['test', '8710vhgs']
+                ]
+            ]
+        ]);
+        $response->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo10WithOrOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 10,
+            'answer' => 'test'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 10,
+                    'question_operator' => 'or',
+                    'options' => ['test', 'test10']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo11WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 11,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 11,
+            'answer' => 'test11'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 11,
+                    'question_operator' => 'and',
+                    'options' => ['test', 'test11']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itReturnsZeroByQuestionNo11WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 11,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 11,
+            'answer' => 'test11'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 11,
+                    'question_operator' => 'and',
+                    'options' => ['test', '8711vhgs']
+                ]
+            ]
+        ]);
+        $response->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo11WithOrOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 11,
+            'answer' => 'test'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 11,
+                    'question_operator' => 'or',
+                    'options' => ['test', 'test11']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo12WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 12,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 12,
+            'answer' => 'test12'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 12,
+                    'question_operator' => 'and',
+                    'options' => ['test', 'test12']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itReturnsZeroByQuestionNo12WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 12,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 12,
+            'answer' => 'test12'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 12,
+                    'question_operator' => 'and',
+                    'options' => ['test', '8712vhgs']
+                ]
+            ]
+        ]);
+        $response->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo12WithOrOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 12,
+            'answer' => 'test'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 12,
+                    'question_operator' => 'or',
+                    'options' => ['test', 'test12']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo13WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 13,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 13,
+            'answer' => 'test13'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 13,
+                    'question_operator' => 'and',
+                    'options' => ['test', 'test13']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itReturnsZeroByQuestionNo13WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 13,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 13,
+            'answer' => 'test13'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 13,
+                    'question_operator' => 'and',
+                    'options' => ['test', '8713vhgs']
+                ]
+            ]
+        ]);
+        $response->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo13WithOrOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 13,
+            'answer' => 'test'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 13,
+                    'question_operator' => 'or',
+                    'options' => ['test', 'test13']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo14WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 14,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 14,
+            'answer' => 'test14'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 14,
+                    'question_operator' => 'and',
+                    'options' => ['test', 'test14']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itReturnsZeroByQuestionNo14WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 14,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 14,
+            'answer' => 'test14'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 14,
+                    'question_operator' => 'and',
+                    'options' => ['test', '8714vhgs']
+                ]
+            ]
+        ]);
+        $response->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo14WithOrOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 14,
+            'answer' => 'test'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 14,
+                    'question_operator' => 'or',
+                    'options' => ['test', 'test14']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo15WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 15,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 15,
+            'answer' => 'test15'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 15,
+                    'question_operator' => 'and',
+                    'options' => ['test', 'test15']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itReturnsZeroByQuestionNo15WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 15,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 15,
+            'answer' => 'test15'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 15,
+                    'question_operator' => 'and',
+                    'options' => ['test', '8715vhgs']
+                ]
+            ]
+        ]);
+        $response->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo15WithOrOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 15,
+            'answer' => 'test'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 15,
+                    'question_operator' => 'or',
+                    'options' => ['test', 'test15']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo16WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 16,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 16,
+            'answer' => 'test16'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 16,
+                    'question_operator' => 'and',
+                    'options' => ['test', 'test16']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itReturnsZeroByQuestionNo16WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 16,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 16,
+            'answer' => 'test16'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 16,
+                    'question_operator' => 'and',
+                    'options' => ['test', '8716vhgs']
+                ]
+            ]
+        ]);
+        $response->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo16WithOrOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 16,
+            'answer' => 'test'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 16,
+                    'question_operator' => 'or',
+                    'options' => ['test', 'test16']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo17WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 17,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 17,
+            'answer' => 'test17'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 17,
+                    'question_operator' => 'and',
+                    'options' => ['test', 'test17']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+
+    /**
+     * @test
+     */
+    public function itReturnsZeroByQuestionNo17WithAndOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 17,
+            'answer' => 'test'
+        ]);
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 17,
+            'answer' => 'test17'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 17,
+                    'question_operator' => 'and',
+                    'options' => ['test', '8717vhgs']
+                ]
+            ]
+        ]);
+        $response->assertOk()->assertJsonCount(0, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByQuestionNo17WithOrOperator(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        Student::factory()
+            ->count(2)
+            ->has(
+                EnrollmentQuestionAnswer::factory([
+                    'question_id' => 1
+                ])
+            )
+            ->create();
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 17,
+            'answer' => 'test'
+        ]);
+        $response = $this->post(route('students.filters.index'), [
+            'data' => [
+                [
+                    'question_id' => 17,
+                    'question_operator' => 'or',
+                    'options' => ['test', 'test17']
+                ]
+            ]
+        ]);
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data')
+            ->assertJsonPath('data.0.id', $student->id)
+            ->assertJsonPath('data.0.reg_code', $student->reg_code)
+            ->assertJsonPath('data.0.full_name', $student->full_name)
+            ->assertJsonPath('data.0.email', $student->email)
+            ->assertJsonPath('data.0.phone', $student->phone)
+            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
+            ->assertJsonPath('data.0.gender', $student->gender);
+    }
+    
+    /**
+     * @test
+     */
     public function itSearchListOfStudents(): void
     {
         Sanctum::actingAs(User::factory()->create());
@@ -58,7 +2258,7 @@ class StudentControllerTest extends TestCase
     public function itGivesBackSingleStudent(): void
     {
         Sanctum::actingAs(User::factory()->create());
-
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
         $student = Student::factory()
             ->hasEnrollmentQuestionAnswers(3)
             ->create();
@@ -160,13 +2360,17 @@ class StudentControllerTest extends TestCase
     public function itListsAllTheStudentEnrollmentFormDataQuestionsAndAnswers(): void
     {
         Sanctum::actingAs(User::factory()->create());
-        $student = Student::factory()
-            ->hasEnrollmentQuestionAnswers(3)
-            ->create();
+        app(DatabaseSeeder::class)->call(EnrollmentQuestionSeeder::class);
+        $student = Student::factory()->create();
+        EnrollmentQuestionAnswer::factory()->create([
+            'student_id' => $student->id,
+            'question_id' => 1,
+            'answer' => 'test1'
+        ]);
         $response = $this->get(
             route('students.enrollment-form-data', $student->id)
         );
-        $response->assertOk()->assertJsonCount(3, 'data.enrollment_form_data');
+        $response->assertOk()->assertJsonCount(17, 'data.enrollment_form_data');
         $this->assertNotNull('data.enrollment_form_data.0.answer');
         $this->assertEquals('Success', $response->json('message'));
         $this->assertEquals('success', $response->json('status'));
@@ -241,11 +2445,9 @@ class StudentControllerTest extends TestCase
         );
         $response
             ->assertOk()
-            ->assertJsonCount(4, 'data.enrollments')
-            ->assertJsonPath('data.enrollments.0.package.id', $package->id);
-        $this->assertNotNull('data.enrollments');
-        $this->assertEquals('Success', $response->json('message'));
-        $this->assertEquals('success', $response->json('status'));
+            ->assertJsonCount(4, 'data')
+            ->assertJsonPath('data.0.package.id', $package->id);
+        $this->assertNotNull('data');
     }
 
     /**
@@ -269,11 +2471,9 @@ class StudentControllerTest extends TestCase
         );
         $response
             ->assertOk()
-            ->assertJsonCount(4, 'data.enrollments')
-            ->assertJsonPath('data.enrollments.0.bootcamp_id', 100);
-        $this->assertNotNull('data.enrollments');
-        $this->assertEquals('Success', $response->json('message'));
-        $this->assertEquals('success', $response->json('status'));
+            ->assertJsonCount(4, 'data')
+            ->assertJsonPath('data.0.bootcamp_id', 100);
+        $this->assertNotNull('data');
     }
 
     /**
