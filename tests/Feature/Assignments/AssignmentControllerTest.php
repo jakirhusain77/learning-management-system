@@ -18,17 +18,39 @@ class AssignmentControllerTest extends TestCase
     /**
      * @test
      */
-    public function itListsAllAssignmentsOfCourseInPaginateWay(): void
+    public function itListsAllAssignmentsInPaginateWay(): void
     {
         Sanctum::actingAs(User::factory()->create());
 
         Assignment::factory()
-            ->count(10)
+            ->count(5)
             ->create();
-        $response = $this->get(route('assignments.index'));
+        $response = $this->get(route('assignment-library.index'));
         $response->assertOk();
-        $response->assertJsonCount(10, 'data');
-        $this->assertEquals(10, $response->json('meta.total'));
+        $response->assertJsonCount(5, 'data');
+        $this->assertEquals(5, $response->json('meta.total'));
+        $this->assertDatabaseCount('assignments', 5);
+    }
+
+    /**
+     * @test
+     */
+    public function itListsAllCourseAssignmentsInPaginateWay(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $course = Course::factory()->create();
+        Assignment::factory()
+            ->count(5)
+            ->create(['course_id' => $course->id]);
+        Assignment::factory()
+            ->count(5)
+            ->create();
+        $response = $this->get(
+            route('assignment-library.index', ['course_id' => $course->id])
+        );
+        $response->assertOk();
+        $response->assertJsonCount(5, 'data');
+        $this->assertEquals(5, $response->json('meta.total'));
         $this->assertDatabaseCount('assignments', 10);
     }
 
@@ -42,7 +64,7 @@ class AssignmentControllerTest extends TestCase
         $package = Package::factory()->create();
         Sanctum::actingAs($user);
 
-        $response = $this->post(route('assignments.store'), [
+        $response = $this->post(route('assignment-library.store'), [
             'course_id' => $course->id,
             'assignment_type' => Assignment::TYPE_SUBJECTIVE,
             'assignment_topic' => 'Test assignment topic',
@@ -80,7 +102,7 @@ class AssignmentControllerTest extends TestCase
         $package = Package::factory()->create();
         Sanctum::actingAs($user);
 
-        $response = $this->post(route('assignments.store'), [
+        $response = $this->post(route('assignment-library.store'), [
             'course_id' => $course->id,
             'assignment_type' => Assignment::TYPE_SUBJECTIVE,
             'assignment_topic' => 'Test assignment topic',
@@ -121,26 +143,29 @@ class AssignmentControllerTest extends TestCase
         $assignment = Assignment::factory()->create();
         Sanctum::actingAs($user);
 
-        $response = $this->put(route('assignments.update', $assignment->id), [
-            'assignment_type' => Assignment::TYPE_SUBJECTIVE,
-            'assignment_topic' => 'Test assignment topic',
-            'assignment_download_file' => 'https://www.google.com',
-            'plagiarism' => Assignment::PLAGIARISM_YES,
-            'word_count' => 1000,
-            'status' => Assignment::STATUS_ACTIVE,
-            'topic_content' => [
-                [
-                    'title' => 'Test title for topic 2',
-                    'link' => 'https://www.google.com/2',
-                    'note' => 'Test note for the topic 24'
-                ],
-                [
-                    'title' => 'Test title for topic 3',
-                    'link' => 'https://www.google.com/3',
-                    'note' => 'Test note for the topic 3'
+        $response = $this->put(
+            route('assignment-library.update', $assignment->id),
+            [
+                'assignment_type' => Assignment::TYPE_SUBJECTIVE,
+                'assignment_topic' => 'Test assignment topic',
+                'assignment_download_file' => 'https://www.google.com',
+                'plagiarism' => Assignment::PLAGIARISM_YES,
+                'word_count' => 1000,
+                'status' => Assignment::STATUS_ACTIVE,
+                'topic_content' => [
+                    [
+                        'title' => 'Test title for topic 2',
+                        'link' => 'https://www.google.com/2',
+                        'note' => 'Test note for the topic 24'
+                    ],
+                    [
+                        'title' => 'Test title for topic 3',
+                        'link' => 'https://www.google.com/3',
+                        'note' => 'Test note for the topic 3'
+                    ]
                 ]
             ]
-        ]);
+        );
         $response->assertOk();
         $this->assertNotNull($response->json('data.assignment'));
         $this->assertEquals(
@@ -170,31 +195,34 @@ class AssignmentControllerTest extends TestCase
         $assignment = Assignment::factory()->create();
         Sanctum::actingAs($user);
 
-        $response = $this->put(route('assignments.update', $assignment->id), [
-            'assignment_type' => Assignment::TYPE_SUBJECTIVE,
-            'assignment_topic' => 'Test assignment topic',
-            'assignment_download_file' => 'https://www.google.com',
-            'plagiarism' => Assignment::PLAGIARISM_YES,
-            'word_count' => 1000,
-            'status' => Assignment::STATUS_ACTIVE,
-            'topic_content' => [
-                [
-                    'title' => 'Test title for topic 2',
-                    'link' => 'https://www.google.com/2',
-                    'note' => 'Test note for the topic 24'
+        $response = $this->put(
+            route('assignment-library.update', $assignment->id),
+            [
+                'assignment_type' => Assignment::TYPE_SUBJECTIVE,
+                'assignment_topic' => 'Test assignment topic',
+                'assignment_download_file' => 'https://www.google.com',
+                'plagiarism' => Assignment::PLAGIARISM_YES,
+                'word_count' => 1000,
+                'status' => Assignment::STATUS_ACTIVE,
+                'topic_content' => [
+                    [
+                        'title' => 'Test title for topic 2',
+                        'link' => 'https://www.google.com/2',
+                        'note' => 'Test note for the topic 24'
+                    ],
+                    [
+                        'title' => 'Test title for topic 3',
+                        'link' => 'https://www.google.com/3',
+                        'note' => 'Test note for the topic 3'
+                    ]
                 ],
-                [
-                    'title' => 'Test title for topic 3',
-                    'link' => 'https://www.google.com/3',
-                    'note' => 'Test note for the topic 3'
+                'tags' => [
+                    ['key' => $tag1->id, 'value' => $tag1->name],
+                    ['key' => $tag2->id, 'value' => $tag2->name],
+                    ['key' => 0, 'value' => 'test 12']
                 ]
-            ],
-            'tags' => [
-                ['key' => $tag1->id, 'value' => $tag1->name],
-                ['key' => $tag2->id, 'value' => $tag2->name],
-                ['key' => 0, 'value' => 'test 12']
             ]
-        ]);
+        );
         $response->assertOk();
         $this->assertNotNull($response->json('data.assignment'));
         $this->assertEquals(
@@ -219,31 +247,35 @@ class AssignmentControllerTest extends TestCase
      */
     public function itChecksThatWhenTheAssignmentIsNotFoundItSends404Response(): void
     {
-        $user = User::factory()->create();
-        Sanctum::actingAs($user);
+        Sanctum::actingAs(User::factory()->create());
 
-        $response = $this->put(route('assignments.update', 345678), [
-            'assignment_type' => Assignment::TYPE_SUBJECTIVE,
-            'assignment_topic' => 'Test assignment topic',
-            'assignment_download_file' => 'https://www.google.com',
-            'plagiarism' => Assignment::PLAGIARISM_YES,
-            'word_count' => 1000,
-            'status' => Assignment::STATUS_ACTIVE,
-            'topic_content' => [
-                [
-                    'title' => 'Test title for topic 2',
-                    'link' => 'https://www.google.com/2',
-                    'note' => 'Test note for the topic 24'
-                ],
-                [
-                    'title' => 'Test title for topic 3',
-                    'link' => 'https://www.google.com/3',
-                    'note' => 'Test note for the topic 3'
-                ]
-            ]
-        ]);
+        $response = $this->put(route('assignment-library.update', 345678));
         $response->assertStatus(404);
         $this->assertEquals('error', $response->json('status'));
-        $this->assertEquals('Assignment Not Found', $response->json('message'));
+    }
+
+    /**
+     * @test
+     */
+    public function itChecksThatMultipleAssignmentCanBeDeactivated(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $assignment = Assignment::factory()->create();
+        $assignment1 = Assignment::factory()->create();
+        $response = $this->delete(route('assignment-library.delete-multiple'), [
+            'ids' => [$assignment->id, $assignment1->id]
+        ]);
+        $this->assertEquals(
+            Assignment::STATUS_DEACTIVE,
+            $assignment->fresh()->status
+        );
+        $this->assertEquals(
+            Assignment::STATUS_DEACTIVE,
+            $assignment1->fresh()->status
+        );
+        $this->assertEquals(
+            'Assignments deleted successfully',
+            $response->json('message')
+        );
     }
 }

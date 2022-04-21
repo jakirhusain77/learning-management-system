@@ -64,27 +64,59 @@ class StudentRepository extends BaseRepository implements
         return $this->model
             ::query()
             ->when(
-                !is_null(request('course_id')),
-                fn(Builder $builder) => $builder->whereRelation(
-                    'enrollments',
-                    'course_id',
-                    '=',
-                    request('course_id')
-                )
-            )
-            ->when(
-                !is_null(request('enrollment_created_date')) &&
-                    $this->checkEnrollmentData(
-                        request('enrollment_created_date')
-                    ),
+                !is_null(request('course_id')) &&
+                    $this->checkCourseIds(request('course_id')),
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function (Builder $builder) {
-                        $builder->whereDate(
-                            'created_at',
-                            Carbon::make(request('enrollment_created_date'))
-                        );
+                        $builder->whereIn('course_id', request('course_id'));
                     }
+                )
+            )
+            ->when(
+                !is_null(request('enrollment_created_date_from')) &&
+                    !is_null(request('enrollment_created_date_to')) &&
+                    $this->checkEnrollmentDate([
+                        'enrollment_created_date_to' => request(
+                            'enrollment_created_date_to'
+                        ),
+                        'enrollment_created_date_from' => request(
+                            'enrollment_created_date_from'
+                        )
+                    ]),
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function (Builder $builder) {
+                        $builder->whereBetween('created_at', [
+                            Carbon::make(
+                                request('enrollment_created_date_from')
+                            )?->subDay(),
+                            Carbon::make(request('enrollment_created_date_to'))
+                                ?->addDay()
+                        ]);
+                    }
+                )
+            )
+            ->when(
+                !is_null(request('enrollment_form_filled_date_from')) &&
+                    !is_null(request('enrollment_form_filled_date_to')) &&
+                    $this->checkEnrollmentFormFilledDate([
+                        'enrollment_form_filled_date_to' => request(
+                            'enrollment_form_filled_date_to'
+                        ),
+                        'enrollment_form_filled_date_from' => request(
+                            'enrollment_form_filled_date_from'
+                        )
+                    ]),
+                fn(Builder $builder) => $builder->whereBetween(
+                    'enrollment_form_filled_at',
+                    [
+                        Carbon::make(
+                            request('enrollment_form_filled_date_from')
+                        )?->subDay(),
+                        Carbon::make(request('enrollment_form_filled_date_to'))
+                            ?->addDay()
+                    ]
                 )
             )
             ->when($this->checkQuestion(1, $data, false) === 1, function (
@@ -394,11 +426,60 @@ class StudentRepository extends BaseRepository implements
      * @param $data
      * @return bool
      */
-    private function checkEnrollmentData($data): bool
+    private function checkEnrollmentDate($data): bool
+    {
+        $validated = Validator::make($data, [
+            'enrollment_created_date_from' => [
+                'required',
+                'date',
+                'date_format:Y-m-d'
+            ],
+            'enrollment_created_date_to' => [
+                'required',
+                'date',
+                'date_format:Y-m-d',
+                'after:enrollment_created_date_from'
+            ]
+        ])->validate();
+
+        return true;
+    }
+
+    /**
+     * @param $data
+     * @return bool
+     */
+    private function checkEnrollmentFormFilledDate($data): bool
+    {
+        $validated = Validator::make($data, [
+            'enrollment_form_filled_date_from' => [
+                'required',
+                'date',
+                'date_format:Y-m-d'
+            ],
+            'enrollment_form_filled_date_to' => [
+                'required',
+                'date',
+                'date_format:Y-m-d',
+                'after:enrollment_form_filled_date_from'
+            ]
+        ])->validate();
+
+        return true;
+    }
+
+    /**
+     * @param $data
+     * @return bool
+     */
+    private function checkCourseIds($data): bool
     {
         $validated = Validator::make(
-            ['date' => $data],
-            ['date' => ['date', 'date_format:Y-m-d']]
+            ['course_id' => $data],
+            [
+                'course_id' => ['array'],
+                'course_id.*' => ['required_with:ids', 'exists:courses,id']
+            ]
         )->validate();
 
         return true;

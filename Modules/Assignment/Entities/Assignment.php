@@ -27,7 +27,7 @@ class Assignment extends Model
     public const PLAGIARISM_NO = 0;
     public const PLAGIARISM_YES = 1;
     public const STATUS_ACTIVE = 1;
-    public const STATUS_DISABLED = 0;
+    public const STATUS_DEACTIVE = 0;
     protected $guarded = [];
 
     public static function getTagClassName(): string
@@ -65,7 +65,7 @@ class Assignment extends Model
     /**
      * @return HasMany
      */
-    public function assignmentCSATForm() : HasMany
+    public function assignmentCSATForm(): HasMany
     {
         return $this->hasMany(AssignmentCSATForm::class, 'assignment_id');
     }

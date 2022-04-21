@@ -30,7 +30,29 @@ trait AssignmentCSATTrait
      */
     public function getCSATFormReason(): mixed
     {
-        return AssignmentCSATFormReasonsResources::collection($this->assignmentCSATFormReasonsRepo->allWithOutPagination());
+        $res = [];
+        $reasons = AssignmentCSATFormReasonsResources::collection($this->assignmentCSATFormReasonsRepo->allWithSearch());
+        foreach($reasons as $val){
+            if($val->parent_id == null){
+                $res[] = [
+                    'id' => $val->id,
+                    'question' => $val->question,
+                    'child' => []
+                ];
+            }
+        }
+        foreach($reasons as $val2){
+            if($val2->parent_id != null){
+                $arr = [
+                    'id' => $val2->id,
+                    'question' => $val2->question,
+                    'parent_id'=>$val2->parent_id
+                ];
+
+                array_push($res[0]['child'],$arr);
+            }
+        }
+        return $res;
     }
 
     
