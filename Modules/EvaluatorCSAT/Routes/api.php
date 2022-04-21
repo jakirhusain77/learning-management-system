@@ -1,18 +1,19 @@
 <?php
 
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use Modules\EvaluatorCSAT\Http\Controllers\EvaluatorCSATController;
 
-/*
-|--------------------------------------------------------------------------
-| API Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register API routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| is assigned the "api" middleware group. Enjoy building your API!
-|
-*/
 
-Route::middleware('auth:api')->get('/evaluatorcsat', function (Request $request) {
-    return $request->user();
-});
+Route::middleware(['auth:sanctum', 'json.response'])
+    ->prefix('v1')
+    ->group(function () {
+        Route::apiResource('evaluator-csat', 'EvaluatorCSATController');
+        // Route::get('evaluator-csat-questions', [
+        //     EvaluatorCSATController::class,
+        //     'questions'
+        // ])->name('evaluator-csat.questions');
+        // Route::get('evaluator-csat-graph-index', [
+        //     EvaluatorCSATController::class,
+        //     'graph_index'
+        // ])->name('evaluator-csat.graph_index');
+    });

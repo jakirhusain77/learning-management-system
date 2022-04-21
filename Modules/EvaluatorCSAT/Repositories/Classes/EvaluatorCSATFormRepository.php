@@ -56,12 +56,6 @@ EvaluatorCSATFormRepositoryInterface
                             'email',
                             'LIKE',
                             '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
-                            'student',
-                            'phone',
-                            'LIKE',
-                            '%' . request('search') . '%'
                         );
                 })
             )
