@@ -3,6 +3,8 @@
 namespace Modules\Assignment\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
 
@@ -10,12 +12,50 @@ class AssignmentRepository extends BaseRepository implements
     AssignmentRepositoryInterface
 {
     /**
-     * UserRepository constructor.
+     * Assignment Repository constructor.
      *
      * @param Assignment $model
      */
     public function __construct(Assignment $model)
     {
         parent::__construct($model);
+    }
+
+    /**
+     * @param array $columns
+     * @param int $count
+     * @return LengthAwarePaginator
+     */
+    public function allWithSearch(
+        array $columns = ['*'],
+        int $count = 15
+    ): LengthAwarePaginator {
+        return $this->searchQuery()->paginate($count, $columns);
+    }
+
+    private function searchQuery()
+    {
+        return $this->model
+            ::query()
+            ->when(
+                !is_null(request('course_id')),
+                fn(Builder $builder) => $builder->where(
+                    'course_id',
+                    request('course_id')
+                )
+            )
+            ->latest();
+    }
+
+    /**
+     * @param array $ids
+     * @return int
+     */
+    public function deactivateMultiple(array $ids): int
+    {
+        return $this->model
+            ::query()
+            ->whereIn('id', $ids)
+            ->update(['status' => Assignment::STATUS_DEACTIVE]);
     }
 }

@@ -6,41 +6,25 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
+use Modules\Assignment\Entities\Assignment;
 use Modules\Assignment\Http\Requests\StoreAssignmentRequest;
 use Modules\Assignment\Http\Requests\UpdateAssignmentRequest;
 use Modules\Assignment\Http\Resources\AssignmentResource;
-use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
-use Modules\AssignmentTag\Entities\Tag;
-use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
-use Modules\Topic\Repositories\Interfaces\TopicDocDetailRepositoryInterface;
-use Modules\Topic\Repositories\Interfaces\TopicRepositoryInterface;
+use Modules\Assignment\Http\Traits\AssignmentTrait;
 use Throwable;
 
 class AssignmentController extends Controller
 {
-    private AssignmentRepositoryInterface $assignmentRepo;
-    private TopicRepositoryInterface $topicRepository;
-    private TopicDocDetailRepositoryInterface $topicDocDetailRepo;
-    private TagRepositoryInterface $tagRepo;
-
-    public function __construct(
-        AssignmentRepositoryInterface $assignmentRepo,
-        TopicRepositoryInterface $topicRepository,
-        TopicDocDetailRepositoryInterface $topicDocDetailRepo,
-        TagRepositoryInterface $tagRepo
-    ) {
-        $this->assignmentRepo = $assignmentRepo;
-        $this->topicRepository = $topicRepository;
-        $this->topicDocDetailRepo = $topicDocDetailRepo;
-        $this->tagRepo = $tagRepo;
-    }
+    use AssignmentTrait;
 
     /**
      * @return AnonymousResourceCollection
      */
     public function index(): AnonymousResourceCollection
     {
-        return AssignmentResource::collection($this->assignmentRepo->all());
+        return AssignmentResource::collection(
+            $this->assignmentRepo->allWithSearch()
+        );
     }
 
     /**
@@ -91,7 +75,7 @@ class AssignmentController extends Controller
             return $assignment;
         });
 
-        return $this->apiResponse(
+        return apiResponse(
             [
                 'assignment' => AssignmentResource::make($assignment->fresh())
             ],
@@ -101,48 +85,23 @@ class AssignmentController extends Controller
     }
 
     /**
-     * @param $request
-     * @param $assignment
-     * @return void
-     */
-    private function attachTags($request, $assignment): void
-    {
-        if ($request->has('tags')) {
-            foreach ($request->tags as $item) {
-                if ($item['key'] == 0) {
-                    $newTag = $this->tagRepo->create([
-                        'type' => Tag::ASSIGNMENT_TAG,
-                        'name' => $item['value'],
-                        'status' => Tag::ACTIVE,
-                        'created_by' => auth()->user()->id
-                    ]);
-                    $assignment->tags()->attach($newTag->id, []);
-                } elseif ($tag = $this->tagRepo->findById($item['key'])) {
-                    $assignment->tags()->attach($tag->id, []);
-                }
-            }
-        }
-    }
-
-    /**
      * @param UpdateAssignmentRequest $request
-     * @param $id
+     * @param Assignment $assignment
      * @return JsonResponse
      * @throws Throwable
      */
-    public function update(UpdateAssignmentRequest $request, $id): JsonResponse
-    {
-        if (!($assignment = $this->assignmentRepo->findById($id))) {
-            return $this->apiResponse([], 'Assignment Not Found', 'error', 404);
-        }
+    public function update(
+        UpdateAssignmentRequest $request,
+        Assignment $assignment
+    ): JsonResponse {
         $request->request->add(['updated_by' => auth()->user()->id]);
-        DB::transaction(function () use ($id, $request, $assignment) {
+        DB::transaction(function () use ($assignment, $request) {
             $this->topicRepository->update($assignment->topic_id, [
                 'title' => $request->assignment_topic,
-                'updated_by' => $request->updated_by
+                'updated_by' => $request['updated_by']
             ]);
-            $this->assignmentRepo->update(
-                $id,
+
+            $assignment->update(
                 $request->only([
                     'assignment_download_file',
                     'assignment_type',
@@ -171,37 +130,11 @@ class AssignmentController extends Controller
             $this->syncTags($request, $assignment);
         });
 
-        return $this->apiResponse(
+        return apiResponse(
             [
                 'assignment' => AssignmentResource::make($assignment->fresh())
             ],
             'Assignment updated successfully'
         );
-    }
-
-    /**
-     * @param $request
-     * @param $assignment
-     * @return void
-     */
-    private function syncTags($request, $assignment): void
-    {
-        if ($request->has('tags')) {
-            $tagIds = collect([]);
-            foreach ($request->tags as $item) {
-                if ($item['key'] == 0) {
-                    $newTag = $this->tagRepo->create([
-                        'type' => Tag::ASSIGNMENT_TAG,
-                        'name' => $item['value'],
-                        'status' => Tag::ACTIVE,
-                        'created_by' => auth()->user()->id
-                    ]);
-                    $tagIds->push($newTag->id);
-                } elseif ($tag = $this->tagRepo->findById($item['key'])) {
-                    $tagIds->push($tag->id);
-                }
-            }
-            $assignment->tags()->sync($tagIds->all());
-        }
     }
 }

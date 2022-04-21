@@ -4,7 +4,6 @@ namespace Tests\Feature\CourseBatch;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Laravel\Sanctum\Sanctum;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Enrollment\Entities\Enrollment;
@@ -47,10 +46,9 @@ class CourseBatchesControllerTest extends TestCase
         $response = $this->post(route('course-batches.store'), [
             'status' => 1,
             'batch_date' => 'JAN-2020',
-            'start_date' => '2022-04-20',
-            'date_of_compilation' => '2022-04-26'
+            'start_date' => '2024-04-20',
+            'date_of_compilation' => '2025-04-26'
         ]);
-
         $response->assertStatus(201);
         $this->assertNotNull($response->json('data.course_batch'));
         $this->assertEquals(
@@ -62,11 +60,11 @@ class CourseBatchesControllerTest extends TestCase
             $response->json('data.course_batch.batch_date')
         );
         $this->assertEquals(
-            '2022-04-20',
+            '2024-04-20',
             $response->json('data.course_batch.start_date')
         );
         $this->assertEquals(
-            '2022-04-26',
+            '2025-04-26',
             $response->json('data.course_batch.date_of_compilation')
         );
         $this->assertEquals('success', $response->json('status'));
@@ -88,8 +86,8 @@ class CourseBatchesControllerTest extends TestCase
                 'batch_id' => $courseBatch->id,
                 'status' => 0,
                 'batch_date' => '2022-01-20',
-                'start_date' => '2022-04-20',
-                'date_of_compilation' => '2022-04-26'
+                'start_date' => '2024-04-20',
+                'date_of_compilation' => '2025-04-26'
             ]
         );
         $response->assertOk();
@@ -100,11 +98,11 @@ class CourseBatchesControllerTest extends TestCase
         );
         $this->assertEquals(0, $response->json('data.course_batch.status'));
         $this->assertEquals(
-            '2022-04-20',
+            '2024-04-20',
             $response->json('data.course_batch.start_date')
         );
         $this->assertEquals(
-            '2022-04-26',
+            '2025-04-26',
             $response->json('data.course_batch.date_of_compilation')
         );
         $this->assertEquals(
