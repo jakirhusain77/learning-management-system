@@ -15,7 +15,6 @@ class ClassCSATFormReasonSeeder extends Seeder
      */
     public function run()
     {
-        // ClassCSATFormReason::factory()->create();
         ClassCSATFormReason::factory()->create([
             'question' => 'Please help us understand how we can improve your experience of attending classes further and make it superlative.',
             'parent_id' => null

@@ -6,6 +6,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use App\Http\Controllers\Controller;
 use DB;
 use Illuminate\Http\JsonResponse;
+use Modules\ClassCSAT\Entities\ClassCSATFormReason;
 use Modules\ClassCSAT\Http\Resources\ClassCSATFormResource;
 use Modules\ClassCSAT\Http\Traits\ClassCSATTrait;
 use Modules\ClassCSAT\Http\Requests\StoreClassCSATRequest;
@@ -61,12 +62,20 @@ class ClassCSATController extends Controller
     }
 
     /**
-     * @return AnonymousResourceCollection
+     * @return JsonResponse
      */
-    public function questions(): AnonymousResourceCollection
+    public function questions(): JsonResponse
     {
-        return ClassCSATFormReasonResource::collection(
-            $this->ClassCSATFormReasonRepository->questions()
-        );
+        // allData
+        $allData = $this->ClassCSATFormReasonRepository->questions();
+        if(count($allData) <= 0){
+            return $this->apiResponse([
+                'allData' => $allData
+            ]);
+        }
+        return $this->apiResponse([
+            'allQuestions'  => $allData,
+            'parent'        => $this->ClassCSATFormReasonRepository->find('id',$allData[0]->parent_id,[],['id', 'question'])
+        ]);
     }
 }
