@@ -37,6 +37,7 @@ class CreateStudentsTable extends Migration
             $table->timestamp('forum_token_time')->nullable();
             $table->timestamp('email_verified_at')->nullable();
             $table->timestamp('last_login')->nullable();
+            $table->timestamp('enrollment_form_filled_at')->nullable();
             $table->rememberToken();
             $table
                 ->foreignId('created_by')

@@ -37,6 +37,7 @@ class StudentFactory extends Factory
             'country' => $this->faker->country(),
             'linked_in_link' => $this->faker->url(),
             'phone' => $this->faker->unique()->phoneNumber(),
+            'enrollment_form_filled_at' => $this->faker->dateTime(),
             'password' => Hash::make('password'),
             'status' => $this->faker->randomElement([
                 Student::PENDING,

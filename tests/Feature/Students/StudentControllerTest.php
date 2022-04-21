@@ -44,6 +44,7 @@ class StudentControllerTest extends TestCase
     {
         Sanctum::actingAs(User::factory()->create());
         $course = Course::factory()->create();
+        $course1 = Course::factory()->create();
         Student::factory()
             ->count(3)
             ->has(Enrollment::factory())
@@ -55,19 +56,26 @@ class StudentControllerTest extends TestCase
                 ])
             )
             ->create();
+        Student::factory()
+            ->has(
+                Enrollment::factory([
+                    'course_id' => $course1->id
+                ])
+            )
+            ->create();
         $response = $this->post(
-            route('students.filters.index', ['course_id' => $course->id])
+            route('students.filters.index', [
+                'course_id' => [$course->id, $course1->id]
+            ])
         );
-        $response
-            ->assertOk()
-            ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.id', $student->id)
-            ->assertJsonPath('data.0.reg_code', $student->reg_code)
-            ->assertJsonPath('data.0.full_name', $student->full_name)
-            ->assertJsonPath('data.0.email', $student->email)
-            ->assertJsonPath('data.0.phone', $student->phone)
-            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
-            ->assertJsonPath('data.0.gender', $student->gender);
+        $response->assertOk()->assertJsonCount(2, 'data');
+        $this->assertNotNull('data.0.id');
+        $this->assertNotNull('data.0.reg_code');
+        $this->assertNotNull('data.0.full_name');
+        $this->assertNotNull('data.0.email');
+        $this->assertNotNull('data.0.phone');
+        $this->assertNotNull('data.0.date_of_birth');
+        $this->assertNotNull('data.0.gender');
         $this->assertEquals(
             $student->enrollments->first()->course->id,
             $course->id
@@ -2232,7 +2240,7 @@ class StudentControllerTest extends TestCase
             ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
             ->assertJsonPath('data.0.gender', $student->gender);
     }
-    
+
     /**
      * @test
      */
