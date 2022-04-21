@@ -80,7 +80,7 @@ ClassCSATFormRepositoryInterface
                 )
             )
             ->when(
-                !is_null(request('up_rating') && request('down_rating')),
+                !is_null(request('up_rating')) && !is_null(request('down_rating')),
                 fn(Builder $builder) => $builder->whereBetween(
                     'rating',
                     [
@@ -142,6 +142,21 @@ ClassCSATFormRepositoryInterface
         array $relations = []
     ): mixed {
         return $this->searchQuery($relations)->get($columns);
+    }
+
+    /**
+     * @param $student_id
+     * @param $class_date_relation_id
+     * Display a listing of the resource.
+     * @return mixed
+     */
+    public function checkIfDuplicate($student_id,$class_date_relation_id): mixed
+    {
+        return $this->model
+            ::query()
+                ->where('student_id', $student_id)
+                ->where('class_date_relation_id', $class_date_relation_id)
+                ->count();
 
     }
 

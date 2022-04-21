@@ -28,4 +28,13 @@ interface ClassCSATFormRepositoryInterface
         array $relations = []
     ): mixed;
 
+    /**
+     * @param $student_id
+     * @param $class_date_relation_id
+     * Display a listing of the resource.
+     * @return mixed
+     */
+    public function checkIfDuplicate($student_id,$class_date_relation_id): mixed;
+
+
 }

@@ -33,9 +33,24 @@ class ClassCSATController extends Controller
         StoreClassCSATRequest $request
     ): JsonResponse {
 
+        //Checking If CSAT already exists using 'class_date_relation_id'
+        if(isset($request->class_date_relation_id)){
+            $countEnroll = $this->ClassCSATFormRepository->checkIfDuplicate(
+                $request->student_id,
+                $request->class_date_relation_id,
+            );
+
+            // this block will be opened after class table done
+            // if($countEnroll){
+            //     return $this->apiResponse([],'Already Submitted',statusCode: 200);
+            // }
+        }
+
+
         $classCSATData =DB::transaction(function () use ($request) {
             $classCSTA = $this->ClassCSATFormRepository->create([
-                'student_id' => $request->student_id,   //needs to be dynamic
+                'student_id' => $request->student_id,
+                'class_date_relation_id' => 1,
                 'rating' => $request->rating   
             ]);
 

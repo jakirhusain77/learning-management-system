@@ -19,8 +19,7 @@ class CreateClassCsatForm extends Migration
                 ->foreignId('student_id')
                 ->constrained('students', 'id')
                 ->cascadeOnDelete();
-            $table->integer('class_id')->nullable();
-            $table->integer('class_date_relation_id')->nullable();
+            $table->integer('class_date_relation_id')->default(1);
             $table->integer('rating');
             $table->string('other_opinion')->nullable();
             $table->string('comment')->nullable();

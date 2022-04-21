@@ -23,7 +23,7 @@ class ClassCSATFormFactory extends Factory
     {
         return [
             'student_id'    => Student::factory(),
-            'rating'        => $this->faker->numberBetween(0, 10)
+            'rating'        => $this->faker->numberBetween(1, 5)
         ];
     }
 }
