@@ -37,7 +37,8 @@ EvaluatorCSATFormReasonRepositoryInterface
                 !is_null(request('parent_id')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('parent_id', request('parent_id'));
+                        ->where('parent_id', request('parent_id'))
+                        ->orWhere('id',request('parent_id'));
                 })
             )
             ->when(
