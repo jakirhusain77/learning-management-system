@@ -159,6 +159,17 @@ class EnrollmentRepository extends BaseRepository implements
     }
 
     /**
+     * @param array $student_ids
+     * @return int
+     */
+    public function deactivate(array $student_ids): int{
+        return $this->model
+            ::query()
+            ->whereIn('student_id', $student_ids)
+            ->update(['status' => Enrollment::PENDING]);
+    }
+
+    /**
      * @param array $ids
      * @param int $userId
      * @return int

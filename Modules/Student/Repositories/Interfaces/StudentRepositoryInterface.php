@@ -48,4 +48,16 @@ interface StudentRepositoryInterface
     public function searchStudents(
         array $columns = ['id', 'full_name']
     ): Collection;
+
+    /**
+     * @param array $ids
+     * @return int
+     */
+    public function activate(array $ids): int;
+
+    /**
+     * @param array $ids
+     * @return int
+     */
+    public function deactivate(array $ids): int;
 }
