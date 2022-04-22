@@ -119,7 +119,7 @@ class EvaluatorCSATControllerTest extends TestCase
         $this->assertNotNull($response->json('data.countDetractor'));
         $this->assertNotNull($response->json('data.countPassive'));
         $this->assertNotNull($response->json('data.countPro'));
-        $this->assertNotNull($response->json('data.nps'));
+        $this->assertNotNull($response->json('data.csat'));
         $this->assertNotNull($response->json('data.responseCode'));
         $this->assertNotNull($response->json('data.totalEligible'));
         $this->assertNotNull($response->json('data.totalSubmitted'));

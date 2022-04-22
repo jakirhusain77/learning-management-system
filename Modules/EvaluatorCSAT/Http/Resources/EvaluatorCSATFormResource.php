@@ -26,7 +26,8 @@ class EvaluatorCSATFormResource extends JsonResource
             ),
             'batch'         => $this->result->student_assignment->enrollment->batch->only('batch_date'),
             'course'        => $this->result->student_assignment->enrollment->course->only('course_name'),
-            'package'        => $this->result->student_assignment->enrollment->package->only('name'),
+            'package'       => $this->result->student_assignment->enrollment->package->only('name'),
+            'assignment'    => $this->result->student_assignment->assignment->only('assignment_code'),
             'student'       => $this->student->only('full_name'),
             'evaluator'     => $this->evaluator->only('full_name')
         ];

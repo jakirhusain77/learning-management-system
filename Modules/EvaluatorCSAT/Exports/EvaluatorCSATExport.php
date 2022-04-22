@@ -39,8 +39,15 @@ class EvaluatorCSATExport implements
     public function headings(): array
     {
         return [
-            'Id',
             'Student Name',
+            'Evaluator Name',
+            'Rating',
+            'Assignment Id',
+            'Course',
+            'Batch Name',
+            'Package',
+            'Comments',
+            'Other Opinion'
         ];
     }
 
@@ -48,7 +55,14 @@ class EvaluatorCSATExport implements
     {
         return [
             $evaluatorCSAT->student->full_name,
-            $evaluatorCSAT->student->full_name,
+            $evaluatorCSAT->evaluator->full_name,
+            $evaluatorCSAT->rating,
+            $evaluatorCSAT->result->student_assignment->assignment->assignment_code,
+            $evaluatorCSAT->result->student_assignment->enrollment->course->course_name,
+            $evaluatorCSAT->result->student_assignment->enrollment->batch->batch_date,
+            $evaluatorCSAT->result->student_assignment->enrollment->package->name,
+            $evaluatorCSAT->comment,
+            $evaluatorCSAT->other_option,
         ];
     }
 }
