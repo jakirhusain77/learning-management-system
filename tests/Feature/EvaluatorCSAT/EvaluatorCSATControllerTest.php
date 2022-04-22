@@ -64,7 +64,7 @@ class EvaluatorCSATControllerTest extends TestCase
         $this->assertNotNull($response->json('meta.total'));
         $this->assertNotNull($response->json('meta'));
     }
-    
+
     /**
      * @test
      */
@@ -101,5 +101,27 @@ class EvaluatorCSATControllerTest extends TestCase
 
         $this->assertEquals('success', $response->json('status'));
         
+    }
+
+    /**
+     * @test
+     */
+    public function ItReturnsTheGraphDataAndUpperBlockData(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        EvaluatorCSATForm::factory()
+            ->count(15)
+            ->create();
+        $response = $this->get(route('evaluator-csat.graph_index'));
+        $response->assertStatus(200);
+        $response->assertOk();
+        $response->assertJsonCount(11, 'data.allData');
+        $this->assertNotNull($response->json('data.countDetractor'));
+        $this->assertNotNull($response->json('data.countPassive'));
+        $this->assertNotNull($response->json('data.countPro'));
+        $this->assertNotNull($response->json('data.nps'));
+        $this->assertNotNull($response->json('data.responseCode'));
+        $this->assertNotNull($response->json('data.totalEligible'));
+        $this->assertNotNull($response->json('data.totalSubmitted'));
     }
 }

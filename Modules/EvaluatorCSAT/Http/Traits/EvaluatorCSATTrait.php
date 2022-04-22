@@ -31,16 +31,12 @@ trait EvaluatorCSATTrait{
 
     public function export()
     {
-        $file_name = 'enrollments.csv';
-        $export = [
-            'file_name' => $file_name,
-            'data' => $this->excel->download(
-                new EvaluatorCSATExport($this->EvaluatorCSATFormRepository),
-                $file_name,
-                Excel::CSV
-            )
-        ];
-        return $export;
+        
+        return $this->excel->download(
+            new EvaluatorCSATExport($this->EvaluatorCSATFormRepository),
+            "evaluator_csat.csv",
+            Excel::CSV
+        );
     }
     
 

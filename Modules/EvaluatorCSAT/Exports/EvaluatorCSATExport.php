@@ -47,7 +47,8 @@ class EvaluatorCSATExport implements
     public function map($evaluatorCSAT): array
     {
         return [
-            
+            $evaluatorCSAT->student->full_name,
+            $evaluatorCSAT->student->full_name,
         ];
     }
 }
