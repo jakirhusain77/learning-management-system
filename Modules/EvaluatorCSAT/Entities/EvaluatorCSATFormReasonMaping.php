@@ -11,7 +11,7 @@ class EvaluatorCSATFormReasonMaping extends Model
 
     protected $table = 'evaluator_csat_form_reason_maping';
 
-    protected $fillable = [];
+    protected $guarded = [];
     
     protected static function newFactory()
     {

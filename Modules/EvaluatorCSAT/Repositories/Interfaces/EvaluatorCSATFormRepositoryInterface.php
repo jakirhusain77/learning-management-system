@@ -30,11 +30,11 @@ interface EvaluatorCSATFormRepositoryInterface
 
     /**
      * @param $student_id
-     * @param $class_date_relation_id
+     * @param $result_id
      * Display a listing of the resource.
      * @return mixed
      */
-    public function checkIfDuplicate($student_id,$evaluator_date_relation_id): mixed;
+    public function checkIfDuplicate($student_id,$result_id): mixed;
 
 
 }

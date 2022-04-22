@@ -18,7 +18,7 @@ class EvaluatorCSATForm extends Model
 
     protected $table = 'evaluator_csat_form';
 
-    protected $fillable = [];
+    protected $guarded = [];
     
     protected static function newFactory()
     {

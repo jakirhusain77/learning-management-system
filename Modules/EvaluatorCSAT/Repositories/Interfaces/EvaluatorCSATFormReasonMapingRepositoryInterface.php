@@ -2,7 +2,7 @@
 
 namespace Modules\EvaluatorCSAT\Repositories\Interfaces;
 
-interface EvaluatorCSATFormReasonMapingRepositoryMapingInterface
+interface EvaluatorCSATFormReasonMapingRepositoryInterface
 {
    
 }

@@ -4,19 +4,23 @@ namespace Modules\EvaluatorCSAT\Http\Traits;
 
 use Illuminate\Http\JsonResponse;
 use Modules\EvaluatorCSAT\Http\Resources\EvaluatorCSATFormReasonResources;
+use Modules\EvaluatorCSAT\Repositories\Interfaces\EvaluatorCSATFormReasonMapingRepositoryInterface;
 use Modules\EvaluatorCSAT\Repositories\Interfaces\EvaluatorCSATFormReasonRepositoryInterface;
 use Modules\EvaluatorCSAT\Repositories\Interfaces\EvaluatorCSATFormRepositoryInterface;
 
 trait EvaluatorCSATTrait{
     private EvaluatorCSATFormRepositoryInterface $EvaluatorCSATFormRepository;
     private EvaluatorCSATFormReasonRepositoryInterface $EvaluatorCSATFormReasonRepository;
+    private EvaluatorCSATFormReasonMapingRepositoryInterface $EvaluatorCSATFormReasonMapingRepository;
 
     public function __construct(
         EvaluatorCSATFormRepositoryInterface $EvaluatorCSATFormRepository,
-        EvaluatorCSATFormReasonRepositoryInterface $EvaluatorCSATFormReasonRepository
+        EvaluatorCSATFormReasonRepositoryInterface $EvaluatorCSATFormReasonRepository,
+        EvaluatorCSATFormReasonMapingRepositoryInterface $EvaluatorCSATFormReasonMapingRepository
     ) {
         $this->EvaluatorCSATFormRepository = $EvaluatorCSATFormRepository;
         $this->EvaluatorCSATFormReasonRepository = $EvaluatorCSATFormReasonRepository;
+        $this->EvaluatorCSATFormReasonMapingRepository = $EvaluatorCSATFormReasonMapingRepository;
     }
 
     /**
