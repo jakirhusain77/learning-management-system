@@ -38,8 +38,8 @@ class EvaluatorCSATControllerTest extends TestCase
     {
         Sanctum::actingAs(User::factory()->create());
 
-        $EvaluatorCSATFormReason = EvaluatorCSATForm::factory()->create();
-        $response = $this->get(route('nps.reasons'));
+        EvaluatorCSATFormReason::factory()->count(20)->create();
+        $response = $this->get(route('evaluator-csat.questions'));
 
         $response->assertStatus(200);
     }
