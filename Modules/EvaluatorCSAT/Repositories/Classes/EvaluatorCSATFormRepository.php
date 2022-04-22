@@ -78,13 +78,6 @@ EvaluatorCSATFormRepositoryInterface
                 })
             )
             ->when(
-                !is_null(request('reasons')),
-                fn(Builder $builder) => $builder->where(
-                    'reason',
-                    request('reasons')
-                )
-            )
-            ->when(
                 !is_null(request('evaluator_id')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
@@ -97,28 +90,70 @@ EvaluatorCSATFormRepositoryInterface
                 })
             )
             ->when(
-                !is_null(request('batch_name')),
-                fn(Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->WhereRelation(
-                            'batch',
-                            'batch_date',
-                            'LIKE',
-                            '%' . request('batch_name') . '%'
+                !is_null(request('batch_id')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'result',
+                    function ($query) {
+                        $query->whereHas(
+                            'student_assignment', 
+                            function ($query) {
+                                $query->whereHas('enrollment', function ($query) {
+                                    $query->whereRelation(
+                                        'batch',
+                                        'id',
+                                        '=',
+                                        request('batch_id')
+                                    );
+                                });
+                            }
                         );
-                })
+                    }
+                   
+                )
             )
             ->when(
-                !is_null(request('course_name')),
-                fn(Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->WhereRelation(
-                            'course',
-                            'course_name',
-                            'LIKE',
-                            '%' . request('course_name') . '%'
+                !is_null(request('package_id')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'result',
+                    function ($query) {
+                        $query->whereHas(
+                            'student_assignment', 
+                            function ($query) {
+                                $query->whereHas('enrollment', function ($query) {
+                                    $query->whereRelation(
+                                        'package',
+                                        'id',
+                                        '=',
+                                        request('package_id')
+                                    );
+                                });
+                            }
                         );
-                })
+                    }
+                   
+                )
+            )
+            ->when(
+                !is_null(request('course_id')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'result',
+                    function ($query) {
+                        $query->whereHas(
+                            'student_assignment', 
+                            function ($query) {
+                                $query->whereHas('enrollment', function ($query) {
+                                    $query->whereRelation(
+                                        'course',
+                                        'id',
+                                        '=',
+                                        request('course_id')
+                                    );
+                                });
+                            }
+                        );
+                    }
+                   
+                )
             )
             ->when(
                 !is_null(request('up_rating')) && !is_null(request('down_rating')),
@@ -152,13 +187,6 @@ EvaluatorCSATFormRepositoryInterface
                     ),
                     date('Y-m-d')." 23:59:59"
                 ])
-            )
-            ->when(
-                !is_null(request('course_id')),
-                fn(Builder $builder) => $builder->whereIn(
-                    'course_id',
-                    request('course_id')
-                )
             )
             ->with($relations)
             ->latest();
