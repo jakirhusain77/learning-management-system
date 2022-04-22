@@ -38,6 +38,9 @@ class DatabaseSeeder extends Seeder
             NPSFormSeeder::class,
             NPSFormReasonSeeder::class,
             NPSFormReasonMapingSeeder::class,
+            ClassCSATFormSeeder::class,
+            ClassCSATFormReasonSeeder::class,
+            ClassCSATFormReasonMapingSeeder::class,
             AssignmentCSATFormSeeder::class,
             AssignmentCSATFormReasonsMappingSeeder::class,
             StateSeeder::class

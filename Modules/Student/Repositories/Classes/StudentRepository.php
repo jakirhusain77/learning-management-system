@@ -73,6 +73,15 @@ class StudentRepository extends BaseRepository implements
                     }
                 )
             )
+            ->when(!is_null(request('enrollment_form_filled')), function (
+                Builder $builder
+            ) {
+                if (request('enrollment_form_filled') === 'Yes') {
+                    $builder->whereNotNull('enrollment_form_filled_at');
+                } else {
+                    $builder->whereNull('enrollment_form_filled_at');
+                }
+            })
             ->when(
                 !is_null(request('enrollment_created_date_from')) &&
                     !is_null(request('enrollment_created_date_to')) &&
@@ -426,6 +435,23 @@ class StudentRepository extends BaseRepository implements
      * @param $data
      * @return bool
      */
+    private function checkCourseIds($data): bool
+    {
+        $validated = Validator::make(
+            ['course_id' => $data],
+            [
+                'course_id' => ['array'],
+                'course_id.*' => ['required_with:ids', 'exists:courses,id']
+            ]
+        )->validate();
+
+        return true;
+    }
+
+    /**
+     * @param $data
+     * @return bool
+     */
     private function checkEnrollmentDate($data): bool
     {
         $validated = Validator::make($data, [
@@ -464,23 +490,6 @@ class StudentRepository extends BaseRepository implements
                 'after:enrollment_form_filled_date_from'
             ]
         ])->validate();
-
-        return true;
-    }
-
-    /**
-     * @param $data
-     * @return bool
-     */
-    private function checkCourseIds($data): bool
-    {
-        $validated = Validator::make(
-            ['course_id' => $data],
-            [
-                'course_id' => ['array'],
-                'course_id.*' => ['required_with:ids', 'exists:courses,id']
-            ]
-        )->validate();
 
         return true;
     }

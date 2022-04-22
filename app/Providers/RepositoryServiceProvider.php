@@ -85,6 +85,12 @@ use Modules\User\Repositories\Interfaces\JobRoleMappingRepositoryInterface;
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 use Modules\User\Repositories\RepositoryClasses\JobRoleMappingRepository;
 use Modules\User\Repositories\RepositoryClasses\UserRepository;
+use Modules\ClassCSAT\Repositories\Interfaces\ClassCSATFormRepositoryInterface;
+use Modules\ClassCSAT\Repositories\Interfaces\ClassCSATFormReasonRepositoryInterface;
+use Modules\ClassCSAT\Repositories\Interfaces\ClassCSATFormReasonMapingRepositoryInterface;
+use Modules\ClassCSAT\Repositories\Classes\ClassCSATFormRepository;
+use Modules\ClassCSAT\Repositories\Classes\ClassCSATFormReasonRepository;
+use Modules\ClassCSAT\Repositories\Classes\ClassCSATFormReasonMapingRepository;
 
 class RepositoryServiceProvider extends ServiceProvider
 {
@@ -238,6 +244,18 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             StudentDegreeRepositoryInterface::class,
             StudentDegreeRepository::class
+        );
+        $this->app->bind(
+            ClassCSATFormRepositoryInterface::class,
+            ClassCSATFormRepository::class
+        );
+        $this->app->bind(
+            ClassCSATFormReasonRepositoryInterface::class,
+            ClassCSATFormReasonRepository::class
+        );
+        $this->app->bind(
+            ClassCSATFormReasonMapingRepositoryInterface::class,
+            ClassCSATFormReasonMapingRepository::class
         );
         $this->app->bind(
             AssignmentCSATFormRepositoryInterface::class,
