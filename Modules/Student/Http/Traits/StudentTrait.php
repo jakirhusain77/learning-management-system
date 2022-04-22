@@ -4,9 +4,11 @@ namespace Modules\Student\Http\Traits;
 
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Excel;
 use Modules\AssignmentTag\Entities\Tag;
@@ -291,15 +293,26 @@ trait StudentTrait
             $student->tags()->sync($tagIds->all());
         }
     }
-
-    public function export()
+    /**
+     * @param Request $request
+     */
+    public function export(Request $request)
     {
-        // return storage_path('app/public');
+        $data = Validator::make($request->all(), [
+            'data' => ['nullable', 'array'],
+            'data.*.question_id' => [
+                'required_with:data',
+                'exists:enrollment_questions,id'
+            ],
+            'data.*.question_operator' => ['required_with:data', 'in:and,or'],
+            'data.*.options' => ['required_with:data', 'array'],
+            'data.*.options.*' => ['required_with:data', 'string']
+        ])->validate();
         $file_name = 'Student.csv';
         $export = [
             'file_name' => $file_name,
             'data' => $this->excel->store(
-                new StudentExport($this->studentRepo),
+                new StudentExport($this->studentRepo,$request),
                 storage_path($file_name), 'public',
                 Excel::CSV
             )

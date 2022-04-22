@@ -9,8 +9,7 @@ use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
-use Modules\Student\Entities\Student;
-use Modules\Student\Http\Resources\StudentIndexResource;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 
 class StudentExport implements
@@ -22,18 +21,21 @@ class StudentExport implements
     use Exportable;
 
     private StudentRepositoryInterface $studentRepo;
+    protected $data;
 
-    public function __construct(StudentRepositoryInterface $studentRepo)
+    public function __construct(StudentRepositoryInterface $studentRepo, $data)
     {
         $this->studentRepo = $studentRepo;
+        $this->data = $data;
     }
 
     /**
+     * 
      * @return Collection
      */
     public function collection(): Collection
-    {
-        return $this->studentRepo->allWithSearchWithOutPagination($data['data'] ?? []);
+    {   
+        return $this->studentRepo->allWithSearchWithOutPagination($this->data['data'] ?? []);
     }
 
     public function headings(): array
@@ -46,16 +48,28 @@ class StudentExport implements
             'Address',
             'Pin Code',
             'Status',
-            // 'Courses',
-            // 'Batches',
+            'Courses',
+            'Packages',
             'enrollment_form_filled'
         ];
     }
 
     public function map($student): array
-    {
+    {   $courseArr = [];
+        $packageArr= [];
+        
+        $courses = $student->enrollments->map(fn($enrollment) => $enrollment->course->course_name);
+        foreach($courses as $val){
+            $courseArr[] = $val;
+        }
+        $Courses = implode(',',$courseArr);
+
+        $packages = $student->enrollments->map(fn($enrollment) => $enrollment->package->name);
+        foreach($packages as $val){
+            $packageArr[] = $val;
+        }
+        $Packages = implode(',',$packageArr);
         return [
-          
             $student->id,
             $student->full_name,
             $student->email,
@@ -63,9 +77,8 @@ class StudentExport implements
             $student->address,
             $student->pin_code,
             $student->status,
-            // $student->enrollments->course->course_id,
-            // $student->courses->course_name,
-            // $student->bootcamp?->name,
+            $Courses,
+            $Packages,
             'N'
         ];
     }
