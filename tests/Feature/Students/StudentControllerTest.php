@@ -2723,4 +2723,59 @@ class StudentControllerTest extends TestCase
 
         $this->assertDatabaseCount('student_assignments', 3);
     }
+
+     /**
+     * @test
+     */
+    public function itChecksIfStudentActivationWorks(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $student1 = Student::factory()->create(['status'=> 0]);
+        $student2 = Student::factory()->create(['status'=> 0]);
+        $student3 = Student::factory()->create(['status'=> 0]);
+        
+
+        $response = $this->post(route('students.active',['student_ids[0]' => $student1->id,'student_ids[1]' => $student2->id]));
+        // dd($response->json());
+
+        $response->assertStatus(200);
+
+
+        $this->assertEquals(
+            2,
+            $response->json('data')
+        );
+    }
+
+         /**
+     * @test
+     */
+    public function itChecksIfStudentDeactivationWorks(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $student1 = Student::factory()->create(['status'=> 1]);
+        $student2 = Student::factory()->create(['status'=> 1]);
+
+        Enrollment::factory()->create([
+            'student_id' => $student1->id,
+            'status' => Enrollment::ACTIVE
+        ]);
+        Enrollment::factory()->create([
+            'student_id' => $student1->id,
+            'status' => Enrollment::ACTIVE
+        ]);
+
+        $response = $this->post(route('students.deactive',['student_ids[0]' => $student1->id,'student_ids[1]' => $student2->id]));
+        // dd($response->json());
+
+        $response->assertStatus(200);
+
+
+        $this->assertEquals(
+            [2,2],
+            $response->json('data')
+        );
+    }
 }

@@ -569,4 +569,28 @@ class StudentRepository extends BaseRepository implements
             ->limit(10)
             ->get($columns);
     }
+
+    /**
+     * @param array $ids
+     * @return int
+     */
+    public function activate(array $ids): int
+    {
+        return $this->model
+            ::query()
+            ->whereIn('id', $ids)
+            ->update(['status' => Student::ACTIVE]);
+    }
+
+    /**
+     * @param array $student_ids
+     * @return int
+     */
+    public function deactivate(array $ids): int{
+        return $this->model
+            ::query()
+            ->whereIn('id', $ids)
+            ->update(['status' => Student::DISABLED]);
+    }
+
 }
