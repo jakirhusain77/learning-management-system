@@ -64,7 +64,7 @@ class StudentAssignmentController extends Controller
                     );
                 }
             });
-            return $this->apiResponse(
+            return apiResponse(
                 [],
                 'Student Assignments created successfully',
                 statusCode: 201
@@ -95,7 +95,7 @@ class StudentAssignmentController extends Controller
                 $this->createStudentAssignment($request, $id, $assignment->id);
             }
         });
-        return $this->apiResponse(
+        return apiResponse(
             [],
             'Student Assignments created successfully',
             statusCode: 201
@@ -141,7 +141,7 @@ class StudentAssignmentController extends Controller
             );
             $this->syncTags($request, $studentAssignment->assignment);
         });
-        return $this->apiResponse(
+        return apiResponse(
             [
                 'student_assignment' => StudentAssignmentResource::make(
                     $studentAssignment->fresh()
@@ -152,26 +152,20 @@ class StudentAssignmentController extends Controller
     }
 
     /**
-     * @param $id
+     * @param StudentAssignment $studentAssignment
      * @return JsonResponse
      */
-    public function destroy($id): JsonResponse
+    public function destroy(StudentAssignment $studentAssignment): JsonResponse
     {
-        if (
-            $this->studentAssignmentRepo->findById($id)->status !==
-            StudentAssignment::STATUS_ACTIVE
-        ) {
-            return $this->apiResponse(
+        if ($studentAssignment->status !== StudentAssignment::STATUS_ACTIVE) {
+            return apiResponse(
                 [],
                 'Student Assignment with status active only can be deleted',
                 'error',
                 404
             );
         }
-        $this->studentAssignmentRepo->delete($id);
-        return $this->apiResponse(
-            [],
-            'Student Assignment deleted successfully'
-        );
+        $studentAssignment->delete();
+        return apiResponse([], 'Student Assignment deleted successfully');
     }
 }

@@ -527,20 +527,9 @@ class ResultControllerTest extends TestCase
     public function itChecksThatWhenTheResultIsNotFoundTheResponseIs404(): void
     {
         Sanctum::actingAs($user = User::factory()->create());
-        $response = $this->post(route('results.update', 45678), [
-            'scores' => [
-                ['serial_number' => 1, 'obtain_marks' => 1],
-                ['serial_number' => 2, 'obtain_marks' => 2],
-                ['serial_number' => 3, 'obtain_marks' => 3],
-                ['serial_number' => 4, 'obtain_marks' => 4]
-            ],
-            'waive_marks' => 1,
-            '_method' => 'PUT',
-            'feedback_file' => UploadedFile::fake()->create('file.pdf')
-        ]);
+        $response = $this->put(route('results.update', 45678), []);
 
         $response->assertStatus(404);
         $this->assertEquals('error', $response->json('status'));
-        $this->assertEquals('Result Not Found', $response->json('message'));
     }
 }
