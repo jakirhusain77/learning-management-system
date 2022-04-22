@@ -1,6 +1,7 @@
 <?php
 namespace Modules\EvaluatorCSAT\Database\factories;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
 use Modules\Result\Entities\Result;
@@ -25,6 +26,7 @@ class EvaluatorCSATFormFactory extends Factory
         return [
             'student_id'    => Student::factory(),
             'result_id'     => Result::factory(),
+            'evaluator_id'  => User::factory(),
             'rating'        => $this->faker->numberBetween(1, 5),
             'status'        => $this->faker->randomElement([
                                     EvaluatorCSATForm::STATUS_TYPE_1,

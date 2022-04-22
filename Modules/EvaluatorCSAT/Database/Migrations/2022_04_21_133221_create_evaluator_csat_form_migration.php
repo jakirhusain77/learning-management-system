@@ -23,7 +23,10 @@ class CreateEvaluatorCsatFormMigration extends Migration
                 ->foreignId('result_id')
                 ->constrained('results', 'id')
                 ->cascadeOnDelete();
-            $table->integer('evaluator_id')->nullable();
+            $table
+                ->foreignId('evaluator_id')
+                ->constrained('users', 'id')
+                ->cascadeOnDelete();
             $table->integer('rating');
             $table->string('other_option')->nullable();
             $table->string('comment')->nullable();
