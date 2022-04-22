@@ -6,7 +6,11 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Laravel\Sanctum\Sanctum;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
+use Modules\EvaluatorCSAT\Entities\EvaluatorCSATFormReason;
+use Modules\Result\Entities\Result;
+use Modules\Student\Entities\Student;
 use Tests\TestCase;
 
 class EvaluatorCSATControllerTest extends TestCase
@@ -22,6 +26,20 @@ class EvaluatorCSATControllerTest extends TestCase
 
         $EvaluatorCSATForm = EvaluatorCSATForm::factory()->create();
         $response = $this->get(route('evaluator-csat.index'));
+
+        $response->assertStatus(200);
+
+    }
+
+    /**
+     * @test
+     */
+    public function itChecksCsatFormReasonFetchIsWorking(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $EvaluatorCSATFormReason = EvaluatorCSATForm::factory()->create();
+        $response = $this->get(route('nps.reasons'));
 
         $response->assertStatus(200);
     }
@@ -45,5 +63,43 @@ class EvaluatorCSATControllerTest extends TestCase
         
         $this->assertNotNull($response->json('meta.total'));
         $this->assertNotNull($response->json('meta'));
+    }
+    
+    /**
+     * @test
+     */
+    public function itChecksThatCsatStoreIsWorking(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $result = Result::factory()->create();
+        $student = Student::factory()->create();
+        $evaluator = User::factory()->create();
+        // $package = Package::factory()->create();
+
+        $csat1 = EvaluatorCSATFormReason::factory()->create();
+        $csat2 = EvaluatorCSATFormReason::factory()->create();
+        
+
+        $response = $this->post(route('evaluator-csat.store'), [
+            'rating' => '9',
+            'details' => 'lorem ipsum dolor',
+            'result_id' => $result->id,
+            'evaluator_id' => $evaluator->id,
+            'student_id' => $student->id,
+            'reason' => [$csat1->id,$csat2->id]
+        ]);
+        $response->assertStatus(201);
+
+        $this->assertEquals(
+            'Evaluator CSAT Submitted Successfully',
+            $response->json('message')
+        );
+        $this->assertEquals(
+            $student->id,
+            $response->json('data.student_id')
+        );
+
+        $this->assertEquals('success', $response->json('status'));
+        
     }
 }

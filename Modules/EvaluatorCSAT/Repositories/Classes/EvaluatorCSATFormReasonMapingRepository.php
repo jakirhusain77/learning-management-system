@@ -4,10 +4,10 @@ namespace Modules\EvaluatorCSAT\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATFormReasonMaping;
-use Modules\EvaluatorCSAT\Repositories\Interfaces\EvaluatorCSATFormReasonMapingRepositoryMapingInterface;
+use Modules\EvaluatorCSAT\Repositories\Interfaces\EvaluatorCSATFormReasonMapingRepositoryInterface;
 
 class EvaluatorCSATFormReasonMapingRepository extends BaseRepository implements
-EvaluatorCSATFormReasonMapingRepositoryMapingInterface
+EvaluatorCSATFormReasonMapingRepositoryInterface
 {
     /**
      * UserRepository constructor.

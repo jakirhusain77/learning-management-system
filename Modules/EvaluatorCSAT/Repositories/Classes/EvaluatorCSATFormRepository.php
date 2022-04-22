@@ -183,12 +183,12 @@ EvaluatorCSATFormRepositoryInterface
      * Display a listing of the resource.
      * @return mixed
      */
-    public function checkIfDuplicate($student_id,$class_date_relation_id): mixed
+    public function checkIfDuplicate($student_id,$result_id): mixed
     {
         return $this->model
             ::query()
                 ->where('student_id', $student_id)
-                ->where('class_date_relation_id', $class_date_relation_id)
+                ->where('result_id', $result_id)
                 ->count();
 
     }
