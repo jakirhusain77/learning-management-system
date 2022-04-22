@@ -46,5 +46,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             StudentController::class,
             'export'
         ])->name('students.export');
+        Route::post('/students/activate', [
+            StudentController::class,
+            'activeStudent'
+        ])->name('students.active');
         Route::apiResource('students', 'StudentController');
     });

@@ -6,10 +6,12 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Js;
 use Maatwebsite\Excel\Excel;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
@@ -330,5 +332,29 @@ trait StudentTrait
             }
             $student->tags()->sync($tagIds->all());
         }
+    }
+
+    //  /**
+    //  * @param Request $request
+    //  * @return JsonResponse
+    //  */
+    public function activeStudent(Request $request):JsonResponse
+    {
+        Validator::make($request->all(), [
+            'student_ids'=> ['required','array'],
+            'student_ids.*' => ['exists:students,id']
+        ])->validate();
+        foreach($request['student_ids'] as $id){
+            $data = $this->studentRepo->update(
+                    $id,
+                    [
+                        'status' => Student::ACTIVE
+                    ]
+            );
+        }
+        
+        return apiResponse($data,'Activated Successfully',statusCode: 200);
+        
+       
     }
 }
