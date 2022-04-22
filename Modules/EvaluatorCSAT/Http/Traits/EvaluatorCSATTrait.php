@@ -74,4 +74,80 @@ trait EvaluatorCSATTrait{
         }
         return $res;
     }
+
+    /**
+     * @return JsonResponse
+     */
+    public function graph_index(): JsonResponse
+    {
+        $allData[] = ['number','Count','{role: "style"}'];
+        $val = 0;
+        $total = 0;
+
+        $promoter = 0;
+        $passive = 0;
+        $detractor = 0;
+
+        // allData for graph
+        $data = $this->EvaluatorCSATFormRepository->graphSearch();
+
+        // generating allData array
+        for ($i = 1; $i <= 10; $i++) {
+            for ($j = 0; $j < count($data); $j++) {
+                if ($data[$j]->rating == $i) {
+                    $val = $val + 1;
+                    $total += $data[$j]->rating;
+
+                    if ($data[$j]->rating < 3) {
+                        $detractor += 1;
+                    }
+                    if ($data[$j]->rating == 3) {
+                        $passive += 1;
+                    }
+                    if ($data[$j]->rating > 3) {
+                        $promoter += 1;
+                    }
+                }
+            }
+            if($i==1){
+                $color = "color:#fa586c";
+            }
+            if($i==2){
+                $color = "color:#f9909f";
+            }
+            if($i==1){
+                $color = "color:#fbcb69";
+            }
+            if($i==1){
+                $color = "color:#76d4a2";
+            }
+            if($i==1){
+                $color = "color:#12b95c";
+            }
+            
+            array_push($allData, [$i, $val,$color]); // main array generating from here
+            $val = 0;
+        }
+
+        // Calculation
+        $totalSubmitted = count($data); // total no. of responses
+        $csat = $totalSubmitted ? number_format(($promoter / $totalSubmitted) * 100, 2) : 0;
+        $countPro = $totalSubmitted ? number_format(($promoter / $totalSubmitted) * 100): 0; // promoter percentage
+        $countDetractor = $totalSubmitted ? ($detractor / $totalSubmitted) * 100 : 0; // detractor percentage
+        $countPassive = $totalSubmitted ? ($passive / $totalSubmitted) * 100 : 0; // passive percentage
+        $avgRating =  ($totalSubmitted) ? number_format(($total / $totalSubmitted),2) : 0;
+
+
+        return $this->apiResponse([
+            'totalEligible' => $totalSubmitted ? $totalSubmitted : 0,
+            'totalSubmitted' => $totalSubmitted,
+            'countPro' => $promoter."(".$countPro."%)",
+            'countPassive' => $passive."(".$countPassive."%)",
+            'countDetractor' => $detractor."(".$countDetractor."%)",
+            'csat' => ($csat),
+            'allData' => $allData,
+            'avgRating' => $avgRating,
+            'responseCode' => 1
+        ]);
+    }
 }

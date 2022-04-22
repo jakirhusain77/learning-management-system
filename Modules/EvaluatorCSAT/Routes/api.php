@@ -15,10 +15,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             EvaluatorCSATController::class,
             'getCSATFormReason'
         ])->name('evaluator-csat.questions');
-        // Route::get('evaluator-csat-graph-index', [
-        //     EvaluatorCSATController::class,
-        //     'graph_index'
-        // ])->name('evaluator-csat.graph_index');
+        Route::get('evaluator-csat-graph-index', [
+            EvaluatorCSATController::class,
+            'graph_index'
+        ])->name('evaluator-csat.graph_index');
         Route::apiResource('evaluator-csat', 'EvaluatorCSATController');
 
     });
