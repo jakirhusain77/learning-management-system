@@ -90,6 +90,19 @@ class NPSFormRepository extends BaseRepository implements
         return $this->searchQuery($relations)->paginate($count, $columns);
     }
 
+
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithoutPaginationSearch(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed{
+        return $this->searchQuery($relations)->get($columns);
+    }
+
      /**
      * @param array|string[] $columns
      * @param array $relations

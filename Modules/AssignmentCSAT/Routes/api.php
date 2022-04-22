@@ -10,6 +10,13 @@ Route::middleware(['auth:sanctum', 'json.response'])
             AssignmentCSATController::class,
             'graph_index'
         ])->name('assignment-csat.graph_index');
-        Route::get('/assignment-csat/reasons', [ AssignmentCSATController::class, 'getCSATFormReason'])->name('assignment-csat.reasons');
+        Route::get('/assignment-csat/reasons', [
+            AssignmentCSATController::class,
+            'getCSATFormReason'
+        ])->name('assignment-csat.reasons');
+        Route::get('/assignment-csat/export', [
+            AssignmentCSATController::class,
+            'export'
+        ])->name('assignment-csat.export');
         Route::apiResource('assignment-csat', 'AssignmentCSATController');
     });
