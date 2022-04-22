@@ -274,16 +274,12 @@ trait StudentTrait
             'data.*.options' => ['required_with:data', 'array'],
             'data.*.options.*' => ['required_with:data', 'string']
         ])->validate();
-        $file_name = 'Student.csv';
-        return [
-            'file_name' => $file_name,
-            'data' => $this->excel->store(
-                new StudentExport($this->studentRepo, $request),
-                storage_path($file_name),
-                'public',
-                Excel::CSV
-            )
-        ];
+        
+        return $this->excel->download(
+            new StudentExport($this->studentRepo, $request),
+            'Student.csv',
+            Excel::CSV
+          );
     }
 
     /**
