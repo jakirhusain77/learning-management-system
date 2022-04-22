@@ -590,7 +590,7 @@ class StudentRepository extends BaseRepository implements
         return $this->model
             ::query()
             ->whereIn('id', $ids)
-            ->update(['status' => Student::DISABLED]);
+            ->update(['status' => Student::PENDING]);
     }
 
 }
