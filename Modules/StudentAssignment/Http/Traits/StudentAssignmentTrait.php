@@ -13,8 +13,11 @@ use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
+use Modules\Result\Http\Controllers\ResultController;
+use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Exports\AssignmentExport;
 use Modules\StudentAssignment\Http\Requests\DestroyMultipleRequest;
+use Modules\StudentAssignment\Http\Requests\SubmitStudentAssignmentRequest;
 use Modules\StudentAssignment\Http\Requests\UpdateMultipleRequest;
 use Modules\StudentAssignment\Imports\StudentAssignmentImport;
 use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
@@ -244,6 +247,28 @@ trait StudentAssignmentTrait
             'number_of_exercises' => $request['number_of_exercises'],
             'created_by' => $request['created_by']
         ]);
+    }
+
+    public function submit(
+        SubmitStudentAssignmentRequest $request,
+        StudentAssignment $studentAssignment
+    ) {
+        $request->request->add([
+            'student_id' => $studentAssignment->enrollment->student_id
+        ]);
+        $request->request->add([
+            'assignment_id' => $studentAssignment->assignment_id
+        ]);
+        
+        DB::transaction(function () use ($request, $studentAssignment) {
+            $studentAssignment->update([
+                'submit_counter' => $studentAssignment->submit_counter + 1
+            ]);
+
+            app(ResultController::class)->createResult($request);
+        });
+
+        return apiResponse([], 'Assignment submitted successfully');
     }
 
     /**

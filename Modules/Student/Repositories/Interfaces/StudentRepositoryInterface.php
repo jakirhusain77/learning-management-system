@@ -23,6 +23,18 @@ interface StudentRepositoryInterface
 
     /**
      * @param array $columns
+     * @param array $relations
+     * @param $data
+     * @return Collection
+     */
+    public function allWithSearchWithOutPagination(
+        $data,
+        array $columns = ['*'],
+        array $relations = []
+    ): Collection;
+
+    /**
+     * @param array $columns
      * @return Collection
      */
     public function searchStudentsWithCustomResponse(
@@ -36,4 +48,16 @@ interface StudentRepositoryInterface
     public function searchStudents(
         array $columns = ['id', 'full_name']
     ): Collection;
+
+    /**
+     * @param array $ids
+     * @return int
+     */
+    public function activate(array $ids): int;
+
+    /**
+     * @param array $ids
+     * @return int
+     */
+    public function deactivate(array $ids): int;
 }

@@ -5,6 +5,10 @@ use Modules\StudentAssignment\Http\Controllers\StudentAssignmentController;
 Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
     ->group(function () {
+        Route::post('/student-assignments/{student_assignment}/submit', [
+            StudentAssignmentController::class,
+            'submit'
+        ])->name('student-assignments.submit');
         Route::post('/student-assignments/import', [
             StudentAssignmentController::class,
             'import'

@@ -4,21 +4,30 @@ namespace Modules\Student\Http\Traits;
 
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Js;
+use Maatwebsite\Excel\Excel;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentQuestionAnswerRepositoryInterface;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentQuestionRepositoryInterface;
+use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\Package\Entities\Package;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
+use Modules\Student\Exports\StudentExport;
 use Modules\Student\Http\Resources\StudentCustomSearchResource;
 use Modules\Student\Http\Resources\StudentResource;
 use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
+use Modules\StudentAssignment\Http\Resources\StudentEnrollmentAssignmentResource;
 
 trait StudentTrait
 {
@@ -26,17 +35,23 @@ trait StudentTrait
     protected TagRepositoryInterface $tagRepo;
     private EnrollmentQuestionRepositoryInterface $enrollmentQuestionRepo;
     private EnrollmentQuestionAnswerRepositoryInterface $enrollmentQuestionAnswerRepo;
+    private EnrollmentRepositoryInterface $enrollmentRepo;
+    private Excel $excel;
 
     public function __construct(
         StudentRepositoryInterface $studentRepo,
         TagRepositoryInterface $tagRepo,
         EnrollmentQuestionRepositoryInterface $enrollmentQuestionRepo,
-        EnrollmentQuestionAnswerRepositoryInterface $enrollmentQuestionAnswerRepo
+        EnrollmentQuestionAnswerRepositoryInterface $enrollmentQuestionAnswerRepo,
+        EnrollmentRepositoryInterface $enrollmentRepo,
+        Excel $excel
     ) {
         $this->studentRepo = $studentRepo;
         $this->tagRepo = $tagRepo;
         $this->enrollmentQuestionRepo = $enrollmentQuestionRepo;
         $this->enrollmentQuestionAnswerRepo = $enrollmentQuestionAnswerRepo;
+        $this->enrollmentRepo = $enrollmentRepo;
+        $this->excel = $excel;
     }
 
     /**
@@ -237,6 +252,43 @@ trait StudentTrait
     }
 
     /**
+     * @param Enrollment $enrollment
+     * @return JsonResponse
+     */
+    public function showStudentEnrollmentAssignments(
+        Enrollment $enrollment
+    ): JsonResponse {
+        return apiResponse([
+            'assignments' => StudentEnrollmentAssignmentResource::collection(
+                $enrollment->studentAssignments
+            )
+        ]);
+    }
+
+    /**
+     * @param Request $request
+     */
+    public function export(Request $request)
+    {
+        $data = Validator::make($request->all(), [
+            'data' => ['nullable', 'array'],
+            'data.*.question_id' => [
+                'required_with:data',
+                'exists:enrollment_questions,id'
+            ],
+            'data.*.question_operator' => ['required_with:data', 'in:and,or'],
+            'data.*.options' => ['required_with:data', 'array'],
+            'data.*.options.*' => ['required_with:data', 'string']
+        ])->validate();
+        
+        return $this->excel->download(
+            new StudentExport($this->studentRepo, $request),
+            'Student.csv',
+            Excel::CSV
+          );
+    }
+
+    /**
      * @param $request
      * @param $student
      * @return void
@@ -285,4 +337,36 @@ trait StudentTrait
             $student->tags()->sync($tagIds->all());
         }
     }
+
+     /**
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function activeStudent(Request $request):JsonResponse
+    {
+        Validator::make($request->all(), [
+            'student_ids'=> ['required','array'],
+            'student_ids.*' => ['exists:students,id']
+        ])->validate();
+        $data = $this->studentRepo->activate($request['student_ids']);
+        
+        return apiResponse($data,'Activated Successfully',statusCode: 200);
+    }
+
+     /**
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function deactiveStudent(Request $request):JsonResponse
+    {
+        Validator::make($request->all(), [
+            'student_ids'=> ['required','array'],
+            'student_ids.*' => ['exists:students,id']
+        ])->validate();
+        $data = $this->studentRepo->deactivate($request['student_ids']);
+        $data2 = $this->enrollmentRepo->deactivate($request['student_ids']) ;
+        return apiResponse([$data,$data2],'Deactivated Successfully',statusCode: 200);
+    }
+
+    
 }

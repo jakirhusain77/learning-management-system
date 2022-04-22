@@ -26,6 +26,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             StudentController::class,
             'show_enrollments'
         ])->name('students.enrollments');
+        Route::get('/students/enrollments/{enrollment}/assignments', [
+            StudentController::class,
+            'showStudentEnrollmentAssignments'
+        ])->name('students.enrollments.assignments');
         Route::get('/students/package/{package}/enrollments/{student}', [
             StudentController::class,
             'show_package_enrollments'
@@ -38,5 +42,17 @@ Route::middleware(['auth:sanctum', 'json.response'])
             StudentController::class,
             'index'
         ])->name('students.filters.index');
+        Route::post('/students/export', [
+            StudentController::class,
+            'export'
+        ])->name('students.export');
+        Route::post('/students/activate', [
+            StudentController::class,
+            'activeStudent'
+        ])->name('students.active');
+        Route::post('/students/deactivate', [
+            StudentController::class,
+            'deactiveStudent'
+        ])->name('students.deactive');
         Route::apiResource('students', 'StudentController');
     });

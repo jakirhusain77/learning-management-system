@@ -52,6 +52,12 @@ interface EnrollmentRepositoryInterface
     public function activate(array $ids): int;
 
     /**
+     * @param array $student_ids
+     * @return int
+     */
+    public function deactivate(array $student_ids): int;
+
+    /**
      * @param array $ids
      * @param int $userId
      * @return int

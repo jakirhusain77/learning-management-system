@@ -3,6 +3,8 @@
 namespace Modules\AssignmentCSAT\Http\Traits;
 
 use Illuminate\Http\JsonResponse;
+use Maatwebsite\Excel\Excel;
+use Modules\AssignmentCSAT\Exports\AssignmentCSATExport;
 use Modules\AssignmentCSAT\Http\Resources\AssignmentCSATFormReasonsResources;
 use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormReasonsMappingRepositoryInterface;
 use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormReasonsRepositoryInterface;
@@ -13,15 +15,18 @@ trait AssignmentCSATTrait
     private AssignmentCSATFormRepositoryInterface $assignmentCSATFormRepo;
     private AssignmentCSATFormReasonsRepositoryInterface $assignmentCSATFormReasonsRepo;
     private AssignmentCSATFormReasonsMappingRepositoryInterface $assignmentCSATFormReasonsMappingRepo;
+    private Excel $excel;
 
     public function __construct(
         AssignmentCSATFormRepositoryInterface $assignmentCSATFormRepo,
         AssignmentCSATFormReasonsRepositoryInterface $assignmentCSATFormReasonsRepo,
-        AssignmentCSATFormReasonsMappingRepositoryInterface $assignmentCSATFormReasonsMappingRepo
+        AssignmentCSATFormReasonsMappingRepositoryInterface $assignmentCSATFormReasonsMappingRepo,
+        Excel $excel
     ) {
         $this->assignmentCSATFormRepo = $assignmentCSATFormRepo;
         $this->assignmentCSATFormReasonsRepo = $assignmentCSATFormReasonsRepo;
         $this->assignmentCSATFormReasonsMappingRepo = $assignmentCSATFormReasonsMappingRepo;
+        $this->excel = $excel;
     }
 
     /**
@@ -130,5 +135,15 @@ trait AssignmentCSATTrait
             'avgRating' => $avgRating,
             'responseCode' => 1
         ]);
+    }
+
+    
+    public function export()
+    {        
+        return $this->excel->download(
+            new AssignmentCSATExport($this->assignmentCSATFormRepo),
+            'Assignment_CSAT.csv',
+            Excel::CSV
+          );
     }
 }
