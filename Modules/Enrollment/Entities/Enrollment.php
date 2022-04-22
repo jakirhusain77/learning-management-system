@@ -11,8 +11,10 @@ use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
 use Modules\Course\Entities\Course;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Enrollment\Database\factories\EnrollmentFactory;
+use Modules\NPS\Entities\NPSForm;
 use Modules\Package\Entities\Package;
 use Modules\Student\Entities\Student;
+use Modules\StudentAssignment\Entities\StudentAssignment;
 
 class Enrollment extends Model
 {
@@ -70,6 +72,15 @@ class Enrollment extends Model
     }
 
     /**
+     * @return HasMany
+     *
+     */
+    public function studentAssignments(): HasMany
+    {
+        return $this->hasMany(StudentAssignment::class, 'enrollment_id');
+    }
+
+    /**
      * @return BelongsTo
      */
     public function creator(): BelongsTo
@@ -88,7 +99,7 @@ class Enrollment extends Model
     /**
      * @return HasMany
      */
-    public function npsform() : HasMany
+    public function npsform(): HasMany
     {
         return $this->hasMany(NPSForm::class, 'enrollment_id');
     }
@@ -96,8 +107,8 @@ class Enrollment extends Model
     /**
      * @return HasMany
      */
-    public function assignmentCSATForm() : HasMany
+    public function assignmentCSATForm(): HasMany
     {
         return $this->hasMany(AssignmentCSATForm::class, 'enrollment_id');
-    }    
+    }
 }
