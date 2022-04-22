@@ -26,6 +26,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             StudentController::class,
             'show_enrollments'
         ])->name('students.enrollments');
+        Route::get('/students/enrollments/{enrollment}/assignments', [
+            StudentController::class,
+            'showStudentEnrollmentAssignments'
+        ])->name('students.enrollments.assignments');
         Route::get('/students/package/{package}/enrollments/{student}', [
             StudentController::class,
             'show_package_enrollments'

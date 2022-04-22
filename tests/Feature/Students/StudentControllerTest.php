@@ -15,6 +15,7 @@ use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
 use Modules\Package\Entities\Package;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
+use Modules\StudentAssignment\Entities\StudentAssignment;
 use Tests\TestCase;
 
 class StudentControllerTest extends TestCase
@@ -2702,5 +2703,24 @@ class StudentControllerTest extends TestCase
             $student->full_name . '/' . $student->reg_code,
             $response->json()[0]['pattern']
         );
+    }
+
+    /**
+     * @test
+     */
+    public function itReturnsStudentEnrollmentAssignment(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $enrollment = Enrollment::factory()->create();
+
+        $studentAssignment = StudentAssignment::factory()
+            ->count(3)
+            ->create(['enrollment_id' => $enrollment->id]);
+
+        $response = $this->get(
+            route('students.enrollments.assignments', $enrollment->id)
+        )->assertJsonCount(3, 'data.assignments');
+
+        $this->assertDatabaseCount('student_assignments', 3);
     }
 }
