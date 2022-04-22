@@ -21,12 +21,14 @@ class EvaluatorCSATFormResource extends JsonResource
         return [
             $this->merge(
                 Arr::except(parent::toArray($request), [
-                    'created_at',
                     'updated_at'
                 ])
             ),
-            'student'       => $this->student->only('id', 'full_name'),
-            'result'        => $this->result->only('id', 'rating')
+            'batch'         => $this->result->student_assignment->enrollment->batch->only('batch_date'),
+            'course'        => $this->result->student_assignment->enrollment->course->only('course_name'),
+            'student'       => $this->student->only('full_name'),
+            // 'result'        => $this->result->only('id'),
+            'evaluator'     => $this->evaluator->only('full_name')
         ];
     }
 }

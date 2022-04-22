@@ -8,6 +8,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
     ->group(function () {
         Route::apiResource('evaluator-csat', 'EvaluatorCSATController');
+        Route::get('/evaluator-csat/export/csv', [
+            EvaluatorCSATController::class,
+            'export'
+        ])->name('evaluator-csat.export.csv');
         // Route::get('evaluator-csat-questions', [
         //     EvaluatorCSATController::class,
         //     'questions'

@@ -37,6 +37,18 @@ EvaluatorCSATFormRepositoryInterface
         return $this->searchQuery($relations)->paginate($count, $columns);
     }
 
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return Collection
+     */
+    public function allWithSearchWithOutPagination(
+        array $columns = ['*'],
+        array $relations = []
+    ): Collection {
+        return $this->searchQuery($relations)->get($columns);
+    }
+
     private function searchQuery($relations)
     {
         return $this->model
@@ -56,6 +68,12 @@ EvaluatorCSATFormRepositoryInterface
                             'email',
                             'LIKE',
                             '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'evaluator',
+                            'full_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
                         );
                 })
             )
@@ -67,11 +85,40 @@ EvaluatorCSATFormRepositoryInterface
                 )
             )
             ->when(
-                !is_null(request('rating')),
-                fn(Builder $builder) => $builder->where(
-                    'rating',
-                    request('rating')
-                )
+                !is_null(request('evaluator_id')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->WhereRelation(
+                            'evaluator',
+                            'id',
+                            'LIKE',
+                            '%' . request('evaluator_id') . '%'
+                        );
+                })
+            )
+            ->when(
+                !is_null(request('batch_name')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->WhereRelation(
+                            'batch',
+                            'batch_date',
+                            'LIKE',
+                            '%' . request('batch_name') . '%'
+                        );
+                })
+            )
+            ->when(
+                !is_null(request('course_name')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->WhereRelation(
+                            'course',
+                            'course_name',
+                            'LIKE',
+                            '%' . request('course_name') . '%'
+                        );
+                })
             )
             ->when(
                 !is_null(request('up_rating')) && !is_null(request('down_rating')),
@@ -105,14 +152,6 @@ EvaluatorCSATFormRepositoryInterface
                     ),
                     date('Y-m-d')." 23:59:59"
                 ])
-            )
-
-            ->when(
-                !is_null(request('course_batch_id')),
-                fn(Builder $builder) => $builder->whereIn(
-                    'batch_id',
-                    request('course_batch_id')
-                )
             )
             ->when(
                 !is_null(request('course_id')),

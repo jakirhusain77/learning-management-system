@@ -2,11 +2,13 @@
 
 namespace Modules\EvaluatorCSAT\Entities;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\Result\Entities\Result;
 use Modules\Student\Entities\Student;
+use Modules\StudentAssignment\Entities\StudentAssignment;
 
 class EvaluatorCSATForm extends Model
 {
@@ -39,5 +41,13 @@ class EvaluatorCSATForm extends Model
     public function result(): BelongsTo
     {
         return $this->belongsTo(Result::class);
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function evaluator(): BelongsTo
+    {
+        return $this->belongsTo(User::class);
     }
 }

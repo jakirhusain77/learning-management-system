@@ -3,6 +3,7 @@
 namespace Modules\EvaluatorCSAT\Repositories\Interfaces;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 
 interface EvaluatorCSATFormRepositoryInterface
 {
@@ -17,6 +18,16 @@ interface EvaluatorCSATFormRepositoryInterface
         array $relations = [],
         int $count = 15
     ): LengthAwarePaginator;
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return Collection
+     */
+    public function allWithSearchWithOutPagination(
+        array $columns = ['*'],
+        array $relations = []
+    ): Collection;
 
     /**
      * @param array|string[] $columns
