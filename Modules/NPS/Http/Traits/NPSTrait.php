@@ -3,8 +3,12 @@
 namespace Modules\NPS\Http\Traits;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Maatwebsite\Excel\Excel;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\NPS\Entities\NPSForm;
+use Modules\NPS\Exports\NPSExport;
 use Modules\NPS\Http\Resources\NPSFormReasonResource;
 use Modules\NPS\Http\Resources\NPSFormResource;
 use Modules\NPS\Http\Resources\NPSSurveyResource;
@@ -18,17 +22,20 @@ trait NPSTrait
     private NPSFormReasonRepositoryInterface $NPSFormReasonRepository;
     private NPSFormReasonMapinRepositoryInterface $NPSFormReasonMapinRepository;
     private EnrollmentRepositoryInterface $EnrollmentRepository;
+    private Excel $excel;
 
     public function __construct(
         NPSFormRepositoryInterface $NPSFormRepository,
         NPSFormReasonRepositoryInterface $NPSFormReasonRepository,
         NPSFormReasonMapinRepositoryInterface $NPSFormReasonMapinRepository,
-        EnrollmentRepositoryInterface $EnrollmentRepository
+        EnrollmentRepositoryInterface $EnrollmentRepository,
+        Excel $excel
     ) {
         $this->NPSFormReasonRepository = $NPSFormReasonRepository;
         $this->EnrollmentRepository = $EnrollmentRepository;
         $this->NPSFormReasonMapinRepository= $NPSFormReasonMapinRepository;
         $this->NPSFormRepository = $NPSFormRepository;
+        $this->excel = $excel;
     }
 
     /**
@@ -213,5 +220,18 @@ trait NPSTrait
             'totalEligible'     => 0,
             'totalSubmitted'    => $no_of_response."(".$submittedPer."%)"
         ]);
+    }
+
+
+    /**
+     * @param Request $request
+     */
+    public function export(Request $request)
+    {        
+        return $this->excel->download(
+            new NPSExport($this->NPSFormRepository),
+            'NPS.csv',
+            Excel::CSV
+          );
     }
 }

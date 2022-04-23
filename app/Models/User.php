@@ -15,6 +15,7 @@ use Modules\Course\Entities\Course;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\CourseCategory\Entities\CourseCategory;
 use Modules\CourseFaq\Entities\CourseFaq;
+use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
 use Modules\Package\Entities\Package;
 use Modules\Topic\Entities\Topic;
 use Modules\User\Entities\UserJobRoleMapping;
@@ -133,5 +134,13 @@ class User extends Authenticatable
     public function country(): BelongsTo
     {
         return $this->belongsTo(Country::class);
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function evaluatorcsatclass(): HasMany
+    {
+        return $this->hasMany(EvaluatorCSATForm::class);
     }
 }

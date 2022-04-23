@@ -14,7 +14,7 @@ class EnrollmentRepository extends BaseRepository implements
     EnrollmentRepositoryInterface
 {
     /**
-     * UserRepository constructor.
+     * Enrollment Repository constructor.
      *
      * @param Enrollment $model
      */
@@ -156,6 +156,17 @@ class EnrollmentRepository extends BaseRepository implements
             ::query()
             ->whereIn('id', $ids)
             ->update(['status' => Enrollment::ACTIVE]);
+    }
+
+    /**
+     * @param array $student_ids
+     * @return int
+     */
+    public function deactivate(array $student_ids): int{
+        return $this->model
+            ::query()
+            ->whereIn('student_id', $student_ids)
+            ->update(['status' => Enrollment::PENDING]);
     }
 
     /**

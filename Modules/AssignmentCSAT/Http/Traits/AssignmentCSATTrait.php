@@ -3,6 +3,10 @@
 namespace Modules\AssignmentCSAT\Http\Traits;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Maatwebsite\Excel\Excel;
+use Modules\AssignmentCSAT\Exports\AssignmentCSATExport;
+use Modules\AssignmentCSAT\Http\Requests\CheckEligibleForCSATRequest;
 use Modules\AssignmentCSAT\Http\Resources\AssignmentCSATFormReasonsResources;
 use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormReasonsMappingRepositoryInterface;
 use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormReasonsRepositoryInterface;
@@ -13,15 +17,18 @@ trait AssignmentCSATTrait
     private AssignmentCSATFormRepositoryInterface $assignmentCSATFormRepo;
     private AssignmentCSATFormReasonsRepositoryInterface $assignmentCSATFormReasonsRepo;
     private AssignmentCSATFormReasonsMappingRepositoryInterface $assignmentCSATFormReasonsMappingRepo;
+    private Excel $excel;
 
     public function __construct(
         AssignmentCSATFormRepositoryInterface $assignmentCSATFormRepo,
         AssignmentCSATFormReasonsRepositoryInterface $assignmentCSATFormReasonsRepo,
-        AssignmentCSATFormReasonsMappingRepositoryInterface $assignmentCSATFormReasonsMappingRepo
+        AssignmentCSATFormReasonsMappingRepositoryInterface $assignmentCSATFormReasonsMappingRepo,
+        Excel $excel
     ) {
         $this->assignmentCSATFormRepo = $assignmentCSATFormRepo;
         $this->assignmentCSATFormReasonsRepo = $assignmentCSATFormReasonsRepo;
         $this->assignmentCSATFormReasonsMappingRepo = $assignmentCSATFormReasonsMappingRepo;
+        $this->excel = $excel;
     }
 
     /**
@@ -30,7 +37,29 @@ trait AssignmentCSATTrait
      */
     public function getCSATFormReason(): mixed
     {
-        return AssignmentCSATFormReasonsResources::collection($this->assignmentCSATFormReasonsRepo->allWithOutPagination());
+        $res = [];
+        $reasons = AssignmentCSATFormReasonsResources::collection($this->assignmentCSATFormReasonsRepo->allWithSearch());
+        foreach($reasons as $val){
+            if($val->parent_id == null){
+                $res[] = [
+                    'id' => $val->id,
+                    'question' => $val->question,
+                    'child' => []
+                ];
+            }
+        }
+        foreach($reasons as $val2){
+            if($val2->parent_id != null){
+                $arr = [
+                    'id' => $val2->id,
+                    'question' => $val2->question,
+                    'parent_id'=>$val2->parent_id
+                ];
+
+                array_push($res[0]['child'],$arr);
+            }
+        }
+        return $res;
     }
 
     
@@ -109,4 +138,34 @@ trait AssignmentCSATTrait
             'responseCode' => 1
         ]);
     }
+
+    
+    public function export()
+    {        
+        return $this->excel->download(
+            new AssignmentCSATExport($this->assignmentCSATFormRepo),
+            'Assignment_CSAT.csv',
+            Excel::CSV
+          );
+    }
+
+     /**
+     * @param CheckEligibleForCSATRequest $request
+     * @return JsonResponse
+     */
+    public function checkAvailable(CheckEligibleForCSATRequest $request):JsonResponse
+    {
+        $countEnroll = $this->assignmentCSATFormRepo->checkIfDuplicate(
+            $request->student_id,
+            $request->assignment_id,
+            $request->enrollment_id
+        );
+
+        if($countEnroll){
+            return $this->apiResponse([],'Already Submitted',statusCode: 200);
+        } else {
+            return $this->apiResponse([],'Elligable for Submission',statusCode:201);
+        }
+    }
+    
 }

@@ -18,7 +18,22 @@ class StudentSeeder extends Seeder
         Student::factory()
             ->forCreator()
             ->hasEnrollmentQuestionAnswers(2)
-            ->count(10)
-            ->create();
+            ->count(3)
+            ->create(['enrollment_form_filled_at' => now()->subDays(5)]);
+        Student::factory()
+            ->forCreator()
+            ->hasEnrollmentQuestionAnswers(2)
+            ->count(2)
+            ->create(['enrollment_form_filled_at' => now()->subDays(4)]);
+        Student::factory()
+            ->forCreator()
+            ->hasEnrollmentQuestionAnswers(2)
+            ->count(2)
+            ->create(['enrollment_form_filled_at' => now()->subDays(3)]);
+        Student::factory()
+            ->forCreator()
+            ->hasEnrollmentQuestionAnswers(2)
+            ->count(2)
+            ->create(['enrollment_form_filled_at' => now()->subDays(2)]);
     }
 }

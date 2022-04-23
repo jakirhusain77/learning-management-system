@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
 use Modules\Result\Database\factories\ResultFactory;
 use Modules\Student\Entities\Student;
 use Modules\StudentAssignment\Entities\StudentAssignment;
@@ -55,5 +56,13 @@ class Result extends Model
     public function resultExerciseScores(): HasMany
     {
         return $this->hasMany(ResultExerciseScore::class, 'result_id');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function evaluatorcsatform(): HasMany
+    {
+        return $this->hasMany(EvaluatorCSATForm::class);
     }
 }

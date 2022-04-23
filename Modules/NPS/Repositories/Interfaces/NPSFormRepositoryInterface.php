@@ -57,4 +57,14 @@ interface NPSFormRepositoryInterface
       array $relations = [],
       int $count = 15
   ): LengthAwarePaginator;
+
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithoutPaginationSearch(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
 }

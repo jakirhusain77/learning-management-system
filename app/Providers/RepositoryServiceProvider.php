@@ -85,6 +85,19 @@ use Modules\User\Repositories\Interfaces\JobRoleMappingRepositoryInterface;
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 use Modules\User\Repositories\RepositoryClasses\JobRoleMappingRepository;
 use Modules\User\Repositories\RepositoryClasses\UserRepository;
+use Modules\ClassCSAT\Repositories\Interfaces\ClassCSATFormRepositoryInterface;
+use Modules\ClassCSAT\Repositories\Interfaces\ClassCSATFormReasonRepositoryInterface;
+use Modules\ClassCSAT\Repositories\Interfaces\ClassCSATFormReasonMapingRepositoryInterface;
+use Modules\ClassCSAT\Repositories\Classes\ClassCSATFormRepository;
+use Modules\ClassCSAT\Repositories\Classes\ClassCSATFormReasonRepository;
+use Modules\ClassCSAT\Repositories\Classes\ClassCSATFormReasonMapingRepository;
+
+use Modules\EvaluatorCSAT\Repositories\Interfaces\EvaluatorCSATFormRepositoryInterface;
+use Modules\EvaluatorCSAT\Repositories\Interfaces\EvaluatorCSATFormReasonRepositoryInterface;
+use Modules\EvaluatorCSAT\Repositories\Interfaces\EvaluatorCSATFormReasonMapingRepositoryInterface;
+use Modules\EvaluatorCSAT\Repositories\Classes\EvaluatorCSATFormRepository;
+use Modules\EvaluatorCSAT\Repositories\Classes\EvaluatorCSATFormReasonRepository;
+use Modules\EvaluatorCSAT\Repositories\Classes\EvaluatorCSATFormReasonMapingRepository;
 
 class RepositoryServiceProvider extends ServiceProvider
 {
@@ -240,6 +253,18 @@ class RepositoryServiceProvider extends ServiceProvider
             StudentDegreeRepository::class
         );
         $this->app->bind(
+            ClassCSATFormRepositoryInterface::class,
+            ClassCSATFormRepository::class
+        );
+        $this->app->bind(
+            ClassCSATFormReasonRepositoryInterface::class,
+            ClassCSATFormReasonRepository::class
+        );
+        $this->app->bind(
+            ClassCSATFormReasonMapingRepositoryInterface::class,
+            ClassCSATFormReasonMapingRepository::class
+        );
+        $this->app->bind(
             AssignmentCSATFormRepositoryInterface::class,
             AssignmentCSATFormRepository::class
         );
@@ -250,6 +275,18 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             AssignmentCSATFormReasonsMappingRepositoryInterface::class,
             AssignmentCSATFormReasonsMappingRepository::class
+        );
+        $this->app->bind(
+            EvaluatorCSATFormRepositoryInterface::class,
+            EvaluatorCSATFormRepository::class
+        );
+        $this->app->bind(
+            EvaluatorCSATFormReasonRepositoryInterface::class,
+            EvaluatorCSATFormReasonRepository::class
+        );
+        $this->app->bind(
+            EvaluatorCSATFormReasonMapingRepositoryInterface::class,
+            EvaluatorCSATFormReasonMapingRepository::class
         );
     }
 

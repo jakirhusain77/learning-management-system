@@ -15,6 +15,7 @@ use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
 use Modules\Package\Entities\Package;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
+use Modules\StudentAssignment\Entities\StudentAssignment;
 use Tests\TestCase;
 
 class StudentControllerTest extends TestCase
@@ -44,6 +45,7 @@ class StudentControllerTest extends TestCase
     {
         Sanctum::actingAs(User::factory()->create());
         $course = Course::factory()->create();
+        $course1 = Course::factory()->create();
         Student::factory()
             ->count(3)
             ->has(Enrollment::factory())
@@ -55,19 +57,26 @@ class StudentControllerTest extends TestCase
                 ])
             )
             ->create();
+        Student::factory()
+            ->has(
+                Enrollment::factory([
+                    'course_id' => $course1->id
+                ])
+            )
+            ->create();
         $response = $this->post(
-            route('students.filters.index', ['course_id' => $course->id])
+            route('students.filters.index', [
+                'course_id' => [$course->id, $course1->id]
+            ])
         );
-        $response
-            ->assertOk()
-            ->assertJsonCount(1, 'data')
-            ->assertJsonPath('data.0.id', $student->id)
-            ->assertJsonPath('data.0.reg_code', $student->reg_code)
-            ->assertJsonPath('data.0.full_name', $student->full_name)
-            ->assertJsonPath('data.0.email', $student->email)
-            ->assertJsonPath('data.0.phone', $student->phone)
-            ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
-            ->assertJsonPath('data.0.gender', $student->gender);
+        $response->assertOk()->assertJsonCount(2, 'data');
+        $this->assertNotNull('data.0.id');
+        $this->assertNotNull('data.0.reg_code');
+        $this->assertNotNull('data.0.full_name');
+        $this->assertNotNull('data.0.email');
+        $this->assertNotNull('data.0.phone');
+        $this->assertNotNull('data.0.date_of_birth');
+        $this->assertNotNull('data.0.gender');
         $this->assertEquals(
             $student->enrollments->first()->course->id,
             $course->id
@@ -2232,7 +2241,7 @@ class StudentControllerTest extends TestCase
             ->assertJsonPath('data.0.date_of_birth', $student->date_of_birth)
             ->assertJsonPath('data.0.gender', $student->gender);
     }
-    
+
     /**
      * @test
      */
@@ -2693,6 +2702,80 @@ class StudentControllerTest extends TestCase
         $this->assertEquals(
             $student->full_name . '/' . $student->reg_code,
             $response->json()[0]['pattern']
+        );
+    }
+
+    /**
+     * @test
+     */
+    public function itReturnsStudentEnrollmentAssignment(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $enrollment = Enrollment::factory()->create();
+
+        $studentAssignment = StudentAssignment::factory()
+            ->count(3)
+            ->create(['enrollment_id' => $enrollment->id]);
+
+        $response = $this->get(
+            route('students.enrollments.assignments', $enrollment->id)
+        )->assertJsonCount(3, 'data.assignments');
+
+        $this->assertDatabaseCount('student_assignments', 3);
+    }
+
+     /**
+     * @test
+     */
+    public function itChecksIfStudentActivationWorks(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $student1 = Student::factory()->create(['status'=> 0]);
+        $student2 = Student::factory()->create(['status'=> 0]);
+        $student3 = Student::factory()->create(['status'=> 0]);
+        
+
+        $response = $this->post(route('students.active',['student_ids[0]' => $student1->id,'student_ids[1]' => $student2->id]));
+        // dd($response->json());
+
+        $response->assertStatus(200);
+
+
+        $this->assertEquals(
+            2,
+            $response->json('data')
+        );
+    }
+
+         /**
+     * @test
+     */
+    public function itChecksIfStudentDeactivationWorks(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $student1 = Student::factory()->create(['status'=> 1]);
+        $student2 = Student::factory()->create(['status'=> 1]);
+
+        Enrollment::factory()->create([
+            'student_id' => $student1->id,
+            'status' => Enrollment::ACTIVE
+        ]);
+        Enrollment::factory()->create([
+            'student_id' => $student1->id,
+            'status' => Enrollment::ACTIVE
+        ]);
+
+        $response = $this->post(route('students.deactive',['student_ids[0]' => $student1->id,'student_ids[1]' => $student2->id]));
+        // dd($response->json());
+
+        $response->assertStatus(200);
+
+
+        $this->assertEquals(
+            [2,2],
+            $response->json('data')
         );
     }
 }

@@ -25,6 +25,8 @@
     "State": true,
     "StudentUniversity": true,
     "StudentDegree": true,
+    "Class": true,
+    "ClassCSAT": true,
     "AssignmentCSAT": true,
-    "Class": true
+    "EvaluatorCSAT": true
 }
