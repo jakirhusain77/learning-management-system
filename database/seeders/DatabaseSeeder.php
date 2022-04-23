@@ -16,6 +16,16 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RolesAndPermissionsSeeder::class,
             CountrySeeder::class,
+
+            ClassSeeder::class,
+            ClassExpertSeeder::class,
+            ClassHostSeeder::class,
+            ClassPackageSeeder::class,
+            ClassTopicAndTypeSeeder::class,
+            ClassParticipantsSeeder::class,
+            ClassOccurranceDateSeeder::class,
+            ClassCourseBatchSeeder::class,
+            ClassCourseMappingSeeder::class,
             EnrollmentQuestionSeeder::class,
             AssignmentCSATFormReasonsSeeder::class,
             UserSeeder::class,

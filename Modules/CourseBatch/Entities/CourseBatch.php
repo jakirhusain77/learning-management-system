@@ -63,4 +63,11 @@ class CourseBatch extends Model
         return $this->hasMany(AssignmentCSATForm::class, 'batch_id');
     }
     
+    /**
+     * @return HasMany
+     */
+    public function classCourseBatch(): HasMany
+    {
+        return $this->hasMany(ClassCourseBatch::class,'batch_id');
+    }
 }

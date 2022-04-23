@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Assignment\Entities\Assignment;
 use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
+use Modules\Class\Entities\ClassCourseMapping;
 use Modules\Course\Database\factories\CourseFactory;
 use Modules\CourseCategory\Entities\CourseCategory;
 use Modules\CourseCriteria\Entities\CourseCriteria;
@@ -162,5 +163,13 @@ class Course extends Model
     public function assignmentCSATForm() : HasMany
     {
         return $this->hasMany(AssignmentCSATForm::class, 'course_id');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function classCourseMapping(): HasMany
+    {
+        return $this->hasMany(ClassCourseMapping::class,'course_id');
     }
 }
