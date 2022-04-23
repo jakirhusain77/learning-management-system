@@ -3,8 +3,10 @@
 namespace Modules\AssignmentCSAT\Http\Traits;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Maatwebsite\Excel\Excel;
 use Modules\AssignmentCSAT\Exports\AssignmentCSATExport;
+use Modules\AssignmentCSAT\Http\Requests\CheckEligibleForCSATRequest;
 use Modules\AssignmentCSAT\Http\Resources\AssignmentCSATFormReasonsResources;
 use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormReasonsMappingRepositoryInterface;
 use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormReasonsRepositoryInterface;
@@ -146,4 +148,24 @@ trait AssignmentCSATTrait
             Excel::CSV
           );
     }
+
+     /**
+     * @param CheckEligibleForCSATRequest $request
+     * @return JsonResponse
+     */
+    public function checkAvailable(CheckEligibleForCSATRequest $request):JsonResponse
+    {
+        $countEnroll = $this->assignmentCSATFormRepo->checkIfDuplicate(
+            $request->student_id,
+            $request->assignment_id,
+            $request->enrollment_id
+        );
+
+        if($countEnroll){
+            return $this->apiResponse([],'Already Submitted',statusCode: 200);
+        } else {
+            return $this->apiResponse([],'Elligable for Submission',statusCode:201);
+        }
+    }
+    
 }
