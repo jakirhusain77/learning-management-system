@@ -19,6 +19,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             EvaluatorCSATController::class,
             'graph_index'
         ])->name('evaluator-csat.graph_index');
+        Route::post('evaluator-csat/check-available', [
+            EvaluatorCSATController::class,
+            'checkAvailable'
+        ])->name('evaluator-csat.check-available');
         Route::apiResource('evaluator-csat', 'EvaluatorCSATController');
 
     });

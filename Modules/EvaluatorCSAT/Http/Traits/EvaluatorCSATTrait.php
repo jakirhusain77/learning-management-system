@@ -3,9 +3,12 @@
 namespace Modules\EvaluatorCSAT\Http\Traits;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Modules\EvaluatorCSAT\Exports\EvaluatorCSATExport;
 use Maatwebsite\Excel\Excel;
 use Maatwebsite\Excel\Validators\ValidationException;
+use Modules\AssignmentCSAT\Http\Requests\StoreAssignmentCSATRequest;
+use Modules\EvaluatorCSAT\Http\Requests\CheckCSATEligibilityRequest;
 use Modules\EvaluatorCSAT\Http\Resources\EvaluatorCSATFormReasonResources;
 use Modules\EvaluatorCSAT\Repositories\Interfaces\EvaluatorCSATFormReasonMapingRepositoryInterface;
 use Modules\EvaluatorCSAT\Repositories\Interfaces\EvaluatorCSATFormReasonRepositoryInterface;
@@ -37,6 +40,24 @@ trait EvaluatorCSATTrait{
             "evaluator_csat.csv",
             Excel::CSV
         );
+    }
+
+     /**
+     * @param CheckCSATEligibilityRequest $request
+     * @return JsonResponse
+     */
+    public function checkAvailable(CheckCSATEligibilityRequest $request):JsonResponse
+    {
+        $countEnroll = $this->EvaluatorCSATFormRepository->checkIfDuplicate(
+            $request->student_id,
+            $request->result_id
+        );
+      
+        if($countEnroll){
+            return $this->apiResponse([],'Already Submitted',statusCode:200);
+        } else {
+            return $this->apiResponse([],'Elligable for Submission',statusCode:201);
+        }
     }
     
 

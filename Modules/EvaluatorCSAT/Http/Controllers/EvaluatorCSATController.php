@@ -41,7 +41,7 @@ class EvaluatorCSATController extends Controller
             );
 
             if($countEnroll){
-                return $this->apiResponse([],'Already Submitted',statusCode: 200);
+                return $this->apiResponse(null,'Already Submitted',statusCode:200);
             }
         }
         //Store data in evaluator_csat_form Table
