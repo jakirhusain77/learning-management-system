@@ -15,6 +15,7 @@ use Modules\ClassCSAT\Entities\ClassCSATForm;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\NPS\Entities\NPSForm;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
+use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
 use Modules\Result\Entities\Result;
 use Modules\Student\Database\factories\StudentFactory;
 use Spatie\Tags\HasTags;
@@ -114,11 +115,20 @@ class Student extends Model
     {
         return $this->hasMany(ClassCSATForm::class);
     }
+
     /**
      * @return HasMany
      */
     public function assignmentCSATForm() : HasMany
     {
         return $this->hasMany(AssignmentCSATForm::class, 'student_id');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function evaluatorcsatform() : HasMany
+    {
+        return $this->hasMany(EvaluatorCSATForm::class);
     }
 }

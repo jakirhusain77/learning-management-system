@@ -18,5 +18,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             AssignmentCSATController::class,
             'export'
         ])->name('assignment-csat.export');
+        Route::post('/assignment-csat/check-available', [
+            AssignmentCSATController::class,
+            'checkAvailable'
+        ])->name('assignment-csat.check-available');
         Route::apiResource('assignment-csat', 'AssignmentCSATController');
     });

@@ -1,0 +1,13 @@
+{
+    "name": "EvaluatorCSAT",
+    "alias": "evaluatorcsat",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\EvaluatorCSAT\\Providers\\EvaluatorCSATServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}
