@@ -29,7 +29,9 @@ class EvaluatorCSATFormResource extends JsonResource
             'package'       => $this->result->student_assignment->enrollment->package->only('name'),
             'assignment'    => $this->result->student_assignment->assignment->only('assignment_code'),
             'student'       => $this->student->only('full_name'),
-            'evaluator'     => $this->evaluator->only('full_name')
+            'evaluator'     => $this->evaluator->only('full_name'),
+            'reasons'       => EvaluatorCSATFormReasonMapingReasource::collection($this->evaluatorCSATFormReasonMaping),
+
         ];
     }
 }

@@ -134,7 +134,6 @@ class EvaluatorCSATControllerTest extends TestCase
         $result = Result::factory()->create();
         $student = Student::factory()->create();
         $evaluator = User::factory()->create();
-        // $package = Package::factory()->create();
 
         $csat1 = EvaluatorCSATFormReason::factory()->create();
         $csat2 = EvaluatorCSATFormReason::factory()->create();

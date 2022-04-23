@@ -47,12 +47,20 @@ class EvaluatorCSATExport implements
             'Batch Name',
             'Package',
             'Comments',
-            'Other Opinion'
+            'Other Opinion',
+            'Reasons'
         ];
     }
 
     public function map($evaluatorCSAT): array
-    {
+    {   
+        $data = [];
+        $reasons =$evaluatorCSAT->evaluatorCSATFormReasonMaping->map(fn($evaluatorCSATFormReasonMaping) => $evaluatorCSATFormReasonMaping->evaluatorCSATFormReason->question);
+        foreach($reasons as $reason){
+            $data[] = $reason; 
+        }
+        $data1 = implode(',', $data);
+
         return [
             $evaluatorCSAT->student->full_name,
             $evaluatorCSAT->evaluator->full_name,
@@ -63,6 +71,7 @@ class EvaluatorCSATExport implements
             $evaluatorCSAT->result->student_assignment->enrollment->package->name,
             $evaluatorCSAT->comment,
             $evaluatorCSAT->other_option,
+            $data1
         ];
     }
 }
