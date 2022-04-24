@@ -14,6 +14,7 @@ use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Package\Entities\Package;
 use Modules\Student\Entities\Student;
+use Route;
 use Tests\TestCase;
 
 class AssignmentCSATControllerTest extends TestCase
@@ -139,6 +140,49 @@ class AssignmentCSATControllerTest extends TestCase
         $this->assertNotNull($response->json('data.totalSubmitted'));
         $this->assertNotNull($response->json('data.countPro'));
         $this->assertNotNull($response->json('data.csat'));
+    }
+
+    /**
+     * @test
+     */
+    public function itChecksThatCsatEligibilityCheckIsWorking(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $enrollment = Enrollment::factory()->create();
+        $batch = CourseBatch::factory()->create();
+        $course = Course::factory()->create();
+        $student = Student::factory()->create();
+        $assignment = Assignment::factory()->create();
+        // $package = Package::factory()->create();
+
+        $csat1 = AssignmentCSATFormReasons::factory()->create();
+        $csat2 = AssignmentCSATFormReasons::factory()->create();
+        
+
+       $this->post(route('assignment-csat.store'), [
+            'rating' => '9',
+            'comment' => 'lorem ipsum dolor',
+            'enrollment_id' => $enrollment->id,
+            'assignment_id' => $assignment->id,
+            'student_id' => $student->id,
+            'course_id' => $course->id,
+            'batch_id' => $batch->id,
+            'selectedOrderIds' => [$csat1->id,$csat2->id]
+        ]);
+
+        $response = $this->post(route('assignment-csat.check-available'),[
+            'enrollment_id' => $enrollment->id,
+            'assignment_id' => $assignment->id,
+            'student_id' => $student->id,
+        ]);
+
+        $response->assertStatus(200);
+
+        $this->assertEquals(
+            'Already Submitted',
+            $response->json('message')
+        );
+        
     }
 
 }

@@ -124,4 +124,41 @@ class EvaluatorCSATControllerTest extends TestCase
         $this->assertNotNull($response->json('data.totalEligible'));
         $this->assertNotNull($response->json('data.totalSubmitted'));
     }
+
+     /**
+     * @test
+     */
+    public function itChecksThatCsatElligibilityCheckIsWorking(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $result = Result::factory()->create();
+        $student = Student::factory()->create();
+        $evaluator = User::factory()->create();
+
+        $csat1 = EvaluatorCSATFormReason::factory()->create();
+        $csat2 = EvaluatorCSATFormReason::factory()->create();
+        
+
+        $this->post(route('evaluator-csat.store'), [
+            'rating' => '9',
+            'details' => 'lorem ipsum dolor',
+            'result_id' => $result->id,
+            'evaluator_id' => $evaluator->id,
+            'student_id' => $student->id,
+            'reason' => [$csat1->id,$csat2->id]
+        ]);
+
+        $response = $this->post(route('evaluator-csat.check-available'),[
+            'result_id' => $result->id,
+            'student_id' => $student->id,
+        ]);
+
+        $response->assertStatus(200);
+
+        $this->assertEquals(
+            'Already Submitted',
+            $response->json('message')
+        );
+        
+    }
 }

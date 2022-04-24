@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\Result\Entities\Result;
 use Modules\Student\Entities\Student;
 use Modules\StudentAssignment\Entities\StudentAssignment;
@@ -49,5 +50,13 @@ class EvaluatorCSATForm extends Model
     public function evaluator(): BelongsTo
     {
         return $this->belongsTo(User::class);
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function evaluatorCSATFormReasonMaping(): HasMany
+    {
+        return $this->hasMany(EvaluatorCSATFormReasonMaping::class,'csat_id');
     }
 }
