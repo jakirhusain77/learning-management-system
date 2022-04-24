@@ -1,0 +1,70 @@
+<?php
+
+namespace Modules\Class\Entities;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class Classes extends Model
+{
+    use HasFactory;
+
+    public const ONN = 1;
+    public const OF = 0;
+
+    protected $guarded = [];
+    protected $table = 'classes';
+    
+    protected static function newFactory()
+    {
+        return \Modules\Class\Database\factories\ClassesFactory::new();
+    }
+
+     /**
+     * @return HasMany
+     */
+    public function classExpert(): HasMany
+    {
+        return $this->hasMany(ClassExpert::class,'class_id');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function classHost(): HasMany
+    {
+        return $this->hasMany(ClassHost::class,'class_id');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function classCourse(): HasMany
+    {
+        return $this->hasMany(ClassCourseMapping::class,'class_id');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function classPackage(): HasMany
+    {
+        return $this->hasMany(ClassPackage::class,'class_id');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function classTopicAndType(): HasMany
+    {
+        return $this->hasMany(ClassTopicAndType::class,'class_id');
+    }
+    /**
+     * @return HasMany
+     */
+    public function classOccurranceDate(): HasMany
+    {
+        return $this->hasMany(ClassOccurranceDate::class,'class_id');
+    }
+}
