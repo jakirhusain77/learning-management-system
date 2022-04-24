@@ -41,6 +41,7 @@ class AssignmentCSATExport implements
             'Rating',
             'Course',
             'Batch',
+            'Package',
             'Other',
             'Comment',
             'Reasons',
