@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 use Modules\Class\Entities\Classes;
 
 class CreateClassesTable extends Migration
@@ -19,7 +19,7 @@ class CreateClassesTable extends Migration
             $table->string('class_name');
             $table->integer('duration');
             $table->string('recommended_reading');
-            $table->char('status',Classes::ONN);
+            $table->char('status', Classes::ONN);
             $table->string('zoom_id')->nullable();
             $table->string('zoom_uuid')->nullable();
             $table->text('zoom_start_url')->nullable();
@@ -39,7 +39,7 @@ class CreateClassesTable extends Migration
                 ->nullable()
                 ->constrained('users', 'id')
                 ->cascadeOnDelete();
-            
+
             $table->timestamps();
         });
     }
