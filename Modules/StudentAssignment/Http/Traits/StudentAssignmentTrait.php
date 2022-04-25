@@ -14,6 +14,7 @@ use Modules\AssignmentTag\Entities\Tag;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\Result\Http\Controllers\ResultController;
+use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Exports\AssignmentExport;
 use Modules\StudentAssignment\Http\Requests\DestroyMultipleRequest;
@@ -32,6 +33,7 @@ trait StudentAssignmentTrait
     private Excel $excel;
     private EnrollmentRepositoryInterface $enrollmentRepo;
     private TagRepositoryInterface $tagRepo;
+    private ResultRepositoryInterface $resultRepo;
 
     public function __construct(
         StudentAssignmentRepositoryInterface $studentAssignmentRepo,
@@ -39,7 +41,8 @@ trait StudentAssignmentTrait
         AssignmentRepositoryInterface $assignmentRepo,
         Excel $excel,
         EnrollmentRepositoryInterface $enrollmentRepo,
-        TagRepositoryInterface $tagRepo
+        TagRepositoryInterface $tagRepo,
+        ResultRepositoryInterface $resultRepo
     ) {
         $this->studentAssignmentRepo = $studentAssignmentRepo;
         $this->topicRepo = $topicRepo;
@@ -47,6 +50,7 @@ trait StudentAssignmentTrait
         $this->excel = $excel;
         $this->enrollmentRepo = $enrollmentRepo;
         $this->tagRepo = $tagRepo;
+        $this->resultRepo = $resultRepo;
     }
 
     /**
@@ -220,6 +224,7 @@ trait StudentAssignmentTrait
             'course_id' => $enrollment['course_id'],
             'assignment_code' => 'AL-' . $enrollment['course_id'],
             'assignment_type' => $request['assignment_type'],
+            'number_of_exercises' => $request['number_of_exercises'],
             'topic_id' => $topicId,
             'assignment_download_file' => $request['assignment_download_file'],
             'plagiarism' => $request['plagiarism'],

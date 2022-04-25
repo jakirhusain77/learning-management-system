@@ -17,6 +17,7 @@ use Modules\Package\Entities\Package;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
 use Modules\StudentAssignment\Entities\StudentAssignment;
+use Modules\Topic\Entities\Topic;
 use Tests\TestCase;
 
 class StudentControllerTest extends TestCase
@@ -2713,9 +2714,9 @@ class StudentControllerTest extends TestCase
     {
         Sanctum::actingAs(User::factory()->create());
         $enrollment = Enrollment::factory()->create();
-        $course = Course::factory()->create(['course_name' => 'Test']);
+        $topic = Topic::factory()->create(['title' => 'Test']);
         $assignment = Assignment::factory()->create([
-            'course_id' => $course->id
+            'topic_id' => $topic->id
         ]);
 
         StudentAssignment::factory()->create([

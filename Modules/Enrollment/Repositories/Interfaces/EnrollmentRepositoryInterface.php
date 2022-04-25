@@ -84,4 +84,12 @@ interface EnrollmentRepositoryInterface
      * @return int
      */
     public function updateTheCourseIdToNewId(int $currentId, int $newId): int;
+
+    /**
+     * @param int $currentId
+     * @return \Illuminate\Database\Eloquent\Collection
+     */
+    public function enrollmentsWithASpecificCourseId(
+        int $currentId
+    ): Collection;
 }

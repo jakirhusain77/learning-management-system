@@ -24,7 +24,7 @@ class CreateStudentAssignmentsTable extends Migration
                 ->foreignId('assignment_id')
                 ->constrained()
                 ->cascadeOnDelete();
-            $table->date('submission_last_date');
+            $table->date('submission_last_date')->nullable();
             $table->integer('submit_counter')->default(0);
             $table
                 ->integer('status')

@@ -3,11 +3,12 @@
 namespace Modules\Assignment\Http\Traits;
 
 use Illuminate\Http\JsonResponse;
-use Modules\Assignment\Http\Controllers\AssignmentController;
 use Modules\Assignment\Http\Requests\DeactivateMultipleRequest;
 use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
+use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
+use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
 use Modules\Topic\Repositories\Interfaces\TopicDocDetailRepositoryInterface;
 use Modules\Topic\Repositories\Interfaces\TopicRepositoryInterface;
 
@@ -17,17 +18,23 @@ trait AssignmentTrait
     private TopicRepositoryInterface $topicRepository;
     private TopicDocDetailRepositoryInterface $topicDocDetailRepo;
     private TagRepositoryInterface $tagRepo;
+    private EnrollmentRepositoryInterface $enrollmentRepo;
+    private StudentAssignmentRepositoryInterface $studentAssignmentRepo;
 
     public function __construct(
         AssignmentRepositoryInterface $assignmentRepo,
         TopicRepositoryInterface $topicRepository,
         TopicDocDetailRepositoryInterface $topicDocDetailRepo,
-        TagRepositoryInterface $tagRepo
+        TagRepositoryInterface $tagRepo,
+        EnrollmentRepositoryInterface $enrollmentRepo,
+        StudentAssignmentRepositoryInterface $studentAssignmentRepo
     ) {
         $this->assignmentRepo = $assignmentRepo;
         $this->topicRepository = $topicRepository;
         $this->topicDocDetailRepo = $topicDocDetailRepo;
         $this->tagRepo = $tagRepo;
+        $this->enrollmentRepo = $enrollmentRepo;
+        $this->studentAssignmentRepo = $studentAssignmentRepo;
     }
 
     /**
@@ -89,5 +96,20 @@ trait AssignmentTrait
     ): JsonResponse {
         $this->assignmentRepo->deactivateMultiple($request->ids);
         return apiResponse([], 'Assignments deleted successfully');
+    }
+
+    public function createAssignmentsForPackageStudents($courseId, $assignment)
+    {
+        $students = $this->enrollmentRepo->enrollmentsWithASpecificCourseId(
+            $courseId
+        );
+        foreach ($students as $student) {
+            $this->studentAssignmentRepo->create([
+                'enrollment_id' => $student->id,
+                'assignment_id' => $assignment->id,
+                'number_of_exercises' => $assignment->number_of_exercises,
+                'created_by' => auth()->user()->id
+            ]);
+        }
     }
 }
