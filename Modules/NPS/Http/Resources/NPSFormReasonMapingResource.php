@@ -22,7 +22,7 @@ class NPSFormReasonMapingResource extends JsonResource
             $this->merge(
                 Arr::except(parent::toArray($request), [
                     'id',
-                    'csat_id',
+                    'nps_id',
                     'reason_id',
                     'created_at',
                     'updated_at'
