@@ -271,8 +271,8 @@ trait StudentTrait
                         ->orwhereHas(
                             'assignment',
                             fn(Builder $builder) => $builder->whereRelation(
-                                'course',
-                                'course_name',
+                                'topic',
+                                'title',
                                 'LIKE',
                                 '%' . request('search') . '%'
                             )
