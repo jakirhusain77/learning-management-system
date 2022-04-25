@@ -11,8 +11,6 @@ use Modules\AssignmentSendingLog\Entities\AssignmentLog;
 use Modules\AssignmentSendingLog\Http\Resources\AssignmentLogDetailsResources;
 use Modules\AssignmentSendingLog\Http\Resources\AssignmentLogResources;
 use Modules\AssignmentSendingLog\Http\Traits\AssignmentSendingLogTrait;
-use Modules\AssignmentSendingLog\Repositories\Interfaces\AssignmentLogMappingRepositoryInterface;
-use Modules\AssignmentSendingLog\Repositories\Interfaces\AssignmentLogRepositoryInterface;
 
 class AssignmentSendingLogController extends Controller
 {

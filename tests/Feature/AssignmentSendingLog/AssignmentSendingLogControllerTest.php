@@ -7,6 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Laravel\Sanctum\Sanctum;
 use Modules\AssignmentSendingLog\Entities\AssignmentLog;
+use Modules\AssignmentSendingLog\Entities\AssignmentLogMapping;
 use Tests\TestCase;
 
 class AssignmentSendingLogControllerTest extends TestCase
@@ -50,6 +51,38 @@ class AssignmentSendingLogControllerTest extends TestCase
         $response
             ->assertOk();
 
+    }
+
+    /**
+     * @test
+     */
+    public function itGivesBackSingleAssignmentLog(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $assignmentLog = AssignmentLog::factory()->create();
+        $response = $this->get(route('assignment-log.show', $assignmentLog->id));
+
+        $response
+            ->assertOk()
+            ->assertJsonCount(1, 'data');
+        $this->assertEquals('success', $response->json('status'));
+    }
+
+     /**
+     * @test
+     */
+    public function itGivesBackSingleAssignmentLogStudentListing(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $assignmentLog = AssignmentLog::factory()->create();
+        $assignmentLogMapping = AssignmentLogMapping::factory()->count(2)->create([
+            'assignment_log_id' => $assignmentLog->id
+        ]);
+        $response = $this->get(route('assignment-log.get-student-list', $assignmentLog->id));
+        $response
+            ->assertOk()
+            ->assertJsonCount(2, 'data');
+        $this->assertEquals('success', $response->json('status'));
     }
 
     
