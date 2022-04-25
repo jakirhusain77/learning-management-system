@@ -4,6 +4,7 @@ namespace Modules\NPS\Entities;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\NPS\Database\factories\NPSFormReasonFactory;
 
 class NPSFormReason extends Model
@@ -23,4 +24,13 @@ class NPSFormReason extends Model
     {
         return NPSFormReasonFactory::new();
     }
+
+    /**
+     * @return HasMany
+     */
+    public function NPSFormReasonsMapping(): HasMany
+    {
+        return $this->hasMany(NPSFormReasonMaping::class,'reason_id');
+    }
+
 }

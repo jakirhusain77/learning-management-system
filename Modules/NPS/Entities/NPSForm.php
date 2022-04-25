@@ -5,6 +5,7 @@ namespace Modules\NPS\Entities;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\Course\Entities\Course;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Enrollment\Entities\Enrollment;
@@ -61,4 +62,13 @@ class NPSForm extends Model
     {
         return $this->belongsTo(Enrollment::class);
     }
+
+    /**
+     * @return HasMany
+     */
+    public function NPSFormReasonMaping(): HasMany
+    {
+        return $this->hasMany(NPSFormReasonMaping::class,'nps_id');
+    }
+
 }

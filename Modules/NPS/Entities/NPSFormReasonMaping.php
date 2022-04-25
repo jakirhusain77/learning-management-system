@@ -4,6 +4,7 @@ namespace Modules\NPS\Entities;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\NPS\Database\factories\NPSFormReasonMapingFactory;
 
 class NPSFormReasonMaping extends Model
@@ -22,4 +23,13 @@ class NPSFormReasonMaping extends Model
     {
         return NPSFormReasonMapingFactory::new();
     }
+
+    /**
+     * @return BelongsTo
+     */
+    public function NPSFormReason(): BelongsTo
+    {
+        return $this->belongsTo(NPSFormReason::class,'reason_id');
+    }
+
 }
