@@ -29,4 +29,12 @@ class ClassCSATFormReasonMaping extends Model
         return $this->belongsTo(ClassCSATFormReason::class,'reason_id');
     }
 
+    /**
+     * @return BelongsTo
+     */
+    public function classCSATForm(): BelongsTo
+    {
+        return $this->belongsTo(ClassCSATForm::class,'csat_id');
+    }
+
 }
