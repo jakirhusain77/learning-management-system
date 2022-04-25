@@ -1,7 +1,9 @@
 <?php
+
 namespace Modules\ClassCSAT\Database\factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Modules\Class\Entities\ClassOccurranceDate;
 use Modules\ClassCSAT\Entities\ClassCSATForm;
 use Modules\Student\Entities\Student;
 
@@ -22,9 +24,9 @@ class ClassCSATFormFactory extends Factory
     public function definition()
     {
         return [
-            'student_id'    => Student::factory(),
-            'rating'        => $this->faker->numberBetween(1, 5)
+            'student_id' => Student::factory(),
+            'class_date_relation_id' => ClassOccurranceDate::factory(),
+            'rating' => $this->faker->numberBetween(1, 5)
         ];
     }
 }
-
