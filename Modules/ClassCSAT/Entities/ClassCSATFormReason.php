@@ -19,4 +19,12 @@ class ClassCSATFormReason extends Model
     {
         return ClassCSATFormReasonFactory::new();
     }
+
+    /**
+     * @return HasMany
+     */
+    public function classCSATFormReasonsMaping(): HasMany
+    {
+        return $this->hasMany(ClassCSATFormReasonMaping::class,'reason_id');
+    }
 }
