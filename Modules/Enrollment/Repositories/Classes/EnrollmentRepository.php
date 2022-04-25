@@ -162,7 +162,8 @@ class EnrollmentRepository extends BaseRepository implements
      * @param array $student_ids
      * @return int
      */
-    public function deactivate(array $student_ids): int{
+    public function deactivate(array $student_ids): int
+    {
         return $this->model
             ::query()
             ->whereIn('student_id', $student_ids)
@@ -234,5 +235,18 @@ class EnrollmentRepository extends BaseRepository implements
             ::query()
             ->where('course_id', $currentId)
             ->update(['course_id' => $newId]);
+    }
+
+    /**
+     * @param int $currentId
+     * @return Collection
+     */
+    public function enrollmentsWithASpecificCourseId(int $currentId): Collection
+    {
+        return $this->model
+            ::query()
+            ->whereNotNull('package_id')
+            ->where('course_id', '=', $currentId)
+            ->get(['id', 'course_id', 'package_id', 'student_id']);
     }
 }

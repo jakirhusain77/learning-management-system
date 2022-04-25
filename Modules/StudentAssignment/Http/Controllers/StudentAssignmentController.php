@@ -135,6 +135,7 @@ class StudentAssignmentController extends Controller
                     'assignment_download_file',
                     'assignment_type',
                     'plagiarism',
+                    'number_of_exercises',
                     'word_count',
                     'updated_by'
                 ])
@@ -154,13 +155,16 @@ class StudentAssignmentController extends Controller
     /**
      * @param StudentAssignment $studentAssignment
      * @return JsonResponse
+     * @throws Throwable
      */
     public function destroy(StudentAssignment $studentAssignment): JsonResponse
     {
-        if ($studentAssignment->status !== StudentAssignment::STATUS_ACTIVE) {
+        if (
+            $studentAssignment->status === StudentAssignment::STATUS_SUBMITTED
+        ) {
             return apiResponse(
                 [],
-                'Student Assignment with status active only can be deleted',
+                'Student Assignment with status Submitted cannot be deleted',
                 'error',
                 404
             );

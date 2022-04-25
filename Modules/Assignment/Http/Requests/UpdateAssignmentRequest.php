@@ -11,12 +11,13 @@ class UpdateAssignmentRequest extends FormRequest
     {
         return [
             'assignment_download_file' => 'nullable|url',
-            'assignment_topic' => 'required|string|max:255',
-            'assignment_type' => ['required', 'integer', 'in:0,1'],
-            'plagiarism' => 'required|boolean',
-            'word_count' => 'required|integer',
+            'assignment_topic' => 'nullable|string|max:255',
+            'assignment_type' => ['nullable', 'integer', 'in:0,1'],
+            'number_of_exercises' => ['nullable', 'numeric', 'min:1', 'max:10'],
+            'plagiarism' => 'nullable|boolean',
+            'word_count' => 'nullable|integer',
             'ref_assignment_no' => 'nullable|integer',
-            'status' => 'required|boolean',
+            'status' => 'nullable|boolean',
             'topic_content' => 'nullable|array',
             'topic_content.*.title' => [
                 'string',
