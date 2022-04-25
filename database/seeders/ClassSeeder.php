@@ -18,10 +18,6 @@ class ClassSeeder extends Seeder
      */
     public function run()
     {
-        // Classes::factory()
-        // ->count(10)
-        // ->create();
-
         Classes::factory()
             ->count(10)
             ->hasclassExpert(2)
@@ -31,26 +27,26 @@ class ClassSeeder extends Seeder
             ->create()
             ->each(static function ($classes) {
                 ClassOccurranceDate::factory()
-                                ->count(3)
-                                ->create([
-                                    'class_id' => $classes->id
-                                ])
-                                ->each(static function ($ClassOccurranceDate) {
-                                    ClassParticipants::factory()->count(5)->create([
-                                        'class_occurrance_date_id' => $ClassOccurranceDate->id
-                                    ]);
-                                });
+                    ->count(3)
+                    ->create([
+                        'class_id' => $classes->id
+                    ])
+                    ->each(static function ($ClassOccurranceDate) {
+                        ClassParticipants::factory()->count(5)->create([
+                            'class_occurrance_date_id' => $ClassOccurranceDate->id
+                        ]);
+                    });
 
                 ClassCourseMapping::factory()
-                            ->count(2)
-                            ->create([
-                                'class_id' => $classes->id
-                            ])
-                            ->each(static function ($ClassCourseMapping) {
-                                ClassCourseBatch::factory()->count(2)->create([
-                                    'class_course_mapping_id' => $ClassCourseMapping->id
-                                ]);
-                            });
+                    ->count(2)
+                    ->create([
+                        'class_id' => $classes->id
+                    ])
+                    ->each(static function ($ClassCourseMapping) {
+                        ClassCourseBatch::factory()->count(2)->create([
+                            'class_course_mapping_id' => $ClassCourseMapping->id
+                        ]);
+                    });
 
             });
     }
