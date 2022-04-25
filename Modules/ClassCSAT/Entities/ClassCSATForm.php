@@ -30,7 +30,7 @@ class ClassCSATForm extends Model
         return $this->belongsTo(Student::class);
     }
 
-     /**
+    /**
      * @return HasMany
      */
     public function classCSATFormReasonMaping(): HasMany

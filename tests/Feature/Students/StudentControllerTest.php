@@ -8,6 +8,7 @@ use Database\Seeders\EnrollmentQuestionSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Mail;
 use Laravel\Sanctum\Sanctum;
+use Modules\Assignment\Entities\Assignment;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\Course\Entities\Course;
 use Modules\Enrollment\Entities\Enrollment;
@@ -16,6 +17,7 @@ use Modules\Package\Entities\Package;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
 use Modules\StudentAssignment\Entities\StudentAssignment;
+use Modules\Topic\Entities\Topic;
 use Tests\TestCase;
 
 class StudentControllerTest extends TestCase
@@ -2708,55 +2710,64 @@ class StudentControllerTest extends TestCase
     /**
      * @test
      */
-    public function itReturnsStudentEnrollmentAssignment(): void
+    public function itReturnsStudentEnrollmentAssignmentWithSearch(): void
     {
         Sanctum::actingAs(User::factory()->create());
         $enrollment = Enrollment::factory()->create();
+        $topic = Topic::factory()->create(['title' => 'Test']);
+        $assignment = Assignment::factory()->create([
+            'topic_id' => $topic->id
+        ]);
 
-        $studentAssignment = StudentAssignment::factory()
+        StudentAssignment::factory()->create([
+            'enrollment_id' => $enrollment->id,
+            'assignment_id' => $assignment->id
+        ]);
+
+        StudentAssignment::factory()
             ->count(3)
             ->create(['enrollment_id' => $enrollment->id]);
 
         $response = $this->get(
-            route('students.enrollments.assignments', $enrollment->id)
-        )->assertJsonCount(3, 'data.assignments');
+            route('students.enrollments.assignments', [
+                'enrollment' => $enrollment->id,
+                'search' => 'test'
+            ])
+        )->assertJsonCount(1, 'data');
 
-        $this->assertDatabaseCount('student_assignments', 3);
+        $this->assertDatabaseCount('student_assignments', 4);
     }
 
-     /**
+    /**
      * @test
      */
     public function itChecksIfStudentActivationWorks(): void
     {
         Sanctum::actingAs(User::factory()->create());
 
-        $student1 = Student::factory()->create(['status'=> 0]);
-        $student2 = Student::factory()->create(['status'=> 0]);
-        $student3 = Student::factory()->create(['status'=> 0]);
-        
+        $student1 = Student::factory()->create(['status' => 0]);
+        $student2 = Student::factory()->create(['status' => 0]);
+        $student3 = Student::factory()->create(['status' => 0]);
 
-        $response = $this->post(route('students.active',['student_ids[0]' => $student1->id,'student_ids[1]' => $student2->id]));
-        // dd($response->json());
+        $response = $this->post(
+            route('students.active', [
+                'student_ids[0]' => $student1->id,
+                'student_ids[1]' => $student2->id
+            ])
+        )->assertOk();
 
-        $response->assertStatus(200);
-
-
-        $this->assertEquals(
-            2,
-            $response->json('data')
-        );
+        $this->assertEquals(2, $response->json('data'));
     }
 
-         /**
+    /**
      * @test
      */
     public function itChecksIfStudentDeactivationWorks(): void
     {
         Sanctum::actingAs(User::factory()->create());
 
-        $student1 = Student::factory()->create(['status'=> 1]);
-        $student2 = Student::factory()->create(['status'=> 1]);
+        $student1 = Student::factory()->create(['status' => 1]);
+        $student2 = Student::factory()->create(['status' => 1]);
 
         Enrollment::factory()->create([
             'student_id' => $student1->id,
@@ -2767,15 +2778,13 @@ class StudentControllerTest extends TestCase
             'status' => Enrollment::ACTIVE
         ]);
 
-        $response = $this->post(route('students.deactive',['student_ids[0]' => $student1->id,'student_ids[1]' => $student2->id]));
-        // dd($response->json());
+        $response = $this->post(
+            route('students.deactive', [
+                'student_ids[0]' => $student1->id,
+                'student_ids[1]' => $student2->id
+            ])
+        )->assertOk();
 
-        $response->assertStatus(200);
-
-
-        $this->assertEquals(
-            [2,2],
-            $response->json('data')
-        );
+        $this->assertEquals([2, 2], $response->json('data'));
     }
 }

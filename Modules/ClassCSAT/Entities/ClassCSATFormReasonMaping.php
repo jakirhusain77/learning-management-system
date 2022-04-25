@@ -5,6 +5,7 @@ namespace Modules\ClassCSAT\Entities;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\ClassCSAT\Database\factories\ClassCSATFormReasonMapingFactory;
 
 class ClassCSATFormReasonMaping extends Model
@@ -20,14 +21,6 @@ class ClassCSATFormReasonMaping extends Model
         return ClassCSATFormReasonMapingFactory::new();
     }
 
-     /**
-     * @return BelongsTo
-     */
-    public function classCSATForm(): BelongsTo
-    {
-        return $this->belongsTo(ClassCSATForm::class,'csat_id');
-    }
-
     /**
      * @return BelongsTo
      */
@@ -35,4 +28,13 @@ class ClassCSATFormReasonMaping extends Model
     {
         return $this->belongsTo(ClassCSATFormReason::class,'reason_id');
     }
+
+    /**
+     * @return BelongsTo
+     */
+    public function classCSATForm(): BelongsTo
+    {
+        return $this->belongsTo(ClassCSATForm::class,'csat_id');
+    }
+
 }

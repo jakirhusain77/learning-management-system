@@ -21,11 +21,11 @@ class ClassCSATFormResource extends JsonResource
         return [
             $this->merge(
                 Arr::except(parent::toArray($request), [
-                    'created_at',
                     'updated_at'
                 ])
             ),
-            'student'       => $this->student->only('id', 'full_name')
+            'student'       => $this->student->only('id', 'full_name'),
+            'reasons'       => ClassCSATFormReasonMapingReasource::collection($this->classCSATFormReasonMaping)
         ];
     }
 }

@@ -26,6 +26,7 @@ class CreateAssignmentsTable extends Migration
                 ->cascadeOnDelete();
             $table->string('assignment_code');
             $table->integer('assignment_type');
+            $table->integer('number_of_exercises');
             $table->string('assignment_download_file')->nullable();
             $table->integer('plagiarism');
             $table->integer('word_count');
