@@ -259,7 +259,7 @@ trait StudentAssignmentTrait
         $request->request->add([
             'assignment_id' => $studentAssignment->assignment_id
         ]);
-        
+
         DB::transaction(function () use ($request, $studentAssignment) {
             $studentAssignment->update([
                 'submit_counter' => $studentAssignment->submit_counter + 1
