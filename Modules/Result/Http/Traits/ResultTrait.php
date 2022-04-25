@@ -17,11 +17,10 @@ trait ResultTrait
     private Excel $excel;
 
     public function __construct(
-        ResultRepositoryInterface              $resultRepo,
+        ResultRepositoryInterface $resultRepo,
         ResultExerciseScoreRepositoryInterface $resultExerciseScoreRepo,
-        Excel                                  $excel
-    )
-    {
+        Excel $excel
+    ) {
         $this->resultRepo = $resultRepo;
         $this->resultExerciseScoreRepo = $resultExerciseScoreRepo;
         $this->excel = $excel;
@@ -50,9 +49,12 @@ trait ResultTrait
                 $file->getClientOriginalExtension();
 
             // Save the file
-            $path = $file->storeAs('assignments/files', $fileName);
+            $path = $file->storePubliclyAs('assignments/files', $fileName);
             $request->request->add([
                 'submitted_date' => today()->format('Y-m-d')
+            ]);
+            $request->request->add([
+                'evaluation_date' => today()->format('Y-m-d')
             ]);
             $request->request->add(['submitted_file' => $path]);
             $result = $this->resultRepo->create(
@@ -62,14 +64,15 @@ trait ResultTrait
                     'plagiarism_result',
                     'plagiarism_result_file',
                     'submitted_date',
-                    'submitted_file'
+                    'submitted_file',
+                    'evaluation_date'
                 ])
             );
 
             // Adding the default evaluators
             if (
-                $result->student_assignment->assignment
-                    ->assignment_type === Assignment::TYPE_SUBJECTIVE
+                $result->student_assignment->assignment->assignment_type ===
+                Assignment::TYPE_SUBJECTIVE
             ) {
                 $result->update([
                     'evaluator_id' =>
