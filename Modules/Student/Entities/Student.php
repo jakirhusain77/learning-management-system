@@ -140,4 +140,12 @@ class Student extends Model
     {
         return $this->hasMany(ClassParticipants::class,'student_id');
     }
+
+    /**
+     * @return HasMany
+     */
+    public function assignmentLogMapping() : HasMany
+    {
+        return $this->hasMany(AssignmentLogMapping::class, 'student_id');
+    }
 }

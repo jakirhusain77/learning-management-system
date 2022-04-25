@@ -1,0 +1,61 @@
+<?php
+
+namespace Modules\AssignmentSendingLog\Repositories\Classes;
+
+use App\Repositories\RepositoryClasses\BaseRepository;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Pagination\LengthAwarePaginator;
+use Modules\AssignmentSendingLog\Entities\AssignmentLog;
+use Modules\AssignmentSendingLog\Repositories\Interfaces\AssignmentLogRepositoryInterface;
+
+class AssignmentLogRepository extends BaseRepository implements
+AssignmentLogRepositoryInterface
+{
+    /**
+     * Assignment Repository constructor.
+     *
+     * @param AssignmentLog $model
+     */
+    public function __construct(AssignmentLog $model)
+    {
+        parent::__construct($model);
+    }
+
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @param int $count
+     * @return LengthAwarePaginator
+     */
+    public function allWithSearch(
+        array $columns = ['*'],
+        array $relations = [],
+        int $count = 15
+    ): LengthAwarePaginator {
+        return $this->searchQuery($relations)->paginate($count, $columns);
+    }
+
+    
+
+    private function searchQuery($relations)
+    {
+        return $this->model
+            ::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where(
+                            'id',
+                            request('search')
+                        )
+                        ->orWhere(
+                            'process_id',
+                            request('search')
+                        );
+                })
+            )
+            ->with($relations)
+            ->latest();
+    }
+}

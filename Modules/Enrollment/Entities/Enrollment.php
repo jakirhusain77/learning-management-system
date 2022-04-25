@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
+use Modules\AssignmentSendingLog\Entities\AssignmentLogMapping;
 use Modules\Course\Entities\Course;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Enrollment\Database\factories\EnrollmentFactory;
@@ -110,5 +111,13 @@ class Enrollment extends Model
     public function assignmentCSATForm(): HasMany
     {
         return $this->hasMany(AssignmentCSATForm::class, 'enrollment_id');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function assignmentLogMapping(): HasMany
+    {
+        return $this->hasMany(AssignmentLogMapping::class, 'enrollment_id');
     }
 }

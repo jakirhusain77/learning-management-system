@@ -48,7 +48,8 @@ class DatabaseSeeder extends Seeder
             StateSeeder::class,
             EvaluatorCSATFormSeeder::class,
             EvaluatorCSATFormReasonSeeder::class,
-            EvaluatorCSATFormReasonMapingSeeder::class
+            EvaluatorCSATFormReasonMapingSeeder::class,
+            AssignmentLogSeeder::class,
         ]);
     }
 }
