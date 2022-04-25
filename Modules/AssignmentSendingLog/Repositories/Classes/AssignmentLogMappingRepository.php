@@ -3,6 +3,7 @@
 namespace Modules\AssignmentSendingLog\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
+use Illuminate\Database\Eloquent\Builder;
 use Modules\AssignmentSendingLog\Entities\AssignmentLogMapping;
 use Modules\AssignmentSendingLog\Repositories\Interfaces\AssignmentLogMappingRepositoryInterface;
 
@@ -18,6 +19,58 @@ AssignmentLogMappingRepositoryInterface
     {
         parent::__construct($model);
     }
+        /** 
+     * @param array|string[] $columns
+     * @param array $relations
+     * @param int $count
+     * @param int $assignment_log_id
+     * @return mixed
+     */
+    public function getStudentList(
+        $assignment_log_id,
+        array $columns = ['*'],
+        array $relations = [],
+        int $count = 15
+    ): mixed {
+        return $this->searchQueryNew($relations,$assignment_log_id)->get($columns);
 
+    }
+
+    private function searchQueryNew($relations,$id)
+    {
+        
+        return $this->model
+            ::query()
+            ->where(
+                'assignment_log_id',
+                $id
+            )
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where(
+                            'student_name',
+                            'LIKE',
+                            '%'.request('search').'%'
+
+                        )
+                        ->orWhere(
+                            'sent_status',
+                            'LIKE',
+                            request('search')
+
+                        )
+                        ->orWhere(
+                            'student_email',
+                            'LIKE',
+                            "'%".request('search')."%'"
+
+                        );
+                })
+            )
+            ->with($relations)
+            ->latest();
+    }
    
 }

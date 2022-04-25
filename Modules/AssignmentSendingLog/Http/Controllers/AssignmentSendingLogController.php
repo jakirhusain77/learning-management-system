@@ -7,22 +7,16 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
+use Modules\AssignmentSendingLog\Entities\AssignmentLog;
+use Modules\AssignmentSendingLog\Http\Resources\AssignmentLogDetailsResources;
 use Modules\AssignmentSendingLog\Http\Resources\AssignmentLogResources;
+use Modules\AssignmentSendingLog\Http\Traits\AssignmentSendingLogTrait;
 use Modules\AssignmentSendingLog\Repositories\Interfaces\AssignmentLogMappingRepositoryInterface;
 use Modules\AssignmentSendingLog\Repositories\Interfaces\AssignmentLogRepositoryInterface;
 
 class AssignmentSendingLogController extends Controller
 {
-    private AssignmentLogRepositoryInterface $assignmentLogRepo;
-    private AssignmentLogMappingRepositoryInterface $assignmentLogMappingRepo;
-
-    public function __construct(
-        AssignmentLogRepositoryInterface $assignmentLogRepo,
-        AssignmentLogMappingRepositoryInterface $assignmentLogMappingRepo
-    ) {
-        $this->assignmentLogRepo = $assignmentLogRepo;
-        $this->assignmentLogMappingRepo = $assignmentLogMappingRepo;
-    }
+   use AssignmentSendingLogTrait;
 
     /**
      * Display a listing of the resource.
@@ -36,12 +30,14 @@ class AssignmentSendingLogController extends Controller
     }
 
     /**
-     * Show the specified resource.
-     * @param int $id
+     * @param AssignmentLog $assignmentLog
      * @return JsonResponse
      */
-    public function show($id): JsonResponse
+    public function show(AssignmentLog $assignmentLog): JsonResponse
     {
-        return apiResponse([]);
+        return apiResponse([
+            'general' => AssignmentLogDetailsResources::make($assignmentLog),
+        ]);
     }
+
 }

@@ -35,6 +35,8 @@ AssignmentLogRepositoryInterface
         return $this->searchQuery($relations)->paginate($count, $columns);
     }
 
+    
+
     private function searchQuery($relations)
     {
         return $this->model

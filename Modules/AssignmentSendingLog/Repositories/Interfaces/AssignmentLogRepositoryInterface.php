@@ -18,4 +18,6 @@ interface AssignmentLogRepositoryInterface
         int $count = 15
     ): LengthAwarePaginator;
 
+    
+
 }
