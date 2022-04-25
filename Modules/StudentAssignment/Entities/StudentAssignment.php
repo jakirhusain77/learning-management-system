@@ -17,7 +17,7 @@ class StudentAssignment extends Model
     public const STATUS_ACTIVE = 1;
     public const STATUS_SUBMITTED = 3;
     public const STATUS_PENDING = 2;
-    public const STATUS_DISABLED = 0;
+    public const STATUS_DEACTIVE = 0;
     protected $guarded = [];
 
     protected static function newFactory()

@@ -13,6 +13,7 @@ class StoreAssignmentRequest extends FormRequest
             'course_id' => 'required|exists:courses,id',
             'assignment_download_file' => 'nullable|url',
             'assignment_topic' => 'required|string|max:255',
+            'number_of_exercises' => ['required', 'numeric', 'min:1', 'max:10'],
             'assignment_type' => ['required', 'integer', 'in:0,1'],
             'plagiarism' => 'required|boolean',
             'word_count' => 'required|integer',

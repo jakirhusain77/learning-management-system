@@ -13,6 +13,7 @@ class DatabaseSeeder extends Seeder
      */
     public function run()
     {
+        set_time_limit(300);
         $this->call([
             RolesAndPermissionsSeeder::class,
             CountrySeeder::class,
@@ -47,7 +48,7 @@ class DatabaseSeeder extends Seeder
             StateSeeder::class,
             EvaluatorCSATFormSeeder::class,
             EvaluatorCSATFormReasonSeeder::class,
-            EvaluatorCSATFormReasonMapingSeeder::class,
+            EvaluatorCSATFormReasonMapingSeeder::class
         ]);
     }
 }

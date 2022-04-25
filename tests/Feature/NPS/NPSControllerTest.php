@@ -17,7 +17,7 @@ use Tests\TestCase;
 class NPSControllerTest extends TestCase
 {
     use RefreshDatabase;
-    
+
     /**
      * @test
      */
@@ -40,7 +40,6 @@ class NPSControllerTest extends TestCase
         $enrollment = Enrollment::factory()->create();
         NPSFormReason::factory()->create();
 
-
         $response = $this->get(route('nps.survey-data', $enrollment->id));
 
         $response->assertStatus(200);
@@ -59,7 +58,6 @@ class NPSControllerTest extends TestCase
 
         $nps1 = NPSFormReason::factory()->create();
         $nps2 = NPSFormReason::factory()->create();
-        
 
         $response = $this->post(route('nps.store'), [
             'rating' => '9',
@@ -69,7 +67,7 @@ class NPSControllerTest extends TestCase
             'course_id' => $course->id,
             'batch_id' => $batch->id,
             'survey_type' => 'one_month',
-            'reasons' => [$nps1->id,$nps2->id]
+            'reasons' => [$nps1->id, $nps2->id]
         ]);
         // dd($response->json());
         $response->assertStatus(201);
@@ -78,13 +76,9 @@ class NPSControllerTest extends TestCase
             'NPS Submitted successfully',
             $response->json('message')
         );
-        $this->assertEquals(
-            $student->id,
-            $response->json('data.student_id')
-        );
+        $this->assertEquals($student->id, $response->json('data.student_id'));
 
         $this->assertEquals('success', $response->json('status'));
-        
     }
 
     /**
@@ -120,16 +114,16 @@ class NPSControllerTest extends TestCase
         NPSForm::factory()->create([
             'batch_id' => $batch1->id
         ]);
-        $response = $this->get(route('nps.index', [
-            'course_batch_id[]' => [$batch->id, $batch1->id]
-        ]));
+        $response = $this->get(
+            route('nps.index', [
+                'course_batch_id[]' => [$batch->id, $batch1->id]
+            ])
+        );
 
-        
         $response
             ->assertOk()
             ->assertJsonCount(3, 'data')
             ->assertJsonPath('data.0.batch_id', $batch->id);
-
     }
 
     /**
@@ -152,19 +146,16 @@ class NPSControllerTest extends TestCase
         NPSForm::factory()->create([
             'course_id' => $course1->id
         ]);
-        $response = $this->get(route('nps.index', [
-            'course_id[]' => [$course->id, $course1->id]
-        ]));
+        $response = $this->get(
+            route('nps.index', [
+                'course_id[]' => [$course->id, $course1->id]
+            ])
+        );
 
-        
-        $response
-            ->assertOk()
-            ->assertJsonCount(3, 'data')
-            ->assertJsonPath('data.0.course_id', $course->id);
-
+        $response->assertOk()->assertJsonCount(3, 'data');
     }
 
-     /**
+    /**
      * @test
      */
     public function ItListsAllNPSInPaginateWay(): void
@@ -180,7 +171,7 @@ class NPSControllerTest extends TestCase
         $response->assertStatus(200);
         $response->assertOk();
         $response->assertJsonCount(15, 'data');
-        
+
         $this->assertNotNull($response->json('meta.total'));
         $this->assertNotNull($response->json('meta'));
     }
@@ -197,13 +188,13 @@ class NPSControllerTest extends TestCase
         $enrollment = Enrollment::factory()->create();
 
         $nps_form = NPSForm::factory()
-                    ->count(5)
-                    ->create([
-                        'course_id' => $course->id,
-                        'student_id' => $student->id,
-                        'batch_id' => $batch->id,
-                        'enrollment_id' => $enrollment->id
-                    ]);
+            ->count(5)
+            ->create([
+                'course_id' => $course->id,
+                'student_id' => $student->id,
+                'batch_id' => $batch->id,
+                'enrollment_id' => $enrollment->id
+            ]);
 
         $response = $this->get(
             route('nps.search', [

@@ -459,6 +459,10 @@ class ResultControllerTest extends TestCase
             today()->format('Y-m-d'),
             $response->json('data.result.submitted_date')
         );
+        $this->assertEquals(
+            today()->format('Y-m-d'),
+            $response->json('data.result.evaluation_date')
+        );
         $this->assertEquals('success', $response->json('status'));
     }
 

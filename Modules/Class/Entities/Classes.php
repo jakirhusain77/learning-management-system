@@ -2,9 +2,10 @@
 
 namespace Modules\Class\Entities;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Modules\Class\Database\factories\ClassesFactory;
 
 class Classes extends Model
 {
@@ -15,18 +16,18 @@ class Classes extends Model
 
     protected $guarded = [];
     protected $table = 'classes';
-    
+
     protected static function newFactory()
     {
-        return \Modules\Class\Database\factories\ClassesFactory::new();
+        return ClassesFactory::new();
     }
 
-     /**
+    /**
      * @return HasMany
      */
     public function classExpert(): HasMany
     {
-        return $this->hasMany(ClassExpert::class,'class_id');
+        return $this->hasMany(ClassExpert::class, 'class_id');
     }
 
     /**
@@ -34,7 +35,7 @@ class Classes extends Model
      */
     public function classHost(): HasMany
     {
-        return $this->hasMany(ClassHost::class,'class_id');
+        return $this->hasMany(ClassHost::class, 'class_id');
     }
 
     /**
@@ -42,7 +43,7 @@ class Classes extends Model
      */
     public function classCourse(): HasMany
     {
-        return $this->hasMany(ClassCourseMapping::class,'class_id');
+        return $this->hasMany(ClassCourseMapping::class, 'class_id');
     }
 
     /**
@@ -50,7 +51,7 @@ class Classes extends Model
      */
     public function classPackage(): HasMany
     {
-        return $this->hasMany(ClassPackage::class,'class_id');
+        return $this->hasMany(ClassPackage::class, 'class_id');
     }
 
     /**
@@ -58,13 +59,14 @@ class Classes extends Model
      */
     public function classTopicAndType(): HasMany
     {
-        return $this->hasMany(ClassTopicAndType::class,'class_id');
+        return $this->hasMany(ClassTopicAndType::class, 'class_id');
     }
+
     /**
      * @return HasMany
      */
     public function classOccurranceDate(): HasMany
     {
-        return $this->hasMany(ClassOccurranceDate::class,'class_id');
+        return $this->hasMany(ClassOccurranceDate::class, 'class_id');
     }
 }
