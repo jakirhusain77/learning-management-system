@@ -28,5 +28,6 @@
     "Class": true,
     "ClassCSAT": true,
     "AssignmentCSAT": true,
-    "EvaluatorCSAT": true
+    "EvaluatorCSAT": true,
+    "Evaluator": true
 }

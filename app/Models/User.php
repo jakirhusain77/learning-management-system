@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Modules\Assignment\Entities\Assignment;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\Country\Entities\Country;
 use Modules\Course\Entities\Course;
@@ -142,5 +143,13 @@ class User extends Authenticatable
     public function evaluatorcsatclass(): HasMany
     {
         return $this->hasMany(EvaluatorCSATForm::class);
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function evaluator_listing(): HasMany
+    {
+        return $this->hasMany(EvaluatorCSATForm::class, 'evaluator_id');
     }
 }

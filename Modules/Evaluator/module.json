@@ -1,0 +1,13 @@
+{
+    "name": "Evaluator",
+    "alias": "evaluator",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Evaluator\\Providers\\EvaluatorServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}
