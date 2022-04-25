@@ -1,0 +1,41 @@
+<?php
+
+namespace Modules\Class\Entities;
+
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+
+class ClassOccurranceDate extends Model
+{
+    use HasFactory;
+    public const SUCCESS = 'success';
+    public const PENDING = 'pending';
+    public const RUNNING = 'running';
+    public const FAILED = 'failed';
+
+    protected $guarded = [];
+    protected $table = 'class_occurrance_date';
+    
+    protected static function newFactory()
+    {
+        return \Modules\Class\Database\factories\ClassOccurranceDateFactory::new();
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function classes(): BelongsTo
+    {
+        return $this->belongsTo(Classes::class,'class_id');
+    }
+
+     /**
+     * @return HasMany
+     */
+    public function classParticipants(): HasMany
+    {
+        return $this->hasMany(ClassParticipants::class,'class_occurrance_date_id');
+    }
+}

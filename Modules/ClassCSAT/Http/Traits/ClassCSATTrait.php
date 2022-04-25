@@ -3,19 +3,26 @@
 namespace Modules\ClassCSAT\Http\Traits;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+use Maatwebsite\Excel\Excel;
+use Modules\ClassCSAT\Exports\ClassCSATExport;
 use Modules\ClassCSAT\Repositories\Interfaces\ClassCSATFormReasonRepositoryInterface;
 use Modules\ClassCSAT\Repositories\Interfaces\ClassCSATFormRepositoryInterface;
 
 trait ClassCSATTrait{
     private ClassCSATFormRepositoryInterface $ClassCSATFormRepository;
     private ClassCSATFormReasonRepositoryInterface $ClassCSATFormReasonRepository;
+    private Excel $excel;
 
     public function __construct(
         ClassCSATFormRepositoryInterface $ClassCSATFormRepository,
-        ClassCSATFormReasonRepositoryInterface $ClassCSATFormReasonRepository
+        ClassCSATFormReasonRepositoryInterface $ClassCSATFormReasonRepository,
+        Excel $excel
     ) {
         $this->ClassCSATFormRepository = $ClassCSATFormRepository;
         $this->ClassCSATFormReasonRepository = $ClassCSATFormReasonRepository;
+        $this->excel = $excel;
     }
 
     /**
@@ -92,6 +99,38 @@ trait ClassCSATTrait{
             'avgRating' => $avgRating,
             'responseCode' => 1
         ]);
+    }
+
+   /**
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function checkAvailable(Request $request):JsonResponse
+    {
+        Validator::make($request->all(), [
+            'class_date_relation_id' => ['required',"exists:class_occurrance_date,id"],
+            'student_id' => ['required',"exists:students,id"]
+        ])->validate();
+        
+        $countEnroll = $this->ClassCSATFormRepository->checkIfDuplicate(
+            $request->student_id,
+            $request->class_date_relation_id,
+        );
+        
+        if($countEnroll){
+            return $this->apiResponse([],'Already Submitted',statusCode: 200);
+        } else {
+            return $this->apiResponse([],'Elligable for Submission',statusCode:201);
+        }
+    }
+
+    public function export()
+    {        
+        return $this->excel->download(
+            new ClassCSATExport($this->ClassCSATFormRepository),
+            'Class_CSAT.csv',
+            Excel::CSV
+          );
     }
 
 }

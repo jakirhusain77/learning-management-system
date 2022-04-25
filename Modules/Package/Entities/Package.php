@@ -62,4 +62,12 @@ class Package extends Model
     {
         return $this->hasMany(Enrollment::class, 'package_id');
     }
+
+    /**
+     * @return HasMany
+     */
+    public function classPackage(): HasMany
+    {
+        return $this->hasMany(ClassPackage::class,'package_id');
+    }
 }

@@ -43,6 +43,21 @@ class StudentRepository extends BaseRepository implements
         );
     }
 
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @param $data
+     * @return Collection
+     */
+    public function allWithSearchWithOutPagination(
+        $data,
+        array $columns = ['*'],
+        array $relations = []
+    ): Collection{
+        return $this->searchQuery($data, $relations)->get($columns);
+    }
+
     private function searchQuery($data, $relations)
     {
         $data = collect($data);
@@ -58,6 +73,15 @@ class StudentRepository extends BaseRepository implements
                     }
                 )
             )
+            ->when(!is_null(request('enrollment_form_filled')), function (
+                Builder $builder
+            ) {
+                if (request('enrollment_form_filled') === 'Yes') {
+                    $builder->whereNotNull('enrollment_form_filled_at');
+                } else {
+                    $builder->whereNull('enrollment_form_filled_at');
+                }
+            })
             ->when(
                 !is_null(request('enrollment_created_date_from')) &&
                     !is_null(request('enrollment_created_date_to')) &&
@@ -411,6 +435,23 @@ class StudentRepository extends BaseRepository implements
      * @param $data
      * @return bool
      */
+    private function checkCourseIds($data): bool
+    {
+        $validated = Validator::make(
+            ['course_id' => $data],
+            [
+                'course_id' => ['array'],
+                'course_id.*' => ['required_with:ids', 'exists:courses,id']
+            ]
+        )->validate();
+
+        return true;
+    }
+
+    /**
+     * @param $data
+     * @return bool
+     */
     private function checkEnrollmentDate($data): bool
     {
         $validated = Validator::make($data, [
@@ -449,23 +490,6 @@ class StudentRepository extends BaseRepository implements
                 'after:enrollment_form_filled_date_from'
             ]
         ])->validate();
-
-        return true;
-    }
-
-    /**
-     * @param $data
-     * @return bool
-     */
-    private function checkCourseIds($data): bool
-    {
-        $validated = Validator::make(
-            ['course_id' => $data],
-            [
-                'course_id' => ['array'],
-                'course_id.*' => ['required_with:ids', 'exists:courses,id']
-            ]
-        )->validate();
 
         return true;
     }
@@ -545,4 +569,28 @@ class StudentRepository extends BaseRepository implements
             ->limit(10)
             ->get($columns);
     }
+
+    /**
+     * @param array $ids
+     * @return int
+     */
+    public function activate(array $ids): int
+    {
+        return $this->model
+            ::query()
+            ->whereIn('id', $ids)
+            ->update(['status' => Student::ACTIVE]);
+    }
+
+    /**
+     * @param array $student_ids
+     * @return int
+     */
+    public function deactivate(array $ids): int{
+        return $this->model
+            ::query()
+            ->whereIn('id', $ids)
+            ->update(['status' => Student::PENDING]);
+    }
+
 }

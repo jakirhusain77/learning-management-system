@@ -63,12 +63,11 @@ class NPSForm extends Model
         return $this->belongsTo(Enrollment::class);
     }
 
-    /**
+     /**
      * @return HasMany
      */
-    public function NPSFormReasonMaping(): HasMany
+    public function NPSFormReasonsMapping(): HasMany
     {
         return $this->hasMany(NPSFormReasonMaping::class,'nps_id');
     }
-
 }

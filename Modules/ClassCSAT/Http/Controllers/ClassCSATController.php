@@ -34,7 +34,10 @@ class ClassCSATController extends Controller
         StoreClassCSATRequest $request
     ): JsonResponse {
 
-        //Checking If CSAT already exists using 'class_date_relation_id'
+        //Checking If CSAT already exists using 'class_date_relation_id' 
+        /**
+         * checking will extend as the class module gets completed
+         */
         if(isset($request->class_date_relation_id)){
             $countEnroll = $this->ClassCSATFormRepository->checkIfDuplicate(
                 $request->student_id,
@@ -42,9 +45,9 @@ class ClassCSATController extends Controller
             );
 
             // this block will be opened after class table done
-            // if($countEnroll){
-            //     return $this->apiResponse([],'Already Submitted',statusCode: 200);
-            // }
+            if($countEnroll){
+                return $this->apiResponse([],'Already Submitted',statusCode: 200);
+            }
         }
 
 

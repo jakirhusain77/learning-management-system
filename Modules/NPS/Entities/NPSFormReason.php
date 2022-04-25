@@ -28,9 +28,8 @@ class NPSFormReason extends Model
     /**
      * @return HasMany
      */
-    public function NPSFormReasonsMaping(): HasMany
+    public function NPSFormReasonMaping(): HasMany
     {
         return $this->hasMany(NPSFormReasonMaping::class,'reason_id');
     }
-
 }

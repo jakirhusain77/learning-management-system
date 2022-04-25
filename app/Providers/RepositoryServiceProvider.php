@@ -92,6 +92,13 @@ use Modules\ClassCSAT\Repositories\Classes\ClassCSATFormRepository;
 use Modules\ClassCSAT\Repositories\Classes\ClassCSATFormReasonRepository;
 use Modules\ClassCSAT\Repositories\Classes\ClassCSATFormReasonMapingRepository;
 
+use Modules\EvaluatorCSAT\Repositories\Interfaces\EvaluatorCSATFormRepositoryInterface;
+use Modules\EvaluatorCSAT\Repositories\Interfaces\EvaluatorCSATFormReasonRepositoryInterface;
+use Modules\EvaluatorCSAT\Repositories\Interfaces\EvaluatorCSATFormReasonMapingRepositoryInterface;
+use Modules\EvaluatorCSAT\Repositories\Classes\EvaluatorCSATFormRepository;
+use Modules\EvaluatorCSAT\Repositories\Classes\EvaluatorCSATFormReasonRepository;
+use Modules\EvaluatorCSAT\Repositories\Classes\EvaluatorCSATFormReasonMapingRepository;
+
 class RepositoryServiceProvider extends ServiceProvider
 {
     /**
@@ -268,6 +275,18 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             AssignmentCSATFormReasonsMappingRepositoryInterface::class,
             AssignmentCSATFormReasonsMappingRepository::class
+        );
+        $this->app->bind(
+            EvaluatorCSATFormRepositoryInterface::class,
+            EvaluatorCSATFormRepository::class
+        );
+        $this->app->bind(
+            EvaluatorCSATFormReasonRepositoryInterface::class,
+            EvaluatorCSATFormReasonRepository::class
+        );
+        $this->app->bind(
+            EvaluatorCSATFormReasonMapingRepositoryInterface::class,
+            EvaluatorCSATFormReasonMapingRepository::class
         );
     }
 

@@ -16,6 +16,7 @@ class DatabaseSeeder extends Seeder
         $this->call([
             RolesAndPermissionsSeeder::class,
             CountrySeeder::class,
+            ClassSeeder::class,
             EnrollmentQuestionSeeder::class,
             AssignmentCSATFormReasonsSeeder::class,
             UserSeeder::class,
@@ -43,7 +44,10 @@ class DatabaseSeeder extends Seeder
             ClassCSATFormReasonMapingSeeder::class,
             AssignmentCSATFormSeeder::class,
             AssignmentCSATFormReasonsMappingSeeder::class,
-            StateSeeder::class
+            StateSeeder::class,
+            EvaluatorCSATFormSeeder::class,
+            EvaluatorCSATFormReasonSeeder::class,
+            EvaluatorCSATFormReasonMapingSeeder::class,
         ]);
     }
 }
