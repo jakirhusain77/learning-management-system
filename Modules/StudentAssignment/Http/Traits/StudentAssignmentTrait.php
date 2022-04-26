@@ -262,7 +262,7 @@ trait StudentAssignmentTrait
             'student_id' => $studentAssignment->enrollment->student_id
         ]);
         $request->request->add([
-            'assignment_id' => $studentAssignment->assignment_id
+            'assignment_id' => $studentAssignment->id
         ]);
 
         DB::transaction(function () use ($request, $studentAssignment) {
