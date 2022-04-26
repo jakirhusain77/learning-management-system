@@ -44,6 +44,21 @@ class AssignmentRepository extends BaseRepository implements
                     request('course_id')
                 )
             )
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder
+                    ->whereRelation(
+                        'topic',
+                        'title',
+                        'LIKE',
+                        '%' . request('search') . '%'
+                    )
+                    ->orWhere(
+                        'assignment_code',
+                        'LIKE',
+                        '%' . request('search') . '%'
+                    )
+            )
             ->latest();
     }
 

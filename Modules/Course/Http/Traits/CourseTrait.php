@@ -2,7 +2,6 @@
 
 namespace Modules\Course\Http\Traits;
 
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\Course\Http\Requests\TransferEnrollmentToNewCourseRequest;
@@ -21,12 +20,11 @@ trait CourseTrait
     private EnrollmentRepositoryInterface $enrollmentRepo;
 
     public function __construct(
-        CourseRepositoryInterface                 $courseRepo,
+        CourseRepositoryInterface $courseRepo,
         CourseEvaluatorMappingRepositoryInterface $courseEvaluatorMappingRepo,
-        CourseMentorMappingRepositoryInterface    $courseMentorMappingRepo,
-        EnrollmentRepositoryInterface             $enrollmentRepo
-    )
-    {
+        CourseMentorMappingRepositoryInterface $courseMentorMappingRepo,
+        EnrollmentRepositoryInterface $enrollmentRepo
+    ) {
         $this->courseRepo = $courseRepo;
         $this->courseEvaluatorMappingRepo = $courseEvaluatorMappingRepo;
         $this->courseMentorMappingRepo = $courseMentorMappingRepo;
@@ -62,8 +60,7 @@ trait CourseTrait
 
     public function transferToOther(
         TransferEnrollmentToNewCourseRequest $request
-    ): JsonResponse
-    {
+    ): JsonResponse {
         // If the course is related to Enrollments then we will transfer it
         if (
             $this->courseRepo->findById($request->current_id)
@@ -89,6 +86,8 @@ trait CourseTrait
 
     public function courseIndexForAssignmentLibrary()
     {
-        return courseIndexForAssignmentLibraryResource::collection($this->courseRepo->coursesWithCount());
+        return courseIndexForAssignmentLibraryResource::collection(
+            $this->courseRepo->coursesWithAssignmentCount()
+        );
     }
 }
