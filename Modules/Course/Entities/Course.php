@@ -17,6 +17,7 @@ use Modules\CourseCategory\Entities\CourseCategory;
 use Modules\CourseCriteria\Entities\CourseCriteria;
 use Modules\CourseFaq\Entities\CourseFaq;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\NPS\Entities\NPSForm;
 
 class Course extends Model
 {
@@ -152,7 +153,7 @@ class Course extends Model
     /**
      * @return HasMany
      */
-    public function npsform() : HasMany
+    public function npsform(): HasMany
     {
         return $this->hasMany(NPSForm::class, 'course_id');
     }
@@ -160,7 +161,7 @@ class Course extends Model
     /**
      * @return HasMany
      */
-    public function assignmentCSATForm() : HasMany
+    public function assignmentCSATForm(): HasMany
     {
         return $this->hasMany(AssignmentCSATForm::class, 'course_id');
     }
@@ -170,6 +171,6 @@ class Course extends Model
      */
     public function classCourseMapping(): HasMany
     {
-        return $this->hasMany(ClassCourseMapping::class,'course_id');
+        return $this->hasMany(ClassCourseMapping::class, 'course_id');
     }
 }

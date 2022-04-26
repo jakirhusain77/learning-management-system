@@ -7,6 +7,9 @@ use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use Modules\Assignment\Entities\Assignment;
 use Modules\Result\Entities\Result;
 use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
 
@@ -44,13 +47,41 @@ class ResultRepository extends BaseRepository implements
     {
         return $this->model
             ::query()
-            ->where('status', Result::ACTIVE)
             ->when(
                 !is_null(request('evaluator')),
                 fn(Builder $builder) => $builder->where(
                     'evaluator_id',
                     request('evaluator')
                 )
+            )
+            ->when(
+                !is_null(request('evaluation_status')) &&
+                    $this->checkEvaluationStatus(request('evaluation_status')),
+                function (Builder $builder) {
+                    if (request('evaluation_status') === 'Evaluation OverDue') {
+                        $builder
+                            ->where('status', '=', Result::ACTIVE)
+                            ->whereDate(
+                                'evaluation_date',
+                                '<',
+                                now()->format('Y-m-d')
+                            );
+                    } elseif (
+                        request('evaluation_status') === 'Evaluation Due'
+                    ) {
+                        $builder
+                            ->where('status', '=', Result::ACTIVE)
+                            ->whereDate(
+                                'evaluation_date',
+                                '>',
+                                now()->format('Y-m-d')
+                            );
+                    } elseif (
+                        request('evaluation_status') === 'Evaluation Completed'
+                    ) {
+                        $builder->where('status', '=', Result::EVALUATED);
+                    }
+                }
             )
             ->when(
                 request('student'),
@@ -61,35 +92,60 @@ class ResultRepository extends BaseRepository implements
                 )
             )
             ->when(
-                request('course_id') && request('course_id') !== '',
-                fn(Builder $builder) => $builder->whereHas(
-                    'student_assignment',
-                    function ($query) {
-                        $query->whereHas('enrollment', function ($query) {
-                            $query->whereRelation(
-                                'course',
-                                'id',
-                                '=',
-                                request('course_id')
-                            );
-                        });
-                    }
+                !is_null(request('course_id')),
+                fn(Builder $builder) => $builder->where(
+                    fn(Builder $query) => $query->whereHas(
+                        'student_assignment',
+                        function ($query) {
+                            $query->whereHas('enrollment', function ($query) {
+                                $query->whereRelation(
+                                    'course',
+                                    'id',
+                                    '=',
+                                    request('course_id')
+                                );
+                            });
+                        }
+                    )
                 )
             )
             ->when(
-                request('batch_id') && request('batch_id') !== '',
-                fn(Builder $builder) => $builder->whereHas(
-                    'student_assignment',
-                    function ($query) {
-                        $query->whereHas('enrollment', function ($query) {
+                !is_null(request('assignment_type')) &&
+                    $this->checkAssignmentType(request('assignment_type')),
+                fn(Builder $builder) => $builder->where(
+                    fn(Builder $query) => $query->whereHas(
+                        'student_assignment',
+                        function (Builder $query) {
                             $query->whereRelation(
-                                'batch',
-                                'id',
+                                'assignment',
+                                'assignment_type',
                                 '=',
-                                request('batch_id')
+                                request('assignment_type')
                             );
-                        });
-                    }
+                        }
+                    )
+                )
+            )
+            ->when(
+                !is_null(request('batch_ids')) &&
+                    $this->checkBatchIds(request('batch_ids')),
+                fn(Builder $builder) => $builder->where(
+                    fn(Builder $query) => $query->whereHas(
+                        'student_assignment',
+                        function (Builder $query) {
+                            $query->whereHas('enrollment', function (
+                                Builder $query
+                            ) {
+                                $query->whereHas(
+                                    'batch',
+                                    fn(Builder $query) => $query->whereIn(
+                                        'id',
+                                        request('batch_ids')
+                                    )
+                                );
+                            });
+                        }
+                    )
                 )
             )
             ->when(
@@ -182,6 +238,36 @@ class ResultRepository extends BaseRepository implements
                             'email',
                             'LIKE',
                             request('search') . '%'
+                        )
+                        ->orWhereHas(
+                            'student_assignment',
+                            fn(Builder $builder) => $builder->whereHas(
+                                'assignment',
+                                fn(Builder $builder) => $builder->whereRelation(
+                                    'topic',
+                                    'title',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                )
+                            )
+                        )
+                        ->orWhereHas(
+                            'student_assignment',
+                            fn(Builder $builder) => $builder->whereRelation(
+                                'assignment',
+                                'topic_id',
+                                'LIKE',
+                                '%' . request('search') . '%'
+                            )
+                        )
+                        ->orWhereHas(
+                            'student_assignment',
+                            fn(Builder $builder) => $builder->whereRelation(
+                                'enrollment',
+                                'enrollment_code',
+                                'LIKE',
+                                '%' . request('search') . '%'
+                            )
                         );
                 })
             );
@@ -200,5 +286,70 @@ class ResultRepository extends BaseRepository implements
             ->with($relations)
             ->latest()
             ->get($columns);
+    }
+
+    private function checkBatchIds($data): bool
+    {
+        Validator::make(
+            ['ids' => $data],
+            ['ids' => ['array'], 'ids.*' => ['exists:course_batches,id']],
+            [
+                'ids.array' => 'Batch ids should be an array',
+                'ids.*.exists' => 'Id should exist in the course batches'
+            ]
+        )->validate();
+
+        return true;
+    }
+
+    private function checkCourseIds($data): bool
+    {
+        Validator::make(
+            ['ids' => $data],
+            ['ids' => ['array'], 'ids.*' => ['exists:courses,id']],
+            [
+                'ids.array' => 'Course id should be an array',
+                'ids.*.exists' => 'Id should exist in the courses'
+            ]
+        )->validate();
+
+        return true;
+    }
+
+    private function checkAssignmentType($data): bool
+    {
+        Validator::make(
+            ['type' => $data],
+            [
+                'type' => [
+                    'integer',
+                    Rule::in([
+                        Assignment::TYPE_SUBJECTIVE,
+                        Assignment::TYPE_WRITTEN
+                    ])
+                ]
+            ]
+        )->validate();
+
+        return true;
+    }
+
+    private function checkEvaluationStatus($data): bool
+    {
+        Validator::make(
+            ['type' => $data],
+            [
+                'type' => [
+                    Rule::in([
+                        'All',
+                        'Evaluation Due',
+                        'Evaluation OverDue',
+                        'Evaluation Completed'
+                    ])
+                ]
+            ]
+        )->validate();
+
+        return true;
     }
 }

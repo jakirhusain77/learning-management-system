@@ -37,19 +37,7 @@ class StudentEnrollmentAssignmentResource extends JsonResource
             ),
             'added_date' => $this->created_at,
             'updated_date' => $this->updated_at,
-            'assignment' => $this->assignment->only([
-                'id',
-                'course_id',
-                'topic_id',
-                'assignment_code',
-                'assignment_type',
-                'assignment_download_file',
-                'plagiarism',
-                'word_count',
-                'ref_assignment_no',
-                'status',
-                'package_id'
-            ])
+            'assignment' => AssignmentResource::make($this->assignment)
         ];
     }
 
