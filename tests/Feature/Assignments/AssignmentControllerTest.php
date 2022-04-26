@@ -289,4 +289,19 @@ class AssignmentControllerTest extends TestCase
             $response->json('message')
         );
     }
+
+     /**
+     * @test
+     */
+    public function itChecksAssignmentCountIsWork(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $assignment = Assignment::factory()->create();
+        $assignment1 = Assignment::factory()->create();
+        $response = $this->get(route('assignment-library.count'));
+        
+        $response->assertOk();
+        $response->assertJsonCount(2, 'data');
+        
+    }
 }

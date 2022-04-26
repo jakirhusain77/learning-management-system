@@ -43,7 +43,6 @@ class StudentRepository extends BaseRepository implements
         );
     }
 
-
     /**
      * @param array $columns
      * @param array $relations
@@ -54,8 +53,42 @@ class StudentRepository extends BaseRepository implements
         $data,
         array $columns = ['*'],
         array $relations = []
-    ): Collection{
+    ): Collection {
         return $this->searchQuery($data, $relations)->get($columns);
+    }
+
+    /**
+     * @param array $relations
+     * @param $data
+     * @return mixed
+     */
+    public function allWithSearchActiveCount(
+        $data,
+        array $relations = []
+    ): mixed {
+        return $this->searchQuery($data, $relations)
+            ->where('status', Student::ACTIVE)
+            ->count();
+    }
+
+    /**
+     * @param array $relations
+     * @param $data
+     * @return mixed
+     */
+    public function allWithSearchDeactiveCount(
+        $data,
+        array $relations = []
+    ): mixed{
+        $pendingStudent = $this->searchQuery($data, $relations)
+            ->where('status', Student::PENDING)
+            ->count();
+
+        $disabledStudent = $this->searchQuery($data, $relations)
+            ->where('status', Student::DISABLED)
+            ->count();
+
+        return ($pendingStudent+$disabledStudent);
     }
 
     private function searchQuery($data, $relations)
@@ -586,11 +619,11 @@ class StudentRepository extends BaseRepository implements
      * @param array $student_ids
      * @return int
      */
-    public function deactivate(array $ids): int{
+    public function deactivate(array $ids): int
+    {
         return $this->model
             ::query()
             ->whereIn('id', $ids)
             ->update(['status' => Student::PENDING]);
     }
-
 }

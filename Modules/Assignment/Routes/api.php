@@ -21,4 +21,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             AssignmentController::class,
             'deactivateMultiple'
         ])->name('assignment-library.delete-multiple');
+
+        Route::get('/assignment-library/count', [
+            AssignmentController::class,
+            'getAssignmentCounts'
+        ])->name('assignment-library.count');
     });

@@ -8,6 +8,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
 use Modules\Course\Entities\Course;
+use Modules\Course\Entities\CourseEvaluatorMapping;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Result\Entities\Result;
@@ -535,5 +536,99 @@ class ResultControllerTest extends TestCase
 
         $response->assertStatus(404);
         $this->assertEquals('error', $response->json('status'));
+    }
+
+    /**
+     * @test
+     */
+    public function itChecksGetEvaluatorPendingDetails(): void
+    {
+        $user = Sanctum::actingAs(User::factory()->create());
+        Result::factory()
+            ->count(5)
+            ->create([
+                'evaluator_id' => $user->id
+            ]);
+        $response = $this->get(
+            route('results.get-evaluator-pending-details', $user->id)
+        );
+        $response->assertOk();
+    }
+
+    /**
+     * @test
+     */
+    public function itChecksGetAllEvaluatorDetails(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $course = Course::factory()->create();
+
+        CourseEvaluatorMapping::factory()
+            ->count(5)
+            ->create([
+                'course_id' => $course->id
+            ]);
+        $response = $this->get(
+            route('results.get-all-evaluator-details', $course->id)
+        );
+
+        $response->assertOk();
+        $response->assertJsonCount(6, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itChecksAssignEvaluatorSingle(): void
+    {
+        $user = Sanctum::actingAs(User::factory()->create());
+        $user2 = Sanctum::actingAs(User::factory()->create());
+
+        $result = Result::factory()->create([
+            'evaluator_id' => $user->id
+        ]);
+        $response = $this->post(
+            route('results.assign-evaluator-single', $result->id),
+            [
+                'evaluator_id' => $user2->id
+            ]
+        );
+
+        $response->assertOk();
+        $response->assertJsonCount(1, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itChecksAssignEvaluatorRoundRobin(): void
+    {
+        $user = Sanctum::actingAs(User::factory()->create());
+        $user2 = Sanctum::actingAs(User::factory()->create());
+        $user3 = Sanctum::actingAs(User::factory()->create());
+
+        $result1 = Result::factory()->create([
+            'evaluator_id' => $user->id
+        ]);
+        $result2 = Result::factory()->create([
+            'evaluator_id' => $user->id
+        ]);
+        $result3 = Result::factory()->create([
+            'evaluator_id' => $user->id
+        ]);
+        $result4 = Result::factory()->create([
+            'evaluator_id' => $user->id
+        ]);
+        $result5 = Result::factory()->create([
+            'evaluator_id' => $user->id
+        ]);
+
+        $response = $this->post(route('results.assign-evaluator-round-robin'), [
+            'evaluator_id' => [$user2->id, $user3->id],
+            'result_id' =>[$result1->id,$result2->id,$result3->id,$result4->id,$result5->id]
+        ]);
+        $response->assertOk();
+        $response->assertJsonCount(1, 'data');
     }
 }

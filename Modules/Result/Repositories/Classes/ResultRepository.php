@@ -201,4 +201,85 @@ class ResultRepository extends BaseRepository implements
             ->latest()
             ->get($columns);
     }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @param $evaluator_id
+     * @return mixed
+     */
+    public function getEvaluatorPendingAssignment(
+        $evaluator_id,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed {
+        $today = date('Y-m-d', time());
+        $duedate = date('Y-m-d', strtotime($today . ' - 7 days'));
+
+        return $this->model
+            ::query()
+            ->where('status', Result::ACTIVE)
+            ->where('evaluator_id', $evaluator_id)
+            ->where('is_review_done', 0)
+            ->whereBetween('submitted_date', [$duedate, $today])
+            ->count();
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @param $evaluator_id
+     * @return mixed
+     */
+    public function getEvaluatorTotalAssignment(
+        $evaluator_id,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed{
+        return $this->model
+            ::query()
+            ->where('status', Result::ACTIVE)
+            ->where('evaluator_id', $evaluator_id)
+            ->count();
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @param $evaluator_id
+     * @return mixed
+     */
+    public function getEvaluatorBacklogAssignment(
+        $evaluator_id,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed {
+        $today = date('Y-m-d', time());
+        $duedate = date('Y-m-d', strtotime($today . ' - 7 days'));
+
+        return $this->model
+            ::query()
+            ->where('status', Result::ACTIVE)
+            ->where('evaluator_id', $evaluator_id)
+            ->where('is_review_done', 0)
+            ->where('submitted_date', '<', $duedate)
+            ->count();
+    }
+
+    /**
+     * @param $formar_evaluator_id
+     * @param $new_evaluator_id
+     * @return mixed
+     */
+    public function assignEvaluatorSingle($formar_evaluator_id , $new_evaluator_id): mixed
+    {
+        return $this->model
+            ::query()
+            ->where('evaluator_id', $formar_evaluator_id)
+            ->where('is_review_done', 0)
+            ->update([
+                'evaluator_id' => $new_evaluator_id,
+            ]);
+
+    }
 }

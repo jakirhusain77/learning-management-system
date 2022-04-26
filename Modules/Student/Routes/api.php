@@ -54,5 +54,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             StudentController::class,
             'deactiveStudent'
         ])->name('students.deactive');
+        Route::post('/students/count', [
+            StudentController::class,
+            'getStudentCounts'
+        ])->name('students.count');
         Route::apiResource('students', 'StudentController');
     });

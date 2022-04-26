@@ -388,4 +388,38 @@ trait StudentTrait
             $student->tags()->sync($tagIds->all());
         }
     }
+
+    /**
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function getStudentCounts(Request $request): JsonResponse
+    {
+        $data = Validator::make($request->all(), [
+            'data' => ['nullable', 'array'],
+            'data.*.question_id' => [
+                'required_with:data',
+                'exists:enrollment_questions,id'
+            ],
+            'data.*.question_operator' => ['required_with:data', 'in:and,or'],
+            'data.*.options' => ['required_with:data', 'array'],
+            'data.*.options.*' => ['required_with:data', 'string']
+        ])->validate();
+
+        $activeStudent = $this->studentRepo->allWithSearchActiveCount(
+            $data['data'] ?? []
+        );
+        $deactiveStudent = $this->studentRepo->allWithSearchDeactiveCount(
+            $data['data'] ?? []
+        );
+
+        return apiResponse(
+            [
+                'active_student' => $activeStudent,
+                'deactive_student' => $deactiveStudent
+            ],
+            'Successfull',
+            200
+        );
+    }
 }

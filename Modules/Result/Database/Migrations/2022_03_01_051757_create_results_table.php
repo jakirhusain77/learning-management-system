@@ -36,7 +36,7 @@ class CreateResultsTable extends Migration
             $table->string('submitted_file');
             $table->string('feedback_file')->nullable();
             $table->string('feedback_file_original_name')->nullable();
-
+            $table->string('feedback_link')->nullable();
             $table->timestamp('mail_notification_sent_date')->nullable();
             $table->date('evaluation_date')->nullable();
             $table->integer('is_email_sent')->default('0');

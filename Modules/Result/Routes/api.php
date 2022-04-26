@@ -10,4 +10,24 @@ Route::middleware(['auth:sanctum', 'json.response'])
             ResultController::class,
             'export'
         ])->name('results.export.csv');
+
+        Route::get('/results/get-evaluator-pending-details/{evaluator_id}', [
+            ResultController::class,
+            'getEvaluatorPendingDetails'
+        ])->name('results.get-evaluator-pending-details');        
+
+        Route::get('/results/get-all-evaluator-details/{course_id}', [
+            ResultController::class,
+            'getAllEvaluatorDetails'
+        ])->name('results.get-all-evaluator-details');
+
+        Route::post('/results/assign-evaluator-single/{result_id}', [
+            ResultController::class,
+            'assignEvaluatorSingle'
+        ])->name('results.assign-evaluator-single');
+
+        Route::post('/results/assign-evaluator-round-robin', [
+            ResultController::class,
+            'assignEvaluatorRoundRobin'
+        ])->name('results.assign-evaluator-round-robin');
     });

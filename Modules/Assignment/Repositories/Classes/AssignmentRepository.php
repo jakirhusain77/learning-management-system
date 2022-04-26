@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
+use Modules\Result\Entities\Result;
+use Modules\StudentAssignment\Entities\StudentAssignment;
 
 class AssignmentRepository extends BaseRepository implements
     AssignmentRepositoryInterface
@@ -57,5 +59,38 @@ class AssignmentRepository extends BaseRepository implements
             ::query()
             ->whereIn('id', $ids)
             ->update(['status' => Assignment::STATUS_DEACTIVE]);
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchSubmittedCount(
+        array $relations = []
+    ): mixed {
+        return $this->searchQuery()
+            ->whereRelation(
+                'studentAssignments',
+                'status',
+                StudentAssignment::STATUS_SUBMITTED
+                )
+            ->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchCreatedCount(
+        array $relations = []
+    ): mixed {
+        return $this->searchQuery()
+            ->whereRelation(
+                'studentAssignments',
+                'status',
+                '!=',
+                StudentAssignment::STATUS_DEACTIVE
+                )
+            ->count();
     }
 }

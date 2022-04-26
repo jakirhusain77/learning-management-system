@@ -2787,4 +2787,23 @@ class StudentControllerTest extends TestCase
 
         $this->assertEquals([2, 2], $response->json('data'));
     }
+
+    /**
+     * @test
+     */
+    public function itChecksAssignmentCountIsWork(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        Student::factory()->create([
+            'status' => Student::ACTIVE
+        ]);
+        Student::factory()->create([
+            'status' => Student::DISABLED
+        ]);
+
+        $response = $this->post(route('students.count'));
+        $response->assertOk();
+        $response->assertJsonCount(2, 'data');
+        
+    }
 }
