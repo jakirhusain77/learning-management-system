@@ -49,5 +49,7 @@ interface CourseRepositoryInterface
      * @param int $count
      * @return LengthAwarePaginator
      */
-    public function coursesWithCount($count = 15): LengthAwarePaginator;
+    public function coursesWithAssignmentCount(
+        int $count = 15
+    ): LengthAwarePaginator;
 }

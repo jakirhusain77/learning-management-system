@@ -7,6 +7,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Storage;
 use Laravel\Sanctum\Sanctum;
+use Modules\Assignment\Entities\Assignment;
 use Modules\Course\Entities\Course;
 use Modules\Course\Entities\CourseEvaluatorMapping;
 use Modules\CourseBatch\Entities\CourseBatch;
@@ -14,6 +15,7 @@ use Modules\Enrollment\Entities\Enrollment;
 use Modules\Result\Entities\Result;
 use Modules\Student\Entities\Student;
 use Modules\StudentAssignment\Entities\StudentAssignment;
+use Modules\Topic\Entities\Topic;
 use Tests\TestCase;
 
 class ResultControllerTest extends TestCase
@@ -38,19 +40,87 @@ class ResultControllerTest extends TestCase
     /**
      * @test
      */
-    public function itChecksThatListsAllResultsInPaginateWayOnlyContainsActiveResults(): void
+    public function itChecksThatSearchWorksWithStudentName(): void
     {
         Sanctum::actingAs(User::factory()->create());
+        $student = Student::factory()->create(['full_name' => 'Test1']);
         Result::factory()
             ->count(3)
             ->create();
-        Result::factory()
-            ->count(2)
-            ->create(['status' => Result::PENDING]);
-        $response = $this->get(route('results.index'));
+        Result::factory()->create(['student_id' => $student->id]);
+        $response = $this->get(route('results.index', ['search' => 'Test1']));
         $response->assertOk();
-        $response->assertJsonCount(3, 'data');
-        $this->assertEquals(3, $response->json('meta.total'));
+        $response->assertJsonCount(1, 'data');
+        $this->assertEquals(1, $response->json('meta.total'));
+    }
+
+    /**
+     * @test
+     */
+    public function itChecksThatSearchWorksWithTopicTitle(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $studentAssignment = StudentAssignment::factory()
+            ->for(
+                Assignment::factory()->for(
+                    Topic::factory(['title' => 'test title'])
+                )
+            )
+            ->create();
+        Result::factory()
+            ->count(3)
+            ->create();
+        Result::factory()->create(['assignment_id' => $studentAssignment->id]);
+        $response = $this->get(
+            route('results.index', ['search' => 'test title'])
+        );
+        $response->assertOk();
+        $response->assertJsonCount(1, 'data');
+        $this->assertEquals(1, $response->json('meta.total'));
+    }
+
+    /**
+     * @test
+     */
+    public function itChecksThatSearchWorksWithTopicId(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $studentAssignment = StudentAssignment::factory()
+            ->for(Assignment::factory())
+            ->create();
+        Result::factory()
+            ->count(3)
+            ->create();
+        Result::factory()->create(['assignment_id' => $studentAssignment->id]);
+        $response = $this->get(
+            route('results.index', [
+                'search' => $studentAssignment->assignment->topic_id
+            ])
+        );
+        $response->assertOk();
+        $response->assertJsonCount(1, 'data');
+        $this->assertEquals(1, $response->json('meta.total'));
+    }
+
+    /**
+     * @test
+     */
+    public function itChecksThatSearchWorksWithEnrollmentCode(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $studentAssignment = StudentAssignment::factory()->create();
+        Result::factory()
+            ->count(3)
+            ->create();
+        Result::factory()->create(['assignment_id' => $studentAssignment->id]);
+        $response = $this->get(
+            route('results.index', [
+                'search' => $studentAssignment->enrollment->enrollment_code
+            ])
+        );
+        $response->assertOk();
+        $response->assertJsonCount(1, 'data');
+        $this->assertEquals(1, $response->json('meta.total'));
     }
 
     /**
@@ -94,6 +164,145 @@ class ResultControllerTest extends TestCase
     /**
      * @test
      */
+    public function itFiltersByAssignmentType(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $assignment = Assignment::factory()->create([
+            'assignment_type' => Assignment::TYPE_SUBJECTIVE
+        ]);
+        $studentAssignment = StudentAssignment::factory()->create([
+            'assignment_id' => $assignment->id
+        ]);
+        Result::factory()->create(['assignment_id' => $studentAssignment->id]);
+
+        $response = $this->get(
+            route('results.index', [
+                'assignment_type' => Assignment::TYPE_SUBJECTIVE
+            ])
+        );
+
+        $response->assertOk()->assertJsonCount(1, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByEvaluationOverDue(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        Result::factory()
+            ->count(2)
+            ->create([
+                'status' => Result::ACTIVE,
+                'evaluation_date' => now()
+                    ->subDays(4)
+                    ->format('Y-m-d')
+            ]);
+        Result::factory()
+            ->count(3)
+            ->create([
+                'status' => Result::ACTIVE,
+                'evaluation_date' => now()
+                    ->addDays(4)
+                    ->format('Y-m-d')
+            ]);
+
+        $response = $this->get(
+            route('results.index', [
+                'evaluation_status' => 'Evaluation OverDue'
+            ])
+        );
+
+        $response->assertOk()->assertJsonCount(2, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByEvaluationDue(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        Result::factory()
+            ->count(2)
+            ->create([
+                'status' => Result::ACTIVE,
+                'evaluation_date' => now()
+                    ->subDays(4)
+                    ->format('Y-m-d')
+            ]);
+        Result::factory()
+            ->count(3)
+            ->create([
+                'status' => Result::ACTIVE,
+                'evaluation_date' => now()
+                    ->addDays(4)
+                    ->format('Y-m-d')
+            ]);
+
+        $response = $this->get(
+            route('results.index', [
+                'evaluation_status' => 'Evaluation Due'
+            ])
+        );
+
+        $response->assertOk()->assertJsonCount(3, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByEvaluationCompleted(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        Result::factory()
+            ->count(2)
+            ->create([
+                'status' => Result::ACTIVE
+            ]);
+        Result::factory()
+            ->count(3)
+            ->create([
+                'status' => Result::EVALUATED
+            ]);
+
+        $response = $this->get(
+            route('results.index', [
+                'evaluation_status' => 'Evaluation Completed'
+            ])
+        );
+
+        $response->assertOk()->assertJsonCount(3, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itFiltersByEvaluationAll(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        Result::factory()
+            ->count(2)
+            ->create([
+                'status' => Result::ACTIVE
+            ]);
+        Result::factory()
+            ->count(3)
+            ->create([
+                'status' => Result::EVALUATED
+            ]);
+
+        $response = $this->get(
+            route('results.index', [
+                'evaluation_status' => 'All'
+            ])
+        );
+
+        $response->assertOk()->assertJsonCount(5, 'data');
+    }
+
+    /**
+     * @test
+     */
     public function itFiltersByBatch(): void
     {
         Sanctum::actingAs(User::factory()->create());
@@ -113,7 +322,7 @@ class ResultControllerTest extends TestCase
         Result::factory()->create(['assignment_id' => $studentAssignment->id]);
 
         $response = $this->get(
-            route('results.index', ['batch_id' => $batch->id])
+            route('results.index', ['batch_ids' => [$batch->id]])
         );
 
         $response

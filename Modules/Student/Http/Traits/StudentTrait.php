@@ -261,22 +261,24 @@ trait StudentTrait
             $enrollment
                 ->studentAssignments()
                 ->when(!is_null(request('search')), function (Builder $query) {
-                    $query
-                        ->whereRelation(
-                            'assignment',
-                            'assignment_code',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orwhereHas(
-                            'assignment',
-                            fn(Builder $builder) => $builder->whereRelation(
-                                'topic',
-                                'title',
+                    $query->where(
+                        fn(Builder $builder) => $builder
+                            ->whereRelation(
+                                'assignment',
+                                'assignment_code',
                                 'LIKE',
                                 '%' . request('search') . '%'
                             )
-                        );
+                            ->orWhereHas(
+                                'assignment',
+                                fn(Builder $builder) => $builder->whereRelation(
+                                    'topic',
+                                    'title',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                )
+                            )
+                    );
                 })
                 ->paginate(15)
         );

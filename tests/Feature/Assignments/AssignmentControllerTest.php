@@ -35,6 +35,26 @@ class AssignmentControllerTest extends TestCase
     /**
      * @test
      */
+    public function itListsAllAssignmentsInPaginateWayWithSearch(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        Assignment::factory()->create(['assignment_code' => 'AL-10']);
+        Assignment::factory()->create(['assignment_code' => 'AL-101']);
+        Assignment::factory()->create(['assignment_code' => 'AL-102']);
+        Assignment::factory()->create(['assignment_code' => 'AL-103']);
+
+        $response = $this->get(
+            route('assignment-library.index', ['search' => 'AL-101'])
+        );
+        $response->assertOk();
+        $response->assertJsonCount(1, 'data');
+        $this->assertEquals(1, $response->json('meta.total'));
+        $this->assertDatabaseCount('assignments', 4);
+    }
+
+    /**
+     * @test
+     */
     public function itListsAllCourseAssignmentsInPaginateWay(): void
     {
         Sanctum::actingAs(User::factory()->create());
