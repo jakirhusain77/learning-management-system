@@ -15,7 +15,7 @@ class AssignmentCSATFormSeeder extends Seeder
     public function run()
     {
         AssignmentCSATForm::factory()
-            ->count(10)
+            ->count(3)
             ->create();
     }
 }

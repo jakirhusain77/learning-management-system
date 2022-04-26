@@ -15,7 +15,7 @@ class EvaluatorCSATFormReasonMapingSeeder extends Seeder
     public function run()
     {
         EvaluatorCSATFormReasonMaping::factory()
-                                ->count(5)
-                                ->create();
+            ->count(3)
+            ->create();
     }
 }
