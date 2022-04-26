@@ -39,20 +39,21 @@ EvaluatorRepositoryInterface
     }
 
     /**
-     * @param $student_id
-     * @param $class_date_relation_id
-     * Display a listing of the resource.
-     * @return mixed
+     * @param array|string[] $columns
+     * @param array $relations
+     * @param int $count
+     * @return LengthAwarePaginator
      */
-    public function getEvaluator(): mixed
+    public function getEvaluator(
+        array $columns = ['*'],
+        array $relations = [],
+        int $count = 15
+    ): LengthAwarePaginator
     {
         return $this->model
             ::with("roles")->whereHas("roles", function($q) {
-                $q->whereIn("name", ["evaluator"]);
-            })->get();
-
-                    
-
+                $q->where("name", "evaluator");
+            })->paginate($count, $columns);
     }
 
     /**
@@ -75,21 +76,18 @@ EvaluatorRepositoryInterface
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->WhereRelation(
-                            'student',
+                        ->Where(
                             'full_name',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
-                        ->orWhereRelation(
-                            'student',
-                            'email',
+                        ->OrWhere(
+                            'first_name',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
-                        ->orWhereRelation(
-                            'evaluator',
-                            'full_name',
+                        ->Where(
+                            'last_name',
                             'LIKE',
                             '%' . request('search') . '%'
                         );
@@ -99,88 +97,35 @@ EvaluatorRepositoryInterface
                 !is_null(request('evaluator_id')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->WhereRelation(
-                            'evaluator',
-                            'id',
-                            'LIKE',
-                            '%' . request('evaluator_id') . '%'
-                        );
+                        ->Where('id', request('evaluator_id'));
                 })
-            )
-            ->when(
-                !is_null(request('batch_id')),
-                fn(Builder $builder) => $builder->whereHas(
-                    'result',
-                    function ($query) {
-                        $query->whereHas(
-                            'student_assignment', 
-                            function ($query) {
-                                $query->whereHas('enrollment', function ($query) {
-                                    $query->whereRelation(
-                                        'batch',
-                                        'id',
-                                        '=',
-                                        request('batch_id')
-                                    );
-                                });
-                            }
-                        );
-                    }
-                   
-                )
-            )
-            ->when(
-                !is_null(request('package_id')),
-                fn(Builder $builder) => $builder->whereHas(
-                    'result',
-                    function ($query) {
-                        $query->whereHas(
-                            'student_assignment', 
-                            function ($query) {
-                                $query->whereHas('enrollment', function ($query) {
-                                    $query->whereRelation(
-                                        'package',
-                                        'id',
-                                        '=',
-                                        request('package_id')
-                                    );
-                                });
-                            }
-                        );
-                    }
-                   
-                )
             )
             ->when(
                 !is_null(request('course_id')),
                 fn(Builder $builder) => $builder->whereHas(
-                    'result',
-                    function ($query) {
-                        $query->whereHas(
-                            'student_assignment', 
-                            function ($query) {
-                                $query->whereHas('enrollment', function ($query) {
-                                    $query->whereRelation(
-                                        'course',
-                                        'id',
-                                        '=',
-                                        request('course_id')
-                                    );
+                    'evaluator_listing', function($query){
+                        $query->whereHas('student_assignment', function($query){
+                            $query->whereHas('enrollment', function($query){
+                                $query->whereHas('course', function($query){
+                                    $query->where('id', '=', request('course_id'));
                                 });
-                            }
-                        );
+                            });
+                        });
                     }
-                   
                 )
             )
             ->when(
-                !is_null(request('up_rating')) && !is_null(request('down_rating')),
-                fn(Builder $builder) => $builder->whereBetween(
-                    'rating',
-                    [
-                        request('down_rating'), 
-                        request('up_rating')
-                    ]
+                !is_null(request('current_date_range')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'evaluator_listing', function ($query){
+                        $query->whereBetween('created_at', [
+                            date(
+                                'Y-m-d',
+                                strtotime('-' . request('current_date_range') . ' day')
+                            ),
+                            date('Y-m-d')." 23:59:59"
+                        ]);
+                    }
                 )
             )
             ->when(
@@ -196,17 +141,19 @@ EvaluatorRepositoryInterface
                     ) . ' 23:59:59'
                 )
             )
-            ->when(
-                !is_null(request('current_date_range')),
-                fn(Builder $builder) => $builder->whereBetween('created_at', [
-                    date(
-                        'Y-m-d',
-                        strtotime('-' . request('current_date_range') . ' day')
-                    ),
-                    date('Y-m-d')." 23:59:59"
-                ])
-            )
-            ->with($relations)
+            // ->when(
+            //     !is_null(request('current_date_range')),
+            //     fn(Builder $builder) => $builder->whereBetween('created_at', [
+            //         date(
+            //             'Y-m-d',
+            //             strtotime('-' . request('current_date_range') . ' day')
+            //         ),
+            //         date('Y-m-d')." 23:59:59"
+            //     ])
+            // )
+            ->with("roles")->whereHas("roles", function($q) {
+                $q->where("name", "evaluator");
+            })
             ->latest();
     }
 

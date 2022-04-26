@@ -20,13 +20,32 @@ class EvaluatorResource extends JsonResource
     {
         return [
             $this->merge(
-                Arr::except(parent::toArray($request), [
-                    'updated_at'
+                Arr::only(parent::toArray($request), [
+                    'id',
+                    'full_name'
                 ])
             ),
+            // 'course'            => $this->evaluator_list->student_assignment->enrollment->course->only('course_name'),
             'total_assignments' => count($this->evaluator_listing),
-            'pending_assignments' => count($this->evaluator_listing),
-            'backlog_assignments' => count($this->evaluator_listing)
+            'pending_assignments' => count($this->evaluator_listing->where('is_email_sent', '=', 0)->whereBetween(
+                'submitted_date', [
+                    date(
+                        'Y-m-d',
+                        strtotime('-' . 7 . ' day')
+                    ),
+                    date('Y-m-d')." 23:59:59"
+                ]
+            )),
+            'backlog_assignments' => count($this->evaluator_listing->where(
+                'submitted_date',
+                '<=',
+                date(
+                    'Y-m-d',
+                    strtotime(
+                        '-' . 7 . ' day'
+                    )
+                ) . ' 23:59:59'
+            )->where('is_email_sent', '=', 0))
         ];
     }
 }

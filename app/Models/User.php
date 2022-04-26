@@ -5,6 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
@@ -18,6 +19,7 @@ use Modules\CourseCategory\Entities\CourseCategory;
 use Modules\CourseFaq\Entities\CourseFaq;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
 use Modules\Package\Entities\Package;
+use Modules\Result\Entities\Result;
 use Modules\Topic\Entities\Topic;
 use Modules\User\Entities\UserJobRoleMapping;
 use Spatie\Permission\Traits\HasRoles;
@@ -150,6 +152,6 @@ class User extends Authenticatable
      */
     public function evaluator_listing(): HasMany
     {
-        return $this->hasMany(EvaluatorCSATForm::class, 'evaluator_id');
+        return $this->hasMany(Result::class, 'evaluator_id');
     }
 }

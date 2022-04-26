@@ -30,12 +30,16 @@ interface EvaluatorRepositoryInterface
     ): Collection;
 
     /**
-     * @param $student_id
-     * @param $class_date_relation_id
-     * Display a listing of the resource.
-     * @return mixed
+     * @param array|string[] $columns
+     * @param array $relations
+     * @param int $count
+     * @return LengthAwarePaginator
      */
-    public function getEvaluator(): mixed;
+    public function getEvaluator(
+        array $columns = ['*'],
+        array $relations = [],
+        int $count = 15
+    ): LengthAwarePaginator;
     
 
 }
