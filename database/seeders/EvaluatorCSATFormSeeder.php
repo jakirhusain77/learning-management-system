@@ -15,7 +15,7 @@ class EvaluatorCSATFormSeeder extends Seeder
     public function run()
     {
         EvaluatorCSATForm::factory()
-                    ->count(5)
-                    ->create();
+            ->count(3)
+            ->create();
     }
 }

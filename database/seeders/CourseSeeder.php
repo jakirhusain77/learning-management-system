@@ -22,7 +22,7 @@ class CourseSeeder extends Seeder
     {
         $user = User::factory()->create();
         Course::factory()
-            ->count(10)
+            ->count(3)
             ->hasCriteria()
             ->hasFaqs(10)
             ->hasCategory()

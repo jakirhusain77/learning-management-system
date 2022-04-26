@@ -15,7 +15,7 @@ class NPSFormReasonMapingSeeder extends Seeder
     public function run()
     {
         NPSFormReasonMaping::factory()
-                    ->count(5)
-                    ->create();
+            ->count(2)
+            ->create();
     }
 }

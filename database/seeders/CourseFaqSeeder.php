@@ -19,7 +19,7 @@ class CourseFaqSeeder extends Seeder
         $user = User::factory()->create();
         CourseFaq::factory()
             ->forCourse()
-            ->count(20)
+            ->count(3)
             ->create(['created_by' => $user->id]);
     }
 }

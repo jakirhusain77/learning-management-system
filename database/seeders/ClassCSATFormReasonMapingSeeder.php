@@ -15,7 +15,7 @@ class ClassCSATFormReasonMapingSeeder extends Seeder
     public function run()
     {
         ClassCSATFormReasonMaping::factory()
-                                ->count(5)
-                                ->create();
+            ->count(3)
+            ->create();
     }
 }

@@ -15,8 +15,8 @@ class AssignmentLogSeeder extends Seeder
     public function run()
     {
         AssignmentLog::factory()
-        ->count(10)
-        ->hasAssignmentLogMapping(2)
-        ->create();
+            ->count(3)
+            ->hasAssignmentLogMapping(2)
+            ->create();
     }
 }

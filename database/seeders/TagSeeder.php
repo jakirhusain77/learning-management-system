@@ -15,7 +15,7 @@ class TagSeeder extends Seeder
     {
         Tag::factory()
             ->forCreator()
-            ->count(10)
+            ->count(3)
             ->create();
     }
 }

@@ -15,7 +15,7 @@ class ClassCSATFormSeeder extends Seeder
     public function run()
     {
         ClassCSATForm::factory()
-                    ->count(5)
-                    ->create();
+            ->count(2)
+            ->create();
     }
 }

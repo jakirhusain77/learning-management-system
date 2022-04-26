@@ -16,7 +16,6 @@ class CoursePlanTypeSeeder extends Seeder
     public function run()
     {
         CoursePlanType::factory()
-            ->forCreator()
             ->count(4)
             ->create();
     }

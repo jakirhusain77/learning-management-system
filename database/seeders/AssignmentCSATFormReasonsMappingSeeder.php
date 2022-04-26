@@ -14,6 +14,8 @@ class AssignmentCSATFormReasonsMappingSeeder extends Seeder
      */
     public function run()
     {
-        AssignmentCSATFormReasonsMapping::factory()->count(10)->create();
+        AssignmentCSATFormReasonsMapping::factory()
+            ->count(3)
+            ->create();
     }
 }
