@@ -70,7 +70,7 @@ class NewPasswordController extends Controller
 
         if (\Hash::check($request->current_password , auth()->user()->password )) {
             if (!\Hash::check($request->password , auth()->user()->password)) {
-                $user = User::find(auth()->user()->id)->update([
+                $user = User::where('id', auth()->user()->id)->update([
                     'password' => Hash::make($request->password),
                 ]);
                 $message = 'Password Updated successfully';
@@ -84,9 +84,8 @@ class NewPasswordController extends Controller
 
         return $this->apiResponse(
             data: [
-                // 'token' => $user
+                'message' => $message
             ],
-            message: $message
         );
     }
 }
