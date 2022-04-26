@@ -29,5 +29,6 @@
     "ClassCSAT": true,
     "AssignmentCSAT": true,
     "EvaluatorCSAT": true,
-    "Evaluator": true
+    "Evaluator": true,
+    "AssignmentSendingLog": true
 }

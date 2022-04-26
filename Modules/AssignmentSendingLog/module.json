@@ -1,0 +1,13 @@
+{
+    "name": "AssignmentSendingLog",
+    "alias": "assignmentsendinglog",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\AssignmentSendingLog\\Providers\\AssignmentSendingLogServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

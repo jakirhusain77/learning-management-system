@@ -19,7 +19,7 @@ class ClassSeeder extends Seeder
     public function run()
     {
         Classes::factory()
-            ->count(10)
+            ->count(2)
             ->hasclassExpert(2)
             ->hasclassHost()
             ->hasclassPackage()

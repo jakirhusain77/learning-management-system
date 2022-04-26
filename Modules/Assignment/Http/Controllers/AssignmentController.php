@@ -40,16 +40,19 @@ class AssignmentController extends Controller
                 'title' => $request->assignment_topic,
                 'created_by' => $request->created_by
             ]);
+
             $request->request->add([
                 'topic_id' => $topic->id,
                 'assignment_code' => 'AL-' . $request->course_id
             ]);
+
             $assignment = $this->assignmentRepo->create(
                 $request->only([
                     'course_id',
                     'assignment_code',
                     'assignment_type',
                     'topic_id',
+                    'number_of_exercises',
                     'assignment_download_file',
                     'plagiarism',
                     'word_count',
@@ -71,7 +74,10 @@ class AssignmentController extends Controller
                 }
             }
             $this->attachTags($request, $assignment);
-
+            $this->createAssignmentsForPackageStudents(
+                $assignment->course_id,
+                $assignment
+            );
             return $assignment;
         });
 
@@ -96,10 +102,12 @@ class AssignmentController extends Controller
     ): JsonResponse {
         $request->request->add(['updated_by' => auth()->user()->id]);
         DB::transaction(function () use ($assignment, $request) {
-            $this->topicRepository->update($assignment->topic_id, [
-                'title' => $request->assignment_topic,
-                'updated_by' => $request['updated_by']
-            ]);
+            if ($request->has('assignment_topic')) {
+                $this->topicRepository->update($assignment->topic_id, [
+                    'title' => $request->assignment_topic,
+                    'updated_by' => $request['updated_by']
+                ]);
+            }
 
             $assignment->update(
                 $request->only([
@@ -107,6 +115,7 @@ class AssignmentController extends Controller
                     'assignment_type',
                     'plagiarism',
                     'word_count',
+                    'number_of_exercises',
                     'ref_assignment_no',
                     'status',
                     'updated_by'

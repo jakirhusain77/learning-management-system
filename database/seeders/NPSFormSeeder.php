@@ -15,7 +15,7 @@ class NPSFormSeeder extends Seeder
     public function run()
     {
         NPSForm::factory()
-                ->count(5)
-                ->create();
+            ->count(3)
+            ->create();
     }
 }

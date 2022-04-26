@@ -35,6 +35,26 @@ class AssignmentControllerTest extends TestCase
     /**
      * @test
      */
+    public function itListsAllAssignmentsInPaginateWayWithSearch(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        Assignment::factory()->create(['assignment_code' => 'AL-10']);
+        Assignment::factory()->create(['assignment_code' => 'AL-101']);
+        Assignment::factory()->create(['assignment_code' => 'AL-102']);
+        Assignment::factory()->create(['assignment_code' => 'AL-103']);
+
+        $response = $this->get(
+            route('assignment-library.index', ['search' => 'AL-101'])
+        );
+        $response->assertOk();
+        $response->assertJsonCount(1, 'data');
+        $this->assertEquals(1, $response->json('meta.total'));
+        $this->assertDatabaseCount('assignments', 4);
+    }
+
+    /**
+     * @test
+     */
     public function itListsAllCourseAssignmentsInPaginateWay(): void
     {
         Sanctum::actingAs(User::factory()->create());
@@ -68,6 +88,7 @@ class AssignmentControllerTest extends TestCase
             'course_id' => $course->id,
             'assignment_type' => Assignment::TYPE_SUBJECTIVE,
             'assignment_topic' => 'Test assignment topic',
+            'number_of_exercises' => 6,
             'assignment_download_file' => 'https://www.google.com',
             'plagiarism' => Assignment::PLAGIARISM_YES,
             'word_count' => 1000,
@@ -106,6 +127,7 @@ class AssignmentControllerTest extends TestCase
             'course_id' => $course->id,
             'assignment_type' => Assignment::TYPE_SUBJECTIVE,
             'assignment_topic' => 'Test assignment topic',
+            'number_of_exercises' => 6,
             'assignment_download_file' => 'https://www.google.com',
             'plagiarism' => Assignment::PLAGIARISM_YES,
             'word_count' => 1000,
@@ -126,6 +148,10 @@ class AssignmentControllerTest extends TestCase
         ]);
         $response->assertStatus(201);
         $this->assertNotNull($response->json('data.assignment'));
+        $this->assertEquals(
+            6,
+            $response->json('data.assignment.number_of_exercises')
+        );
         $response->assertJsonCount(3, 'data.assignment.tags');
         $this->assertEquals(
             'Assignment created successfully',
@@ -149,6 +175,7 @@ class AssignmentControllerTest extends TestCase
                 'assignment_type' => Assignment::TYPE_SUBJECTIVE,
                 'assignment_topic' => 'Test assignment topic',
                 'assignment_download_file' => 'https://www.google.com',
+                'number_of_exercises' => 6,
                 'plagiarism' => Assignment::PLAGIARISM_YES,
                 'word_count' => 1000,
                 'status' => Assignment::STATUS_ACTIVE,
@@ -175,6 +202,10 @@ class AssignmentControllerTest extends TestCase
         $this->assertEquals(
             Assignment::STATUS_ACTIVE,
             $response->json('data.assignment.status')
+        );
+        $this->assertEquals(
+            6,
+            $response->json('data.assignment.number_of_exercises')
         );
         $response->assertJsonCount(2, 'data.assignment.topic.doc_details');
         $this->assertEquals(

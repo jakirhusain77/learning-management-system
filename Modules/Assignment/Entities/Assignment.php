@@ -71,6 +71,14 @@ class Assignment extends Model
     }
 
     /**
+     * @return HasMany
+     */
+    public function assignmentLogMapping() : HasMany
+    {
+        return $this->hasMany(AssignmentLogMapping::class, 'assignment_id');
+    }
+
+    /**
      * @return BelongsTo
      */
     public function package(): BelongsTo

@@ -127,10 +127,19 @@ class CourseRepository extends BaseRepository implements
      * @param int $count
      * @return LengthAwarePaginator
      */
-    public function coursesWithCount($count = 15): LengthAwarePaginator
-    {
+    public function coursesWithAssignmentCount(
+        int $count = 15
+    ): LengthAwarePaginator {
         return $this->model
             ::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(
+                    'course_name',
+                    'LIKE',
+                    '%' . request('search') . '%'
+                )
+            )
             ->withCount(['assignments'])
             ->paginate(15);
     }

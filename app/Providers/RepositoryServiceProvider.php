@@ -13,6 +13,10 @@ use Modules\AssignmentCSAT\Repositories\Classes\AssignmentCSATFormRepository;
 use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormReasonsMappingRepositoryInterface;
 use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormReasonsRepositoryInterface;
 use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormRepositoryInterface;
+use Modules\AssignmentSendingLog\Repositories\Classes\AssignmentLogMappingRepository;
+use Modules\AssignmentSendingLog\Repositories\Classes\AssignmentLogRepository;
+use Modules\AssignmentSendingLog\Repositories\Interfaces\AssignmentLogMappingRepositoryInterface;
+use Modules\AssignmentSendingLog\Repositories\Interfaces\AssignmentLogRepositoryInterface;
 use Modules\AssignmentTag\Repositories\Classes\TagRepository;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 use Modules\Country\Repositories\Classes\CountryRepository;
@@ -293,6 +297,16 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             EvaluatorRepositoryInterface::class,
             EvaluatorRepository::class
+        );
+
+        $this->app->bind(
+            AssignmentLogRepositoryInterface::class,
+            AssignmentLogRepository::class
+        );
+
+        $this->app->bind(
+            AssignmentLogMappingRepositoryInterface::class,
+            AssignmentLogMappingRepository::class
         );
     }
 

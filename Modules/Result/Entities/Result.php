@@ -19,6 +19,8 @@ class Result extends Model
     public const ACTIVE = 1;
     public const PENDING = 2;
     public const DEACTIVE = 0;
+    public const RESUBMIT = 3;
+    public const EVALUATED = 5;
     protected $guarded = [];
 
     protected static function newFactory()

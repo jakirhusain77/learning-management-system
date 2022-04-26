@@ -25,7 +25,7 @@ class UserSeeder extends Seeder
             ->hasTopics(2)
             ->hasFaqs(2)
             ->hasCourses(2)
-            ->count(10)
+            ->count(3)
             ->create(['email_verified_at' => null])
             ->each(function (User $user) {
                 $user->assignRole('admin');

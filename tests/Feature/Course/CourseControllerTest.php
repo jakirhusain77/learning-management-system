@@ -4,6 +4,7 @@ namespace Tests\Feature\Course;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Modules\Course\Entities\Course;
 use Modules\Course\Entities\CourseEvaluatorMapping;
@@ -40,11 +41,36 @@ class CourseControllerTest extends TestCase
     {
         Sanctum::actingAs(User::factory()->create());
         Course::factory()
-            ->count(15)
+            ->count(3)
             ->create();
         $response = $this->get(route('course.index-for-assignment-library'));
         $response->assertOk();
-        $response->assertJsonCount(15, 'data');
+        $response->assertJsonCount(3, 'data');
+        $this->assertNotNull($response->json('data.0.id'));
+        $this->assertNotNull($response->json('data.0.course_name'));
+        $this->assertNotNull($response->json('data.0.duration_days'));
+        $this->assertNotNull($response->json('data.0.assignments_count'));
+        $this->assertNotNull($response->json('meta.total'));
+        $this->assertNotNull($response->json('meta'));
+    }
+
+    /**
+     * @test
+     */
+    public function itListsAllCoursesForAssignmentInPaginateWayWithSearch(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        Course::factory()
+            ->count(3)
+            ->create();
+        Course::factory()->create(['course_name' => 'test']);
+        Course::factory()->create(['course_name' => 'test12']);
+        Course::factory()->create(['course_name' => 'test123']);
+        $response = $this->get(
+            route('course.index-for-assignment-library', ['search' => 'test'])
+        );
+        $response->assertOk();
+        $response->assertJsonCount(3, 'data');
         $this->assertNotNull($response->json('data.0.id'));
         $this->assertNotNull($response->json('data.0.course_name'));
         $this->assertNotNull($response->json('data.0.duration_days'));

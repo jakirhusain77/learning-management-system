@@ -15,7 +15,7 @@ class NPSFormReasonSeeder extends Seeder
     public function run()
     {
         NPSFormReason::factory()
-                ->count(10)
-                ->create();
+            ->count(2)
+            ->create();
     }
 }

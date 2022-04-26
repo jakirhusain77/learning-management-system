@@ -39,4 +39,5 @@ class NPSFormReasonMaping extends Model
     {
         return $this->belongsTo(NPSFormReason::class,'reason_id');
     }
+
 }
