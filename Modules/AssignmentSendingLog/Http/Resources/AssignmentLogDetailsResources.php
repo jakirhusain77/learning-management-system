@@ -21,10 +21,12 @@ class AssignmentLogDetailsResources extends JsonResource
         return [
             $this->merge(
                 Arr::except(parent::toArray($request), [
+                    'created_by',
                     'updated_by',
                     'updated_at',
                 ])
-            )
+            ),
+            'creator' => $this->creator->only('id', 'first_name', 'last_name'),
         ];
     }
 }
