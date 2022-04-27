@@ -2,9 +2,10 @@
 
 namespace Database\Seeders;
 
-use App\Models\User;
 use Illuminate\Database\Seeder;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\Student\Entities\Student;
+use Modules\StudentAssignment\Entities\StudentAssignment;
 
 class StudentSeeder extends Seeder
 {
@@ -31,5 +32,33 @@ class StudentSeeder extends Seeder
             ->hasEnrollmentQuestionAnswers(2)
             ->count(2)
             ->create(['enrollment_form_filled_at' => now()->subDays(2)]);
+
+        Student::factory()
+            ->has(
+                Enrollment::factory([
+                    'bootcamp_id' => null,
+                    'bootcamp_name' => null,
+                    'package_id' => null
+                ])
+                    ->count(2)
+                    ->has(StudentAssignment::factory()->count(2))
+            )
+            ->has(
+                Enrollment::factory([
+                    'package_id' => null
+                ])
+                    ->count(2)
+                    ->has(StudentAssignment::factory()->count(2))
+            )
+            ->has(
+                Enrollment::factory([
+                    'batch_id' => null,
+                    'bootcamp_id' => null,
+                    'bootcamp_name' => null
+                ])
+                    ->count(2)
+                    ->has(StudentAssignment::factory()->count(2))
+            )
+            ->create();
     }
 }
