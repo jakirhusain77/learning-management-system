@@ -22,9 +22,7 @@ class NotificationControllerTest extends TestCase
 
         $user = User::factory()->create();
         $notification = Notification::factory()->create();
-        $response = $this->get(route('notification'));
-
-        dd($response);
+        $response = $this->get(route('notification.index'));
 
         $response->assertStatus(200);
 
