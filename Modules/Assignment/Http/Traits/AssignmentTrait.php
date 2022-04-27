@@ -112,4 +112,24 @@ trait AssignmentTrait
             ]);
         }
     }
+
+    /**
+     * @return JsonResponse
+     */
+    public function getAssignmentCounts(): JsonResponse
+    {
+        
+        $submittedAssignment = $this->assignmentRepo->allWithSearchSubmittedCount();
+        $activeAssignment = $this->assignmentRepo->allWithSearchCreatedCount();
+
+        return apiResponse(
+            [
+                'submitted_assignment' => $submittedAssignment,
+                'created_assignment' => $activeAssignment
+            ],
+            'Successfull',
+            200
+        );
+    }
+
 }

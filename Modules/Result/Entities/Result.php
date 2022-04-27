@@ -20,6 +20,7 @@ class Result extends Model
     public const PENDING = 2;
     public const DEACTIVE = 0;
     public const RESUBMIT = 3;
+    public const SUBMITTED = 4;
     public const EVALUATED = 5;
     protected $guarded = [];
 

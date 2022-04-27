@@ -34,6 +34,26 @@ interface StudentRepositoryInterface
     ): Collection;
 
     /**
+     * @param array $relations
+     * @param $data
+     * @return mixed
+     */
+    public function allWithSearchActiveCount(
+        $data,
+        array $relations = []
+    ): mixed;
+
+    /**
+     * @param array $relations
+     * @param $data
+     * @return mixed
+     */
+    public function allWithSearchDeactiveCount(
+        $data,
+        array $relations = []
+    ): mixed;
+
+    /**
      * @param array $columns
      * @return Collection
      */

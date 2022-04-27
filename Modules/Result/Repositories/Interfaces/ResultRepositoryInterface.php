@@ -28,4 +28,47 @@ interface ResultRepositoryInterface
         array $columns = ['*'],
         array $relations = []
     ): Collection;
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @param $evaluator_id
+     * @return mixed
+     */
+    public function getEvaluatorPendingAssignment(
+        $evaluator_id,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @param $evaluator_id
+     * @return mixed
+     */
+    public function getEvaluatorBacklogAssignment(
+        $evaluator_id,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @param $evaluator_id
+     * @return mixed
+     */
+    public function getEvaluatorTotalAssignment(
+        $evaluator_id,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
+
+    /**
+     * @param $formar_evaluator_id
+     * @param $new_evaluator_id
+     * @return mixed
+     */
+    public function assignEvaluatorSingle($formar_evaluator_id , $new_evaluator_id): mixed;
 }
