@@ -25,6 +25,7 @@ class NotificationResource extends JsonResource
                 ])
             ),
             'category' => $this->category->only('title'),
+            'course' => $this->course_notification
         ];
     }
 }

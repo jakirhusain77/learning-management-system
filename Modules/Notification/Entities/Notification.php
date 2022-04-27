@@ -27,4 +27,12 @@ class Notification extends Model
     {
         return $this->belongsTo(NotificationCategory::class);
     }
+
+    /**
+     * @return BelongsTo
+     */
+    public function course_notification(): BelongsTo
+    {
+        return $this->belongsTo(CourseNotification::class);
+    }
 }

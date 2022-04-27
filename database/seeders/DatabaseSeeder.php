@@ -59,8 +59,7 @@ class DatabaseSeeder extends Seeder
             CourseNotificationSeeder::class,
             PackageNotificationSeeder::class,
             NotificationTagSeeder::class,
-            NotificationUserSeeder::class,
-            NotificationsSeeder::class
+            NotificationUserSeeder::class
         ]);
     }
 }
