@@ -21,7 +21,7 @@ class CreateNotificationTagTable extends Migration
                 ->cascadeOnDelete();
             $table
                 ->foreignId('tag_id')
-                ->constrained('tags', 'id')
+                ->constrained('notification_tags', 'id')
                 ->cascadeOnDelete();
             $table->timestamps();
         });

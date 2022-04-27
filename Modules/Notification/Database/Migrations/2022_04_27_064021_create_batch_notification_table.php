@@ -21,7 +21,7 @@ class CreateBatchNotificationTable extends Migration
                 ->cascadeOnDelete();
             $table
                 ->foreignId('batch_id')
-                ->constrained('course_batch', 'id')
+                ->constrained('course_batches', 'id')
                 ->cascadeOnDelete();
             $table->timestamps();
         });

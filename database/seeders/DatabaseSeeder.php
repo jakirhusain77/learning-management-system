@@ -50,6 +50,17 @@ class DatabaseSeeder extends Seeder
             EvaluatorCSATFormReasonSeeder::class,
             EvaluatorCSATFormReasonMapingSeeder::class,
             AssignmentLogSeeder::class,
+            NotificationTagsSeeder::class,
+            NotificationCategorySeeder::class,
+            NotificationSeeder::class,
+            BatchNotificationSeeder::class,
+            NotificationChannelSeeder::class,
+            ChannelNotificationSeeder::class,
+            CourseNotificationSeeder::class,
+            PackageNotificationSeeder::class,
+            NotificationTagSeeder::class,
+            NotificationUserSeeder::class,
+            NotificationsSeeder::class
         ]);
     }
 }
