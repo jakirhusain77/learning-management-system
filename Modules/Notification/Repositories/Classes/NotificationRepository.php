@@ -71,14 +71,14 @@ NotificationRepositoryInterface
                 })
             )
             ->when(
-                !is_null(request('evaluator_id')),
+                !is_null(request('category_id')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->WhereRelation(
-                            'evaluator',
+                            'category',
                             'id',
-                            'LIKE',
-                            '%' . request('evaluator_id') . '%'
+                            '=',
+                            request('category_id')
                         );
                 })
             )
