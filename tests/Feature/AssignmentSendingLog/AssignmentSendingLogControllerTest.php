@@ -79,10 +79,10 @@ class AssignmentSendingLogControllerTest extends TestCase
             'assignment_log_id' => $assignmentLog->id
         ]);
         $response = $this->get(route('assignment-log.get-student-list', $assignmentLog->id));
+        // dd($response->json());
         $response
             ->assertOk()
             ->assertJsonCount(2, 'data');
-        $this->assertEquals('success', $response->json('status'));
     }
 
     

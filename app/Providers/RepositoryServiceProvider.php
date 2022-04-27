@@ -104,6 +104,8 @@ use Modules\EvaluatorCSAT\Repositories\Classes\EvaluatorCSATFormReasonRepository
 use Modules\EvaluatorCSAT\Repositories\Classes\EvaluatorCSATFormReasonMapingRepository;
 use Modules\Evaluator\Repositories\Interfaces\EvaluatorRepositoryInterface;
 use Modules\Evaluator\Repositories\Classes\EvaluatorRepository;
+use Modules\StudentResults\Repositories\Classes\StudentResultsRepository;
+use Modules\StudentResults\Repositories\Interfaces\StudentResultsRepositoryInterface;
 
 class RepositoryServiceProvider extends ServiceProvider
 {
@@ -307,6 +309,11 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             AssignmentLogMappingRepositoryInterface::class,
             AssignmentLogMappingRepository::class
+        );
+
+        $this->app->bind(
+            StudentResultsRepositoryInterface::class,
+            StudentResultsRepository::class
         );
     }
 
