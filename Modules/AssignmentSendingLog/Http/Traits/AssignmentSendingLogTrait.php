@@ -3,6 +3,7 @@
 namespace Modules\AssignmentSendingLog\Http\Traits;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\AssignmentSendingLog\Http\Resources\AssignmentLogMappingListResources;
 use Modules\AssignmentSendingLog\Repositories\Interfaces\AssignmentLogMappingRepositoryInterface;
 use Modules\AssignmentSendingLog\Repositories\Interfaces\AssignmentLogRepositoryInterface;
@@ -23,10 +24,10 @@ trait AssignmentSendingLogTrait
     /**
      * Display a listing of the resource.
      * @param $id
-     * @return JsonResponse
+     * @return AnonymousResourceCollection
      */
-    public function getStudentList($id): JsonResponse
+    public function getStudentList($id): AnonymousResourceCollection
     {
-        return apiResponse(AssignmentLogMappingListResources::collection($this->assignmentLogMappingRepo->getStudentList($id)));
+        return AssignmentLogMappingListResources::collection($this->assignmentLogMappingRepo->getStudentList($id));
     }
 }
