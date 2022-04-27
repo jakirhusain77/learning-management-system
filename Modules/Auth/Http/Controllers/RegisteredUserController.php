@@ -28,7 +28,7 @@ class RegisteredUserController extends Controller
         ]);
 
         $user = User::create([
-            'name' => $request->name,
+            'full_name' => $request->name,
             'email' => $request->email,
             'password' => Hash::make($request->password),
         ]);
@@ -38,7 +38,7 @@ class RegisteredUserController extends Controller
         return $this->apiResponse(
             data: [
                 'email' => $user->email,
-                'name' => $user->name,
+                'name' => $user->full_name,
                 'token' => $user->createToken($user->name)->plainTextToken
             ],
             message: 'User registered successfully'

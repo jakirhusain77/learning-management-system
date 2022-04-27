@@ -5,10 +5,12 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Modules\Assignment\Entities\Assignment;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\Country\Entities\Country;
 use Modules\Course\Entities\Course;
@@ -17,6 +19,7 @@ use Modules\CourseCategory\Entities\CourseCategory;
 use Modules\CourseFaq\Entities\CourseFaq;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
 use Modules\Package\Entities\Package;
+use Modules\Result\Entities\Result;
 use Modules\Topic\Entities\Topic;
 use Modules\User\Entities\UserJobRoleMapping;
 use Spatie\Permission\Traits\HasRoles;
@@ -142,5 +145,13 @@ class User extends Authenticatable
     public function evaluatorcsatclass(): HasMany
     {
         return $this->hasMany(EvaluatorCSATForm::class);
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function evaluator_listing(): HasMany
+    {
+        return $this->hasMany(Result::class, 'evaluator_id');
     }
 }

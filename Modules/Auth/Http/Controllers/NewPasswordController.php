@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
+use App\Models\User;
 
 class NewPasswordController extends Controller
 {
@@ -50,5 +51,41 @@ class NewPasswordController extends Controller
             : throw ValidationException::withMessages([
                 'email' => [__($status)],
             ]);
+    }
+
+    
+    /**
+     * Handle an incoming registration request.
+     *
+     * @param Request $request
+     *
+     * @return JsonResponse
+     */
+    public function update_password(Request $request): JsonResponse
+    {
+        $request->validate([
+            'current_password' => ['required', 'string', 'max:255'],
+            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+        ]);
+
+        if (\Hash::check($request->current_password , auth()->user()->password )) {
+            if (!\Hash::check($request->password , auth()->user()->password)) {
+                $user = User::where('id', auth()->user()->id)->update([
+                    'password' => Hash::make($request->password),
+                ]);
+                $message = 'Password Updated successfully';
+            } else{
+                $message = 'Password Same as Before';
+            }
+        } else{
+                $message = 'Current Password Doesn\'t match';
+
+        }
+
+        return $this->apiResponse(
+            data: [
+                'message' => $message
+            ],
+        );
     }
 }

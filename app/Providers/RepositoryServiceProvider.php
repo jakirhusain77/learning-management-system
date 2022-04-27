@@ -102,6 +102,8 @@ use Modules\EvaluatorCSAT\Repositories\Interfaces\EvaluatorCSATFormReasonMapingR
 use Modules\EvaluatorCSAT\Repositories\Classes\EvaluatorCSATFormRepository;
 use Modules\EvaluatorCSAT\Repositories\Classes\EvaluatorCSATFormReasonRepository;
 use Modules\EvaluatorCSAT\Repositories\Classes\EvaluatorCSATFormReasonMapingRepository;
+use Modules\Evaluator\Repositories\Interfaces\EvaluatorRepositoryInterface;
+use Modules\Evaluator\Repositories\Classes\EvaluatorRepository;
 
 class RepositoryServiceProvider extends ServiceProvider
 {
@@ -291,6 +293,10 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             EvaluatorCSATFormReasonMapingRepositoryInterface::class,
             EvaluatorCSATFormReasonMapingRepository::class
+        );
+        $this->app->bind(
+            EvaluatorRepositoryInterface::class,
+            EvaluatorRepository::class
         );
 
         $this->app->bind(
