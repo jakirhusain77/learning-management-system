@@ -37,6 +37,41 @@ AssignmentLogMappingRepositoryInterface
 
     }
 
+
+     /** 
+     * @param array|string[] $columns
+     * @param array $relations
+     * @param int $count
+     * @param int $assignment_log_id
+     * @return mixed
+     */
+    public function getSuccessfulStudentCount(
+        $assignment_log_id,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed{
+        return $this->searchQueryNew($relations,$assignment_log_id)
+        ->where('sent_status','LIKE','Sent')
+        ->count();
+    }
+
+     /** 
+     * @param array|string[] $columns
+     * @param array $relations
+     * @param int $count
+     * @param int $assignment_log_id
+     * @return mixed
+     */
+    public function getUnsuccessfulStudentCount(
+        $assignment_log_id,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed{
+        return $this->searchQueryNew($relations,$assignment_log_id)
+        ->where('sent_status','LIKE','Not Sent')
+        ->count();
+    }
+
     private function searchQueryNew($relations,$id)
     {
         
