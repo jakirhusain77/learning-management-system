@@ -79,4 +79,12 @@ class StudentAssignment extends Model implements HasMedia
             ->where('status', Result::ACTIVE)
             ->first();
     }
+
+    /**
+     * @return HasMany
+     */
+    public function courseFeaturedAssignmentMapping(): HasMany
+    {
+        return $this->hasMany(CourseFeaturedAssignmentMapping::class, 'assignment_id');
+    }
 }

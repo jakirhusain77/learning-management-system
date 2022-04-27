@@ -24,7 +24,10 @@ class StudentAssignmentController extends Controller
     {
         return StudentAssignmentResource::collection(
             $this->studentAssignmentRepo->allWithSearch()
-        );
+        )->additional(['meta' => [
+            'submitted_assignment' => $this->studentAssignmentRepo->allWithSearchSubmittedCount() ,
+            'created_assignment' => $this->studentAssignmentRepo->allWithSearchCreatedCount()
+        ]]);
     }
 
     /**

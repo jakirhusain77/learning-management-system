@@ -76,36 +76,5 @@ class AssignmentRepository extends BaseRepository implements
             ->update(['status' => Assignment::STATUS_DEACTIVE]);
     }
 
-    /**
-     * @param array $relations
-     * @return mixed
-     */
-    public function allWithSearchSubmittedCount(
-        array $relations = []
-    ): mixed {
-        return $this->searchQuery()
-            ->whereRelation(
-                'studentAssignments',
-                'status',
-                StudentAssignment::STATUS_SUBMITTED
-                )
-            ->count();
-    }
-
-    /**
-     * @param array $relations
-     * @return mixed
-     */
-    public function allWithSearchCreatedCount(
-        array $relations = []
-    ): mixed {
-        return $this->searchQuery()
-            ->whereRelation(
-                'studentAssignments',
-                'status',
-                '!=',
-                StudentAssignment::STATUS_DEACTIVE
-                )
-            ->count();
-    }
+    
 }
