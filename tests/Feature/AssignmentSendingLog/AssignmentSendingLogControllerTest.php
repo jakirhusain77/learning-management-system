@@ -13,8 +13,8 @@ use Tests\TestCase;
 class AssignmentSendingLogControllerTest extends TestCase
 {
     use RefreshDatabase;
-    
-     /**
+
+    /**
      * @test
      */
     public function ItListsAllAssignmentLogInPaginateWay(): void
@@ -26,7 +26,7 @@ class AssignmentSendingLogControllerTest extends TestCase
         $response = $this->get(route('assignment-log.index'));
         $response->assertStatus(200);
         $response->assertOk();
-        
+
     }
 
 
@@ -39,7 +39,7 @@ class AssignmentSendingLogControllerTest extends TestCase
 
         AssignmentLog::factory(5)->create();
 
-       AssignmentLog::factory()->create([
+        AssignmentLog::factory()->create([
             'process_id' => 987547
         ]);
         $data = AssignmentLog::factory()->create([
@@ -47,7 +47,7 @@ class AssignmentSendingLogControllerTest extends TestCase
         ]);
         $response = $this->get(route('assignment-log.index', ['search' => '987547']));
 
-        $response->assertJsonCount(2, 'data');        
+        $response->assertJsonCount(2, 'data');
         $response
             ->assertOk();
 
@@ -68,7 +68,7 @@ class AssignmentSendingLogControllerTest extends TestCase
         $this->assertEquals('success', $response->json('status'));
     }
 
-     /**
+    /**
      * @test
      */
     public function itGivesBackSingleAssignmentLogStudentListing(): void
@@ -79,11 +79,11 @@ class AssignmentSendingLogControllerTest extends TestCase
             'assignment_log_id' => $assignmentLog->id
         ]);
         $response = $this->get(route('assignment-log.get-student-list', $assignmentLog->id));
+        // dd($response->json());
         $response
             ->assertOk()
             ->assertJsonCount(2, 'data');
-        $this->assertEquals('success', $response->json('status'));
     }
 
-    
+
 }

@@ -35,6 +35,10 @@ class AssignmentSendingLogController extends Controller
     {
         return apiResponse([
             'general' => AssignmentLogDetailsResources::make($assignmentLog),
+            'total' => [
+                'successfull' => $this->assignmentLogMappingRepo->getSuccessfulStudentCount($assignmentLog->id),
+                'unsuccessfull' => $this->assignmentLogMappingRepo->getUnsuccessfulStudentCount($assignmentLog->id)
+            ]
         ]);
     }
 

@@ -106,6 +106,8 @@ use Modules\Evaluator\Repositories\Interfaces\EvaluatorRepositoryInterface;
 use Modules\Evaluator\Repositories\Classes\EvaluatorRepository;
 use Modules\Notification\Repositories\Interfaces\NotificationRepositoryInterface;
 use Modules\Notification\Repositories\Classes\NotificationRepository;
+use Modules\StudentResults\Repositories\Classes\StudentResultsRepository;
+use Modules\StudentResults\Repositories\Interfaces\StudentResultsRepositoryInterface;
 
 class RepositoryServiceProvider extends ServiceProvider
 {
@@ -314,6 +316,11 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             NotificationRepositoryInterface::class,
             NotificationRepository::class
+        );
+
+        $this->app->bind(
+            StudentResultsRepositoryInterface::class,
+            StudentResultsRepository::class
         );
     }
 

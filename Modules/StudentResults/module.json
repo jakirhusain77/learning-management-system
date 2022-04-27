@@ -1,0 +1,13 @@
+{
+    "name": "StudentResults",
+    "alias": "studentresults",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\StudentResults\\Providers\\StudentResultsServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

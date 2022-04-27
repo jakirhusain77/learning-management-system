@@ -10,11 +10,13 @@ use Maatwebsite\Excel\Excel;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Course\Repositories\Interfaces\CourseEvaluatorMappingRepositoryInterface;
 use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
+use Modules\Result\Entities\Result;
 use Modules\Result\Exports\ResultExport;
 use Modules\Result\Http\Resources\EvaluatorDetailsResource;
 use Modules\Result\Http\Resources\ResultCourseEvaluatorMappingResourse;
 use Modules\Result\Repositories\Interfaces\ResultExerciseScoreRepositoryInterface;
 use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
+use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 
 trait ResultTrait
@@ -53,32 +55,19 @@ trait ResultTrait
 
     public function createResult($request)
     {
+        $this->validateCreateRequest($request->all());
+
         return DB::transaction(function () use ($request) {
-            $file = $request->file('submitted_file');
-
-            // Generate a file name with extension
-            $fileName =
-                'file_' .
-                auth()->user()->id .
-                time() .
-                '.' .
-                $file->getClientOriginalExtension();
-
-            // Save the file
-            $path = $file->storePubliclyAs('assignments/files', $fileName);
             $request->request->add([
-                'submitted_date' => today()->format('Y-m-d')
+                'submitted_date' => today()->format('Y-m-d'),
+                'evaluation_date' => today()
+                    ->addDays(7)
+                    ->format('Y-m-d')
             ]);
-            $request->request->add([
-                'evaluation_date' => today()->format('Y-m-d')
-            ]);
-            $request->request->add(['submitted_file' => $path]);
             $result = $this->resultRepo->create(
                 $request->only([
                     'student_id',
                     'assignment_id',
-                    'plagiarism_result',
-                    'plagiarism_result_file',
                     'submitted_date',
                     'submitted_file',
                     'evaluation_date'
@@ -114,9 +103,35 @@ trait ResultTrait
                     'serial_number' => $i + 1
                 ]);
             }
-
+            if (
+                $request->has('plagiarism_result') &&
+                $request['plagiarism_result'] > 40
+            ) {
+                $result->update(['status' => Result::RESUBMIT]);
+                $result->student_assignment()->update([
+                    'status' => StudentAssignment::STATUS_RESUBMITTED
+                ]);
+            }
             return $result;
         });
+    }
+
+    /**
+     * @param array $data
+     * @return array
+     */
+    protected function validateCreateRequest(array $data): array
+    {
+        return Validator::make($data, [
+            'student_id' => ['required', 'exists:students,id'],
+            'assignment_id' => ['required', 'exists:student_assignments,id'],
+            'plagiarism_result' => ['nullable', 'integer', 'min:1', 'max:100'],
+            'plagiarism_result_file' => [
+                'required_with:plagiarism_result',
+                'url'
+            ],
+            'submitted_file' => ['required', 'url']
+        ])->validate();
     }
 
     /**

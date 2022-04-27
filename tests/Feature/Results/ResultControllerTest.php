@@ -109,9 +109,10 @@ class ResultControllerTest extends TestCase
     {
         Sanctum::actingAs(User::factory()->create());
         $studentAssignment = StudentAssignment::factory()->create();
+        $studentAssignment1 = StudentAssignment::factory()->create();
         Result::factory()
             ->count(3)
-            ->create();
+            ->create(['assignment_id' => $studentAssignment1->id]);
         Result::factory()->create(['assignment_id' => $studentAssignment->id]);
         $response = $this->get(
             route('results.index', [
@@ -646,12 +647,11 @@ class ResultControllerTest extends TestCase
             'assignment_id' => $assignment->id,
             'plagiarism_result' => 99,
             'plagiarism_result_file' => 'https://google.com',
-            'submitted_file' => UploadedFile::fake()->create('file.pdf')
+            'submitted_file' => 'https://google.com/files'
         ]);
 
         $response->assertStatus(201);
         $this->assertNotNull($response->json('data.result'));
-        Storage::disk()->assertExists('/assignments/files');
         $this->assertDatabaseCount('results', 1);
         $this->assertDatabaseCount(
             'result_exercise_scores',
@@ -670,7 +670,9 @@ class ResultControllerTest extends TestCase
             $response->json('data.result.submitted_date')
         );
         $this->assertEquals(
-            today()->format('Y-m-d'),
+            today()
+                ->addDays(7)
+                ->format('Y-m-d'),
             $response->json('data.result.evaluation_date')
         );
         $this->assertEquals('success', $response->json('status'));
@@ -835,7 +837,13 @@ class ResultControllerTest extends TestCase
 
         $response = $this->post(route('results.assign-evaluator-round-robin'), [
             'evaluator_id' => [$user2->id, $user3->id],
-            'result_id' =>[$result1->id,$result2->id,$result3->id,$result4->id,$result5->id]
+            'result_id' => [
+                $result1->id,
+                $result2->id,
+                $result3->id,
+                $result4->id,
+                $result5->id
+            ]
         ]);
         $response->assertOk();
         $response->assertJsonCount(1, 'data');
