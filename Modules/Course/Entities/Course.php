@@ -173,4 +173,12 @@ class Course extends Model
     {
         return $this->hasMany(ClassCourseMapping::class, 'course_id');
     }
+
+    /**
+     * @return HasMany
+     */
+    public function courseFeaturedAssignmentMapping(): HasMany
+    {
+        return $this->hasMany(CourseFeaturedAssignmentMapping::class, 'course_id');
+    }
 }

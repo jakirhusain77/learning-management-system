@@ -13,7 +13,10 @@ use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
 use Modules\Result\Entities\Result;
 use Modules\Result\Exports\ResultExport;
 use Modules\Result\Http\Resources\EvaluatorDetailsResource;
+use Modules\Result\Http\Resources\ReasultFeatureResource;
 use Modules\Result\Http\Resources\ResultCourseEvaluatorMappingResourse;
+use Modules\Result\Http\Resources\ResultResource;
+use Modules\Result\Repositories\Interfaces\CourseFeaturedAssignmentMappingRepositoryInterface;
 use Modules\Result\Repositories\Interfaces\ResultExerciseScoreRepositoryInterface;
 use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
 use Modules\StudentAssignment\Entities\StudentAssignment;
@@ -26,6 +29,7 @@ trait ResultTrait
     private UserRepositoryInterface $userRepo;
     private CourseRepositoryInterface $courseRepo;
     private CourseEvaluatorMappingRepositoryInterface $courseEvaluatorMappingRepo;
+    private CourseFeaturedAssignmentMappingRepositoryInterface $courseFeaturedAssignmentMappingRepo;
     private Excel $excel;
 
     public function __construct(
@@ -34,6 +38,7 @@ trait ResultTrait
         UserRepositoryInterface $userRepo,
         CourseRepositoryInterface $courseRepo,
         CourseEvaluatorMappingRepositoryInterface $courseEvaluatorMappingRepo,
+        CourseFeaturedAssignmentMappingRepositoryInterface $courseFeaturedAssignmentMappingRepo,
         Excel $excel
     ) {
         $this->resultRepo = $resultRepo;
@@ -41,6 +46,7 @@ trait ResultTrait
         $this->userRepo = $userRepo;
         $this->courseRepo = $courseRepo;
         $this->courseEvaluatorMappingRepo = $courseEvaluatorMappingRepo;
+        $this->courseFeaturedAssignmentMappingRepo = $courseFeaturedAssignmentMappingRepo;
         $this->excel = $excel;
     }
 
@@ -272,4 +278,51 @@ trait ResultTrait
 
         return apiResponse([$response], 'Successfully', 200);
     }
+
+    /**
+     * @param Result $result
+     * @return mixed
+     */
+    public function addToFeatureList(Result $result): mixed
+    {   
+        $course = $result->student_assignment->enrollment->course->only('id');
+        $assignment_id = $result->assignment_id;
+        $topic = $result->student_assignment->assignment->topic->only('id');
+
+
+        $getCount = $this->courseFeaturedAssignmentMappingRepo->checkFeatureAlreadyDone($topic['id']);
+        $fetchFeaturedResult = $this->courseFeaturedAssignmentMappingRepo->getDuplicatFeatureResultId($topic['id']);
+        if($fetchFeaturedResult != '[]'){
+            $this->resultRepo->update($fetchFeaturedResult[0]->result_id,[
+                'feature_assignment' => 0
+            ]); 
+
+            $updateFeature = $this->courseFeaturedAssignmentMappingRepo->update($fetchFeaturedResult[0]->id,[
+                'result_id' => $result->id,
+                'assignment_id' => $assignment_id,
+                'created_by' => auth()->user()->id
+            ]);
+
+            return apiResponse($updateFeature,'Successfully Added',200);
+        }
+
+
+        $update = $this->resultRepo->update($result->id,[
+            'feature_assignment' => 1
+        ]);
+
+        $add = $this->courseFeaturedAssignmentMappingRepo->create([
+            'course_id' => $course['id'],
+            'result_id' => $result->id,
+            'assignment_id' => $assignment_id,
+            'status' => 1,
+            'created_by' => auth()->user()->id,
+            'topic_id' => $topic['id']
+        ]);
+
+        return apiResponse($add,'Successfully Added',200);
+
+    }
+
+
 }
