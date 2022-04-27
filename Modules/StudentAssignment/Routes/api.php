@@ -9,6 +9,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             StudentAssignmentController::class,
             'submit'
         ])->name('student-assignments.submit');
+        Route::put('/student-assignments/{student_assignment}/re-submit', [
+            StudentAssignmentController::class,
+            're_submit'
+        ])->name('student-assignments.re-submit');
         Route::post('/student-assignments/import', [
             StudentAssignmentController::class,
             'import'

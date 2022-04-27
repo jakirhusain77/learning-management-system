@@ -11,10 +11,12 @@ use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
 use Modules\Result\Database\factories\ResultFactory;
 use Modules\Student\Entities\Student;
 use Modules\StudentAssignment\Entities\StudentAssignment;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
-class Result extends Model
+class Result extends Model implements HasMedia
 {
-    use HasFactory;
+    use HasFactory, InteractsWithMedia;
 
     public const ACTIVE = 1;
     public const PENDING = 2;

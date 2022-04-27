@@ -4,6 +4,7 @@ namespace Tests\Feature\StudentAssignments;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\UploadedFile;
 use Laravel\Sanctum\Sanctum;
 use Modules\Assignment\Entities\Assignment;
 use Modules\AssignmentTag\Entities\Tag;
@@ -11,6 +12,7 @@ use Modules\Course\Entities\Course;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Package\Entities\Package;
+use Modules\Result\Entities\Result;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\Topic\Entities\Topic;
 use Tests\TestCase;
@@ -284,6 +286,83 @@ class StudentAssignmentControllerTest extends TestCase
         $this->assertEquals('success', $response->json('status'));
         $this->assertEquals(
             'Student Assignments created successfully',
+            $response->json('message')
+        );
+    }
+
+    /**
+     * @test
+     */
+    public function itCheckThatStudentAssignmentCanBeSubmitted(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $studentAssignment = StudentAssignment::factory()->create();
+        $response = $this->post(
+            route('student-assignments.submit', $studentAssignment->id),
+            [
+                'file' => UploadedFile::fake()->create('file.docx')
+            ]
+        );
+        $response->assertStatus(201);
+        $this->assertDatabaseCount('results', 1);
+        $this->assertEquals('success', $response->json('status'));
+        $this->assertEquals(
+            StudentAssignment::STATUS_SUBMITTED,
+            $studentAssignment->fresh()->status
+        );
+        $this->assertEquals(
+            'Assignment submitted successfully',
+            $response->json('message')
+        );
+    }
+
+    /**
+     * @test
+     */
+    public function itCheckThatAlreadySubmittedStudentAssignmentCanNotBeSubmittedAgain(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $studentAssignment = StudentAssignment::factory()->create([
+            'status' => StudentAssignment::STATUS_SUBMITTED
+        ]);
+        $response = $this->post(
+            route('student-assignments.submit', $studentAssignment->id),
+            [
+                'file' => UploadedFile::fake()->create('file.docx')
+            ]
+        );
+        $response->assertStatus(403);
+        $this->assertEquals(
+            'Can not submit an already submitted assignment',
+            $response->json('message')
+        );
+    }
+
+    /**
+     * @test
+     */
+    public function itCheckThatStudentAssignmentStatusCanBeChangedToReSubmit(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $studentAssignment = StudentAssignment::factory()
+            ->has(Result::factory())
+            ->create(['status' => StudentAssignment::STATUS_SUBMITTED]);
+        $response = $this->put(
+            route('student-assignments.re-submit', $studentAssignment->id)
+        );
+        $response->assertStatus(200);
+        $this->assertDatabaseCount('results', 1);
+        $this->assertEquals('success', $response->json('status'));
+        $this->assertEquals(
+            StudentAssignment::STATUS_ACTIVE,
+            $studentAssignment->fresh()->status
+        );
+        $this->assertEquals(
+            Result::RESUBMIT,
+            $studentAssignment->fresh()->results[0]->status
+        );
+        $this->assertEquals(
+            'Assignment status changed to re-submit successfully',
             $response->json('message')
         );
     }

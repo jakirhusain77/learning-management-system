@@ -6,16 +6,21 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\Result\Entities\Result;
 use Modules\StudentAssignment\Database\factories\StudentAssignmentFactory;
+use Spatie\MediaLibrary\HasMedia;
+use Spatie\MediaLibrary\InteractsWithMedia;
 
-class StudentAssignment extends Model
+class StudentAssignment extends Model implements HasMedia
 {
-    use HasFactory;
+    use HasFactory, InteractsWithMedia;
 
     public const STATUS_ACTIVE = 1;
     public const STATUS_SUBMITTED = 3;
+    public const STATUS_RESUBMITTED = 4;
     public const STATUS_PENDING = 2;
     public const STATUS_DEACTIVE = 0;
     protected $guarded = [];
@@ -55,5 +60,23 @@ class StudentAssignment extends Model
     public function enrollment(): BelongsTo
     {
         return $this->belongsTo(Enrollment::class);
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function results(): HasMany
+    {
+        return $this->hasMany(Result::class, 'assignment_id');
+    }
+
+    /**
+     * @return Model|null
+     */
+    public function active_result(): ?Model
+    {
+        return $this->results()
+            ->where('status', Result::ACTIVE)
+            ->first();
     }
 }
