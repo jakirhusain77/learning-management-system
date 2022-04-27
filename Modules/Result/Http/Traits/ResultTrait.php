@@ -11,10 +11,8 @@ use Modules\Assignment\Entities\Assignment;
 use Modules\Course\Repositories\Interfaces\CourseEvaluatorMappingRepositoryInterface;
 use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
 use Modules\Result\Exports\ResultExport;
-use Modules\Result\Http\Controllers\ResultController;
 use Modules\Result\Http\Resources\EvaluatorDetailsResource;
 use Modules\Result\Http\Resources\ResultCourseEvaluatorMappingResourse;
-use Modules\Result\Http\Resources\ResultResource;
 use Modules\Result\Repositories\Interfaces\ResultExerciseScoreRepositoryInterface;
 use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
@@ -122,29 +120,6 @@ trait ResultTrait
     }
 
     /**
-     * @param $evaluator_id
-     * @return mixed
-     */
-    public function getEvaluatorPendingDetails($evaluator_id): mixed
-    {
-        $data['evaluator'] = EvaluatorDetailsResource::make(
-            $this->userRepo->findById($evaluator_id)
-        );
-        $data[
-            'pending_assignment'
-        ] = $this->resultRepo->getEvaluatorPendingAssignment($evaluator_id);
-        $data[
-            'backlog_assignment'
-        ] = $this->resultRepo->getEvaluatorBacklogAssignment($evaluator_id);
-
-        $data[
-            'total_assignment'
-        ] = $this->resultRepo->getEvaluatorTotalAssignment($evaluator_id);
-
-        return $data;
-    }
-
-    /**
      * @param $course_id
      * @return JsonResponse
      */
@@ -182,6 +157,29 @@ trait ResultTrait
     }
 
     /**
+     * @param $evaluator_id
+     * @return mixed
+     */
+    public function getEvaluatorPendingDetails($evaluator_id): mixed
+    {
+        $data['evaluator'] = EvaluatorDetailsResource::make(
+            $this->userRepo->findById($evaluator_id)
+        );
+        $data[
+            'pending_assignment'
+        ] = $this->resultRepo->getEvaluatorPendingAssignment($evaluator_id);
+        $data[
+            'backlog_assignment'
+        ] = $this->resultRepo->getEvaluatorBacklogAssignment($evaluator_id);
+
+        $data[
+            'total_assignment'
+        ] = $this->resultRepo->getEvaluatorTotalAssignment($evaluator_id);
+
+        return $data;
+    }
+
+    /**
      * @param $result_id
      * @param Request $request
      * @return JsonResponse
@@ -206,7 +204,7 @@ trait ResultTrait
             if ($update) {
                 return apiResponse(
                     [$update],
-                    'All pending Assignments assigned to new Evaluator sucessfully',
+                    'All pending Assignments assigned to new Evaluator successfully',
                     200
                 );
             }
@@ -219,7 +217,7 @@ trait ResultTrait
         if ($update) {
             return apiResponse(
                 [$update],
-                'Assignment assigned to new Evaluator sucessfully',
+                'Assignment assigned to new Evaluator successfully',
                 200
             );
         }
@@ -235,7 +233,11 @@ trait ResultTrait
     {
         Validator::make($request->all(), [
             'evaluator_id' => ['required', 'array', 'exists:users,id'],
-            'result_id' => ['required_without:current_cond', 'array', 'exists:results,id'],
+            'result_id' => [
+                'required_without:current_cond',
+                'array',
+                'exists:results,id'
+            ],
             'current_cond' => ['required_without:result_id']
         ])->validate();
 
@@ -243,18 +245,16 @@ trait ResultTrait
         $i = 0;
         $response = [];
 
-        foreach($request['result_id'] as $res => $val){
+        foreach ($request['result_id'] as $res => $val) {
             $evalIndex = $i % $totalEvaluator;
-            $updateArray = array(
-                'evaluator_id' => $request['evaluator_id'][$evalIndex],
-            );
-            $response[] = $this->resultRepo->update($val,$updateArray);
+            $updateArray = [
+                'evaluator_id' => $request['evaluator_id'][$evalIndex]
+            ];
+            $response[] = $this->resultRepo->update($val, $updateArray);
 
             $i++;
         }
 
-
-
-        return apiResponse([$response], 'Successfull', 200);
+        return apiResponse([$response], 'Successfully', 200);
     }
 }
