@@ -34,4 +34,20 @@ interface StudentAssignmentRepositoryInterface
      * @return int
      */
     public function deleteMultipleWhereStatusIsNotSubmitted(array $ids): int;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchSubmittedCount(
+        array $relations = []
+    ): mixed;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchCreatedCount(
+        array $relations = []
+    ): mixed;
 }

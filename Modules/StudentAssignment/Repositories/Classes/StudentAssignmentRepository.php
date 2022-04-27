@@ -211,4 +211,35 @@ class StudentAssignmentRepository extends BaseRepository implements
             ->whereIn('id', $ids)
             ->delete();
     }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchSubmittedCount(
+        array $relations = []
+    ): mixed {
+        return $this->searchQuery()
+            ->where(
+                'status',
+                StudentAssignment::STATUS_SUBMITTED
+                )
+            ->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchCreatedCount(
+        array $relations = []
+    ): mixed {
+        return $this->searchQuery()
+            ->where(
+                'status',
+                '!=',
+                StudentAssignment::STATUS_DEACTIVE
+                )
+            ->count();
+    }
 }

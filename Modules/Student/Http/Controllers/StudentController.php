@@ -41,7 +41,14 @@ class StudentController extends Controller
 
         return StudentIndexResource::collection(
             $this->studentRepo->allWithSearch($data['data'] ?? [])
-        );
+        )->additional(['meta' => [
+            'active_student' => $this->studentRepo->allWithSearchActiveCount(
+                $data['data'] ?? []
+            ),
+            'deactive_student' => $this->studentRepo->allWithSearchDeactiveCount(
+                $data['data'] ?? []
+            )
+        ]]);
     }
 
     /**
