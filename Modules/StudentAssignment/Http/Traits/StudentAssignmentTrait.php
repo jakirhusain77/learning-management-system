@@ -13,6 +13,7 @@ use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
+use Modules\Result\Entities\Result;
 use Modules\Result\Http\Controllers\ResultController;
 use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
 use Modules\StudentAssignment\Entities\StudentAssignment;
@@ -254,26 +255,82 @@ trait StudentAssignmentTrait
         ]);
     }
 
+    /**
+     * @param SubmitStudentAssignmentRequest $request
+     * @param StudentAssignment $studentAssignment
+     * @return JsonResponse
+     * @throws Throwable
+     */
     public function submit(
         SubmitStudentAssignmentRequest $request,
         StudentAssignment $studentAssignment
-    ) {
+    ): JsonResponse {
+        if (
+            $studentAssignment->status === StudentAssignment::STATUS_SUBMITTED
+        ) {
+            return apiResponse(
+                [],
+                'Can not submit an already submitted assignment',
+                'error',
+                403
+            );
+        }
         $request->request->add([
-            'student_id' => $studentAssignment->enrollment->student_id
-        ]);
-        $request->request->add([
+            'student_id' => $studentAssignment->enrollment->student_id,
             'assignment_id' => $studentAssignment->id
         ]);
 
         DB::transaction(function () use ($request, $studentAssignment) {
             $studentAssignment->update([
-                'submit_counter' => $studentAssignment->submit_counter + 1
+                'submit_counter' => $studentAssignment->submit_counter + 1,
+                'status' => StudentAssignment::STATUS_SUBMITTED
             ]);
-
+            $studentAssignment
+                ->addMediaFromRequest('file')
+                ->toMediaCollection();
+            $request->request->add([
+                'submitted_file' => $studentAssignment->getFirstMedia()
+                    ?->getUrl()
+            ]);
             app(ResultController::class)->createResult($request);
         });
 
-        return apiResponse([], 'Assignment submitted successfully');
+        return apiResponse(
+            [],
+            'Assignment submitted successfully',
+            statusCode: 201
+        );
+    }
+
+    /**
+     * @param SubmitStudentAssignmentRequest $request
+     * @param StudentAssignment $studentAssignment
+     * @return JsonResponse
+     * @throws Throwable
+     */
+    public function re_submit(
+        StudentAssignment $studentAssignment
+    ): JsonResponse {
+        if (
+            $studentAssignment->status !== StudentAssignment::STATUS_SUBMITTED
+        ) {
+            return apiResponse(
+                [],
+                'Can not re-submit a non submitted assignment',
+                'error',
+                403
+            );
+        }
+        $studentAssignment->results()->update(['status' => Result::RESUBMIT]);
+
+        $studentAssignment->update([
+            'status' => StudentAssignment::STATUS_ACTIVE
+        ]);
+
+        return apiResponse(
+            [],
+            'Assignment status changed to re-submit successfully'
+        );
     }
 
     /**
