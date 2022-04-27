@@ -4,6 +4,7 @@ namespace Modules\Notification\Entities;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Modules\Notification\Database\factories\NotificationsFactory;
 
 class Notifications extends Model
 {
@@ -15,6 +16,6 @@ class Notifications extends Model
     
     protected static function newFactory()
     {
-        return \Modules\Notification\Database\factories\NotificationsFactory::new();
+        return NotificationsFactory::new();
     }
 }
