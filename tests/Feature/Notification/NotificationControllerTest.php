@@ -6,7 +6,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Foundation\Testing\WithFaker;
 use Laravel\Sanctum\Sanctum;
-use Modules\Result\Entities\Result;
+use Modules\Notification\Entities\Notification;
 use Tests\TestCase;
 
 class NotificationControllerTest extends TestCase
@@ -16,15 +16,17 @@ class NotificationControllerTest extends TestCase
     /**
      * @test
      */
-    // public function itChecksEvaluatorListingData(): void
-    // {
-    //     Sanctum::actingAs(User::factory()->create());
+    public function itChecksNotificationListingData(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
 
-    //     $Evaluator = User::factory()->create();
-    //     $Result = Result::factory()->create();
-    //     $response = $this->get(route('evaluator.index'));
+        $user = User::factory()->create();
+        $notification = Notification::factory()->create();
+        $response = $this->get(route('notification'));
 
-    //     $response->assertStatus(200);
+        dd($response);
 
-    // }
+        $response->assertStatus(200);
+
+    }
 }
