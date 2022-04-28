@@ -1,0 +1,13 @@
+{
+    "name": "CourseCompletionMaster",
+    "alias": "coursecompletionmaster",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\CourseCompletionMaster\\Providers\\CourseCompletionMasterServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

@@ -31,6 +31,7 @@
     "EvaluatorCSAT": true,
     "Evaluator": true,
     "AssignmentSendingLog": true,
-    "Notification": true,
-    "StudentResults": true
+    "StudentResults": true,
+    "CourseCompletionMaster": true,
+    "Notification": true
 }
