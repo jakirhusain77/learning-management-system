@@ -97,6 +97,16 @@ class StudentRepository extends BaseRepository implements
         return $this->model
             ::query()
             ->when(
+                !is_null(request('student_id')),
+                fn(Builder $builder) => $builder->where(function ($query){
+                    $query
+                        ->Where(
+                            'id',
+                            request('student_id')
+                        );
+                })
+            )
+            ->when(
                 !is_null(request('course_id')) &&
                     $this->checkCourseIds(request('course_id')),
                 fn(Builder $builder) => $builder->whereHas(
