@@ -45,7 +45,17 @@ class EvaluatorResource extends JsonResource
                         '-' . 7 . ' day'
                     )
                 ) . ' 23:59:59'
-            )->where('is_email_sent', '=', 0))
+            )->where('is_email_sent', '=', 0)),
+            // 'backlog_assignments_percentage' => number_format((count($this->evaluator_listing->where(
+            //     'submitted_date',
+            //     '<=',
+            //     date(
+            //         'Y-m-d',
+            //         strtotime(
+            //             '-' . 7 . ' day'
+            //         )
+            //     ) . ' 23:59:59'
+            // )->where('is_email_sent', '=', 0)) / count($this->evaluator_listing)) * 100, 2) . "%"
         ];
     }
 }

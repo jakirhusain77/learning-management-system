@@ -28,18 +28,4 @@ interface EvaluatorRepositoryInterface
         array $columns = ['*'],
         array $relations = []
     ): Collection;
-
-    /**
-     * @param array|string[] $columns
-     * @param array $relations
-     * @param int $count
-     * @return LengthAwarePaginator
-     */
-    public function getEvaluator(
-        array $columns = ['*'],
-        array $relations = [],
-        int $count = 15
-    ): LengthAwarePaginator;
-    
-
 }

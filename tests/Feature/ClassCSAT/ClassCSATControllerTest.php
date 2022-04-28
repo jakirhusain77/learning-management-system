@@ -45,14 +45,6 @@ class ClassCSATControllerTest extends TestCase
         $response = $this->get(route('class-csat.questions'));
         $response->assertStatus(200);
         $response->assertOk();
-        // $response->assertJsonCount(11, 'data.allData');
-        // $this->assertNotNull($response->json('data.countDetractor'));
-        // $this->assertNotNull($response->json('data.countPassive'));
-        // $this->assertNotNull($response->json('data.countPro'));
-        // $this->assertNotNull($response->json('data.nps'));
-        // $this->assertNotNull($response->json('data.responseCode'));
-        // $this->assertNotNull($response->json('data.totalEligible'));
-        // $this->assertNotNull($response->json('data.totalSubmitted'));
     }
 
     /**
@@ -67,13 +59,5 @@ class ClassCSATControllerTest extends TestCase
         $response = $this->get(route('class-csat.graph_index'));
         $response->assertStatus(200);
         $response->assertOk();
-        // $response->assertJsonCount(11, 'data.allData');
-        // $this->assertNotNull($response->json('data.countDetractor'));
-        // $this->assertNotNull($response->json('data.countPassive'));
-        // $this->assertNotNull($response->json('data.countPro'));
-        // $this->assertNotNull($response->json('data.nps'));
-        // $this->assertNotNull($response->json('data.responseCode'));
-        // $this->assertNotNull($response->json('data.totalEligible'));
-        // $this->assertNotNull($response->json('data.totalSubmitted'));
     }
 }
