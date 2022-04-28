@@ -39,24 +39,6 @@ EvaluatorRepositoryInterface
     }
 
     /**
-     * @param array|string[] $columns
-     * @param array $relations
-     * @param int $count
-     * @return LengthAwarePaginator
-     */
-    public function getEvaluator(
-        array $columns = ['*'],
-        array $relations = [],
-        int $count = 15
-    ): LengthAwarePaginator
-    {
-        return $this->model
-            ::with("roles")->whereHas("roles", function($q) {
-                $q->where("name", "evaluator");
-            })->paginate($count, $columns);
-    }
-
-    /**
      * @param array $columns
      * @param array $relations
      * @return Collection
@@ -141,16 +123,6 @@ EvaluatorRepositoryInterface
                     ) . ' 23:59:59'
                 )
             )
-            // ->when(
-            //     !is_null(request('current_date_range')),
-            //     fn(Builder $builder) => $builder->whereBetween('created_at', [
-            //         date(
-            //             'Y-m-d',
-            //             strtotime('-' . request('current_date_range') . ' day')
-            //         ),
-            //         date('Y-m-d')." 23:59:59"
-            //     ])
-            // )
             ->with("roles")->whereHas("roles", function($q) {
                 $q->where("name", "evaluator");
             })

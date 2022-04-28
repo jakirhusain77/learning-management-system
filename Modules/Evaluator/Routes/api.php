@@ -8,10 +8,6 @@ Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
     ->group(function () {
         
-        Route::get('search_filter', [
-            EvaluatorController::class,
-            'search_filter'
-        ])->name('evaluator.search_filter');
         Route::get('/evaluator/export', [
             EvaluatorController::class,
             'export'

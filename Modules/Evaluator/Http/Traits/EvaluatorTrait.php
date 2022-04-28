@@ -23,16 +23,6 @@ trait EvaluatorTrait{
         $this->excel = $excel;
     }
 
-    /**
-     * @return AnonymousResourceCollection
-     */
-    public function search_filter(): AnonymousResourceCollection
-    {
-        return EvaluatorResource::collection(
-            $this->EvaluatorRepository->allWithSearch()
-        );
-    }
-
     public function export()
     {
         
