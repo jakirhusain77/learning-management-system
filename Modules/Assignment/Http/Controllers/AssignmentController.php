@@ -121,7 +121,12 @@ class AssignmentController extends Controller
                     'updated_by'
                 ])
             );
-            if ($request->has('topic_content')) {
+
+            if (!$request->has('topic_content')) {
+                $this->topicDocDetailRepo->deleteAllRecordsWithId(
+                    $assignment->topic_id
+                );
+            } else {
                 $this->topicDocDetailRepo->deleteAllRecordsWithId(
                     $assignment->topic_id
                 );
@@ -130,7 +135,7 @@ class AssignmentController extends Controller
                         'topic_id' => $assignment->topic_id,
                         'title' => $docDetail['title'],
                         'link' => $docDetail['link'],
-                        'note' => $docDetail['link'],
+                        'note' => $docDetail['note'],
                         'created_by' => auth()->user()->id,
                         'updated_by' => auth()->user()->id
                     ]);
