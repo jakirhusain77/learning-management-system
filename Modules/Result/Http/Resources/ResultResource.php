@@ -6,6 +6,8 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
+use Modules\Assignment\Http\Resources\AssignmentResource;
+use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Result\Entities\Result;
 use Modules\Student\Http\Resources\StudentResource;
 use Modules\StudentAssignment\Entities\StudentAssignment;
@@ -55,8 +57,21 @@ class ResultResource extends JsonResource
                     ];
                 }
             ),
-            'student_assignment' => StudentAssignmentResource::make(
-                $this->student_assignment
+            'student_assignment' => $this->student_assignment->only(
+                'id',
+                'enrollment_id',
+                'assignment_id',
+                'submission_last_date',
+                'submit_counter',
+                'status',
+                'number_of_exercises',
+                'mandatory'
+            ),
+            'enrollment' => EnrollmentResource::make(
+                $this->student_assignment->enrollment
+            ),
+            'assignment' => AssignmentResource::make(
+                $this->student_assignment->assignment
             ),
             'student' => StudentResource::make($this->student),
             'result_scores' => ResultExerciseScoresResource::collection(
