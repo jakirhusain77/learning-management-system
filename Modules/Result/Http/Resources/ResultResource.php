@@ -27,12 +27,19 @@ class ResultResource extends JsonResource
                     'evaluator_id',
                     'assignment_id',
                     'status',
+                    'is_email_sent',
                     'student_id'
                 ])
             ),
+            'is_email_sent' =>
+                $this->is_email_sent === Result::EMAIL_SENT ? 'Yes' : 'No',
             'status' => $this->checkTheStatus(
                 $this->status,
                 $this->evaluation_date
+            ),
+            'marks_deduction' => $this->calculateMarksDeduction(
+                $this->student_assignment->submission_last_date,
+                $this->submitted_date
             ),
             'evaluator' => $this->evaluator?->only(
                 'id',
@@ -48,15 +55,8 @@ class ResultResource extends JsonResource
                     ];
                 }
             ),
-            'student_assignment' => $this->student_assignment->only(
-                'id',
-                'enrollment_id',
-                'assignment_id',
-                'submission_last_date',
-                'submit_counter',
-                'status',
-                'number_of_exercises',
-                'mandatory'
+            'student_assignment' => StudentAssignmentResource::make(
+                $this->student_assignment
             ),
             'student' => StudentResource::make($this->student),
             'result_scores' => ResultExerciseScoresResource::collection(
@@ -78,5 +78,39 @@ class ResultResource extends JsonResource
         }
 
         return 'Submitted';
+    }
+
+    /**
+     * @param $lastSubmissionDate
+     * @param $submittedDate
+     * @return float|int
+     */
+    private function calculateMarksDeduction(
+        $lastSubmissionDate,
+        $submittedDate
+    ): float|int {
+        $lastSubmissionDate = Carbon::make($lastSubmissionDate);
+        $submittedDate = Carbon::make($submittedDate);
+        if ($submittedDate->gt($lastSubmissionDate)) {
+            if ($submittedDate->diffInDays($lastSubmissionDate) === 1) {
+                return 0.5;
+            }
+            if ($submittedDate->diffInDays($lastSubmissionDate) === 2) {
+                return 1;
+            }
+            if ($submittedDate->diffInDays($lastSubmissionDate) === 3) {
+                return 1.5;
+            }
+            if ($submittedDate->diffInDays($lastSubmissionDate) === 4) {
+                return 2;
+            }
+            if ($submittedDate->diffInDays($lastSubmissionDate) === 5) {
+                return 2.5;
+            }
+            if ($submittedDate->diffInDays($lastSubmissionDate) > 5) {
+                return 3;
+            }
+        }
+        return 0;
     }
 }
