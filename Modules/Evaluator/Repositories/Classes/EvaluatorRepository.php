@@ -131,7 +131,6 @@ EvaluatorRepositoryInterface
 
     private function formatDate($date){
         return date("Y-m-d", strtotime($date));
-        // return DateTime::createFromFormat('d-m-Y', $date)->format('Y-m-d');
     }
 
 }
