@@ -70,5 +70,13 @@ interface ResultRepositoryInterface
      * @param $new_evaluator_id
      * @return mixed
      */
-    public function assignEvaluatorSingle($formar_evaluator_id , $new_evaluator_id): mixed;
+    public function assignEvaluatorSingle(
+        $formar_evaluator_id,
+        $new_evaluator_id
+    ): mixed;
+
+    /**
+     * @return Collection
+     */
+    public function resultsForZipDownload(): Collection;
 }

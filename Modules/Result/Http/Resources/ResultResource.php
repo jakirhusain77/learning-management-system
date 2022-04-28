@@ -6,6 +6,8 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
+use Modules\Assignment\Http\Resources\AssignmentResource;
+use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Result\Entities\Result;
 use Modules\Student\Http\Resources\StudentResource;
 use Modules\StudentAssignment\Entities\StudentAssignment;
@@ -27,12 +29,19 @@ class ResultResource extends JsonResource
                     'evaluator_id',
                     'assignment_id',
                     'status',
+                    'is_email_sent',
                     'student_id'
                 ])
             ),
+            'is_email_sent' =>
+                $this->is_email_sent === Result::EMAIL_SENT ? 'Yes' : 'No',
             'status' => $this->checkTheStatus(
                 $this->status,
                 $this->evaluation_date
+            ),
+            'marks_deduction' => $this->calculateMarksDeduction(
+                $this->student_assignment->submission_last_date,
+                $this->submitted_date
             ),
             'evaluator' => $this->evaluator?->only(
                 'id',
@@ -58,6 +67,12 @@ class ResultResource extends JsonResource
                 'number_of_exercises',
                 'mandatory'
             ),
+            'enrollment' => EnrollmentResource::make(
+                $this->student_assignment->enrollment
+            ),
+            'assignment' => AssignmentResource::make(
+                $this->student_assignment->assignment
+            ),
             'student' => StudentResource::make($this->student),
             'result_scores' => ResultExerciseScoresResource::collection(
                 $this->resultExerciseScores
@@ -78,5 +93,39 @@ class ResultResource extends JsonResource
         }
 
         return 'Submitted';
+    }
+
+    /**
+     * @param $lastSubmissionDate
+     * @param $submittedDate
+     * @return float|int
+     */
+    private function calculateMarksDeduction(
+        $lastSubmissionDate,
+        $submittedDate
+    ): float|int {
+        $lastSubmissionDate = Carbon::make($lastSubmissionDate);
+        $submittedDate = Carbon::make($submittedDate);
+        if ($submittedDate->gt($lastSubmissionDate)) {
+            if ($submittedDate->diffInDays($lastSubmissionDate) === 1) {
+                return 0.5;
+            }
+            if ($submittedDate->diffInDays($lastSubmissionDate) === 2) {
+                return 1;
+            }
+            if ($submittedDate->diffInDays($lastSubmissionDate) === 3) {
+                return 1.5;
+            }
+            if ($submittedDate->diffInDays($lastSubmissionDate) === 4) {
+                return 2;
+            }
+            if ($submittedDate->diffInDays($lastSubmissionDate) === 5) {
+                return 2.5;
+            }
+            if ($submittedDate->diffInDays($lastSubmissionDate) > 5) {
+                return 3;
+            }
+        }
+        return 0;
     }
 }

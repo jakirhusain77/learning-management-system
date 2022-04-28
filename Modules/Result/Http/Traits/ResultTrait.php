@@ -13,9 +13,8 @@ use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
 use Modules\Result\Entities\Result;
 use Modules\Result\Exports\ResultExport;
 use Modules\Result\Http\Resources\EvaluatorDetailsResource;
-use Modules\Result\Http\Resources\ReasultFeatureResource;
 use Modules\Result\Http\Resources\ResultCourseEvaluatorMappingResourse;
-use Modules\Result\Http\Resources\ResultResource;
+use Modules\Result\Jobs\ResultZipDownloadJob;
 use Modules\Result\Repositories\Interfaces\CourseFeaturedAssignmentMappingRepositoryInterface;
 use Modules\Result\Repositories\Interfaces\ResultExerciseScoreRepositoryInterface;
 use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
@@ -284,30 +283,35 @@ trait ResultTrait
      * @return mixed
      */
     public function addToFeatureList(Result $result): mixed
-    {   
+    {
         $course = $result->student_assignment->enrollment->course->only('id');
         $assignment_id = $result->assignment_id;
         $topic = $result->student_assignment->assignment->topic->only('id');
 
-
-        $getCount = $this->courseFeaturedAssignmentMappingRepo->checkFeatureAlreadyDone($topic['id']);
-        $fetchFeaturedResult = $this->courseFeaturedAssignmentMappingRepo->getDuplicatFeatureResultId($topic['id']);
-        if($fetchFeaturedResult != '[]'){
-            $this->resultRepo->update($fetchFeaturedResult[0]->result_id,[
+        $getCount = $this->courseFeaturedAssignmentMappingRepo->checkFeatureAlreadyDone(
+            $topic['id']
+        );
+        $fetchFeaturedResult = $this->courseFeaturedAssignmentMappingRepo->getDuplicatFeatureResultId(
+            $topic['id']
+        );
+        if ($fetchFeaturedResult != '[]') {
+            $this->resultRepo->update($fetchFeaturedResult[0]->result_id, [
                 'feature_assignment' => 0
-            ]); 
-
-            $updateFeature = $this->courseFeaturedAssignmentMappingRepo->update($fetchFeaturedResult[0]->id,[
-                'result_id' => $result->id,
-                'assignment_id' => $assignment_id,
-                'created_by' => auth()->user()->id
             ]);
 
-            return apiResponse($updateFeature,'Successfully Added',200);
+            $updateFeature = $this->courseFeaturedAssignmentMappingRepo->update(
+                $fetchFeaturedResult[0]->id,
+                [
+                    'result_id' => $result->id,
+                    'assignment_id' => $assignment_id,
+                    'created_by' => auth()->user()->id
+                ]
+            );
+
+            return apiResponse($updateFeature, 'Successfully Added', 200);
         }
 
-
-        $update = $this->resultRepo->update($result->id,[
+        $update = $this->resultRepo->update($result->id, [
             'feature_assignment' => 1
         ]);
 
@@ -320,8 +324,7 @@ trait ResultTrait
             'topic_id' => $topic['id']
         ]);
 
-        return apiResponse($add,'Successfully Added',200);
-
+        return apiResponse($add, 'Successfully Added', 200);
     }
 
     /**
@@ -329,28 +332,34 @@ trait ResultTrait
      * @return mixed
      */
     public function removeFromFeatureList(Result $result): mixed
-    {  
-
+    {
         $topic = $result->student_assignment->assignment->topic->only('id');
 
-        $fetchFeaturedResult = $this->courseFeaturedAssignmentMappingRepo->getDuplicatFeatureResultId($topic['id']);
-        if($fetchFeaturedResult != '[]'){
-            $this->resultRepo->update($result->id,[
+        $fetchFeaturedResult = $this->courseFeaturedAssignmentMappingRepo->getDuplicatFeatureResultId(
+            $topic['id']
+        );
+        if ($fetchFeaturedResult != '[]') {
+            $this->resultRepo->update($result->id, [
                 'feature_assignment' => 0
-            ]); 
-
-            $updateFeature = $this->courseFeaturedAssignmentMappingRepo->update($fetchFeaturedResult[0]->id,[
-                'status' => 0,
-                'updated_by' => auth()->user()->id
             ]);
 
-            return apiResponse($updateFeature,'Successfully Removed',200);
+            $updateFeature = $this->courseFeaturedAssignmentMappingRepo->update(
+                $fetchFeaturedResult[0]->id,
+                [
+                    'status' => 0,
+                    'updated_by' => auth()->user()->id
+                ]
+            );
+
+            return apiResponse($updateFeature, 'Successfully Removed', 200);
         }
 
-        return apiResponse([],"Error Occured");
-
-
+        return apiResponse([], 'Error Occured');
     }
 
-
+    public function download()
+    {
+        ResultZipDownloadJob::dispatch(auth()->user(), $this->resultRepo);
+        return apiResponse([], 'Zipping started');
+    }
 }

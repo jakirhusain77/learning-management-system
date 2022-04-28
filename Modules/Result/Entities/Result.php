@@ -24,6 +24,8 @@ class Result extends Model implements HasMedia
     public const RESUBMIT = 3;
     public const SUBMITTED = 4;
     public const EVALUATED = 5;
+    public const EMAIL_SENT = 1;
+    public const EMAIL_NOT_SENT = 0;
     protected $guarded = [];
 
     protected static function newFactory()
@@ -68,7 +70,10 @@ class Result extends Model implements HasMedia
      */
     public function courseFeaturedAssignmentMapping(): HasMany
     {
-        return $this->hasMany(CourseFeaturedAssignmentMapping::class, 'result_id');
+        return $this->hasMany(
+            CourseFeaturedAssignmentMapping::class,
+            'result_id'
+        );
     }
 
     /**

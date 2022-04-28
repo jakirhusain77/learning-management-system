@@ -56,7 +56,7 @@ class AssignmentExport implements
             $studentAssignment->enrollment->student->full_name,
             $studentAssignment->enrollment->course->course_name,
             $studentAssignment->assignment->topic->title,
-            $studentAssignment->enrollment->batch->batch_date,
+            $studentAssignment->enrollment->batch?->batch_date,
             $studentAssignment->status === StudentAssignment::STATUS_ACTIVE
                 ? 'ACTIVE'
                 : 'DEACTIVE'
