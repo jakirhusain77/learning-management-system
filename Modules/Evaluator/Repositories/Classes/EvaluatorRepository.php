@@ -4,6 +4,8 @@ namespace Modules\Evaluator\Repositories\Classes;
 
 use App\Models\User;
 use App\Repositories\RepositoryClasses\BaseRepository;
+use Carbon\Carbon;
+use DateTime;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -111,22 +113,25 @@ EvaluatorRepositoryInterface
                 )
             )
             ->when(
-                !is_null(request('historical_date_range')),
-                fn(Builder $builder) => $builder->where(
-                    'created_at',
-                    '<=',
-                    date(
-                        'Y-m-d',
-                        strtotime(
-                            '-' . request('historical_date_range') . ' day'
-                        )
-                    ) . ' 23:59:59'
+                !is_null(request('from_date')) && !is_null(request('to_date')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'evaluator_listing', function ($query){
+                        $query->whereBetween('evaluation_date', [
+                            $this->formatDate(request('from_date')),
+                            $this->formatDate(request('to_date'))
+                        ]);
+                    }
                 )
             )
             ->with("roles")->whereHas("roles", function($q) {
                 $q->where("name", "evaluator");
             })
             ->latest();
+    }
+
+    private function formatDate($date){
+        return date("Y-m-d", strtotime($date));
+        // return DateTime::createFromFormat('d-m-Y', $date)->format('Y-m-d');
     }
 
 }
