@@ -5,6 +5,7 @@ namespace Modules\CourseCompletionMaster\Http\Traits;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Excel;
+use Modules\CourseCompletionMaster\Exports\CourseCompletionMasterExport;
 use Modules\CourseCompletionMaster\Repositories\Interfaces\CourseCompletionMasterRepositoryInterface;
 
 trait CourseCompletionMasterTrait
@@ -42,12 +43,12 @@ trait CourseCompletionMasterTrait
         }
     }
 
-    // public function export()
-    // {
-    //     return $this->excel->download(
-    //         new AssignmentCSATExport($this->assignmentCSATFormRepo),
-    //         'Assignment_CSAT.csv',
-    //         Excel::CSV
-    //     );
-    // }
+    public function export()
+    {
+        return $this->excel->download(
+            new CourseCompletionMasterExport($this->courseCompletionMasterRepo),
+            'Course Completion.csv',
+            Excel::CSV
+        );
+    }
 }

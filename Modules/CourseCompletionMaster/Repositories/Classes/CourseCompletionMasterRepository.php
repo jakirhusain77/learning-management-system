@@ -45,6 +45,18 @@ class CourseCompletionMasterRepository extends BaseRepository implements
         return $this->searchQuery($relations)->paginate($count, $columns);
     }
 
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithoutPaginationWithSearch(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed{
+        return $this->searchQuery($relations)->get($columns);
+    }
+
     private function searchQuery($relations)
     {
         return $this->enrollment

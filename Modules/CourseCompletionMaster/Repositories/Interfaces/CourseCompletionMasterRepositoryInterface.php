@@ -18,6 +18,16 @@ interface CourseCompletionMasterRepositoryInterface
         int $count = 15
     ): LengthAwarePaginator;
 
+     /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithoutPaginationWithSearch(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
+
     /**
      * @param $bootcamp_id
      * @param $student_id
