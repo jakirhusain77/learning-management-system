@@ -9,6 +9,8 @@ use Illuminate\Support\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Modules\Notification\Entities\Notification;
 use Modules\Notification\Repositories\Interfaces\NotificationRepositoryInterface;
+use Modules\Student\Entities\Student;
+use Validator;
 
 class NotificationRepository extends BaseRepository implements
 NotificationRepositoryInterface
@@ -35,6 +37,96 @@ NotificationRepositoryInterface
         int $count = 15
     ): LengthAwarePaginator {
         return $this->searchQuery($relations)->paginate($count, $columns);
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @param int $count
+     * @param $data
+     * @return LengthAwarePaginator
+     */
+    public function allWithSearchStudent(
+        array $columns = ['*'],
+        array $relations = [],
+        int $count = 15
+    ): LengthAwarePaginator {
+        return $this->searchQueryStudent($relations)->paginate(
+            $count,
+            $columns
+        );
+    }
+
+    private function searchQueryStudent($relations)
+    {
+        return Student
+            ::query()
+            ->when(
+                !is_null(request('student_id')),
+                fn(Builder $builder) => $builder->where(function ($query){
+                    $query
+                        ->Where(
+                            'id',
+                            request('student_id')
+                        );
+                })
+            )
+            ->when(
+                !is_null(request('course_id')) &&
+                    $this->checkCourseIds(request('course_id')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function (Builder $builder) {
+                        $builder->whereIn('course_id', request('course_id'));
+                    }
+                )
+            )
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', '=', request('search'))
+                        ->orWhere(
+                            'reg_code',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'full_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'email',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'phone',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->with($relations)
+            ->latest();
+    }
+
+    /**
+     * @param $data
+     * @return bool
+     */
+    private function checkCourseIds($data): bool
+    {
+        $validated = Validator::make(
+            ['course_id' => $data],
+            [
+                'course_id' => ['array'],
+                'course_id.*' => ['required_with:ids', 'exists:courses,id']
+            ]
+        )->validate();
+
+        return true;
     }
 
     /**
@@ -146,16 +238,6 @@ NotificationRepositoryInterface
                         );
                     }
                    
-                )
-            )
-            ->when(
-                !is_null(request('up_rating')) && !is_null(request('down_rating')),
-                fn(Builder $builder) => $builder->whereBetween(
-                    'rating',
-                    [
-                        request('down_rating'), 
-                        request('up_rating')
-                    ]
                 )
             )
             ->when(

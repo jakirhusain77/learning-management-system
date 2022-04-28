@@ -4,29 +4,41 @@ namespace Modules\Notification\Http\Traits;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Maatwebsite\Excel\Excel;
-use Maatwebsite\Excel\Validators\ValidationException;
+use Modules\Notification\Http\Resources\StudentNotificationResource;
 use Modules\Notification\Repositories\Interfaces\NotificationRepositoryInterface;
 
 trait NotificationTrait{
     private NotificationRepositoryInterface $NotificationRepository;
-    private Excel $excel;
 
     public function __construct(
         NotificationRepositoryInterface $NotificationRepository,
-        Excel $excel
     ) {
         $this->NotificationRepository = $NotificationRepository;
-        $this->excel = $excel;
     }
 
-    // public function export()
-    // {
-        
-    //     return $this->excel->download(
-    //         new EvaluatorCSATExport($this->EvaluatorCSATFormRepository),
-    //         "evaluator_csat.csv",
-    //         Excel::CSV
-    //     );
-    // }
+    public function create_notification_for_specific_range(Request $request)
+    {
+        $result = [
+            'student_id' => explode(",",$request->student_id[0])
+        ];
+        return $result;
+    }
+
+    /**
+     * @param Request $request
+     * @return AnonymousResourceCollection
+     */
+    public function create_notification_for_all()
+    {
+        $student = StudentNotificationResource::collection(
+            $this->NotificationRepository->allWithSearchStudent()
+        );
+        $res = $student->map(function($item, $key){
+            return $item->id;
+        });
+        $result = [
+            'student_id' => $res
+        ];
+        return $result;
+    }
 }

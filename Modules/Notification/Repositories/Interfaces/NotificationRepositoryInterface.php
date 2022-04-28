@@ -22,6 +22,19 @@ interface NotificationRepositoryInterface
     /**
      * @param array $columns
      * @param array $relations
+     * @param int $count
+     * @param $data
+     * @return LengthAwarePaginator
+     */
+    public function allWithSearchStudent(
+        array $columns = ['*'],
+        array $relations = [],
+        int $count = 15
+    ): LengthAwarePaginator;
+
+    /**
+     * @param array $columns
+     * @param array $relations
      * @return Collection
      */
     public function allWithSearchWithOutPagination(
