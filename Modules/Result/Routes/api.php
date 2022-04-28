@@ -26,6 +26,16 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'assignEvaluatorSingle'
         ])->name('results.assign-evaluator-single');
 
+        Route::get('/results/add-featured-assignment/{result}', [
+            ResultController::class,
+            'addToFeatureList'
+        ])->name('results.add-featured-assignment');
+
+        Route::get('/results/remove-featured-assignment/{result}', [
+            ResultController::class,
+            'removeFromFeatureList'
+        ])->name('results.remove-featured-assignment');
+
         Route::post('/results/assign-evaluator-round-robin', [
             ResultController::class,
             'assignEvaluatorRoundRobin'

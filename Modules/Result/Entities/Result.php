@@ -66,6 +66,14 @@ class Result extends Model implements HasMedia
     /**
      * @return HasMany
      */
+    public function courseFeaturedAssignmentMapping(): HasMany
+    {
+        return $this->hasMany(CourseFeaturedAssignmentMapping::class, 'result_id');
+    }
+
+    /**
+     * @return HasMany
+     */
     public function evaluatorcsatform(): HasMany
     {
         return $this->hasMany(EvaluatorCSATForm::class);

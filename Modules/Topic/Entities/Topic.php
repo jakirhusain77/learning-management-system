@@ -44,4 +44,12 @@ class Topic extends Model
     {
         return $this->hasMany(TopicDocDetail::class);
     }
+
+    /**
+     * @return HasMany
+     */
+    public function courseFeaturedAssignmentMapping(): HasMany
+    {
+        return $this->hasMany(CourseFeaturedAssignmentMapping::class, 'topic_id');
+    }
 }

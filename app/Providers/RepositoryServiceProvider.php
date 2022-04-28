@@ -106,6 +106,8 @@ use Modules\Evaluator\Repositories\Interfaces\EvaluatorRepositoryInterface;
 use Modules\Evaluator\Repositories\Classes\EvaluatorRepository;
 use Modules\Notification\Repositories\Interfaces\NotificationRepositoryInterface;
 use Modules\Notification\Repositories\Classes\NotificationRepository;
+use Modules\Result\Repositories\Classes\CourseFeaturedAssignmentMappingRepository;
+use Modules\Result\Repositories\Interfaces\CourseFeaturedAssignmentMappingRepositoryInterface;
 use Modules\StudentResults\Repositories\Classes\StudentResultsRepository;
 use Modules\StudentResults\Repositories\Interfaces\StudentResultsRepositoryInterface;
 
@@ -321,6 +323,11 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             StudentResultsRepositoryInterface::class,
             StudentResultsRepository::class
+        );
+
+        $this->app->bind(
+            CourseFeaturedAssignmentMappingRepositoryInterface::class,
+            CourseFeaturedAssignmentMappingRepository::class
         );
     }
 
