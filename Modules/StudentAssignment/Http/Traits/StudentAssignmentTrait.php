@@ -287,10 +287,12 @@ trait StudentAssignmentTrait
             ]);
             $studentAssignment
                 ->addMediaFromRequest('file')
-                ->toMediaCollection();
+                ->toMediaCollection(diskName: 's3');
+            $newMedia = count($studentAssignment->fresh()?->getMedia()) - 1;
             $request->request->add([
-                'submitted_file' => $studentAssignment->getFirstMedia()
-                    ?->getUrl()
+                'submitted_file' => $studentAssignment->fresh()?->getMedia()[
+                    $newMedia
+                ]?->getUrl()
             ]);
             app(ResultController::class)->createResult($request);
         });
@@ -303,10 +305,8 @@ trait StudentAssignmentTrait
     }
 
     /**
-     * @param SubmitStudentAssignmentRequest $request
      * @param StudentAssignment $studentAssignment
      * @return JsonResponse
-     * @throws Throwable
      */
     public function re_submit(
         StudentAssignment $studentAssignment

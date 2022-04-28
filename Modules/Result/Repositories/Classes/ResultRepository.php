@@ -321,7 +321,7 @@ class ResultRepository extends BaseRepository implements
         $evaluator_id,
         array $columns = ['*'],
         array $relations = []
-    ): mixed{
+    ): mixed {
         return $this->model
             ::query()
             ->where('status', Result::ACTIVE)
@@ -357,14 +357,16 @@ class ResultRepository extends BaseRepository implements
      * @param $new_evaluator_id
      * @return mixed
      */
-    public function assignEvaluatorSingle($formar_evaluator_id , $new_evaluator_id): mixed
-    {
+    public function assignEvaluatorSingle(
+        $formar_evaluator_id,
+        $new_evaluator_id
+    ): mixed {
         return $this->model
             ::query()
             ->where('evaluator_id', $formar_evaluator_id)
             ->where('is_review_done', 0)
             ->update([
-                'evaluator_id' => $new_evaluator_id,
+                'evaluator_id' => $new_evaluator_id
             ]);
     }
 
@@ -431,5 +433,62 @@ class ResultRepository extends BaseRepository implements
         )->validate();
 
         return true;
+    }
+
+    private function checkSubmittedDatesForZip($data): array
+    {
+        $validatedData = Validator::make($data, [
+            'submitted_date_from' => ['required', 'date_format:Y-m-d'],
+            'submitted_date_to' => [
+                'nullable',
+                'date_format:Y-m-d',
+                'after:submitted_date_from'
+            ]
+        ])->validate();
+        if (
+            $validatedData['submitted_date_to'] &&
+            Carbon::make($validatedData['submitted_date_to'])?->lt(
+                Carbon::make($validatedData['submitted_date_from'])?->addDays(6)
+            )
+        ) {
+            return $validatedData;
+        }
+        $validatedData['submitted_date_to'] = Carbon::make(
+            $validatedData['submitted_date_from']
+        )?->addDays(7);
+        return $validatedData;
+    }
+
+    /**
+     * @return Collection
+     */
+    public function resultsForZipDownload(): Collection
+    {
+        if (
+            !is_null(request('submitted_date_from')) &&
+            !is_null(request('submitted_date_to'))
+        ) {
+            $data = $this->checkSubmittedDatesForZip([
+                'submitted_date_from' => request('submitted_date_from'),
+                'submitted_date_to' => request('submitted_date_to')
+            ]);
+            return $this->model
+                ::query()
+                ->whereBetween('submitted_date', [
+                    'submitted_date_from' => $data['submitted_date_from'],
+                    'submitted_date_to' => $data['submitted_date_to']
+                ])
+                ->get();
+        }
+        return $this->model
+            ::query()
+            ->where(
+                'submitted_date',
+                '>',
+                today()
+                    ->subDays(7)
+                    ->format('Y-m-d')
+            )
+            ->get();
     }
 }
