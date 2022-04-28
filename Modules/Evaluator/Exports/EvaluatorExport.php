@@ -56,9 +56,26 @@ class EvaluatorExport implements
 
         return [
             $evaluator->full_name,
-            $evaluator->total_assignments,
-            $evaluator->pending_assignments,
-            $evaluator->backlog_assignments,
+            count($evaluator->evaluator_listing),
+            count($evaluator->evaluator_listing->where('is_email_sent', '=', 0)->whereBetween(
+                'submitted_date', [
+                    date(
+                        'Y-m-d',
+                        strtotime('-' . 7 . ' day')
+                    ),
+                    date('Y-m-d')." 23:59:59"
+                ]
+            )),
+            count($evaluator->evaluator_listing->where(
+                'submitted_date',
+                '<=',
+                date(
+                    'Y-m-d',
+                    strtotime(
+                        '-' . 7 . ' day'
+                    )
+                ) . ' 23:59:59'
+            )->where('is_email_sent', '=', 0))
             // $evaluatorCSAT->student->full_name,
             // $evaluatorCSAT->evaluator->full_name,
             // $evaluatorCSAT->rating,

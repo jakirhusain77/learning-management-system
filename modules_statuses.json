@@ -32,5 +32,6 @@
     "Evaluator": true,
     "AssignmentSendingLog": true,
     "StudentResults": true,
-    "CourseCompletionMaster": true
+    "CourseCompletionMaster": true,
+    "Notification": true
 }

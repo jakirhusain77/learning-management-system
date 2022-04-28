@@ -8,7 +8,6 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
 use Modules\Evaluator\Http\Resources\EvaluatorResource;
 use Modules\Evaluator\Http\Traits\EvaluatorTrait;
-use Modules\EvaluatorCSAT\Http\Traits\EvaluatorCSATTrait;
 
 class EvaluatorController extends Controller
 {
@@ -20,7 +19,7 @@ class EvaluatorController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return EvaluatorResource::collection(
-            $this->EvaluatorRepository->getEvaluator()
+            $this->EvaluatorRepository->allWithSearch()
         );
     }
 }
