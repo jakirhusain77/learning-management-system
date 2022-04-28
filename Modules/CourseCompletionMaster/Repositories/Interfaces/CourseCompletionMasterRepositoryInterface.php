@@ -1,0 +1,75 @@
+<?php
+
+namespace Modules\CourseCompletionMaster\Repositories\Interfaces;
+
+use Illuminate\Pagination\LengthAwarePaginator;
+
+interface CourseCompletionMasterRepositoryInterface
+{
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @param int $count
+     * @return LengthAwarePaginator
+     */
+    public function allWithSearch(
+        array $columns = ['*'],
+        array $relations = [],
+        int $count = 15
+    ): LengthAwarePaginator;
+
+     /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithoutPaginationWithSearch(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
+
+    /**
+     * @param $bootcamp_id
+     * @param $student_id
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getBootcampWrittenCount(
+        $bootcamp_id,
+        $student_id,
+        array $columns = ['*'],
+        array $relations = [],
+        int $count = 15
+    ): mixed;
+
+    /**
+     * @param $enrollment_id
+     * @param $student_id
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getEnrollmentWrittenCount(
+        $enrollment_id,
+        $student_id,
+        array $columns = ['*'],
+        array $relations = [],
+        int $count = 15
+    ): mixed;
+
+    /**
+     * @param $enrollment_id
+     * @param $student_id
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getEnrollmentSubjectiveCount(
+        $enrollment_id,
+        $student_id,
+        array $columns = ['*'],
+        array $relations = [],
+        int $count = 15
+    ): mixed;
+}

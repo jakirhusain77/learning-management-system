@@ -63,8 +63,7 @@ class AssignmentSendingLogControllerTest extends TestCase
         $response = $this->get(route('assignment-log.show', $assignmentLog->id));
 
         $response
-            ->assertOk()
-            ->assertJsonCount(1, 'data');
+            ->assertOk();
         $this->assertEquals('success', $response->json('status'));
     }
 
