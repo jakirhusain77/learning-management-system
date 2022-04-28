@@ -324,5 +324,33 @@ trait ResultTrait
 
     }
 
+    /**
+     * @param Result $result
+     * @return mixed
+     */
+    public function removeFromFeatureList(Result $result): mixed
+    {  
+
+        $topic = $result->student_assignment->assignment->topic->only('id');
+
+        $fetchFeaturedResult = $this->courseFeaturedAssignmentMappingRepo->getDuplicatFeatureResultId($topic['id']);
+        if($fetchFeaturedResult != '[]'){
+            $this->resultRepo->update($result->id,[
+                'feature_assignment' => 0
+            ]); 
+
+            $updateFeature = $this->courseFeaturedAssignmentMappingRepo->update($fetchFeaturedResult[0]->id,[
+                'status' => 0,
+                'updated_by' => auth()->user()->id
+            ]);
+
+            return apiResponse($updateFeature,'Successfully Removed',200);
+        }
+
+        return apiResponse([],"Error Occured");
+
+
+    }
+
 
 }
