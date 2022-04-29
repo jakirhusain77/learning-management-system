@@ -1,12 +1,10 @@
 <?php
 
-namespace Tests\Feature\NPS;
+namespace Tests\Feature\EvaluatorCSAT;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Laravel\Sanctum\Sanctum;
-use Modules\Enrollment\Entities\Enrollment;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATFormReason;
 use Modules\Result\Entities\Result;
@@ -16,7 +14,7 @@ use Tests\TestCase;
 class EvaluatorCSATControllerTest extends TestCase
 {
     use RefreshDatabase;
-    
+
     /**
      * @test
      */
@@ -28,7 +26,6 @@ class EvaluatorCSATControllerTest extends TestCase
         $response = $this->get(route('evaluator-csat.index'));
 
         $response->assertStatus(200);
-
     }
 
     /**
@@ -38,7 +35,9 @@ class EvaluatorCSATControllerTest extends TestCase
     {
         Sanctum::actingAs(User::factory()->create());
 
-        EvaluatorCSATFormReason::factory()->count(20)->create();
+        EvaluatorCSATFormReason::factory()
+            ->count(20)
+            ->create();
         $response = $this->get(route('evaluator-csat.questions'));
 
         $response->assertStatus(200);
@@ -60,7 +59,7 @@ class EvaluatorCSATControllerTest extends TestCase
         $response->assertStatus(200);
         $response->assertOk();
         $response->assertJsonCount(15, 'data');
-        
+
         $this->assertNotNull($response->json('meta.total'));
         $this->assertNotNull($response->json('meta'));
     }
@@ -78,7 +77,6 @@ class EvaluatorCSATControllerTest extends TestCase
 
         $csat1 = EvaluatorCSATFormReason::factory()->create();
         $csat2 = EvaluatorCSATFormReason::factory()->create();
-        
 
         $response = $this->post(route('evaluator-csat.store'), [
             'rating' => '9',
@@ -86,7 +84,7 @@ class EvaluatorCSATControllerTest extends TestCase
             'result_id' => $result->id,
             'evaluator_id' => $evaluator->id,
             'student_id' => $student->id,
-            'reason' => [$csat1->id,$csat2->id]
+            'reason' => [$csat1->id, $csat2->id]
         ]);
         $response->assertStatus(201);
 
@@ -94,13 +92,9 @@ class EvaluatorCSATControllerTest extends TestCase
             'Evaluator CSAT Submitted Successfully',
             $response->json('message')
         );
-        $this->assertEquals(
-            $student->id,
-            $response->json('data.student_id')
-        );
+        $this->assertEquals($student->id, $response->json('data.student_id'));
 
         $this->assertEquals('success', $response->json('status'));
-        
     }
 
     /**
@@ -125,7 +119,7 @@ class EvaluatorCSATControllerTest extends TestCase
         $this->assertNotNull($response->json('data.totalSubmitted'));
     }
 
-     /**
+    /**
      * @test
      */
     public function itChecksThatCsatElligibilityCheckIsWorking(): void
@@ -137,7 +131,6 @@ class EvaluatorCSATControllerTest extends TestCase
 
         $csat1 = EvaluatorCSATFormReason::factory()->create();
         $csat2 = EvaluatorCSATFormReason::factory()->create();
-        
 
         $this->post(route('evaluator-csat.store'), [
             'rating' => '9',
@@ -145,20 +138,16 @@ class EvaluatorCSATControllerTest extends TestCase
             'result_id' => $result->id,
             'evaluator_id' => $evaluator->id,
             'student_id' => $student->id,
-            'reason' => [$csat1->id,$csat2->id]
+            'reason' => [$csat1->id, $csat2->id]
         ]);
 
-        $response = $this->post(route('evaluator-csat.check-available'),[
+        $response = $this->post(route('evaluator-csat.check-available'), [
             'result_id' => $result->id,
-            'student_id' => $student->id,
+            'student_id' => $student->id
         ]);
 
         $response->assertStatus(200);
 
-        $this->assertEquals(
-            'Already Submitted',
-            $response->json('message')
-        );
-        
+        $this->assertEquals('Already Submitted', $response->json('message'));
     }
 }
