@@ -61,7 +61,6 @@ trait ResultTrait
     public function createResult($request)
     {
         $this->validateCreateRequest($request->all());
-
         return DB::transaction(function () use ($request) {
             $request->request->add([
                 'submitted_date' => today()->format('Y-m-d'),
@@ -96,7 +95,6 @@ trait ResultTrait
                             ->default_written_evaluator_id
                 ]);
             }
-
             for (
                 $i = 0;
                 $i < $result->student_assignment->number_of_exercises;
@@ -105,7 +103,8 @@ trait ResultTrait
                 $this->resultExerciseScoreRepo->create([
                     'result_id' => $result->id,
                     'obtain_marks' => 0,
-                    'serial_number' => $i + 1
+                    'serial_number' => $i + 1,
+                    'full_marks' => $request['total_marks']
                 ]);
             }
             if (

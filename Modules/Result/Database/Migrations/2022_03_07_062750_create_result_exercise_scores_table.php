@@ -22,7 +22,7 @@ class CreateResultExerciseScoresTable extends Migration
                 ->constrained()
                 ->cascadeOnDelete();
             $table->integer('serial_number');
-            $table->integer('obtain_marks');
+            $table->integer('obtain_marks')->nullable();
             $table->integer('full_marks')->default(10);
             $table->timestamps();
         });
