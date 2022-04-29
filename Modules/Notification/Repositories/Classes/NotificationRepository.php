@@ -43,10 +43,9 @@ NotificationRepositoryInterface
      * @param array $columns
      * @param array $relations
      * @param int $count
-     * @param $data
      * @return LengthAwarePaginator
      */
-    public function allWithSearchStudent(
+    public function allStudentWithSearch(
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
@@ -56,77 +55,84 @@ NotificationRepositoryInterface
             $columns
         );
     }
-
+    
     private function searchQueryStudent($relations)
     {
-        return Student
+        return $this->model
             ::query()
             ->when(
                 !is_null(request('student_id')),
-                fn(Builder $builder) => $builder->where(function ($query){
-                    $query
-                        ->Where(
-                            'id',
-                            request('student_id')
-                        );
-                })
-            )
-            ->when(
-                !is_null(request('course_id')) &&
-                    $this->checkCourseIds(request('course_id')),
                 fn(Builder $builder) => $builder->whereHas(
-                    'enrollments',
-                    function (Builder $builder) {
-                        $builder->whereIn('course_id', request('course_id'));
+                    'user_notification', function($query){
+                        $query->whereHas('student', function($query){
+                            $query->Where(
+                                'id',
+                                '=',
+                                request('student_id')
+                            );
+                        });
                     }
                 )
             )
             ->when(
-                !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->where('id', '=', request('search'))
-                        ->orWhere(
-                            'reg_code',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'full_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'email',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'phone',
-                            'LIKE',
-                            '%' . request('search') . '%'
+                !is_null(request('course_id')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'course_notification',
+                    function ($query) {
+                        $query->where(
+                            'course_id',
+                            '=',
+                            request('course_id')
                         );
-                })
+                    }
+                   
+                )
+            )
+            ->when(
+                !is_null(request('batch_id')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'batch_notification',
+                    function ($query) {
+                        $query->where(
+                            'batch_id',
+                            '=',
+                            request('batch_id')
+                        );
+                    }
+                   
+                )
+            )
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'user_notification', function($query){
+                        $query->whereHas('student', function($query){
+                            $query->Where(
+                                'full_name',
+                                'LIKE',
+                                '%' . request('search') . '%'
+                            )
+                            ->OrWhere(
+                                'email',
+                                'LIKE',
+                                '%' . request('search') . '%'
+                            )
+                            ->OrWhere(
+                                'phone',
+                                'LIKE',
+                                '%' . request('search') . '%'
+                            )
+                            ->OrWhere(
+                                'reg_code',
+                                'LIKE',
+                                '%' . request('search') . '%'
+                            );
+                        });
+                    }
+                )
             )
             ->with($relations)
             ->latest();
-    }
-
-    /**
-     * @param $data
-     * @return bool
-     */
-    private function checkCourseIds($data): bool
-    {
-        $validated = Validator::make(
-            ['course_id' => $data],
-            [
-                'course_id' => ['array'],
-                'course_id.*' => ['required_with:ids', 'exists:courses,id']
-            ]
-        )->validate();
-
-        return true;
     }
 
     /**
@@ -147,20 +153,61 @@ NotificationRepositoryInterface
             ::query()
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->Where(
-                            'title',
+                fn(Builder $builder) => $builder->whereHas(
+                    'user_notification', function($query){
+                        $query->whereHas('student', function($query){
+                            $query->Where(
+                                'full_name',
+                                'LIKE',
+                                '%' . request('search') . '%'
+                            )
+                            ->OrWhere(
+                                'email',
+                                'LIKE',
+                                '%' . request('search') . '%'
+                            )
+                            ->OrWhere(
+                                'phone',
+                                'LIKE',
+                                '%' . request('search') . '%'
+                            )
+                            ->OrWhere(
+                                'reg_code',
+                                'LIKE',
+                                '%' . request('search') . '%'
+                            );
+                        });
+                    }
+                )
+            )
+            ->when(
+                !is_null(request('searchssss')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'student',
+                    function ($query) {
+                        $query->Where(
+                            'full_name',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
-                        ->OrWhereRelation(
-                            'category',
-                            'title',
+                        ->OrWhere(
+                            'email',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->OrWhere(
+                            'phone',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->OrWhere(
+                            'reg_code',
                             'LIKE',
                             '%' . request('search') . '%'
                         );
-                })
+                    }
+                   
+                )
             )
             ->when(
                 !is_null(request('category_id')),
@@ -177,20 +224,12 @@ NotificationRepositoryInterface
             ->when(
                 !is_null(request('batch_id')),
                 fn(Builder $builder) => $builder->whereHas(
-                    'result',
+                    'batch_notification',
                     function ($query) {
-                        $query->whereHas(
-                            'student_assignment', 
-                            function ($query) {
-                                $query->whereHas('enrollment', function ($query) {
-                                    $query->whereRelation(
-                                        'batch',
-                                        'id',
-                                        '=',
-                                        request('batch_id')
-                                    );
-                                });
-                            }
+                        $query->where(
+                            'batch_id',
+                            '=',
+                            request('batch_id')
                         );
                     }
                    
@@ -221,20 +260,12 @@ NotificationRepositoryInterface
             ->when(
                 !is_null(request('course_id')),
                 fn(Builder $builder) => $builder->whereHas(
-                    'result',
+                    'course_notification',
                     function ($query) {
-                        $query->whereHas(
-                            'student_assignment', 
-                            function ($query) {
-                                $query->whereHas('enrollment', function ($query) {
-                                    $query->whereRelation(
-                                        'course',
-                                        'id',
-                                        '=',
-                                        request('course_id')
-                                    );
-                                });
-                            }
+                        $query->where(
+                            'course_id',
+                            '=',
+                            request('course_id')
                         );
                     }
                    
@@ -265,32 +296,6 @@ NotificationRepositoryInterface
             )
             ->with($relations)
             ->latest();
-    }
-
-    /**
-     * @return Collection
-     */
-    public function resultsForZipDownload(): Collection
-    {
-        // if (
-        //     !is_null(request('submitted_date_from')) &&
-        //     !is_null(request('submitted_date_to'))
-        // ) {
-        //     $data = $this->checkSubmittedDatesForZip([
-        //         'submitted_date_from' => request('submitted_date_from'),
-        //         'submitted_date_to' => request('submitted_date_to')
-        //     ]);
-        //     return $this->model
-        //         ::query()
-        //         ->whereBetween('submitted_date', [
-        //             'submitted_date_from' => $data['submitted_date_from'],
-        //             'submitted_date_to' => $data['submitted_date_to']
-        //         ])
-        //         ->get();
-        // }
-        return Student
-            ::query()
-            ->get();
     }
 
 }

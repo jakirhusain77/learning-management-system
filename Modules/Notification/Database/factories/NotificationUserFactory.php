@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Modules\Notification\Entities\Notification;
 use Modules\Notification\Entities\NotificationUser;
+use Modules\Student\Entities\Student;
 
 class NotificationUserFactory extends Factory
 {
@@ -25,7 +26,7 @@ class NotificationUserFactory extends Factory
     {
         return [
             'notification_id' => Notification::factory(),
-            'user_id' => User::factory()
+            'user_id' => Student::factory()
         ];
     }
 }

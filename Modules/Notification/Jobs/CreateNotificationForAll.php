@@ -2,6 +2,7 @@
 
 namespace Modules\Notification\Jobs;
 
+use App\Models\User;
 use Modules\Notification\Mail\CreateNotificationMail;
 use Illuminate\Bus\Queueable;
 use Illuminate\Queue\SerializesModels;
@@ -11,7 +12,8 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Redis;
 use Log;
-use Modules\Notification\Repositories\Interfaces\NotificationRepositoryInterface;
+use Modules\Notification\Entities\Notification;
+use Modules\Notification\Entities\NotificationCategory;
 use Modules\Student\Entities\Student;
 
 class CreateNotificationForAll implements ShouldQueue
@@ -19,11 +21,15 @@ class CreateNotificationForAll implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
 
-    public $student;
+    public $result;
+    public $data;
+    public $user;
 
-    public function __construct(Student $student)
+    public function __construct($result, array $data, User $user)
     {
-        $this->student = $student;
+        $this->result = $result;
+        $this->data = $data;
+        $this->user = $user;
     }
 
     /**
@@ -33,18 +39,24 @@ class CreateNotificationForAll implements ShouldQueue
      */
     public function handle()
     {
-        // $results = $this->notificationRepo->resultsForZipDownload();
+            Redis::throttle('any_key')->allow(2)->every(1)->then(function () {
+                for($i=0;$i<count($this->result);$i++){
+                    $notification = new Notification();
+                    $notification->title = $this->data['title'];
+                    $notification->content = $this->data['content'];
+                    $notification->category_id = $this->data['category_id'];
+                    $notification->created_by = $this->user->id;
+                    $notification->save();
+                    
 
-        // Allow only 2 emails every 1 second
-        Redis::throttle('any_key')->allow(2)->every(1)->then(function () {
+                    // $recipient = 'fahimsultan4@gmail.com';
+                    // Mail::to($recipient)->send(new CreateNotificationMail());
+                    // Log::info('Emailed order ');
+                }
 
-            $recipient = 'fahimsultan4@gmail.com';
-            Mail::to($recipient)->send(new CreateNotificationMail($this->student));
-            Log::info('Emailed order '. $this->student->id);
-
-        }, function () {
-            // Could not obtain lock; this job will be re-queued
-            return $this->release(2);
-        });
+            }, function () {
+                // Could not obtain lock; this job will be re-queued
+                return $this->release(2);
+            });
     }
 }

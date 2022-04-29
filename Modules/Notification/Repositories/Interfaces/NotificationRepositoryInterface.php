@@ -26,7 +26,7 @@ interface NotificationRepositoryInterface
      * @param $data
      * @return LengthAwarePaginator
      */
-    public function allWithSearchStudent(
+    public function allStudentWithSearch(
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
@@ -41,10 +41,5 @@ interface NotificationRepositoryInterface
         array $columns = ['*'],
         array $relations = []
     ): Collection;
-
-    /**
-     * @return Collection
-     */
-    public function resultsForZipDownload(): Collection;
 
 }

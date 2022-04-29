@@ -13,9 +13,9 @@ class CreateNotificationMail extends Mailable implements ShouldQueue
     use Queueable, SerializesModels;
 
     
-    public function __construct(Student $student)
+    public function __construct()
     {
-        $this->student = $student;
+        
     }
 
     
