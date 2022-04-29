@@ -157,7 +157,7 @@ class ResultControllerTest extends TestCase
                 $studentAssignment->id
             )
             ->assertJsonPath(
-                'data.0.student_assignment.enrollment.id',
+                'data.0.enrollment.id',
                 $studentAssignment->enrollment_id
             );
     }
@@ -334,7 +334,7 @@ class ResultControllerTest extends TestCase
                 $studentAssignment->id
             )
             ->assertJsonPath(
-                'data.0.student_assignment.enrollment.id',
+                'data.0.enrollment.id',
                 $studentAssignment->enrollment_id
             );
     }
