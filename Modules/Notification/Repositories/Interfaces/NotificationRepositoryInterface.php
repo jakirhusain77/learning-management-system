@@ -42,4 +42,9 @@ interface NotificationRepositoryInterface
         array $relations = []
     ): Collection;
 
+    /**
+     * @return Collection
+     */
+    public function resultsForZipDownload(): Collection;
+
 }

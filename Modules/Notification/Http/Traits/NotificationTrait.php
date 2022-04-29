@@ -2,19 +2,18 @@
 
 namespace Modules\Notification\Http\Traits;
 
+use Modules\Notification\Jobs\CreateNotificationForAll;
+use App\Mail\NotificationMail;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Modules\Notification\Http\Resources\StudentNotificationResource;
 use Modules\Notification\Repositories\Interfaces\NotificationRepositoryInterface;
+use Log;
+use Illuminate\Support\Facades\Mail;
+use Modules\Notification\Mail\CreateNotificationMail;
+use Modules\Student\Entities\Student;
 
 trait NotificationTrait{
-    private NotificationRepositoryInterface $NotificationRepository;
-
-    public function __construct(
-        NotificationRepositoryInterface $NotificationRepository,
-    ) {
-        $this->NotificationRepository = $NotificationRepository;
-    }
+    
 
     public function create_notification_for_specific_range(Request $request)
     {
@@ -24,21 +23,22 @@ trait NotificationTrait{
         return $result;
     }
 
-    /**
-     * @param Request $request
-     * @return AnonymousResourceCollection
-     */
+   
     public function create_notification_for_all()
     {
-        $student = StudentNotificationResource::collection(
-            $this->NotificationRepository->allWithSearchStudent()
-        );
-        $res = $student->map(function($item, $key){
-            return $item->id;
-        });
-        $result = [
-            'student_id' => $res
-        ];
-        return $result;
+
+
+        for ($i=0; $i<20; $i++) { 
+
+            $student = Student::findOrFail( rand(1,20) ); 
+            CreateNotificationForAll::dispatch($student);
+
+            
+            
+        }
+
+        return 'Dispatched orders';
+        
+        
     }
 }

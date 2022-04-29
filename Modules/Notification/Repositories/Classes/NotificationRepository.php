@@ -267,4 +267,30 @@ NotificationRepositoryInterface
             ->latest();
     }
 
+    /**
+     * @return Collection
+     */
+    public function resultsForZipDownload(): Collection
+    {
+        // if (
+        //     !is_null(request('submitted_date_from')) &&
+        //     !is_null(request('submitted_date_to'))
+        // ) {
+        //     $data = $this->checkSubmittedDatesForZip([
+        //         'submitted_date_from' => request('submitted_date_from'),
+        //         'submitted_date_to' => request('submitted_date_to')
+        //     ]);
+        //     return $this->model
+        //         ::query()
+        //         ->whereBetween('submitted_date', [
+        //             'submitted_date_from' => $data['submitted_date_from'],
+        //             'submitted_date_to' => $data['submitted_date_to']
+        //         ])
+        //         ->get();
+        // }
+        return Student
+            ::query()
+            ->get();
+    }
+
 }
