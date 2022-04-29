@@ -33,5 +33,6 @@
     "AssignmentSendingLog": true,
     "StudentResults": true,
     "CourseCompletionMaster": true,
-    "Notification": true
+    "Notification": true,
+    "EmailTemplate": true
 }

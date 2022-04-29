@@ -287,12 +287,17 @@ trait StudentAssignmentTrait
             ]);
             $studentAssignment
                 ->addMediaFromRequest('file')
-                ->toMediaCollection(diskName: 's3');
-            $newMedia = count($studentAssignment->fresh()?->getMedia()) - 1;
+                ->toMediaCollection('student_assignments', diskName: 's3');
+            $newMedia =
+                count(
+                    $studentAssignment->fresh()?->getMedia(
+                        'student_assignments'
+                    )
+                ) - 1;
             $request->request->add([
-                'submitted_file' => $studentAssignment->fresh()?->getMedia()[
-                    $newMedia
-                ]?->getUrl()
+                'submitted_file' => $studentAssignment->fresh()?->getMedia(
+                    'student_assignments'
+                )[$newMedia]?->getUrl()
             ]);
             app(ResultController::class)->createResult($request);
         });
