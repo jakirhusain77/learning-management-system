@@ -17,7 +17,7 @@ use Modules\Enrollment\Entities\Enrollment;
 use Modules\NPS\Entities\NPSForm;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
-use Modules\Notification\Entities\Notification;
+use Modules\Notification\Entities\NotificationUser;
 use Modules\Result\Entities\Result;
 use Modules\Student\Database\factories\StudentFactory;
 use Spatie\Tags\HasTags;
@@ -148,5 +148,13 @@ class Student extends Model
     public function assignmentLogMapping() : HasMany
     {
         return $this->hasMany(AssignmentLogMapping::class, 'student_id');
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function notification_user() : BelongsTo
+    {
+        return $this->belongsTo(NotificationUser::class, 'user_id', 'id');
     }
 }
