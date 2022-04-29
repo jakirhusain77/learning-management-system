@@ -647,7 +647,8 @@ class ResultControllerTest extends TestCase
             'assignment_id' => $assignment->id,
             'plagiarism_result' => 99,
             'plagiarism_result_file' => 'https://google.com',
-            'submitted_file' => 'https://google.com/files'
+            'submitted_file' => 'https://google.com/files',
+            'total_marks' => 10
         ]);
 
         $response->assertStatus(201);

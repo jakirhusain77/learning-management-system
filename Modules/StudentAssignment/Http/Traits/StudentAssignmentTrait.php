@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Excel;
 use Maatwebsite\Excel\Validators\ValidationException;
+use Modules\Assignment\Entities\Assignment;
 use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
@@ -265,6 +266,7 @@ trait StudentAssignmentTrait
         SubmitStudentAssignmentRequest $request,
         StudentAssignment $studentAssignment
     ): JsonResponse {
+
         if (
             $studentAssignment->status === StudentAssignment::STATUS_SUBMITTED
         ) {
@@ -287,17 +289,22 @@ trait StudentAssignmentTrait
             ]);
             $studentAssignment
                 ->addMediaFromRequest('file')
-                ->toMediaCollection('student_assignments', diskName: 's3');
-            $newMedia =
-                count(
-                    $studentAssignment->fresh()?->getMedia(
-                        'student_assignments'
-                    )
-                ) - 1;
+                ->toMediaCollection('student_assignments', 's3');
+            $newMedia = count($studentAssignment->fresh()?->getMedia('student_assignments')) - 1;
+
+            if($studentAssignment->assignment->assignment_type == Assignment::TYPE_WRITTEN){
+                $total_marks = json_decode($studentAssignment->enrollment->passing_criteria)[0]->perWriMarkrs ?? 10;
+            }
+
+            if($studentAssignment->assignment->assignment_type == Assignment::TYPE_SUBJECTIVE){
+                $total_marks = json_decode($studentAssignment->enrollment->passing_criteria)[0]->perSubMarks ?? 10;
+            }
+
             $request->request->add([
-                'submitted_file' => $studentAssignment->fresh()?->getMedia(
-                    'student_assignments'
-                )[$newMedia]?->getUrl()
+                'submitted_file' => $studentAssignment->fresh()?->getMedia('student_assignments')[
+                    $newMedia
+                ]?->getUrl(),
+                'total_marks' => $total_marks
             ]);
             app(ResultController::class)->createResult($request);
         });
