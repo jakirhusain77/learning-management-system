@@ -510,6 +510,33 @@ class EnrollmentControllerTest extends TestCase
     /**
      * @test
      */
+    public function itChecksThatEnrollmentMcqScoreCanBeUpdated(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $enrollment = Enrollment::factory()->create();
+        $response = $this->put(
+            route('enrollments.update.mcq', $enrollment->id),
+            [
+                'mcq_score' => 89
+            ]
+        );
+        $response->assertOk();
+        $this->assertEquals(
+            'Enrollment mcq score updated successfully',
+            $response->json('message')
+        );
+        $this->assertEquals('success', $response->json('status'));
+
+        $this->assertEquals(
+            Enrollment::MCQ_COMPLETED,
+            $enrollment->fresh()->mcq_completed
+        );
+        $this->assertEquals(89, $enrollment->fresh()->mcq_score);
+    }
+
+    /**
+     * @test
+     */
     public function itChecksThatEnrollmentCertifiedStatusCanBeUpdated(): void
     {
         Sanctum::actingAs($user = User::factory()->create());

@@ -17,6 +17,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             EnrollmentController::class,
             'importFile'
         ])->name('enrollments.import');
+        Route::put('/enrollments/{enrollment}/update/mcq', [
+            EnrollmentController::class,
+            'updateMcq'
+        ])->name('enrollments.update.mcq');
         Route::get('/enrollments/total', [
             EnrollmentController::class,
             'total'

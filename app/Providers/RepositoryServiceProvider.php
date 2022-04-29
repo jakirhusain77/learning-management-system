@@ -39,6 +39,8 @@ use Modules\CourseFaq\Repositories\Classes\CourseFaqRepository;
 use Modules\CourseFaq\Repositories\Interfaces\CourseFaqRepositoryInterface;
 use Modules\CoursePlanType\Repositories\Classes\CoursePlanTypeRepository;
 use Modules\CoursePlanType\Repositories\Interfaces\CoursePlanTypeRepositoryInterface;
+use Modules\EmailTemplate\Repositories\Classes\EmailTemplateRepository;
+use Modules\EmailTemplate\Repositories\Interfaces\EmailTemplateRepositoryInterface;
 use Modules\Enrollment\Repositories\Classes\EnrollmentQuestionAnswerRepository;
 use Modules\Enrollment\Repositories\Classes\EnrollmentQuestionRepository;
 use Modules\Enrollment\Repositories\Classes\EnrollmentRepository;
@@ -334,6 +336,10 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             CourseCompletionMasterRepositoryInterface::class,
             CourseCompletionMasterRepository::class
+        );
+        $this->app->bind(
+            EmailTemplateRepositoryInterface::class,
+            EmailTemplateRepository::class
         );
     }
 

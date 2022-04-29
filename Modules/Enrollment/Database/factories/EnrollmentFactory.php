@@ -34,8 +34,10 @@ class EnrollmentFactory extends Factory
             'bootcamp_id' => $this->faker->numberBetween(1, 10000),
             'bootcamp_name' => $this->faker->name(),
             'course_activated' => $this->faker->boolean(),
-            'enrollment_code_created_at' => $this->faker->dateTimeBetween( '-3 years'),
-            'course_expiry_date' => $this->faker->dateTimeBetween( '-3 years'),
+            'enrollment_code_created_at' => $this->faker->dateTimeBetween(
+                '-3 years'
+            ),
+            'course_expiry_date' => $this->faker->dateTimeBetween('-3 years'),
             'student_id' => Student::factory(),
             'package_id' => Package::factory(),
             'is_certified' => $this->faker->boolean(80),
@@ -49,8 +51,6 @@ class EnrollmentFactory extends Factory
             'written_passing_percent' => $this->faker->numberBetween(1, 100),
             'completed' => $this->faker->boolean(),
             'completed_at' => $this->faker->dateTimeBetween('-1 year'),
-            'mcq_completed' => $this->faker->boolean(),
-            'mcq_score' => $this->faker->numberBetween(1, 100),
             'created_by' => User::factory()
         ];
     }

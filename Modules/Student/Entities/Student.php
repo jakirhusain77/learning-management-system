@@ -7,16 +7,19 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Laravel\Sanctum\HasApiTokens;
 use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
+use Modules\AssignmentSendingLog\Entities\AssignmentLogMapping;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\Class\Entities\ClassParticipants;
 use Modules\ClassCSAT\Entities\ClassCSATForm;
+use Modules\EmailTemplate\Entities\EmailTemplate;
 use Modules\Enrollment\Entities\Enrollment;
-use Modules\NPS\Entities\NPSForm;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
+use Modules\NPS\Entities\NPSForm;
 use Modules\Result\Entities\Result;
 use Modules\Student\Database\factories\StudentFactory;
 use Spatie\Tags\HasTags;
@@ -96,7 +99,7 @@ class Student extends Model
     /**
      * @return HasMany
      */
-    public function npsform() : HasMany
+    public function npsform(): HasMany
     {
         return $this->hasMany(NPSForm::class, 'student_id');
     }
@@ -112,7 +115,7 @@ class Student extends Model
     /**
      * @return HasMany
      */
-    public function classcsat() : HasMany
+    public function classcsat(): HasMany
     {
         return $this->hasMany(ClassCSATForm::class);
     }
@@ -120,7 +123,7 @@ class Student extends Model
     /**
      * @return HasMany
      */
-    public function assignmentCSATForm() : HasMany
+    public function assignmentCSATForm(): HasMany
     {
         return $this->hasMany(AssignmentCSATForm::class, 'student_id');
     }
@@ -128,7 +131,7 @@ class Student extends Model
     /**
      * @return HasMany
      */
-    public function evaluatorcsatform() : HasMany
+    public function evaluatorcsatform(): HasMany
     {
         return $this->hasMany(EvaluatorCSATForm::class);
     }
@@ -138,14 +141,22 @@ class Student extends Model
      */
     public function classParticipants(): HasMany
     {
-        return $this->hasMany(ClassParticipants::class,'student_id');
+        return $this->hasMany(ClassParticipants::class, 'student_id');
     }
 
     /**
      * @return HasMany
      */
-    public function assignmentLogMapping() : HasMany
+    public function assignmentLogMapping(): HasMany
     {
         return $this->hasMany(AssignmentLogMapping::class, 'student_id');
+    }
+
+    /**
+     * @return MorphOne
+     */
+    public function emailTemplate(): MorphOne
+    {
+        return $this->morphOne(EmailTemplate::class, 'model');
     }
 }

@@ -289,8 +289,8 @@ trait StudentAssignmentTrait
             ]);
             $studentAssignment
                 ->addMediaFromRequest('file')
-                ->toMediaCollection(diskName: 's3');
-            $newMedia = count($studentAssignment->fresh()?->getMedia()) - 1;
+                ->toMediaCollection('student_assignments', 's3');
+            $newMedia = count($studentAssignment->fresh()?->getMedia('student_assignments')) - 1;
 
             if($studentAssignment->assignment->assignment_type == Assignment::TYPE_WRITTEN){
                 $total_marks = json_decode($studentAssignment->enrollment->passing_criteria)[0]->perWriMarkrs ?? 10;
@@ -301,7 +301,7 @@ trait StudentAssignmentTrait
             }
 
             $request->request->add([
-                'submitted_file' => $studentAssignment->fresh()?->getMedia()[
+                'submitted_file' => $studentAssignment->fresh()?->getMedia('student_assignments')[
                     $newMedia
                 ]?->getUrl(),
                 'total_marks' => $total_marks
