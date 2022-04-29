@@ -68,7 +68,7 @@ class AssignmentController extends Controller
                         'topic_id' => $topic->id,
                         'title' => $docDetail['title'],
                         'link' => $docDetail['link'] ?? null,
-                        'note' => $docDetail['link'] ?? null,
+                        'note' => $docDetail['note'] ?? null,
                         'created_by' => auth()->user()->id
                     ]);
                 }

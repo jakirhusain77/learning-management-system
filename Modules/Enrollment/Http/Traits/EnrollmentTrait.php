@@ -327,4 +327,25 @@ trait EnrollmentTrait
             }
         }
     }
+
+    /**
+     * @param Request $request
+     * @param Enrollment $enrollment
+     * @return JsonResponse
+     */
+    public function updateMcq(
+        Request $request,
+        Enrollment $enrollment
+    ): JsonResponse {
+        $data = Validator::make($request->all(), [
+            'mcq_score' => ['required', 'integer', 'min:1', 'max:100']
+        ])->validate();
+
+        $enrollment->update([
+            'mcq_completed' => Enrollment::MCQ_COMPLETED,
+            'mcq_score' => $data['mcq_score']
+        ]);
+
+        return apiResponse([], 'Enrollment mcq score updated successfully');
+    }
 }
