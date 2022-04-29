@@ -491,4 +491,21 @@ class ResultRepository extends BaseRepository implements
             )
             ->get();
     }
+
+    /**
+     * @param $assignment_id
+     * @param $student_id
+     * @return mixed
+     */
+    public function getStudentAssignmentResubmissionList(
+        $assignment_id,
+        $student_id
+    ): mixed {
+        return $this->model
+            ::query()
+            ->where('status', Result::RESUBMIT)
+            ->where('assignment_id', $assignment_id)
+            ->where('student_id', $student_id)
+            ->get();
+    }
 }
