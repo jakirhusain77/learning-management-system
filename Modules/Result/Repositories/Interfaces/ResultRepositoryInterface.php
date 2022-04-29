@@ -79,4 +79,16 @@ interface ResultRepositoryInterface
      * @return Collection
      */
     public function resultsForZipDownload(): Collection;
+
+     /**
+     * @param $assignment_id
+     * @param $student_id
+     * @return mixed
+     */
+    public function getStudentAssignmentResubmissionList(
+        $assignment_id,
+        $student_id
+    ): mixed;
+
+
 }

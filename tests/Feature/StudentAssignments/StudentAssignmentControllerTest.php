@@ -344,15 +344,25 @@ class StudentAssignmentControllerTest extends TestCase
     public function itCheckThatStudentAssignmentStatusCanBeChangedToReSubmit(): void
     {
         Sanctum::actingAs(User::factory()->create());
-        $studentAssignment = StudentAssignment::factory()
-            ->has(Result::factory())
-            ->create(['status' => StudentAssignment::STATUS_SUBMITTED]);
-        $response = $this->put(
-            route('student-assignments.re-submit', $studentAssignment->id)
+
+        $studentAssignment = StudentAssignment::factory()->create([
+            'status' => StudentAssignment::STATUS_SUBMITTED
+        ]);
+
+        $result = Result::factory()->create([
+            'assignment_id' => $studentAssignment->id
+        ]);
+
+        $response = $this->post(
+            route('student-assignments.re-submit', $studentAssignment->id),
+            [
+                'result_id' => $result->id,
+                'reason' => 3
+            ]
         );
         $response->assertStatus(200);
-        $this->assertDatabaseCount('results', 1);
-        $this->assertEquals('success', $response->json('status'));
+        $this->assertDatabaseCount('results', 2);
+        $this->assertEquals('200', $response->json('status'));
         $this->assertEquals(
             StudentAssignment::STATUS_ACTIVE,
             $studentAssignment->fresh()->status
@@ -366,6 +376,46 @@ class StudentAssignmentControllerTest extends TestCase
             $response->json('message')
         );
     }
+
+    // /**
+    //  * @test
+    //  */
+    // public function itChecksThatGetStudentAssignmentResubmissionListIsWorking(): void
+    // {
+    //     Sanctum::actingAs(User::factory()->create());
+
+    //     $studentAssignment = StudentAssignment::factory()->create([
+    //         'status' => StudentAssignment::STATUS_SUBMITTED
+    //     ]);
+
+    //     $result = Result::factory()->create([
+    //         'assignment_id' => $studentAssignment->id
+    //     ]);
+
+    //     $response1 = $this->post(
+    //         route('student-assignments.re-submit', $studentAssignment->id),
+    //         [
+    //             'result_id' => $result->id,
+    //             'reason' => 3
+    //         ]
+    //     );
+
+    //     $response->assertStatus(200);
+    //     $this->assertDatabaseCount('results', 2);
+    //     $this->assertEquals('200', $response->json('status'));
+    //     $this->assertEquals(
+    //         StudentAssignment::STATUS_ACTIVE,
+    //         $studentAssignment->fresh()->status
+    //     );
+    //     $this->assertEquals(
+    //         Result::RESUBMIT,
+    //         $studentAssignment->fresh()->results[0]->status
+    //     );
+    //     $this->assertEquals(
+    //         'Assignment status changed to re-submit successfully',
+    //         $response->json('message')
+    //     );
+    // }
 
     /**
      * @test

@@ -21,6 +21,7 @@ use Modules\StudentAssignment\Exports\AssignmentExport;
 use Modules\StudentAssignment\Http\Requests\DestroyMultipleRequest;
 use Modules\StudentAssignment\Http\Requests\SubmitStudentAssignmentRequest;
 use Modules\StudentAssignment\Http\Requests\UpdateMultipleRequest;
+use Modules\StudentAssignment\Http\Resources\StudentAssignmentResubmissionResource;
 use Modules\StudentAssignment\Imports\StudentAssignmentImport;
 use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
 use Modules\Topic\Repositories\Interfaces\TopicRepositoryInterface;
@@ -305,12 +306,19 @@ trait StudentAssignmentTrait
     }
 
     /**
+     * @param Request $request
      * @param StudentAssignment $studentAssignment
      * @return JsonResponse
      */
     public function re_submit(
+        Request $request,
         StudentAssignment $studentAssignment
     ): JsonResponse {
+        Validator::make($request->all(), [
+            'result_id' => ['required', 'exists:results,id'],
+            'reason' => ['required']
+        ])->validate();
+
         if (
             $studentAssignment->status !== StudentAssignment::STATUS_SUBMITTED
         ) {
@@ -321,16 +329,90 @@ trait StudentAssignmentTrait
                 403
             );
         }
-        $studentAssignment->results()->update(['status' => Result::RESUBMIT]);
+        $resubmitData = DB::transaction(function () use (
+            $request,
+            $studentAssignment
+        ) {
+            $result = $this->resultRepo
+                ->findById($request['result_id'])
+                ->only(
+                    'student_id',
+                    'assignment_id',
+                    'evaluator_id',
+                    'plagiarism_result',
+                    'plagiarism_result_file',
+                    'submitted_date',
+                    'submitted_file',
+                    'feedback_file',
+                    'feedback_file_original_name',
+                    'feedback_link',
+                    'mail_notification_sent_date',
+                    'evaluation_date',
+                    'feedback_to_student',
+                    'waive_marks',
+                    'feature_assignment',
+                    'bootcamp_id'
+                );
+            $new_result = $this->resultRepo->create($result);
 
-        $studentAssignment->update([
-            'status' => StudentAssignment::STATUS_ACTIVE
-        ]);
+            if ($request['reason'] == 1) {
+                $reason = Result::REASON_ONE;
+            }
+            if ($request['reason'] == 2) {
+                $reason = Result::REASON_TWO;
+            }
+            if ($request['reason'] == 3) {
+                $reason = Result::REASON_THREE;
+            }
+            if ($request['reason'] == 4) {
+                $reason = Result::REASON_FOUR;
+            }
 
-        return apiResponse(
-            [],
-            'Assignment status changed to re-submit successfully'
+            $this->resultRepo->update($request['result_id'], [
+                'status' => Result::RESUBMIT,
+                'reason' => $reason,
+                'resubmission_feedback' => $request['feedback']
+            ]);
+
+            $studentAssignment->update([
+                'status' => StudentAssignment::STATUS_ACTIVE,
+                'submit_counter' => $studentAssignment->submit_counter + 1
+            ]);
+            return $new_result;
+        });
+
+        return $resubmitData
+            ? apiResponse(
+                $resubmitData,
+                'Assignment status changed to re-submit successfully',
+                200
+            )
+            : apiResponse([], 'Some Error Occured', 500);
+    }
+
+    /**
+     * @param $assignment_id
+     * @param $student_id
+     * @return JsonResponse
+     */
+    public function getStudentAssignmentResubmissionList(
+        $assignment_id,
+        $student_id
+    ): JsonResponse {
+        $resubmitData = StudentAssignmentResubmissionResource::collection(
+            $this->resultRepo->getStudentAssignmentResubmissionList(
+                $assignment_id,
+                $student_id
+            )
         );
+
+        return $resubmitData
+            ? apiResponse(
+                $resubmitData,
+                'Successful',
+                200
+            )
+            : apiResponse([], 'Some Error Occured', 500);
     }
 
     /**

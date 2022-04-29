@@ -44,6 +44,8 @@ class CreateResultsTable extends Migration
             $table->boolean('is_review_done')->default(false);
             $table->integer('waive_marks')->nullable();
             $table->boolean('feature_assignment')->default(false);
+            $table->string('reason')->nullable();
+            $table->text('resubmission_feedback')->nullable();
             $table->integer('bootcamp_id')->nullable();
             $table->timestamps();
         });
