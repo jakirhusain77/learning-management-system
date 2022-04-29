@@ -68,7 +68,9 @@ trait AssignmentTrait
      */
     public function syncTags($request, $assignment): void
     {
-        if ($request->has('tags')) {
+        if (!$request->has('tags')) {
+            $assignment->tags()->sync([]);
+        } else {
             $tagIds = collect([]);
             foreach ($request->tags as $item) {
                 if ($item['key'] == 0) {

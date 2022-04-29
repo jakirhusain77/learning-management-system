@@ -1,0 +1,61 @@
+<?php
+
+namespace Modules\Result\Jobs;
+
+use Illuminate\Bus\Queueable;
+use Illuminate\Queue\SerializesModels;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Modules\Result\Emails\ResultZipDownload;
+use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
+use ZipArchive;
+
+class ResultZipDownloadJob implements ShouldQueue
+{
+    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+
+    private ResultRepositoryInterface $resultRepo;
+    private $user;
+
+    public function __construct($user, ResultRepositoryInterface $resultRepo)
+    {
+        //
+        $this->resultRepo = $resultRepo;
+        $this->user = $user;
+    }
+
+    /**
+     * Execute the job.
+     *
+     * @return void
+     */
+    public function handle()
+    {
+        $results = $this->resultRepo->resultsForZipDownload();
+
+        $fileName = Str::random(16) . '_' . date('Y-m-d-H-i-s') . '.zip';
+        $zip = new ZipArchive();
+        $zip->open($fileName, ZipArchive::CREATE);
+
+        foreach ($results as $item) {
+            $download_file = file_get_contents($item->submitted_file);
+            $zip->addFromString(
+                $item->student->full_name .
+                    '/' .
+                    $item->student_assignment->id .
+                    '/' .
+                    Str::afterLast($item->submitted_file, '/'),
+                $download_file
+            );
+        }
+        $zip->close();
+
+        $path = 'results/zip/files/' . $fileName;
+        $s3Url = Storage::disk('s3')->temporaryUrl($path, now()->addDays(3));
+        Mail::to($this->user)->queue(new ResultZipDownload($s3Url));
+    }
+}

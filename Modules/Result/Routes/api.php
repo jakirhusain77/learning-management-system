@@ -10,11 +10,15 @@ Route::middleware(['auth:sanctum', 'json.response'])
             ResultController::class,
             'export'
         ])->name('results.export.csv');
+        Route::get('/results/download/zip', [
+            ResultController::class,
+            'download'
+        ])->name('results.download.zip');
 
         Route::get('/results/get-evaluator-pending-details/{evaluator_id}', [
             ResultController::class,
             'getEvaluatorPendingDetails'
-        ])->name('results.get-evaluator-pending-details');        
+        ])->name('results.get-evaluator-pending-details');
 
         Route::get('/results/get-all-evaluator-details/{course_id}', [
             ResultController::class,

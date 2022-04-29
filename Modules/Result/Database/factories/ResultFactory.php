@@ -31,7 +31,7 @@ class ResultFactory extends Factory
             'evaluator_id' => User::factory(),
             'submitted_date' => $this->faker->date('Y-m-d', '+1 year'),
             'evaluation_date' => $this->faker->date('Y-m-d', '+1 year'),
-            'submitted_file' => $this->faker->url(),
+            'submitted_file' => $this->faker->imageUrl(),
             'waive_marks' => $this->faker->numberBetween(6, 10)
         ];
     }
