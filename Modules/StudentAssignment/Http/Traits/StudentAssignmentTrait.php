@@ -345,28 +345,6 @@ trait StudentAssignmentTrait
             $request,
             $studentAssignment
         ) {
-            $result = $this->resultRepo
-                ->findById($request['result_id'])
-                ->only(
-                    'student_id',
-                    'assignment_id',
-                    'evaluator_id',
-                    'plagiarism_result',
-                    'plagiarism_result_file',
-                    'submitted_date',
-                    'submitted_file',
-                    'feedback_file',
-                    'feedback_file_original_name',
-                    'feedback_link',
-                    'mail_notification_sent_date',
-                    'evaluation_date',
-                    'feedback_to_student',
-                    'waive_marks',
-                    'feature_assignment',
-                    'bootcamp_id'
-                );
-            $new_result = $this->resultRepo->create($result);
-
             if ($request['reason'] == 1) {
                 $reason = Result::REASON_ONE;
             }
@@ -386,11 +364,11 @@ trait StudentAssignmentTrait
                 'resubmission_feedback' => $request['feedback']
             ]);
 
-            $studentAssignment->update([
+          $student_upadte = $studentAssignment->update([
                 'status' => StudentAssignment::STATUS_ACTIVE,
                 'submit_counter' => $studentAssignment->submit_counter + 1
             ]);
-            return $new_result;
+            return $student_upadte;
         });
 
         return $resubmitData

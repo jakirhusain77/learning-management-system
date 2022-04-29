@@ -13,6 +13,7 @@ use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Package\Entities\Package;
 use Modules\Result\Entities\Result;
+use Modules\Student\Entities\Student;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\Topic\Entities\Topic;
 use Tests\TestCase;
@@ -34,6 +35,8 @@ class StudentAssignmentControllerTest extends TestCase
         $response->assertOk();
         $response->assertJsonCount(15, 'data');
         $this->assertNotNull($response->json('meta.total'));
+        $this->assertNotNull($response->json('meta.submitted_assignment'));
+        $this->assertNotNull($response->json('meta.created_assignment'));
         $this->assertEquals(20, $response->json('meta.total'));
     }
 
@@ -361,7 +364,7 @@ class StudentAssignmentControllerTest extends TestCase
             ]
         );
         $response->assertStatus(200);
-        $this->assertDatabaseCount('results', 2);
+        $this->assertDatabaseCount('results', 1);
         $this->assertEquals('200', $response->json('status'));
         $this->assertEquals(
             StudentAssignment::STATUS_ACTIVE,
@@ -377,45 +380,42 @@ class StudentAssignmentControllerTest extends TestCase
         );
     }
 
-    // /**
-    //  * @test
-    //  */
-    // public function itChecksThatGetStudentAssignmentResubmissionListIsWorking(): void
-    // {
-    //     Sanctum::actingAs(User::factory()->create());
+    /**
+     * @test
+     */
+    public function itChecksThatGetStudentAssignmentResubmissionListIsWorking(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
 
-    //     $studentAssignment = StudentAssignment::factory()->create([
-    //         'status' => StudentAssignment::STATUS_SUBMITTED
-    //     ]);
+        $student = Student::factory()->create();
 
-    //     $result = Result::factory()->create([
-    //         'assignment_id' => $studentAssignment->id
-    //     ]);
+        $studentAssignment = StudentAssignment::factory()->create([
+            'status' => StudentAssignment::STATUS_SUBMITTED
+        ]);
 
-    //     $response1 = $this->post(
-    //         route('student-assignments.re-submit', $studentAssignment->id),
-    //         [
-    //             'result_id' => $result->id,
-    //             'reason' => 3
-    //         ]
-    //     );
+        $result = Result::factory()->create([
+            'student_id' => $student->id,
+            'assignment_id' => $studentAssignment->id
+        ]);
 
-    //     $response->assertStatus(200);
-    //     $this->assertDatabaseCount('results', 2);
-    //     $this->assertEquals('200', $response->json('status'));
-    //     $this->assertEquals(
-    //         StudentAssignment::STATUS_ACTIVE,
-    //         $studentAssignment->fresh()->status
-    //     );
-    //     $this->assertEquals(
-    //         Result::RESUBMIT,
-    //         $studentAssignment->fresh()->results[0]->status
-    //     );
-    //     $this->assertEquals(
-    //         'Assignment status changed to re-submit successfully',
-    //         $response->json('message')
-    //     );
-    // }
+        $response1 = $this->post(
+            route('student-assignments.re-submit', $studentAssignment->id),
+            [
+                'result_id' => $result->id,
+                'reason' => 3
+            ]
+        );
+
+        $response = $this->get(
+            route('student-assignments.resubmit-data', [$studentAssignment->id,$student->id]));
+
+            // dd($response->json());
+
+        $response->assertStatus(200);
+        // $this->assertDatabaseCount('results', 1);
+        $this->assertEquals('200', $response->json('status'));
+       
+    }
 
     /**
      * @test

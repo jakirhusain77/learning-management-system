@@ -102,7 +102,7 @@ trait ResultTrait
             ) {
                 $this->resultExerciseScoreRepo->create([
                     'result_id' => $result->id,
-                    'obtain_marks' => 0,
+                    'obtain_marks' => null,
                     'serial_number' => $i + 1,
                     'full_marks' => $request['total_marks']
                 ]);

@@ -849,4 +849,44 @@ class ResultControllerTest extends TestCase
         $response->assertOk();
         $response->assertJsonCount(1, 'data');
     }
+
+    /**
+     * @test
+     */
+    public function itChecksAddToFeaturedListWorksOrNot(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $result = Result::factory()->create();
+
+        $response = $this->get(
+            route('results.add-featured-assignment',$result->id)
+        );        
+
+        $response->assertOk();
+        $response->assertJsonCount(9, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itChecksRemoveToFeaturedListWorksOrNot(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $result = Result::factory()->create();
+
+        $this->get(
+            route('results.add-featured-assignment',$result->id)
+        );        
+
+        $response = $this->get(
+            route('results.remove-featured-assignment',$result->id)
+        );        
+
+        $response->assertOk();
+        $this->assertEquals('200', $response->json('status'));
+        $this->assertEquals(true, $response->json('data'));
+    }
+
 }
