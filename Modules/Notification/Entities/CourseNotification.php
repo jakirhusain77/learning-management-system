@@ -4,7 +4,9 @@ namespace Modules\Notification\Entities;
 
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Modules\Course\Entities\Course;
 use Modules\Notification\Database\factories\CourseNotificationFactory;
 
 class CourseNotification extends Model
@@ -22,10 +24,10 @@ class CourseNotification extends Model
     }
 
     /**
-     * @return HasMany
+     * @return BelongsTo
      */
-    public function notification(): HasMany
+    public function notification(): BelongsTo
     {
-        return $this->hasMany(Notification::class);
+        return $this->belongsTo(Notification::class);
     }
 }
