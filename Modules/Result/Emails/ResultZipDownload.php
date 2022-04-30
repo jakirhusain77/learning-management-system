@@ -30,6 +30,6 @@ class ResultZipDownload extends Mailable
      */
     public function build()
     {
-        return $this->markdown('emails.result.zip', ['url' => $this->link]);
+        return $this->view('emails.result.zip', ['url' => $this->link]);
     }
 }
