@@ -20,6 +20,7 @@ class UserSeeder extends Seeder
             'email_verified_at' => null
         ]);
         $user->assignRole('super-admin');
+        
         User::factory()
             ->hasPackages(2)
             ->hasTopics(2)

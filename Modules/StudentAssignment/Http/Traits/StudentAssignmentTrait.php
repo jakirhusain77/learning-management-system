@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Excel;
 use Maatwebsite\Excel\Validators\ValidationException;
+use Modules\Assignment\Entities\Assignment;
 use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
@@ -21,6 +22,7 @@ use Modules\StudentAssignment\Exports\AssignmentExport;
 use Modules\StudentAssignment\Http\Requests\DestroyMultipleRequest;
 use Modules\StudentAssignment\Http\Requests\SubmitStudentAssignmentRequest;
 use Modules\StudentAssignment\Http\Requests\UpdateMultipleRequest;
+use Modules\StudentAssignment\Http\Resources\StudentAssignmentResubmissionResource;
 use Modules\StudentAssignment\Imports\StudentAssignmentImport;
 use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
 use Modules\Topic\Repositories\Interfaces\TopicRepositoryInterface;
@@ -265,6 +267,7 @@ trait StudentAssignmentTrait
         SubmitStudentAssignmentRequest $request,
         StudentAssignment $studentAssignment
     ): JsonResponse {
+
         if (
             $studentAssignment->status === StudentAssignment::STATUS_SUBMITTED
         ) {
@@ -287,12 +290,22 @@ trait StudentAssignmentTrait
             ]);
             $studentAssignment
                 ->addMediaFromRequest('file')
-                ->toMediaCollection(diskName: 's3');
-            $newMedia = count($studentAssignment->fresh()?->getMedia()) - 1;
+                ->toMediaCollection('student_assignments', 's3');
+            $newMedia = count($studentAssignment->fresh()?->getMedia('student_assignments')) - 1;
+
+            if($studentAssignment->assignment->assignment_type == Assignment::TYPE_WRITTEN){
+                $total_marks = json_decode($studentAssignment->enrollment->passing_criteria)[0]->perWriMarkrs ?? 10;
+            }
+
+            if($studentAssignment->assignment->assignment_type == Assignment::TYPE_SUBJECTIVE){
+                $total_marks = json_decode($studentAssignment->enrollment->passing_criteria)[0]->perSubMarks ?? 10;
+            }
+
             $request->request->add([
-                'submitted_file' => $studentAssignment->fresh()?->getMedia()[
+                'submitted_file' => $studentAssignment->fresh()?->getMedia('student_assignments')[
                     $newMedia
-                ]?->getUrl()
+                ]?->getUrl(),
+                'total_marks' => $total_marks
             ]);
             app(ResultController::class)->createResult($request);
         });
@@ -305,12 +318,19 @@ trait StudentAssignmentTrait
     }
 
     /**
+     * @param Request $request
      * @param StudentAssignment $studentAssignment
      * @return JsonResponse
      */
     public function re_submit(
+        Request $request,
         StudentAssignment $studentAssignment
     ): JsonResponse {
+        Validator::make($request->all(), [
+            'result_id' => ['required', 'exists:results,id'],
+            'reason' => ['required']
+        ])->validate();
+
         if (
             $studentAssignment->status !== StudentAssignment::STATUS_SUBMITTED
         ) {
@@ -321,16 +341,68 @@ trait StudentAssignmentTrait
                 403
             );
         }
-        $studentAssignment->results()->update(['status' => Result::RESUBMIT]);
+        $resubmitData = DB::transaction(function () use (
+            $request,
+            $studentAssignment
+        ) {
+            if ($request['reason'] == 1) {
+                $reason = Result::REASON_ONE;
+            }
+            if ($request['reason'] == 2) {
+                $reason = Result::REASON_TWO;
+            }
+            if ($request['reason'] == 3) {
+                $reason = Result::REASON_THREE;
+            }
+            if ($request['reason'] == 4) {
+                $reason = Result::REASON_FOUR;
+            }
 
-        $studentAssignment->update([
-            'status' => StudentAssignment::STATUS_ACTIVE
-        ]);
+            $this->resultRepo->update($request['result_id'], [
+                'status' => Result::RESUBMIT,
+                'reason' => $reason,
+                'resubmission_feedback' => $request['feedback']
+            ]);
 
-        return apiResponse(
-            [],
-            'Assignment status changed to re-submit successfully'
+          $student_upadte = $studentAssignment->update([
+                'status' => StudentAssignment::STATUS_ACTIVE,
+                'submit_counter' => $studentAssignment->submit_counter + 1
+            ]);
+            return $student_upadte;
+        });
+
+        return $resubmitData
+            ? apiResponse(
+                $resubmitData,
+                'Assignment status changed to re-submit successfully',
+                200
+            )
+            : apiResponse([], 'Some Error Occured', 500);
+    }
+
+    /**
+     * @param $assignment_id
+     * @param $student_id
+     * @return JsonResponse
+     */
+    public function getStudentAssignmentResubmissionList(
+        $assignment_id,
+        $student_id
+    ): JsonResponse {
+        $resubmitData = StudentAssignmentResubmissionResource::collection(
+            $this->resultRepo->getStudentAssignmentResubmissionList(
+                $assignment_id,
+                $student_id
+            )
         );
+
+        return $resubmitData
+            ? apiResponse(
+                $resubmitData,
+                'Successful',
+                200
+            )
+            : apiResponse([], 'Some Error Occured', 500);
     }
 
     /**

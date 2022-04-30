@@ -37,6 +37,8 @@ class StudentControllerTest extends TestCase
         $response->assertOk();
         $response->assertJsonCount(3, 'data');
         $this->assertNotNull($response->json('meta.total'));
+        $this->assertNotNull($response->json('meta.active_student'));
+        $this->assertNotNull($response->json('meta.deactive_student'));
         $this->assertEquals(3, $response->json('meta.total'));
     }
 

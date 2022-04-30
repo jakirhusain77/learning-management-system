@@ -3,6 +3,7 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Modules\EmailTemplate\Entities\EmailTemplate;
 use Modules\Permission\Entities\Permission;
 use Modules\Role\Entities\Role;
 
@@ -63,56 +64,139 @@ class RolesAndPermissionsSeeder extends Seeder
         // create roles and assign created permissions
 
         // or may be done by chaining
-
-        Role::create([
+        $emailTemplate = new EmailTemplate([
+            'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
+            'mail_template' => '<div><p>test</p><div></div></div>',
+            'status' => EmailTemplate::STATUS_ACTIVE
+        ]);
+        $role = Role::create([
             'status' => 1,
             'name' => 'super-admin',
             'guard_name' => 'sanctum'
-        ])->givePermissionTo(Permission::all());
-        Role::create([
+        ]);
+        $role->emailTemplate()
+            ->save($emailTemplate);
+        $role->givePermissionTo(Permission::all());
+
+        $emailTemplate = new EmailTemplate([
+            'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
+            'mail_template' => '<div><p>test</p><div></div></div>',
+            'status' => EmailTemplate::STATUS_ACTIVE
+        ]);
+        $role = Role::create([
             'status' => 1,
             'name' => 'admin',
             'guard_name' => 'sanctum'
-        ])->givePermissionTo(Permission::all());
-        Role::create([
+        ]);
+        $role->emailTemplate()
+            ->save($emailTemplate);
+        $role->givePermissionTo(Permission::all());
+        $emailTemplate = new EmailTemplate([
+            'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
+            'mail_template' => '<div><p>test</p><div></div></div>',
+            'status' => EmailTemplate::STATUS_ACTIVE
+        ]);
+        $role = Role::create([
             'status' => 1,
             'name' => 'director',
             'guard_name' => 'sanctum'
-        ])->givePermissionTo(Permission::all());
-        Role::create([
+        ]);
+        $role->emailTemplate()
+            ->save($emailTemplate);
+        $role->givePermissionTo(Permission::all());
+
+        $emailTemplate = new EmailTemplate([
+            'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
+            'mail_template' => '<div><p>test</p><div></div></div>',
+            'status' => EmailTemplate::STATUS_ACTIVE
+        ]);
+        $role = Role::create([
             'status' => 1,
             'name' => 'manager',
             'guard_name' => 'sanctum'
-        ])->givePermissionTo(Permission::all());
-        Role::create([
+        ]);
+        $role->emailTemplate()
+            ->save($emailTemplate);
+        $role->givePermissionTo(Permission::all());
+        $emailTemplate = new EmailTemplate([
+            'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
+            'mail_template' => '<div><p>test</p><div></div></div>',
+            'status' => EmailTemplate::STATUS_ACTIVE
+        ]);
+        $role = Role::create([
             'status' => 1,
             'name' => 'evaluator',
             'guard_name' => 'sanctum'
-        ])->givePermissionTo(['users.update', 'users.delete']);
-        Role::create([
+        ]);
+        $role->emailTemplate()
+            ->save($emailTemplate);
+        $role->givePermissionTo(Permission::all());
+
+        $emailTemplate = new EmailTemplate([
+            'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
+            'mail_template' => '<div><p>test</p><div></div></div>',
+            'status' => EmailTemplate::STATUS_ACTIVE
+        ]);
+        $role = Role::create([
             'status' => 1,
             'name' => 'student coach',
             'guard_name' => 'sanctum'
-        ])->givePermissionTo(['users.update', 'users.delete']);
-        Role::create([
+        ]);
+        $role->emailTemplate()
+            ->save($emailTemplate);
+        $role->givePermissionTo(Permission::all());
+        $emailTemplate = new EmailTemplate([
+            'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
+            'mail_template' => '<div><p>test</p><div></div></div>',
+            'status' => EmailTemplate::STATUS_ACTIVE
+        ]);
+        $role = Role::create([
             'status' => 1,
             'name' => 'writing coach',
             'guard_name' => 'sanctum'
-        ])->givePermissionTo(['users.update', 'users.delete']);
-        Role::create([
+        ]);
+        $role->emailTemplate()
+            ->save($emailTemplate);
+        $role->givePermissionTo(Permission::all());
+        $emailTemplate = new EmailTemplate([
+            'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
+            'mail_template' => '<div><p>test</p><div></div></div>',
+            'status' => EmailTemplate::STATUS_ACTIVE
+        ]);
+        $role = Role::create([
             'status' => 1,
             'name' => 'career guide',
             'guard_name' => 'sanctum'
-        ])->givePermissionTo(['users.update', 'users.delete']);
-        Role::create([
+        ]);
+        $role->emailTemplate()
+            ->save($emailTemplate);
+        $role->givePermissionTo(['users.update', 'users.delete']);
+        $emailTemplate = new EmailTemplate([
+            'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
+            'mail_template' => '<div><p>test</p><div></div></div>',
+            'status' => EmailTemplate::STATUS_ACTIVE
+        ]);
+        $role = Role::create([
             'status' => 1,
             'name' => 'placements team',
             'guard_name' => 'sanctum'
-        ])->givePermissionTo(['users.update', 'users.delete']);
-        Role::create([
+        ]);
+        $role->emailTemplate()
+            ->save($emailTemplate);
+        $role->givePermissionTo(['users.update', 'users.delete']);
+        $emailTemplate = new EmailTemplate([
+            'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
+            'mail_template' => '<div><p>test</p><div></div></div>',
+            'status' => EmailTemplate::STATUS_ACTIVE
+        ]);
+
+        $role = Role::create([
             'status' => 1,
             'name' => 'freelancing team',
             'guard_name' => 'sanctum'
-        ])->givePermissionTo(['users.update', 'users.delete']);
+        ]);
+        $role->emailTemplate()
+            ->save($emailTemplate);
+        $role->givePermissionTo(['users.update', 'users.delete']);
     }
 }
