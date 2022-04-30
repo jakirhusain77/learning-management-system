@@ -101,4 +101,9 @@ trait NotificationTrait{
         return apiResponse([], 'Creating Notification');
 
     }
+
+    public function comments($notification_id)
+    {
+        return $notification_id;
+    }
 }
