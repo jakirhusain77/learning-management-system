@@ -53,4 +53,12 @@ class Notification extends Model
     {
         return $this->hasMany(NotificationUser::class);
     }
+
+    /**
+     * @return HasMany
+     */
+    public function package_notification(): HasMany
+    {
+        return $this->hasMany(PackageNotification::class);
+    }
 }

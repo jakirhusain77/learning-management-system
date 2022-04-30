@@ -89,6 +89,20 @@ NotificationRepositoryInterface
                 )
             )
             ->when(
+                !is_null(request('package_id')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'package_notification',
+                    function ($query) {
+                        $query->where(
+                            'package_id',
+                            '=',
+                            request('package_id')
+                        );
+                    }
+                   
+                )
+            )
+            ->when(
                 !is_null(request('batch_id')),
                 fn(Builder $builder) => $builder->whereHas(
                     'batch_notification',
@@ -181,35 +195,6 @@ NotificationRepositoryInterface
                 )
             )
             ->when(
-                !is_null(request('searchssss')),
-                fn(Builder $builder) => $builder->whereHas(
-                    'student',
-                    function ($query) {
-                        $query->Where(
-                            'full_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->OrWhere(
-                            'email',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->OrWhere(
-                            'phone',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->OrWhere(
-                            'reg_code',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
-                    }
-                   
-                )
-            )
-            ->when(
                 !is_null(request('category_id')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
@@ -238,20 +223,12 @@ NotificationRepositoryInterface
             ->when(
                 !is_null(request('package_id')),
                 fn(Builder $builder) => $builder->whereHas(
-                    'result',
+                    'package_notification',
                     function ($query) {
-                        $query->whereHas(
-                            'student_assignment', 
-                            function ($query) {
-                                $query->whereHas('enrollment', function ($query) {
-                                    $query->whereRelation(
-                                        'package',
-                                        'id',
-                                        '=',
-                                        request('package_id')
-                                    );
-                                });
-                            }
+                        $query->where(
+                            'package_id',
+                            '=',
+                            request('package_id')
                         );
                     }
                    
