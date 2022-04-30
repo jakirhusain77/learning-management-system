@@ -12,6 +12,7 @@ use Log;
 use Illuminate\Support\Facades\Mail;
 use Modules\Notification\Entities\ChannelNotification;
 use Modules\Notification\Entities\Notification;
+use Modules\Notification\Entities\NotificationComment;
 use Modules\Notification\Entities\NotificationTag;
 use Modules\Notification\Entities\NotificationUser;
 use Modules\Notification\Http\Resources\StudentNotificationResource;
@@ -102,8 +103,25 @@ trait NotificationTrait{
 
     }
 
-    public function comments($notification_id)
+    public function comments_get($notification_id)
     {
-        return $notification_id;
+        $notification = NotificationComment::where('notification_id', $notification_id)->where('parent_id', 4)->get();
+        // foreach($notification as $not){
+        //     $notification_child_comment = NotificationComment::where('notification_id', $notification_id)->where('parent_id', $not->id)->get();
+        //     // return $notification_child_comment;
+        // }
+        return $notification;
+    }
+
+    public function comments_post($notification_id, Request $request)
+    {
+        $notification_comment = new NotificationComment();
+        $notification_comment->notification_id = $notification_id;
+        $notification_comment->parent_id = $request->parent_id ? $request->parent_id : NULL;
+        $notification_comment->comment = $request->comment;
+        $notification_comment->created_by = auth()->user()->id;
+        $notification_comment->save();
+
+        return apiResponse([], 'Comment Created');
     }
 }

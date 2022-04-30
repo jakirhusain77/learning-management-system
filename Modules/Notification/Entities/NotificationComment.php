@@ -11,6 +11,8 @@ class NotificationComment extends Model
     use HasFactory;
 
     protected $fillable = [];
+
+    protected $table = 'notification_comments';
     
     protected static function newFactory()
     {
