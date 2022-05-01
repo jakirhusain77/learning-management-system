@@ -16,6 +16,14 @@ Route::middleware(['auth:sanctum', 'json.response'])
             NotificationController::class,
             'create_notification_for_all'
         ])->name('notification.create_notification_for_all');
+        Route::get('notification/comments/{notification_id}', [
+            NotificationController::class,
+            'comments_get'
+        ])->name('notification.comments.get');
+        Route::post('notification/comments/{notification_id}', [
+            NotificationController::class,
+            'comments_post'
+        ])->name('notification.comments.post');
         Route::apiResource('notification', 'NotificationController');
 
     });
