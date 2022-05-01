@@ -3,6 +3,9 @@
 namespace Tests\Feature\EmailTemplate;
 
 use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\RolesAndPermissionsSeeder;
+use Database\Seeders\UserSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Modules\EmailTemplate\Entities\EmailTemplate;
@@ -15,7 +18,7 @@ class EmailTemplateControllerTest extends TestCase
     /**
      * @test
      */
-    public function itChecksThatEnrollmentMcqScoreCanBeUpdated(): void
+    public function itChecksThatEmailTemplateCanBeUpdated(): void
     {
         Sanctum::actingAs(User::factory()->create());
         $emailTemplate = EmailTemplate::factory()->create();
@@ -36,5 +39,18 @@ class EmailTemplateControllerTest extends TestCase
             '<div><p>test</p><div></div></div>',
             $emailTemplate->fresh()->mail_template
         );
+    }
+
+    /**
+     * @test
+     */
+    public function itReturnsSingleEmailTemplateOfTheAuthUserRole(): void
+    {
+        app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
+        app(DatabaseSeeder::class)->call(UserSeeder::class);
+        Sanctum::actingAs(User::query()->first());
+        $response = $this->get(route('email-templates.show'));
+        $response->assertOk();
+        $this->assertNotNull($response->json('data.emailTemplate'));
     }
 }

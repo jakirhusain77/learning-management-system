@@ -1,16 +1,21 @@
-    <?php
+<?php
 
-    use Illuminate\Support\Facades\Route;
-    use Modules\AssignmentCSAT\Http\Controllers\AssignmentCSATController;
+use Illuminate\Support\Facades\Route;
 use Modules\CourseCompletionMaster\Http\Controllers\CourseCompletionMasterController;
 
-    Route::middleware(['auth:sanctum', 'json.response'])
-        ->prefix('v1')
-        ->group(function () {            
-            Route::get('/course-completion-master/export', [
-               CourseCompletionMasterController::class,
-                'export'
-            ])->name('course-completion-master.export');
-            Route::apiResource('course-completion-master', 'CourseCompletionMasterController');
-        });
-    
+Route::middleware(['auth:sanctum', 'json.response'])
+    ->prefix('v1')
+    ->group(function () {
+        Route::get('/course-completion-master/export', [
+            CourseCompletionMasterController::class,
+            'export'
+        ])->name('course-completion-master.export');
+        Route::post('/course-completion-master/{result}/send/email', [
+            CourseCompletionMasterController::class,
+            'sendEmail'
+        ])->name('course-completion-master.send-email');
+        Route::apiResource(
+            'course-completion-master',
+            'CourseCompletionMasterController'
+        );
+    });

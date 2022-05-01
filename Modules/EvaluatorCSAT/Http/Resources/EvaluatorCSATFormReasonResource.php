@@ -8,7 +8,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use JsonSerializable;
 
-class EvaluatorCSATFormReasonResources extends JsonResource
+class EvaluatorCSATFormReasonResource extends JsonResource
 {
     /**
      * Transform the resource into an array.
