@@ -297,6 +297,9 @@ trait ResultTrait
             $this->resultRepo->update($fetchFeaturedResult[0]->result_id, [
                 'feature_assignment' => 0
             ]);
+            $this->resultRepo->update($result->id, [
+                'feature_assignment' => 1
+            ]);
 
             $updateFeature = $this->courseFeaturedAssignmentMappingRepo->update(
                 $fetchFeaturedResult[0]->id,
@@ -310,7 +313,7 @@ trait ResultTrait
             return apiResponse($updateFeature, 'Successfully Added', 200);
         }
 
-        $update = $this->resultRepo->update($result->id, [
+        $this->resultRepo->update($result->id, [
             'feature_assignment' => 1
         ]);
 
