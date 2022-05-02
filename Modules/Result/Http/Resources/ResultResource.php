@@ -9,9 +9,11 @@ use Illuminate\Support\Arr;
 use Modules\Assignment\Http\Resources\AssignmentResource;
 use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Result\Entities\Result;
+use Modules\Result\Http\Controllers\ResultController;
 use Modules\Student\Http\Resources\StudentResource;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Resources\StudentAssignmentResource;
+use Modules\User\Http\Resources\UserResource;
 
 class ResultResource extends JsonResource
 {
@@ -48,6 +50,8 @@ class ResultResource extends JsonResource
                 'first_name',
                 'last_name'
             ),
+            'defult_evaluator' => app(ResultController::class)->getDefaultEvaluatorDetails($this->student_assignment->enrollment->course->default_evaluator_id),
+            'default_written_evaluator' => app(ResultController::class)->getDefaultEvaluatorDetails($this->student_assignment->enrollment->course->default_written_evaluator_id),
             'course_evaluators' => $this->student_assignment->enrollment->course->evaluators->map(
                 function ($evaluator) {
                     return [

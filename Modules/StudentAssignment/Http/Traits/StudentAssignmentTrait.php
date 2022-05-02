@@ -331,13 +331,20 @@ trait StudentAssignmentTrait
             'reason' => ['required']
         ])->validate();
 
+        if(!auth()->user()->hasRole('super-admin') && !auth()->user()->hasRole('admin')){
+            return apiResponse(
+                [],
+                'Only Admin / Super Admin can mark For resubmission',
+                403
+            );
+        }        
+
         if (
             $studentAssignment->status !== StudentAssignment::STATUS_SUBMITTED
         ) {
             return apiResponse(
                 [],
                 'Can not re-submit a non submitted assignment',
-                'error',
                 403
             );
         }
