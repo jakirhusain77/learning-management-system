@@ -702,10 +702,10 @@ class ResultControllerTest extends TestCase
             ->create();
         $response = $this->post(route('results.update', $result->id), [
             'scores' => [
-                ['serial_number' => 1, 'obtain_marks' => 1],
-                ['serial_number' => 2, 'obtain_marks' => 2],
-                ['serial_number' => 3, 'obtain_marks' => 3],
-                ['serial_number' => 4, 'obtain_marks' => 4]
+                ['serial_number' => 1, 'obtain_marks' => 9],
+                ['serial_number' => 2, 'obtain_marks' => 7],
+                ['serial_number' => 3, 'obtain_marks' => 8],
+                ['serial_number' => 4, 'obtain_marks' => 6]
             ],
             'waive_marks' => 1,
             '_method' => 'PUT',
@@ -720,19 +720,19 @@ class ResultControllerTest extends TestCase
             $response->json('message')
         );
         $this->assertEquals(
-            1,
+            9,
             $response->json('data.result.result_scores.0.obtain_marks')
         );
         $this->assertEquals(
-            2,
+            7,
             $response->json('data.result.result_scores.1.obtain_marks')
         );
         $this->assertEquals(
-            3,
+            8,
             $response->json('data.result.result_scores.2.obtain_marks')
         );
         $this->assertEquals(
-            4,
+            6,
             $response->json('data.result.result_scores.3.obtain_marks')
         );
         $this->assertEquals('success', $response->json('status'));
@@ -870,7 +870,7 @@ class ResultControllerTest extends TestCase
     /**
      * @test
      */
-    public function itChecksRemoveToFeaturedListWorksOrNot(): void
+    public function itChecksRemoveFromFeaturedListWorksOrNot(): void
     {
         Sanctum::actingAs(User::factory()->create());
 
@@ -885,7 +885,7 @@ class ResultControllerTest extends TestCase
         );        
 
         $response->assertOk();
-        $this->assertEquals('200', $response->json('status'));
+        $this->assertEquals('success', $response->json('status'));
         $this->assertEquals(true, $response->json('data'));
     }
 
