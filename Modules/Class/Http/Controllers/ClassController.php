@@ -2,78 +2,410 @@
 
 namespace Modules\Class\Http\Controllers;
 
-use Illuminate\Contracts\Support\Renderable;
+
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\DB;
+use Modules\Class\Entities\ClassCourseBatch;
+use Modules\Class\Entities\ClassCourseMapping;
+use Modules\Class\Entities\Classes;
+use Modules\Class\Entities\ClassExpert;
+use Modules\Class\Entities\ClassHost;
+use Modules\Class\Entities\ClassOccurranceDate;
+use Modules\Class\Entities\ClassPackage;
+use Modules\Class\Entities\ClassParticipants;
+use Modules\Class\Entities\ClassTopicAndType;
+use Modules\Class\Http\Requests\StoreClassRequest;
+use Modules\Class\Http\Requests\UpdateClassRequest;
+use Modules\Class\Http\Resources\ZoomResource;
+use Modules\Class\Http\Traits\ClassTrait;
+use Modules\Enrollment\Entities\Enrollment;
 
 class ClassController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     * @return Renderable
-     */
+   use ClassTrait;
+
     public function index()
     {
-        return view('class::index');
+        $meeting = \Zoom::meeting();
+            $meetings= $meeting->find(93047738257)->toArray();
+            echo '<pre>';
+            print_r($meetings);
     }
 
     /**
-     * Show the form for creating a new resource.
-     * @return Renderable
+     * @param StoreAssignmentRequest $request
+     * @return mixed
+     * @throws Throwable
      */
-    public function create()
+    public function store(StoreClassRequest $request): mixed
     {
-        return view('class::create');
+        $zoom_uid = DB::select('select user_id from zoom_users where id = ' . $request->zoom_account_id);
+
+        $class = DB::transaction(function () use ($request,$zoom_uid) {
+        
+            if($request->class_end) {
+                $key = 'end_date_time';
+                $val = $this->__IsttoUtcZoomTimeFormat($request->class_end);
+            } else {
+                $key = 'end_times';
+                $val = $request->end_times;  
+            }
+                
+            $meeting = \Zoom::meeting()->make([
+                'topic' => $request->class_name,
+                'type' => $request->class_type,
+                'start_time' => $this->__IsttoUtcZoomTimeFormat($request->class_start),
+                'duration' => $request->duration,
+                'password' => $request->password,
+                'timezone' => 'Asia/Kolkata',
+                'settings' => [
+                    'waiting_room' => true,
+                    "host_video" => $request->host_video ? 1 : 0,
+                    "mute_upon_entry" => $request->mute_upon_entry ? 1 : 0,
+                    "auto_recording" => $request->auto_recording ?? null,
+                    "approval_type" => 0,
+                    "registration_type" => 1,
+                ],
+            ]); 
+            if($request->class_type == 8){
+                $recurrence_data = [
+                    'type'=> $request->reccurence_type,
+                    'repeat_interval'=> $request->repeat_interval ?? null,
+                    'weekly_days'=> $request->weekly_days ?? null,
+                    'monthly_day'=> $request->monthly_days ?? null,
+                    'monthly_week'=> $request->monthly_week ?? null,
+                    'monthly_week_day'=> $request->monthly_week_day ?? null,
+                    $key => $val
+                ];
+                $meeting->recurrence()->make($recurrence_data);
+            }
+
+            $zoom_meeting_details = \Zoom::user()->find($zoom_uid[0]->user_id)->meetings()->save($meeting);
+            $zoom_meet_det = $zoom_meeting_details->toArray();
+
+            $class = $this->classRepo->create([
+                'class_name' => $request->class_name,
+                'duration' => $request->duration,
+                'recommended_reading' => $request->reading,
+                'status' => Classes::ONN,
+                'zoom_id' => $zoom_meet_det['id'],
+                'zoom_uuid' => $zoom_meet_det['uuid'],
+                'zoom_start_url' => $zoom_meet_det['start_url'],
+                'zoom_join_url' => $zoom_meet_det['join_url'],
+                'zoom_password' => $zoom_meet_det['password'],
+                'zoom_host_video' => $zoom_meet_det['settings']['host_video'] ? 1 : 0,
+                'zoom_mute_upon_entry' => $zoom_meet_det['settings']['mute_upon_entry'] ? 1 : 0,
+                'zoom_auto_recording' => $zoom_meet_det['settings']['auto_recording'] ?? null,
+                'zoom_account' => $request->zoom_account_id,
+                'RecurrenceData' => $request->class_type == 8 ? json_encode($recurrence_data) : null,
+                'created_by' => auth()->user()->id
+            ]);
+
+            if(isset($zoom_meet_det['occurrences'])){
+                  foreach($zoom_meet_det['occurrences'] as $val){
+
+                    $class_end = date('Y-m-d H:i:s', strtotime($val['start_time']. ' +'.$val['duration'].' minutes'));
+
+                    $occurrence = new ClassOccurranceDate();
+                    $occurrence->class_id = $class->id;
+                    $occurrence->occurrence_id = $val['occurrence_id'] ;
+                    $occurrence->class_start = date('Y-m-d H:i:s', strtotime($val['start_time']));
+                    $occurrence->class_end = $class_end;
+                    $occurrence->uuid = $zoom_meet_det['uuid'];
+                    $occurrence->csat_link = "http://lsap.lawsikho.in/class-csat/".base64_encode($class->id);
+                    $occurrence->zoom_sync = "pending";
+                    $occurrence->save(); 
+
+                    foreach($request->course_id as $key => $course){
+                        $batches = explode(',',$request->batch_id[$key]);
+                        foreach($batches as $batch){
+                            $students = Enrollment::query()
+                                    ->select('student_id')
+                                    ->where('course_id',$course)
+                                    ->where('batch_id',$batch)
+                                    ->get();
+                            foreach($students->toArray() as $student){
+                               $participants = new ClassParticipants();
+                               $participants->student_id = $student['student_id'];
+                               $participants->class_occurrance_date_id = $occurrence->id;
+                               $participants->zoom_meetng_id = $zoom_meet_det['id'];
+                               $participants->zoom_user_id = $request->zoom_account_id;
+                               $participants->save();
+                            }
+                            
+                        }
+                    }
+
+                  }
+            } else {
+                $class_end = date('Y-m-d H:i:s', strtotime($zoom_meet_det['start_time']. ' +'.$zoom_meet_det['duration'].' minutes'));
+
+                $occurrence = new ClassOccurranceDate();
+                $occurrence->class_id = $class->id;
+                $occurrence->class_start = date('Y-m-d H:i:s', strtotime($zoom_meet_det['start_time']));
+                $occurrence->class_end = $class_end;
+                $occurrence->uuid = $zoom_meet_det['uuid'];
+                $occurrence->csat_link = "http://lsap.lawsikho.in/class-csat/".base64_encode($class->id);
+                $occurrence->zoom_sync = "pending";
+                $occurrence->save(); 
+
+                foreach($request->course_id as $key => $course){
+                    $batches = explode(',',$request->batch_id[$key]);
+                    foreach($batches as $batch){
+                        $students = Enrollment::query()
+                                ->select('student_id')
+                                ->where('course_id',$course)
+                                ->where('batch_id',$batch)
+                                ->get();
+                        foreach($students->toArray() as $student){
+                            $participants = new ClassParticipants();
+                            $participants->student_id = $student['student_id'];
+                            $participants->class_occurrance_date_id = $occurrence->id;
+                            $participants->zoom_meetng_id = $zoom_meet_det['id'];
+                            $participants->zoom_user_id = $request->zoom_account_id;
+                            $participants->save();
+                        }
+                        
+                    }
+                }
+            }
+            foreach($request->course_id as $key => $val){
+                $course = new ClassCourseMapping();
+                $course->class_id = $class->id;
+                $course->course_id = $val;
+                $course->save();
+
+                $batches = explode(',',$request->batch_id[$key]);
+                foreach($batches as $batch_val){
+                    $batch = new ClassCourseBatch();
+                    $batch->class_course_mapping_id = $course->id;
+                    $batch->batch_id = $batch_val;
+                    $batch->save();
+                }
+            } 
+
+            if($request->package_id){
+                $package = new ClassPackage();
+                $package->class_id = $class->id;
+                $package->package_id = $request->package_id;
+                $package->save();
+            }
+
+            foreach($request->expert_name as $key => $val){
+                $expert = new ClassExpert();
+                $expert->class_id = $class->id;
+                $expert->expert_name = $val;
+                $expert->expert_email = $request->expert_email[$key];
+                $expert->linkedin = $request->expert_linkedin[$key];
+                $expert->save(); 
+            }
+
+            foreach($request->host_name as $key => $val){
+                $host = new ClassHost();
+                $host->class_id = $class->id;
+                $host->host_name = $val;
+                $host->host_email = $request->host_email[$key];
+                $host->linkedin = $request->host_linkedin[$key];
+                $host->save(); 
+            }
+
+            foreach($request->type as $key => $val){
+                $type = new ClassTopicAndType();
+                $type->class_id = $class->id;
+                $type->type = $val;
+                $type->topic = $request->topic[$key];
+                $type->save(); 
+            }           
+            return $class;
+           
+        });
+        
+        return apiResponse(
+            $class,
+            'Class created successfully',
+            statusCode: 201
+        );
     }
 
-    /**
-     * Store a newly created resource in storage.
-     * @param Request $request
-     * @return Renderable
+     /**
+     * @param UpdateClassRequest $request
+     * @param Classes $class
+     * @return mixed
+     * @throws Throwable
      */
-    public function store(Request $request)
-    {
-        //
+    public function update(
+        UpdateClassRequest $request,
+        Classes $class
+    ): mixed {
+
+        $courses = $class->classCourse()->get();
+        foreach($courses as $key => $course){
+            $batch_ids[$key] = ClassCourseBatch::query()
+                            ->select('batch_id')
+                            ->where('class_course_mapping_id', $course['id'])
+                            ->get()->toArray();
+        }
+
+        $classes = DB::transaction(function () use ($class, $request,$courses,$batch_ids) {
+            $meeting = \Zoom::meeting()->find($class->zoom_id);
+
+            if($request->class_end) {
+                $key = 'end_date_time';
+                $val = $this->__IsttoUtcZoomTimeFormat($request->class_end);
+            } else {
+                $key = 'end_times';
+                $val = $request->end_times;  
+            }
+            if($request->class_type == 8){
+                $recurrence_data = [
+                    'type'=> $request->reccurence_type,
+                    'repeat_interval'=> $request->repeat_interval ?? null,
+                    'weekly_days'=> $request->weekly_days ?? null,
+                    'monthly_day'=> $request->monthly_days ?? null,
+                    'monthly_week'=> $request->monthly_week ?? null,
+                    'monthly_week_day'=> $request->monthly_week_day ?? null,
+                    $key => $val
+                ];
+                $meeting->recurrence()->make($recurrence_data);
+            }
+
+            $meeting->settings()->make([
+                'waiting_room' => true,
+                "host_video" => $request->host_video ? 1 : 0,
+                "mute_upon_entry" => $request->mute_upon_entry ? 1 : 0,
+                "auto_recording" => $request->auto_recording ?? null,
+                "approval_type" => 0,
+                "registration_type" => 1,
+              ]);
+            $update_class = $meeting->update([
+                'topic' => $request->class_name,
+                'type' => $request->class_type,
+                'start_time' => $this->__IsttoUtcZoomTimeFormat($request->class_start),
+                'duration' => $request->duration,
+                'password' => $request->password,
+                'timezone' => 'Asia/Kolkata',
+            ]);
+            $update_class = $update_class->toArray();
+            $edited_class = $this->classRepo->update($class->id,[
+                'class_name' => $request->class_name,
+                'duration' => $request->duration,
+                'recommended_reading' => $request->reading,
+                'status' => Classes::ONN,
+                'zoom_id' => $update_class['id'],
+                'zoom_uuid' => $update_class['uuid'],
+                'zoom_start_url' => $update_class['start_url'],
+                'zoom_join_url' => $update_class['join_url'],
+                'zoom_password' => $update_class['password'],
+                'zoom_host_video' => $request['host_video'] ? 1 : 0,
+                'zoom_mute_upon_entry' => $request['mute_upon_entry'] ? 1 : 0,
+                'zoom_auto_recording' => $request['auto_recording'] ?? null,
+                'RecurrenceData' => $request->class_type == 8 ? json_encode($recurrence_data) : null,
+                'updated_by' => auth()->user()->id
+            ]);
+
+            $meeting = $meeting->toArray();
+
+            ClassOccurranceDate::where('class_id',$class->id)->delete();
+            if(isset($meeting['occurrences'])){
+                foreach($meeting['occurrences'] as $val){                
+
+                  $class_end = date('Y-m-d H:i:s', strtotime($val['start_time']. ' +'.$val['duration'].' minutes'));
+
+                  $occurrence = new ClassOccurranceDate();
+                  $occurrence->class_id = $class->id;
+                  $occurrence->occurrence_id = $val['occurrence_id'] ;
+                  $occurrence->class_start = date('Y-m-d H:i:s', strtotime($val['start_time']));
+                  $occurrence->class_end = $class_end;
+                  $occurrence->uuid = $update_class['uuid'];
+                  $occurrence->csat_link = "http://lsap.lawsikho.in/class-csat/".base64_encode($class->id);
+                  $occurrence->zoom_sync = "pending";
+                  $occurrence->save(); 
+
+                  foreach($courses as $key => $course){
+                      foreach($batch_ids[$key] as $batch){
+                          $students = Enrollment::query()
+                                  ->select('student_id')
+                                  ->where('course_id',$course['course_id'])
+                                  ->where('batch_id',$batch)
+                                  ->get();
+                          foreach($students->toArray() as $student){
+                             $participants = new ClassParticipants();
+                             $participants->student_id = $student['student_id'];
+                             $participants->class_occurrance_date_id = $occurrence->id;
+                             $participants->zoom_meetng_id = $update_class['id'];
+                             $participants->zoom_user_id = $request->zoom_account_id;
+                             $participants->save();
+                          }
+                          
+                      }
+                  }
+
+                }
+          } else {
+              $class_end = date('Y-m-d H:i:s', strtotime($update_class['start_time']. ' +'.$update_class['duration'].' minutes'));
+
+              $occurrence = new ClassOccurranceDate();
+              $occurrence->class_id = $class->id;
+              $occurrence->class_start = date('Y-m-d H:i:s', strtotime($update_class['start_time']));
+              $occurrence->class_end = $class_end;
+              $occurrence->uuid = $update_class['uuid'];
+              $occurrence->csat_link = "http://lsap.lawsikho.in/class-csat/".base64_encode($class->id);
+              $occurrence->zoom_sync = "pending";
+              $occurrence->save(); 
+
+              foreach($courses as $key => $course){
+                foreach($batch_ids[$key] as $batch){
+                      $students = Enrollment::query()
+                              ->select('student_id')
+                              ->where('course_id',$course['course_id'])
+                              ->where('batch_id',$batch)
+                              ->get();
+                      foreach($students->toArray() as $student){
+                          $participants = new ClassParticipants();
+                          $participants->student_id = $student['student_id'];
+                          $participants->class_occurrance_date_id = $occurrence->id;
+                          $participants->zoom_meetng_id = $update_class['id'];
+                          $participants->zoom_user_id = $request->zoom_account_id;
+                          $participants->save();
+                      }
+                      
+                  }
+              }
+          }
+       
+        ClassExpert::where('class_id',$class->id)->delete();
+        foreach($request->expert_name as $key => $val){
+            $expert = new ClassExpert();
+            $expert->class_id = $class->id;
+            $expert->expert_name = $val;
+            $expert->expert_email = $request->expert_email[$key];
+            $expert->linkedin = $request->expert_linkedin[$key];
+            $expert->save(); 
+        }
+        ClassHost::where('class_id',$class->id)->delete();
+        foreach($request->host_name as $key => $val){
+            $host = new ClassHost();
+            $host->class_id = $class->id;
+            $host->host_name = $val;
+            $host->host_email = $request->host_email[$key];
+            $host->linkedin = $request->host_linkedin[$key];
+            $host->save(); 
+        }
+        ClassTopicAndType::where('class_id',$class->id)->delete();
+        foreach($request->type as $key => $val){
+            $type = new ClassTopicAndType();
+            $type->class_id = $class->id;
+            $type->type = $val;
+            $type->topic = $request->topic[$key];
+            $type->save(); 
+        }           
+        return $edited_class;
+            
+        });
+
+        return apiResponse($classes,'Class updated successfully');
     }
 
-    /**
-     * Show the specified resource.
-     * @param int $id
-     * @return Renderable
-     */
-    public function show($id)
-    {
-        return view('class::show');
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     * @param int $id
-     * @return Renderable
-     */
-    public function edit($id)
-    {
-        return view('class::edit');
-    }
-
-    /**
-     * Update the specified resource in storage.
-     * @param Request $request
-     * @param int $id
-     * @return Renderable
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     * @param int $id
-     * @return Renderable
-     */
-    public function destroy($id)
-    {
-        //
-    }
 }
