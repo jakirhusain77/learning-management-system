@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use Modules\Assignment\Http\Resources\AssignmentResource;
+use Modules\Result\Http\Resources\ResultResource;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 
 class StudentEnrollmentAssignmentResource extends JsonResource
@@ -37,6 +38,7 @@ class StudentEnrollmentAssignmentResource extends JsonResource
             ),
             'added_date' => $this->created_at,
             'updated_date' => $this->updated_at,
+            'result' => ResultResource::collection($this->results),
             'assignment' => AssignmentResource::make($this->assignment)
         ];
     }
