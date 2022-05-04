@@ -7,7 +7,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
     ->group(function () {
         
-        Route::get('/student-results/index/{student_id}/{course_id}/{batch_id}', [
+        Route::get('/student-results/index/{enrollment}', [
             StudentResultsController::class,
             'index'
         ])->name('student-results.index');
