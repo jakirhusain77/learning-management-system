@@ -115,12 +115,16 @@ trait NotificationTrait{
 
     public function comments_post($notification_id, Request $request)
     {
+
+
         $notification_comment = new NotificationComment();
         $notification_comment->notification_id = $notification_id;
         $notification_comment->parent_id = $request->parent_id ? $request->parent_id : NULL;
         $notification_comment->comment = $request->comment;
         $notification_comment->created_by = auth()->user()->id;
         $notification_comment->save();
+
+        Mail::to('example@lawsikho.in')->queue(new CreateNotificationMail($request->comment));
 
         return apiResponse([], 'Comment Created');
     }
