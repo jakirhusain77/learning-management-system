@@ -47,7 +47,8 @@ class CourseCompletionMasterResource extends JsonResource
                 'id',
                 'full_name',
                 'email',
-                'phone'
+                'phone',
+                'what_are_you_doing_currently'
             ),
             'course' => $this->course->only('course_name'),
             'batch' => $this->batch->only('batch_date'),
