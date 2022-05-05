@@ -102,15 +102,6 @@ class CourseCompletionMasterRepository extends BaseRepository implements
             )
 
             ->when(
-                is_null(request('max_percent')) &&
-                    is_null(request('min_percent')),
-                fn(Builder $builder) => $builder->whereBetween(
-                    'current_percent',
-                    [40, 100]
-                )
-            )
-
-            ->when(
                 !is_null(request('start_date')) &&
                     !is_null(request('end_date')),
                 fn(Builder $builder) => $builder->whereBetween(
@@ -118,16 +109,6 @@ class CourseCompletionMasterRepository extends BaseRepository implements
                     [request('start_date')." 00:00:00", request('end_date').' 23:59:59']
                 )
             )
-            
-            ->when(
-                is_null(request('start_date')) &&
-                    is_null(request('end_date')),
-                fn(Builder $builder) => $builder->whereBetween(
-                    'created_at',
-                    [date('Y-m-d', strtotime( date('y-m-d') . ' -29 days'))." 00:00:00",date('y-m-d').' 23:59:59']
-                )
-            )
-
             ->when(
                 !is_null(request('student_id')),
                 fn(Builder $builder) => $builder->whereIn(
