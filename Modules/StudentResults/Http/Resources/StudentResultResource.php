@@ -39,7 +39,9 @@ class StudentResultResource extends JsonResource
             'evaluator' => $this->evaluator?->only(
                 'id',
                 'first_name',
-                'last_name'
+                'last_name',
+                'email',
+                'phone'
             ),
             'topic' => $this->student_assignment->assignment->topic->only('title'),
             'result_scores' => ResultExerciseScoresResource::collection(
