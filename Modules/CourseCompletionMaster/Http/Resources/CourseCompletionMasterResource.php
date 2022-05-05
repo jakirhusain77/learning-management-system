@@ -51,14 +51,14 @@ class CourseCompletionMasterResource extends JsonResource
                 'what_are_you_doing_currently'
             ),
             'course' => $this->course->only('course_name'),
-            'batch' => $this->batch->only('batch_date'),
             'mcq_valid'=> $this->mcqValid($this->passing_criteria) ?? 'N',
             'written_done_by_student' => app(CourseCompletionMasterController::class)->getWrittenDoneByStudent($this->student->id,$this->id),
             'subjective_done_by_student' =>  app(CourseCompletionMasterController::class)->getSubjectiDoneByStudent($this->student->id,$this->id),
             'written_out_of' => $this->writtenOutOf($this->passing_criteria) ?? 0,
-            'written_pass_percent' => $this->PassPercent($this->passing_criteria) ?? 0,
+            'written_pass_percent' => $this->writtenPassPercent($this->passing_criteria) ?? 0,
             'subjective_out_of' => $this->subjectiveOutOf($this->passing_criteria) ?? 0,
             'subjective_pass_percent' => $this->PassPercent($this->passing_criteria) ?? 0,
+            'total_pass_percent' => $this->totalPassPercent($this->passing_criteria) ?? 0
         ];
     }
 
@@ -79,6 +79,22 @@ class CourseCompletionMasterResource extends JsonResource
     }
 
     private function PassPercent($passing_criteria)
+    {
+        $criteria = json_decode($passing_criteria, true);
+        if(isset($criteria[0]['subjectivePassPercent']) && $criteria[0]['subjectivePassPercent'] != '') {
+            return $criteria[0]['subjectivePassPercent'];
+        }
+    }
+
+    private function writtenPassPercent($passing_criteria)
+    {
+        $criteria = json_decode($passing_criteria, true);
+        if(isset($criteria[0]['wittenPassPercent']) && $criteria[0]['wittenPassPercent'] != '') {
+            return $criteria[0]['wittenPassPercent'];
+        }
+    }
+
+    private function totalPassPercent($passing_criteria)
     {
         $criteria = json_decode($passing_criteria, true);
         if(isset($criteria[0]['minTotalPassPercent']) && $criteria[0]['minTotalPassPercent'] != '') {
