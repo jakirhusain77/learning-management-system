@@ -9,3 +9,8 @@ Route::get('/run-migrations', function () {
     Artisan::call('migrate:fresh --seed');
     return 'completed';
 });
+
+Route::get('/run-migrations-only', function () {
+    Artisan::call('migrate');
+    return 'completed';
+});
