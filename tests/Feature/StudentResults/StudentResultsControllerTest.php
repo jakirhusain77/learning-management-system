@@ -20,7 +20,7 @@ class StudentResultsControllerTest extends TestCase
     /**
      * @test
      */
-    public function itChecksCsatFormFetchWithCourseFilterIsWorking(): void
+    public function itChecksThatStudentsResultsIndexIsWorking(): void
     {
         Sanctum::actingAs(User::factory()->create());
 
@@ -48,7 +48,7 @@ class StudentResultsControllerTest extends TestCase
         ]);
 
 
-        $response = $this->get(route('student-results.index',[$student->id,$course->id,$batch->id]));
+        $response = $this->get(route('student-results.index',[$enrollment->id]));
 
         // dd($response->json());
 

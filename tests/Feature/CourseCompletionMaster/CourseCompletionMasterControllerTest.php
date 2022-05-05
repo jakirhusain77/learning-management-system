@@ -36,7 +36,7 @@ class CourseCompletionMasterControllerTest extends TestCase
 
         $response = $this->get(
             route('course-completion-master.index', [
-                'course_id' => $course->id
+                'course_id' => [$course->id]
             ])
         );
 
