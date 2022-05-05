@@ -20,12 +20,10 @@ class CourseCompletionMasterResource extends JsonResource
         return [
             $this->merge(
                 Arr::except(parent::toArray($request), [
-                    'created_at',
                     'updated_at',
                     'deleted_at',
                     'created_by',
                     'updated_by',
-                    'enrollment_code',
                     'course_id',
                     'batch_id',
                     'status',
@@ -43,14 +41,6 @@ class CourseCompletionMasterResource extends JsonResource
                     'certificate_file',
                     'passing_criteria',
                     'is_passing_condition_added',
-                    'request_for_certificate',
-                    'subjective_passing_percent',
-                    'written_passing_percent',
-                    'completed',
-                    'completed_at',
-                    'mcq_completed',
-                    'mcq_score',
-                    'current_percent'
                 ])
             ),
             'student' => $this->student->only(

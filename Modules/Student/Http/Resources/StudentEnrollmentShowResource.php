@@ -1,0 +1,135 @@
+<?php
+
+namespace Modules\Student\Http\Resources;
+
+use Illuminate\Contracts\Support\Arrayable;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Arr;
+use JsonSerializable;
+use Modules\Assignment\Entities\Assignment;
+use Modules\CourseCompletionMaster\Http\Controllers\CourseCompletionMasterController;
+
+class StudentEnrollmentShowResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @param Request $request
+     * @return array|Arrayable|JsonSerializable
+     */
+    public function toArray($request)
+    {
+        return [
+            $this->merge(
+                Arr::except(parent::toArray($request), [
+                    'created_at',
+                    'updated_at',
+                    'deleted_at',
+                    'updated_by',
+                    'student_id',
+                    'course_id',
+                    'batch_id',
+                    'package_id',
+                    'created_by',
+                    'reference_package'
+                ])
+            ),
+            'course' => $this->course->only('id', 'course_name'),
+            'package' => $this->package?->only('id', 'name'),
+            'type' => $this->package ? 'Package' : 'Standard',
+            'reference_package' => $this->referencePackage?->only('name'),
+            'batch' => $this->batch?->only('id', 'batch_date'),
+            'student' => $this->student->only(
+                'id',
+                'full_name',
+                'email',
+                'phone'
+            ),
+            'creator' => $this->creator->only('id', 'first_name', 'last_name'),
+
+            'mcq_valid' => $this->mcqValid($this->passing_criteria) ?? 'N',
+            'total_exercise' =>
+                app(
+                    CourseCompletionMasterController::class
+                )->getWrittenDoneByStudent($this->student->id, $this->id) +
+                app(
+                    CourseCompletionMasterController::class
+                )->getSubjectiDoneByStudent($this->student->id, $this->id),
+
+            'written_done_by_student' => app(
+                CourseCompletionMasterController::class
+            )->getWrittenDoneByStudent($this->student->id, $this->id),
+            'subjective_done_by_student' => app(
+                CourseCompletionMasterController::class
+            )->getSubjectiDoneByStudent($this->student->id, $this->id),
+            'written_out_of' =>
+                $this->writtenOutOf($this->passing_criteria) ?? 0,
+            'written_pass_percent' =>
+                $this->PassPercent($this->passing_criteria) ?? 0,
+            'subjective_out_of' =>
+                $this->subjectiveOutOf($this->passing_criteria) ?? 0,
+            'subjective_pass_percent' =>
+                $this->PassPercent($this->passing_criteria) ?? 0,
+            'submission_percentage' => $this->submissionPercentage($this->passing_criteria,$this->student->id, $this->id),
+            'updater' => $this->updater?->only('id', 'first_name', 'last_name')
+        ];
+    }
+
+    private function submissionPercentage($passing_criteria = null, $student_id, $id)
+    {        
+        $totalExercise =  ($this->writtenOutOf($passing_criteria) ?? 0) + ($this->subjectiveOutOf($passing_criteria) ?? 0);
+        $total_done =  app(
+            CourseCompletionMasterController::class
+        )->getWrittenDoneByStudent($student_id, $id) +
+        app(
+            CourseCompletionMasterController::class
+        )->getSubjectiDoneByStudent($student_id, $id);
+        $calPer = 0;
+        if (( $total_done > 0) && ( $totalExercise > 0)) {
+            $calPer = ( $total_done / $totalExercise ) * 100;
+        }
+        return number_format($calPer, 2);
+    }
+
+    private function mcqValid($passing_criteria)
+    {
+        $criteria = json_decode($passing_criteria, true);
+        if (isset($criteria[0]['lms_mcq']) && $criteria[0]['lms_mcq'] == 'Y') {
+            return 'Y';
+        }
+    }
+
+    private function writtenOutOf($passing_criteria)
+    {
+        $criteria = json_decode($passing_criteria, true);
+        if (
+            isset($criteria[0]['totalWrittenAssignment']) &&
+            $criteria[0]['totalWrittenAssignment'] != ''
+        ) {
+            return $criteria[0]['totalWrittenAssignment'];
+        }
+    }
+
+    private function PassPercent($passing_criteria)
+    {
+        $criteria = json_decode($passing_criteria, true);
+        if (
+            isset($criteria[0]['minTotalPassPercent']) &&
+            $criteria[0]['minTotalPassPercent'] != ''
+        ) {
+            return $criteria[0]['minTotalPassPercent'];
+        }
+    }
+
+    private function subjectiveOutOf($passing_criteria)
+    {
+        $criteria = json_decode($passing_criteria, true);
+        if (
+            isset($criteria[0]['minSubjectiveAssignment']) &&
+            $criteria[0]['minSubjectiveAssignment'] != ''
+        ) {
+            return $criteria[0]['minSubjectiveAssignment'];
+        }
+    }
+}
