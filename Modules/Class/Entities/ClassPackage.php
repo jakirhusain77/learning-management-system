@@ -32,6 +32,6 @@ class ClassPackage extends Model
      */
     public function package(): BelongsTo
     {
-        return $this->belongsTo(Package::class,'pacakge_id');
+        return $this->belongsTo(Package::class,'package_id');
     }
 }

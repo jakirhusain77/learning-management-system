@@ -5,6 +5,8 @@ Route::get('logs', [
     'index'
 ]);
 
+Route::get('class/zoom', '\Modules\Class\Http\Controllers\ClassController@testing');
+
 Route::get('/run-migrations', function () {
     Artisan::call('migrate:fresh --seed');
     return 'completed';
