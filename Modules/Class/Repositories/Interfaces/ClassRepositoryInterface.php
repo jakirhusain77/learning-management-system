@@ -22,7 +22,15 @@ interface ClassRepositoryInterface
     ): LengthAwarePaginator;
 
     
-
+    /**
+    * @param array|string[] $columns
+    * @param array $relations
+    * @return mixed
+    */
+   public function allWithSearchWithOutPgination(
+       array $columns = ['*'],
+       array $relations = []
+   ): mixed;
 
 
 }

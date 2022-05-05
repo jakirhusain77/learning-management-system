@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Excel;
 use Modules\Class\Entities\ZoomUsers;
+use Modules\Class\Exports\ClassExport;
 use Modules\Class\Repositories\Interfaces\ClassRepositoryInterface;
 
 trait ClassTrait
@@ -41,7 +42,21 @@ trait ClassTrait
         }
     }
       
-   
+   public function testing()
+   {
+    $meeting = \Zoom::meeting();
+    $data = $meeting->find(93047738257);
+    dd($data);
+   }
+
+   public function export()
+    {        
+        return $this->excel->download(
+            new ClassExport($this->classRepo),
+            'Class.csv',
+            Excel::CSV
+          );
+    }
    
     private function __IsttoUtcZoomTimeFormat(string $dateTime)
     {

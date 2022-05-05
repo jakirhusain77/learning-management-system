@@ -10,5 +10,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             ClassController::class,
             'update'
         ])->name('class.update');
+        Route::get('/class/export', [
+            ClassController::class,
+            'export'
+        ])->name('class.export');
         Route::apiResource('class', 'ClassController');
     });

@@ -36,6 +36,17 @@ class ClassRepository extends BaseRepository implements
         return $this->searchQuery($relations)->paginate($count, $columns);
     }
 
+    /**
+    * @param array|string[] $columns
+    * @param array $relations
+    * @return mixed
+    */
+    public function allWithSearchWithOutPgination(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed {
+        return $this->searchQuery($relations)->get($columns);
+    }
 
     private function searchQuery($relations)
     {
@@ -45,83 +56,114 @@ class ClassRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->WhereRelation(
-                            'student',
-                            'full_name',
+                        ->where(
+                            'class_name',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
-                            'student',
-                            'email',
+                            'classExpert',
+                            'expert_name',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
-                            'course',
-                            'course_name',
+                            'classHost',
+                            'host_name',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
-                            'batch',
-                            'batch_date',
+                            'classTopicAndType',
+                            'topic',
                             'LIKE',
                             '%' . request('search') . '%'
+                        )
+                        ->orWhereHas(
+                            'classCourse',
+                            fn(Builder $builder) => $builder->whereRelation(
+                                    'course',
+                                    'course_name',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                )
                         );
                 })
             )
             ->when(
-                !is_null(request('down_rating')) &&
-                    !is_null(request('up_rating')),
-                fn(Builder $builder) => $builder->whereBetween('rating', [
-                    request('down_rating'),
-                    request('up_rating')
-                ])
-            )
-            ->when(
-                !is_null(request('historical_date_range')),
-                fn(Builder $builder) => $builder->where(
-                    'created_at',
-                    '<=',
-                    date(
-                        'Y-m-d',
-                        strtotime(
-                            '-' . request('historical_date_range') . ' day'
-                        )
-                    ) . ' 23:59:59'
-                )
-            )
-            ->when(
-                !is_null(request('current_date_range')),
+                !is_null(request('min_date')) && !is_null(request('max_date')) ,
                 fn(Builder $builder) => $builder->whereBetween('created_at', [
-                    date(
-                        'Y-m-d',
-                        strtotime('-' . request('current_date_range') . ' day')
-                    ),
-                    date('Y-m-d') . ' 23:59:59'
+                    request('min_date').' 00:00:00',
+                    request('max_date').' 23:59:59'
                 ])
             )
 
             ->when(
-                !is_null(request('course_batch_id')),
-                fn(Builder $builder) => $builder->whereIn(
-                    'batch_id',
-                    request('course_batch_id')
+                !is_null(request('batch_id')),
+                fn(Builder $builder) => $builder->where(
+                    fn(Builder $query) => $query->whereHas(
+                        'classCourse',
+                        function (Builder $query) {
+                            $query->whereHas('classCourseBatch', function (
+                                Builder $query
+                            ) {
+                                $query->whereHas(
+                                    'batch',
+                                    fn(Builder $query) => $query->where(
+                                        'id',
+                                        request('batch_id')
+                                    )
+                                );
+                            });
+                        }
+                    )
                 )
             )
             ->when(
                 !is_null(request('course_id')),
-                fn(Builder $builder) => $builder->whereIn(
-                    'course_id',
-                    request('course_id')
+                fn(Builder $builder) => $builder->WhereHas(
+                    'classCourse',
+                    fn(Builder $builder) => $builder->whereRelation(
+                            'course',
+                            'id',
+                            request('course_id')
+                        )
                 )
             )
             ->when(
                 !is_null(request('package_id')),
-                fn(Builder $builder) => $builder->whereIn(
-                    'package_id',
-                    request('package_id')
+                fn(Builder $builder) => $builder->WhereHas(
+                    'classPackage',
+                    fn(Builder $builder) => $builder->whereRelation(
+                            'package',
+                            'id',
+                            request('package_id')
+                        )
+                )
+            )
+            ->when(
+                !is_null(request('status')),
+                fn(Builder $builder) => $builder->where(
+                    'status',
+                    request('status')
+                )
+            )
+            ->when(
+                !is_null(request('class_time')) && request('class_time') == 'F',
+                fn(Builder $builder) => $builder->whereRelation(
+                    'classOccurranceDate',
+                    'class_start',
+                    '>=',
+                    date('Y-m-d H:i:s')
+                )
+            )
+            ->when(
+                !is_null(request('class_time')) && request('class_time') == 'P',
+                fn(Builder $builder) => $builder->whereRelation(
+                    'classOccurranceDate',
+                    'class_start',
+                    '<=',
+                    date('Y-m-d H:i:s')
                 )
             )
             ->with($relations)

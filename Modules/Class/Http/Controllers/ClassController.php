@@ -5,6 +5,7 @@ namespace Modules\Class\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
 use Modules\Class\Entities\ClassCourseBatch;
@@ -18,6 +19,7 @@ use Modules\Class\Entities\ClassParticipants;
 use Modules\Class\Entities\ClassTopicAndType;
 use Modules\Class\Http\Requests\StoreClassRequest;
 use Modules\Class\Http\Requests\UpdateClassRequest;
+use Modules\Class\Http\Resources\ClassResource;
 use Modules\Class\Http\Resources\ZoomResource;
 use Modules\Class\Http\Traits\ClassTrait;
 use Modules\Enrollment\Entities\Enrollment;
@@ -26,20 +28,20 @@ class ClassController extends Controller
 {
    use ClassTrait;
 
-    public function index()
+   /**
+    * @return AnonymousResourceCollection
+    */
+    public function index(): AnonymousResourceCollection
     {
-        $meeting = \Zoom::meeting();
-            $meetings= $meeting->find(93047738257)->toArray();
-            echo '<pre>';
-            print_r($meetings);
+        return ClassResource::collection($this->classRepo->allWithSearch());
     }
 
     /**
      * @param StoreAssignmentRequest $request
-     * @return mixed
+     * @return JsonResponse
      * @throws Throwable
      */
-    public function store(StoreClassRequest $request): mixed
+    public function store(StoreClassRequest $request): JsonResponse
     {
         $zoom_uid = DB::select('select user_id from zoom_users where id = ' . $request->zoom_account_id);
 
@@ -232,13 +234,13 @@ class ClassController extends Controller
      /**
      * @param UpdateClassRequest $request
      * @param Classes $class
-     * @return mixed
+     * @return JsonResponse
      * @throws Throwable
      */
     public function update(
         UpdateClassRequest $request,
         Classes $class
-    ): mixed {
+    ): JsonResponse {
 
         $courses = $class->classCourse()->get();
         foreach($courses as $key => $course){
@@ -406,6 +408,21 @@ class ClassController extends Controller
         });
 
         return apiResponse($classes,'Class updated successfully');
+    }
+
+    /**
+     * @param Classes $class
+     * @return JsonResponse
+     */
+    public function destroy(Classes $class): JsonResponse
+    {
+        $meeting = \Zoom::meeting()->find($class->zoom_id);
+        $meeting->delete();
+
+        $data = $this->classRepo->update($class->id,[
+            'status' => Classes::OF
+        ]);
+        return apiResponse($data, 'Class deleted successfully');
     }
 
 }
