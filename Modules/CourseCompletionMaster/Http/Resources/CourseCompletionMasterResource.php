@@ -58,6 +58,7 @@ class CourseCompletionMasterResource extends JsonResource
             'written_pass_percent' => $this->writtenPassPercent($this->passing_criteria) ?? 0,
             'subjective_out_of' => $this->subjectiveOutOf($this->passing_criteria) ?? 0,
             'subjective_pass_percent' => $this->PassPercent($this->passing_criteria) ?? 0,
+            'total_percent_got' => $this->totalGotPercent($this->subjective_passing_percent,$this->written_passing_percent),
             'total_pass_percent' => $this->totalPassPercent($this->passing_criteria) ?? 0
         ];
     }
@@ -68,6 +69,11 @@ class CourseCompletionMasterResource extends JsonResource
         if(isset($criteria[0]['lms_mcq']) && $criteria[0]['lms_mcq'] == 'Y') {
             return 'Y';
         }
+    }
+
+    private function totalGotPercent($subjective=0,$written=0)
+    {
+        return ($subjective + $written)/2;
     }
 
     private function writtenOutOf($passing_criteria)
