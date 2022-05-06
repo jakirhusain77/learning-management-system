@@ -8,6 +8,7 @@ use Modules\CourseCompletionMaster\Emails\CourseCompletionEmail;
 use Modules\CourseCompletionMaster\Exports\CourseCompletionMasterExport;
 use Modules\CourseCompletionMaster\Http\Requests\SendEmailRequest;
 use Modules\CourseCompletionMaster\Repositories\Interfaces\CourseCompletionMasterRepositoryInterface;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\Result\Entities\Result;
 
 trait CourseCompletionMasterTrait
@@ -80,5 +81,15 @@ trait CourseCompletionMasterTrait
         );
 
         return apiResponse([], 'Email sent to student');
+    }
+
+
+    /**
+     * @param Enrollment $enrollment
+     * @return mixed
+     */
+    public function generateCertificate(Enrollment $enrollment): mixed
+    {
+        return apiResponse([],"Certificate generated Successfully");
     }
 }
