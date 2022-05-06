@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use JsonSerializable;
+use Modules\EvaluatorCSAT\Http\Controllers\EvaluatorCSATController;
 
 class EvaluatorCSATFormResource extends JsonResource
 {
@@ -30,6 +31,7 @@ class EvaluatorCSATFormResource extends JsonResource
             'assignment'    => $this->result->student_assignment->assignment->only('assignment_code'),
             'student'       => $this->student->only('full_name'),
             'evaluator'     => $this->evaluator->only('full_name'),
+            'question'      => app(EvaluatorCSATController::class)->getCSATQuestionsAccordingToRating($this->rating),
             'reasons'       => EvaluatorCSATFormReasonMapingReasource::collection($this->evaluatorCSATFormReasonMaping),
 
         ];

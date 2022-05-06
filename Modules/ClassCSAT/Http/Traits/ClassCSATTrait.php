@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Excel;
 use Modules\ClassCSAT\Exports\ClassCSATExport;
+use Modules\ClassCSAT\Http\Resources\ClassCSATFormReasonResource;
 use Modules\ClassCSAT\Repositories\Interfaces\ClassCSATFormReasonRepositoryInterface;
 use Modules\ClassCSAT\Repositories\Interfaces\ClassCSATFormRepositoryInterface;
 
@@ -24,6 +25,31 @@ trait ClassCSATTrait{
         $this->ClassCSATFormReasonRepository = $ClassCSATFormReasonRepository;
         $this->excel = $excel;
     }
+
+
+    /**
+     * Display a listing of the resource.
+     * @param $rating
+     * @return mixed
+     */
+    public function getCSATQuestionsAccordingToRating($rating): mixed
+    {
+        if($rating >= 4){
+            $question = ClassCSATFormReasonResource::make($this->ClassCSATFormReasonRepository->findById(26));
+        }
+        
+        if($rating == 3){
+            $question = ClassCSATFormReasonResource::make($this->ClassCSATFormReasonRepository->findById(12));
+        }
+
+        if($rating < 3){
+            $question = ClassCSATFormReasonResource::make($this->ClassCSATFormReasonRepository->findById(1));
+        }
+        
+        return $question;
+    }
+
+
 
     /**
      * @return JsonResponse

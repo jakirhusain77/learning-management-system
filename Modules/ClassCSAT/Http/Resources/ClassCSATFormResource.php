@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use JsonSerializable;
+use Modules\ClassCSAT\Http\Controllers\ClassCSATController;
 
 class ClassCSATFormResource extends JsonResource
 {
@@ -25,6 +26,7 @@ class ClassCSATFormResource extends JsonResource
                 ])
             ),
             'student'       => $this->student->only('id', 'full_name'),
+            'question'      => app(ClassCSATController::class)->getCSATQuestionsAccordingToRating($this->rating),
             'reasons'       => ClassCSATFormReasonMapingReasource::collection($this->classCSATFormReasonMaping)
         ];
     }
