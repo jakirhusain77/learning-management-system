@@ -19,6 +19,8 @@ use Modules\AssignmentSendingLog\Repositories\Interfaces\AssignmentLogMappingRep
 use Modules\AssignmentSendingLog\Repositories\Interfaces\AssignmentLogRepositoryInterface;
 use Modules\AssignmentTag\Repositories\Classes\TagRepository;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
+use Modules\Class\Repositories\Classes\ClassRepository;
+use Modules\Class\Repositories\Interfaces\ClassRepositoryInterface;
 use Modules\Country\Repositories\Classes\CountryRepository;
 use Modules\Country\Repositories\Interfaces\CountryRepositoryInterface;
 use Modules\Course\Repositories\Classes\CourseEvaluatorMappingRepository;
@@ -340,6 +342,10 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             EmailTemplateRepositoryInterface::class,
             EmailTemplateRepository::class
+        );
+        $this->app->bind(
+            ClassRepositoryInterface::class,
+            ClassRepository::class
         );
     }
 

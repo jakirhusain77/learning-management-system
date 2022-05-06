@@ -4,10 +4,10 @@ namespace Modules\ClassCSAT\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
 use Modules\ClassCSAT\Entities\ClassCSATFormReasonMaping;
-use Modules\ClassCSAT\Repositories\Interfaces\ClassCSATFormReasonMapingRepositoryMapingInterface;
+use Modules\ClassCSAT\Repositories\Interfaces\ClassCSATFormReasonMapingRepositoryInterface;
 
 class ClassCSATFormReasonMapingRepository extends BaseRepository implements
-ClassCSATFormReasonMapingRepositoryMapingInterface
+    ClassCSATFormReasonMapingRepositoryInterface
 {
     /**
      * UserRepository constructor.

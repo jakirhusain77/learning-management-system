@@ -3,6 +3,8 @@
 namespace Tests\Feature\StudentAssignments;
 
 use App\Models\User;
+use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Http\UploadedFile;
 use Laravel\Sanctum\Sanctum;
@@ -346,7 +348,12 @@ class StudentAssignmentControllerTest extends TestCase
      */
     public function itCheckThatStudentAssignmentStatusCanBeChangedToReSubmit(): void
     {
-        Sanctum::actingAs(User::factory()->create());
+        app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
+
+        $user = User::factory()->create();
+        Sanctum::actingAs($user);
+        $user->assignRole('super-admin');
+        // Sanctum::actingAs(User::factory()->create());
 
         $studentAssignment = StudentAssignment::factory()->create([
             'status' => StudentAssignment::STATUS_SUBMITTED

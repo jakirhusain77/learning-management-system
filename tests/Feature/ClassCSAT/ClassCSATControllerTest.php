@@ -1,25 +1,18 @@
 <?php
 
-namespace Tests\Feature\NPS;
+namespace Tests\Feature\ClassCSAT;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Foundation\Testing\WithFaker;
 use Laravel\Sanctum\Sanctum;
 use Modules\ClassCSAT\Entities\ClassCSATForm;
 use Modules\ClassCSAT\Entities\ClassCSATFormReason;
-use Modules\Course\Entities\Course;
-use Modules\CourseBatch\Entities\CourseBatch;
-use Modules\Enrollment\Entities\Enrollment;
-use Modules\NPS\Entities\NPSForm;
-use Modules\NPS\Entities\NPSFormReason;
-use Modules\Student\Entities\Student;
 use Tests\TestCase;
 
 class ClassCSATControllerTest extends TestCase
 {
     use RefreshDatabase;
-    
+
     /**
      * @test
      */

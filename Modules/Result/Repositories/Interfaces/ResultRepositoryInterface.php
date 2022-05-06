@@ -80,7 +80,7 @@ interface ResultRepositoryInterface
      */
     public function resultsForZipDownload(): Collection;
 
-     /**
+    /**
      * @param $assignment_id
      * @param $student_id
      * @return mixed
@@ -90,5 +90,18 @@ interface ResultRepositoryInterface
         $student_id
     ): mixed;
 
+    /**
+     * @return mixed
+     */
+    public function getPendinAssignmentcount(): mixed;
 
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function allResultIds(
+        array $columns = ['id'],
+        array $relations = []
+    ): mixed;
 }

@@ -66,7 +66,8 @@ class RolesAndPermissionsSeeder extends Seeder
         // or may be done by chaining
         $emailTemplate = new EmailTemplate([
             'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
-            'mail_template' => '<div><p>test</p><div></div></div>',
+            'mail_template' =>
+                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
             'status' => EmailTemplate::STATUS_ACTIVE
         ]);
         $role = Role::create([
@@ -74,13 +75,13 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'super-admin',
             'guard_name' => 'sanctum'
         ]);
-        $role->emailTemplate()
-            ->save($emailTemplate);
+        $role->emailTemplate()->save($emailTemplate);
         $role->givePermissionTo(Permission::all());
 
         $emailTemplate = new EmailTemplate([
             'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
-            'mail_template' => '<div><p>test</p><div></div></div>',
+            'mail_template' =>
+                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
             'status' => EmailTemplate::STATUS_ACTIVE
         ]);
         $role = Role::create([
@@ -88,12 +89,12 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'admin',
             'guard_name' => 'sanctum'
         ]);
-        $role->emailTemplate()
-            ->save($emailTemplate);
+        $role->emailTemplate()->save($emailTemplate);
         $role->givePermissionTo(Permission::all());
         $emailTemplate = new EmailTemplate([
             'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
-            'mail_template' => '<div><p>test</p><div></div></div>',
+            'mail_template' =>
+                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
             'status' => EmailTemplate::STATUS_ACTIVE
         ]);
         $role = Role::create([
@@ -101,13 +102,13 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'director',
             'guard_name' => 'sanctum'
         ]);
-        $role->emailTemplate()
-            ->save($emailTemplate);
+        $role->emailTemplate()->save($emailTemplate);
         $role->givePermissionTo(Permission::all());
 
         $emailTemplate = new EmailTemplate([
             'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
-            'mail_template' => '<div><p>test</p><div></div></div>',
+            'mail_template' =>
+                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
             'status' => EmailTemplate::STATUS_ACTIVE
         ]);
         $role = Role::create([
@@ -115,12 +116,12 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'manager',
             'guard_name' => 'sanctum'
         ]);
-        $role->emailTemplate()
-            ->save($emailTemplate);
+        $role->emailTemplate()->save($emailTemplate);
         $role->givePermissionTo(Permission::all());
         $emailTemplate = new EmailTemplate([
             'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
-            'mail_template' => '<div><p>test</p><div></div></div>',
+            'mail_template' =>
+                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
             'status' => EmailTemplate::STATUS_ACTIVE
         ]);
         $role = Role::create([
@@ -128,13 +129,13 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'evaluator',
             'guard_name' => 'sanctum'
         ]);
-        $role->emailTemplate()
-            ->save($emailTemplate);
+        $role->emailTemplate()->save($emailTemplate);
         $role->givePermissionTo(Permission::all());
 
         $emailTemplate = new EmailTemplate([
             'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
-            'mail_template' => '<div><p>test</p><div></div></div>',
+            'mail_template' =>
+                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
             'status' => EmailTemplate::STATUS_ACTIVE
         ]);
         $role = Role::create([
@@ -142,12 +143,12 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'student coach',
             'guard_name' => 'sanctum'
         ]);
-        $role->emailTemplate()
-            ->save($emailTemplate);
+        $role->emailTemplate()->save($emailTemplate);
         $role->givePermissionTo(Permission::all());
         $emailTemplate = new EmailTemplate([
             'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
-            'mail_template' => '<div><p>test</p><div></div></div>',
+            'mail_template' =>
+                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
             'status' => EmailTemplate::STATUS_ACTIVE
         ]);
         $role = Role::create([
@@ -155,12 +156,12 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'writing coach',
             'guard_name' => 'sanctum'
         ]);
-        $role->emailTemplate()
-            ->save($emailTemplate);
+        $role->emailTemplate()->save($emailTemplate);
         $role->givePermissionTo(Permission::all());
         $emailTemplate = new EmailTemplate([
             'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
-            'mail_template' => '<div><p>test</p><div></div></div>',
+            'mail_template' =>
+                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
             'status' => EmailTemplate::STATUS_ACTIVE
         ]);
         $role = Role::create([
@@ -168,12 +169,12 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'career guide',
             'guard_name' => 'sanctum'
         ]);
-        $role->emailTemplate()
-            ->save($emailTemplate);
+        $role->emailTemplate()->save($emailTemplate);
         $role->givePermissionTo(['users.update', 'users.delete']);
         $emailTemplate = new EmailTemplate([
             'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
-            'mail_template' => '<div><p>test</p><div></div></div>',
+            'mail_template' =>
+                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
             'status' => EmailTemplate::STATUS_ACTIVE
         ]);
         $role = Role::create([
@@ -181,12 +182,12 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'placements team',
             'guard_name' => 'sanctum'
         ]);
-        $role->emailTemplate()
-            ->save($emailTemplate);
+        $role->emailTemplate()->save($emailTemplate);
         $role->givePermissionTo(['users.update', 'users.delete']);
         $emailTemplate = new EmailTemplate([
             'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
-            'mail_template' => '<div><p>test</p><div></div></div>',
+            'mail_template' =>
+                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
             'status' => EmailTemplate::STATUS_ACTIVE
         ]);
 
@@ -195,8 +196,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'freelancing team',
             'guard_name' => 'sanctum'
         ]);
-        $role->emailTemplate()
-            ->save($emailTemplate);
+        $role->emailTemplate()->save($emailTemplate);
         $role->givePermissionTo(['users.update', 'users.delete']);
     }
 }

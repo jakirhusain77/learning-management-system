@@ -31,45 +31,31 @@ class StudentResultsRepository extends BaseRepository implements
      * @return LengthAwarePaginator
      */
     public function allWithSearch(
-        $student_id,
-        $course_id,
-        $batch_id,
+        $enrollment_id,
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
     ): LengthAwarePaginator {
         return $this->searchQuery(
             $relations,
-            $student_id,
-            $course_id,
-            $batch_id
+            $enrollment_id
         )->paginate($count, $columns);
     }
 
-    private function searchQuery($relations, $student_id, $course_id, $batch_id)
+    private function searchQuery($relations, $enrollment_id)
     {
         return $this->model
             ::query()
             ->where('status', Result::ACTIVE)
             ->where('is_email_sent', Result::ACTIVE)
             ->where('is_review_done', Result::ACTIVE)
-            ->where('student_id', $student_id)
             ->whereHas('student_assignment', function ($query) use (
-                $course_id
+                $enrollment_id
             ) {
                 $query->whereHas('enrollment', function ($query) use (
-                    $course_id
+                    $enrollment_id
                 ) {
-                    $query->whereRelation('course', 'id', '=', $course_id);
-                });
-            })
-            ->whereHas('student_assignment', function ($query) use (
-                $batch_id
-            ) {
-                $query->whereHas('enrollment', function ($query) use (
-                    $batch_id
-                ) {
-                    $query->whereRelation('batch', 'id', '=', $batch_id);
+                    $query->where('id', '=', $enrollment_id);
                 });
             })
             ->when(

@@ -21,7 +21,7 @@ class CreateNotificationUserTable extends Migration
                 ->cascadeOnDelete();
             $table
                 ->foreignId('user_id')
-                ->constrained('users', 'id')
+                ->constrained('students', 'id')
                 ->cascadeOnDelete();
             $table->timestamps();
         });
