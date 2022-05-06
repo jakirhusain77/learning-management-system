@@ -5,7 +5,7 @@ namespace Modules\Course\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Support\Facades\DB;
+use Modules\Course\Entities\Course;
 use Modules\Course\Http\Requests\Store;
 use Modules\Course\Http\Requests\Update;
 use Modules\Course\Http\Resources\CourseResource;
@@ -31,41 +31,7 @@ class CourseController extends Controller
      */
     public function store(Store $request): JsonResponse
     {
-        $request->request->add(['created_by' => auth()->user()->id]);
-        $course = DB::transaction(function () use ($request) {
-            $course = $this->courseRepo->create(
-                $request->only([
-                    'status',
-                    'course_name',
-                    'course_category_id',
-                    'duration_days',
-                    'default_evaluator_id',
-                    'default_written_evaluator_id',
-                    'student_coach_id',
-                    'student_writing_coach_id',
-                    'freelance_id',
-                    'placement_id',
-                    'created_by'
-                ])
-            );
-            if ($request->has('evaluators')) {
-                foreach ($request->evaluators as $evaluator) {
-                    $this->courseEvaluatorMappingRepo->create([
-                        'course_id' => $course->id,
-                        'evaluator_id' => $evaluator
-                    ]);
-                }
-            }
-            if ($request->has('mentors')) {
-                foreach ($request->mentors as $mentor) {
-                    $this->courseMentorMappingRepo->create([
-                        'course_id' => $course->id,
-                        'mentor_id' => $mentor
-                    ]);
-                }
-            }
-            return $course;
-        });
+        $course = $this->createCourse($request);
         return apiResponse(
             [
                 'course' => CourseResource::make(
@@ -79,73 +45,13 @@ class CourseController extends Controller
 
     /**
      * @param Update $request
-     * @param $id
+     * @param Course $course
      * @return JsonResponse
      * @throws Throwable
      */
-    public function update(Update $request, $id): JsonResponse
+    public function update(Update $request, Course $course): JsonResponse
     {
-        if (!($course = $this->courseRepo->findById($id))) {
-            return apiResponse([], 'Course Not Found', 'error', 404);
-        }
-
-        $request->request->add(['updated_by' => auth()->user()->id]);
-        DB::transaction(function () use ($id, $request) {
-            $this->courseRepo->update(
-                $id,
-                $request->only(
-                    'status',
-                    'course_name',
-                    'course_category_id',
-                    'duration_days',
-                    'default_evaluator_id',
-                    'default_written_evaluator_id',
-                    'student_coach_id',
-                    'student_writing_coach_id',
-                    'freelance_id',
-                    'placement_id',
-                    'updated_by'
-                )
-            );
-            if (
-                $request->has('evaluators') &&
-                $request->has('remove_evaluators') === false
-            ) {
-                $this->courseEvaluatorMappingRepo->deleteAllRecordsWithSpecificCourseID(
-                    $id
-                );
-                foreach ($request->evaluators as $evaluator) {
-                    $this->courseEvaluatorMappingRepo->create([
-                        'course_id' => $id,
-                        'evaluator_id' => $evaluator
-                    ]);
-                }
-            }
-            if ($request->has('remove_evaluators')) {
-                $this->courseEvaluatorMappingRepo->deleteAllRecordsWithSpecificCourseID(
-                    $id
-                );
-            }
-            if (
-                $request->has('mentors') &&
-                $request->has('remove_mentors') === false
-            ) {
-                $this->courseMentorMappingRepo->deleteAllRecordsWithSpecificCourseID(
-                    $id
-                );
-                foreach ($request->mentors as $mentor) {
-                    $this->courseMentorMappingRepo->create([
-                        'course_id' => $id,
-                        'mentor_id' => $mentor
-                    ]);
-                }
-            }
-            if ($request->has('remove_mentors')) {
-                $this->courseMentorMappingRepo->deleteAllRecordsWithSpecificCourseID(
-                    $id
-                );
-            }
-        });
+        $this->updateCourse($request, $course);
         return apiResponse(
             [
                 'course' => CourseResource::make($course->fresh())

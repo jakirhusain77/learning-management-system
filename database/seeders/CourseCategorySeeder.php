@@ -16,6 +16,10 @@ class CourseCategorySeeder extends Seeder
     {
         CourseCategory::factory()
             ->hasCriteria()
+            ->create(['category_name' => 'Bootcamp']);
+
+        CourseCategory::factory()
+            ->hasCriteria()
             ->count(3)
             ->create();
     }
