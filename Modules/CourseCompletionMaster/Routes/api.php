@@ -10,7 +10,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
             CourseCompletionMasterController::class,
             'export'
         ])->name('course-completion-master.export');
-        Route::post('/course-completion-master/{result}/send/email', [
+        Route::post('/course-completion-master/{enrollment}/send/email', [
             CourseCompletionMasterController::class,
             'sendEmail'
         ])->name('course-completion-master.send-email');

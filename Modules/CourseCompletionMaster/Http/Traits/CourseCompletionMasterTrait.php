@@ -8,6 +8,7 @@ use Modules\CourseCompletionMaster\Emails\CourseCompletionEmail;
 use Modules\CourseCompletionMaster\Exports\CourseCompletionMasterExport;
 use Modules\CourseCompletionMaster\Http\Requests\SendEmailRequest;
 use Modules\CourseCompletionMaster\Repositories\Interfaces\CourseCompletionMasterRepositoryInterface;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\Result\Entities\Result;
 
 trait CourseCompletionMasterTrait
@@ -61,18 +62,15 @@ trait CourseCompletionMasterTrait
         );
     }
 
-    public function sendEmail(SendEmailRequest $request, Result $result)
+    public function sendEmail(SendEmailRequest $request, Enrollment $enrollment)
     {
         $bodyData = [
-            'name' => $result->student->full_name,
-            'course_name' =>
-                $result->student_assignment->enrollment->course->course_name,
-            'batch_name' => $result->student_assignment->enrollment?->batch
-                ?->batch_date,
-            'enrollment_code' =>
-                $result->student_assignment->enrollment->enrollment_code
+            'name' => $enrollment->student->full_name,
+            'course_name' => $enrollment->course->course_name,
+            'batch_name' => $enrollment?->batch?->batch_date,
+            'enrollment_code' => $enrollment->enrollment_code
         ];
-        Mail::to($result->student->email)->queue(
+        Mail::to($enrollment->student->email)->queue(
             new CourseCompletionEmail(
                 bodyData: $bodyData,
                 mailBody: $request->mail_body
