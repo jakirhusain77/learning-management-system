@@ -5,11 +5,14 @@ namespace Modules\Result\Http\Traits;
 use DB;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Excel;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Course\Repositories\Interfaces\CourseEvaluatorMappingRepositoryInterface;
 use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
+use Modules\CourseCompletionMaster\Http\Controllers\CourseCompletionMasterController;
+use Modules\Result\Emails\ResultSendMail;
 use Modules\Result\Entities\Result;
 use Modules\Result\Exports\ResultExport;
 use Modules\Result\Http\Resources\EvaluatorDetailsResource;
@@ -401,5 +404,36 @@ trait ResultTrait
     {
         ResultZipDownloadJob::dispatch(auth()->user(), $this->resultRepo);
         return apiResponse([], 'Zipping started');
+    }
+
+    /**
+     * @param Result $result
+     * @return mixed
+     */
+    public function sendMail(Result $result): mixed
+    {
+        $scores = $result->resultExerciseScores()->get(['serial_number','obtain_marks']);
+        
+        $data = [
+            'studentName' => $result->student->full_name,
+            'studentEmailID' => $result->student->email,
+            'resultCode' => $result->assignment_id,
+            'resultTopic' => $result->student_assignment->assignment->topic->title,
+            'enrollment_no' => $result->student_assignment->enrollment->enrollment_code,
+            'submitteDate' => $result->submitted_date,
+            'feedbackToStudent' => $result->feedback_to_student,
+            'scores' => $scores
+
+        ];   
+
+        Mail::to($result->student->email)->queue(new ResultSendMail(data: $data));
+        $result->update([
+            'is_email_sent' => '1',
+            'mail_notification_sent_date' => date('Y-m-d', time())
+        ]);
+
+        app(CourseCompletionMasterController::class)->marksheetCalculation($result->student_assignment->enrollment);
+
+        return apiResponse('','Mail Send Successfully');
     }
 }

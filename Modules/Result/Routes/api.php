@@ -44,4 +44,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             ResultController::class,
             'assignEvaluatorRoundRobin'
         ])->name('results.assign-evaluator-round-robin');
+
+        Route::get('/results/send-email/{result}', [
+            ResultController::class,
+            'sendMail'
+        ])->name('results.send-email');
     });

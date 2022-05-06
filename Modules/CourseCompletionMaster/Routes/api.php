@@ -11,7 +11,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'export'
         ])->name('course-completion-master.export');
 
-        Route::get('/course-completion-master/generate-certificate/{enrollmemt}', [
+        Route::get('/course-completion-master/generate-certificate/{enrollment}', [
             CourseCompletionMasterController::class,
             'generateCertificate'
         ])->name('course-completion-master.generate-certificate');
