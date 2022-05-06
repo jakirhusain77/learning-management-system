@@ -49,6 +49,17 @@ interface NPSFormRepositoryInterface
     /**
      * @param array|string[] $columns
      * @param array $relations
+     * @param int $count
+     * @return mixed
+     */
+    public function graphSearch(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
+
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
      * @return mixed
      */
     public function allWithoutPaginationSearch(

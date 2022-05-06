@@ -103,6 +103,19 @@ class NPSFormRepository extends BaseRepository implements
         return $this->searchQuery($relations)->get($columns);
     }
 
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @param int $count
+     * @return mixed
+     */
+    public function graphSearch(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed {
+        return $this->searchQuery($relations)->get($columns);
+    }
+
     private function searchQuery($relations)
     {
         return $this->model
