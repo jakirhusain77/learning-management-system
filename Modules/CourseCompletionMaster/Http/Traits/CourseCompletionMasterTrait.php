@@ -18,6 +18,7 @@ use Modules\Result\Entities\Result;
 
 trait CourseCompletionMasterTrait
 {
+
     private Excel $excel;
     private CourseCompletionMasterRepositoryInterface $courseCompletionMasterRepo;
     private EnrollmentRepositoryInterface $enrollmentRepo;
@@ -102,71 +103,75 @@ trait CourseCompletionMasterTrait
         foreach ($resultsSubjective as $result) {
             $obtained_marks_Subjective[] = $result['obtain_marks'];
         }
+
+
+        /** THIS BELOW PART WILL OPEN WHEN BOOTCAMP IS RIGHTLY IMPLEMENTED: Mayukh(06.05.22) */
+
         /** Checking if Enroll Belongs to Bootcamp */
-        if ($enrollment->bootcamp_id) {
+        // if ($enrollment->bootcamp_id) {
 
-            $totalSubScore = array_sum(array_slice($obtained_marks_Subjective, 0, $minSub)) ?? 0;
+        //     $totalSubScore = array_sum(array_slice($obtained_marks_Subjective, 0, $minSub)) ?? 0;
 
-            $bootcampCriteria = $this->courseCategoryCriteriaRepo->find(
-                'category_id',
-                1 //CategoryId needs to be constant
-            ); 
-            $minWri = $bootcampCriteria->no_writing_assignments;
+        //     $bootcampCriteria = $this->courseCategoryCriteriaRepo->find(
+        //         'category_id',
+        //         1 //CategoryId needs to be constant
+        //     ); 
+        //     $minWri = $bootcampCriteria->no_writing_assignments;
 
-            $resultsWritten = $this->courseCompletionMasterRepo->getBootcampWrittenResults(
-                $assignment_ids
-            );
-            foreach ($resultsWritten as $result) {
-                $obtained_marks_written[] = $result['obtain_marks'];
-            }
+        //     $resultsWritten = $this->courseCompletionMasterRepo->getBootcampWrittenResults(
+        //         $assignment_ids
+        //     );
+        //     foreach ($resultsWritten as $result) {
+        //         $obtained_marks_written[] = $result['obtain_marks'];
+        //     }
 
-            $totalWriScore = array_sum($obtained_marks_written) ?? 0;
+        //     $totalWriScore = array_sum($obtained_marks_written) ?? 0;
 
-            $totalScore = $totalSubScore + $totalWriScore;
-            $countSubs = count($obtained_marks_Subjective);
-            $countWris = count($obtained_marks_written);
+        //     $totalScore = $totalSubScore + $totalWriScore;
+        //     $countSubs = count($obtained_marks_Subjective);
+        //     $countWris = count($obtained_marks_written);
 
 
-            if ($criteria[0]->subTotalMarksForPass) {
-                $criteria[0]->subjectiveTotalMark = $criteria[0]->subTotalMarksForPass;
-            }
+        //     if ($criteria[0]->subTotalMarksForPass) {
+        //         $criteria[0]->subjectiveTotalMark = $criteria[0]->subTotalMarksForPass;
+        //     }
 
-            $writtenTotalMarks = $bootcampCriteria->no_writing_assignments*$bootcampCriteria->writing_assignments_marks;
+        //     $writtenTotalMarks = $bootcampCriteria->no_writing_assignments*$bootcampCriteria->writing_assignments_marks;
 
-            if (
-                $countWris >= $minWri
-                && $countSubs >= $minSub
-                && ($totalWriScore * 100) / $writtenTotalMarks >= $bootcampCriteria->pass_marks_needed_percent
-                && ($totalSubScore * 100) / $criteria[0]->subjectiveTotalMark >= $criteria[0]->subjectivePassPercent
-            ) {
-                $complete = 1;
-            } else {
-                $complete = 0;
-            }
+        //     if (
+        //         $countWris >= $minWri
+        //         && $countSubs >= $minSub
+        //         && ($totalWriScore * 100) / $writtenTotalMarks >= $bootcampCriteria->pass_marks_needed_percent
+        //         && ($totalSubScore * 100) / $criteria[0]->subjectiveTotalMark >= $criteria[0]->subjectivePassPercent
+        //     ) {
+        //         $complete = 1;
+        //     } else {
+        //         $complete = 0;
+        //     }
             
-            $percent = ($totalScore * 100) / ($criteria[0]->subjectiveTotalMark + $writtenTotalMarks);
+        //     $percent = ($totalScore * 100) / ($criteria[0]->subjectiveTotalMark + $writtenTotalMarks);
             
-            $subPassPercent = ($totalScore * 100) / $criteria[0]->subjectiveTotalMark;
-            $wriPassPercent = ($totalWriScore * 100) / $writtenTotalMarks;
+        //     $subPassPercent = ($totalScore * 100) / $criteria[0]->subjectiveTotalMark;
+        //     $wriPassPercent = ($totalWriScore * 100) / $writtenTotalMarks;
 
-            if ($complete = 1) {
-                if (is_null($enrollment->completed_at)) {
-                    $update = $this->enrollmentRepo->update($enrollment->id, [
-                        'completed_at' =>  date('Y-m-d H:i:s') 
-                    ]);
-                }
-            }
+        //     if ($complete = 1) {
+        //         if (is_null($enrollment->completed_at)) {
+        //             $update = $this->enrollmentRepo->update($enrollment->id, [
+        //                 'completed_at' =>  date('Y-m-d H:i:s') 
+        //             ]);
+        //         }
+        //     }
 
-            $update = $this->enrollmentRepo->update($enrollment->id, [
-                'current_percent' => is_numeric($percent) && $percent >= 0 ? $percent : 0,
-                'subjective_passing_percent' => is_numeric($subPassPercent) && $subPassPercent >= 0 ? $subPassPercent : 0,
-                'written_passing_percent' => is_numeric($wriPassPercent) && $wriPassPercent >= 0 ? $wriPassPercent : 0,
-                'completed' => $complete,
-                'is_passing_condition_added' => 1
-            ]);
+        //     $update = $this->enrollmentRepo->update($enrollment->id, [
+        //         'current_percent' => is_numeric($percent) && $percent >= 0 ? $percent : 0,
+        //         'subjective_passing_percent' => is_numeric($subPassPercent) && $subPassPercent >= 0 ? $subPassPercent : 0,
+        //         'written_passing_percent' => is_numeric($wriPassPercent) && $wriPassPercent >= 0 ? $wriPassPercent : 0,
+        //         'completed' => $complete,
+        //         'is_passing_condition_added' => 1
+        //     ]);
 
-            return $update;
-        }
+        //     return $update;
+        // }
 
         
         /** Checkig if Normal Enrollment */
@@ -310,6 +315,31 @@ trait CourseCompletionMasterTrait
      */
     public function generateCertificate(Enrollment $enrollment): mixed
     {
-        return apiResponse([],"Certificate generated Successfully");
+        // return $enrollment->student;
+        $grade = '';
+        if($enrollment->current_percent >= 80 && $enrollment->current_percent <= 100){
+            $grade = 'A+';
+        }
+
+        if($enrollment->current_percent >= 60 && $enrollment->current_percent <= 79){
+            $grade = 'B+';
+        }
+
+        if($enrollment->current_percent >= 40 && $enrollment->current_percent <= 59){
+            $grade = 'C+';
+        }
+        $data = [
+            'CN_number' => 'DEMO-' . rand(10001, 99999),
+            'full_name' => $enrollment->student->full_name,
+            'father_name' => $enrollment->student->father_name,
+            'course' => $enrollment->course->course_name ,
+            'completion_date' => $enrollment->completed_at,
+            'grade' => $grade,
+            'gender' => $enrollment->student->gender,
+            'student_image' => '',
+        ];
+      
+          $pdf = \PDF::loadView('certificate', $data);
+          return $pdf->stream('document.pdf');
     }
 }
