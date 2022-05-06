@@ -98,12 +98,9 @@ EvaluatorCSATFormRepositoryInterface
                             'student_assignment', 
                             function ($query) {
                                 $query->whereHas('enrollment', function ($query) {
-                                    $query->whereRelation(
-                                        'batch',
-                                        'id',
-                                        '=',
-                                        request('batch_id')
-                                    );
+                                    $query->whereHas('batch', function($query){
+                                        $query->whereIn('id', request('batch_id'));
+                                    });
                                 });
                             }
                         );
@@ -142,12 +139,9 @@ EvaluatorCSATFormRepositoryInterface
                             'student_assignment', 
                             function ($query) {
                                 $query->whereHas('enrollment', function ($query) {
-                                    $query->whereRelation(
-                                        'course',
-                                        'id',
-                                        '=',
-                                        request('course_id')
-                                    );
+                                    $query->whereHas('course', function($query){
+                                        $query->whereIn('id', request('course_id'));
+                                    });
                                 });
                             }
                         );
