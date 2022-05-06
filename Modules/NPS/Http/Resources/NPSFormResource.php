@@ -32,7 +32,7 @@ class NPSFormResource extends JsonResource
             'enrollment'    => $this->enrollment->only('id', 'enrollment_code'),
             'course'        => $this->course->only('id', 'course_name'),
             'batch'         => $this->batch->only('id', 'batch_data'),
-            // 'reasons'       => NPSFormReasonMapingResource::collection($this->NPSFormReasonMaping)
+            'reasons'       => NPSFormReasonMapingResource::collection($this->NPSFormReasonsMapping)
         ];
     }
 }

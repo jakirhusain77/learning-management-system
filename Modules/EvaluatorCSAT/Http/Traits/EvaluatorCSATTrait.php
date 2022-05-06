@@ -34,6 +34,31 @@ trait EvaluatorCSATTrait
         $this->excel = $excel;
     }
 
+
+
+      /**
+     * Display a listing of the resource.
+     * @param $rating
+     * @return mixed
+     */
+    public function getCSATQuestionsAccordingToRating($rating): mixed
+    {
+        if($rating >= 4){
+            $question = EvaluatorCSATFormReasonResource::make($this->EvaluatorCSATFormReasonRepository->findById(17));
+        }
+        
+        if($rating == 3){
+            $question = EvaluatorCSATFormReasonResource::make($this->EvaluatorCSATFormReasonRepository->findById(12));
+        }
+
+        if($rating < 3){
+            $question = EvaluatorCSATFormReasonResource::make($this->EvaluatorCSATFormReasonRepository->findById(1));
+        }
+        
+        return $question;
+    }
+
+
     public function export()
     {
 
