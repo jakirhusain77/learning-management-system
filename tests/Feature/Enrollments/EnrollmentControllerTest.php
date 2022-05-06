@@ -517,7 +517,8 @@ class EnrollmentControllerTest extends TestCase
         $response = $this->put(
             route('enrollments.update.mcq', $enrollment->id),
             [
-                'mcq_score' => 89
+                'mcq_score' => 89,
+                'mcq_completed' => Enrollment::MCQ_NOT_COMPLETED
             ]
         );
         $response->assertOk();
@@ -528,7 +529,7 @@ class EnrollmentControllerTest extends TestCase
         $this->assertEquals('success', $response->json('status'));
 
         $this->assertEquals(
-            Enrollment::MCQ_COMPLETED,
+            Enrollment::MCQ_NOT_COMPLETED,
             $enrollment->fresh()->mcq_completed
         );
         $this->assertEquals(89, $enrollment->fresh()->mcq_score);

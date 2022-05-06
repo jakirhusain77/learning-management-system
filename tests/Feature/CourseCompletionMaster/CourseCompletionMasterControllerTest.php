@@ -9,7 +9,6 @@ use Laravel\Sanctum\Sanctum;
 use Modules\Course\Entities\Course;
 use Modules\CourseCompletionMaster\Emails\CourseCompletionEmail;
 use Modules\Enrollment\Entities\Enrollment;
-use Modules\Result\Entities\Result;
 use Tests\TestCase;
 
 class CourseCompletionMasterControllerTest extends TestCase
@@ -51,10 +50,10 @@ class CourseCompletionMasterControllerTest extends TestCase
     {
         Sanctum::actingAs(User::factory()->create());
         Mail::fake();
-        $result = Result::factory()->create();
+        $enrollment = Enrollment::factory()->create();
         $response = $this->post(
             route('course-completion-master.send-email', [
-                'result' => $result->id,
+                'enrollment' => $enrollment->id,
                 'mail_body' =>
                     '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp; &nbsp; &nbsp; &nbsp;&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>'
             ])

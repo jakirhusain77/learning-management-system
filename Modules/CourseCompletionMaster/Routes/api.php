@@ -9,14 +9,13 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('/course-completion-master/export', [
             CourseCompletionMasterController::class,
             'export'
-        ])->name('course-completion-master.export');
-        
+        ])->name('course-completion-master.export');        
         Route::get('/course-completion-master/marksheet_calculation/{enrollment}', [
             CourseCompletionMasterController::class,
              'marksheetCalculation'
          ])->name('course-completion-master.marksheet_calculation');
 
-        Route::post('/course-completion-master/{result}/send/email', [
+        Route::post('/course-completion-master/{enrollment}/send/email', [
             CourseCompletionMasterController::class,
             'sendEmail'
         ])->name('course-completion-master.send-email');
