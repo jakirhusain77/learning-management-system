@@ -21,7 +21,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
              'marksheetCalculation'
          ])->name('course-completion-master.marksheet_calculation');
 
-        Route::post('/course-completion-master/{result}/send/email', [
+        Route::post('/course-completion-master/{enrollment}/send/email', [
             CourseCompletionMasterController::class,
             'sendEmail'
         ])->name('course-completion-master.send-email');
