@@ -18,12 +18,12 @@ class DatabaseSeeder extends Seeder
             RolesAndPermissionsSeeder::class,
             CountrySeeder::class,
             ClassSeeder::class,
+            CourseCategorySeeder::class,
             EnrollmentQuestionSeeder::class,
             AssignmentCSATFormReasonsSeeder::class,
             UserSeeder::class,
             JobRoleSeeder::class,
             CourseBatchSeeder::class,
-            CourseCategorySeeder::class,
             CourseSeeder::class,
             CourseCriteriaSeeder::class,
             CourseCategoryCriteriaSeeder::class,
@@ -61,7 +61,7 @@ class DatabaseSeeder extends Seeder
             NotificationTagSeeder::class,
             NotificationUserSeeder::class,
             CourseFeaturedAssignmentMappingSeeder::class,
-            NotificationCommentSeeder::class,
+            NotificationCommentSeeder::class
         ]);
     }
 }

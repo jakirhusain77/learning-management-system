@@ -4,6 +4,7 @@ namespace Modules\CourseCriteria\Database\factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Modules\Course\Entities\Course;
+use Modules\CourseCriteria\Entities\CourseCriteria;
 
 class CourseCriteriaFactory extends Factory
 {
@@ -12,7 +13,7 @@ class CourseCriteriaFactory extends Factory
      *
      * @var string
      */
-    protected $model = \Modules\CourseCriteria\Entities\CourseCriteria::class;
+    protected $model = CourseCriteria::class;
 
     /**
      * Define the model's default state.
@@ -31,7 +32,7 @@ class CourseCriteriaFactory extends Factory
             ),
             'no_writing_assignments' => $this->faker->numberBetween(10, 30),
             'writing_assignments_marks' => $this->faker->numberBetween(10, 30),
-            'lms_mcq' => $this->faker->numberBetween(10, 30),
+            'lms_mcq' => $this->faker->randomElement([true, false]),
             'pass_marks_needed_percent' => $this->faker->numberBetween(10, 30),
             'pass_marks_needed' => $this->faker->numberBetween(10, 30),
             'total_marks' => $this->faker->numberBetween(10, 30)

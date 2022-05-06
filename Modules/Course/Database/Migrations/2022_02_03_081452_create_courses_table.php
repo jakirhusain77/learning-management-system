@@ -1,8 +1,9 @@
 <?php
 
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+use Modules\Course\Entities\Course;
 
 class CreateCoursesTable extends Migration
 {
@@ -53,6 +54,7 @@ class CreateCoursesTable extends Migration
                 ->nullable()
                 ->constrained('users', 'id')
                 ->cascadeOnDelete();
+            $table->tinyInteger('course_type')->default(Course::SIMPLE_COURSE);
             $table
                 ->foreignId('created_by')
                 ->constrained('users', 'id')
