@@ -34,18 +34,6 @@ interface NPSFormRepositoryInterface
         int $count = 3
     ): LengthAwarePaginator;
 
-    /**
-     * @param array|string[] $columns
-     * @param array $relations
-     * @param int $count
-     * @return LengthAwarePaginator
-     */
-    public function NPSFormSearch(
-        array $columns = ['*'],
-        array $relations = [],
-        int $count = 15
-    ): LengthAwarePaginator;
-
      /**
      * @param array|string[] $columns
      * @param array $relations
@@ -57,6 +45,17 @@ interface NPSFormRepositoryInterface
       array $relations = [],
       int $count = 15
   ): LengthAwarePaginator;
+
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @param int $count
+     * @return mixed
+     */
+    public function graphSearch(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
 
     /**
      * @param array|string[] $columns
