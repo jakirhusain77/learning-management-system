@@ -53,7 +53,7 @@ class CourseCompletionMasterRepository extends BaseRepository implements
     public function allWithoutPaginationWithSearch(
         array $columns = ['*'],
         array $relations = []
-    ): mixed{
+    ): mixed {
         return $this->searchQuery($relations)->get($columns);
     }
 
@@ -268,5 +268,118 @@ class CourseCompletionMasterRepository extends BaseRepository implements
                 });
             })
             ->count();
+    }
+
+    /**
+     * @param $enrollment_id
+     * @param $student_id
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getSubjectiveResults(
+        array $assignment_ids,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed {
+        return $this->resultExerciseScore
+            ::query()
+            ->select('obtain_marks')
+            ->whereRelation('result', 'is_review_done', 1)
+            ->whereHas('result', function ($query) {
+                $query->whereHas('student_assignment', function ($query) {
+                    $query->whereHas('assignment', function ($query) {
+                        $query->where(
+                            'assignment_type',
+                            Assignment::TYPE_SUBJECTIVE
+                        );
+                    });
+                });
+            })
+            ->whereHas('result', function ($query) use ($assignment_ids) {
+                $query->whereHas('student_assignment', function ($query) use (
+                    $assignment_ids
+                ) {
+                    $query->whereIn('id', $assignment_ids);
+                });
+            })
+            ->orderBy('result_id', 'desc')
+            ->orderBy('serial_number')
+            ->get();
+    }
+
+    /**
+     * @param $enrollment_id
+     * @param $student_id
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getWrittenResults(
+        array $assignment_ids,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed {
+        return $this->resultExerciseScore
+            ::query()
+            ->select('obtain_marks')
+            ->whereRelation('result', 'is_review_done', 1)
+            ->whereHas('result', function ($query) {
+                $query->whereHas('student_assignment', function ($query) {
+                    $query->whereHas('assignment', function ($query) {
+                        $query->where(
+                            'assignment_type',
+                            Assignment::TYPE_WRITTEN
+                        );
+                    });
+                });
+            })
+            ->whereHas('result', function ($query) use ($assignment_ids) {
+                $query->whereHas('student_assignment', function ($query) use (
+                    $assignment_ids
+                ) {
+                    $query->whereIn('id', $assignment_ids);
+                });
+            })
+            ->orderBy('result_id')
+            ->orderBy('serial_number')
+            ->get();
+    }
+
+    /**
+     * @param $enrollment_id
+     * @param $student_id
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getBootcampWrittenResults(
+        array $assignment_ids,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed {
+        return $this->resultExerciseScore
+            ::query()
+            ->select('obtain_marks')
+            ->whereRelation('result', 'is_review_done', 1)
+            ->whereHas('result', function ($query) {
+                $query->whereHas('student_assignment', function ($query) {
+                    $query->whereHas('assignment', function ($query) {
+                        $query
+                            ->where('assignment_type', Assignment::TYPE_WRITTEN)
+                            ->where('is_bootcamp_written', 1);
+                    });
+                });
+            })
+            ->whereHas('result', function ($query) use ($assignment_ids) {
+                $query->whereHas('student_assignment', function ($query) use (
+                    $assignment_ids
+                ) {
+                    $query->whereIn('id', $assignment_ids);
+                });
+            })
+            ->orderBy('result_id')
+            ->orderBy('serial_number')
+            ->get();
     }
 }
