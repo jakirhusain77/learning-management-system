@@ -171,7 +171,7 @@ trait NPSTrait
      */
     public function graph_index(): JsonResponse
     {
-        $allData = [];
+        $allData[] = ['number','Count','{role: "style"}'];
         $val = 0;
 
         $promoter = 0;
