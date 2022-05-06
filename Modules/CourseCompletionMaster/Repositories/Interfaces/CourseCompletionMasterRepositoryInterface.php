@@ -72,4 +72,43 @@ interface CourseCompletionMasterRepositoryInterface
         array $relations = [],
         int $count = 15
     ): mixed;
+
+     /**
+     * @param $enrollment_id
+     * @param $student_id
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getSubjectiveResults(
+        array $assignment_ids,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
+
+     /**
+     * @param $enrollment_id
+     * @param $student_id
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getWrittenResults(
+        array $assignment_ids,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
+
+     /**
+     * @param $enrollment_id
+     * @param $student_id
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getBootcampWrittenResults(
+        array $assignment_ids,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
 }
