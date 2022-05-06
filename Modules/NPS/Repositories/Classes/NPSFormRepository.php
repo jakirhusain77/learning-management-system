@@ -164,6 +164,15 @@ class NPSFormRepository extends BaseRepository implements
                 )
             )
             ->when(
+                !is_null(request('has_reason')),
+                fn(Builder $builder) => $builder->where(
+                    'reason',
+                    '!=',
+                    null
+                    // request('reasons')
+                )
+            )
+            ->when(
                 !is_null(request('up_rating')) && !is_null(request('down_rating')),
                 fn(Builder $builder) => $builder->whereBetween(
                     'rating',
