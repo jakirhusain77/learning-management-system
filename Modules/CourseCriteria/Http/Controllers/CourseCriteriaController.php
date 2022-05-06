@@ -7,17 +7,11 @@ use Illuminate\Http\JsonResponse;
 use Modules\CourseCriteria\Http\Requests\Store;
 use Modules\CourseCriteria\Http\Requests\Update;
 use Modules\CourseCriteria\Http\Resources\CourseCriteriaResourse;
-use Modules\CourseCriteria\Repositories\Interfaces\CourseCriteriaRepositoryInterface;
+use Modules\CourseCriteria\Http\Traits\CourseCriteriaTrait;
 
 class CourseCriteriaController extends Controller
 {
-    private CourseCriteriaRepositoryInterface $courseCriteriaRepo;
-
-    public function __construct(
-        CourseCriteriaRepositoryInterface $courseCriteriaRepo
-    ) {
-        $this->courseCriteriaRepo = $courseCriteriaRepo;
-    }
+    use CourseCriteriaTrait;
 
     /**
      * @param Store $request
@@ -25,27 +19,10 @@ class CourseCriteriaController extends Controller
      */
     public function store(Store $request): JsonResponse
     {
-        $courseCriteria = $this->courseCriteriaRepo->create(
-            $request
-                ->safe()
-                ->only([
-                    'course_id',
-                    'minimum_exercises',
-                    'each_exercises_marks',
-                    'min_attempt_exercises_percent',
-                    'no_writing_assignments',
-                    'writing_assignments_marks',
-                    'lms_mcq',
-                    'pass_marks_needed_percent',
-                    'pass_marks_needed',
-                    'total_marks'
-                ])
-        );
-
-        return $this->apiResponse(
+        return apiResponse(
             [
                 'course_criteria' => CourseCriteriaResourse::make(
-                    $courseCriteria
+                    $this->createCourseCriteria($request)->fresh()
                 )
             ],
             'Course Criteria created successfully',
@@ -61,31 +38,12 @@ class CourseCriteriaController extends Controller
     public function update(Update $request, $id): JsonResponse
     {
         if (!$this->courseCriteriaRepo->findById($id)) {
-            return $this->apiResponse(
-                [],
-                'Course Criteria Not Found',
-                'error',
-                404
-            );
+            return apiResponse([], 'Course Criteria Not Found', 'error', 404);
         }
 
-        $this->courseCriteriaRepo->update(
-            $id,
-            $request
-                ->safe()
-                ->only([
-                    'minimum_exercises',
-                    'each_exercises_marks',
-                    'min_attempt_exercises_percent',
-                    'no_writing_assignments',
-                    'writing_assignments_marks',
-                    'lms_mcq',
-                    'pass_marks_needed_percent',
-                    'pass_marks_needed',
-                    'total_marks'
-                ])
-        );
-        return $this->apiResponse(
+        $this->updateCourseCriteria($request, $id);
+
+        return apiResponse(
             [
                 'course_criteria' => CourseCriteriaResourse::make(
                     $this->courseCriteriaRepo->findById($id)
@@ -102,14 +60,9 @@ class CourseCriteriaController extends Controller
     public function destroy($id): JsonResponse
     {
         if (!$this->courseCriteriaRepo->findById($id)) {
-            return $this->apiResponse(
-                [],
-                'Course Criteria Not Found',
-                'error',
-                404
-            );
+            return apiResponse([], 'Course Criteria Not Found', 'error', 404);
         }
         $this->courseCriteriaRepo->delete($id);
-        return $this->apiResponse([], 'Course Criteria deleted successfully');
+        return apiResponse([], 'Course Criteria deleted successfully');
     }
 }
