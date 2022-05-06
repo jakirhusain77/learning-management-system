@@ -319,7 +319,7 @@ trait EnrollmentTrait
         Enrollment $enrollment
     ): JsonResponse {
         $data = Validator::make($request->all(), [
-            'mcq_score' => ['required', 'integer', 'min:1', 'max:100'],
+            'mcq_score' => ['required','numeric','min:1', 'max:100'],
             'mcq_completed' => [
                 'required',
                 Rule::in([
