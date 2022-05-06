@@ -302,4 +302,14 @@ trait CourseCompletionMasterTrait
 
         return apiResponse([], 'Email sent to student');
     }
+
+
+    /**
+     * @param Enrollment $enrollment
+     * @return mixed
+     */
+    public function generateCertificate(Enrollment $enrollment): mixed
+    {
+        return apiResponse([],"Certificate generated Successfully");
+    }
 }
