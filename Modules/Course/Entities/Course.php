@@ -25,6 +25,9 @@ class Course extends Model
 
     protected $guarded = [];
 
+    public const SIMPLE_COURSE = 1;
+    public const BOOTCAMP_COURSE = 2;
+
     protected static function newFactory()
     {
         return CourseFactory::new();

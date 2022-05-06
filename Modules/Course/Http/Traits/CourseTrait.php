@@ -4,6 +4,8 @@ namespace Modules\Course\Http\Traits;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
+use Modules\Course\Entities\Course;
 use Modules\Course\Http\Requests\TransferEnrollmentToNewCourseRequest;
 use Modules\Course\Http\Resources\courseIndexForAssignmentLibraryResource;
 use Modules\Course\Repositories\Interfaces\CourseEvaluatorMappingRepositoryInterface;
@@ -11,6 +13,7 @@ use Modules\Course\Repositories\Interfaces\CourseMentorMappingRepositoryInterfac
 use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
 use Modules\CourseFaq\Http\Resources\CourseFaqResource;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
+use Throwable;
 
 trait CourseTrait
 {
@@ -84,10 +87,122 @@ trait CourseTrait
         return apiResponse($this->courseRepo->searchCoursesWithArray());
     }
 
-    public function courseIndexForAssignmentLibrary()
+    /**
+     * @return AnonymousResourceCollection
+     */
+    public function courseIndexForAssignmentLibrary(): AnonymousResourceCollection
     {
         return courseIndexForAssignmentLibraryResource::collection(
             $this->courseRepo->coursesWithAssignmentCount()
         );
+    }
+
+    /**
+     * @throws Throwable
+     */
+    public function createCourse($request)
+    {
+        $request->request->add(['created_by' => auth()->user()->id]);
+        return DB::transaction(function () use ($request) {
+            $course = $this->courseRepo->create(
+                $request->only([
+                    'status',
+                    'course_name',
+                    'course_category_id',
+                    'duration_days',
+                    'default_evaluator_id',
+                    'default_written_evaluator_id',
+                    'student_coach_id',
+                    'student_writing_coach_id',
+                    'freelance_id',
+                    'placement_id',
+                    'created_by',
+                    'course_type'
+                ])
+            );
+            if ($request->has('evaluators')) {
+                foreach ($request->evaluators as $evaluator) {
+                    $this->courseEvaluatorMappingRepo->create([
+                        'course_id' => $course->id,
+                        'evaluator_id' => $evaluator
+                    ]);
+                }
+            }
+            if ($request->has('mentors')) {
+                foreach ($request->mentors as $mentor) {
+                    $this->courseMentorMappingRepo->create([
+                        'course_id' => $course->id,
+                        'mentor_id' => $mentor
+                    ]);
+                }
+            }
+            return $course;
+        });
+    }
+
+    /**
+     * @param $request
+     * @param Course $course
+     * @return void
+     * @throws Throwable
+     */
+    public function updateCourse($request, Course $course): void
+    {
+        $request->request->add(['updated_by' => auth()->user()->id]);
+        DB::transaction(function () use ($course, $request) {
+            $course->update(
+                $request->only(
+                    'status',
+                    'course_name',
+                    'course_category_id',
+                    'duration_days',
+                    'default_evaluator_id',
+                    'default_written_evaluator_id',
+                    'student_coach_id',
+                    'student_writing_coach_id',
+                    'freelance_id',
+                    'placement_id',
+                    'updated_by'
+                )
+            );
+            if (
+                $request->has('evaluators') &&
+                $request->has('remove_evaluators') === false
+            ) {
+                $this->courseEvaluatorMappingRepo->deleteAllRecordsWithSpecificCourseID(
+                    $course->id
+                );
+                foreach ($request->evaluators as $evaluator) {
+                    $this->courseEvaluatorMappingRepo->create([
+                        'course_id' => $course->id,
+                        'evaluator_id' => $evaluator
+                    ]);
+                }
+            }
+            if ($request->has('remove_evaluators')) {
+                $this->courseEvaluatorMappingRepo->deleteAllRecordsWithSpecificCourseID(
+                    $course->id
+                );
+            }
+            if (
+                $request->has('mentors') &&
+                $request->has('remove_mentors') === false
+            ) {
+                $this->courseMentorMappingRepo->deleteAllRecordsWithSpecificCourseID(
+                    $course->id
+                );
+                foreach ($request->mentors as $mentor) {
+                    $this->courseMentorMappingRepo->create([
+                        'course_id' => $course->id,
+                        'mentor_id' => $mentor
+                    ]);
+                }
+            }
+            if ($request->has('remove_mentors')) {
+                $this->courseMentorMappingRepo->deleteAllRecordsWithSpecificCourseID(
+                    $course->id
+                );
+            }
+        });
     }
 }

@@ -287,7 +287,6 @@ class CourseControllerTest extends TestCase
 
         $response->assertStatus(404);
         $this->assertEquals('error', $response->json('status'));
-        $this->assertEquals('Course Not Found', $response->json('message'));
     }
 
     /**

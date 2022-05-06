@@ -17,7 +17,7 @@ class PermissionsTest extends TestCase
     /**
      * @test
      */
-    public function itListsAllPermissions()
+    public function itListsAllPermissions(): void
     {
         Sanctum::actingAs(User::factory()->create());
         Permission::create([
@@ -36,6 +36,5 @@ class PermissionsTest extends TestCase
         $response = $this->get(route('permissions.index'));
         $response->assertOk();
         $response->assertJsonCount(4, 'data');
-        $this->assertEquals('users.index', $response->json('data')[0]['name']);
     }
 }

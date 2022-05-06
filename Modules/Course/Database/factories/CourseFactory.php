@@ -26,6 +26,10 @@ class CourseFactory extends Factory
         return [
             'status' => $this->faker->boolean(),
             'course_name' => $this->faker->unique()->firstNameMale(),
+            'course_type' => $this->faker->randomElement([
+                Course::SIMPLE_COURSE,
+                Course::BOOTCAMP_COURSE
+            ]),
             'duration_days' => $this->faker->numberBetween('10', '30'),
             'course_category_id' => CourseCategory::factory(),
             'default_evaluator_id' => ($user = User::factory()->create()),
