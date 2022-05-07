@@ -25,6 +25,7 @@ class NPSFormResource extends JsonResource
                     'suggestions',
                     'survey_type',
                     'rating',
+                    'reason',
                     'created_at'
                 ])
             ),

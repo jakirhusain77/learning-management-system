@@ -25,12 +25,12 @@ class EvaluatorCSATFormResource extends JsonResource
                     'updated_at'
                 ])
             ),
-            'batch'         => $this->result->student_assignment->enrollment->batch->only('batch_date'),
-            'course'        => $this->result->student_assignment->enrollment->course->only('course_name'),
-            'package'       => $this->result->student_assignment->enrollment->package->only('name'),
-            'assignment'    => $this->result->student_assignment->assignment->only('assignment_code'),
-            'student'       => $this->student->only('full_name'),
-            'evaluator'     => $this->evaluator->only('full_name'),
+            'batch'         => $this->result->student_assignment->enrollment->batch->only('id', 'batch_date'),
+            'course'        => $this->result->student_assignment->enrollment->course->only('id', 'course_name'),
+            'package'       => $this->result->student_assignment->enrollment->package->only('id', 'name'),
+            'assignment'    => $this->result->student_assignment->assignment->only('id', 'assignment_code'),
+            'student'       => $this->student->only('id', 'full_name'),
+            'evaluator'     => $this->evaluator->only('id', 'full_name'),
             'question'      => app(EvaluatorCSATController::class)->getCSATQuestionsAccordingToRating($this->rating),
             'reasons'       => EvaluatorCSATFormReasonMapingReasource::collection($this->evaluatorCSATFormReasonMaping),
 
