@@ -211,9 +211,8 @@ NotificationRepositoryInterface
                 fn(Builder $builder) => $builder->whereHas(
                     'batch_notification',
                     function ($query) {
-                        $query->where(
+                        $query->whereIn(
                             'batch_id',
-                            '=',
                             request('batch_id')
                         );
                     }
@@ -225,9 +224,8 @@ NotificationRepositoryInterface
                 fn(Builder $builder) => $builder->whereHas(
                     'package_notification',
                     function ($query) {
-                        $query->where(
+                        $query->whereIn(
                             'package_id',
-                            '=',
                             request('package_id')
                         );
                     }
@@ -238,13 +236,16 @@ NotificationRepositoryInterface
                 !is_null(request('course_id')),
                 fn(Builder $builder) => $builder->whereHas(
                     'course_notification',
-                    function ($query) {
-                        $query->where(
-                            'course_id',
-                            '=',
-                            request('course_id')
-                        );
+                    function (Builder $builder){
+                        $builder->whereIn('course_id', request('course_id'));
                     }
+                    // function ($query) {
+                    //     $query->whereIn(
+                    //         'course_id',
+                    //         // array(193,195)
+                    //         request('course_id')
+                    //     );
+                    // }
                    
                 )
             )

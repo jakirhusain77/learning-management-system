@@ -6,14 +6,16 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Modules\Notification\Database\factories\NotificationFactory;
 use Modules\Student\Entities\Student;
+use Modules\Notification\Entities\ChannelNotification;
 
 class Notification extends Model
 {
     use HasFactory;
 
-    protected $fillable = [];
+    protected $guarded = [];
 
     protected $table = 'notification';
     
@@ -60,5 +62,13 @@ class Notification extends Model
     public function package_notification(): HasMany
     {
         return $this->hasMany(PackageNotification::class);
+    }
+
+    /**
+     * @return HasOne
+     */
+    public function channel() : HasOne
+    {
+        return $this->hasOne(ChannelNotification::class, 'notification_id', 'id');
     }
 }
