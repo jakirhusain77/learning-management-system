@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Collection;
 use Modules\Class\Entities\Classes;
+use Modules\Class\Entities\ClassOccurranceDate;
 use Modules\Class\Repositories\Interfaces\ClassRepositoryInterface;
 
 class ClassRepository extends BaseRepository implements
@@ -17,10 +18,13 @@ class ClassRepository extends BaseRepository implements
      * UserRepository constructor.
      *
      * @param Classes $model
+     * @param ClassOccurranceDate $model2
      */
-    public function __construct(Classes $model)
+    public function __construct(Classes $model, ClassOccurranceDate $model2)
     {
-        parent::__construct($model);
+        $this->model = $model;
+        $this->model2 = $model2;
+
     }
     /**
      * @param array|string[] $columns
@@ -169,4 +173,105 @@ class ClassRepository extends BaseRepository implements
             ->with($relations)
             ->latest();
     }
+
+   /**
+     * @param $class_id 
+     * @param $class_start 
+     * @param array|string[] $columns
+     * @param array $relations
+     * @param int $count
+     * @return LengthAwarePaginator
+     */
+    public function allClassDetailsWithSearch(
+        $class_id,
+        $class_start,
+        array $columns = ['*'],
+        array $relations = [],
+        int $count = 15
+    ): LengthAwarePaginator{
+        return $this->searchQueryClassdetails($relations,$class_id,$class_start)->paginate($count, $columns);
+    }
+
+    /**
+    * @param $class_id 
+    * @param $class_start 
+    * @param array|string[] $columns
+    * @param array $relations
+    * @return mixed
+    */
+    public function allClassDetailsWithSearchWithOutPgination(
+        $class_id,
+        $class_start,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed{
+        return $this->searchQueryClassdetails($relations,$class_id,$class_start)->get($columns);
+    }
+
+    private function searchQueryClassdetails($relations,$class_id,$class_start)
+    {
+        return $this->model2
+            ::query()
+            ->where('class_id',$class_id)
+            ->when(
+                is_null(request('date')) ,
+                fn(Builder $builder) => $builder->where(
+                    'class_start',$class_start
+                )
+            )
+            ->when(
+                !is_null(request('date')) ,
+                fn(Builder $builder) => $builder->where(
+                    'class_start',
+                    request('date')
+                )
+            )  
+            ->when(
+                !is_null(request('csat_filled_up')) ,
+                fn(Builder $builder) => $builder->WhereHas(
+                    'classParticipants',
+                    fn(Builder $builder) => $builder->where(
+                            'filled_up_csat',
+                            request('csat_filled_up')
+                        )
+                )
+            ) 
+            ->when(
+                !is_null(request('is_attended')) ,
+                fn(Builder $builder) => $builder->WhereHas(
+                    'classParticipants',
+                    fn(Builder $builder) => $builder->where(
+                            'is_attended',
+                            request('is_attended')
+                        )
+                )
+            ) 
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->WhereHas(
+                            'classParticipants',
+                            fn(Builder $builder) => $builder->whereRelation(
+                                    'student',
+                                    'full_name',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                )
+                        )
+                        ->orWhereHas(
+                            'classParticipants',
+                            fn(Builder $builder) => $builder->whereRelation(
+                                    'student',
+                                    'email',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                )
+                        );
+                })
+            )   
+            ->with($relations)
+            ->latest();
+    }
+
 }

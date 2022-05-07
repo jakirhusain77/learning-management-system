@@ -19,6 +19,7 @@ use Modules\Class\Entities\ClassParticipants;
 use Modules\Class\Entities\ClassTopicAndType;
 use Modules\Class\Http\Requests\StoreClassRequest;
 use Modules\Class\Http\Requests\UpdateClassRequest;
+use Modules\Class\Http\Resources\ClassOccurranceDateResource;
 use Modules\Class\Http\Resources\ClassResource;
 use Modules\Class\Http\Resources\ZoomResource;
 use Modules\Class\Http\Traits\ClassTrait;
@@ -91,6 +92,7 @@ class ClassController extends Controller
                 'class_name' => $request->class_name,
                 'duration' => $request->duration,
                 'recommended_reading' => $request->reading,
+                'class_start' => $request->class_start,
                 'status' => Classes::ONN,
                 'zoom_id' => $zoom_meet_det['id'],
                 'zoom_uuid' => $zoom_meet_det['uuid'],
@@ -231,12 +233,12 @@ class ClassController extends Controller
         );
     }
 
-     /**
-     * @param UpdateClassRequest $request
-     * @param Classes $class
-     * @return JsonResponse
-     * @throws Throwable
-     */
+    /**
+    * @param UpdateClassRequest $request
+    * @param Classes $class
+    * @return JsonResponse
+    * @throws Throwable
+    */
     public function update(
         UpdateClassRequest $request,
         Classes $class
@@ -294,6 +296,7 @@ class ClassController extends Controller
                 'class_name' => $request->class_name,
                 'duration' => $request->duration,
                 'recommended_reading' => $request->reading,
+                'class_start' => $request->class_start,
                 'status' => Classes::ONN,
                 'zoom_id' => $update_class['id'],
                 'zoom_uuid' => $update_class['uuid'],
@@ -409,6 +412,26 @@ class ClassController extends Controller
 
         return apiResponse($classes,'Class updated successfully');
     }
+
+    /**
+     * @param Classes $class
+     * @return  mixed
+     */
+    public function show(Classes $class)
+    {
+        $data = $class->classOccurranceDate()->get()->toArray();
+        return ClassOccurranceDateResource::collection($this->classRepo->allClassDetailsWithSearch($class->id,$data[0]['class_start']));
+    }
+
+
+
+
+
+
+
+
+
+
 
     /**
      * @param Classes $class
