@@ -65,10 +65,10 @@ class Notification extends Model
     }
 
     /**
-     * @return HasOne
+     * @return HasMany
      */
-    public function channel() : HasOne
+    public function channel() : HasMany
     {
-        return $this->hasOne(ChannelNotification::class, 'notification_id', 'id');
+        return $this->hasMany(ChannelNotification::class, 'notification_id', 'id');
     }
 }
