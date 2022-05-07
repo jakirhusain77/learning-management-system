@@ -30,6 +30,7 @@ class StudentIndexResource extends JsonResource
             'packages' => EnrollmentsForStudentResource::collection(
                 $this->customizeEnrollments($this->enrollments)
             ),
+            'batches' => $this->batch($this->enrollments),
             'tags' => TagResource::collection($this->tags),
             'creator' => $this->creator->only('id', 'first_name', 'last_name'),
             'updater' => $this->updater?->only('id', 'first_name', 'last_name')
@@ -45,6 +46,21 @@ class StudentIndexResource extends JsonResource
             $tree->push([
                 'course_name' => $enrollment->course->course_name,
                 'course_batch' => $enrollment?->batch?->batch_date
+            ]);
+        });
+
+        return $tree->unique()->all();
+    }
+
+    protected function batch($list)
+    {
+        $enrollments = collect($list);
+        $tree = collect([]);
+        // First filter the enrollments where bootcamp is not null
+        $enrollments->map(function ($enrollment) use ($tree) {
+            $tree->push([
+                'id' => $enrollment->batch->id,
+                'batch_date' => $enrollment?->batch?->batch_date
             ]);
         });
 
