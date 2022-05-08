@@ -14,6 +14,12 @@ class NotificationCategory extends Model
     protected $fillable = [];
 
     protected $table = 'notification_category';
+
+    public const CATEGORY_1 = "Warning";
+    public const CATEGORY_2 = "Success";
+    public const CATEGORY_3 = "Information";
+    public const CATEGORY_4 = "New Update";
+    public const CATEGORY_5 = "Task Management";
     
     protected static function newFactory()
     {

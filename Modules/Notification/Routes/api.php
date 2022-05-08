@@ -24,6 +24,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             NotificationController::class,
             'comments_post'
         ])->name('notification.comments.post');
+        Route::get('/search/category', [
+            NotificationController::class,
+            'search_category'
+        ])->name('notification.search.category');
         Route::apiResource('notification', 'NotificationController');
 
     });

@@ -15,7 +15,7 @@ class NotificationChannelSeeder extends Seeder
     public function run()
     {
         NotificationChannel::factory()
-            ->count(3)
+            ->count(1)
             ->create();
     }
 }

@@ -116,6 +116,21 @@ class StudentRepository extends BaseRepository implements
                     }
                 )
             )
+            ->when(
+                !is_null(request('package_id')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function ($query) {
+                        $query->whereHas(
+                            'package',
+                            function($query){
+                                $query->whereIn('id', request('package_id'));
+                            }
+                        );
+                    }
+                   
+                )
+            )
             ->when(!is_null(request('enrollment_form_filled')), function (
                 Builder $builder
             ) {

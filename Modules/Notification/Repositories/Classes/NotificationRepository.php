@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Modules\Notification\Entities\Notification;
+use Modules\Notification\Entities\NotificationCategory;
 use Modules\Notification\Repositories\Interfaces\NotificationRepositoryInterface;
 use Modules\Student\Entities\Student;
 use Validator;
@@ -161,6 +162,30 @@ NotificationRepositoryInterface
         return $this->searchQuery($relations)->get($columns);
     }
 
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchCategories(
+        array $columns = ['id', 'title', 'colour']
+    ): Collection {
+        return NotificationCategory::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'colour',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->limit(10)
+            ->get($columns);
+    }
+
     private function searchQuery($relations)
     {
         return $this->model
@@ -211,9 +236,8 @@ NotificationRepositoryInterface
                 fn(Builder $builder) => $builder->whereHas(
                     'batch_notification',
                     function ($query) {
-                        $query->where(
+                        $query->whereIn(
                             'batch_id',
-                            '=',
                             request('batch_id')
                         );
                     }
@@ -225,9 +249,8 @@ NotificationRepositoryInterface
                 fn(Builder $builder) => $builder->whereHas(
                     'package_notification',
                     function ($query) {
-                        $query->where(
+                        $query->whereIn(
                             'package_id',
-                            '=',
                             request('package_id')
                         );
                     }
@@ -238,13 +261,16 @@ NotificationRepositoryInterface
                 !is_null(request('course_id')),
                 fn(Builder $builder) => $builder->whereHas(
                     'course_notification',
-                    function ($query) {
-                        $query->where(
-                            'course_id',
-                            '=',
-                            request('course_id')
-                        );
+                    function (Builder $builder){
+                        $builder->whereIn('course_id', request('course_id'));
                     }
+                    // function ($query) {
+                    //     $query->whereIn(
+                    //         'course_id',
+                    //         // array(193,195)
+                    //         request('course_id')
+                    //     );
+                    // }
                    
                 )
             )

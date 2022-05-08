@@ -25,9 +25,18 @@ class NotificationResource extends JsonResource
                 ])
             ),
             'category' => $this->category->only('title'),
-            'course_notification' => $this->course_notification,
-            'batch_notification' => $this->batch_notification,
-            'package_notification' => $this->package_notification
+            'channel' => $this->channel->map(function($nc){
+                return $nc->notification_channel->only('id', 'title');
+            }),
+            'course_notification' => $this->course_notification->map(function($cn){
+                return $cn->courses->only('id', 'course_name');
+            }),
+            'batch_notification' => $this->batch_notification->map(function($bn){
+                return $bn->batches->only('id', 'batch_date');
+            }),
+            'package_notification' => $this->package_notification->map(function($pn){
+                return $pn->packages->only('id', 'name');
+            })
         ];
     }
 }
