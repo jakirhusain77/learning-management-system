@@ -192,32 +192,50 @@ NotificationRepositoryInterface
             ::query()
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->whereHas(
-                    'user_notification', function($query){
-                        $query->whereHas('student', function($query){
-                            $query->Where(
-                                'full_name',
-                                'LIKE',
-                                '%' . request('search') . '%'
-                            )
-                            ->OrWhere(
-                                'email',
-                                'LIKE',
-                                '%' . request('search') . '%'
-                            )
-                            ->OrWhere(
-                                'phone',
-                                'LIKE',
-                                '%' . request('search') . '%'
-                            )
-                            ->OrWhere(
-                                'reg_code',
-                                'LIKE',
-                                '%' . request('search') . '%'
-                            );
-                        });
-                    }
-                )
+                fn(Builder $builder) => $builder
+                    ->where(
+                        'title',
+                        'LIKE',
+                        '%' . request('search') . '%'
+                    )
+                    ->orWhere(
+                        'content',
+                        'LIKE',
+                        '%' . request('search') . '%'
+                    )
+                    ->orWhereRelation(
+                        'category',
+                        'title',
+                        'LIKE',
+                        '%' . request('search') . '%'
+                    )
+                    ->orWhereHas(
+                        'course_notification',
+                        fn(Builder $query) => $query->WhereRelation(
+                            'courses',
+                            'course_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                    )
+                    ->orWhereHas(
+                        'batch_notification',
+                        fn(Builder $query) => $query->WhereRelation(
+                            'batches',
+                            'batch_date',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                    )
+                    ->orWhereHas(
+                        'channel',
+                        fn(Builder $query) => $query->WhereRelation(
+                            'notification_channel',
+                            'title',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                    )
             )
             ->when(
                 !is_null(request('category_id')),
