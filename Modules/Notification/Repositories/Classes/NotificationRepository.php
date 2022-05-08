@@ -275,28 +275,35 @@ NotificationRepositoryInterface
                 )
             )
             ->when(
-                !is_null(request('historical_date_range')),
-                fn(Builder $builder) => $builder->where(
-                    'created_at',
-                    '<=',
-                    date(
-                        'Y-m-d',
-                        strtotime(
-                            '-' . request('historical_date_range') . ' day'
-                        )
-                    ) . ' 23:59:59'
-                )
-            )
-            ->when(
-                !is_null(request('current_date_range')),
+                !is_null(request('min_date')) && !is_null(request('max_date')) ,
                 fn(Builder $builder) => $builder->whereBetween('created_at', [
-                    date(
-                        'Y-m-d',
-                        strtotime('-' . request('current_date_range') . ' day')
-                    ),
-                    date('Y-m-d')." 23:59:59"
+                    request('min_date').' 00:00:00',
+                    request('max_date').' 23:59:59'
                 ])
             )
+            // ->when(
+            //     !is_null(request('historical_date_range')),
+            //     fn(Builder $builder) => $builder->where(
+            //         'created_at',
+            //         '<=',
+            //         date(
+            //             'Y-m-d',
+            //             strtotime(
+            //                 '-' . request('historical_date_range') . ' day'
+            //             )
+            //         ) . ' 23:59:59'
+            //     )
+            // )
+            // ->when(
+            //     !is_null(request('current_date_range')),
+            //     fn(Builder $builder) => $builder->whereBetween('created_at', [
+            //         date(
+            //             'Y-m-d',
+            //             strtotime('-' . request('current_date_range') . ' day')
+            //         ),
+            //         date('Y-m-d')." 23:59:59"
+            //     ])
+            // )
             ->with($relations)
             ->latest();
     }
