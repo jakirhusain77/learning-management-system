@@ -3,6 +3,7 @@
 namespace Modules\Course\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
 use Modules\Course\Entities\Course;
@@ -15,6 +16,16 @@ use Throwable;
 class BootcampCourseController extends Controller
 {
     use CourseTrait;
+
+    /**
+     * @return AnonymousResourceCollection
+     */
+    public function index(): AnonymousResourceCollection
+    {
+        return CourseResource::collection(
+            $this->courseRepo->allWithSearch()
+        );
+    }
 
     /**
      * @param Store $request
