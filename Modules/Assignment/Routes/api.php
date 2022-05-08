@@ -39,4 +39,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             BootcampAssignmentController::class,
             'update'
         ])->name('bootcamp-assignment-library.update');
+
+        Route::get('/bootcamp-assignment-library', [
+            BootcampAssignmentController::class,
+            'index'
+        ])->name('bootcamp-assignment-library.index');
     });
