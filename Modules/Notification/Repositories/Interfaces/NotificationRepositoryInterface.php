@@ -21,6 +21,14 @@ interface NotificationRepositoryInterface
 
     /**
      * @param array $columns
+     * @return Collection
+     */
+    public function searchCategories(
+        array $columns = ['id', 'title', 'colour']
+    ): Collection;
+
+    /**
+     * @param array $columns
      * @param array $relations
      * @param int $count
      * @param $data

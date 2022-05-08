@@ -25,7 +25,7 @@ class ChannelNotificationFactory extends Factory
     {
         return [
             'notification_id' => Notification::factory(),
-            'channel_id' => NotificationChannel::factory()
+            'channel_id' => 1
         ];
     }
 }

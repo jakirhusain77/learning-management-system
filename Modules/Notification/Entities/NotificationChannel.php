@@ -15,6 +15,8 @@ class NotificationChannel extends Model
     protected $fillable = [];
 
     protected $table = 'notification_channel';
+
+    public const CHANNEL_1 = 'email';
     
     protected static function newFactory()
     {

@@ -58,8 +58,9 @@ class CreateNotificationForAll implements ShouldQueue
                 $notification->created_by = $this->user->id;
                 if($this->data['radio'] == 'now'){
                     $notification->sent_at = now();
-                } else{
                     $notification->scheduled_time = now();
+                } else{
+                    $notification->scheduled_time = $this->data['scheduled_time'];
                 }
                 $notification->save();
 

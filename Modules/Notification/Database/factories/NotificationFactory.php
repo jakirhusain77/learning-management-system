@@ -26,7 +26,9 @@ class NotificationFactory extends Factory
         return [
             'title' => $this->faker->sentence(1),
             'content' => $this->faker->sentence(8),
-            'category_id'   => NotificationCategory::factory(),
+            'category_id'   => $this->faker->randomElement([1, 5]),
+            'scheduled_time' => now(),
+            'sent_at' => now(),
             'created_by' => User::factory()
         ];
     }

@@ -23,7 +23,7 @@ class NotificationChannelFactory extends Factory
     public function definition()
     {
         return [
-            'title' => $this->faker->sentence(2),
+            'title' => NotificationChannel::CHANNEL_1,
             'created_by' => User::factory()
         ];
     }

@@ -15,7 +15,7 @@ class NotificationCategorySeeder extends Seeder
     public function run()
     {
         NotificationCategory::factory()
-            ->count(3)
+            ->count(5)
             ->create();
     }
 }
