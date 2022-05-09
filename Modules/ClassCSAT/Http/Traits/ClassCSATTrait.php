@@ -6,10 +6,13 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Excel;
+use Modules\Class\Entities\ClassCourseBatch;
 use Modules\ClassCSAT\Exports\ClassCSATExport;
 use Modules\ClassCSAT\Http\Resources\ClassCSATFormReasonResource;
 use Modules\ClassCSAT\Repositories\Interfaces\ClassCSATFormReasonRepositoryInterface;
 use Modules\ClassCSAT\Repositories\Interfaces\ClassCSATFormRepositoryInterface;
+use Modules\Course\Entities\Course;
+use Modules\CourseBatch\Entities\CourseBatch;
 
 trait ClassCSATTrait{
     private ClassCSATFormRepositoryInterface $ClassCSATFormRepository;
@@ -47,6 +50,33 @@ trait ClassCSATTrait{
         }
         
         return $question;
+    }
+
+     /**
+     * Display a listing of the resource.
+     * @param $rating
+     * @return mixed
+     */
+    public function getCourseBatch($course)
+    {
+        $courses = $course->map(function($cou){
+            $course = Course::where('id', $cou->course_id)->select('course_name')->first();
+
+            $batch = ClassCourseBatch::where('class_course_mapping_id', $cou->id)->get();
+            $batches = $batch->map(function($bat){
+                return CourseBatch::where('id', $bat->batch_id)->select('batch_date')->first();
+            });
+
+            $batch_date = $batches->map(function($bd){
+                return $bd->batch_date;
+            });
+
+            return [
+                'course_name' => $course->course_name,
+                'batch_name' => $batch_date,
+            ];
+        });
+        return $courses;
     }
 
 
