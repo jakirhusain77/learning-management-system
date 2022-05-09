@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use JsonSerializable;
+use Modules\ClassCSAT\Http\Resources\ClassCSATCourseResource;
 use Modules\ClassCSAT\Http\Controllers\ClassCSATController;
 
 class ClassCSATFormResource extends JsonResource
@@ -22,17 +23,21 @@ class ClassCSATFormResource extends JsonResource
         return [
             $this->merge(
                 Arr::except(parent::toArray($request), [
-                    'updated_at'
+                    'updated_at',
+                    'student_id',
+                    'class_date_relation_id',
+
                 ])
             ),
-            'course'        => $this->class_occurance_date->classes->classCourse->map(function($cc){
-                return $cc->course->only('id', 'course_name');
-            }),
-            'batch'         => $this->class_occurance_date->classes->classCourse->map(function($cc){
-                return $cc->classCourseBatch->map(function($ccb){
-                    return $ccb->batch->only('id', 'batch_date');
-                });
-            }),
+            'course'            => ClassCSATCourseResource::collection($this->class_occurance_date->classes->classCourse),
+            // 'course'        => $this->class_occurance_date->classes->classCourse->map(function($cc){
+            //     return $cc->course->only('id', 'course_name');
+            // }),
+            // 'batch'         => $this->class_occurance_date->classes->classCourse->map(function($cc){
+            //     return $cc->classCourseBatch->map(function($ccb){
+            //         return $ccb->batch->only('id', 'batch_date');
+            //     });
+            // }),
             'package'       => $this->class_occurance_date->classes->classPackage->map(function($cp){
                 return $cp->package->only('id', 'name');
             }),
