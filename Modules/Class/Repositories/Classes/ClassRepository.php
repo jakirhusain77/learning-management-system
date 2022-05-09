@@ -177,98 +177,71 @@ class ClassRepository extends BaseRepository implements
     }
 
    /**
-     * @param $class_id 
-     * @param $class_start 
+     * @param $class_occurrence_id  
      * @param array|string[] $columns
      * @param array $relations
      * @param int $count
      * @return LengthAwarePaginator
      */
     public function allClassDetailsWithSearch(
-        $class_id,
-        $class_start,
+        $class_occurrence_id,
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
     ): LengthAwarePaginator{
-        return $this->searchQueryClassdetails($relations,$class_id,$class_start)->paginate($count, $columns);
+        return $this->searchQueryClassdetails($relations,$class_occurrence_id)->paginate($count, $columns);
     }
 
     /**
-    * @param $class_id 
-    * @param $class_start 
+    * @param $class_occurrence_id  
     * @param array|string[] $columns
     * @param array $relations
     * @return mixed
     */
     public function allClassDetailsWithSearchWithOutPgination(
-        $class_id,
-        $class_start,
+        $class_occurrence_id,
         array $columns = ['*'],
         array $relations = []
     ): mixed{
-        return $this->searchQueryClassdetails($relations,$class_id,$class_start)->get($columns);
+        return $this->searchQueryClassdetails($relations,$class_occurrence_id)->get($columns);
     }
 
-    private function searchQueryClassdetails($relations,$class_id,$class_start)
+    private function searchQueryClassdetails($relations,$class_occurrence_id)
     {
-        return $this->model2
+        return $this->model3
             ::query()
-            ->where('class_id',$class_id)
-            ->when(
-                is_null(request('date')) ,
-                fn(Builder $builder) => $builder->where(
-                    'class_start',$class_start
-                )
-            )
-            ->when(
-                !is_null(request('date')) ,
-                fn(Builder $builder) => $builder->where(
-                    'class_start',
-                    request('date')
-                )
-            )  
+            ->where('class_occurrance_date_id',$class_occurrence_id)
             ->when(
                 !is_null(request('csat_filled_up')) ,
-                fn(Builder $builder) => $builder->WhereHas(
-                    'classParticipants',
-                    fn(Builder $builder) => $builder->where(
+                fn(Builder $builder) => $builder->where(
                             'filled_up_csat',
                             request('csat_filled_up')
-                        )
-                )
+                        )                
             ) 
             ->when(
                 !is_null(request('is_attended')) ,
-                fn(Builder $builder) => $builder->WhereHas(
-                    'classParticipants',
-                    fn(Builder $builder) => $builder->where(
+                fn(Builder $builder)=> $builder->where(
                             'is_attended',
                             request('is_attended')
                         )
-                )
             ) 
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->WhereHas(
-                            'classParticipants',
-                            fn(Builder $builder) => $builder->whereRelation(
+                        ->whereRelation(
                                     'student',
                                     'full_name',
                                     'LIKE',
                                     '%' . request('search') . '%'
-                                )
+                                
                         )
-                        ->orWhereHas(
-                            'classParticipants',
-                            fn(Builder $builder) => $builder->whereRelation(
+                        ->orWhereRelation(
                                     'student',
                                     'email',
                                     'LIKE',
                                     '%' . request('search') . '%'
-                                )
+                                
                         );
                 })
             )   

@@ -9,9 +9,11 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Excel;
 use Modules\Class\Entities\Classes;
+use Modules\Class\Entities\ClassOccurranceDate;
 use Modules\Class\Entities\ZoomUsers;
 use Modules\Class\Exports\ClassDetailsExport;
 use Modules\Class\Exports\ClassExport;
+use Modules\Class\Http\Resources\ClassParticipantsResource;
 use Modules\Class\Repositories\Interfaces\ClassRepositoryInterface;
 
 trait ClassTrait
@@ -65,9 +67,22 @@ trait ClassTrait
      */
     public function exportDetails(Classes $class)
     {  
-        $data = $class->classOccurranceDate()->get()->toArray();
+        if(request('date')){
+            $occurrenceData = ClassOccurranceDate::query()
+                                ->where('class_id',$class->id)
+                                ->where('class_start',date('Y-m-d H:i:s',strtotime(request('date'))))
+                                ->first('id')
+                                ->toArray();
+            return $this->excel->download(
+                new ClassDetailsExport($this->classRepo,$occurrenceData['id']),
+                'Class_details.csv',
+                Excel::CSV
+                );
+        }
+        
+        $occurrenceData = $class->classOccurranceDate()->get()->toArray();
         return $this->excel->download(
-            new ClassDetailsExport($this->classRepo,$class->id,$data[0]['class_start']),
+            new ClassDetailsExport($this->classRepo,$occurrenceData[0]['id']),
             'Class_details.csv',
             Excel::CSV
           );

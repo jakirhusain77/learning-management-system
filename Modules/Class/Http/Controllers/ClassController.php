@@ -20,6 +20,7 @@ use Modules\Class\Entities\ClassTopicAndType;
 use Modules\Class\Http\Requests\StoreClassRequest;
 use Modules\Class\Http\Requests\UpdateClassRequest;
 use Modules\Class\Http\Resources\ClassOccurranceDateResource;
+use Modules\Class\Http\Resources\ClassParticipantsResource;
 use Modules\Class\Http\Resources\ClassResource;
 use Modules\Class\Http\Resources\ZoomResource;
 use Modules\Class\Http\Traits\ClassTrait;
@@ -46,11 +47,37 @@ class ClassController extends Controller
     {
         $zoom_uid = DB::select('select user_id from zoom_users where id = ' . $request->zoom_account_id);
 
+        $start_time =  date('Y-m-d H:i:s',strtotime(date('Y-m-d H:i:s',strtotime($request->class_start))));
+        $durationMin = $request->duration;
+        $zoomAcc = $request->zoom_account_id;
+
+        $end_time = date('Y-m-d H:i:s', strtotime("+$durationMin minutes", strtotime($start_time)));
+
+        $check_data = ClassOccurranceDate::query()
+                    ->whereBetween('class_start', [$start_time,$end_time])
+                    ->whereBetween('class_end',[$start_time,$end_time])
+                    ->whereRelation(
+                        'classes',
+                        'zoom_account',
+                        $zoomAcc                        
+                    )
+                    ->count();
+            ;
+
+
+        if($check_data && $check_data > 0) {
+            return apiResponse(
+                [],
+                'This time slot has already been booked with this Zoom ACC, Please select another slot',
+                statusCode: 403
+            );
+        }
+
         $class = DB::transaction(function () use ($request,$zoom_uid) {
         
-            if($request->class_end) {
+            if(date('Y-m-d H:i:s',strtotime($request->class_end))) {
                 $key = 'end_date_time';
-                $val = $this->__IsttoUtcZoomTimeFormat($request->class_end);
+                $val = $this->__IsttoUtcZoomTimeFormat(date('Y-m-d H:i:s',strtotime($request->class_end)));
             } else {
                 $key = 'end_times';
                 $val = $request->end_times;  
@@ -59,7 +86,7 @@ class ClassController extends Controller
             $meeting = \Zoom::meeting()->make([
                 'topic' => $request->class_name,
                 'type' => $request->class_type,
-                'start_time' => $this->__IsttoUtcZoomTimeFormat($request->class_start),
+                'start_time' => $this->__IsttoUtcZoomTimeFormat(date('Y-m-d H:i:s',strtotime($request->class_start))),
                 'duration' => $request->duration,
                 'password' => $request->password,
                 'timezone' => 'Asia/Kolkata',
@@ -92,7 +119,7 @@ class ClassController extends Controller
                 'class_name' => $request->class_name,
                 'duration' => $request->duration,
                 'recommended_reading' => $request->reading,
-                'class_start' => $request->class_start,
+                'class_start' => date('Y-m-d H:i:s',strtotime($request->class_start)),
                 'status' => Classes::ONN,
                 'zoom_id' => $zoom_meet_det['id'],
                 'zoom_uuid' => $zoom_meet_det['uuid'],
@@ -252,12 +279,39 @@ class ClassController extends Controller
                             ->get()->toArray();
         }
 
+        $start_time =  date('Y-m-d H:i:s',strtotime(date('Y-m-d H:i:s',strtotime($request->class_start))));
+        $durationMin = $request->duration;
+        $zoomAcc = $request->zoom_account_id;
+
+        $end_time = date('Y-m-d H:i:s', strtotime("+$durationMin minutes", strtotime($start_time)));
+
+        $check_data = ClassOccurranceDate::query()
+                    ->whereBetween('class_start', [$start_time,$end_time])
+                    ->whereBetween('class_end',[$start_time,$end_time])
+                    ->where('class_id','!=',$class->id)
+                    ->whereRelation(
+                        'classes',
+                        'zoom_account',
+                        $zoomAcc                        
+                    )
+                    ->count();
+            ;
+
+
+        if($check_data && $check_data > 0) {
+            return apiResponse(
+                [],
+                'This time slot has already been booked with this Zoom ACC, Please select another slot',
+                statusCode: 403
+            );
+        }
+
         $classes = DB::transaction(function () use ($class, $request,$courses,$batch_ids) {
             $meeting = \Zoom::meeting()->find($class->zoom_id);
 
-            if($request->class_end) {
+            if(date('Y-m-d H:i:s',strtotime($request->class_end))) {
                 $key = 'end_date_time';
-                $val = $this->__IsttoUtcZoomTimeFormat($request->class_end);
+                $val = $this->__IsttoUtcZoomTimeFormat(date('Y-m-d H:i:s',strtotime($request->class_end)));
             } else {
                 $key = 'end_times';
                 $val = $request->end_times;  
@@ -286,7 +340,7 @@ class ClassController extends Controller
             $update_class = $meeting->update([
                 'topic' => $request->class_name,
                 'type' => $request->class_type,
-                'start_time' => $this->__IsttoUtcZoomTimeFormat($request->class_start),
+                'start_time' => $this->__IsttoUtcZoomTimeFormat(date('Y-m-d H:i:s',strtotime($request->class_start))),
                 'duration' => $request->duration,
                 'password' => $request->password,
                 'timezone' => 'Asia/Kolkata',
@@ -296,7 +350,7 @@ class ClassController extends Controller
                 'class_name' => $request->class_name,
                 'duration' => $request->duration,
                 'recommended_reading' => $request->reading,
-                'class_start' => $request->class_start,
+                'class_start' => date('Y-m-d H:i:s',strtotime($request->class_start)),
                 'status' => Classes::ONN,
                 'zoom_id' => $update_class['id'],
                 'zoom_uuid' => $update_class['uuid'],
@@ -419,8 +473,25 @@ class ClassController extends Controller
      */
     public function show(Classes $class)
     {
-        $data = $class->classOccurranceDate()->get()->toArray();
-        return ClassOccurranceDateResource::collection($this->classRepo->allClassDetailsWithSearch($class->id,$data[0]['class_start']));
+        if(request('date')){
+            $occurrenceData = ClassOccurranceDate::query()
+                                ->where('class_id',$class->id)
+                                ->where('class_start',date('Y-m-d H:i:s',strtotime(request('date'))))
+                                ->first('id')
+                                ->toArray();
+
+            return ClassParticipantsResource::collection($this->classRepo->allClassDetailsWithSearch($occurrenceData['id']))->additional([
+                "meta" => [
+                    'class_details' => ClassResource::make($class)
+                ]
+            ]);
+        }
+        $occurrenceData = $class->classOccurranceDate()->get()->toArray();
+        return ClassParticipantsResource::collection($this->classRepo->allClassDetailsWithSearch($occurrenceData[0]['id']))->additional([
+            "meta" => [
+                'class_details' => ClassResource::make($class)
+            ]
+        ]);
     }
 
 
