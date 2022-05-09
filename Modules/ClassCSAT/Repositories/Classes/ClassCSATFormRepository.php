@@ -51,32 +51,142 @@ ClassCSATFormRepositoryInterface
                             'LIKE',
                             '%' . request('search') . '%'
                         )
-                        ->orWhereRelation(
-                            'student',
-                            'email',
-                            'LIKE',
-                            '%' . request('search') . '%'
+                        ->orWhereHas(
+                            'class_occurance_date',
+                            fn(Builder $query) => $query->whereHas(
+                                'classes',
+                                fn(Builder $query) => $query->whereHas(
+                                    'classCourse',
+                                    fn(Builder $query) => $query->whereHas(
+                                        'course',
+                                        fn(Builder $query) => $query->where(
+                                            'course_name',
+                                            'LIKE',
+                                            '%' . request('search') . '%'
+
+                                        )
+                                    )
+                                )
+                            )
                         )
-                        ->orWhereRelation(
-                            'student',
-                            'phone',
-                            'LIKE',
-                            '%' . request('search') . '%'
+                        ->orWhereHas(
+                            'class_occurance_date',
+                            fn(Builder $query) => $query->whereHas(
+                                'classes',
+                                fn(Builder $query) => $query->whereHas(
+                                    'classPackage',
+                                    fn(Builder $query) => $query->whereHas(
+                                        'package',
+                                        fn(Builder $query) => $query->where(
+                                            'name',
+                                            'LIKE',
+                                            '%' . request('search') . '%'
+
+                                        )
+                                    )
+                                )
+                            )
+                        )
+                        ->orWhereHas(
+                            'class_occurance_date',
+                            fn(Builder $query) => $query->whereHas(
+                                'classes',
+                                fn(Builder $query) => $query->whereHas(
+                                    'classCourse',
+                                    fn(Builder $query) => $query->whereHas(
+                                        'classCourseBatch',
+                                        fn(Builder $qeury) => $query->whereHas(
+                                            'batch',
+                                            fn(Builder $query) => $query->where(
+                                                'batch_date',
+                                                'LIKE',
+                                                '%' . request('search') . '%'
+    
+                                            )
+                                        )
+                                    )
+                                )
+                            )
+                        )
+                        ->orWhereHas(
+                            'class_occurance_date',
+                            fn(Builder $query) => $query->whereRelation(
+                                'class_name',
+                                'id',
+                                request('class_id')
+                            )
                         );
                 })
             )
             ->when(
-                !is_null(request('reasons')),
-                fn(Builder $builder) => $builder->where(
-                    'reason',
-                    request('reasons')
+                !is_null(request('course_id')),
+                fn(Builder $query) => $query->whereHas(
+                    'class_occurance_date',
+                    fn(Builder $query) => $query->whereHas(
+                        'classes',
+                        fn(Builder $query) => $query->whereHas(
+                            'classCourse',
+                            fn(Builder $query) => $query->whereHas(
+                                'course',
+                                fn(Builder $query) => $query->whereIn(
+                                    'id',
+                                    request('course_id')
+                                )
+                            )
+                        )
+                    )
                 )
             )
             ->when(
-                !is_null(request('rating')),
-                fn(Builder $builder) => $builder->where(
-                    'rating',
-                    request('rating')
+                !is_null(request('batch_id')),
+                fn(Builder $query) => $query->whereHas(
+                    'class_occurance_date',
+                    fn(Builder $query) => $query->whereHas(
+                        'classes',
+                        fn(Builder $query) => $query->whereHas(
+                            'classCourse',
+                            fn(Builder $query) => $query->whereHas(
+                                'classCourseBatch',
+                                fn(Builder $query) => $query->whereHas(
+                                    'batch',
+                                    fn(Builder $query) => $query->whereIn(
+                                        'id',
+                                        request('batch_id')
+                                    )
+                                )
+                            )
+                        )
+                    )
+                )
+            )
+            ->when(
+                !is_null(request('package_id')),
+                fn(Builder $query) => $query->whereHas(
+                    'class_occurance_date',
+                    fn(Builder $query) => $query->whereHas(
+                        'classes',
+                        fn(Builder $query) => $query->whereHas(
+                            'classPackage',
+                            fn(Builder $query) => $query->whereHas(
+                                'package',
+                                fn(Builder $query) => $query->whereIn(
+                                    'id',
+                                    request('package_id')
+                                )
+                            )
+                        )
+                    )
+                )
+            )
+            ->when(
+                !is_null(request('class_id')),
+                fn(Builder $query) => $query->whereHas(
+                    'class_occurance_date',
+                    fn(Builder $query) => $query->whereRelation(
+                        'classes',
+                        'id',
+                        request('class_id')
+                    )
                 )
             )
             ->when(
@@ -111,21 +221,6 @@ ClassCSATFormRepositoryInterface
                     ),
                     date('Y-m-d')." 23:59:59"
                 ])
-            )
-
-            ->when(
-                !is_null(request('course_batch_id')),
-                fn(Builder $builder) => $builder->whereIn(
-                    'batch_id',
-                    request('course_batch_id')
-                )
-            )
-            ->when(
-                !is_null(request('course_id')),
-                fn(Builder $builder) => $builder->whereIn(
-                    'course_id',
-                    request('course_id')
-                )
             )
             ->with($relations)
             ->latest();

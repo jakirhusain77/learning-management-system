@@ -140,11 +140,12 @@ trait NotificationTrait{
 
     }
 
-    public function edit(Request $request)
+    public function update(StoreNotificationRequest $request)
     {
         DB::transaction(function () use ($request){
+            $n_id = $request->notification_id;
             // table => 'notification'
-            $notification = Notification::find($request->notification_id);
+            $notification = Notification::find($n_id);
             $notification->title = $request->title;
             $notification->content = $request->content;
             $notification->category_id = $request->category_id;
@@ -157,19 +158,19 @@ trait NotificationTrait{
             }
             $notification->save();
 
-            $notification_id = $notification->id;
+            $nt_id = NotificationTag::where('notification_id', $n_id)->first('id');
+            // table => 'notification_tag'
+            $notification_tag = NotificationTag::find($nt_id->id);
+            $notification_tag->notification_id = $n_id;
+            $notification_tag->tag_id = $request->tag_id;
+            $notification_tag->save();
 
-            // // table => 'notification_tag'
-            // $notification_tag = new NotificationTag();
-            // $notification_tag->notification_id = $notification_id;
-            // $notification_tag->tag_id = $request->tag_id;
-            // $notification_tag->save();
-
-            // // table => 'channel_notification'
-            // $notification_channel = new ChannelNotification();
-            // $notification_channel->notification_id = $notification_id;
-            // $notification_channel->channel_id = $request->channel_id;
-            // $notification_channel->save();
+            $cn_id = ChannelNotification::where('notification_id', $n_id)->first('id');
+            // table => 'channel_notification'
+            $notification_channel = ChannelNotification::find($cn_id->id);
+            $notification_channel->notification_id = $n_id;
+            $notification_channel->channel_id = $request->channel_id;
+            $notification_channel->save();
         });
 
         return apiResponse([], 'Notification Updated');
