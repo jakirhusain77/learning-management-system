@@ -96,6 +96,30 @@ interface ResultRepositoryInterface
     public function getPendinAssignmentcount(): mixed;
 
     /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchSubmittedCount(
+        array $relations = []
+    ): mixed;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchEvaluatedCount(
+        array $relations = []
+    ): mixed;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchBacklogCount(
+        array $relations = []
+    ): mixed;
+
+    /**
      * @param array $columns
      * @param array $relations
      * @return mixed

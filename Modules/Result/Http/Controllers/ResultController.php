@@ -28,7 +28,10 @@ class ResultController extends Controller
             $this->resultRepo->allWithSearch()
         )->additional([
             'meta' => [
-                'all_assignments' => $this->resultRepo->getPendinAssignmentcount()
+                'all_assignments' => $this->resultRepo->getPendinAssignmentcount(),
+                'submitted' => $this->resultRepo->allWithSearchSubmittedCount(),
+                'evaluated' => $this->resultRepo->allWithSearchEvaluatedCount(),
+                'backlog' => $this->resultRepo->allWithSearchBacklogCount(),
             ]
         ]);
     }

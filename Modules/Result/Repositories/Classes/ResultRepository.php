@@ -7,6 +7,7 @@ use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Modules\Assignment\Entities\Assignment;
@@ -41,6 +42,57 @@ class ResultRepository extends BaseRepository implements
             ->with($relations)
             ->latest()
             ->paginate($count, $columns);
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchSubmittedCount(
+        array $relations = []
+    ): mixed{
+            return $this->searchQuery()
+                ->whereIn(
+                    'status',
+                    [Result::EVALUATED, Result::SUBMITTED]
+                    )
+                ->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchBacklogCount(
+        array $relations = []
+    ): mixed{
+        return $this->searchQuery()
+        ->where(
+            'status',
+            Result::SUBMITTED
+            )
+        ->where(
+            'status',
+            '!=',
+            Result::EVALUATED
+            )
+        ->whereRaw('ADDDATE(submitted_date, INTERVAL 7 DAY) < CURDATE()')
+        ->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchEvaluatedCount(
+        array $relations = []
+    ): mixed{
+        return $this->searchQuery()
+        ->where(
+            'status',
+            Result::EVALUATED
+            )
+        ->count();
     }
 
     protected function searchQuery()
