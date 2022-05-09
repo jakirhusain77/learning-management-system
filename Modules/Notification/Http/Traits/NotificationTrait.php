@@ -36,10 +36,7 @@ trait NotificationTrait{
 
     public function create_notification_for_specific_range(StoreNotificationRequest $request)
     {
-        $result = [
-            'student_id' => explode(",",$request->student_id[0])
-        ];
-        // return count($result['student_id']);
+        $result = $request->student_id;
 
         DB::transaction(function () use ($request, $result){
             // table => 'notification'
@@ -52,7 +49,7 @@ trait NotificationTrait{
                 $notification->sent_at = now();
                 $notification->scheduled_time = now();
             } else{
-                $notification->scheduled_time = $request->scheduled_time;
+                $notification->scheduled_time = date('Y-m-d H:i:s',strtotime($request->scheduled_time));
             }
             $notification->save();
 
@@ -70,11 +67,11 @@ trait NotificationTrait{
             $notification_channel->channel_id = $request->channel_id;
             $notification_channel->save();
 
-            for($i=0;$i<count($result['student_id']);$i++){
+            for($i=0;$i<count($result);$i++){
                 // table => 'notification_user'
                 $notification_user = new NotificationUser();
                 $notification_user->notification_id = $notification_id;
-                $notification_user->user_id = $result['student_id'][$i];
+                $notification_user->user_id = $result[$i];
                 $notification_user->save();
             }
 

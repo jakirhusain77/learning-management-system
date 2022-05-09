@@ -1,0 +1,13 @@
+{
+    "name": "StudentAuth",
+    "alias": "studentauth",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\StudentAuth\\Providers\\StudentAuthServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}
