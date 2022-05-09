@@ -1,6 +1,7 @@
 <?php
 
 use Modules\Enrollment\Http\Controllers\EnrollmentController;
+use Modules\Enrollment\Http\Controllers\EnrollmentCSVReportController;
 
 Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
@@ -46,4 +47,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
             EnrollmentController::class,
             'activate'
         ])->name('enrollments.make.active');
+        Route::get('enrollment-csv-report', [
+            EnrollmentCSVReportController::class,
+            'enrollment_csv_report'
+        ])->name('enrollment-csv-report');
     });
