@@ -37,10 +37,7 @@ trait NotificationTrait{
 
     public function create_notification_for_specific_range(StoreNotificationRequest $request)
     {
-        $result = [
-            'student_id' => explode(",",$request->student_id[0])
-        ];
-        // return count($result['student_id']);
+        $result = $request->student_id;
 
         DB::transaction(function () use ($request, $result){
             // table => 'notification'
@@ -53,7 +50,7 @@ trait NotificationTrait{
                 $notification->sent_at = now();
                 $notification->scheduled_time = now();
             } else{
-                $notification->scheduled_time = $request->scheduled_time;
+                $notification->scheduled_time = date('Y-m-d H:i:s',strtotime($request->scheduled_time));
             }
             $notification->save();
 
@@ -71,11 +68,11 @@ trait NotificationTrait{
             $notification_channel->channel_id = $request->channel_id;
             $notification_channel->save();
 
-            for($i=0;$i<count($result['student_id']);$i++){
+            for($i=0;$i<count($result);$i++){
                 // table => 'notification_user'
                 $notification_user = new NotificationUser();
                 $notification_user->notification_id = $notification_id;
-                $notification_user->user_id = $result['student_id'][$i];
+                $notification_user->user_id = $result[$i];
                 $notification_user->save();
             }
 
@@ -144,12 +141,14 @@ trait NotificationTrait{
 
     }
 
-    public function update(StoreNotificationRequest $request)
+    public function update(StoreNotificationRequest $request, Notification $notification)
     {
-        DB::transaction(function () use ($request){
-            $n_id = $request->notification_id;
-            // table => 'notification'
-            $notification = Notification::find($n_id);
+        // return $notification;
+        DB::transaction(function () use ($request,$notification){
+            // $n_id = $request->notification_id;
+            // // table => 'notification'
+            // $notification = Notification::find($n_id);
+
             $notification->title = $request->title;
             $notification->content = $request->content;
             $notification->category_id = $request->category_id;
@@ -162,17 +161,17 @@ trait NotificationTrait{
             }
             $notification->save();
 
-            $nt_id = NotificationTag::where('notification_id', $n_id)->first('id');
+            $nt_id = NotificationTag::where('notification_id', $notification->id)->first('id');
             // table => 'notification_tag'
             $notification_tag = NotificationTag::find($nt_id->id);
-            $notification_tag->notification_id = $n_id;
+            $notification_tag->notification_id = $notification->id;
             $notification_tag->tag_id = $request->tag_id;
             $notification_tag->save();
 
-            $cn_id = ChannelNotification::where('notification_id', $n_id)->first('id');
+            $cn_id = ChannelNotification::where('notification_id', $notification->id)->first('id');
             // table => 'channel_notification'
             $notification_channel = ChannelNotification::find($cn_id->id);
-            $notification_channel->notification_id = $n_id;
+            $notification_channel->notification_id = $notification->id;
             $notification_channel->channel_id = $request->channel_id;
             $notification_channel->save();
         });

@@ -35,6 +35,15 @@ class Notification extends Model
     /**
      * @return HasMany
      */
+    public function tags(): HasMany
+    {
+        return $this->hasMany(NotificationTag::class,'notification_id');
+    }
+
+
+    /**
+     * @return HasMany
+     */
     public function course_notification(): HasMany
     {
         return $this->hasMany(CourseNotification::class);

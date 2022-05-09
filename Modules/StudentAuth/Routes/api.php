@@ -1,0 +1,46 @@
+<?php
+
+use Modules\StudentAuth\Http\Controllers\StudentAuthController;
+
+/*
+|--------------------------------------------------------------------------
+| API Routes
+|--------------------------------------------------------------------------
+|
+| Here is where you can register API routes for your application. These
+| routes are loaded by the RouteServiceProvider within a group which
+| is assigned the "api" middleware group. Enjoy building your API!
+|
+*/
+
+Route::middleware(['json.response'])->prefix('v1')->group(function () {
+    Route::middleware(['guest'])->group(function () {
+
+        Route::post('/auth-student/login', [StudentAuthController::class, 'store'])
+            ->middleware('guest');
+
+        // Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])
+        //     ->middleware('guest')
+        //     ->name('password.email');
+
+        // Route::post('/reset-password', [NewPasswordController::class, 'store'])
+        //     ->middleware('guest')
+        //     ->name('password.update');
+    });
+    Route::middleware(['auth:student'])->group(function () {
+        Route::post('/auth-student/logout', [StudentAuthController::class, 'destroy'])
+            ->name('auth-student.logout');
+
+        // Route::post('/email/verification-notification', [EmailVerificationNotificationController::class, 'store'])
+        //     ->middleware(['throttle:6,1'])
+        //     ->name('verification.send');
+
+        // Route::get('/verify-email/{id}/{hash}', [VerifyEmailController::class, '__invoke'])
+        //     ->middleware(['signed', 'throttle:6,1'])
+        //     ->name('verification.verify');
+
+        // Route::post('/update-password', [NewPasswordController::class, 'update_password'])
+        //     ->middleware(['throttle:6,1'])
+        //     ->name('update-password');
+    });
+});

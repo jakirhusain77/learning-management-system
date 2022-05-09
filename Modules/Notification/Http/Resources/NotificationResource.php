@@ -25,6 +25,7 @@ class NotificationResource extends JsonResource
                 ])
             ),
             'category' => $this->category->only('title'),
+            'tags' => NotificationTagsResource::collection($this->tags),
             'channel' => $this->channel->map(function($nc){
                 return $nc->notification_channel->only('id', 'title');
             }),
