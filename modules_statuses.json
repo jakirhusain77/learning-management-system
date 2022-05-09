@@ -34,5 +34,6 @@
     "StudentResults": true,
     "CourseCompletionMaster": true,
     "Notification": true,
-    "EmailTemplate": true
+    "EmailTemplate": true,
+    "StudentAuth": true
 }
