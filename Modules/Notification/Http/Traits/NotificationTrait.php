@@ -143,7 +143,7 @@ trait NotificationTrait{
 
     }
 
-    public function edit(StoreNotificationRequest $request)
+    public function update(StoreNotificationRequest $request)
     {
         DB::transaction(function () use ($request){
             $n_id = $request->notification_id;
