@@ -41,6 +41,7 @@ class ClassCSATExport implements
             'Rating',
             // 'Course',
             // 'Batch',
+            // 'Package',
             'Other',
             'Comment',
             'Reasons',
@@ -60,7 +61,17 @@ class ClassCSATExport implements
         return [
             $csat->student->full_name,
             $csat->rating,
-            // $csat->course->course_name,
+            // $csat->class_occurance_date->classes->classCourse->map(function($cc){
+            //     return $cc->course->only('id', 'course_name');
+            // }),
+            // $csat->class_occurance_date->classes->classCourse->map(function($cc){
+            //     return $cc->classCourseBatch->map(function($ccb){
+            //         return $ccb->batch->only('id', 'batch_date');
+            //     });
+            // }),
+            // $csat->class_occurance_date->classes->classPackage->map(function($cp){
+            //     return $cp->package->only('name');
+            // }),
             // $csat->batch->batch_date,
             // $csat->package->name,
             $csat->other_opinion,
