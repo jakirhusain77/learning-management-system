@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Collection;
 use Modules\Class\Entities\Classes;
 use Modules\Class\Entities\ClassOccurranceDate;
+use Modules\Class\Entities\ClassParticipants;
 use Modules\Class\Repositories\Interfaces\ClassRepositoryInterface;
 
 class ClassRepository extends BaseRepository implements
@@ -20,10 +21,11 @@ class ClassRepository extends BaseRepository implements
      * @param Classes $model
      * @param ClassOccurranceDate $model2
      */
-    public function __construct(Classes $model, ClassOccurranceDate $model2)
+    public function __construct(Classes $model, ClassOccurranceDate $model2, ClassParticipants $model3)
     {
         $this->model = $model;
         $this->model2 = $model2;
+        $this->model3 = $model3;
 
     }
     /**

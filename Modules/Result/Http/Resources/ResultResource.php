@@ -35,6 +35,18 @@ class ResultResource extends JsonResource
                     'student_id'
                 ])
             ),
+            'evaluation_due_date' => date(
+                'Y-m-d',
+                strtotime($this->submitted_date . '+7 days')
+            ),
+            'evaluation_due_date_backlog' => $this->getIfDuedateBackLog(
+                $this->evaluation_date,
+                $this->submitted_date
+            ),
+            'evaluation_date_delayed' => $this->getIfEvaluatedDateDelay(
+                $this->evaluation_date,
+                $this->submitted_date
+            ),
             'is_email_sent' =>
                 $this->is_email_sent === Result::EMAIL_SENT ? 'Yes' : 'No',
             'status' => $this->checkTheStatus(
@@ -50,8 +62,18 @@ class ResultResource extends JsonResource
                 'first_name',
                 'last_name'
             ),
-            'defult_evaluator' => app(ResultController::class)->getDefaultEvaluatorDetails($this->student_assignment->enrollment->course->default_evaluator_id),
-            'default_written_evaluator' => app(ResultController::class)->getDefaultEvaluatorDetails($this->student_assignment->enrollment->course->default_written_evaluator_id),
+            'defult_evaluator' => app(
+                ResultController::class
+            )->getDefaultEvaluatorDetails(
+                $this->student_assignment->enrollment->course
+                    ->default_evaluator_id
+            ),
+            'default_written_evaluator' => app(
+                ResultController::class
+            )->getDefaultEvaluatorDetails(
+                $this->student_assignment->enrollment->course
+                    ->default_written_evaluator_id
+            ),
             'course_evaluators' => $this->student_assignment->enrollment->course->evaluators->map(
                 function ($evaluator) {
                     return [
@@ -82,6 +104,50 @@ class ResultResource extends JsonResource
                 $this->resultExerciseScores
             )
         ];
+    }
+
+    private function getIfDuedateBackLog(
+        $evaluation_date = null,
+        $submitted_date
+    ) {
+        if ($evaluation_date === null) {
+            $dueDate = strtotime(
+                date(
+                    'Y-m-d',
+                    strtotime($submitted_date . '+7 days')
+                )
+            );
+            if (date('Y-m-d') > $submitted_date) {
+                $diff =
+                    (strtotime(date('Y-m-d')) -$dueDate) /
+                    86400;
+                return $diff;
+            }
+        }
+        
+        return null;        
+    }
+
+    private function getIfEvaluatedDateDelay(
+        $evaluation_date = null,
+        $submitted_date
+    ) {
+        if ($evaluation_date !== null) {
+            $dueDate = strtotime(
+                    date(
+                        'Y-m-d',
+                        strtotime($submitted_date . '+7 days')
+                    )
+                );
+            if($dueDate < $evaluation_date){
+                $diff =
+                    (strtotime($evaluation_date) - $dueDate) /
+                    86400;
+                return $diff;
+            }
+        }        
+
+        return null;        
     }
 
     private function checkTheStatus(mixed $status, $evaluation_date)

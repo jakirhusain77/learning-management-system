@@ -8,7 +8,9 @@ use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Maatwebsite\Excel\Excel;
+use Modules\Class\Entities\Classes;
 use Modules\Class\Entities\ZoomUsers;
+use Modules\Class\Exports\ClassDetailsExport;
 use Modules\Class\Exports\ClassExport;
 use Modules\Class\Repositories\Interfaces\ClassRepositoryInterface;
 
@@ -54,6 +56,19 @@ trait ClassTrait
         return $this->excel->download(
             new ClassExport($this->classRepo),
             'Class.csv',
+            Excel::CSV
+          );
+    }
+
+    /**
+     * @param Classes $class
+     */
+    public function exportDetails(Classes $class)
+    {  
+        $data = $class->classOccurranceDate()->get()->toArray();
+        return $this->excel->download(
+            new ClassDetailsExport($this->classRepo,$class->id,$data[0]['class_start']),
+            'Class_details.csv',
             Excel::CSV
           );
     }
