@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
 use Laravel\Sanctum\HasApiTokens;
 use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
 use Modules\AssignmentSendingLog\Entities\AssignmentLogMapping;
@@ -25,7 +26,7 @@ use Modules\Result\Entities\Result;
 use Modules\Student\Database\factories\StudentFactory;
 use Spatie\Tags\HasTags;
 
-class Student extends Model
+class Student extends Authenticatable
 {
     use HasFactory, HasApiTokens, HasTags;
 
@@ -156,11 +157,11 @@ class Student extends Model
     /**
      * @return BelongsTo
      */
-    public function notification_user() : BelongsTo
+    public function notification_user(): BelongsTo
     {
         return $this->belongsTo(NotificationUser::class, 'user_id', 'id');
     }
-    
+
     /**
      * @return MorphOne
      */
