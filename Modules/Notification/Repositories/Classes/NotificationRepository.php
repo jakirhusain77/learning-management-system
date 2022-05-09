@@ -9,6 +9,8 @@ use Illuminate\Support\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Modules\Notification\Entities\Notification;
 use Modules\Notification\Entities\NotificationCategory;
+use Modules\Notification\Entities\NotificationTag;
+use Modules\Notification\Entities\NotificationTags;
 use Modules\Notification\Repositories\Interfaces\NotificationRepositoryInterface;
 use Modules\Student\Entities\Student;
 use Validator;
@@ -177,6 +179,30 @@ NotificationRepositoryInterface
                         ->where('id', 'LIKE', '%' . request('search') . '%')
                         ->orWhere(
                             'colour',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->limit(10)
+            ->get($columns);
+    }
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchTags(
+        array $columns = ['id', 'title']
+    ): Collection {
+        return NotificationTags::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'title',
                             'LIKE',
                             '%' . request('search') . '%'
                         );

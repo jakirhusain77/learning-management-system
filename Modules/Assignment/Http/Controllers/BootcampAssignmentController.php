@@ -3,6 +3,7 @@
 namespace Modules\Assignment\Http\Controllers;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Assignment\Http\Requests\StoreBootcampAssignmentRequest;
@@ -14,6 +15,16 @@ use Throwable;
 class BootcampAssignmentController extends Controller
 {
     use AssignmentTrait;
+
+    /**
+     * @return AnonymousResourceCollection
+     */
+    public function index(): AnonymousResourceCollection
+    {
+        return AssignmentResource::collection(
+            $this->assignmentRepo->allWithSearch()
+        );
+    }
 
     /**
      * @param StoreBootcampAssignmentRequest $request

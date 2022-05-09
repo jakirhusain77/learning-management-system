@@ -15,7 +15,7 @@ class NotificationTagsSeeder extends Seeder
     public function run()
     {
         NotificationTags::factory()
-            ->count(3)
+            ->count(1)
             ->create();
     }
 }

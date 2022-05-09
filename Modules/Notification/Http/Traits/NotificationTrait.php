@@ -183,4 +183,19 @@ trait NotificationTrait{
         }
         return apiResponse($data);
     }
+
+    /**
+     * @return JsonResponse
+     */
+    public function tags(): JsonResponse
+    {
+        $data = $this->notificationRepo->searchTags();
+        if (!is_null(request('except'))) {
+            $rejected = $data->reject(function ($item) {
+                return $item['id'] == request('except');
+            });
+            return apiResponse($rejected->values()->all());
+        }
+        return apiResponse($data);
+    }
 }

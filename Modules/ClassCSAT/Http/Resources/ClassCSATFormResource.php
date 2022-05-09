@@ -25,6 +25,9 @@ class ClassCSATFormResource extends JsonResource
                     'updated_at'
                 ])
             ),
+            'course'        => 1,
+            'batch'         => 1,
+            'package'       => 1,
             'class'         => $this->class_occurance_date->classes->only('id', 'class_name'),
             'student'       => $this->student->only('id', 'full_name'),
             'question'      => app(ClassCSATController::class)->getCSATQuestionsAccordingToRating($this->rating),

@@ -10,9 +10,16 @@ class NotificationTags extends Model
 {
     use HasFactory;
 
+    protected $fillable = [];
+
     protected $table = 'notification_tags';
 
-    protected $guarded = [];
+    public const TAG1 = 'Class & Exercise';
+    public const TAG2 = 'Success';
+    public const TAG3 = 'Other Information';
+    public const TAG4 = 'New Update';
+    public const TAG5 = 'Task Management';
+
     
     protected static function newFactory()
     {
