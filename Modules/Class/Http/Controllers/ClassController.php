@@ -422,7 +422,18 @@ class ClassController extends Controller
         $data = $class->classOccurranceDate()->get()->toArray();
         return ClassOccurranceDateResource::collection($this->classRepo->allClassDetailsWithSearch($class->id,$data[0]['class_start']));
     }
-     /**
+
+
+
+
+
+
+
+
+
+
+
+    /**
      * @param Classes $class
      * @return JsonResponse
      */
