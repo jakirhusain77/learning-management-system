@@ -48,11 +48,11 @@ class Classes extends Model
     }
 
     /**
-     * @return HasOne
+     * @return HasMany
      */
-    public function classPackage(): HasOne
+    public function classPackage(): HasMany
     {
-        return $this->hasOne(ClassPackage::class, 'class_id');
+        return $this->hasMany(ClassPackage::class, 'class_id');
     }
 
     /**

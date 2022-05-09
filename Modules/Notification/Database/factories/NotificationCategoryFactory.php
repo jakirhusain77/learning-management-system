@@ -31,7 +31,7 @@ class NotificationCategoryFactory extends Factory
         ]);
         return [
             'title' => $title,
-            'colour' => strtolower($title),
+            'colour' => $title,
             'created_by' => User::factory()
         ];
     }

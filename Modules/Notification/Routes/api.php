@@ -28,6 +28,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             NotificationController::class,
             'search_category'
         ])->name('notification.search.category');
+        Route::get('/notification/tags', [
+            NotificationController::class,
+            'tags'
+        ])->name('notification.tags');
         Route::apiResource('notification', 'NotificationController');
 
     });

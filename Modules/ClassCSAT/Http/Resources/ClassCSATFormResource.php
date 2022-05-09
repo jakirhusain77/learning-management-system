@@ -25,6 +25,17 @@ class ClassCSATFormResource extends JsonResource
                     'updated_at'
                 ])
             ),
+            'course'        => $this->class_occurance_date->classes->classCourse->map(function($cc){
+                return $cc->course->only('id', 'course_name');
+            }),
+            'batch'         => $this->class_occurance_date->classes->classCourse->map(function($cc){
+                return $cc->classCourseBatch->map(function($ccb){
+                    return $ccb->batch->only('id', 'batch_date');
+                });
+            }),
+            'package'       => $this->class_occurance_date->classes->classPackage->map(function($cp){
+                return $cp->package->only('id', 'name');
+            }),
             'class'         => $this->class_occurance_date->classes->only('id', 'class_name'),
             'student'       => $this->student->only('id', 'full_name'),
             'question'      => app(ClassCSATController::class)->getCSATQuestionsAccordingToRating($this->rating),
