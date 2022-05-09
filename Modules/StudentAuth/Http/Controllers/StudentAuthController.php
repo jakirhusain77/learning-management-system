@@ -5,6 +5,7 @@ namespace Modules\StudentAuth\Http\Controllers;
 use Hash;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
+use Illuminate\Validation\ValidationException;
 use Modules\Student\Entities\Student;
 use Modules\StudentAuth\Http\Requests\LoginRequest;
 
@@ -26,14 +27,25 @@ class StudentAuthController extends Controller
             ]);
         }
 
-        return $this->apiResponse(
+        return apiResponse(
             data: [
                 'email' => $user->email,
-                'first_name' => $user->first_name,
-                'last_name' => $user->last_name,
-                'token' => $user->createToken($user->first_name)->plainTextToken
+                'full_name' => $user->full_name,
+                'token' => $user->createToken($user->full_name)->plainTextToken
             ],
             message: 'User logged in successful'
         );
+    }
+
+     /**
+     * @return JsonResponse
+     */
+    public function destroy(): JsonResponse
+    {
+        auth()
+            ->user()
+            ->tokens()
+            ->delete();
+        return apiResponse([], 'User logged out successfully');
     }
 }

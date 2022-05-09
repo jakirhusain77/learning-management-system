@@ -18,12 +18,10 @@ class ClassPackageResource extends JsonResource
                 Arr::except(parent::toArray($request), [
                     'id',
                     'class_id',
-                    'package_id',
                     'created_at',
                     'updated_at'
                 ])
-            ),
-            'package'=> $this->package->only('id','name')
+            )
         ];
     }
 }
