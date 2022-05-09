@@ -23,6 +23,7 @@ use Modules\Notification\Http\Resources\StudentNotificationResource;
 use Modules\Notification\Mail\CreateNotificationMail;
 use Modules\Student\Entities\Student;
 use Modules\Notification\Http\Requests\StoreNotificationRequest;
+use Modules\Notification\Http\Resources\CommentResource;
 
 trait NotificationTrait{
     
@@ -179,9 +180,15 @@ trait NotificationTrait{
         return apiResponse([], 'Notification Updated');
     }
 
+    /**
+     * @return AnonymousResourceCollection
+     */
     public function comments_get($notification_id)
     {
-        $notification = NotificationComment::where('notification_id', $notification_id)->where('parent_id', 4)->get();
+        return CommentResource::collection(
+            Notification::where('id', $notification_id)->get()
+        );
+        $notification = Notification::where('id', $notification_id)->get();
         // foreach($notification as $not){
         //     $notification_child_comment = NotificationComment::where('notification_id', $notification_id)->where('parent_id', $not->id)->get();
         //     // return $notification_child_comment;

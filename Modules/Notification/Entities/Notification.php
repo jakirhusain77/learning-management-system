@@ -71,4 +71,12 @@ class Notification extends Model
     {
         return $this->hasMany(ChannelNotification::class, 'notification_id', 'id');
     }
+
+    /**
+     * @return HasMany
+     */
+    public function comment() : HasMany
+    {
+        return $this->hasMany(NotificationComment::class, 'notification_id');
+    }
 }
