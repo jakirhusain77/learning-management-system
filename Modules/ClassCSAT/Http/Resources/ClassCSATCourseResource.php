@@ -27,7 +27,7 @@ class ClassCSATCourseResource extends JsonResource
                     'updated_at'
                 ])
             ),
-            'course'=> $this->course->only('id','course_name'),
+            'course'=> $this->course->only('course_name'),
             'batch' => ClassCSATBatchResource::collection($this->classCourseBatch)
         ];
     }

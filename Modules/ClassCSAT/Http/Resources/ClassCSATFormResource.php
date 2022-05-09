@@ -29,7 +29,8 @@ class ClassCSATFormResource extends JsonResource
 
                 ])
             ),
-            'course'            => ClassCSATCourseResource::collection($this->class_occurance_date->classes->classCourse),
+            // 'course'            => ClassCSATCourseResource::collection($this->class_occurance_date->classes->classCourse),
+            'course'            => app(ClassCSATController::class)->getCourseBatch($this->class_occurance_date->classes->classCourse),
             // 'course'        => $this->class_occurance_date->classes->classCourse->map(function($cc){
             //     return $cc->course->only('id', 'course_name');
             // }),
