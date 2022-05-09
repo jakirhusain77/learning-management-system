@@ -32,6 +32,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             NotificationController::class,
             'tags'
         ])->name('notification.tags');
+        Route::post('/notification-edit', [
+            NotificationController::class,
+            'edit'
+        ])->name('notification.edit');
         Route::apiResource('notification', 'NotificationController');
 
     });

@@ -22,6 +22,7 @@ class NotificationControllerTest extends TestCase
         Sanctum::actingAs(User::factory()->create());
 
         $user = User::factory()->create();
+        $notification_category = NotificationCategory::factory()->create();
         $notification = Notification::factory()->create();
         $response = $this->get(route('notification.index'));
 

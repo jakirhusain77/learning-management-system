@@ -143,6 +143,41 @@ trait NotificationTrait{
 
     }
 
+    public function edit(Request $request)
+    {
+        DB::transaction(function () use ($request){
+            // table => 'notification'
+            $notification = Notification::find($request->notification_id);
+            $notification->title = $request->title;
+            $notification->content = $request->content;
+            $notification->category_id = $request->category_id;
+            $notification->updated_by = auth()->user()->id;
+            if($request->radio == 'now'){
+                $notification->sent_at = now();
+                $notification->scheduled_time = now();
+            } else{
+                $notification->scheduled_time = $request->scheduled_time;
+            }
+            $notification->save();
+
+            $notification_id = $notification->id;
+
+            // // table => 'notification_tag'
+            // $notification_tag = new NotificationTag();
+            // $notification_tag->notification_id = $notification_id;
+            // $notification_tag->tag_id = $request->tag_id;
+            // $notification_tag->save();
+
+            // // table => 'channel_notification'
+            // $notification_channel = new ChannelNotification();
+            // $notification_channel->notification_id = $notification_id;
+            // $notification_channel->channel_id = $request->channel_id;
+            // $notification_channel->save();
+        });
+
+        return apiResponse([], 'Notification Updated');
+    }
+
     public function comments_get($notification_id)
     {
         $notification = NotificationComment::where('notification_id', $notification_id)->where('parent_id', 4)->get();
