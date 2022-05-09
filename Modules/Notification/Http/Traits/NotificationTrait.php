@@ -140,12 +140,14 @@ trait NotificationTrait{
 
     }
 
-    public function update(StoreNotificationRequest $request)
+    public function update(StoreNotificationRequest $request, Notification $notification)
     {
-        DB::transaction(function () use ($request){
-            $n_id = $request->notification_id;
-            // table => 'notification'
-            $notification = Notification::find($n_id);
+        // return $notification;
+        DB::transaction(function () use ($request,$notification){
+            // $n_id = $request->notification_id;
+            // // table => 'notification'
+            // $notification = Notification::find($n_id);
+
             $notification->title = $request->title;
             $notification->content = $request->content;
             $notification->category_id = $request->category_id;
@@ -158,17 +160,17 @@ trait NotificationTrait{
             }
             $notification->save();
 
-            $nt_id = NotificationTag::where('notification_id', $n_id)->first('id');
+            $nt_id = NotificationTag::where('notification_id', $notification->id)->first('id');
             // table => 'notification_tag'
             $notification_tag = NotificationTag::find($nt_id->id);
-            $notification_tag->notification_id = $n_id;
+            $notification_tag->notification_id = $notification->id;
             $notification_tag->tag_id = $request->tag_id;
             $notification_tag->save();
 
-            $cn_id = ChannelNotification::where('notification_id', $n_id)->first('id');
+            $cn_id = ChannelNotification::where('notification_id', $notification->id)->first('id');
             // table => 'channel_notification'
             $notification_channel = ChannelNotification::find($cn_id->id);
-            $notification_channel->notification_id = $n_id;
+            $notification_channel->notification_id = $notification->id;
             $notification_channel->channel_id = $request->channel_id;
             $notification_channel->save();
         });
