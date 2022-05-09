@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Modules\Course\Entities\Course;
 use Modules\Course\Http\Requests\TransferEnrollmentToNewCourseRequest;
 use Modules\Course\Http\Resources\courseIndexForAssignmentLibraryResource;
+use Modules\Course\Http\Resources\CourseMentorsMappingResource;
 use Modules\Course\Repositories\Interfaces\CourseEvaluatorMappingRepositoryInterface;
 use Modules\Course\Repositories\Interfaces\CourseMentorMappingRepositoryInterface;
 use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
@@ -204,5 +205,18 @@ trait CourseTrait
                 );
             }
         });
+    }
+
+    /**
+     * @param Course $course
+     * @return JsonResponse
+     */
+    public function courseMentors(Course $course): JsonResponse
+    {
+        return apiResponse([
+            'mentors' => CourseMentorsMappingResource::collection(
+                $course->mentors
+            )
+        ]);
     }
 }

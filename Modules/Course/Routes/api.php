@@ -10,6 +10,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             CourseController::class,
             'courseIndexForAssignmentLibrary'
         ])->name('course.index-for-assignment-library');
+        Route::get('/course/{course}/mentors', [
+            CourseController::class,
+            'courseMentors'
+        ])->name('course.mentors.index');
         Route::get('/search/courses', [
             CourseController::class,
             'search'
