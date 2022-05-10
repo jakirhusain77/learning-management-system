@@ -77,12 +77,7 @@ class ClassOccurranceDateResource extends JsonResource
         $zg_edate= date('Ymd',strtotime($meetEnd));
         $zg_etime = date('Hi00',strtotime($meetEnd));
 
-        return  "https://calendar.yahoo.com/?v=60
-                &title=".urlencode($class->class_name)."
-                &st=".$zg_sdate."T".$zg_stime."
-                &et=".$zg_edate."T".$zg_etime."
-                &desc=".urlencode($this->makeDetails($class))."
-                &in_loc=".$class->zoom_join_url."" ;        
+        return  "https://calendar.yahoo.com/?v=60&title=".urlencode($class->class_name)."&st=".$zg_sdate."T".$zg_stime."&et=".$zg_edate."T".$zg_etime."&desc=".urlencode($this->makeDetails($class))."&in_loc=".$class->zoom_join_url."" ;        
     }
 
     private function makeGoogleLink($class,$class_start,$class_end)
@@ -111,14 +106,7 @@ class ClassOccurranceDateResource extends JsonResource
         }
         $hosts = substr($hosts,0,-1);
 
-        return  $hrefg = "https://www.google.com/calendar/render?action=TEMPLATE
-                            &text=".urlencode($class->class_name)."
-                            &dates=".$zg_sdate."T".$zg_stime."/".$zg_edate."T".$zg_etime." &ctz=Asia/Kolkata
-                            &details=".urlencode($this->makeDetails($class))."
-                            &location=".$class->zoom_join_url."
-                            &add=".$experts.",".$hosts."
-                            &sf=true
-                            &output=xml";       
+        return  $hrefg = "https://www.google.com/calendar/render?action=TEMPLATE&text=".urlencode($class->class_name)."&dates=".$zg_sdate."T".$zg_stime."/".$zg_edate."T".$zg_etime." &ctz=Asia/Kolkata&details=".urlencode($this->makeDetails($class))."&location=".$class->zoom_join_url."&add=".$experts.",".$hosts."&sf=true&output=xml";       
     }
 
     private function makeOutlookLink($class,$class_start,$class_end)
@@ -131,13 +119,7 @@ class ClassOccurranceDateResource extends JsonResource
         $zg_edate= date('Ymd',strtotime($meetEnd));
         $zg_etime = date('Hi00',strtotime($meetEnd));
 
-        return  "https://outlook.live.com/owa/?path=/calendar/action/compose
-                &rru=addevent
-                &startdt=".$zg_sdate."T".$zg_stime."
-                &enddt=".$zg_edate."T".$zg_etime."
-                &subject=".urlencode($class->class_name)."
-                &body=".urlencode($this->makeDetails($class))."
-                &location=".$class->zoom_join_url."" ;        
+        return  "https://outlook.live.com/owa/?path=/calendar/action/compose&rru=addevent&startdt=".$zg_sdate."T".$zg_stime."&enddt=".$zg_edate."T".$zg_etime."&subject=".urlencode($class->class_name)."&body=".urlencode($this->makeDetails($class))."&location=".$class->zoom_join_url."" ;        
     }
 
 }
