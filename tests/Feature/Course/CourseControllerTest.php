@@ -37,6 +37,20 @@ class CourseControllerTest extends TestCase
     /**
      * @test
      */
+    public function itListsAllCourseMentors(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $course = Course::factory()
+            ->hasMentors(5)
+            ->create();
+        $response = $this->get(route('course.mentors.index', $course->id));
+        $response->assertOk();
+        $response->assertJsonCount(5, 'data.mentors');
+    }
+
+    /**
+     * @test
+     */
     public function itListsAllCoursesForAssignmentInPaginateWay(): void
     {
         Sanctum::actingAs(User::factory()->create());
