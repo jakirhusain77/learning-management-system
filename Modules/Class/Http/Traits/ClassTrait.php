@@ -2,6 +2,7 @@
 
 namespace Modules\Class\Http\Traits;
 
+use Date;
 use DateTime;
 use DateTimeZone;
 use Exception;
@@ -60,6 +61,24 @@ trait ClassTrait
             'Class.csv',
             Excel::CSV
           );
+    }
+
+    /**
+     * @param Classes $class
+     * @return mixed
+     */
+    public function getOccurrenceDate(Classes $class):mixed
+    {
+        $dates = ClassOccurranceDate::query()
+                    ->where('class_id',$class->id)
+                    ->get('class_start')
+                    ->toArray();
+        $response = [];
+        foreach($dates as $key => $val){
+            $response[$key]['key'] = $val['class_start'];
+            $response[$key]['value'] = date('Y-d-m',strtotime($val['class_start']));
+        }
+        return $response;
     }
 
     /**
