@@ -22,19 +22,23 @@ class StudentAuthController extends Controller
             ->first();
 
         if (!$user || !Hash::check($request->password, $user->password)) {
-            throw ValidationException::withMessages([
-                'email' => ['The provided credentials are incorrect.']
-            ]);
+            $res = [
+                "status" => 0,
+                "message" => "Invalid Login Credentials"
+            ];
+        } else {
+            $res = [
+                "status" => 1,
+                "token" => $user->createToken($user->full_name)->plainTextToken,
+                "userInfo" => array(
+                    "name" => $user->full_name,
+                    "email" => $user->email
+                ),
+                "message" => "User logged in successful"
+            ];
         }
 
-        return apiResponse(
-            data: [
-                'email' => $user->email,
-                'full_name' => $user->full_name,
-                'token' => $user->createToken($user->full_name)->plainTextToken
-            ],
-            message: 'User logged in successful'
-        );
+        return apiResponse($res);
     }
 
      /**
