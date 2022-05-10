@@ -18,10 +18,15 @@ class ClassOccurranceDateResource extends JsonResource
                 Arr::except(parent::toArray($request), [
                     'created_at',
                     'updated_at',
+                    "class_id",
+                    "occurrence_id",
+                    "uuid",
+                    "zoom_sync",
+                    "job_id",
+                    "manual_sync",
                    
                 ])
             ),
-            "participants" => ClassParticipantsResource::collection($this->classParticipants()->get()),
             "class_details" => ClassResource::make($this->classes)
         ];
     }

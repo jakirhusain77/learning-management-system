@@ -49,7 +49,7 @@ class ClassExport implements
         ];
     }
 
-    public function map($class): array
+    public function map($occurrence): array
     {   
         $courseBatch = '';
         $experts = [];
@@ -57,8 +57,8 @@ class ClassExport implements
         $topics = [];
         $types = [];
         $class_starts = [];
-        $course =$class->classCourse->map(fn($classCourse) => $classCourse->course->course_name)->toArray();
-        $batch =$class->classCourse->map(fn($classCourse) =>  $classCourse->classCourseBatch->map(fn($classCourseBatch) => $classCourseBatch->batch->batch_date))->toArray();
+        $course =$occurrence->classes->classCourse->map(fn($classCourse) => $classCourse->course->course_name)->toArray();
+        $batch =$occurrence->classes->classCourse->map(fn($classCourse) =>  $classCourse->classCourseBatch->map(fn($classCourseBatch) => $classCourseBatch->batch->batch_date))->toArray();
         
         foreach($course as $key => $val){
             $courseBatch .= $val;
@@ -71,19 +71,19 @@ class ClassExport implements
         }
         $courseBatch = substr($courseBatch,0,-2);
 
-        $expert = $class->classExpert->map(fn($classExpert)=> $classExpert->only('expert_name'))->toArray();
+        $expert = $occurrence->classes->classExpert->map(fn($classExpert)=> $classExpert->only('expert_name'))->toArray();
         foreach($expert as $val){
             $experts[] = $val['expert_name'];
         }
         $experts = implode(',',$experts);
 
-        $host = $class->classHost->map(fn($classHost)=> $classHost->only('host_name'))->toArray();
+        $host = $occurrence->classes->classHost->map(fn($classHost)=> $classHost->only('host_name'))->toArray();
         foreach($host as $val){
             $hosts[] = $val['host_name'];
         }
         $hosts = implode(',',$hosts);
 
-        $topicType = $class->classTopicAndType->map(fn($classTopicAndType)=> $classTopicAndType->only('type','topic'))->toArray();
+        $topicType = $occurrence->classes->classTopicAndType->map(fn($classTopicAndType)=> $classTopicAndType->only('type','topic'))->toArray();
         foreach($topicType as $val){
             $topics[] = $val['topic'];
             $types[] = $val['type'];
@@ -91,7 +91,7 @@ class ClassExport implements
         $topics = implode(',',$topics);
         $types = implode(',',$types);
 
-        $class_start = $class->classOccurranceDate->map(fn($classOccurranceDate)=> $classOccurranceDate->only('class_start'))->toArray();
+        $class_start = $occurrence->classes->classOccurranceDate->map(fn($classOccurranceDate)=> $classOccurranceDate->only('class_start'))->toArray();
         foreach($class_start as $val){
             $class_starts[] = $val['class_start'];
         }
@@ -99,14 +99,14 @@ class ClassExport implements
 
         
         return [
-            $class->class_name,
+            $occurrence->classes->class_name,
             $courseBatch,
             $experts,
             $hosts,
             $types,
             $topics,
-            $class_starts,
-            $class->created_at,
+            $class_start,
+            $occurrence->classes->created_at,
 
         ];
     }
