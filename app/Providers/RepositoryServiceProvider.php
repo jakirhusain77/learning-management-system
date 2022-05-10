@@ -46,9 +46,11 @@ use Modules\EmailTemplate\Repositories\Interfaces\EmailTemplateRepositoryInterfa
 use Modules\Enrollment\Repositories\Classes\EnrollmentQuestionAnswerRepository;
 use Modules\Enrollment\Repositories\Classes\EnrollmentQuestionRepository;
 use Modules\Enrollment\Repositories\Classes\EnrollmentRepository;
+use Modules\Enrollment\Repositories\Classes\EnrollmentCSVReportRepository;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentQuestionAnswerRepositoryInterface;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentQuestionRepositoryInterface;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
+use Modules\Enrollment\Repositories\Interfaces\EnrollmentCSVReportRepositoryInterface;
 use Modules\InternalNotes\Repositories\Classes\InternalNotesHistoryRepository;
 use Modules\InternalNotes\Repositories\Classes\StudentInternalNotesRepository;
 use Modules\InternalNotes\Repositories\Interfaces\InternalNotesHistoryRepositoryInterface;
@@ -224,6 +226,10 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             EnrollmentRepositoryInterface::class,
             EnrollmentRepository::class
+        );
+        $this->app->bind(
+            EnrollmentCSVReportRepositoryInterface::class,
+            EnrollmentCSVReportRepository::class
         );
         $this->app->bind(
             EnrollmentQuestionRepositoryInterface::class,

@@ -17,6 +17,7 @@ use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\CourseCategory\Entities\CourseCategory;
 use Modules\CourseFaq\Entities\CourseFaq;
 use Modules\EmailTemplate\Entities\EmailTemplate;
+use Modules\Enrollment\Entities\EnrollmentCSVReport;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
 use Modules\Package\Entities\Package;
 use Modules\Result\Entities\Result;
@@ -161,5 +162,13 @@ class User extends Authenticatable
     public function emailTemplate(): MorphOne
     {
         return $this->morphOne(EmailTemplate::class, 'model');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function enrollment_csv_report(): HasMany
+    {
+        return $this->hasMany(EnrollmentCSVReport::class);
     }
 }
