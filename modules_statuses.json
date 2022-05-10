@@ -35,5 +35,6 @@
     "CourseCompletionMaster": true,
     "Notification": true,
     "EmailTemplate": true,
-    "StudentAuth": true
+    "StudentAuth": true,
+    "ProjectManagement": true
 }
