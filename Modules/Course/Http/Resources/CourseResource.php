@@ -23,7 +23,6 @@ class CourseResource extends JsonResource
         return [
             $this->merge(
                 Arr::except(parent::toArray($request), [
-                    'created_at',
                     'updated_at',
                     'added_by',
                     'deleted_at',

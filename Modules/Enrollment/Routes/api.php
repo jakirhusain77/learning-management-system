@@ -51,4 +51,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
             EnrollmentCSVReportController::class,
             'enrollment_csv_report'
         ])->name('enrollment-csv-report');
+        Route::post('enrollment-csv-report', [
+            EnrollmentCSVReportController::class,
+            'enrollment_csv_store'
+        ])->name('enrollment-csv-report');
     });
