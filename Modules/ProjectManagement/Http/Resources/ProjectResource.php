@@ -1,0 +1,32 @@
+<?php
+
+namespace Modules\ProjectManagement\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Arr;
+
+class ProjectResource extends JsonResource
+{
+    /**
+     * @param Request $request
+     * @return array
+     */
+    public function toArray($request)
+    {
+        return [
+            $this->merge(
+                Arr::except(parent::toArray($request), [
+                    'course_id',
+                    'batch_id',
+                    'created_by',
+                    'updated_by'
+                ])
+            ),
+            'course' => $this->course->only('id', 'course_name'),
+            'batch' => $this->batch->only('id', 'batch_name'),
+            'creator' => $this->creator?->only('id', 'first_name', 'last_name'),
+            'updater' => $this->updater?->only('id', 'first_name', 'last_name')
+        ];
+    }
+}

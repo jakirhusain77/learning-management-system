@@ -21,6 +21,12 @@ use Modules\AssignmentTag\Repositories\Classes\TagRepository;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 use Modules\Class\Repositories\Classes\ClassRepository;
 use Modules\Class\Repositories\Interfaces\ClassRepositoryInterface;
+use Modules\ClassCSAT\Repositories\Classes\ClassCSATFormReasonMapingRepository;
+use Modules\ClassCSAT\Repositories\Classes\ClassCSATFormReasonRepository;
+use Modules\ClassCSAT\Repositories\Classes\ClassCSATFormRepository;
+use Modules\ClassCSAT\Repositories\Interfaces\ClassCSATFormReasonMapingRepositoryInterface;
+use Modules\ClassCSAT\Repositories\Interfaces\ClassCSATFormReasonRepositoryInterface;
+use Modules\ClassCSAT\Repositories\Interfaces\ClassCSATFormRepositoryInterface;
 use Modules\Country\Repositories\Classes\CountryRepository;
 use Modules\Country\Repositories\Interfaces\CountryRepositoryInterface;
 use Modules\Course\Repositories\Classes\CourseEvaluatorMappingRepository;
@@ -35,6 +41,8 @@ use Modules\CourseCategory\Repositories\Classes\CourseCategoryRepository;
 use Modules\CourseCategory\Repositories\Interfaces\CourseCategoryRepositoryInterface;
 use Modules\CourseCategoryCriteria\Repositories\Classes\CourseCategoryCriteriaRepository;
 use Modules\CourseCategoryCriteria\Repositories\Interfaces\CourseCategoryCriteriaRepositoryInterface;
+use Modules\CourseCompletionMaster\Repositories\Classes\CourseCompletionMasterRepository;
+use Modules\CourseCompletionMaster\Repositories\Interfaces\CourseCompletionMasterRepositoryInterface;
 use Modules\CourseCriteria\Repositories\Classes\CourseCriteriaRepository;
 use Modules\CourseCriteria\Repositories\Interfaces\CourseCriteriaRepositoryInterface;
 use Modules\CourseFaq\Repositories\Classes\CourseFaqRepository;
@@ -43,20 +51,30 @@ use Modules\CoursePlanType\Repositories\Classes\CoursePlanTypeRepository;
 use Modules\CoursePlanType\Repositories\Interfaces\CoursePlanTypeRepositoryInterface;
 use Modules\EmailTemplate\Repositories\Classes\EmailTemplateRepository;
 use Modules\EmailTemplate\Repositories\Interfaces\EmailTemplateRepositoryInterface;
+use Modules\Enrollment\Repositories\Classes\EnrollmentCSVReportRepository;
 use Modules\Enrollment\Repositories\Classes\EnrollmentQuestionAnswerRepository;
 use Modules\Enrollment\Repositories\Classes\EnrollmentQuestionRepository;
 use Modules\Enrollment\Repositories\Classes\EnrollmentRepository;
-use Modules\Enrollment\Repositories\Classes\EnrollmentCSVReportRepository;
+use Modules\Enrollment\Repositories\Interfaces\EnrollmentCSVReportRepositoryInterface;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentQuestionAnswerRepositoryInterface;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentQuestionRepositoryInterface;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
-use Modules\Enrollment\Repositories\Interfaces\EnrollmentCSVReportRepositoryInterface;
+use Modules\Evaluator\Repositories\Classes\EvaluatorRepository;
+use Modules\Evaluator\Repositories\Interfaces\EvaluatorRepositoryInterface;
+use Modules\EvaluatorCSAT\Repositories\Classes\EvaluatorCSATFormReasonMapingRepository;
+use Modules\EvaluatorCSAT\Repositories\Classes\EvaluatorCSATFormReasonRepository;
+use Modules\EvaluatorCSAT\Repositories\Classes\EvaluatorCSATFormRepository;
+use Modules\EvaluatorCSAT\Repositories\Interfaces\EvaluatorCSATFormReasonMapingRepositoryInterface;
+use Modules\EvaluatorCSAT\Repositories\Interfaces\EvaluatorCSATFormReasonRepositoryInterface;
+use Modules\EvaluatorCSAT\Repositories\Interfaces\EvaluatorCSATFormRepositoryInterface;
 use Modules\InternalNotes\Repositories\Classes\InternalNotesHistoryRepository;
 use Modules\InternalNotes\Repositories\Classes\StudentInternalNotesRepository;
 use Modules\InternalNotes\Repositories\Interfaces\InternalNotesHistoryRepositoryInterface;
 use Modules\InternalNotes\Repositories\Interfaces\StudentInternalNotesRepositoryInterface;
 use Modules\JobRole\Repositories\Classes\JobRoleRepository;
 use Modules\JobRole\Repositories\Interfaces\JobRoleRepositoryInterface;
+use Modules\Notification\Repositories\Classes\NotificationRepository;
+use Modules\Notification\Repositories\Interfaces\NotificationRepositoryInterface;
 use Modules\NPS\Repositories\Classes\NPSFormReasonMapinRepository;
 use Modules\NPS\Repositories\Classes\NPSFormReasonRepository;
 use Modules\NPS\Repositories\Classes\NPSFormRepository;
@@ -69,8 +87,16 @@ use Modules\Package\Repositories\Interfaces\PackageCourseMappingRepositoryInterf
 use Modules\Package\Repositories\Interfaces\PackageRepositoryInterface;
 use Modules\Permission\Repositories\Classes\PermissionRepository;
 use Modules\Permission\Repositories\Interfaces\PermissionRepositoryInterface;
+use Modules\ProjectManagement\Repositories\Classes\ProjectCategoryRepository;
+use Modules\ProjectManagement\Repositories\Classes\ProjectMentorRepository;
+use Modules\ProjectManagement\Repositories\Classes\ProjectRepository;
+use Modules\ProjectManagement\Repositories\Interfaces\ProjectCategoryRepositoryInterface;
+use Modules\ProjectManagement\Repositories\Interfaces\ProjectMentorRepositoryInterface;
+use Modules\ProjectManagement\Repositories\Interfaces\ProjectRepositoryInterface;
+use Modules\Result\Repositories\Classes\CourseFeaturedAssignmentMappingRepository;
 use Modules\Result\Repositories\Classes\ResultExerciseScoreRepository;
 use Modules\Result\Repositories\Classes\ResultRepository;
+use Modules\Result\Repositories\Interfaces\CourseFeaturedAssignmentMappingRepositoryInterface;
 use Modules\Result\Repositories\Interfaces\ResultExerciseScoreRepositoryInterface;
 use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
 use Modules\Role\Repositories\Classes\ModelHasRoleRepository;
@@ -85,6 +111,8 @@ use Modules\StudentAssignment\Repositories\Classes\StudentAssignmentRepository;
 use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
 use Modules\StudentDegree\Repositories\Classes\StudentDegreeRepository;
 use Modules\StudentDegree\Repositories\Interfaces\StudentDegreeRepositoryInterface;
+use Modules\StudentResults\Repositories\Classes\StudentResultsRepository;
+use Modules\StudentResults\Repositories\Interfaces\StudentResultsRepositoryInterface;
 use Modules\StudentUniversity\Repositories\Classes\StudentUniversityRepository;
 use Modules\StudentUniversity\Repositories\Interfaces\StudentUniversityRepositoryInterface;
 use Modules\Topic\Repositories\Classes\TopicDocDetailRepository;
@@ -95,28 +123,6 @@ use Modules\User\Repositories\Interfaces\JobRoleMappingRepositoryInterface;
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 use Modules\User\Repositories\RepositoryClasses\JobRoleMappingRepository;
 use Modules\User\Repositories\RepositoryClasses\UserRepository;
-use Modules\ClassCSAT\Repositories\Interfaces\ClassCSATFormRepositoryInterface;
-use Modules\ClassCSAT\Repositories\Interfaces\ClassCSATFormReasonRepositoryInterface;
-use Modules\ClassCSAT\Repositories\Interfaces\ClassCSATFormReasonMapingRepositoryInterface;
-use Modules\ClassCSAT\Repositories\Classes\ClassCSATFormRepository;
-use Modules\ClassCSAT\Repositories\Classes\ClassCSATFormReasonRepository;
-use Modules\ClassCSAT\Repositories\Classes\ClassCSATFormReasonMapingRepository;
-use Modules\CourseCompletionMaster\Repositories\Classes\CourseCompletionMasterRepository;
-use Modules\CourseCompletionMaster\Repositories\Interfaces\CourseCompletionMasterRepositoryInterface;
-use Modules\EvaluatorCSAT\Repositories\Interfaces\EvaluatorCSATFormRepositoryInterface;
-use Modules\EvaluatorCSAT\Repositories\Interfaces\EvaluatorCSATFormReasonRepositoryInterface;
-use Modules\EvaluatorCSAT\Repositories\Interfaces\EvaluatorCSATFormReasonMapingRepositoryInterface;
-use Modules\EvaluatorCSAT\Repositories\Classes\EvaluatorCSATFormRepository;
-use Modules\EvaluatorCSAT\Repositories\Classes\EvaluatorCSATFormReasonRepository;
-use Modules\EvaluatorCSAT\Repositories\Classes\EvaluatorCSATFormReasonMapingRepository;
-use Modules\Evaluator\Repositories\Interfaces\EvaluatorRepositoryInterface;
-use Modules\Evaluator\Repositories\Classes\EvaluatorRepository;
-use Modules\Notification\Repositories\Interfaces\NotificationRepositoryInterface;
-use Modules\Notification\Repositories\Classes\NotificationRepository;
-use Modules\Result\Repositories\Classes\CourseFeaturedAssignmentMappingRepository;
-use Modules\Result\Repositories\Interfaces\CourseFeaturedAssignmentMappingRepositoryInterface;
-use Modules\StudentResults\Repositories\Classes\StudentResultsRepository;
-use Modules\StudentResults\Repositories\Interfaces\StudentResultsRepositoryInterface;
 
 class RepositoryServiceProvider extends ServiceProvider
 {
@@ -352,6 +358,18 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             ClassRepositoryInterface::class,
             ClassRepository::class
+        );
+        $this->app->bind(
+            ProjectRepositoryInterface::class,
+            ProjectRepository::class
+        );
+        $this->app->bind(
+            ProjectCategoryRepositoryInterface::class,
+            ProjectCategoryRepository::class
+        );
+        $this->app->bind(
+            ProjectMentorRepositoryInterface::class,
+            ProjectMentorRepository::class
         );
     }
 
