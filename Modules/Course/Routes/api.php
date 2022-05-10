@@ -42,5 +42,5 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('/bootcamp-course', [
             BootcampCourseController::class,
             'index'
-        ])->name('bootcamp-course.index');;
+        ])->name('bootcamp-course.index');
     });

@@ -249,4 +249,20 @@ class EnrollmentRepository extends BaseRepository implements
             ->where('course_id', '=', $currentId)
             ->get(['id', 'course_id', 'package_id', 'student_id']);
     }
+
+    /**
+     * @param int $courseId
+     * @param int $batchId
+     * @return Collection
+     */
+    public function enrollmentsWithASpecificCourseIdAndBatchId(
+        int $courseId,
+        int $batchId
+    ): Collection {
+        return $this->model
+            ::query()
+            ->where('course_id', '=', $courseId)
+            ->where('batch_id', '=', $batchId)
+            ->get(['id', 'course_id', 'package_id', 'student_id']);
+    }
 }
