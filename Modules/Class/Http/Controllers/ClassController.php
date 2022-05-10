@@ -47,7 +47,7 @@ class ClassController extends Controller
     {
         $zoom_uid = DB::select('select user_id from zoom_users where id = ' . $request->zoom_account_id);
 
-        $start_time =  date('Y-m-d H:i:s',strtotime(date('Y-m-d H:i:s',strtotime($request->class_start))));
+        $start_time =  date('Y-m-d H:i:s',strtotime($request->class_start));
         $durationMin = $request->duration;
         $zoomAcc = $request->zoom_account_id;
 
@@ -75,9 +75,9 @@ class ClassController extends Controller
 
         $class = DB::transaction(function () use ($request,$zoom_uid) {
         
-            if(date('Y-m-d H:i:s',strtotime($request->class_end))) {
+            if($request->class_end) {
                 $key = 'end_date_time';
-                $val = $this->__IsttoUtcZoomTimeFormat(date('Y-m-d H:i:s',strtotime($request->class_end)));
+                $val = date('Y-m-d H:i:s',strtotime($request->class_end));
             } else {
                 $key = 'end_times';
                 $val = $request->end_times;  
@@ -86,7 +86,7 @@ class ClassController extends Controller
             $meeting = \Zoom::meeting()->make([
                 'topic' => $request->class_name,
                 'type' => $request->class_type,
-                'start_time' => $this->__IsttoUtcZoomTimeFormat(date('Y-m-d H:i:s',strtotime($request->class_start))),
+                'start_time' => date('Y-m-d H:i:s',strtotime($request->class_start)),
                 'duration' => $request->duration,
                 'password' => $request->password,
                 'timezone' => 'Asia/Kolkata',
@@ -309,7 +309,7 @@ class ClassController extends Controller
         $classes = DB::transaction(function () use ($class, $request,$courses,$batch_ids) {
             $meeting = \Zoom::meeting()->find($class->zoom_id);
 
-            if(date('Y-m-d H:i:s',strtotime($request->class_end))) {
+            if($request->class_end) {
                 $key = 'end_date_time';
                 $val = $this->__IsttoUtcZoomTimeFormat(date('Y-m-d H:i:s',strtotime($request->class_end)));
             } else {
@@ -363,6 +363,7 @@ class ClassController extends Controller
                 'RecurrenceData' => $request->class_type == 8 ? json_encode($recurrence_data) : null,
                 'updated_by' => auth()->user()->id
             ]);
+            $meeting = \Zoom::meeting()->find($class->zoom_id);
 
             $meeting = $meeting->toArray();
 
@@ -392,6 +393,7 @@ class ClassController extends Controller
                           foreach($students->toArray() as $student){
                              $participants = new ClassParticipants();
                              $participants->student_id = $student['student_id'];
+                             $participants->zoom_user_id = $class->zoom_account;
                              $participants->class_occurrance_date_id = $occurrence->id;
                              $participants->zoom_meetng_id = $update_class['id'];
                              $participants->zoom_user_id = $request->zoom_account_id;
@@ -424,6 +426,7 @@ class ClassController extends Controller
                       foreach($students->toArray() as $student){
                           $participants = new ClassParticipants();
                           $participants->student_id = $student['student_id'];
+                          $participants->zoom_user_id = $class->zoom_account;
                           $participants->class_occurrance_date_id = $occurrence->id;
                           $participants->zoom_meetng_id = $update_class['id'];
                           $participants->zoom_user_id = $request->zoom_account_id;
@@ -482,14 +485,38 @@ class ClassController extends Controller
 
             return ClassParticipantsResource::collection($this->classRepo->allClassDetailsWithSearch($occurrenceData['id']))->additional([
                 "meta" => [
-                    'class_details' => ClassResource::make($class)
-                ]
+                    'class_details' => ClassResource::make($class),
+                    'attended' => ClassParticipants::query()
+                            ->where('class_occurrance_date_id',$occurrenceData['id'])
+                            ->where('is_attended',ClassParticipants::ATTENDED)
+                            ->count(),
+                    'absent' => ClassParticipants::query()
+                            ->where('class_occurrance_date_id',$occurrenceData['id'])
+                            ->where('is_attended',ClassParticipants::ABSENT)
+                            ->count(),
+                    'pending' => ClassParticipants::query()
+                            ->where('class_occurrance_date_id',$occurrenceData['id'])
+                            ->where('is_attended',ClassParticipants::PENDING)
+                            ->count(),   
+            ]
             ]);
         }
         $occurrenceData = $class->classOccurranceDate()->get()->toArray();
         return ClassParticipantsResource::collection($this->classRepo->allClassDetailsWithSearch($occurrenceData[0]['id']))->additional([
             "meta" => [
-                'class_details' => ClassResource::make($class)
+                'class_details' => ClassResource::make($class),
+                'attended' => ClassParticipants::query()
+                            ->where('class_occurrance_date_id',$occurrenceData[0]['id'])
+                            ->where('is_attended',ClassParticipants::ATTENDED)
+                            ->count(),
+                'absent' => ClassParticipants::query()
+                            ->where('class_occurrance_date_id',$occurrenceData[0]['id'])
+                            ->where('is_attended',ClassParticipants::ABSENT)
+                            ->count(),
+                'pending' => ClassParticipants::query()
+                            ->where('class_occurrance_date_id',$occurrenceData[0]['id'])
+                            ->where('is_attended',ClassParticipants::PENDING)
+                            ->count(),    
             ]
         ]);
     }
