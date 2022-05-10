@@ -23,7 +23,7 @@ class BootcampCourseController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
-        return BootcampCourseResource::collection(
+        return CourseResource::collection(
             $this->courseRepo->allWithSearch()
         );
     }
