@@ -19,6 +19,7 @@ use Modules\CourseFaq\Entities\CourseFaq;
 use Modules\EmailTemplate\Entities\EmailTemplate;
 use Modules\Enrollment\Entities\EnrollmentCSVReport;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
+use Modules\Notification\Entities\NotificationComment;
 use Modules\Package\Entities\Package;
 use Modules\Result\Entities\Result;
 use Modules\Topic\Entities\Topic;
@@ -170,5 +171,13 @@ class User extends Authenticatable
     public function enrollment_csv_report(): HasMany
     {
         return $this->hasMany(EnrollmentCSVReport::class);
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function comments(): HasMany
+    {
+        return $this->hasMany(NotificationComment::class);
     }
 }

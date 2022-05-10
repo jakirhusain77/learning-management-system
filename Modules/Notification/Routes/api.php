@@ -24,6 +24,12 @@ Route::middleware(['auth:sanctum', 'json.response'])
             NotificationController::class,
             'comments_post'
         ])->name('notification.comments.post');
+
+        Route::delete('delete-comment', [
+            NotificationController::class,
+            'delete_comment'
+        ])->name('notification-comments.delete');
+
         Route::get('/search/category', [
             NotificationController::class,
             'search_category'

@@ -60,14 +60,16 @@ trait EnrollmentCSVReportTrait
      */
     public function enrollment_csv_store(
         EnrollmentCsvImportRequest $request
-    ): mixed {
-        // $import = new EnrollmentImport(
-        //     auth()->user()->id,
-        //     $this->studentRepository,
-        //     $this->enrollmentRepoMain,
-        //     $this->studentController
-        // );
+    ): JsonResponse {
+        $import = new EnrollmentImport(
+            auth()->user()->id,
+            $this->studentRepository,
+            $this->enrollmentRepoMain,
+            $this->studentController
+        );
         try {
+            $import->import($request->file('file'));
+
             $user = auth()->user();
             $file = $request->file('file');
             $name = $file->getClientOriginalName();
@@ -80,7 +82,6 @@ trait EnrollmentCSVReportTrait
 
             $file_import = $import->addMediaFromRequest('file')
                     ->toMediaCollection('enrollment_csv_report');
-            return $file_import->file_name;
         } catch (ValidationException $e) {
             return $e->failures();
         }

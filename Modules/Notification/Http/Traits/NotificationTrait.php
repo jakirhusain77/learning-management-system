@@ -211,6 +211,20 @@ trait NotificationTrait{
         return apiResponse([], 'Comment Created');
     }
 
+    
+
+    /**
+     * @param DeactivateMultipleRequest $request
+     * @return JsonResponse
+     */
+    public function delete_comment(
+        Request $request
+    ): JsonResponse {
+        NotificationComment::find($request->comment_id)->delete();
+        NotificationComment::where('parent_id', $request->comment_id)->delete();
+        return apiResponse([], 'Comment deleted successfully');
+    }
+
     /**
      * @return JsonResponse
      */
