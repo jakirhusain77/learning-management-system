@@ -25,7 +25,7 @@ class CommentResource extends JsonResource
                     'updated_at',
                 ])
             ),
-            'comments' => $this->comment,
+            'comments' => UserResource::collection($this->comment),
         ];
     }
 }
