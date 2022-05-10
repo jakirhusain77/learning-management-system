@@ -9,7 +9,9 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
+use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Http\Requests\StoreProjectRequest;
+use Modules\ProjectManagement\Http\Requests\UpdateProjectRequest;
 use Modules\ProjectManagement\Http\Resources\ProjectResource;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\ProjectManagement\Jobs\ProjectGroupStudentMappingJob;
@@ -112,43 +114,17 @@ class ProjectManagementController extends Controller
                 'created_by' => auth()->user()->id
             ]);
 
-            // Mentors Mapping to kanboard group
-            if (
-                $request->has('mentors') &&
-                count($request->get('mentors')) > 0
-            ) {
-                $mentors = $this->userRepo->allUsersWithAnArray(
-                    $request->get('mentors'),
-                    ['id', 'full_name', 'email', 'kanboard_id']
-                );
+            // Mentors Mapping
+            $this->projectMentorsMapping($request, $project);
 
-                $mentors->map(function ($mentor) use ($project) {
-                    if (is_null($mentor['kanboard_id'])) {
-                        $createUserResponse = $this->createUser([
-                            'username' => $mentor['email'],
-                            'name' => $mentor['full_name'],
-                            'email' => $mentor['email'],
-                            'password' => 'lsmentoradmin'
-                        ]);
-                        $this->userRepo->update($mentor->id, [
-                            'kanboard_id' => $createUserResponse->json('result')
-                        ]);
-                    }
-                    $this->projectMentorRepo->create([
-                        'project_id' => $project->fresh()->id,
-                        'mentor_id' => $mentor['id']
-                    ]);
-                });
-
-                $this->dispatch(
-                    new ProjectGroupStudentMappingJob(
-                        $request->get('course_id'),
-                        $request->get('batch_id'),
-                        $createGroupResponse->json('result'),
-                        $this->enrollmentRepo
-                    )
-                );
-            }
+            $this->dispatch(
+                new ProjectGroupStudentMappingJob(
+                    $request->get('course_id'),
+                    $request->get('batch_id'),
+                    $createGroupResponse->json('result'),
+                    $this->enrollmentRepo
+                )
+            );
 
             return $project;
         });
@@ -163,26 +139,74 @@ class ProjectManagementController extends Controller
     }
 
     /**
-     * @param StoreProjectRequest $request
-     * @param $id
-     * @return JsonResponse
-     * @throws RequestException
+     * @param $request
+     * @param $project
+     * @return void
      */
-    public function update(StoreProjectRequest $request, $id): JsonResponse
+    public function projectMentorsMapping($request, $project): void
     {
-        $reqData = [
-            'jsonrpc' => '2.0',
-            'method' => 'updateProject',
-            'id' => time(),
-            'params' => ['project_id' => $id, 'name' => $request->get('name')]
-        ];
-        $response = $this->post($reqData);
-        if ($response->failed()) {
-            $response->throw()->json();
+        if ($request->has('mentors') && count($request->get('mentors')) > 0) {
+            $mentors = $this->userRepo->allUsersWithAnArray(
+                $request->get('mentors'),
+                ['id', 'full_name', 'email', 'kanboard_id']
+            );
+
+            $mentors->map(function ($mentor) use ($project) {
+                if (is_null($mentor['kanboard_id'])) {
+                    $createUserResponse = $this->createUser([
+                        'username' => $mentor['email'],
+                        'name' => $mentor['full_name'],
+                        'email' => $mentor['email'],
+                        'password' => 'lsmentoradmin'
+                    ]);
+                    $this->userRepo->update($mentor->id, [
+                        'kanboard_id' => $createUserResponse->json('result')
+                    ]);
+                }
+                $this->projectMentorRepo->create([
+                    'project_id' => $project->fresh()->id,
+                    'mentor_id' => $mentor['id']
+                ]);
+            });
         }
+    }
+
+    /**
+     * @param UpdateProjectRequest $request
+     * @param Project $project
+     * @return JsonResponse
+     * @throws RequestException|Throwable
+     */
+    public function update(
+        UpdateProjectRequest $request,
+        Project $project
+    ): JsonResponse {
+        DB::transaction(function () use ($project, $request) {
+            $this->updateProject(
+                $request->get('name'),
+                $project->kan_project_id
+            );
+            $project->update(['name' => $request->get('name')]);
+            if (
+                $request->has('mentors') &&
+                count($request->get('mentors')) > 0
+            ) {
+                $this->projectMentorRepo->deleteAllRecordsWithSpecificProjectID(
+                    $project->id
+                );
+                $this->projectMentorsMapping($request, $project);
+            } elseif (
+                $request->has('mentors') &&
+                count($request->get('mentors')) === 0
+            ) {
+                $this->projectMentorRepo->deleteAllRecordsWithSpecificProjectID(
+                    $project->id
+                );
+            }
+        });
         return $this->apiResponse(
             [
-                'project' => $response->json('result')
+                'project' => ProjectResource::make($project->fresh())
             ],
             'Project updated successfully'
         );

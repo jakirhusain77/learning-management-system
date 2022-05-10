@@ -38,6 +38,27 @@ trait kanboardTrait
     }
 
     /**
+     * @param $name
+     * @param $projectId
+     * @return PromiseInterface|Response
+     * @throws RequestException
+     */
+    public function updateProject($name, $projectId): PromiseInterface|Response
+    {
+        $reqData = [
+            'jsonrpc' => '2.0',
+            'method' => 'updateProject',
+            'id' => time(),
+            'params' => ['project_id' => $projectId, 'name' => $name]
+        ];
+        $response = $this->post($reqData);
+        if ($response->failed()) {
+            $response->throw()->json();
+        }
+        return $response;
+    }
+
+    /**
      * @param array $params
      * @return PromiseInterface|Response
      * @throws RequestException
