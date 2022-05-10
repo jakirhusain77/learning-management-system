@@ -5,6 +5,8 @@ namespace Modules\Class\Http\Resources;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Modules\ClassCSAT\Http\Controllers\ClassCSATController;
+
 class ClassResource extends JsonResource
 {
     /**
@@ -31,7 +33,7 @@ class ClassResource extends JsonResource
                 ])
             ),
             "occurrence" => $this->classOccurranceDate,
-            "course" => ClassCourseResource::collection($this->classCourse),
+            "course" =>app(ClassCSATController::class)->getCourseBatch($this->classCourse),
             "packages" => ClassPackageResource::make($this->classPackage),
             "expert" => ClassExpertResource::collection($this->classExpert),
             "host" => ClassHostResource::collection($this->classHost),

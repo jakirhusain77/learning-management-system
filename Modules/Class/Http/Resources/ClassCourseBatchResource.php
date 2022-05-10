@@ -23,7 +23,7 @@ class ClassCourseBatchResource extends JsonResource
                     'updated_at'
                 ])
             ),
-            // 'batch'=> $this->batch->only('id','batch_date')
+            'batch'=> $this->batch->only('id','batch_date')
         ];
     }
 }

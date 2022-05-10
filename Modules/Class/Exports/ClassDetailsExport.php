@@ -8,6 +8,7 @@ use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
+use Modules\Class\Entities\ClassParticipants;
 use Modules\Class\Repositories\Interfaces\ClassRepositoryInterface;
 
 class ClassDetailsExport implements
@@ -19,14 +20,12 @@ class ClassDetailsExport implements
     use Exportable;
 
     private ClassRepositoryInterface $classRepo;
-    private $class_id;
-    private $class_start;
+    private $class_occurrence_id;
 
-    public function __construct(ClassRepositoryInterface $classRepo,$class_id,$class_start)
+    public function __construct(ClassRepositoryInterface $classRepo,$class_occurrence_id)
     {
         $this->classRepo = $classRepo;
-        $this->class_id = $class_id;
-        $this->class_start = $class_start;
+        $this->class_occurrence_id = $class_occurrence_id;
     }
 
     /**
@@ -35,29 +34,34 @@ class ClassDetailsExport implements
      */
     public function collection(): Collection
     {   
-        return $this->classRepo->allClassDetailsWithSearchWithOutPgination($this->class_id,$this->class_start);
+        return $this->classRepo->allClassDetailsWithSearchWithOutPgination($this->class_occurrence_id);
     }
 
     public function headings(): array
     {
         return [
+            'id',
             'Student Name',
-            'student Email',
-            
-            'Created At'
-           
+            'Student email',
+            'Status',
+            'Join Time',
+            'Duration',
+            'CSAT Filled',
+            'Class Date'
         ];
     }
 
     public function map($class): array
     {   
-        // $expert = $class->classExpert->map(fn($classExpert)=> $classExpert->only('expert_name'))->toArray();
         return [
-            $class->classParticipants->map(fn($classParticipants)=> $classParticipants->student->full_name),
-            $class->classParticipants->map(fn($classParticipants)=> $classParticipants->student->email),
-            $class->classParticipants->map(fn($classParticipants)=> $classParticipants->duration),
-            $class->classParticipants->map(fn($classParticipants)=> $classParticipants->join_time),
-            $class->classParticipants->map(fn($classParticipants)=> $classParticipants->class_start),
+            $class->id,
+            $class->student->full_name,
+            $class->student->email,
+            $class->is_attended == ClassParticipants::ATTENDED ? 'Attended' : ($class->is_attended == ClassParticipants::PENDING ? 'Pending' : 'Absent'),
+            $class->join_time,
+            $class->duration,
+            $class->filled_up_csat,
+            $class->classOccurranceDate->class_start
         ];
     }
 }
