@@ -10,6 +10,7 @@ use Modules\Course\Entities\Course;
 use Modules\Course\Http\Requests\Store;
 use Modules\Course\Http\Requests\Update;
 use Modules\Course\Http\Resources\CourseResource;
+use Modules\Course\Http\Resources\BootcampCourseResource;
 use Modules\Course\Http\Traits\CourseTrait;
 use Throwable;
 
@@ -22,7 +23,7 @@ class BootcampCourseController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
-        return CourseResource::collection(
+        return BootcampCourseResource::collection(
             $this->courseRepo->allWithSearch()
         );
     }
