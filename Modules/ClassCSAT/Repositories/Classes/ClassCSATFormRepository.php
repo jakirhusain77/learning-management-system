@@ -7,6 +7,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Modules\Class\Entities\Classes;
 use Modules\ClassCSAT\Entities\ClassCSATForm;
 use Modules\ClassCSAT\Repositories\Interfaces\ClassCSATFormRepositoryInterface;
 
@@ -253,6 +254,30 @@ ClassCSATFormRepositoryInterface
                 ->where('class_date_relation_id', $class_date_relation_id)
                 ->count();
 
+    }
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchClass(
+        array $columns = ['id', 'class_name']
+    ): Collection {
+        return Classes::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'class_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->limit(10)
+            ->get($columns);
     }
 
 }

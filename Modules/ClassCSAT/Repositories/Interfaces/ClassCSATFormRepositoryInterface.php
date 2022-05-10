@@ -3,6 +3,7 @@
 namespace Modules\ClassCSAT\Repositories\Interfaces;
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Support\Collection;
 
 interface ClassCSATFormRepositoryInterface
 {
@@ -27,6 +28,14 @@ interface ClassCSATFormRepositoryInterface
         array $columns = ['*'],
         array $relations = []
     ): mixed;
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchClass(
+        array $columns = ['id', 'class_name']
+    ): Collection;
 
     /**
      * @param $student_id

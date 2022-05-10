@@ -189,4 +189,19 @@ trait ClassCSATTrait{
           );
     }
 
+    /**
+     * @return JsonResponse
+     */
+    public function class_list(): JsonResponse
+    {
+        $data = $this->ClassCSATFormRepository->searchClass();
+        if (!is_null(request('except'))) {
+            $rejected = $data->reject(function ($item) {
+                return $item['id'] == request('except');
+            });
+            return apiResponse($rejected->values()->all());
+        }
+        return apiResponse($data);
+    }
+
 }
