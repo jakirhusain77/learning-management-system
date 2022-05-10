@@ -31,11 +31,11 @@ class ClassController extends Controller
    use ClassTrait;
 
    /**
-    * @return AnonymousResourceCollection
+    * @return mixed
     */
-    public function index(): AnonymousResourceCollection
+    public function index(): mixed
     {
-        return ClassResource::collection($this->classRepo->allWithSearch());
+        return ClassOccurranceDateResource::collection($this->classRepo->allWithSearch());
     }
 
     /**
@@ -493,16 +493,6 @@ class ClassController extends Controller
             ]
         ]);
     }
-
-
-
-
-
-
-
-
-
-
 
     /**
      * @param Classes $class
