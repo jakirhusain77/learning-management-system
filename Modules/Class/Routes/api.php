@@ -15,6 +15,11 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'export'
         ])->name('class.export');
 
+        Route::get('/class/get-occurrence-date/{class}', [
+            ClassController::class,
+            'getOccurrenceDate'
+        ])->name('class.getOccurrenceDate');
+
         Route::get('/class/details/export/{class}', [
             ClassController::class,
             'exportDetails'
