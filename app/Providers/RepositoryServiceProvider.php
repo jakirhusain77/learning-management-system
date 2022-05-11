@@ -127,6 +127,7 @@ use Modules\User\Repositories\RepositoryClasses\JobRoleMappingRepository;
 use Modules\User\Repositories\RepositoryClasses\UserRepository;
 use Modules\StudentProfile\Repositories\Interfaces\StudentProfileRepositoryInterface;
 use Modules\StudentProfile\Repositories\Classes\StudentProfileRepository;
+use Modules\StudentDashboard\Repositories\Interfaces\StudentDashboardInterface;
 
 class RepositoryServiceProvider extends ServiceProvider
 {

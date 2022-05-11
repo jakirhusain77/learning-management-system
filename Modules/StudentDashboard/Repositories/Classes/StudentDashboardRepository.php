@@ -104,4 +104,20 @@ class StudentDashboardRepository extends BaseRepository implements
                 ->where('package_id',null)
                 ->get();
     }
+
+     /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @param int $count
+     * @return mixed
+     */
+    public function getTopperData(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed {
+        return $this->model
+            ::query()
+            ->where('id', auth('student')->user()->id)
+            ->get();
+    }
 }

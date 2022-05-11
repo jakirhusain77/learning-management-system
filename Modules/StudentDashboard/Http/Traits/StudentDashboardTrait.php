@@ -2,6 +2,7 @@
 
 namespace Modules\StudentDashboard\Http\Traits;
 
+use Arr;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\Course\Entities\Course;
@@ -19,6 +20,8 @@ use Modules\StudentDashboard\Http\Resources\TopperListResource;
 use Modules\StudentDashboard\Repositories\Interfaces\StudentDashboardRepositoryInterface;
 use Modules\StudentProfile\Repositories\Interfaces\StudentProfileRepositoryInterface;
 use Throwable;
+use DB;
+
 
 trait StudentDashboardTrait
 {
@@ -45,9 +48,14 @@ trait StudentDashboardTrait
         return CourseForAssignmentSubmissionResource::collection($this->studentDashboardRepo->getCourseAssignmentSubmission(auth()->user()->id));
     }
 
-    public function getEnollmentment($course_id, $batch_id)
+    public function check_enrollment(Enrollment $enrollment)
     {
-        return $course_id;
+        $enroll = Enrollment::find($enrollment->id);
+        if(is_null($enroll)){
+            $enroll = null;
+        }
+
+        return apiResponse($enroll, 'Enrollment Found', 'success', 200);
     }
 
     /**
@@ -55,6 +63,32 @@ trait StudentDashboardTrait
      */
     public function topperlist(Enrollment $enrollment): mixed
     {
+        $enroll = Enrollment::find($enrollment->id);
+        $results = Enrollment
+                    ::query()
+                        ->join('students','students.id','enrollments.student_id')
+                        ->join('courses','courses.id','enrollments.course_id')
+                        ->join('course_batches','course_batches.id','enrollments.batch_id')
+                        ->join('student_assignments','enrollments.id','student_assignments.enrollment_id')
+                        ->join('results','results.assignment_id','student_assignments.id')
+                        ->join('result_exercise_scores','result_exercise_scores.result_id','results.id')
+                        ->select('enrollments.id','students.full_name','courses.course_name','course_batches.batch_date',DB::raw('sum(result_exercise_scores.obtain_marks) as sum'))
+                        ->groupBy('enrollments.id')
+                        ->orderBy('sum', 'DESC')
+                        ->where('enrollments.course_id',$enroll->course_id)
+                        ->where('enrollments.batch_id',$enroll->batch_id)
+                        ->get();
+
+         return $results;
+
+
+        //  return TopperListResource::collection(
+        //     $this->studentDashboardRepo->getTopperData($enrollment)
+        //     // Enrollment::where('id', $enrollment->id)->get()
+        //     // $enrollment
+        // );
+
+        
         // return TopperListResource::collection(
         //     // $this->classRepo->allWithSearch()
         //     Enrollment::where('id', $enrollment->id)->get()
@@ -72,10 +106,10 @@ trait StudentDashboardTrait
                 
                 // get course
                 $course = Course::where('id', $std_assgn->course_id)->first();
-                array_push($all, $course->course_name);
+                array_push($all, ['course' => $course->course_name]);
                 // get batch
                 $batch = CourseBatch::where('id', $std_assgn->batch_id)->first();
-                array_push($all, $batch->batch_date);
+                array_push($all, ['batch' => $batch->batch_date]);
 
                 $std_asn = StudentAssignment::where('enrollment_id', $std_assgn->id)->get();
 
@@ -87,8 +121,8 @@ trait StudentDashboardTrait
                     $result_excercise_scores = $rst->map(function($res) use ($all){
                         // get student
                         $std = Student::where('id', $res->id)->first();
-                        array_push($all, $std->id);
-                        array_push($all, $std->full_name);
+                        array_push($all, ['student_id' => $std->id]);
+                        array_push($all, ['student_name' => $std->full_name]);
                         $res_exe_sco = ResultExerciseScore::where('result_id', $res->id)->get();
                         $total_marks = $res_exe_sco->map(function($tm) use ($all){
                             $to_ma = $tm->obtain_marks;
@@ -98,8 +132,8 @@ trait StudentDashboardTrait
                         for($i=0;$i<count($total_marks);$i++){
                             $tm += $total_marks[$i];
                         }
-                        array_push($all, $tm);
-                        return $all;
+                        array_push($all, ['marks' => $tm]);
+                        return Arr::flatten($all);
                         // return [
                         //     'marks' => $all->total_marks
                         // ];
@@ -107,10 +141,13 @@ trait StudentDashboardTrait
                         // return $total_marks;
                         // return $res_exe_sco;
                     });
+                    // return Arr::flatten($result_excercise_scores);
                     return $result_excercise_scores;
                 });
+                // return Arr::flatten($result);
                 return $result;
             });
+            // return Arr::flatten($studnet_assignments);
             return $studnet_assignments;
         });
         return $data;

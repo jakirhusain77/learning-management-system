@@ -19,12 +19,11 @@ class TopperListResource extends JsonResource
         return [
             $this->merge(
                 Arr::only(parent::toArray($request), [
-                    'id',
-                    'course_id',
-                    'batch_id'
+                    'id'
                 ])
             ),
-            'data' => app(StudentDashboardController::class)->getEnollmentment($this->course_id, $this->batch_id),
+            // 'data' => app(StudentDashboardController::class)->getEnollmentment($this->course_id, $this->batch_id),
+            // 'a' => $this->batch,
             // 'enrollment' => $this->enrollmentQuestionAnswers,
             // 'enrollment'            => app(StudentProfileController::class)->getQuestionAnswer($this->enrollmentQuestionAnswers),
         ];

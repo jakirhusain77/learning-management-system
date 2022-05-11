@@ -27,4 +27,8 @@ Route::middleware(['auth:student', 'json.response'])
         ])->name('student-dashboard.get-courses-for-assignment-submission');
 
         Route::apiResource('student-dashboard', 'StudentDashboardController');
+        Route::get('/check-enrollment/{enrollment}', [
+            StudentDashboardController::class,
+            'check_enrollment'
+        ])->name('check_enrollment');
     });

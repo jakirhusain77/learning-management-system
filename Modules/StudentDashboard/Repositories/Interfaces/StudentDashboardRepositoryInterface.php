@@ -43,4 +43,15 @@ interface StudentDashboardRepositoryInterface
         array $relations = []
     ): mixed;
 
+     /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @param int $count
+     * @return mixed
+     */
+    public function getTopperData(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
+
 }
