@@ -13,7 +13,7 @@ interface ProjectRepositoryInterface
      * @param int $count
      * @return LengthAwarePaginator
      */
-    public function allWithSearch(
+    public function allWithFilters(
         array $columns = ['*'],
         array $relations = [],
         int $count = 15

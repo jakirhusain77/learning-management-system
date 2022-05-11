@@ -119,7 +119,6 @@ class ClassController extends Controller
                 'class_name' => $request->class_name,
                 'duration' => $request->duration,
                 'recommended_reading' => $request->reading,
-                'class_start' => date('Y-m-d H:i:s',strtotime($request->class_start)),
                 'status' => Classes::ONN,
                 'zoom_id' => $zoom_meet_det['id'],
                 'zoom_uuid' => $zoom_meet_det['uuid'],
@@ -480,26 +479,27 @@ class ClassController extends Controller
             $occurrenceData = ClassOccurranceDate::query()
                                 ->where('class_id',$class->id)
                                 ->where('class_start',date('Y-m-d H:i:s',strtotime(request('date'))))
-                                ->first('id')
-                                ->toArray();
-
-            return ClassParticipantsResource::collection($this->classRepo->allClassDetailsWithSearch($occurrenceData['id']))->additional([
-                "meta" => [
-                    'class_details' => ClassResource::make($class),
-                    'attended' => ClassParticipants::query()
-                            ->where('class_occurrance_date_id',$occurrenceData['id'])
-                            ->where('is_attended',ClassParticipants::ATTENDED)
-                            ->count(),
-                    'absent' => ClassParticipants::query()
-                            ->where('class_occurrance_date_id',$occurrenceData['id'])
-                            ->where('is_attended',ClassParticipants::ABSENT)
-                            ->count(),
-                    'pending' => ClassParticipants::query()
-                            ->where('class_occurrance_date_id',$occurrenceData['id'])
-                            ->where('is_attended',ClassParticipants::PENDING)
-                            ->count(),   
-            ]
-            ]);
+                                ->first('id');
+            if($occurrenceData){
+                return ClassParticipantsResource::collection($this->classRepo->allClassDetailsWithSearch($occurrenceData['id']))->additional([
+                    "meta" => [
+                        'class_details' => ClassResource::make($class),
+                        'attended' => ClassParticipants::query()
+                                ->where('class_occurrance_date_id',$occurrenceData['id'])
+                                ->where('is_attended',ClassParticipants::ATTENDED)
+                                ->count(),
+                        'absent' => ClassParticipants::query()
+                                ->where('class_occurrance_date_id',$occurrenceData['id'])
+                                ->where('is_attended',ClassParticipants::ABSENT)
+                                ->count(),
+                        'pending' => ClassParticipants::query()
+                                ->where('class_occurrance_date_id',$occurrenceData['id'])
+                                ->where('is_attended',ClassParticipants::PENDING)
+                                ->count(),   
+                ]
+                ]);
+            }
+            return apiResponse([],'Something went Wrong', 500);
         }
         $occurrenceData = $class->classOccurranceDate()->get()->toArray();
         return ClassParticipantsResource::collection($this->classRepo->allClassDetailsWithSearch($occurrenceData[0]['id']))->additional([

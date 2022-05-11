@@ -15,6 +15,17 @@ use Modules\Student\Entities\Student;
 
 class NewPasswordController extends Controller
 {
+
+    /**
+     * Get the broker to be used during password reset.
+     *
+     * @return PasswordBroker
+     */
+    protected function broker()
+    {
+        return Password::broker('students');
+    }
+
     /**
      * Handle an incoming new password request.
      *
@@ -34,7 +45,7 @@ class NewPasswordController extends Controller
         // Here we will attempt to reset the user's password. If it is successful we
         // will update the password on an actual user model and persist it to the
         // database. Otherwise, we will parse the error and return the response.
-        $status = Password::reset(
+        $status = $this->broker()->reset(
             $request->only('password', 'password_confirmation', 'token'),
             static function ($user) use ($request) {
                 $user->forceFill([

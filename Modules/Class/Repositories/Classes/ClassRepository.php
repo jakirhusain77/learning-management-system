@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Modules\Class\Entities\Classes;
 use Modules\Class\Entities\ClassOccurranceDate;
 use Modules\Class\Entities\ClassParticipants;
+use Modules\Class\Entities\ZoomUsers;
 use Modules\Class\Repositories\Interfaces\ClassRepositoryInterface;
 
 class ClassRepository extends BaseRepository implements
@@ -18,14 +19,45 @@ class ClassRepository extends BaseRepository implements
      *
      * @param Classes $model
      * @param ClassOccurranceDate $model2
+     * @param ClassParticipants $model3
+     * @param Zoom $model3
      */
-    public function __construct(Classes $model, ClassOccurranceDate $model2, ClassParticipants $model3)
+    public function __construct(Classes $model, ClassOccurranceDate $model2, ClassParticipants $model3, ZoomUsers $zoom_model)
     {
         $this->model = $model;
         $this->model2 = $model2;
         $this->model3 = $model3;
+        $this->zoom_model = $zoom_model;
 
     }
+
+     /**
+    * @param array|string[] $columns
+    * @param array $relations
+    * @return mixed
+    */
+    public function getZoomUsers(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed{
+        return $this->zoom_model::query()->latest()->get(['id','first_name','last_name','email']);
+    }
+
+    /**
+    * @param $id
+    * @param array|string[] $columns
+    * @param array $relations
+    * @return mixed
+    */
+    public function checkZoomUsers(
+        $email,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed{
+        return $this->zoom_model::query()->where('email','LIKE',$email)->count();
+    }
+
+
     /**
      * @param array|string[] $columns
      * @param array $relations
