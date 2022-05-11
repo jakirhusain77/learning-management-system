@@ -1,0 +1,13 @@
+{
+    "name": "StudentProfile",
+    "alias": "studentprofile",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\StudentProfile\\Providers\\StudentProfileServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}
