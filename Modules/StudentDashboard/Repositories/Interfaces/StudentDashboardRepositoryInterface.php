@@ -1,0 +1,22 @@
+<?php
+
+namespace Modules\StudentDashboard\Repositories\Interfaces;
+
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Collection;
+
+interface StudentDashboardRepositoryInterface
+{
+    /**
+     * @param $student_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getPendingAssignmentLatestFive(
+        $student_id,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
+
+}

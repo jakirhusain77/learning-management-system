@@ -1,18 +1,10 @@
 <?php
 
-use Illuminate\Http\Request;
+use Modules\StudentDashboard\Http\Controllers\StudentDashboardController;
 
-/*
-|--------------------------------------------------------------------------
-| API Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register API routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| is assigned the "api" middleware group. Enjoy building your API!
-|
-*/
-
-Route::middleware('auth:api')->get('/studentdashboard', function (Request $request) {
-    return $request->user();
-});
+Route::middleware(['auth:student', 'json.response'])
+    ->prefix('v1')
+    ->group(function () {
+        
+        Route::apiResource('student-dashboard', 'StudentDashboardController');
+    });

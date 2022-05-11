@@ -5,16 +5,25 @@ namespace Modules\StudentDashboard\Http\Controllers;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Modules\StudentDashboard\Http\Resources\LatestAssignmentResource;
+use Modules\StudentDashboard\Repositories\Interfaces\StudentDashboardRepositoryInterface;
 
 class StudentDashboardController extends Controller
 {
+    private StudentDashboardRepositoryInterface $studentDashboardRepo;
+
+    public function __construct(StudentDashboardRepositoryInterface $studentDashboardRepo)
+    {
+        $this->studentDashboardRepo = $studentDashboardRepo;
+    }
+
     /**
      * Display a listing of the resource.
      * @return Renderable
      */
     public function index()
     {
-        return view('studentdashboard::index');
+        return LatestAssignmentResource::collection($this->studentDashboardRepo->getPendingAssignmentLatestFive(auth()->user()->id));
     }
 
     /**
