@@ -7,4 +7,9 @@ use Illuminate\Database\Eloquent\Model;
 
 interface ProjectMentorRepositoryInterface
 {
+    /**
+     * @param $id
+     * @return mixed
+     */
+    public function deleteAllRecordsWithSpecificProjectID($id): mixed;
 }
