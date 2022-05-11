@@ -125,6 +125,8 @@ use Modules\User\Repositories\RepositoryClasses\JobRoleMappingRepository;
 use Modules\User\Repositories\RepositoryClasses\UserRepository;
 use Modules\StudentProfile\Repositories\Interfaces\StudentProfileRepositoryInterface;
 use Modules\StudentProfile\Repositories\Classes\StudentProfileRepository;
+use Modules\StudentDashboard\Repositories\Interfaces\StudentDashboardInterface;
+use Modules\StudentDashboard\Repositories\Classes\StudentDashboardRepository;
 
 class RepositoryServiceProvider extends ServiceProvider
 {
@@ -376,6 +378,10 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             StudentProfileRepositoryInterface::class,
             StudentProfileRepository::class
+        );
+        $this->app->bind(
+            StudentDashboardInterface::class,
+            StudentDashboardRepository::class
         );
     }
 
