@@ -58,6 +58,27 @@ interface ClassRepositoryInterface
         array $relations = []
     ): mixed;
 
+    /**
+    * @param array|string[] $columns
+    * @param array $relations
+    * @return mixed
+    */
+    public function getZoomUsers(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
+
+     /**
+    * @param $email
+    * @param array|string[] $columns
+    * @param array $relations
+    * @return mixed
+    */
+    public function checkZoomUsers(
+        $email,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
 
 
 }

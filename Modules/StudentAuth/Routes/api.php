@@ -25,7 +25,7 @@ Route::middleware(['json.response'])->prefix('v1')->group(function () {
             ->middleware('guest')
             ->name('password.student.email');
 
-        Route::post('/reset-password', [NewPasswordController::class, 'store'])
+        Route::post('/student/reset-password', [NewPasswordController::class, 'store'])
             ->middleware('guest')
             ->name('password.student.update');
     });
@@ -41,8 +41,8 @@ Route::middleware(['json.response'])->prefix('v1')->group(function () {
         //     ->middleware(['signed', 'throttle:6,1'])
         //     ->name('verification.verify');
 
-        // Route::post('/update-password', [NewPasswordController::class, 'update_password'])
-        //     ->middleware(['throttle:6,1'])
-        //     ->name('update-password');
+        Route::post('/student/update-password', [NewPasswordController::class, 'update_password'])
+            ->middleware(['throttle:6,1'])
+            ->name('student.update-password');
     });
 });

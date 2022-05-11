@@ -15,6 +15,16 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'export'
         ])->name('class.export');
 
+        Route::get('/class/get-zoom-user', [
+            ClassController::class,
+            'getZoomUser'
+        ])->name('class.get-zoom-user');
+
+        Route::get('/class/sync-zoom-user', [
+            ClassController::class,
+            'syncUser'
+        ])->name('class.sync-zoom-user');
+
         Route::get('/class/get-occurrence-date/{class}', [
             ClassController::class,
             'getOccurrenceDate'

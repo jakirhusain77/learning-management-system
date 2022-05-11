@@ -30,21 +30,30 @@ trait ClassTrait
         $this->excel = $excel;
     }
 
+    public function getZoomUser()
+    {
+        return $this->classRepo->getZoomUsers();
+    }
+
     public function syncUser()
     {
         $user = \Zoom::user()->all();
         $ids = [];
         foreach($user as $val){
-            $ids[] = $val->id;
-            $zoomUser = new ZoomUsers();
-            $zoomUser->first_name = $val->first_name;
-            $zoomUser->last_name = $val->last_name;
-            $zoomUser->email = $val->email;
-            $zoomUser->user_id = $val->id;
-            $zoomUser->status = ZoomUsers::ACTIVE;
-            $zoomUser->pmi = $val->pmi;
-            $zoomUser->save();
+            $check = $this->classRepo->checkZoomUsers($val->email);
+            if($check == 0){
+                $ids[] = $val->id;
+                $zoomUser = new ZoomUsers();
+                $zoomUser->first_name = $val->first_name;
+                $zoomUser->last_name = $val->last_name;
+                $zoomUser->email = $val->email;
+                $zoomUser->user_id = $val->id;
+                $zoomUser->status = ZoomUsers::ACTIVE;
+                $zoomUser->pmi = $val->pmi;
+                $zoomUser->save();
+            }
         }
+        return apiResponse([],'Zoom users Synced Successfully',200);
     }
       
    public function testing()
