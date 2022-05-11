@@ -10,4 +10,8 @@ Route::middleware(['auth:student', 'json.response'])
             StudentDashboardController::class,
             'topperlist'
         ])->name('student_topperlist');
+        Route::get('/check-enrollment/{enrollment}', [
+            StudentDashboardController::class,
+            'check_enrollment'
+        ])->name('check_enrollment');
     });
