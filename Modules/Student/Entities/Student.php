@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
 use Modules\AssignmentSendingLog\Entities\AssignmentLogMapping;
@@ -28,7 +29,7 @@ use Spatie\Tags\HasTags;
 
 class Student extends Authenticatable
 {
-    use HasFactory, HasApiTokens, HasTags;
+    use HasFactory, HasApiTokens, HasTags, Notifiable;
 
     public const PENDING = 0;
     public const DISABLED = 2;
