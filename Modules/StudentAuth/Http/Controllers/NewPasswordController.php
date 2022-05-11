@@ -25,8 +25,7 @@ class NewPasswordController extends Controller
     {
         return Password::broker('students');
     }
-
-    /**
+   /**
      * Handle an incoming new password request.
      *
      * @param Request $request
@@ -38,20 +37,27 @@ class NewPasswordController extends Controller
     {
         $request->validate([
             'token' => ['required'],
-//            'email' => ['required', 'email'],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'email' => ['required', 'email'],
+            'password' => ['required', 'confirmed', Rules\Password::defaults()]
         ]);
 
         // Here we will attempt to reset the user's password. If it is successful we
         // will update the password on an actual user model and persist it to the
         // database. Otherwise, we will parse the error and return the response.
         $status = $this->broker()->reset(
-            $request->only('password', 'password_confirmation', 'token'),
+            $request->only(
+                'password',
+                'password_confirmation',
+                'token',
+                'email'
+            ),
             static function ($user) use ($request) {
-                $user->forceFill([
-                    'password' => Hash::make($request->password),
-                    'remember_token' => Str::random(60),
-                ])->save();
+                $user
+                    ->forceFill([
+                        'password' => Hash::make($request->password),
+                        'remember_token' => Str::random(60)
+                    ])
+                    ->save();
 
                 event(new PasswordReset($user));
             }
@@ -60,11 +66,10 @@ class NewPasswordController extends Controller
         return $status == Password::PASSWORD_RESET
             ? $this->apiResponse([], 'Your password has been reset!')
             : throw ValidationException::withMessages([
-                'email' => [__($status)],
+                'email' => [__($status)]
             ]);
     }
 
-    
     /**
      * Handle an incoming registration request.
      *
@@ -76,27 +81,28 @@ class NewPasswordController extends Controller
     {
         $request->validate([
             'current_password' => ['required', 'string', 'max:255'],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()],
+            'password' => ['required', 'confirmed', Rules\Password::defaults()]
         ]);
 
-        if (\Hash::check($request->current_password , auth()->user()->password )) {
-            if (!\Hash::check($request->password , auth()->user()->password)) {
+        if (
+            \Hash::check($request->current_password, auth()->user()->password)
+        ) {
+            if (!\Hash::check($request->password, auth()->user()->password)) {
                 $user = Student::where('id', auth()->user()->id)->update([
-                    'password' => Hash::make($request->password),
+                    'password' => Hash::make($request->password)
                 ]);
                 $message = 'Password Updated successfully';
-            } else{
+            } else {
                 $message = 'Password Same as Before';
             }
-        } else{
-                $message = 'Current Password Doesn\'t match';
-
+        } else {
+            $message = 'Current Password Doesn\'t match';
         }
 
         return $this->apiResponse(
             data: [
                 'message' => $message
-            ],
+            ]
         );
     }
 }
