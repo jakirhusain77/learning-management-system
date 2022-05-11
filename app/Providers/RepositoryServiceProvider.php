@@ -123,6 +123,8 @@ use Modules\User\Repositories\Interfaces\JobRoleMappingRepositoryInterface;
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 use Modules\User\Repositories\RepositoryClasses\JobRoleMappingRepository;
 use Modules\User\Repositories\RepositoryClasses\UserRepository;
+use Modules\StudentProfile\Repositories\Interfaces\StudentProfileRepositoryInterface;
+use Modules\StudentProfile\Repositories\Classes\StudentProfileRepository;
 
 class RepositoryServiceProvider extends ServiceProvider
 {
@@ -370,6 +372,10 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             ProjectMentorRepositoryInterface::class,
             ProjectMentorRepository::class
+        );
+        $this->app->bind(
+            StudentProfileRepositoryInterface::class,
+            StudentProfileRepository::class
         );
     }
 

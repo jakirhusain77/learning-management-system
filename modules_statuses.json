@@ -36,5 +36,6 @@
     "Notification": true,
     "EmailTemplate": true,
     "StudentAuth": true,
-    "ProjectManagement": true
+    "ProjectManagement": true,
+    "StudentProfile": true
 }
