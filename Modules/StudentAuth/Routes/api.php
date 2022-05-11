@@ -31,7 +31,7 @@ Route::middleware(['json.response'])->prefix('v1')->group(function () {
     });
     Route::middleware(['auth:student'])->group(function () {
         Route::post('/student/logout', [StudentAuthController::class, 'destroy'])
-            ->name('auth-student.logout');
+            ->name('student.logout');
 
         // Route::post('/email/verification-notification', [EmailVerificationNotificationController::class, 'store'])
         //     ->middleware(['throttle:6,1'])
