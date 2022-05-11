@@ -109,6 +109,8 @@ use Modules\Student\Repositories\Classes\StudentRepository;
 use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 use Modules\StudentAssignment\Repositories\Classes\StudentAssignmentRepository;
 use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
+use Modules\StudentDashboard\Repositories\Classes\StudentDashboardRepository;
+use Modules\StudentDashboard\Repositories\Interfaces\StudentDashboardRepositoryInterface;
 use Modules\StudentDegree\Repositories\Classes\StudentDegreeRepository;
 use Modules\StudentDegree\Repositories\Interfaces\StudentDegreeRepositoryInterface;
 use Modules\StudentResults\Repositories\Classes\StudentResultsRepository;
@@ -376,6 +378,11 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             StudentProfileRepositoryInterface::class,
             StudentProfileRepository::class
+        );
+
+        $this->app->bind(
+            StudentDashboardRepositoryInterface::class,
+            StudentDashboardRepository::class
         );
     }
 

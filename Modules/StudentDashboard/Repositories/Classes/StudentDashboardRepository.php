@@ -8,6 +8,8 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Validator;
+use Modules\Class\Entities\Classes;
+use Modules\Class\Entities\ClassOccurranceDate;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Student\Entities\Student;
 use Modules\StudentAssignment\Entities\StudentAssignment;
@@ -19,15 +21,21 @@ class StudentDashboardRepository extends BaseRepository implements
     private StudentAssignment $studentAssignmentModel;
     private Enrollment $enrollmentModel;
     private Student $studentModel;
+    private Classes $classModel;
+    private ClassOccurranceDate $ClassOccurranceDateModel;
 
     public function __construct(
         StudentAssignment $studentAssignmentModel,
         Enrollment $enrollmentModel,
-        Student $studentModel
+        Student $studentModel,
+        Classes $classModel,
+        ClassOccurranceDate $ClassOccurranceDateModel
     ) {
         $this->studentAssignmentModel = $studentAssignmentModel;
         $this->enrollmentModel = $enrollmentModel;
         $this->studentModel = $studentModel;
+        $this->classModel = $classModel;
+        $this->ClassOccurranceDateModel = $ClassOccurranceDateModel;
     }
 
     /**
@@ -51,7 +59,49 @@ class StudentDashboardRepository extends BaseRepository implements
                 ->where('submission_last_date','>',date('Y-m-d'))
                 ->where('status',StudentAssignment::STATUS_PENDING)
                 ->limit(5)
-                ->get()
-                ;
+                ->get();
+    }
+
+     /**
+     * @param $student_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getLatestFiveClass(
+        $student_id,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed{
+        return $this->ClassOccurranceDateModel::query()
+            ->whereRelation(
+                    'classParticipants',
+                        fn(Builder $builder) => $builder->where(
+                            'student_id',
+                            $student_id
+                    )
+                )
+            ->where('class_start','>=',date('Y-m-d H:i:s'))
+            ->limit(3)
+            ->orderBy('id')
+            ->get();
+    }
+
+     /**
+     * @param $student_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getCourseAssignmentSubmission(
+        $student_id,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed{
+        return $this->enrollmentModel::query()
+                ->where('student_id',$student_id)
+                ->where('status',Enrollment::ACTIVE)
+                ->where('package_id',null)
+                ->get();
     }
 }

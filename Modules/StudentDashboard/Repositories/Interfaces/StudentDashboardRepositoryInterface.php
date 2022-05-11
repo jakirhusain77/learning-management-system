@@ -19,4 +19,28 @@ interface StudentDashboardRepositoryInterface
         array $relations = []
     ): mixed;
 
+    /**
+     * @param $student_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getLatestFiveClass(
+        $student_id,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
+
+     /**
+     * @param $student_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getCourseAssignmentSubmission(
+        $student_id,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
+
 }

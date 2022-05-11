@@ -28,7 +28,7 @@ class ProjectRepository extends BaseRepository implements
      * @param int $count
      * @return LengthAwarePaginator
      */
-    public function allWithSearch(
+    public function allWithFilters(
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
@@ -41,16 +41,18 @@ class ProjectRepository extends BaseRepository implements
         return $this->model
             ::query()
             ->when(
-                !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
-                        ->orWhere(
-                            'name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
-                })
+                !is_null(request('batch_ids')),
+                fn(Builder $builder) => $builder->whereIn(
+                    'batch_id',
+                    request('batch_ids')
+                )
+            )
+            ->when(
+                !is_null(request('course_ids')),
+                fn(Builder $builder) => $builder->whereIn(
+                    'course_id',
+                    request('course_ids')
+                )
             )
             ->with($relations)
             ->latest();
