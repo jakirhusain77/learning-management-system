@@ -34,8 +34,7 @@ class StudentProfileRepository extends BaseRepository implements StudentProfileR
     ): mixed {
         return $this->model
             ::query()
-            ->where('id', 54)
-            // ->where('id', auth('student')->user()->id)
+            ->where('id', auth('student')->user()->id)
             ->get();
     }
 }
