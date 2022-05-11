@@ -16,7 +16,7 @@ class ProjectSeeder extends Seeder
     {
         Project::factory()
             ->hasMentors(3)
-            ->count(5)
-            ->create();
+            ->count(10)
+            ->create(['kan_project_id' => 64]);
     }
 }

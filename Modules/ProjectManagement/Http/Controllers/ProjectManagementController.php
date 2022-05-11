@@ -14,8 +14,8 @@ use Modules\ProjectManagement\Http\Requests\StoreProjectRequest;
 use Modules\ProjectManagement\Http\Requests\UpdateProjectRequest;
 use Modules\ProjectManagement\Http\Resources\ProjectResource;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
+use Modules\ProjectManagement\Http\Traits\ProjectTrait;
 use Modules\ProjectManagement\Jobs\ProjectGroupStudentMappingJob;
-use Modules\ProjectManagement\Jobs\TestJob;
 use Modules\ProjectManagement\Repositories\Interfaces\ProjectCategoryRepositoryInterface;
 use Modules\ProjectManagement\Repositories\Interfaces\ProjectMentorRepositoryInterface;
 use Modules\ProjectManagement\Repositories\Interfaces\ProjectRepositoryInterface;
@@ -24,7 +24,7 @@ use Throwable;
 
 class ProjectManagementController extends Controller
 {
-    use kanboardTrait, DispatchesJobs;
+    use kanboardTrait, DispatchesJobs, ProjectTrait;
 
     private ProjectRepositoryInterface $projectRepo;
     private ProjectCategoryRepositoryInterface $projectCategoryRepo;
@@ -51,7 +51,9 @@ class ProjectManagementController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
-        return ProjectResource::collection($this->projectRepo->allWithSearch());
+        return ProjectResource::collection(
+            $this->projectRepo->allWithFilters()
+        );
     }
 
     /**
@@ -136,39 +138,6 @@ class ProjectManagementController extends Controller
             'Project Created Successfully',
             201
         );
-    }
-
-    /**
-     * @param $request
-     * @param $project
-     * @return void
-     */
-    public function projectMentorsMapping($request, $project): void
-    {
-        if ($request->has('mentors') && count($request->get('mentors')) > 0) {
-            $mentors = $this->userRepo->allUsersWithAnArray(
-                $request->get('mentors'),
-                ['id', 'full_name', 'email', 'kanboard_id']
-            );
-
-            $mentors->map(function ($mentor) use ($project) {
-                if (is_null($mentor['kanboard_id'])) {
-                    $createUserResponse = $this->createUser([
-                        'username' => $mentor['email'],
-                        'name' => $mentor['full_name'],
-                        'email' => $mentor['email'],
-                        'password' => 'lsmentoradmin'
-                    ]);
-                    $this->userRepo->update($mentor->id, [
-                        'kanboard_id' => $createUserResponse->json('result')
-                    ]);
-                }
-                $this->projectMentorRepo->create([
-                    'project_id' => $project->fresh()->id,
-                    'mentor_id' => $mentor['id']
-                ]);
-            });
-        }
     }
 
     /**
