@@ -24,7 +24,7 @@ class ProjectResource extends JsonResource
                 ])
             ),
             'course' => $this->course->only('id', 'course_name'),
-            'batch' => $this->batch->only('id', 'batch_name'),
+            'batch' => $this->batch->only('id', 'batch_date'),
             'creator' => $this->creator?->only('id', 'first_name', 'last_name'),
             'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];

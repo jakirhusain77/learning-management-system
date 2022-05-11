@@ -9,14 +9,6 @@ use Illuminate\Support\Facades\Http;
 
 trait kanboardTrait
 {
-    public function post(array $params)
-    {
-        return Http::withBasicAuth(
-            env('KANBOARD_USERNAME'),
-            env('KANBOARD_SECRET')
-        )->post('http://kanboard.lawsikho.in/jsonrpc.php', $params);
-    }
-
     /**
      * @param $name
      * @return PromiseInterface|Response
@@ -35,6 +27,18 @@ trait kanboardTrait
             $response->throw()->json();
         }
         return $response;
+    }
+
+    /**
+     * Project Methods
+     */
+
+    public function post(array $params)
+    {
+        return Http::withBasicAuth(
+            env('KANBOARD_USERNAME'),
+            env('KANBOARD_SECRET')
+        )->post('http://kanboard.lawsikho.in/jsonrpc.php', $params);
     }
 
     /**
@@ -59,6 +63,10 @@ trait kanboardTrait
     }
 
     /**
+     * User Methods
+     */
+
+    /**
      * @param array $params
      * @return PromiseInterface|Response
      * @throws RequestException
@@ -77,6 +85,10 @@ trait kanboardTrait
         }
         return $response;
     }
+
+    /**
+     * Group Methods
+     */
 
     /**
      * @param string $name
@@ -120,6 +132,10 @@ trait kanboardTrait
     }
 
     /**
+     * Project Permission Methods
+     */
+
+    /**
      * @param $projectId
      * @param $groupId
      * @return PromiseInterface|Response
@@ -141,6 +157,10 @@ trait kanboardTrait
         }
         return $response;
     }
+
+    /**
+     * Category Methods
+     */
 
     /**
      * @param $name
@@ -167,6 +187,10 @@ trait kanboardTrait
     }
 
     /**
+     * Group Members Methods
+     */
+
+    /**
      * @param $groupId
      * @param $userId
      * @return PromiseInterface|Response
@@ -187,6 +211,116 @@ trait kanboardTrait
             $response->throw()->json();
         }
 
+        return $response;
+    }
+
+    /**
+     * Project Columns Methods
+     */
+    /**
+     * @param $projectId
+     * @return PromiseInterface|Response
+     * @throws RequestException
+     */
+    public function getColumns($projectId): PromiseInterface|Response
+    {
+        $reqData = [
+            'jsonrpc' => '2.0',
+            'method' => 'getColumns',
+            'id' => time(),
+            'params' => [$projectId]
+        ];
+        $response = $this->post($reqData);
+        if ($response->failed()) {
+            $response->throw()->json();
+        }
+        return $response;
+    }
+
+    /**
+     * @param $name
+     * @param $projectId
+     * @return PromiseInterface|Response
+     * @throws RequestException
+     */
+    public function addColumn($name, $projectId): PromiseInterface|Response
+    {
+        $reqData = [
+            'jsonrpc' => '2.0',
+            'method' => 'addColumn',
+            'id' => time(),
+            'params' => [$projectId, $name]
+        ];
+        $response = $this->post($reqData);
+        if ($response->failed()) {
+            $response->throw()->json();
+        }
+        return $response;
+    }
+
+    /**
+     * @param $name
+     * @param $columnId
+     * @return PromiseInterface|Response
+     * @throws RequestException
+     */
+    public function updateColumn($name, $columnId): PromiseInterface|Response
+    {
+        $reqData = [
+            'jsonrpc' => '2.0',
+            'method' => 'updateColumn',
+            'id' => time(),
+            'params' => [$columnId, $name]
+        ];
+        $response = $this->post($reqData);
+        if ($response->failed()) {
+            $response->throw()->json();
+        }
+        return $response;
+    }
+
+    /**
+     * @param $projectId
+     * @param $columnId
+     * @param $position
+     * @return PromiseInterface|Response
+     * @throws RequestException
+     */
+    public function changeColumnPosition(
+        $projectId,
+        $columnId,
+        $position
+    ): PromiseInterface|Response {
+        $reqData = [
+            'jsonrpc' => '2.0',
+            'method' => 'changeColumnPosition',
+            'id' => time(),
+            'params' => [$projectId, $columnId, $position]
+        ];
+        $response = $this->post($reqData);
+        if ($response->failed()) {
+            $response->throw()->json();
+        }
+        return $response;
+    }
+
+    /**
+     * @param $columnId
+     * @return PromiseInterface|Response
+     * @throws RequestException
+     */
+    public function removeColumn($columnId): PromiseInterface|Response
+    {
+        $reqData = [
+            'jsonrpc' => '2.0',
+            'method' => 'removeColumn',
+            'id' => time(),
+            'params' => [$columnId]
+        ];
+        $response = $this->post($reqData);
+        if ($response->failed()) {
+            $response->throw()->json();
+        }
         return $response;
     }
 }
