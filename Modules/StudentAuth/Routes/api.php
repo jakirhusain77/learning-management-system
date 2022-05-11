@@ -1,5 +1,7 @@
 <?php
 
+use Modules\StudentAuth\Http\Controllers\NewPasswordController;
+use Modules\StudentAuth\Http\Controllers\PasswordResetLinkController;
 use Modules\StudentAuth\Http\Controllers\StudentAuthController;
 
 /*
@@ -16,19 +18,19 @@ use Modules\StudentAuth\Http\Controllers\StudentAuthController;
 Route::middleware(['json.response'])->prefix('v1')->group(function () {
     Route::middleware(['guest'])->group(function () {
 
-        Route::post('/auth-student/login', [StudentAuthController::class, 'store'])
+        Route::post('/student/login', [StudentAuthController::class, 'store'])
             ->middleware('guest');
 
-        // Route::post('/forgot-password', [PasswordResetLinkController::class, 'store'])
-        //     ->middleware('guest')
-        //     ->name('password.email');
+        Route::post('/student/forgot-password', [PasswordResetLinkController::class, 'store'])
+            ->middleware('guest')
+            ->name('password.student.email');
 
-        // Route::post('/reset-password', [NewPasswordController::class, 'store'])
-        //     ->middleware('guest')
-        //     ->name('password.update');
+        Route::post('/reset-password', [NewPasswordController::class, 'store'])
+            ->middleware('guest')
+            ->name('password.student.update');
     });
     Route::middleware(['auth:student'])->group(function () {
-        Route::post('/auth-student/logout', [StudentAuthController::class, 'destroy'])
+        Route::post('/student/logout', [StudentAuthController::class, 'destroy'])
             ->name('auth-student.logout');
 
         // Route::post('/email/verification-notification', [EmailVerificationNotificationController::class, 'store'])

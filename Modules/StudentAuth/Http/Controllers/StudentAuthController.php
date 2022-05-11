@@ -18,7 +18,7 @@ class StudentAuthController extends Controller
     public function store(LoginRequest $request): JsonResponse
     {
         $user = Student::query()
-            ->where('email', $request->email)
+            ->where('email', $request->userName)
             ->first();
 
         if (!$user || !Hash::check($request->password, $user->password)) {
@@ -32,7 +32,7 @@ class StudentAuthController extends Controller
                 "token" => $user->createToken($user->full_name)->plainTextToken,
                 "userInfo" => array(
                     "name" => $user->full_name,
-                    "email" => $user->email
+                    "email" => $user->userName
                 ),
                 "message" => "User logged in successful"
             ];
