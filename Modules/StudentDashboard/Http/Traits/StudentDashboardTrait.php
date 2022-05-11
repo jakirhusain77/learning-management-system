@@ -1,0 +1,126 @@
+<?php
+
+namespace Modules\StudentDashboard\Http\Traits;
+
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\Course\Entities\Course;
+use Modules\CourseBatch\Entities\CourseBatch;
+use Modules\Enrollment\Entities\Enrollment;
+use Modules\Enrollment\Entities\EnrollmentQuestion;
+use Modules\Result\Entities\Result;
+use Modules\Result\Entities\ResultExerciseScore;
+use Modules\Student\Entities\Student;
+use Modules\StudentAssignment\Entities\StudentAssignment;
+use Modules\StudentDashboard\Http\Resources\TopperListResource;
+use Modules\StudentProfile\Repositories\Interfaces\StudentProfileRepositoryInterface;
+use Throwable;
+
+trait StudentDashboardTrait
+{
+    // private StudentProfileRepositoryInterface $studentProfileRepo;
+
+    // public function __construct(
+    //     StudentProfileRepositoryInterface $studentProfileRepo
+    // ) {
+    //     $this->studentProfileRepo = $studentProfileRepo;
+    // }
+
+    public function getEnollmentment($course_id, $batch_id)
+    {
+        return $course_id;
+    }
+
+    /**
+     * @return AnonymousResourceCollection
+     */
+    public function topperlist(Enrollment $enrollment): mixed
+    {
+        // return TopperListResource::collection(
+        //     // $this->classRepo->allWithSearch()
+        //     Enrollment::where('id', $enrollment->id)->get()
+        //     // $enrollment
+        // );
+        // return $enrollment;
+        $enrollments = Enrollment::where('id', $enrollment->id)->get();
+
+        $all = [];
+        $data = $enrollments->map(function($enr) use ($all){
+
+            $all_enr = Enrollment::where('course_id', $enr->course_id)->where('batch_id', $enr->batch_id)->get();
+
+            $studnet_assignments = $all_enr->map(function($std_assgn) use ($all){
+                
+                // get course
+                $course = Course::where('id', $std_assgn->course_id)->first();
+                array_push($all, $course->course_name);
+                // get batch
+                $batch = CourseBatch::where('id', $std_assgn->batch_id)->first();
+                array_push($all, $batch->batch_date);
+
+                $std_asn = StudentAssignment::where('enrollment_id', $std_assgn->id)->get();
+
+                // return $std_asn;
+                $result = $std_asn->map(function($rsl) use ($all){
+
+                    $rst = Result::where('assignment_id', $rsl->id)->get();
+
+                    $result_excercise_scores = $rst->map(function($res) use ($all){
+                        // get student
+                        $std = Student::where('id', $res->id)->first();
+                        array_push($all, $std->id);
+                        array_push($all, $std->full_name);
+                        $res_exe_sco = ResultExerciseScore::where('result_id', $res->id)->get();
+                        $total_marks = $res_exe_sco->map(function($tm) use ($all){
+                            $to_ma = $tm->obtain_marks;
+                            return $to_ma;
+                        });
+                        $tm = 0;
+                        for($i=0;$i<count($total_marks);$i++){
+                            $tm += $total_marks[$i];
+                        }
+                        array_push($all, $tm);
+                        return $all;
+                        // return [
+                        //     'marks' => $all->total_marks
+                        // ];
+                        // return ['a'=>$tm, 'total_marks'=>$all];
+                        // return $total_marks;
+                        // return $res_exe_sco;
+                    });
+                    return $result_excercise_scores;
+                });
+                return $result;
+            });
+            return $studnet_assignments;
+        });
+        return $data;
+        // return $data[0][0][0][0];
+
+        // $courses = $course->map(function($cou){
+        //     $course = Course::where('id', $cou->course_id)->select('course_name')->first();
+
+        //     $batch = ClassCourseBatch::where('class_course_mapping_id', $cou->id)->get();
+        //     $batches = $batch->map(function($bat){
+        //         return CourseBatch::where('id', $bat->batch_id)->select('batch_date')->first();
+        //     });
+
+        //     $batch_date = $batches->map(function($bd){
+        //         return $bd->batch_date;
+        //     });
+
+        //     return [
+        //         'course_name' => $course->course_name,
+        //         'batch_name' => $batch_date,
+        //     ];
+        // });
+        // return $courses;
+
+        // $en = Enrollment::where('course_id', $enrollments->course_id)->where('batch_id', $enrollments->batch_id)->get();
+        // return $en;
+        // return TopperListResource::collection(
+        //     Enrollment::where('id', $enrollment_id)->get()
+        // );
+    }
+
+}
