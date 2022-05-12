@@ -91,10 +91,10 @@ class ClassController extends Controller
             $meeting = \Zoom::meeting()->make([
                 'topic' => $request->class_name,
                 'type' => $request->class_type,
-                'start_time' => date('Y-m-d H:i:s',strtotime($request->class_start)),
+                'start_time' => $this->__toZoomTimeFormat($request->class_start),
                 'duration' => $request->duration,
                 'password' => $request->password,
-                'timezone' => 'Asia/Kolkata',
+                'timezone' => 'Asia/Calcutta',
                 'settings' => [
                     'waiting_room' => true,
                     "host_video" => $request->host_video ? 1 : 0,
@@ -281,7 +281,7 @@ class ClassController extends Controller
                             ->get()->toArray();
         }
 
-        $start_time =  date('Y-m-d H:i:s',strtotime(date('Y-m-d H:i:s',strtotime($request->class_start))));
+        $start_time =  date('Y-m-d H:i:s',strtotime($request->class_start));
         $durationMin = $request->duration;
         $zoomAcc = $request->zoom_account_id;
 
@@ -313,7 +313,7 @@ class ClassController extends Controller
 
             if($request->class_end) {
                 $key = 'end_date_time';
-                $val = $this->__IsttoUtcZoomTimeFormat(date('Y-m-d H:i:s',strtotime($request->class_end)));
+                $val = $this->__toZoomTimeFormat(($request->class_end));
             } else {
                 $key = 'end_times';
                 $val = $request->end_times;  
@@ -342,10 +342,10 @@ class ClassController extends Controller
             $update_class = $meeting->update([
                 'topic' => $request->class_name,
                 'type' => $request->class_type,
-                'start_time' => $this->__IsttoUtcZoomTimeFormat(date('Y-m-d H:i:s',strtotime($request->class_start))),
+                'start_time' => $this->__toZoomTimeFormat(($request->class_start)),
                 'duration' => $request->duration,
                 'password' => $request->password,
-                'timezone' => 'Asia/Kolkata',
+                'timezone' => 'Asia/Calcutta',
             ]);
             $update_class = $update_class->toArray();
             $edited_class = $this->classRepo->update($class->id,[
