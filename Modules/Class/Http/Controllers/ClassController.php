@@ -40,10 +40,10 @@ class ClassController extends Controller
 
     /**
      * @param StoreAssignmentRequest $request
-     * @return JsonResponse
+     * @return mixed
      * @throws Throwable
      */
-    public function store(StoreClassRequest $request): JsonResponse
+    public function store(StoreClassRequest $request): mixed
     {
         $zoom_uid = DB::select('select user_id from zoom_users where id = ' . $request->zoom_account_id);
 
@@ -73,7 +73,12 @@ class ClassController extends Controller
             );
         }
 
-        $class = DB::transaction(function () use ($request,$zoom_uid) {
+        foreach($request->data as $val){
+            $courses[] = $val['course_arr'];
+            $batches[] = $val['batch_arr'];
+        }
+
+        $class = DB::transaction(function () use ($request,$zoom_uid,$courses,$batches) {
         
             if($request->class_end) {
                 $key = 'end_date_time';
@@ -148,9 +153,8 @@ class ClassController extends Controller
                     $occurrence->zoom_sync = "pending";
                     $occurrence->save(); 
 
-                    foreach($request->course_id as $key => $course){
-                        $batches = explode(',',$request->batch_id[$key]);
-                        foreach($batches as $batch){
+                    foreach($courses as $key => $course){
+                        foreach($batches[$key] as $batch){
                             $students = Enrollment::query()
                                     ->select('student_id')
                                     ->where('course_id',$course)
@@ -181,9 +185,8 @@ class ClassController extends Controller
                 $occurrence->zoom_sync = "pending";
                 $occurrence->save(); 
 
-                foreach($request->course_id as $key => $course){
-                    $batches = explode(',',$request->batch_id[$key]);
-                    foreach($batches as $batch){
+                foreach($courses as $key => $course){
+                    foreach($batches[$key] as $batch){
                         $students = Enrollment::query()
                                 ->select('student_id')
                                 ->where('course_id',$course)
@@ -201,14 +204,14 @@ class ClassController extends Controller
                     }
                 }
             }
-            foreach($request->course_id as $key => $val){
+
+            foreach($courses as $key => $val){
                 $course = new ClassCourseMapping();
                 $course->class_id = $class->id;
                 $course->course_id = $val;
                 $course->save();
 
-                $batches = explode(',',$request->batch_id[$key]);
-                foreach($batches as $batch_val){
+                foreach($batches[$key] as $batch_val){
                     $batch = new ClassCourseBatch();
                     $batch->class_course_mapping_id = $course->id;
                     $batch->batch_id = $batch_val;
