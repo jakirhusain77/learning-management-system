@@ -87,6 +87,24 @@ trait kanboardTrait
     }
 
     /**
+     * @return PromiseInterface|Response
+     * @throws RequestException
+     */
+    public function getAllUsers(): PromiseInterface|Response
+    {
+        $reqData = [
+            'jsonrpc' => '2.0',
+            'method' => 'getAllUsers',
+            'id' => time()
+        ];
+        $response = $this->post($reqData);
+        if ($response->failed()) {
+            $response->throw()->json();
+        }
+        return $response;
+    }
+
+    /**
      * Group Methods
      */
 
@@ -123,6 +141,26 @@ trait kanboardTrait
             'jsonrpc' => '2.0',
             'method' => 'getAllGroups',
             'id' => time()
+        ];
+        $response = $this->post($reqData);
+        if ($response->failed()) {
+            $response->throw()->json();
+        }
+        return $response;
+    }
+
+    /**
+     * @param $groupId
+     * @return PromiseInterface|Response
+     * @throws RequestException
+     */
+    public function getGroupMembers($groupId): PromiseInterface|Response
+    {
+        $reqData = [
+            'jsonrpc' => '2.0',
+            'method' => 'getGroupMembers',
+            'id' => time(),
+            'params' => [$groupId]
         ];
         $response = $this->post($reqData);
         if ($response->failed()) {
@@ -175,6 +213,29 @@ trait kanboardTrait
             'method' => 'createCategory',
             'id' => time(),
             'params' => ['name' => $name, 'project_id' => $projectId]
+        ];
+
+        $response = $this->post($reqData);
+
+        if ($response->failed()) {
+            $response->throw()->json();
+        }
+
+        return $response;
+    }
+
+    /**
+     * @param $projectId
+     * @return PromiseInterface|Response
+     * @throws RequestException
+     */
+    public function getAllCategories($projectId): PromiseInterface|Response
+    {
+        $reqData = [
+            'jsonrpc' => '2.0',
+            'method' => 'getAllCategories',
+            'id' => time(),
+            'params' => ['project_id' => $projectId]
         ];
 
         $response = $this->post($reqData);
@@ -316,6 +377,125 @@ trait kanboardTrait
             'method' => 'removeColumn',
             'id' => time(),
             'params' => [$columnId]
+        ];
+        $response = $this->post($reqData);
+        if ($response->failed()) {
+            $response->throw()->json();
+        }
+        return $response;
+    }
+
+    /**
+     * Project Tasks Methods
+     */
+
+    /**
+     * @param $data
+     * @return PromiseInterface|Response
+     * @throws RequestException
+     */
+    public function createTask($data): PromiseInterface|Response
+    {
+        $reqData = [
+            'jsonrpc' => '2.0',
+            'method' => 'createTask',
+            'id' => time(),
+            'params' => [
+                'title' => $data['name'],
+                'project_id' => $data['project_id'],
+                'owner_id' => $data['owner_id'],
+                'creator_id' => $data['creator_id'],
+                'date_due' => $data['end_date'],
+                'date_started' => $data['start_date'] ?? null,
+                'description' => $data['description'] ?? null,
+                'category_id' => $data['category_id'],
+                'column_id' => $data['column_id'],
+                'time_estimated' => $data['time_estimate']
+            ]
+        ];
+        $response = $this->post($reqData);
+        if ($response->failed()) {
+            $response->throw()->json();
+        }
+        return $response;
+    }
+
+    /**
+     * @param $task_id
+     * @param $name
+     * @param $description
+     * @param $category_id
+     * @param $time_estimated
+     * @return PromiseInterface|Response
+     * @throws RequestException
+     */
+    public function updateTask(
+        $task_id,
+        $name,
+        $description,
+        $category_id,
+        $time_estimated
+    ): PromiseInterface|Response {
+        $reqData = [
+            'jsonrpc' => '2.0',
+            'method' => 'updateTask',
+            'id' => time(),
+            'params' => [
+                'id' => $task_id,
+                'title' => $name,
+                'description' => $description,
+                'category_id' => $category_id,
+                'time_estimated' => $time_estimated
+            ]
+        ];
+        $response = $this->post($reqData);
+        if ($response->failed()) {
+            $response->throw()->json();
+        }
+        return $response;
+    }
+
+    /**
+     * @param $taskId
+     * @return PromiseInterface|Response
+     * @throws RequestException
+     */
+    public function getTask($taskId): PromiseInterface|Response
+    {
+        $reqData = [
+            'jsonrpc' => '2.0',
+            'method' => 'getTask',
+            'id' => time(),
+            'params' => [
+                'task_id' => $taskId
+            ]
+        ];
+        $response = $this->post($reqData);
+        if ($response->failed()) {
+            $response->throw()->json();
+        }
+        return $response;
+    }
+
+    /**
+     * @param $projectId
+     * @param $taskId
+     * @param $fileName
+     * @param $fileContent
+     * @return PromiseInterface|Response
+     * @throws RequestException
+     */
+    public function createTaskFile(
+        $projectId,
+        $taskId,
+        $fileName,
+        $fileContent
+    ): PromiseInterface|Response {
+        $reqData = [
+            'jsonrpc' => '2.0',
+            'method' => 'createTaskFile',
+            'id' => time(),
+            'params' => [$projectId, $taskId, $fileName, $fileContent]
         ];
         $response = $this->post($reqData);
         if ($response->failed()) {

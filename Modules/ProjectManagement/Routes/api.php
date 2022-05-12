@@ -1,10 +1,28 @@
 <?php
 
 use Modules\ProjectManagement\Http\Controllers\ProjectColumnsController;
+use Modules\ProjectManagement\Http\Controllers\ProjectManagementController;
+use Modules\ProjectManagement\Http\Controllers\ProjectTaskController;
 
 Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
     ->group(function () {
+        // Task Routes
+        Route::get('/projects/{project}/tasks', [
+            ProjectTaskController::class,
+            'index'
+        ])->name('projects.tasks.index');
+
+        Route::post('/projects/{project}/tasks', [
+            ProjectTaskController::class,
+            'store'
+        ])->name('projects.tasks.store');
+        Route::put('/projects/{project}/tasks/{id}', [
+            ProjectTaskController::class,
+            'update'
+        ])->name('projects.tasks.update');
+
+        // Columns Routes
         Route::get('/projects/{project}/columns', [
             ProjectColumnsController::class,
             'index'
@@ -25,5 +43,18 @@ Route::middleware(['auth:sanctum', 'json.response'])
             ProjectColumnsController::class,
             'changePosition'
         ])->name('projects.columns.changePosition');
+
+        // Project Categories
+        Route::get('/projects/{project}/categories', [
+            ProjectManagementController::class,
+            'categoriesIndex'
+        ])->name('projects.categories.index');
+
+        // Project Group students
+        Route::get('/projects/{project}/group/students', [
+            ProjectManagementController::class,
+            'groupStudentsIndex'
+        ])->name('projects.group.students.index');
+
         Route::apiResource('projects', 'ProjectManagementController');
     });
