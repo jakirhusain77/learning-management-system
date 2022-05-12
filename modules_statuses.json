@@ -39,5 +39,6 @@
     "ProjectManagement": true,
     "StudentProfile": true,
     "StudentDashboard": true,
-    "StudentClasses": true
+    "StudentClasses": true,
+    "StudentMyCourses": true
 }

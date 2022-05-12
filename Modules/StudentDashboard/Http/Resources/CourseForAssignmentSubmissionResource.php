@@ -8,6 +8,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use JsonSerializable;
 use Modules\Assignment\Entities\Assignment;
+use Modules\StudentMyCourses\Http\Controllers\StudentMyCoursesController;
 
 class CourseForAssignmentSubmissionResource extends JsonResource
 {
@@ -36,15 +37,8 @@ class CourseForAssignmentSubmissionResource extends JsonResource
             ),
             'course' => $this->course->only('id', 'course_name'),
             'batch' => $this->batch->only('id', 'batch_date'),
-            'total_exercises' => $this->course->assignments->count(),
-            'witten_exercises' => $this->course->assignments
-                ->where('assignment_type', '=', Assignment::TYPE_WRITTEN)
-                ->count(),
-            'subjective_exercises' => $this->course->assignments
-                ->where('assignment_type', '=', Assignment::TYPE_SUBJECTIVE)
-                ->count(),
-            'witten_exercises_completed' => 0,
-            'subjective_exercises_completed' => 0
+            'exercises_details' =>app(StudentMyCoursesController::class)->exerciseCalculation($this->id),
+
         ];
     }
 }
