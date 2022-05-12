@@ -45,6 +45,8 @@ class ClassController extends Controller
      */
     public function store(StoreClassRequest $request): mixed
     {
+
+        $courses =$batches = [];
         $zoom_uid = DB::select('select user_id from zoom_users where id = ' . $request->zoom_account_id);
 
         $start_time =  date('Y-m-d H:i:s',strtotime($request->class_start));
