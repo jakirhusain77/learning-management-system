@@ -72,10 +72,11 @@ class ClassController extends Controller
                 statusCode: 403
             );
         }
-
-        foreach($request->data as $val){
-            $courses[] = $val['course_arr'];
-            $batches[] = $val['batch_arr'];
+        if($request->data){
+            foreach($request->data as $val){
+                $courses[] = $val['course_arr'];
+                $batches[] = $val['batch_arr'];
+            }
         }
 
         $class = DB::transaction(function () use ($request,$zoom_uid,$courses,$batches) {
@@ -152,23 +153,24 @@ class ClassController extends Controller
                     $occurrence->csat_link = "http://lsap.lawsikho.in/class-csat/".base64_encode($class->id);
                     $occurrence->zoom_sync = "pending";
                     $occurrence->save(); 
-
-                    foreach($courses as $key => $course){
-                        foreach($batches[$key] as $batch){
-                            $students = Enrollment::query()
-                                    ->select('student_id')
-                                    ->where('course_id',$course)
-                                    ->where('batch_id',$batch)
-                                    ->get();
-                            foreach($students->toArray() as $student){
-                               $participants = new ClassParticipants();
-                               $participants->student_id = $student['student_id'];
-                               $participants->class_occurrance_date_id = $occurrence->id;
-                               $participants->zoom_meetng_id = $zoom_meet_det['id'];
-                               $participants->zoom_user_id = $request->zoom_account_id;
-                               $participants->save();
+                    if($request->data){
+                        foreach($courses as $key => $course){
+                            foreach($batches[$key] as $batch){
+                                $students = Enrollment::query()
+                                        ->select('student_id')
+                                        ->where('course_id',$course)
+                                        ->where('batch_id',$batch)
+                                        ->get();
+                                foreach($students->toArray() as $student){
+                                $participants = new ClassParticipants();
+                                $participants->student_id = $student['student_id'];
+                                $participants->class_occurrance_date_id = $occurrence->id;
+                                $participants->zoom_meetng_id = $zoom_meet_det['id'];
+                                $participants->zoom_user_id = $request->zoom_account_id;
+                                $participants->save();
+                                }
+                                
                             }
-                            
                         }
                     }
 
@@ -185,39 +187,42 @@ class ClassController extends Controller
                 $occurrence->zoom_sync = "pending";
                 $occurrence->save(); 
 
-                foreach($courses as $key => $course){
-                    foreach($batches[$key] as $batch){
-                        $students = Enrollment::query()
-                                ->select('student_id')
-                                ->where('course_id',$course)
-                                ->where('batch_id',$batch)
-                                ->get();
-                        foreach($students->toArray() as $student){
-                            $participants = new ClassParticipants();
-                            $participants->student_id = $student['student_id'];
-                            $participants->class_occurrance_date_id = $occurrence->id;
-                            $participants->zoom_meetng_id = $zoom_meet_det['id'];
-                            $participants->zoom_user_id = $request->zoom_account_id;
-                            $participants->save();
+                if($request->data){
+                    foreach($courses as $key => $course){
+                        foreach($batches[$key] as $batch){
+                            $students = Enrollment::query()
+                                    ->select('student_id')
+                                    ->where('course_id',$course)
+                                    ->where('batch_id',$batch)
+                                    ->get();
+                            foreach($students->toArray() as $student){
+                                $participants = new ClassParticipants();
+                                $participants->student_id = $student['student_id'];
+                                $participants->class_occurrance_date_id = $occurrence->id;
+                                $participants->zoom_meetng_id = $zoom_meet_det['id'];
+                                $participants->zoom_user_id = $request->zoom_account_id;
+                                $participants->save();
+                            }
+                            
                         }
-                        
                     }
                 }
             }
+            if($request->data){
+                foreach($courses as $key => $val){
+                    $course = new ClassCourseMapping();
+                    $course->class_id = $class->id;
+                    $course->course_id = $val;
+                    $course->save();
 
-            foreach($courses as $key => $val){
-                $course = new ClassCourseMapping();
-                $course->class_id = $class->id;
-                $course->course_id = $val;
-                $course->save();
-
-                foreach($batches[$key] as $batch_val){
-                    $batch = new ClassCourseBatch();
-                    $batch->class_course_mapping_id = $course->id;
-                    $batch->batch_id = $batch_val;
-                    $batch->save();
-                }
-            } 
+                    foreach($batches[$key] as $batch_val){
+                        $batch = new ClassCourseBatch();
+                        $batch->class_course_mapping_id = $course->id;
+                        $batch->batch_id = $batch_val;
+                        $batch->save();
+                    }
+                } 
+            }
 
             if($request->package_id){
                 $package = new ClassPackage();
@@ -231,7 +236,9 @@ class ClassController extends Controller
                 $expert->class_id = $class->id;
                 $expert->expert_name = $val;
                 $expert->expert_email = $request->expert_email[$key];
-                $expert->linkedin = $request->expert_linkedin[$key];
+                if($request->expert_linkedin[$key]){
+                    $expert->linkedin = $request->expert_linkedin[$key];
+                }
                 $expert->save(); 
             }
 
@@ -240,7 +247,9 @@ class ClassController extends Controller
                 $host->class_id = $class->id;
                 $host->host_name = $val;
                 $host->host_email = $request->host_email[$key];
-                $host->linkedin = $request->host_linkedin[$key];
+                if($request->host_linkedin[$key]){
+                    $host->linkedin = $request->host_linkedin[$key];
+                }
                 $host->save(); 
             }
 
