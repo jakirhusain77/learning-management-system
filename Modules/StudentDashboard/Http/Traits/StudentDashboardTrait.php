@@ -13,21 +13,39 @@ use Modules\Result\Entities\Result;
 use Modules\Result\Entities\ResultExerciseScore;
 use Modules\Student\Entities\Student;
 use Modules\StudentAssignment\Entities\StudentAssignment;
+use Modules\StudentDashboard\Http\Resources\CourseForAssignmentSubmissionResource;
+use Modules\StudentDashboard\Http\Resources\LatestAssignmentResource;
+use Modules\StudentDashboard\Http\Resources\LatestFiveClassResourse;
 use Modules\StudentDashboard\Http\Resources\TopperListResource;
+use Modules\StudentDashboard\Repositories\Interfaces\StudentDashboardRepositoryInterface;
 use Modules\StudentProfile\Repositories\Interfaces\StudentProfileRepositoryInterface;
 use Throwable;
 use DB;
 
-use Modules\StudentDashboard\Repositories\Interfaces\StudentDashboardInterface;
 
 trait StudentDashboardTrait
 {
-    private StudentDashboardInterface $studentDashboardRepo;
 
-    public function __construct(
-        StudentDashboardInterface $studentDashboardRepo
-    ) {
+    private StudentDashboardRepositoryInterface $studentDashboardRepo;
+
+    public function __construct(StudentDashboardRepositoryInterface $studentDashboardRepo)
+    {
         $this->studentDashboardRepo = $studentDashboardRepo;
+    }
+   
+    public function getLatestFivePendingAssignment()
+    {
+        return LatestAssignmentResource::collection($this->studentDashboardRepo->getPendingAssignmentLatestFive(auth()->user()->id));
+    }
+
+    public function getLatestFiveClass()
+    {
+        return LatestFiveClassResourse::collection($this->studentDashboardRepo->getLatestFiveClass(auth()->user()->id));
+    }
+
+    public function coursesForAssignmentSubmission()
+    {
+        return CourseForAssignmentSubmissionResource::collection($this->studentDashboardRepo->getCourseAssignmentSubmission(auth()->user()->id));
     }
 
     public function check_enrollment(Enrollment $enrollment)
