@@ -1,0 +1,21 @@
+<?php
+
+
+use Modules\StudentFrontendEnrollment\Http\Controllers\StudentFrontendEnrollmentController;
+
+Route::middleware(['auth:student', 'json.response'])
+    ->prefix('v1')
+    ->group(function () {
+        Route::get('/course-faqs-student/{enrollment}',[
+            StudentFrontendEnrollmentController::class,
+            'course_faqs'
+        ])->name('course_faqs');
+        Route::get('/topper-list-student/{enrollment}',[
+            StudentFrontendEnrollmentController::class,
+            'topper_list'
+        ])->name('topper_list');
+        Route::get('/result-listing/{enrollment}',[
+            StudentFrontendEnrollmentController::class,
+            'result_listing'
+        ])->name('result_listing');
+    });

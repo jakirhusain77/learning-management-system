@@ -43,13 +43,26 @@ interface StudentDashboardRepositoryInterface
         array $relations = []
     ): mixed;
 
-     /**
-     * @param array|string[] $columns
+    /**
+     * @param $enrollment_id
+     * @param array $columns
      * @param array $relations
-     * @param int $count
      * @return mixed
      */
     public function getTopperData(
+        $enrollment_id,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
+
+    /**
+     * @param $enrollment_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getCurrentStudentData(
+        $enrollment_id,
         array $columns = ['*'],
         array $relations = []
     ): mixed;

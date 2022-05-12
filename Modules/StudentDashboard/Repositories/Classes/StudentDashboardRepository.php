@@ -4,6 +4,7 @@ namespace Modules\StudentDashboard\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
 use Carbon\Carbon;
+use DB;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -110,19 +111,62 @@ class StudentDashboardRepository extends BaseRepository implements
     }
 
      /**
-     * @param array|string[] $columns
+     * @param $student_id
+     * @param array $columns
      * @param array $relations
-     * @param int $count
      * @return mixed
      */
     public function getTopperData(
+        $enrollment_id,
         array $columns = ['*'],
         array $relations = []
     ): mixed {
-        return $this->model
-            ::query()
-            ->where('id', auth('student')->user()->id)
-            ->get();
+        $enroll = Enrollment::find($enrollment_id);
+        $results = Enrollment
+                    ::query()
+                        ->join('students','students.id','enrollments.student_id')
+                        ->join('courses','courses.id','enrollments.course_id')
+                        ->join('course_batches','course_batches.id','enrollments.batch_id')
+                        ->join('student_assignments','enrollments.id','student_assignments.enrollment_id')
+                        ->join('results','results.assignment_id','student_assignments.id')
+                        ->join('result_exercise_scores','result_exercise_scores.result_id','results.id')
+                        ->select('enrollments.id','students.full_name','courses.course_name','course_batches.batch_date',DB::raw('sum(result_exercise_scores.obtain_marks) as sum'), DB::raw('count(result_exercise_scores.obtain_marks) as count'))
+                        ->groupBy('enrollments.id')
+                        ->orderBy('sum', 'DESC')
+                        ->where('enrollments.course_id',$enroll->course_id)
+                        ->where('enrollments.batch_id',$enroll->batch_id)
+                        ->get();
+        return $results;
+    }
+
+    /**
+     * @param $student_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getCurrentStudentData(
+        $enrollment_id,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed {
+        $enroll = Enrollment::find($enrollment_id);
+        $results = Enrollment
+                    ::query()
+                        ->join('students','students.id','enrollments.student_id')
+                        ->join('courses','courses.id','enrollments.course_id')
+                        ->join('course_batches','course_batches.id','enrollments.batch_id')
+                        ->join('student_assignments','enrollments.id','student_assignments.enrollment_id')
+                        ->join('results','results.assignment_id','student_assignments.id')
+                        ->join('result_exercise_scores','result_exercise_scores.result_id','results.id')
+                        ->select(DB::raw('sum(result_exercise_scores.obtain_marks) as sum'))
+                        ->groupBy('enrollments.id')
+                        ->orderBy('sum', 'DESC')
+                        ->where('enrollments.course_id',$enroll->course_id)
+                        ->where('enrollments.batch_id',$enroll->batch_id)
+                        ->where('enrollments.student_id',auth('student')->user()->id)
+                        ->first();
+        return $results;
     }
 
     /**

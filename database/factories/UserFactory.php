@@ -32,6 +32,7 @@ class UserFactory extends Factory
             'phone' => $this->faker->phoneNumber(),
             'status' => $this->faker->numberBetween(0, 2),
             'email' => $this->faker->unique()->safeEmail(),
+            'kanboard_id' => 65,
             'calendly_link' => $this->faker->unique()->url(),
             'email_verified_at' => now(),
             'password' =>
