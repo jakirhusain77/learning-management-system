@@ -10,8 +10,9 @@ class StoreClassRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'course_id' => 'array|required|exists:courses,id',
-            'batch_id' => 'array|required|exists:course_batches,id',
+            'data' => ['required_without:package_id', 'array'],
+            'data.*.course_arr' => ['required_with:data', 'exists:courses,id'],
+            'data.*.batch_arr' => ['array','required_with:data', 'exists:course_batches,id'],
             'package_id' => 'nullable|exists:packages,id',
             'type' => 'required|array',
             'topic' => 'required|array',
@@ -19,10 +20,10 @@ class StoreClassRequest extends FormRequest
             'class_start' => 'required',
             'expert_name' =>'required|array',
             'expert_email' =>'required|array',
-            'expert_linkedin' =>'required|array',
-            'host_name' =>'required|array',
-            'host_email' =>'required|array',
-            'host_linkedin' =>'required|array',
+            'expert_linkedin' =>'array',
+            'host_name' =>'array|required',
+            'host_email' =>'array|required',
+            'host_linkedin' =>'array',
             'reading' => 'required',
             'duration' =>'required',
             'password' => 'required',

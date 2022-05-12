@@ -42,4 +42,31 @@ trait ProjectTrait
             });
         }
     }
+
+    /**
+     * @param Project $project
+     * @return JsonResponse
+     * @throws RequestException
+     */
+    public function categoriesIndex(Project $project): JsonResponse
+    {
+        return apiResponse([
+            'project_categories' => $this->getAllCategories(
+                $project->kan_project_id
+            )->json('result')
+        ]);
+    }
+
+    /**
+     * @param Project $project
+     * @return JsonResponse
+     * @throws RequestException
+     */
+    public function groupStudentsIndex(Project $project): JsonResponse
+    {
+        $response = $this->getGroupMembers($project->kan_group_id);
+        return apiResponse([
+            'members' => $response->json('result')
+        ]);
+    }
 }

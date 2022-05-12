@@ -41,7 +41,7 @@ class ClassResource extends JsonResource
             "packages" => ClassPackageResource::make($this->classPackage),
             "expert" => ClassExpertResource::collection($this->classExpert),
             "host" => ClassHostResource::collection($this->classHost),
-            "topic & type" => ClassTopicAndTypeResource::collection($this->classTopicAndType)
+            "topic_and_type" => ClassTopicAndTypeResource::collection($this->classTopicAndType)
         ];
     }
 }
