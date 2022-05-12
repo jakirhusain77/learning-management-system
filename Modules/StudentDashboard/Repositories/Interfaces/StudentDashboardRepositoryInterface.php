@@ -54,4 +54,16 @@ interface StudentDashboardRepositoryInterface
         array $relations = []
     ): mixed;
 
+    /**
+     * @param $student_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getCoursesListForDropdown(
+        $student_id,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
+
 }

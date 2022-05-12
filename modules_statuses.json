@@ -38,5 +38,6 @@
     "StudentAuth": true,
     "ProjectManagement": true,
     "StudentProfile": true,
-    "StudentDashboard": true
+    "StudentDashboard": true,
+    "StudentClasses": true
 }

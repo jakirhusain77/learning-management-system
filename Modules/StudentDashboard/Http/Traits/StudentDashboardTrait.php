@@ -48,6 +48,11 @@ trait StudentDashboardTrait
         return CourseForAssignmentSubmissionResource::collection($this->studentDashboardRepo->getCourseAssignmentSubmission(auth()->user()->id));
     }
 
+    public function getCoursesListForDropdown()
+    {
+        return $this->studentDashboardRepo->getCoursesListForDropdown(auth()->user()->id);
+    }
+
     public function check_enrollment(Enrollment $enrollment)
     {
         $enroll = Enrollment::find($enrollment->id);
