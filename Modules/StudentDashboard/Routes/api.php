@@ -31,8 +31,4 @@ Route::middleware(['auth:student', 'json.response'])
             StudentDashboardController::class,
             'check_enrollment'
         ])->name('check_enrollment');
-        Route::get('/course-faqs/{enrollment}',[
-            CourseAssignmentController::class,
-            'course_faqs'
-        ])->name('course_faqs');
     });

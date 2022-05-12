@@ -63,37 +63,10 @@ trait StudentDashboardTrait
      */
     public function topperlist(Enrollment $enrollment): mixed
     {
-        $enroll = Enrollment::find($enrollment->id);
-        $results = Enrollment
-                    ::query()
-                        ->join('students','students.id','enrollments.student_id')
-                        ->join('courses','courses.id','enrollments.course_id')
-                        ->join('course_batches','course_batches.id','enrollments.batch_id')
-                        ->join('student_assignments','enrollments.id','student_assignments.enrollment_id')
-                        ->join('results','results.assignment_id','student_assignments.id')
-                        ->join('result_exercise_scores','result_exercise_scores.result_id','results.id')
-                        ->select('enrollments.id','students.full_name','courses.course_name','course_batches.batch_date',DB::raw('sum(result_exercise_scores.obtain_marks) as sum'))
-                        ->groupBy('enrollments.id')
-                        ->orderBy('sum', 'DESC')
-                        ->where('enrollments.course_id',$enroll->course_id)
-                        ->where('enrollments.batch_id',$enroll->batch_id)
-                        ->get();
+        $results = $this->studentDashboardRepo->getTopperData($enrollment->id);
+        return $results;
         
-        $my_result = Enrollment
-                    ::query()
-                        ->join('students','students.id','enrollments.student_id')
-                        ->join('courses','courses.id','enrollments.course_id')
-                        ->join('course_batches','course_batches.id','enrollments.batch_id')
-                        ->join('student_assignments','enrollments.id','student_assignments.enrollment_id')
-                        ->join('results','results.assignment_id','student_assignments.id')
-                        ->join('result_exercise_scores','result_exercise_scores.result_id','results.id')
-                        ->select(DB::raw('sum(result_exercise_scores.obtain_marks) as sum'))
-                        ->groupBy('enrollments.id')
-                        ->orderBy('sum', 'DESC')
-                        ->where('enrollments.course_id',$enroll->course_id)
-                        ->where('enrollments.batch_id',$enroll->batch_id)
-                        ->where('enrollments.student_id',auth('student')->user()->id)
-                        ->first();
+        $my_result = $this->studentDashboardRepo->getCurrentStudentData($enrollment->id);
 
         if(!empty($my_result)){
             for($i=0;$i<count($results);$i++){
@@ -105,8 +78,7 @@ trait StudentDashboardTrait
             $pos = null;
         }
         
-        
-         return [
+        return [
             'students' => $results,
             'my_pos'   => $pos
         ];
