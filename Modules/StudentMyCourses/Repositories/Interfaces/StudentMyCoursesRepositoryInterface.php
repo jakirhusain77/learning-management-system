@@ -68,4 +68,33 @@ interface StudentMyCoursesRepositoryInterface
         array $relations = []
     ): mixed;
 
+
+    /**
+     * @param $student_id
+     * @param $package_id
+     * @param array $columns
+     * @param array $relations
+     * @return LengthAwarePaginator
+     */
+    public function getAllPackageEnrollments(
+        $student_id,
+        $package_id,
+        array $columns = ['*'],
+        array $relations = [],
+        $count = 15
+    ): LengthAwarePaginator;
+
+    /**
+     * @param $enrollment_id
+     * @param array $columns
+     * @param array $relations
+     * @return LengthAwarePaginator
+     */
+    public function getAllAsignments(
+        $enrollment_id,
+        array $columns = ['*'],
+        array $relations = [],
+        $count = 15
+    ): LengthAwarePaginator;
+
 }
