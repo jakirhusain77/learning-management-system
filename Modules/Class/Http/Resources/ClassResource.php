@@ -23,7 +23,6 @@ class ClassResource extends JsonResource
                     'updated_at',
                     'created_by',
                     'updated_by',
-                    'updated_by',
                 ])
             ),
             'zoom_account_details' => ZoomUsers::query()->where('id',$this->zoom_account)->get(['first_name','last_name','email']),
