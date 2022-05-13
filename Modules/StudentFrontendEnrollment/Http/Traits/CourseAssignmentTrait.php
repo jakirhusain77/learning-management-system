@@ -8,8 +8,11 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\Enrollment\Entities\Enrollment;
 use Throwable;
 use DB;
+use Illuminate\Http\Request;
 use Modules\Course\Entities\Course;
 use Modules\CourseFaq\Entities\CourseFaq;
+use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
+use Modules\EvaluatorCSAT\Entities\EvaluatorCSATFormReasonMaping;
 use Modules\StudentFrontendEnrollment\Http\Resources\CourseResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\ResultResource;
 use Modules\StudentFrontendEnrollment\Repositories\Interfaces\StudentFrontendEnrollmentRepositoryInterface;
@@ -96,6 +99,39 @@ trait CourseAssignmentTrait
         // ->where('enrollments.student_id', $enrollment->student_id)
         // ->get();
         // return $result_listing;
+    }
+
+    public function submit_evaluation(Request $request)
+    {
+        // return $request->reason_id;
+
+        DB::transaction(function () use ($request){
+            // table => 'evaluator_csat_form'
+            $evaluatorcsatform = new EvaluatorCSATForm();
+            $evaluatorcsatform->student_id = $request->student_id;
+            $evaluatorcsatform->result_id = $request->result_id;
+            $evaluatorcsatform->evaluator_id = $request->evaluator_id;
+            $evaluatorcsatform->rating = $request->rating;
+            $evaluatorcsatform->comment = $request->comment;
+            $evaluatorcsatform->status = $request->status;
+            $evaluatorcsatform->other_option = $request->other_option ? $request->other_option : null;
+            $evaluatorcsatform->save();
+
+            $csat_id = $evaluatorcsatform->id;
+
+            $reason_id = $request->reason_id;
+            // $reason_id = explode(",", $request->reason_id);
+
+            for($i=0;$i<count($reason_id);$i++){
+                // table => 'evaluator_csat_form_reason_maping'
+                $evaluatorcsatformreasonmapping = new EvaluatorCSATFormReasonMaping();
+                $evaluatorcsatformreasonmapping->csat_id = $csat_id;
+                $evaluatorcsatformreasonmapping->reason_id = $reason_id[$i];
+                $evaluatorcsatformreasonmapping->save();
+            }
+        });
+
+        return apiResponse([], 'Submitted');
     }
 
 }

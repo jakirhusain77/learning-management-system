@@ -18,4 +18,8 @@ Route::middleware(['auth:student', 'json.response'])
             StudentFrontendEnrollmentController::class,
             'result_listing'
         ])->name('result_listing');
+        Route::post('/submit-evaluation', [
+            StudentFrontendEnrollmentController::class,
+            'submit_evaluation'
+        ])->name('submit_evaluation');
     });
