@@ -191,7 +191,6 @@ trait StudentDashboardTrait
     public function topperlist(Enrollment $enrollment): mixed
     {
         $results = $this->studentDashboardRepo->getTopperData($enrollment->id);
-        return $results;
         
         $my_result = $this->studentDashboardRepo->getCurrentStudentData($enrollment->id);
 
