@@ -31,10 +31,10 @@ class UpdateClassRequest extends FormRequest
 
             'reccurence_type' => 'nullable|in:1,2,3',
             'repeat_interval' =>'nullable|integer',
-            'weekly_days' => 'nullable|in:1,2,3,4,5,6,7',
-            'monthly_days' => 'nullable|integer',
+            'weekly_days' => 'nullable',
+            'monthly_day' => 'nullable|integer',
             'monthly_week' => 'nullable|in:1,2,3,4,-1',
-            'monthly_week_day' => 'nullable|in:1,2,3,4,5,6,7',
+            'monthly_week_day' => 'nullable',
 
             'class_end' => 'required_without:end_times',
             'end_times' => 'required_without:class_end|integer'

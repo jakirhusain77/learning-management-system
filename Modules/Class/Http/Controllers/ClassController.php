@@ -112,7 +112,7 @@ class ClassController extends Controller
                     'type'=> $request->reccurence_type,
                     'repeat_interval'=> $request->repeat_interval ?? null,
                     'weekly_days'=> $request->weekly_days ?? null,
-                    'monthly_day'=> $request->monthly_days ?? null,
+                    'monthly_day'=> $request->monthly_day ?? null,
                     'monthly_week'=> $request->monthly_week ?? null,
                     'monthly_week_day'=> $request->monthly_week_day ?? null,
                     $key => $val
@@ -371,7 +371,7 @@ class ClassController extends Controller
                     'type'=> $request->reccurence_type,
                     'repeat_interval'=> $request->repeat_interval ?? null,
                     'weekly_days'=> $request->weekly_days ?? null,
-                    'monthly_day'=> $request->monthly_days ?? null,
+                    'monthly_day'=> $request->monthly_day ?? null,
                     'monthly_week'=> $request->monthly_week ?? null,
                     'monthly_week_day'=> $request->monthly_week_day ?? null,
                     $key => $val
