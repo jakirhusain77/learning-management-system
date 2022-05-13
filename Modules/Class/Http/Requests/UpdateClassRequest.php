@@ -26,7 +26,7 @@ class UpdateClassRequest extends FormRequest
 
             'host_video' => 'nullable|integer',
             'mute_upon_entry' => 'nullable|integer',
-            'auto_recording' => 'nullable|in:local,cloud',
+            'auto_recording' => 'nullable|in:local,cloud,none',
             'class_type' => 'required|in:8,2',
 
             'reccurence_type' => 'nullable|in:1,2,3',
