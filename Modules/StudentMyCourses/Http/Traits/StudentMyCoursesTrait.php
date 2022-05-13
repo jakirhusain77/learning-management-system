@@ -3,8 +3,10 @@
 namespace Modules\StudentMyCourses\Http\Traits;
 
 use Modules\Assignment\Entities\Assignment;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
+use Modules\StudentAssignment\Http\Resources\StudentAssignmentResource;
 use Modules\StudentDashboard\Http\Resources\LatestAssignmentResource;
 use Modules\StudentMyCourses\Http\Resources\AllEnrollmentListingResource;
 use Modules\StudentMyCourses\Repositories\Interfaces\StudentMyCoursesRepositoryInterface;
@@ -24,20 +26,12 @@ trait StudentMyCoursesTrait
 
     public function getAllEnrollments()
     {
-        return AllEnrollmentListingResource::collection( $this->studentMyCoursesRepo->getAllEnrollments(auth()->user()->id));
+        return AllEnrollmentListingResource::collection($this->studentMyCoursesRepo->getAllEnrollments(auth()->user()->id));
     }
 
 
     public function exerciseCalculation($enrollment_id)
     {
-        // $enrollment = $this->enrollmentRepo->findById($enrollment_id);
-
-        // $data[0] = $this->studentMyCoursesRepo->getTotalWrittenExercise($enrollment_id);
-        // $data[2] = $this->studentMyCoursesRepo->getTotalSubjectiveExercise($enrollment_id);
-        // $data[3] = $this->studentMyCoursesRepo->getSubmittedWrittenExercise($enrollment_id);
-        // $data[4] = $this->studentMyCoursesRepo->getSubmittedSubjectiveExercise($enrollment_id);
-
-
         $data['total_writing_assignment'] = $this->studentMyCoursesRepo->getTotalWrittenExercise($enrollment_id);
         $data['total_submitted_writing_assignment'] = $this->studentMyCoursesRepo->getSubmittedWrittenExercise($enrollment_id);;
 
@@ -57,5 +51,15 @@ trait StudentMyCoursesTrait
 
         return $data;
 
+    }
+
+    public function getEnrollmentRelatedToPackage($package_id)
+    {
+        return AllEnrollmentListingResource::collection($this->studentMyCoursesRepo->getAllPackageEnrollments(auth()->user()->id,$package_id));
+    }
+
+    public function getAssignmentsRelatedToEnrollment(Enrollment $enrollment)
+    {
+        return StudentAssignmentResource::collection($this->studentMyCoursesRepo->getAllAsignments($enrollment->id));
     }
 }

@@ -66,6 +66,55 @@ StudentMyCoursesRepositoryInterface
     }
 
     /**
+     * @param $enrollment_id
+     * @param array $columns
+     * @param array $relations
+     * @return LengthAwarePaginator
+     */
+    public function getAllAsignments(
+        $enrollment_id,
+        array $columns = ['*'],
+        array $relations = [],
+        $count = 15
+    ): LengthAwarePaginator{
+        return $this->studentAssignmentModel::query()
+                    ->whereRelation(
+                        'enrollment',
+                            fn(Builder $builder) => $builder->where(
+                                'id',
+                                $enrollment_id
+                        )
+                    )
+                    ->whereRelation(
+                        'enrollment',
+                            fn(Builder $builder) => $builder->where('status',Enrollment::ACTIVE)
+                    )
+                    ->paginate($count,$columns);
+    }
+
+    /**
+     * @param $student_id
+     * @param $package_id
+     * @param array $columns
+     * @param array $relations
+     * @return LengthAwarePaginator
+     */
+    public function getAllPackageEnrollments(
+        $student_id,
+        $package_id,
+        array $columns = ['*'],
+        array $relations = [],
+        $count = 15
+    ): LengthAwarePaginator{
+        return $this->enrollmentModel::query()
+                ->where('student_id',$student_id)
+                ->where('status',Enrollment::ACTIVE)
+                ->where('package_id',$package_id)
+                ->latest()
+                ->paginate($count,$columns);
+    }
+
+    /**
      * @param $enrolment_id
      * @param array $columns
      * @param array $relations

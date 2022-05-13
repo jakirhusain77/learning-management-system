@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\Result\Entities\CourseFeaturedAssignmentMapping;
 use Modules\Result\Entities\Result;
 use Modules\StudentAssignment\Database\factories\StudentAssignmentFactory;
 use Spatie\MediaLibrary\HasMedia;
@@ -85,6 +86,9 @@ class StudentAssignment extends Model implements HasMedia
      */
     public function courseFeaturedAssignmentMapping(): HasMany
     {
-        return $this->hasMany(CourseFeaturedAssignmentMapping::class, 'assignment_id');
+        return $this->hasMany(
+            CourseFeaturedAssignmentMapping::class,
+            'assignment_id'
+        );
     }
 }

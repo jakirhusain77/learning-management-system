@@ -11,5 +11,15 @@ Route::middleware(['auth:student', 'json.response'])
             'getAllEnrollments'
         ])->name('student-my-courses.get-all-enrollments');
 
+        Route::get('/student-my-courses/get-all-package-enrollments/{package_id}', [
+            StudentMyCoursesController::class,
+            'getEnrollmentRelatedToPackage'
+        ])->name('student-my-courses.get-all-package-enrollments');
+
+        Route::get('/student-my-courses/get-assignments/{enrollment}', [
+            StudentMyCoursesController::class,
+            'getAssignmentsRelatedToEnrollment'
+        ])->name('student-my-courses.get-assignments');
+
         Route::apiResource('student-my-courses', 'StudentDashboardController');
     });

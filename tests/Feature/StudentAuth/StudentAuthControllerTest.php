@@ -15,11 +15,10 @@ class StudentAuthControllerTest extends TestCase
     {
         $user = Student::factory()->create();
 
-        $response = $this->post('api/v1/auth-student/login', [
-            'email' => $user->email,
+        $response = $this->post('api/v1/student/login', [
+            'userName' => $user->email,
             'password' => 'password'
         ]);
-
         
         $this->assertEquals($user->email, $response->json('data')['userInfo']['email']);
         $this->assertEquals(
@@ -34,7 +33,7 @@ class StudentAuthControllerTest extends TestCase
     {
         $user = Student::factory()->create();
 
-        $this->post('/login', [
+        $this->post('api/v1/student/login', [
             'email' => $user->email,
             'password' => 'wrong-password'
         ]);
