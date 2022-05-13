@@ -38,7 +38,7 @@ class ClassResource extends JsonResource
             'zoom_account_details' => ZoomUsers::query()->where('id',$this->zoom_account)->get(['first_name','last_name','email']),
             "occurrence" => $this->classOccurranceDate,
             "course" =>app(ClassCSATController::class)->getCourseBatch($this->classCourse),
-            "packages" => ClassPackageResource::make($this->classPackage),
+            "packages" => ClassPackageResource::collection($this->classPackage),
             "expert" => ClassExpertResource::collection($this->classExpert),
             "host" => ClassHostResource::collection($this->classHost),
             "topic_and_type" => ClassTopicAndTypeResource::collection($this->classTopicAndType)

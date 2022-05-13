@@ -17,11 +17,13 @@ class ClassPackageResource extends JsonResource
             $this->merge(
                 Arr::except(parent::toArray($request), [
                     'id',
+                    'package_id',
                     'class_id',
                     'created_at',
                     'updated_at'
-                ])
-            )
+                ]),
+            ),
+            'packages' => $this->package->only('id','name')
         ];
     }
 }
