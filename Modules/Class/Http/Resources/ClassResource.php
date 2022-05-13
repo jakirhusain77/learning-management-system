@@ -24,7 +24,6 @@ class ClassResource extends JsonResource
                     'zoom_start_url',
                     'zoom_account',
                     'zoom_uuid',
-                    'zoom_password',
                     'RecurrenceData',
                     'created_by',
                     'updated_by',
