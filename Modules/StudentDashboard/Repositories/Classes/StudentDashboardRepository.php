@@ -189,6 +189,23 @@ class StudentDashboardRepository extends BaseRepository implements
                 )
             )
             ->get(['id','course_name']);
-;
+    }
+
+    /**
+     * @param $student_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getPackageNameWithCourseCount(
+        $student_id,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed{
+        return $this->enrollmentModel::query()
+                ->where('student_id',$student_id)
+                ->where('status',Enrollment::ACTIVE)
+                ->where('package_id','!=',null)
+                ->get();
     }
 }

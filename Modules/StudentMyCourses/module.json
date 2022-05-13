@@ -1,0 +1,13 @@
+{
+    "name": "StudentMyCourses",
+    "alias": "studentmycourses",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\StudentMyCourses\\Providers\\StudentMyCoursesServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

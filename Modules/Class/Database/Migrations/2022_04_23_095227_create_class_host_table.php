@@ -21,7 +21,7 @@ class CreateClassHostTable extends Migration
                 ->cascadeOnDelete();
             $table->string('host_name');
             $table->string('host_email');
-            $table->string('linkedin');
+            $table->string('linkedin')->nullable();
             $table->timestamps();
         });
     }
