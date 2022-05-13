@@ -19,6 +19,34 @@ interface StudentFrontendEnrollmentRepositoryInterface
         array $relations = [],
         $count = 15
     ): LengthAwarePaginator;
+    
+    /**
+     * @param $course_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getAllFaqs(
+        $course_id,
+        array $columns = ['*'],
+        array $relations = [],
+        $count = 15
+    ): mixed;
+
+    /**
+     * @param $course_id
+     * @param $batch_id
+     * @param $student_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getResult(
+        $enrollment_id,
+        array $columns = ['*'],
+        array $relations = [],
+        $count = 15
+    ): mixed;
 
     /**
      * @param $enrolment_id

@@ -485,6 +485,12 @@ class StudentRepository extends BaseRepository implements
                         );
                 })
             )
+            ->when(
+                !is_null(request('is_active')) && request('is_active') == 1,
+                fn(Builder $builder) => $builder->where(
+                    'status', 1
+                )
+            )
             ->with($relations)
             ->latest();
     }
