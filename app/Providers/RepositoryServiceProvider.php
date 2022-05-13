@@ -132,6 +132,8 @@ use Modules\StudentProfile\Repositories\Classes\StudentProfileRepository;
 use Modules\StudentDashboard\Repositories\Interfaces\StudentDashboardInterface;
 use Modules\StudentMyCourses\Repositories\Classes\StudentMyCoursesRepository;
 use Modules\StudentMyCourses\Repositories\Interfaces\StudentMyCoursesRepositoryInterface;
+use Modules\StudentFrontendEnrollment\Repositories\Classes\StudentFrontendEnrollmentRepository;
+use Modules\StudentFrontendEnrollment\Repositories\Interfaces\StudentFrontendEnrollmentRepositoryInterface;
 
 class RepositoryServiceProvider extends ServiceProvider
 {
@@ -398,6 +400,11 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             StudentMyCoursesRepositoryInterface::class,
             StudentMyCoursesRepository::class
+        );
+
+        $this->app->bind(
+            StudentFrontendEnrollmentRepositoryInterface::class,
+            StudentFrontendEnrollmentRepository::class
         );
     }
 
