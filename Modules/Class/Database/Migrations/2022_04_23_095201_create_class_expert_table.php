@@ -21,7 +21,7 @@ class CreateClassExpertTable extends Migration
                 ->cascadeOnDelete();
             $table->string('expert_name');
             $table->string('expert_email');
-            $table->string('linkedin');
+            $table->string('linkedin')->nullable();
             $table->timestamps();
         });
     }

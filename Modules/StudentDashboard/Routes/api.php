@@ -31,6 +31,16 @@ Route::middleware(['auth:student', 'json.response'])
             'getCoursesListForDropdown'
         ])->name('student-dashboard.get-courses-list-for-dropdown');
 
+        Route::get('/student-dashboard/nps-survey-data/{enrollment}', [
+            StudentDashboardController::class,
+            'getSurveyData'
+        ])->name('student-dashboard.nps-survey-data');
+
+        Route::get('/student-dashboard/get-package-name-with-course-count', [
+            StudentDashboardController::class,
+            'getPackageNameWithCourseCount'
+        ])->name('student-dashboard.get-package-name-with-course-count');
+
         Route::get('/check-enrollment/{enrollment}', [
             StudentDashboardController::class,
             'check_enrollment'

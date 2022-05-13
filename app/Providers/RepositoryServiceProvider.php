@@ -130,6 +130,8 @@ use Modules\User\Repositories\RepositoryClasses\UserRepository;
 use Modules\StudentProfile\Repositories\Interfaces\StudentProfileRepositoryInterface;
 use Modules\StudentProfile\Repositories\Classes\StudentProfileRepository;
 use Modules\StudentDashboard\Repositories\Interfaces\StudentDashboardInterface;
+use Modules\StudentMyCourses\Repositories\Classes\StudentMyCoursesRepository;
+use Modules\StudentMyCourses\Repositories\Interfaces\StudentMyCoursesRepositoryInterface;
 
 class RepositoryServiceProvider extends ServiceProvider
 {
@@ -391,6 +393,11 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             StudentClassesRepositoryInterface::class,
             StudentClassesRepository::class
+        );
+
+        $this->app->bind(
+            StudentMyCoursesRepositoryInterface::class,
+            StudentMyCoursesRepository::class
         );
     }
 
