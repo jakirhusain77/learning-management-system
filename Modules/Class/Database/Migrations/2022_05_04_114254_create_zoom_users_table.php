@@ -17,11 +17,11 @@ class CreateZoomUsersTable extends Migration
         Schema::create('zoom_users', function (Blueprint $table) {
             $table->id();
             $table->string('first_name');
-            $table->string('last_name');
-            $table->string('email');
-            $table->string('user_id');
+            $table->string('last_name')->nullable();
+            $table->string('email')->nullable();
+            $table->string('user_id')->nullable();
             $table->tinyInteger('status')->default(ZoomUsers::ACTIVE);
-            $table->string('pmi');
+            $table->string('pmi')->nullable();
             $table->timestamps();
 
         });
