@@ -180,7 +180,7 @@ class ClassController extends Controller
                     if($request->package_id){
                         $students = Enrollment::query()
                             ->select('student_id')
-                            ->where('package_id',$request->package_id)
+                            ->whereIn('package_id',$request->package_id)
                             ->get();
                             foreach($students->toArray() as $student){
                                 $participants = new ClassParticipants();
@@ -229,7 +229,7 @@ class ClassController extends Controller
                 if($request->package_id){
                     $students = Enrollment::query()
                         ->select('student_id')
-                        ->where('package_id',$request->package_id)
+                        ->whereIn('package_id',$request->package_id)
                         ->get();
                         foreach($students->toArray() as $student){
                             $participants = new ClassParticipants();
@@ -258,10 +258,12 @@ class ClassController extends Controller
             }
 
             if($request->package_id){
-                $package = new ClassPackage();
-                $package->class_id = $class->id;
-                $package->package_id = $request->package_id;
-                $package->save();
+                foreach($request->package_id as $val){
+                    $package = new ClassPackage();
+                    $package->class_id = $class->id;
+                    $package->package_id = $val;
+                    $package->save();
+                }
             }
 
             foreach($request->expert_name as $key => $val){
@@ -316,7 +318,7 @@ class ClassController extends Controller
     ): mixed {
         $batch_ids = null;
         $courses = $class->classCourse()->get();
-        $package = $class->classPackage()->first();
+        $package = $class->classPackage()->get();
 
         if(!empty($courses->toArray())){
             foreach($courses as $key => $course){
@@ -451,20 +453,22 @@ class ClassController extends Controller
                     }
                   }
 
-                  if($package){
-                    $students = Enrollment::query()
-                                    ->select('student_id')
-                                    ->where('package_id',$package['package_id'])
-                                    ->get();
-                            foreach($students->toArray() as $student){
-                                $participants = new ClassParticipants();
-                                $participants->student_id = $student['student_id'];
-                                $participants->zoom_user_id = $class->zoom_account;
-                                $participants->class_occurrance_date_id = $occurrence->id;
-                                $participants->zoom_meetng_id = $update_class['id'];
-                                $participants->zoom_user_id = $request->zoom_account_id;
-                                $participants->save();
-                            }  
+                  if(!empty($package->toArray())){
+                   foreach($package->toArray() as $val){
+                        $students = Enrollment::query()
+                                        ->select('student_id')
+                                        ->where('package_id',$val['package_id'])
+                                        ->get();
+                        foreach($students->toArray() as $student){
+                            $participants = new ClassParticipants();
+                            $participants->student_id = $student['student_id'];
+                            $participants->zoom_user_id = $class->zoom_account;
+                            $participants->class_occurrance_date_id = $occurrence->id;
+                            $participants->zoom_meetng_id = $update_class['id'];
+                            $participants->zoom_user_id = $request->zoom_account_id;
+                            $participants->save();
+                        }  
+                    }
                   }
 
                 }
@@ -500,20 +504,22 @@ class ClassController extends Controller
                 }
               }
 
-              if($package){
-                $students = Enrollment::query()
-                                ->select('student_id')
-                                ->where('package_id',$package['package_id'])
-                                ->get();
-                        foreach($students->toArray() as $student){
-                            $participants = new ClassParticipants();
-                            $participants->student_id = $student['student_id'];
-                            $participants->zoom_user_id = $class->zoom_account;
-                            $participants->class_occurrance_date_id = $occurrence->id;
-                            $participants->zoom_meetng_id = $update_class['id'];
-                            $participants->zoom_user_id = $request->zoom_account_id;
-                            $participants->save();
-                        }  
+              if(!empty($package->toArray())){
+                foreach($package->toArray() as $val){
+                    $students = Enrollment::query()
+                                    ->select('student_id')
+                                    ->where('package_id',$val['package_id'])
+                                    ->get();
+                    foreach($students->toArray() as $student){
+                        $participants = new ClassParticipants();
+                        $participants->student_id = $student['student_id'];
+                        $participants->zoom_user_id = $class->zoom_account;
+                        $participants->class_occurrance_date_id = $occurrence->id;
+                        $participants->zoom_meetng_id = $update_class['id'];
+                        $participants->zoom_user_id = $request->zoom_account_id;
+                        $participants->save();
+                    }
+                } 
               }
           }
        
