@@ -13,14 +13,35 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'index'
         ])->name('projects.tasks.index');
 
+        Route::get('/projects/{project}/tasks/{id}', [
+            ProjectTaskController::class,
+            'show'
+        ])->name('projects.tasks.show');
+
         Route::post('/projects/{project}/tasks', [
             ProjectTaskController::class,
             'store'
         ])->name('projects.tasks.store');
-        Route::put('/projects/{project}/tasks/{id}', [
+
+        Route::post('/projects/{project}/tasks/{id}', [
             ProjectTaskController::class,
             'update'
         ])->name('projects.tasks.update');
+
+        Route::post('/projects/{project}/tasks/{id}/change-column', [
+            ProjectTaskController::class,
+            'changeTaskColumn'
+        ])->name('projects.tasks.change-column');
+
+        Route::get('/projects/{project}/tasks/{id}/comments', [
+            ProjectTaskController::class,
+            'indexComment'
+        ])->name('projects.tasks.comments.index');
+
+        Route::post('/projects/{project}/tasks/{id}/comments', [
+            ProjectTaskController::class,
+            'storeComment'
+        ])->name('projects.tasks.comments.store');
 
         // Columns Routes
         Route::get('/projects/{project}/columns', [

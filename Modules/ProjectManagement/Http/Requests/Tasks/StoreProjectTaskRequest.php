@@ -27,6 +27,7 @@ class StoreProjectTaskRequest extends FormRequest
                 'date_format:Y-m-d'
             ],
             'time_estimate' => ['required', 'integer', 'min:1'],
+            'all_students' => ['nullable', 'in:1'],
             'student_ids' => ['nullable', 'array'],
             'student_ids.*' => ['required_with:student_ids', 'numeric']
         ];

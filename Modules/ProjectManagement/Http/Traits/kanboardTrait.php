@@ -390,6 +390,30 @@ trait kanboardTrait
      */
 
     /**
+     * @param $projectId
+     * @param $query
+     * @return PromiseInterface|Response
+     * @throws RequestException
+     */
+    public function getAllTasks($projectId, $query): PromiseInterface|Response
+    {
+        $reqData = [
+            'jsonrpc' => '2.0',
+            'method' => 'searchTasks',
+            'id' => time(),
+            'params' => [
+                'project_id' => $projectId,
+                'query' => $query
+            ]
+        ];
+        $response = $this->post($reqData);
+        if ($response->failed()) {
+            $response->throw()->json();
+        }
+        return $response;
+    }
+
+    /**
      * @param $data
      * @return PromiseInterface|Response
      * @throws RequestException
@@ -478,6 +502,41 @@ trait kanboardTrait
     }
 
     /**
+     * @param $taskId
+     * @param $projectId
+     * @param $columnId
+     * @return PromiseInterface|Response
+     * @throws RequestException
+     */
+    public function moveTaskPosition(
+        $taskId,
+        $projectId,
+        $columnId
+    ): PromiseInterface|Response {
+        $reqData = [
+            'jsonrpc' => '2.0',
+            'method' => 'moveTaskPosition',
+            'id' => time(),
+            'params' => [
+                'project_id' => $projectId,
+                'task_id' => $taskId,
+                'column_id' => $columnId,
+                'position' => 1,
+                'swimlane_id' => $projectId
+            ]
+        ];
+        $response = $this->post($reqData);
+        if ($response->failed()) {
+            $response->throw()->json();
+        }
+        return $response;
+    }
+
+    /**
+     * Task file Methode
+     */
+
+    /**
      * @param $projectId
      * @param $taskId
      * @param $fileName
@@ -496,6 +555,79 @@ trait kanboardTrait
             'method' => 'createTaskFile',
             'id' => time(),
             'params' => [$projectId, $taskId, $fileName, $fileContent]
+        ];
+        $response = $this->post($reqData);
+        if ($response->failed()) {
+            $response->throw()->json();
+        }
+        return $response;
+    }
+
+    /**
+     * @param $taskId
+     * @return PromiseInterface|Response
+     * @throws RequestException
+     */
+    public function removeAllTaskFiles($taskId): PromiseInterface|Response
+    {
+        $reqData = [
+            'jsonrpc' => '2.0',
+            'method' => 'removeAllTaskFiles',
+            'id' => time(),
+            'params' => ['task_id' => $taskId]
+        ];
+        $response = $this->post($reqData);
+        if ($response->failed()) {
+            $response->throw()->json();
+        }
+        return $response;
+    }
+
+    /**
+     * Comments file Methode
+     */
+
+    /**
+     * @param $taskId
+     * @return PromiseInterface|Response
+     * @throws RequestException
+     */
+    public function getAllComments($taskId): PromiseInterface|Response
+    {
+        $reqData = [
+            'jsonrpc' => '2.0',
+            'method' => 'getAllComments',
+            'id' => time(),
+            'params' => ['task_id' => $taskId]
+        ];
+        $response = $this->post($reqData);
+        if ($response->failed()) {
+            $response->throw()->json();
+        }
+        return $response;
+    }
+
+    /**
+     * @param $taskId
+     * @param $userId
+     * @param $content
+     * @return PromiseInterface|Response
+     * @throws RequestException
+     */
+    public function createComment(
+        $taskId,
+        $userId,
+        $content
+    ): PromiseInterface|Response {
+        $reqData = [
+            'jsonrpc' => '2.0',
+            'method' => 'createComment',
+            'id' => time(),
+            'params' => [
+                'task_id' => $taskId,
+                'user_id' => $userId,
+                'content' => $content
+            ]
         ];
         $response = $this->post($reqData);
         if ($response->failed()) {
