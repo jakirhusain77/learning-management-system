@@ -4,6 +4,8 @@ namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\Result\Entities\Result;
+use Modules\Result\Entities\ResultExerciseScore;
 use Modules\Student\Entities\Student;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 
@@ -32,33 +34,113 @@ class StudentSeeder extends Seeder
             ->hasEnrollmentQuestionAnswers(2)
             ->count(2)
             ->create(['enrollment_form_filled_at' => now()->subDays(2)]);
-
         Student::factory()
-            ->has(
-                Enrollment::factory([
+            ->count(2)
+            ->create(['full_name' => 'test user'])
+            ->each(function ($student) {
+                $this->courseEnrollments($student->id, [
                     'bootcamp_id' => null,
                     'bootcamp_name' => null,
-                    'package_id' => null
-                ])
-                    ->count(2)
-                    ->has(StudentAssignment::factory()->count(2))
-            )
-            ->has(
-                Enrollment::factory([
-                    'package_id' => null
-                ])
-                    ->count(2)
-                    ->has(StudentAssignment::factory()->count(2))
-            )
-            ->has(
-                Enrollment::factory([
+                    'package_id' => null,
+                    'student_id' => $student->id
+                ]);
+
+                $this->courseEnrollments($student->id, [
+                    'bootcamp_id' => null,
+                    'bootcamp_name' => null,
+                    'package_id' => null,
+                    'student_id' => $student->id
+                ]);
+                // 2
+
+                $this->bootcampEnrollments($student->id, [
+                    'package_id' => null,
+                    'student_id' => $student->id
+                ]);
+                $this->bootcampEnrollments($student->id, [
+                    'package_id' => null,
+                    'student_id' => $student->id
+                ]);
+                // 3
+                $this->packageEnrollments($student->id, [
                     'batch_id' => null,
                     'bootcamp_id' => null,
-                    'bootcamp_name' => null
-                ])
-                    ->count(2)
-                    ->has(StudentAssignment::factory()->count(2))
-            )
-            ->create();
+                    'bootcamp_name' => null,
+                    'student_id' => $student->id
+                ]);
+                $this->packageEnrollments($student->id, [
+                    'batch_id' => null,
+                    'bootcamp_id' => null,
+                    'bootcamp_name' => null,
+                    'student_id' => $student->id
+                ]);
+            });
+    }
+
+    public function courseEnrollments($studentId, array $enrollmentData)
+    {
+        $enrollment = $this->enrollmentFactory($enrollmentData);
+
+        $studentAssignment = $this->studentAssignmentFactory([
+            'enrollment_id' => $enrollment->id
+        ]);
+
+        $result = Result::factory()->create([
+            'waive_marks' => null,
+            'student_id' => $studentId,
+            'assignment_id' => $studentAssignment->id
+        ]);
+        ResultExerciseScore::factory()
+            ->count($studentAssignment->number_of_exercises)
+            ->create(['result_id' => $result->id]);
+    }
+
+    public function enrollmentFactory($columns)
+    {
+        return Enrollment::factory()->create($columns);
+    }
+
+    public function studentAssignmentFactory($columns)
+    {
+        return StudentAssignment::factory()->create($columns);
+    }
+
+    public function bootcampEnrollments($studentId, array $enrollmentData)
+    {
+        $enrollment = $this->enrollmentFactory($enrollmentData);
+
+        $studentAssignment = $this->studentAssignmentFactory([
+            'enrollment_id' => $enrollment->id
+        ]);
+
+        $result = Result::factory()->create([
+            'student_id' => $studentId,
+            'assignment_id' => $studentAssignment->id
+        ]);
+        ResultExerciseScore::factory()
+            ->count($studentAssignment->number_of_exercises)
+            ->create(['result_id' => $result->id]);
+    }
+
+    public function packageEnrollments($studentId, array $enrollmentData)
+    {
+        $enrollment = $this->enrollmentFactory($enrollmentData);
+
+        $studentAssignment = $this->studentAssignmentFactory([
+            'enrollment_id' => $enrollment->id
+        ]);
+
+        $result = Result::factory()->create([
+            'student_id' => $studentId,
+            'assignment_id' => $studentAssignment->id
+        ]);
+        ResultExerciseScore::factory()
+            ->count($studentAssignment->number_of_exercises)
+            ->create(['result_id' => $result->id]);
+    }
+
+    public function resultFactory($columns)
+    {
+        return Result::factory()->create($columns);
     }
 }

@@ -23,25 +23,25 @@ class StudentAuthController extends Controller
 
         if (!$user || !Hash::check($request->password, $user->password)) {
             $res = [
-                "status" => 0,
-                "message" => "Invalid Login Credentials"
+                'status' => 0,
+                'message' => 'Invalid Login Credentials'
             ];
         } else {
             $res = [
-                "status" => 1,
-                "token" => $user->createToken($user->full_name)->plainTextToken,
-                "userInfo" => array(
-                    "name" => $user->full_name,
-                    "email" => $user->userName
-                ),
-                "message" => "User logged in successful"
+                'status' => 1,
+                'token' => $user->createToken($user->full_name)->plainTextToken,
+                'userInfo' => [
+                    'name' => $user->full_name,
+                    'email' => $user->email
+                ],
+                'message' => 'User logged in successful'
             ];
         }
 
         return apiResponse($res);
     }
 
-     /**
+    /**
      * @return JsonResponse
      */
     public function destroy(): JsonResponse

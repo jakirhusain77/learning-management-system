@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Result\Entities\Result;
+use Modules\Student\Entities\Student;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 
 class ResultFactory extends Factory
@@ -24,10 +25,11 @@ class ResultFactory extends Factory
      */
     public function definition()
     {
-        $studentAssignment = StudentAssignment::factory()->create();
         return [
-            'assignment_id' => $studentAssignment->id,
-            'student_id' => $studentAssignment->enrollment->student_id,
+            'assignment_id' => ($studentAssignment = StudentAssignment::factory()->create()),
+            'student_id' => isset($studentAssignment)
+                ? $studentAssignment->enrollment->student_id
+                : Student::factory(),
             'evaluator_id' => User::factory(),
             'submitted_date' => $this->faker->date('Y-m-d', '+1 year'),
             'evaluation_date' => $this->faker->date('Y-m-d', '+1 year'),

@@ -11,7 +11,7 @@ class StudentAuthControllerTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_users_can_authenticate_using_the_login_screen()
+    public function test_students_can_authenticate_using_the_login_screen(): void
     {
         $user = Student::factory()->create();
 
@@ -19,8 +19,10 @@ class StudentAuthControllerTest extends TestCase
             'userName' => $user->email,
             'password' => 'password'
         ]);
-        
-        $this->assertEquals($user->email, $response->json('data')['userInfo']['email']);
+        $this->assertEquals(
+            $user->email,
+            $response->json('data')['userInfo']['email']
+        );
         $this->assertEquals(
             $user->full_name,
             $response->json('data')['userInfo']['name']
@@ -29,7 +31,7 @@ class StudentAuthControllerTest extends TestCase
         $response->assertOk();
     }
 
-    public function test_users_can_not_authenticate_with_invalid_password()
+    public function test_students_can_not_authenticate_with_invalid_password(): void
     {
         $user = Student::factory()->create();
 
