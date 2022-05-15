@@ -73,4 +73,33 @@ class ProjectRepository extends BaseRepository implements
             ->where('batch_id', $batchId)
             ->first();
     }
+
+    /**
+     * @param $projectName
+     * @return mixed
+     */
+    public function checkDuplicateProjectName(
+        $projectName
+    ): mixed{
+        return $this->model
+            ::query()
+            ->where('name', $projectName)
+            ->count();
+    }
+
+    /**
+     * @param $projectId
+     * @param $projectName
+     * @return mixed
+     */
+    public function checkDuplicateProjectNameEdit(
+        $projectId,
+        $projectName
+    ): mixed{
+        return $this->model
+            ::query()
+            ->where('name', $projectName)
+            ->where('id','!=', $projectId)
+            ->count();
+    }
 }

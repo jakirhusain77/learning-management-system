@@ -5,6 +5,9 @@ namespace Modules\ProjectManagement\Http\Traits;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Modules\ProjectManagement\Entities\Project;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Validator;
+
 
 trait ProjectTrait
 {
@@ -68,5 +71,32 @@ trait ProjectTrait
         return apiResponse([
             'members' => $response->json('result')
         ]);
+    }
+
+    /**
+     * @param Request $request
+     * @return mixed
+     * @throws RequestException
+     */
+    public function checkProjectNameDuplecacy(Request $request): mixed
+    {
+        Validator::make($request->all(), [
+            'project_name' => ['required']
+        ])->validate();
+
+        if($request['project_id']){
+           $count = $this->projectRepo->checkDuplicateProjectNameEdit($request['project_id'],$request['project_name']);
+           if($count){
+               return apiResponse([],'This project name is already exists.Please try another name',403);
+           }
+           return apiResponse([],'Successfull',200);
+        }
+
+        $count = $this->projectRepo->checkDuplicateProjectName($request['project_name']);
+        if($count){
+            return apiResponse([],'This project name is already exists.Please try another name');
+        }
+
+        return apiResponse([],'Successfull',200);
     }
 }

@@ -28,4 +28,22 @@ interface ProjectRepositoryInterface
         $courseId,
         $batchId
     ): ?Model;
+
+    /**
+     * @param $projectName
+     * @return mixed
+     */
+    public function checkDuplicateProjectName(
+        $projectName
+    ): mixed;
+
+    /**
+     * @param $projectId
+     * @param $projectName
+     * @return mixed
+     */
+    public function checkDuplicateProjectNameEdit(
+        $projectId,
+        $projectName
+    ): mixed;
 }

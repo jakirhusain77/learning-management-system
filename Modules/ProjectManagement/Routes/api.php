@@ -44,6 +44,12 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'changePosition'
         ])->name('projects.columns.changePosition');
 
+        // Project Name Dupilcacy check
+        Route::post('/projects/check-name-duplicacy', [
+            ProjectManagementController::class,
+            'checkProjectNameDuplecacy'
+        ])->name('projects.check-name-duplicacy');
+
         // Project Categories
         Route::get('/projects/{project}/categories', [
             ProjectManagementController::class,
