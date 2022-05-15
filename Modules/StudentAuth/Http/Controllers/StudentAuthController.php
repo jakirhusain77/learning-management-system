@@ -23,8 +23,8 @@ class StudentAuthController extends Controller
 
         if (!$user || !Hash::check($request->password, $user->password)) {
             $res = [
-                "status" => 0,
-                "message" => "Invalid Login Credentials"
+                'status' => 0,
+                'message' => 'Invalid Login Credentials'
             ];
         } else {
             $res = [
@@ -41,7 +41,7 @@ class StudentAuthController extends Controller
         return $res;
     }
 
-     /**
+    /**
      * @return JsonResponse
      */
     public function destroy(): JsonResponse
