@@ -13,9 +13,9 @@ class StudentAuthController extends Controller
 {
     /**
      * @param LoginRequest $request
-     * @return JsonResponse
+     * @return mixed
      */
-    public function store(LoginRequest $request): JsonResponse
+    public function store(LoginRequest $request): mixed
     {
         $user = Student::query()
             ->where('email', $request->userName)
@@ -28,17 +28,17 @@ class StudentAuthController extends Controller
             ];
         } else {
             $res = [
+                "message" => "User logged in successful",
                 "status" => 1,
                 "token" => $user->createToken($user->full_name)->plainTextToken,
                 "userInfo" => array(
-                    "name" => $user->full_name,
-                    "email" => $user->userName
+                    "email" => $user->email,
+                    "name" => $user->full_name
                 ),
-                "message" => "User logged in successful"
             ];
         }
 
-        return apiResponse($res);
+        return $res;
     }
 
      /**

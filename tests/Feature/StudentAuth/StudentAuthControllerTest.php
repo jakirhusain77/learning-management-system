@@ -19,13 +19,12 @@ class StudentAuthControllerTest extends TestCase
             'userName' => $user->email,
             'password' => 'password'
         ]);
-        
-        $this->assertEquals($user->email, $response->json('data')['userInfo']['email']);
+        $this->assertEquals($user->email, $response->json('userInfo')['email']);
         $this->assertEquals(
             $user->full_name,
-            $response->json('data')['userInfo']['name']
+            $response->json('userInfo')['name']
         );
-        $this->assertNotNull('token', $response->json('data')['token']);
+        $this->assertNotNull('token', $response->json('token'));
         $response->assertOk();
     }
 

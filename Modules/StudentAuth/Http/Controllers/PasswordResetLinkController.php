@@ -44,9 +44,13 @@ class PasswordResetLinkController extends Controller
         );
 
         return $status == Password::RESET_LINK_SENT
-            ? $this->apiResponse([], 'We have emailed your password reset link!')
-            : throw ValidationException::withMessages([
-                'email' => [__($status)],
-            ]);
+            ? [
+                "status" => 1,
+                "message" => "We have emailed your password reset link!"
+            ]
+            : [
+                "status" => 1,
+                "message" => "Email Not Found!"
+            ];
     }
 }
