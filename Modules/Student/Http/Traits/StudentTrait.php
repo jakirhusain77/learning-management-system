@@ -425,4 +425,22 @@ trait StudentTrait
             200
         );
     }
+
+    public function studentsDashboardData()
+    {
+        $students = collect();
+        $this->studentRepo
+            ->topStudentsWithAssignmentPending()
+            ->map(function ($student) use ($students) {
+                $students->push([
+                    'name' => $student->full_name,
+                    'data' => [
+                        ['Pending', $student->assignments_pending],
+                        ['Submitted', $student->assignments_submitted],
+                        ['Total', $student->assignments_total]
+                    ]
+                ]);
+            });
+        return apiResponse(['students' => $students->all()]);
+    }
 }

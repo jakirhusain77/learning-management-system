@@ -216,14 +216,10 @@ class StudentAssignmentRepository extends BaseRepository implements
      * @param array $relations
      * @return mixed
      */
-    public function allWithSearchSubmittedCount(
-        array $relations = []
-    ): mixed {
+    public function allWithSearchSubmittedCount(array $relations = []): mixed
+    {
         return $this->searchQuery()
-            ->where(
-                'status',
-                StudentAssignment::STATUS_SUBMITTED
-                )
+            ->where('status', StudentAssignment::STATUS_SUBMITTED)
             ->count();
     }
 
@@ -231,15 +227,93 @@ class StudentAssignmentRepository extends BaseRepository implements
      * @param array $relations
      * @return mixed
      */
-    public function allWithSearchCreatedCount(
-        array $relations = []
-    ): mixed {
+    public function allWithSearchCreatedCount(array $relations = []): mixed
+    {
         return $this->searchQuery()
-            ->where(
-                'status',
-                '!=',
-                StudentAssignment::STATUS_DEACTIVE
-                )
+            ->where('status', '!=', StudentAssignment::STATUS_DEACTIVE)
+            ->count();
+    }
+
+    /**
+     * @param int $days
+     * @return int
+     */
+    public function totalStudentAssignmentsForLastSpecificDays(int $days): int
+    {
+        return $this->model
+            ::query()
+            ->whereBetween('created_at', [
+                today()->subDays($days),
+                today()->addDays(1)
+            ])
+            ->count();
+    }
+
+    /**
+     * @param int $days
+     * @return int
+     */
+    public function totalStudentAssignmentsForLastSpecificDaysWhereStatusIsBacklog(
+        int $days
+    ): int {
+        return $this->model
+            ::query()
+            ->whereDate('submission_last_date', '<', today()->addDays(7))
+            ->whereBetween('created_at', [
+                today()->subDays($days),
+                today()->addDays(1)
+            ])
+            ->count();
+    }
+
+    /**
+     * @param int $days
+     * @return int
+     */
+    public function totalStudentAssignmentsForLastSpecificDaysWhereStatusIsPending(
+        int $days
+    ): int {
+        return $this->model
+            ::query()
+            ->where('status', StudentAssignment::STATUS_ACTIVE)
+            ->whereBetween('created_at', [
+                today()->subDays($days),
+                today()->addDays(1)
+            ])
+            ->count();
+    }
+
+    /**
+     * @param int $days
+     * @return int
+     */
+    public function totalStudentAssignmentsForLastSpecificDaysWhereStatusIsSubmitted(
+        int $days
+    ): int {
+        return $this->model
+            ::query()
+            ->where('status', StudentAssignment::STATUS_SUBMITTED)
+            ->whereBetween('created_at', [
+                today()->subDays($days),
+                today()->addDays(1)
+            ])
+            ->count();
+    }
+
+    /**
+     * @param int $days
+     * @return int
+     */
+    public function totalStudentAssignmentsForLastSpecificDaysWhereStatusIsEvaluated(
+        int $days
+    ): int {
+        return $this->model
+            ::query()
+            ->where('status', StudentAssignment::STATUS_EVALUATED)
+            ->whereBetween('created_at', [
+                today()->subDays($days),
+                today()->addDays(1)
+            ])
             ->count();
     }
 }

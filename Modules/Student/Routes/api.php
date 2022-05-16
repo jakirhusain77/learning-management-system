@@ -59,4 +59,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'getStudentCounts'
         ])->name('students.count');
         Route::apiResource('students', 'StudentController');
+        Route::get('students/dashboard/list', [
+            StudentController::class,
+            'studentsDashboardData'
+        ])->name('students.dashboard.list');
     });
