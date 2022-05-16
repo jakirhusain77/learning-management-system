@@ -47,6 +47,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
             EnrollmentController::class,
             'activate'
         ])->name('enrollments.make.active');
+
         Route::get('enrollment-csv-report', [
             EnrollmentCSVReportController::class,
             'enrollment_csv_report'
@@ -55,4 +56,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
             EnrollmentCSVReportController::class,
             'enrollment_csv_store'
         ])->name('enrollment-csv-report');
+        Route::get('/enrollment-csv-report-export/{enrollment_csv_report}',[
+            EnrollmentCSVReportController::class,
+            'enrollment_csv_report_export'
+        ])->name('enrollment-csv-report-export');
     });

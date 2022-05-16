@@ -19,6 +19,8 @@ use Modules\Enrollment\Repositories\Interfaces\EnrollmentCSVReportRepositoryInte
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\Student\Http\Controllers\StudentController;
 use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
+use Storage;
+use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 trait EnrollmentCSVReportTrait
 {
@@ -81,11 +83,20 @@ trait EnrollmentCSVReportTrait
             ]);
 
             $file_import = $import->addMediaFromRequest('file')
+                    ->usingFileName($import['file_name'])
                     ->toMediaCollection('enrollment_csv_report');
         } catch (ValidationException $e) {
             return $e->failures();
         }
 
         return $this->apiResponse('', 'Enrollments created by import file');
+    }
+
+    public function enrollment_csv_report_export(EnrollmentCSVReport $enrollment_csv_report)
+    {
+        // return $enrollment_csv_report;
+        // return $request->all();
+        // $m = EnrollmentCSVReport::find(10);
+        return $enrollment_csv_report->getFirstMedia('enrollment_csv_report');
     }
 }
