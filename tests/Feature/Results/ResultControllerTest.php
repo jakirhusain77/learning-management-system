@@ -656,7 +656,7 @@ class ResultControllerTest extends TestCase
         $this->assertDatabaseCount('results', 1);
         $this->assertDatabaseCount(
             'result_exercise_scores',
-            $assignment->number_Of_exercises
+            $assignment->number_of_exercises
         );
         $this->assertEquals(
             'Result created successfully',
@@ -860,8 +860,8 @@ class ResultControllerTest extends TestCase
         $result = Result::factory()->create();
 
         $response = $this->get(
-            route('results.add-featured-assignment',$result->id)
-        );        
+            route('results.add-featured-assignment', $result->id)
+        );
 
         $response->assertOk();
         $response->assertJsonCount(9, 'data');
@@ -877,12 +877,12 @@ class ResultControllerTest extends TestCase
         $result = Result::factory()->create();
 
         $this->get(
-            route('results.add-featured-assignment',$result->id)
-        );        
+            route('results.add-featured-assignment', $result->id)
+        );
 
         $response = $this->get(
-            route('results.remove-featured-assignment',$result->id)
-        );        
+            route('results.remove-featured-assignment', $result->id)
+        );
 
         $response->assertOk();
         $this->assertEquals('success', $response->json('status'));

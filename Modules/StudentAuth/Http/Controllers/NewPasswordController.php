@@ -64,10 +64,14 @@ class NewPasswordController extends Controller
         );
 
         return $status == Password::PASSWORD_RESET
-            ? $this->apiResponse([], 'Your password has been reset!')
-            : throw ValidationException::withMessages([
-                'email' => [__($status)]
-            ]);
+            ? [
+                "status" => 1,
+                "message" => "Your password has been reset!"
+            ] 
+            : [
+                "status" => 1,
+                "message" => "Email Not Found!"
+            ];
     }
 
     /**
@@ -75,9 +79,9 @@ class NewPasswordController extends Controller
      *
      * @param Request $request
      *
-     * @return JsonResponse
+     * @return mixed
      */
-    public function update_password(Request $request): JsonResponse
+    public function update_password(Request $request): mixed
     {
         $request->validate([
             'current_password' => ['required', 'string', 'max:255'],
@@ -99,10 +103,9 @@ class NewPasswordController extends Controller
             $message = 'Current Password Doesn\'t match';
         }
 
-        return $this->apiResponse(
-            data: [
-                'message' => $message
-            ]
-        );
+        return [
+            "status" => 1,
+            "message" => $message
+        ];
     }
 }
