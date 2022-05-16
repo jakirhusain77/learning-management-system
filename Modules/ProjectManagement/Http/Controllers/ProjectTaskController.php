@@ -70,7 +70,12 @@ class ProjectTaskController extends Controller
                 ->where('column_id', '=', $column['id'])
                 ->values()
                 ->all();
-            $tasks->push([$column['title'] => $filteredTasks]);
+            $tasks->push([
+                $column['title'] => [
+                    'id' => $column['id'],
+                    'tasks' => $filteredTasks
+                ]
+            ]);
         });
         return apiResponse([
             'tasks' => $tasks->all(),
