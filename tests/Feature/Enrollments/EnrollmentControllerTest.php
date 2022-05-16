@@ -632,4 +632,30 @@ class EnrollmentControllerTest extends TestCase
         $this->assertNotNull($response->json('data.0.subjective_exercises'));
         $this->assertEquals(5, $response->json('data.0.subjective_exercises'));
     }
+
+    /**
+     * @test
+     */
+    public function itCheckThatEnrollmentDashboardListDataIsFine(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        Enrollment::factory()
+            ->for(Student::factory(['created_at' => now()->subDays(30)]))
+            ->count(5)
+            ->create(['created_at' => now()->subDays(30)]);
+        Enrollment::factory()
+            ->for(Student::factory(['created_at' => now()->subDays(90)]))
+            ->count(5)
+            ->create(['created_at' => now()->subDays(90)]);
+        Enrollment::factory()
+            ->for(Student::factory(['created_at' => now()->subDays(5)]))
+            ->count(5)
+            ->create(['created_at' => now()->subDays(5)]);
+        $response = $this->get(route('enrollments.dashboard.list'));
+        $response->assertOk();
+        $this->assertCount(3, $response->json('data'));
+        $this->assertEquals(5, $response->json('data.0.1'));
+        $this->assertEquals(10, $response->json('data.1.1'));
+        $this->assertEquals(15, $response->json('data.2.1'));
+    }
 }

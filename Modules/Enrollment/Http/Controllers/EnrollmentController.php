@@ -6,17 +6,39 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Excel;
+use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Http\Requests\StoreEnrollmentRequest;
 use Modules\Enrollment\Http\Requests\UpdateEnrollmentRequest;
 use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Enrollment\Http\Traits\EnrollmentTrait;
+use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
+use Modules\Package\Repositories\Interfaces\PackageCourseMappingRepositoryInterface;
 use Modules\Student\Entities\Student;
+use Modules\Student\Http\Controllers\StudentController;
+use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 use Throwable;
 
 class EnrollmentController extends Controller
 {
     use EnrollmentTrait;
+
+    public function __construct(
+        private EnrollmentRepositoryInterface $enrollmentRepo,
+        private StudentController $studentController,
+        private StudentRepositoryInterface $studentRepository,
+        private Excel $excel,
+        private PackageCourseMappingRepositoryInterface $packageCourseMappingRepo,
+        private TagRepositoryInterface $tagRepo
+    ) {
+        $this->enrollmentRepo = $enrollmentRepo;
+        $this->studentController = $studentController;
+        $this->studentRepository = $studentRepository;
+        $this->excel = $excel;
+        $this->packageCourseMappingRepo = $packageCourseMappingRepo;
+        $this->tagRepo = $tagRepo;
+    }
 
     /**
      * @return AnonymousResourceCollection

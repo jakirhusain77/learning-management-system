@@ -14,11 +14,14 @@ Route::middleware(['auth:sanctum', 'json.response'])
             StudentAssignmentController::class,
             're_submit'
         ])->name('student-assignments.re-submit');
-        
-        Route::get('/student-assignments/get-resubmit-data/{student_assignment_id}/{student_id}', [
-            StudentAssignmentController::class,
-            'getStudentAssignmentResubmissionList'
-        ])->name('student-assignments.resubmit-data');
+
+        Route::get(
+            '/student-assignments/get-resubmit-data/{student_assignment_id}/{student_id}',
+            [
+                StudentAssignmentController::class,
+                'getStudentAssignmentResubmissionList'
+            ]
+        )->name('student-assignments.resubmit-data');
 
         Route::post('/student-assignments/import', [
             StudentAssignmentController::class,
@@ -40,4 +43,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             StudentAssignmentController::class,
             'export'
         ])->name('student-assignments.export.csv');
+        
+        Route::get('student-assignments/dashboard/list', [
+            StudentAssignmentController::class,
+            'studentAssignmentsDashboardData'
+        ])->name('student-assignments.dashboard.list');
     });
