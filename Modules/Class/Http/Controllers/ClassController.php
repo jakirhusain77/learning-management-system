@@ -408,7 +408,7 @@ class ClassController extends Controller
                 'zoom_password' => $update_class['password'],
                 'zoom_host_video' => $request['host_video'] ? 1 : 0,
                 'zoom_mute_upon_entry' => $request['mute_upon_entry'] ? 1 : 0,
-                'zoom_auto_recording' => $request['auto_recording'] ?? null,
+                'zoom_auto_recording' => $request['auto_recording'] ?? 'none',
                 'RecurrenceData' => $request->class_type == 8 ? json_encode($recurrence_data) : null,
                 'updated_by' => auth()->user()->id
             ]);
