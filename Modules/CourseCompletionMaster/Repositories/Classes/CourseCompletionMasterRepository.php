@@ -53,7 +53,7 @@ class CourseCompletionMasterRepository extends BaseRepository implements
     public function allWithoutPaginationWithSearch(
         array $columns = ['*'],
         array $relations = []
-    ): mixed{
+    ): mixed {
         return $this->searchQuery($relations)->get($columns);
     }
 
@@ -64,32 +64,32 @@ class CourseCompletionMasterRepository extends BaseRepository implements
             ->where('status', Enrollment::ACTIVE)
             ->when(
                 !is_null(request('course_batch_id')),
-                fn(Builder $builder) => $builder->where(
+                fn(Builder $builder) => $builder->whereIn(
                     'batch_id',
                     request('course_batch_id')
                 )
             )
             ->when(
                 !is_null(request('course_id')),
-                fn(Builder $builder) => $builder->where(
+                fn(Builder $builder) => $builder->whereIn(
                     'course_id',
                     request('course_id')
                 )
             )
             ->when(
                 !is_null(request('enrollment_code')),
-                fn(Builder $builder) => $builder->where(
+                fn(Builder $builder) => $builder->whereIn(
                     'enrollment_code',
-                    'LIKE',
-                    '%'.request('enrollment_code')."%"
+                    request('enrollment_code')
                 )
             )
             ->when(
                 !is_null(request('course_category')),
-                fn(Builder $builder) => $builder->whereRelation(
+                fn(Builder $builder) => $builder->whereHas(
                     'course',
-                    'course_category_id',
-                    request('course_category')
+                    function (Builder $builder) {
+                        $builder->whereIn('course_category_id', request('course_category'));
+                    }
                 )
             )
             ->when(
@@ -102,35 +102,16 @@ class CourseCompletionMasterRepository extends BaseRepository implements
             )
 
             ->when(
-                is_null(request('max_percent')) &&
-                    is_null(request('min_percent')),
-                fn(Builder $builder) => $builder->whereBetween(
-                    'current_percent',
-                    [40, 100]
-                )
-            )
-
-            ->when(
                 !is_null(request('start_date')) &&
                     !is_null(request('end_date')),
                 fn(Builder $builder) => $builder->whereBetween(
                     'created_at',
-                    [request('start_date'), request('end_date')]
+                    [request('start_date')." 00:00:00", request('end_date').' 23:59:59']
                 )
             )
-            
-            ->when(
-                is_null(request('start_date')) &&
-                    is_null(request('end_date')),
-                fn(Builder $builder) => $builder->whereBetween(
-                    'created_at',
-                    [date('Y-m-d', strtotime( date('y-m-d') . ' -29 days'))." 00:00:00",date('y-m-d').' 23:59:59']
-                )
-            )
-
             ->when(
                 !is_null(request('student_id')),
-                fn(Builder $builder) => $builder->where(
+                fn(Builder $builder) => $builder->whereIn(
                     'student_id',
                     request('student_id')
                 )
@@ -287,5 +268,118 @@ class CourseCompletionMasterRepository extends BaseRepository implements
                 });
             })
             ->count();
+    }
+
+    /**
+     * @param $enrollment_id
+     * @param $student_id
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getSubjectiveResults(
+        array $assignment_ids,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed {
+        return $this->resultExerciseScore
+            ::query()
+            ->select('obtain_marks')
+            ->whereRelation('result', 'is_review_done', 1)
+            ->whereHas('result', function ($query) {
+                $query->whereHas('student_assignment', function ($query) {
+                    $query->whereHas('assignment', function ($query) {
+                        $query->where(
+                            'assignment_type',
+                            Assignment::TYPE_SUBJECTIVE
+                        );
+                    });
+                });
+            })
+            ->whereHas('result', function ($query) use ($assignment_ids) {
+                $query->whereHas('student_assignment', function ($query) use (
+                    $assignment_ids
+                ) {
+                    $query->whereIn('id', $assignment_ids);
+                });
+            })
+            ->orderBy('result_id', 'desc')
+            ->orderBy('serial_number')
+            ->get();
+    }
+
+    /**
+     * @param $enrollment_id
+     * @param $student_id
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getWrittenResults(
+        array $assignment_ids,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed {
+        return $this->resultExerciseScore
+            ::query()
+            ->select('obtain_marks')
+            ->whereRelation('result', 'is_review_done', 1)
+            ->whereHas('result', function ($query) {
+                $query->whereHas('student_assignment', function ($query) {
+                    $query->whereHas('assignment', function ($query) {
+                        $query->where(
+                            'assignment_type',
+                            Assignment::TYPE_WRITTEN
+                        );
+                    });
+                });
+            })
+            ->whereHas('result', function ($query) use ($assignment_ids) {
+                $query->whereHas('student_assignment', function ($query) use (
+                    $assignment_ids
+                ) {
+                    $query->whereIn('id', $assignment_ids);
+                });
+            })
+            ->orderBy('result_id')
+            ->orderBy('serial_number')
+            ->get();
+    }
+
+    /**
+     * @param $enrollment_id
+     * @param $student_id
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getBootcampWrittenResults(
+        array $assignment_ids,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed {
+        return $this->resultExerciseScore
+            ::query()
+            ->select('obtain_marks')
+            ->whereRelation('result', 'is_review_done', 1)
+            ->whereHas('result', function ($query) {
+                $query->whereHas('student_assignment', function ($query) {
+                    $query->whereHas('assignment', function ($query) {
+                        $query
+                            ->where('assignment_type', Assignment::TYPE_WRITTEN)
+                            ->where('is_bootcamp_written', 1);
+                    });
+                });
+            })
+            ->whereHas('result', function ($query) use ($assignment_ids) {
+                $query->whereHas('student_assignment', function ($query) use (
+                    $assignment_ids
+                ) {
+                    $query->whereIn('id', $assignment_ids);
+                });
+            })
+            ->orderBy('result_id')
+            ->orderBy('serial_number')
+            ->get();
     }
 }

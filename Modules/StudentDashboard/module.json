@@ -1,0 +1,13 @@
+{
+    "name": "StudentDashboard",
+    "alias": "studentdashboard",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\StudentDashboard\\Providers\\StudentDashboardServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

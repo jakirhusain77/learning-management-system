@@ -4,11 +4,13 @@ namespace Modules\Student\Entities;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
+use Illuminate\Foundation\Auth\User as Authenticatable;
+use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
 use Modules\AssignmentSendingLog\Entities\AssignmentLogMapping;
@@ -19,14 +21,16 @@ use Modules\EmailTemplate\Entities\EmailTemplate;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
+use Modules\Notification\Entities\NotificationUser;
 use Modules\NPS\Entities\NPSForm;
 use Modules\Result\Entities\Result;
 use Modules\Student\Database\factories\StudentFactory;
+use Modules\StudentAssignment\Entities\StudentAssignment;
 use Spatie\Tags\HasTags;
 
-class Student extends Model
+class Student extends Authenticatable
 {
-    use HasFactory, HasApiTokens, HasTags;
+    use HasFactory, HasApiTokens, HasTags, Notifiable;
 
     public const PENDING = 0;
     public const DISABLED = 2;
@@ -153,10 +157,26 @@ class Student extends Model
     }
 
     /**
+     * @return BelongsTo
+     */
+    public function notification_user(): BelongsTo
+    {
+        return $this->belongsTo(NotificationUser::class, 'user_id', 'id');
+    }
+
+    /**
      * @return MorphOne
      */
     public function emailTemplate(): MorphOne
     {
         return $this->morphOne(EmailTemplate::class, 'model');
+    }
+
+    /**
+     * @return HasManyThrough
+     */
+    public function assignments(): HasManyThrough
+    {
+        return $this->hasManyThrough(StudentAssignment::class, Enrollment::class);
     }
 }

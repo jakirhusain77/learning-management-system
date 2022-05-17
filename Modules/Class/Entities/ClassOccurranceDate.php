@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\Class\Database\factories\ClassOccurranceDateFactory;
+use Modules\ClassCSAT\Entities\ClassCSATForm;
 
 class ClassOccurranceDate extends Model
 {
@@ -39,5 +40,13 @@ class ClassOccurranceDate extends Model
     public function classParticipants(): HasMany
     {
         return $this->hasMany(ClassParticipants::class, 'class_occurrance_date_id');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function class_csat_form(): HasMany
+    {
+        return $this->hasMany(ClassCSATForm::class);
     }
 }

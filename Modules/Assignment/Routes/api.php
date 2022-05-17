@@ -1,6 +1,7 @@
 <?php
 
 use Modules\Assignment\Http\Controllers\AssignmentController;
+use Modules\Assignment\Http\Controllers\BootcampAssignmentController;
 
 Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
@@ -26,4 +27,21 @@ Route::middleware(['auth:sanctum', 'json.response'])
             AssignmentController::class,
             'getAssignmentCounts'
         ])->name('assignment-library.count');
+
+        //Bootcamp Assignment Routes
+
+        Route::post('/bootcamp-assignment-library', [
+            BootcampAssignmentController::class,
+            'store'
+        ])->name('bootcamp-assignment-library.store');
+
+        Route::put('/bootcamp-assignment-library/{assignment}', [
+            BootcampAssignmentController::class,
+            'update'
+        ])->name('bootcamp-assignment-library.update');
+
+        Route::get('/bootcamp-assignment-library', [
+            BootcampAssignmentController::class,
+            'index'
+        ])->name('bootcamp-assignment-library.index');
     });

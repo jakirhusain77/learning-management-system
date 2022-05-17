@@ -19,7 +19,7 @@ class NotificationController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return NotificationResource::collection(
-            $this->NotificationRepository->allWithSearch()
+            $this->notificationRepo->allWithSearch()
         );
     }
 }

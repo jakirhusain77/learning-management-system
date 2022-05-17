@@ -249,4 +249,48 @@ class EnrollmentRepository extends BaseRepository implements
             ->where('course_id', '=', $currentId)
             ->get(['id', 'course_id', 'package_id', 'student_id']);
     }
+
+    /**
+     * @param int $courseId
+     * @param int $batchId
+     * @return Collection
+     */
+    public function enrollmentsWithASpecificCourseIdAndBatchId(
+        int $courseId,
+        int $batchId
+    ): Collection {
+        return $this->model
+            ::query()
+            ->where('course_id', '=', $courseId)
+            ->where('batch_id', '=', $batchId)
+            ->get(['id', 'course_id', 'package_id', 'student_id']);
+    }
+
+    /**
+     * @param int $days
+     * @return int
+     */
+    public function totalEnrollmentsForLastSpecificDays(int $days): int
+    {
+        return $this->model
+            ::query()
+            ->whereBetween('created_at', [
+                today()->subDays($days),
+                today()->addDays(1)
+            ])
+            ->count();
+    }
+
+    public function studentsWith(int $days)
+    {
+        return $this->model
+            ::query()
+            ->withCount([
+                '' => function ($query) {
+                    $query->where('created_at', '>=', now()->subDay());
+                }
+            ])
+            ->orderBy('posts_count', 'DESC')
+            ->get();
+    }
 }

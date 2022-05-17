@@ -24,6 +24,7 @@ use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
 use Modules\Student\Exports\StudentExport;
 use Modules\Student\Http\Resources\StudentCustomSearchResource;
+use Modules\Student\Http\Resources\StudentEnrollmentShowResource;
 use Modules\Student\Http\Resources\StudentResource;
 use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 use Modules\StudentAssignment\Http\Resources\StudentEnrollmentAssignmentResource;
@@ -141,7 +142,7 @@ trait StudentTrait
     public function show_enrollments(Student $student): JsonResponse
     {
         return apiResponse([
-            'enrollments' => EnrollmentResource::collection(
+            'enrollments' => StudentEnrollmentShowResource::collection(
                 $this->studentSimpleEnrollment($student)
             ),
             'packages' => $this->studentPackageEnrollmentPackageNames($student),
@@ -220,7 +221,7 @@ trait StudentTrait
         Package $package,
         Student $student
     ): AnonymousResourceCollection {
-        return EnrollmentResource::collection(
+        return StudentEnrollmentShowResource::collection(
             $student
                 ->enrollments()
                 ->where('package_id', $package->id)
@@ -240,7 +241,7 @@ trait StudentTrait
         int $bootcamp,
         Student $student
     ): AnonymousResourceCollection {
-        return EnrollmentResource::collection(
+        return StudentEnrollmentShowResource::collection(
             $student
                 ->enrollments()
                 ->whereNotNull('bootcamp_id')
@@ -423,5 +424,23 @@ trait StudentTrait
             'Successfull',
             200
         );
+    }
+
+    public function studentsDashboardData()
+    {
+        $students = collect();
+        $this->studentRepo
+            ->topStudentsWithAssignmentPending()
+            ->map(function ($student) use ($students) {
+                $students->push([
+                    'name' => $student->full_name,
+                    'data' => [
+                        ['Pending', $student->assignments_pending],
+                        ['Submitted', $student->assignments_submitted],
+                        ['Total', $student->assignments_total]
+                    ]
+                ]);
+            });
+        return apiResponse(['students' => $students->all()]);
     }
 }

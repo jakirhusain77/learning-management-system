@@ -29,5 +29,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'export'
         ])->name('class-csat.export');
 
+        Route::get('class-list', [
+            ClassCSATController::class,
+            'class_list'
+        ])->name('class-csat.class-list');
+
         Route::apiResource('class-csat', 'ClassCSATController');
     });

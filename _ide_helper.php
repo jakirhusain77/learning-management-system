@@ -4,7 +4,7 @@
 
 /**
  * A helper file for Laravel, to provide autocomplete information to your IDE
- * Generated for Laravel 8.83.10.
+ * Generated for Laravel 8.83.12.
  *
  * This file should not be included in your code, only analyzed by your IDE!
  *
@@ -11913,6 +11913,7 @@
      * @method static \Illuminate\Routing\RouteRegistrar prefix(string $prefix)
      * @method static \Illuminate\Routing\RouteRegistrar scopeBindings()
      * @method static \Illuminate\Routing\RouteRegistrar where(array $where)
+     * @method static \Illuminate\Routing\RouteRegistrar withoutMiddleware(array|string $middleware)
      * @see \Illuminate\Routing\Router
      */ 
         class Route {
@@ -16071,11 +16072,12 @@
          * @param string $fileName
          * @param string|null $writerType
          * @param mixed $withHeadings
+         * @param array $responseHeaders
          * @static 
          */ 
-        public static function downloadExcel($fileName, $writerType = null, $withHeadings = false)
+        public static function downloadExcel($fileName, $writerType = null, $withHeadings = false, $responseHeaders = [])
         {
-                        return \Illuminate\Support\Collection::downloadExcel($fileName, $writerType, $withHeadings);
+                        return \Illuminate\Support\Collection::downloadExcel($fileName, $writerType, $withHeadings, $responseHeaders);
         }
                     /**
          * 
@@ -16334,6 +16336,114 @@
         {
                         /** @var \Maatwebsite\Excel\Fakes\ExcelFake $instance */
                         return $instance->assertImported($filePath, $disk, $callback);
+        }
+         
+    }
+     
+}
+
+    namespace Meneses\LaravelMpdf\Facades { 
+            /**
+     * Class LaravelMpdf
+     *
+     * @package Meneses\LaravelMpdf\Facades
+     */ 
+        class LaravelMpdf {
+                    /**
+         * 
+         *
+         * @param array $config
+         * @return \Meneses\LaravelMpdf\LaravelMpdf 
+         * @static 
+         */ 
+        public static function getPdf($config = [])
+        {
+                        /** @var \Meneses\LaravelMpdf\LaravelMpdfWrapper $instance */
+                        return $instance->getPdf($config);
+        }
+                    /**
+         * Load a HTML string
+         *
+         * @param string $html
+         * @return \Pdf 
+         * @throws \Mpdf\MpdfException
+         * @static 
+         */ 
+        public static function loadHTML($html, $config = [])
+        {
+                        /** @var \Meneses\LaravelMpdf\LaravelMpdfWrapper $instance */
+                        return $instance->loadHTML($html, $config);
+        }
+                    /**
+         * Chunk a HTML with given word and load string
+         *
+         * @param string $separator
+         * @param string $html
+         * @return \Pdf 
+         * @throws \Mpdf\MpdfException
+         * @static 
+         */ 
+        public static function chunkLoadHTML($separator, $html, $config = [])
+        {
+                        /** @var \Meneses\LaravelMpdf\LaravelMpdfWrapper $instance */
+                        return $instance->chunkLoadHTML($separator, $html, $config);
+        }
+                    /**
+         * Load a HTML file
+         *
+         * @param string $file
+         * @return \Pdf 
+         * @throws \Mpdf\MpdfException
+         * @static 
+         */ 
+        public static function loadFile($file, $config = [])
+        {
+                        /** @var \Meneses\LaravelMpdf\LaravelMpdfWrapper $instance */
+                        return $instance->loadFile($file, $config);
+        }
+                    /**
+         * Chunk a HTML file with given word and load HTML
+         *
+         * @param string $separator
+         * @param string $file
+         * @return \Pdf 
+         * @static 
+         */ 
+        public static function chunkLoadFile($separator, $file, $config = [])
+        {
+                        /** @var \Meneses\LaravelMpdf\LaravelMpdfWrapper $instance */
+                        return $instance->chunkLoadFile($separator, $file, $config);
+        }
+                    /**
+         * Load a View and convert to HTML
+         *
+         * @param string $view
+         * @param array $data
+         * @param array $mergeData
+         * @return \Pdf 
+         * @throws \Mpdf\MpdfException
+         * @static 
+         */ 
+        public static function loadView($view, $data = [], $mergeData = [], $config = [])
+        {
+                        /** @var \Meneses\LaravelMpdf\LaravelMpdfWrapper $instance */
+                        return $instance->loadView($view, $data, $mergeData, $config);
+        }
+                    /**
+         * Chunk a View with given word and load HTML
+         *
+         * @param string $separator
+         * @param string $view
+         * @param array $data
+         * @param array $mergeData
+         * @return \Pdf 
+         * @throws \Mpdf\MpdfException
+         * @static 
+         */ 
+        public static function chunkLoadView($separator, $view, $data = [], $mergeData = [], $config = [])
+        {
+                        /** @var \Meneses\LaravelMpdf\LaravelMpdfWrapper $instance */
+                        return $instance->chunkLoadView($separator, $view, $data, $mergeData, $config);
         }
          
     }
@@ -16702,6 +16812,257 @@
      *
      */ 
         class Horizon {
+         
+    }
+     
+}
+
+    namespace MacsiDigital\Zoom\Facades { 
+            /**
+     * 
+     *
+     */ 
+        class Zoom {
+                    /**
+         * 
+         *
+         * @static 
+         */ 
+        public static function newRequest()
+        {
+                        /** @var \MacsiDigital\Zoom\Support\Entry $instance */
+                        return $instance->newRequest();
+        }
+                    /**
+         * 
+         *
+         * @static 
+         */ 
+        public static function jwtRequest()
+        {
+                        /** @var \MacsiDigital\Zoom\Support\Entry $instance */
+                        return $instance->jwtRequest();
+        }
+                    /**
+         * 
+         *
+         * @static 
+         */ 
+        public static function oauth2Request()
+        {
+                        /** @var \MacsiDigital\Zoom\Support\Entry $instance */
+                        return $instance->oauth2Request();
+        }
+                    /**
+         * 
+         *
+         * @static 
+         */ 
+        public static function getBuilderClass()
+        {            //Method inherited from \MacsiDigital\API\Support\Entry         
+                        /** @var \MacsiDigital\Zoom\Support\Entry $instance */
+                        return $instance->getBuilderClass();
+        }
+                    /**
+         * 
+         *
+         * @static 
+         */ 
+        public static function getNode($key)
+        {            //Method inherited from \MacsiDigital\API\Support\Entry         
+                        /** @var \MacsiDigital\Zoom\Support\Entry $instance */
+                        return $instance->getNode($key);
+        }
+                    /**
+         * 
+         *
+         * @static 
+         */ 
+        public static function getRequest()
+        {            //Method inherited from \MacsiDigital\API\Support\Entry         
+                        /** @var \MacsiDigital\Zoom\Support\Entry $instance */
+                        return $instance->getRequest();
+        }
+                    /**
+         * 
+         *
+         * @static 
+         */ 
+        public static function hasRequest()
+        {            //Method inherited from \MacsiDigital\API\Support\Entry         
+                        /** @var \MacsiDigital\Zoom\Support\Entry $instance */
+                        return $instance->hasRequest();
+        }
+                    /**
+         * 
+         *
+         * @static 
+         */ 
+        public static function setRequest($request)
+        {            //Method inherited from \MacsiDigital\API\Support\Entry         
+                        /** @var \MacsiDigital\Zoom\Support\Entry $instance */
+                        return $instance->setRequest($request);
+        }
+                    /**
+         * 
+         *
+         * @static 
+         */ 
+        public static function getPerPageField()
+        {            //Method inherited from \MacsiDigital\API\Support\Entry         
+                        /** @var \MacsiDigital\Zoom\Support\Entry $instance */
+                        return $instance->getPerPageField();
+        }
+                    /**
+         * 
+         *
+         * @static 
+         */ 
+        public static function getPageField()
+        {            //Method inherited from \MacsiDigital\API\Support\Entry         
+                        /** @var \MacsiDigital\Zoom\Support\Entry $instance */
+                        return $instance->getPageField();
+        }
+                    /**
+         * 
+         *
+         * @static 
+         */ 
+        public static function getAllowedOperands()
+        {            //Method inherited from \MacsiDigital\API\Support\Entry         
+                        /** @var \MacsiDigital\Zoom\Support\Entry $instance */
+                        return $instance->getAllowedOperands();
+        }
+                    /**
+         * 
+         *
+         * @static 
+         */ 
+        public static function getDefaultOperand()
+        {            //Method inherited from \MacsiDigital\API\Support\Entry         
+                        /** @var \MacsiDigital\Zoom\Support\Entry $instance */
+                        return $instance->getDefaultOperand();
+        }
+                    /**
+         * 
+         *
+         * @static 
+         */ 
+        public static function getDefaultPaginationRecords()
+        {            //Method inherited from \MacsiDigital\API\Support\Entry         
+                        /** @var \MacsiDigital\Zoom\Support\Entry $instance */
+                        return $instance->getDefaultPaginationRecords();
+        }
+                    /**
+         * 
+         *
+         * @static 
+         */ 
+        public static function getMaxPaginationRecords()
+        {            //Method inherited from \MacsiDigital\API\Support\Entry         
+                        /** @var \MacsiDigital\Zoom\Support\Entry $instance */
+                        return $instance->getMaxPaginationRecords();
+        }
+                    /**
+         * 
+         *
+         * @static 
+         */ 
+        public static function getMinPaginationRecords()
+        {            //Method inherited from \MacsiDigital\API\Support\Entry         
+                        /** @var \MacsiDigital\Zoom\Support\Entry $instance */
+                        return $instance->getMinPaginationRecords();
+        }
+                    /**
+         * 
+         *
+         * @static 
+         */ 
+        public static function getPagination()
+        {            //Method inherited from \MacsiDigital\API\Support\Entry         
+                        /** @var \MacsiDigital\Zoom\Support\Entry $instance */
+                        return $instance->getPagination();
+        }
+                    /**
+         * 
+         *
+         * @static 
+         */ 
+        public static function getRaw()
+        {            //Method inherited from \MacsiDigital\API\Support\Entry         
+                        /** @var \MacsiDigital\Zoom\Support\Entry $instance */
+                        return $instance->getRaw();
+        }
+                    /**
+         * 
+         *
+         * @static 
+         */ 
+        public static function getThrowExceptionsIfRaw()
+        {            //Method inherited from \MacsiDigital\API\Support\Entry         
+                        /** @var \MacsiDigital\Zoom\Support\Entry $instance */
+                        return $instance->getThrowExceptionsIfRaw();
+        }
+                    /**
+         * 
+         *
+         * @static 
+         */ 
+        public static function hasMaxQueryLimit()
+        {            //Method inherited from \MacsiDigital\API\Support\Entry         
+                        /** @var \MacsiDigital\Zoom\Support\Entry $instance */
+                        return $instance->hasMaxQueryLimit();
+        }
+                    /**
+         * 
+         *
+         * @static 
+         */ 
+        public static function getMaxQueries()
+        {            //Method inherited from \MacsiDigital\API\Support\Entry         
+                        /** @var \MacsiDigital\Zoom\Support\Entry $instance */
+                        return $instance->getMaxQueries();
+        }
+                    /**
+         * 
+         *
+         * @static 
+         */ 
+        public static function getResultsPageField()
+        {            //Method inherited from \MacsiDigital\API\Support\Entry         
+                        /** @var \MacsiDigital\Zoom\Support\Entry $instance */
+                        return $instance->getResultsPageField();
+        }
+                    /**
+         * 
+         *
+         * @static 
+         */ 
+        public static function getResultsTotalPagesField()
+        {            //Method inherited from \MacsiDigital\API\Support\Entry         
+                        /** @var \MacsiDigital\Zoom\Support\Entry $instance */
+                        return $instance->getResultsTotalPagesField();
+        }
+                    /**
+         * 
+         *
+         * @static 
+         */ 
+        public static function getResultsPageSizeField()
+        {            //Method inherited from \MacsiDigital\API\Support\Entry         
+                        /** @var \MacsiDigital\Zoom\Support\Entry $instance */
+                        return $instance->getResultsPageSizeField();
+        }
+                    /**
+         * 
+         *
+         * @static 
+         */ 
+        public static function getResultsTotalRecordsField()
+        {            //Method inherited from \MacsiDigital\API\Support\Entry         
+                        /** @var \MacsiDigital\Zoom\Support\Entry $instance */
+                        return $instance->getResultsTotalRecordsField();
+        }
          
     }
      
@@ -20804,9 +21165,11 @@ namespace  {
             class Validator extends \Illuminate\Support\Facades\Validator {}
             class View extends \Illuminate\Support\Facades\View {}
             class Excel extends \Maatwebsite\Excel\Facades\Excel {}
+            class PDF extends \Meneses\LaravelMpdf\Facades\LaravelMpdf {}
             class Flare extends \Facade\Ignition\Facades\Flare {}
             class Image extends \Intervention\Image\Facades\Image {}
             class Horizon extends \Laravel\Horizon\Horizon {}
+            class Zoom extends \MacsiDigital\Zoom\Facades\Zoom {}
             class Module extends \Nwidart\Modules\Facades\Module {}
      
 }

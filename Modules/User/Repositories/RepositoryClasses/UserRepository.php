@@ -74,12 +74,15 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             ->paginate($count, $columns);
     }
 
-    public function changeStatusDisabled($id)
+    /**
+     * @param $id
+     * @return int|bool
+     */
+    public function changeStatusDisabled($id): int|bool
     {
         return $this->model
             ::query()
-            ->find($id)
-            ->update(['status' => User::USER_DISABLED]);
+            ->find($id)?->update(['status' => User::USER_DISABLED]);
     }
 
     /**
@@ -139,6 +142,21 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
                 fn(Builder $builder) => $builder->role('freelancing team')
             )
             ->limit(10)
+            ->get($columns);
+    }
+
+    /**
+     * @param array $array
+     * @param array $columns
+     * @return \Illuminate\Database\Eloquent\Collection
+     */
+    public function allUsersWithAnArray(
+        array $array,
+        array $columns
+    ): \Illuminate\Database\Eloquent\Collection {
+        return $this->model
+            ::query()
+            ->whereIn('id', $array)
             ->get($columns);
     }
 }

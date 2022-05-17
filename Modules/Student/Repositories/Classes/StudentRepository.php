@@ -10,6 +10,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Validator;
 use Modules\Student\Entities\Student;
 use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
+use Modules\StudentAssignment\Entities\StudentAssignment;
 
 class StudentRepository extends BaseRepository implements
     StudentRepositoryInterface
@@ -43,54 +44,6 @@ class StudentRepository extends BaseRepository implements
         );
     }
 
-    /**
-     * @param array $columns
-     * @param array $relations
-     * @param $data
-     * @return Collection
-     */
-    public function allWithSearchWithOutPagination(
-        $data,
-        array $columns = ['*'],
-        array $relations = []
-    ): Collection {
-        return $this->searchQuery($data, $relations)->get($columns);
-    }
-
-    /**
-     * @param array $relations
-     * @param $data
-     * @return mixed
-     */
-    public function allWithSearchActiveCount(
-        $data,
-        array $relations = []
-    ): mixed {
-        return $this->searchQuery($data, $relations)
-            ->where('status', Student::ACTIVE)
-            ->count();
-    }
-
-    /**
-     * @param array $relations
-     * @param $data
-     * @return mixed
-     */
-    public function allWithSearchDeactiveCount(
-        $data,
-        array $relations = []
-    ): mixed{
-        $pendingStudent = $this->searchQuery($data, $relations)
-            ->where('status', Student::PENDING)
-            ->count();
-
-        $disabledStudent = $this->searchQuery($data, $relations)
-            ->where('status', Student::DISABLED)
-            ->count();
-
-        return ($pendingStudent+$disabledStudent);
-    }
-
     private function searchQuery($data, $relations)
     {
         $data = collect($data);
@@ -98,12 +51,8 @@ class StudentRepository extends BaseRepository implements
             ::query()
             ->when(
                 !is_null(request('student_id')),
-                fn(Builder $builder) => $builder->where(function ($query){
-                    $query
-                        ->Where(
-                            'id',
-                            request('student_id')
-                        );
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query->Where('id', request('student_id'));
                 })
             )
             ->when(
@@ -113,6 +62,17 @@ class StudentRepository extends BaseRepository implements
                     'enrollments',
                     function (Builder $builder) {
                         $builder->whereIn('course_id', request('course_id'));
+                    }
+                )
+            )
+            ->when(
+                !is_null(request('package_id')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function ($query) {
+                        $query->whereHas('package', function ($query) {
+                            $query->whereIn('id', request('package_id'));
+                        });
                     }
                 )
             )
@@ -470,6 +430,10 @@ class StudentRepository extends BaseRepository implements
                         );
                 })
             )
+            ->when(
+                !is_null(request('is_active')) && request('is_active') == 1,
+                fn(Builder $builder) => $builder->where('status', 1)
+            )
             ->with($relations)
             ->latest();
     }
@@ -564,6 +528,54 @@ class StudentRepository extends BaseRepository implements
 
     /**
      * @param array $columns
+     * @param array $relations
+     * @param $data
+     * @return Collection
+     */
+    public function allWithSearchWithOutPagination(
+        $data,
+        array $columns = ['*'],
+        array $relations = []
+    ): Collection {
+        return $this->searchQuery($data, $relations)->get($columns);
+    }
+
+    /**
+     * @param array $relations
+     * @param $data
+     * @return mixed
+     */
+    public function allWithSearchActiveCount(
+        $data,
+        array $relations = []
+    ): mixed {
+        return $this->searchQuery($data, $relations)
+            ->where('status', Student::ACTIVE)
+            ->count();
+    }
+
+    /**
+     * @param array $relations
+     * @param $data
+     * @return mixed
+     */
+    public function allWithSearchDeactiveCount(
+        $data,
+        array $relations = []
+    ): mixed {
+        $pendingStudent = $this->searchQuery($data, $relations)
+            ->where('status', Student::PENDING)
+            ->count();
+
+        $disabledStudent = $this->searchQuery($data, $relations)
+            ->where('status', Student::DISABLED)
+            ->count();
+
+        return $pendingStudent + $disabledStudent;
+    }
+
+    /**
+     * @param array $columns
      * @return Collection
      */
     public function searchStudentsWithCustomResponse(
@@ -635,5 +647,56 @@ class StudentRepository extends BaseRepository implements
             ::query()
             ->whereIn('id', $ids)
             ->update(['status' => Student::PENDING]);
+    }
+
+    /**
+     * @param int $days
+     * @return int
+     */
+    public function totalStudentsForLastSpecificDays(int $days): int
+    {
+        return $this->model
+            ::query()
+            ->whereBetween('created_at', [
+                today()->subDays($days),
+                today()->addDays(1)
+            ])
+            ->count();
+    }
+
+    /**
+     * @return Collection
+     */
+    public function topStudentsWithAssignmentPending(): Collection
+    {
+        $limit = !is_null(request('rows')) ? request('rows') : 6;
+        return $this->model
+            ::query()
+            ->withCount([
+                'assignments as assignments_pending' => function (
+                    Builder $query
+                ) {
+                    $query->whereRelation(
+                        'assignment',
+                        'status',
+                        '=',
+                        StudentAssignment::STATUS_ACTIVE
+                    );
+                },
+                'assignments as assignments_submitted' => function (
+                    Builder $query
+                ) {
+                    $query->whereRelation(
+                        'assignment',
+                        'status',
+                        '=',
+                        StudentAssignment::STATUS_SUBMITTED
+                    );
+                },
+                'assignments as assignments_total'
+            ])
+            ->limit($limit)
+            ->orderByDesc('assignments_pending')
+            ->get();
     }
 }

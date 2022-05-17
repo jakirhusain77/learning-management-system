@@ -7,8 +7,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'Modules\EmailTemplate\Http\Controllers\EmailTemplateController',
             'show'
         ])->name('email-templates.show');
-        Route::apiResource(
-            'email-templates',
-            EmailTemplateController::class
-        )->only(['index', 'store', 'update']);
+        Route::apiResource('email-templates', 'EmailTemplateController')->only([
+            'index',
+            'store',
+            'update'
+        ]);
     });

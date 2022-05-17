@@ -171,7 +171,7 @@ trait NPSTrait
      */
     public function graph_index(): JsonResponse
     {
-        $allData = [];
+        $allData[] = ['number','Count','{role: "style"}'];
         $val = 0;
 
         $promoter = 0;
@@ -179,7 +179,7 @@ trait NPSTrait
         $detractor = 0;
 
         // allData for graph
-        $data = NPSForm::get();
+        $data = $this->NPSFormRepository->graphSearch();
 
         // generating allData array
         for($i=0;$i<=10;$i++){
@@ -198,15 +198,33 @@ trait NPSTrait
                     }
                 }
             }
-            array_push($allData, [$i, $val]); // main array generating from here
+            if($i==1){
+                $color = "color:#fa586c";
+            }
+            if($i==2){
+                $color = "color:#f9909f";
+            }
+            if($i==3){
+                $color = "color:#fbcb69";
+            }
+            if($i==4){
+                $color = "color:#76d4a2";
+            }
+            if($i==5){
+                $color = "color:#12b95c";
+            }
+            else{
+                $color = "color:#12b98c";
+            }
+            array_push($allData, [$i, $val, $color]); // main array generating from here
             $val = 0;
         }
 
         // Calculation
         $no_of_response = count($data); // total no. of responses
-        $promoterPer = ($promoter / $no_of_response) * 100; // promoter percentage
-        $detractorPer = ($detractor / $no_of_response) * 100; // detractor percentage
-        $passivePer = ($passive / $no_of_response) * 100; // passive percentage
+        $promoterPer = $no_of_response ? number_format(($promoter / $no_of_response) * 100, 2) : 0; // promoter percentage
+        $detractorPer = $no_of_response ? number_format(($detractor / $no_of_response) * 100, 2) : 0; // detractor percentage
+        $passivePer = $no_of_response ? number_format(($passive / $no_of_response) * 100, 2) : 0; // passive percentage
         $nps = $promoterPer - $detractorPer; // total nps
         $submittedPer = ($no_of_response / 50) * 100; // Submitted NPS percentage
 

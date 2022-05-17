@@ -19,8 +19,8 @@ class CreateCourseCriteriasTable extends Migration
                 ->foreignId('course_id')
                 ->constrained('courses', 'id')
                 ->cascadeOnDelete();
-            $table->integer('minimum_exercises');
-            $table->integer('each_exercises_marks');
+            $table->integer('minimum_exercises')->nullable();
+            $table->integer('each_exercises_marks')->nullable();
             $table->integer('min_attempt_exercises_percent')->nullable();
             $table->integer('no_writing_assignments')->nullable();
             $table->integer('writing_assignments_marks')->nullable();

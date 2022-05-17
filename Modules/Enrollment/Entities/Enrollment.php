@@ -26,6 +26,7 @@ class Enrollment extends Model
     public const CERTIFIED = 1;
     public const NOT_CERTIFIED = 0;
     public const MCQ_COMPLETED = 1;
+    public const MCQ_NOT_COMPLETED = 0;
     protected $guarded = [];
 
     protected static function newFactory()

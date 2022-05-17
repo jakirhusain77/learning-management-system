@@ -92,4 +92,20 @@ interface EnrollmentRepositoryInterface
     public function enrollmentsWithASpecificCourseId(
         int $currentId
     ): Collection;
+
+    /**
+     * @param int $courseId
+     * @param int $batchId
+     * @return \Illuminate\Database\Eloquent\Collection
+     */
+    public function enrollmentsWithASpecificCourseIdAndBatchId(
+        int $courseId,
+        int $batchId
+    ): Collection;
+
+    /**
+     * @param int $days
+     * @return int
+     */
+    public function totalEnrollmentsForLastSpecificDays(int $days): int;
 }

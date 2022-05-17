@@ -21,9 +21,9 @@ interface UserRepositoryInterface
 
     /**
      * @param $id
-     * @return mixed
+     * @return int|bool
      */
-    public function changeStatusDisabled($id);
+    public function changeStatusDisabled($id): int|bool;
 
     /**
      * @param array $columns
@@ -32,4 +32,14 @@ interface UserRepositoryInterface
     public function searchUsers(
         array $columns = ['id', 'first_name', 'last_name']
     ): Collection;
+
+    /**
+     * @param array $array
+     * @param array $columns
+     * @return \Illuminate\Database\Eloquent\Collection
+     */
+    public function allUsersWithAnArray(
+        array $array,
+        array $columns
+    ): \Illuminate\Database\Eloquent\Collection;
 }

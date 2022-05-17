@@ -1,5 +1,6 @@
 <?php
 
+use Modules\Course\Http\Controllers\BootcampCourseController;
 use Modules\Course\Http\Controllers\CourseController;
 
 Route::middleware(['auth:sanctum', 'json.response'])
@@ -9,6 +10,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             CourseController::class,
             'courseIndexForAssignmentLibrary'
         ])->name('course.index-for-assignment-library');
+        Route::get('/course/{course}/mentors', [
+            CourseController::class,
+            'courseMentors'
+        ])->name('course.mentors.index');
         Route::get('/search/courses', [
             CourseController::class,
             'search'
@@ -26,4 +31,16 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'transferToOther'
         ])->name('course.transfer-to-other');
         Route::apiResource('course', 'CourseController');
+        Route::post('/bootcamp-course', [
+            BootcampCourseController::class,
+            'store'
+        ])->name('bootcamp-course.store');
+        Route::put('/bootcamp-course/{course}', [
+            BootcampCourseController::class,
+            'update'
+        ])->name('bootcamp-course.update');
+        Route::get('/bootcamp-course', [
+            BootcampCourseController::class,
+            'index'
+        ])->name('bootcamp-course.index');
     });

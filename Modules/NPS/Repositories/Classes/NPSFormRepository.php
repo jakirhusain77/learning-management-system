@@ -103,18 +103,17 @@ class NPSFormRepository extends BaseRepository implements
         return $this->searchQuery($relations)->get($columns);
     }
 
-     /**
+    /**
      * @param array|string[] $columns
      * @param array $relations
      * @param int $count
-     * @return LengthAwarePaginator
+     * @return mixed
      */
-    public function NPSFormSearch(
+    public function graphSearch(
         array $columns = ['*'],
-        array $relations = [],
-        int $count = 15
-    ): LengthAwarePaginator {
-        return $this->searchQuery($relations)->paginate($count, $columns);
+        array $relations = []
+    ): mixed {
+        return $this->searchQuery($relations)->get($columns);
     }
 
     private function searchQuery($relations)
@@ -165,10 +164,22 @@ class NPSFormRepository extends BaseRepository implements
                 )
             )
             ->when(
-                !is_null(request('rating')),
+                !is_null(request('has_reason')),
                 fn(Builder $builder) => $builder->where(
+                    'reason',
+                    '!=',
+                    null
+                    // request('reasons')
+                )
+            )
+            ->when(
+                !is_null(request('up_rating')) && !is_null(request('down_rating')),
+                fn(Builder $builder) => $builder->whereBetween(
                     'rating',
-                    request('rating')
+                    [
+                        request('down_rating'), 
+                        request('up_rating')
+                    ]
                 )
             )
             ->when(

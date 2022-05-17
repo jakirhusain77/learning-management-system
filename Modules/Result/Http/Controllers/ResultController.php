@@ -12,6 +12,7 @@ use Modules\Result\Http\Requests\StoreResultRequest;
 use Modules\Result\Http\Requests\UpdateResultRequest;
 use Modules\Result\Http\Resources\ResultResource;
 use Modules\Result\Http\Traits\ResultTrait;
+use Modules\StudentAssignment\Entities\StudentAssignment;
 use Throwable;
 
 class ResultController extends Controller
@@ -23,7 +24,16 @@ class ResultController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
-        return ResultResource::collection($this->resultRepo->allWithSearch());
+        return ResultResource::collection(
+            $this->resultRepo->allWithSearch()
+        )->additional([
+            'meta' => [
+                'all_assignments' => $this->resultRepo->getPendinAssignmentcount(),
+                'submitted' => $this->resultRepo->allWithSearchSubmittedCount(),
+                'evaluated' => $this->resultRepo->allWithSearchEvaluatedCount(),
+                'backlog' => $this->resultRepo->allWithSearchBacklogCount(),
+            ]
+        ]);
     }
 
     /**
@@ -76,6 +86,29 @@ class ResultController extends Controller
         ]);
 
         if ($request->has('scores') && !is_null($request['scores'][0])) {
+            foreach ($request['scores'] as $val) {
+                $minScoreCheck = $val['obtain_marks'] < 4;
+                break;
+            }
+            if ($minScoreCheck) {
+                $this->resultRepo->update($result->id, [
+                    'status' => Result::RESUBMIT,
+                    'reason' => 'Obtained mark is less then acceptable mark'
+                ]);
+
+                $this->studentAssignmentRepo->update($result->assignment_id, [
+                    'status' => StudentAssignment::STATUS_ACTIVE,
+                    'submit_counter' =>
+                        $result->student_assignment->submit_counter + 1
+                ]);
+
+                return apiResponse(
+                    [],
+                    'Resubmit Functionality activated!',
+                    200
+                );
+            }
+
             foreach ($request['scores'] as $score) {
                 $this->resultExerciseScoreRepo->updateScore(
                     $result->id,

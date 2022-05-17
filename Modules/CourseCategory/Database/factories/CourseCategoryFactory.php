@@ -23,7 +23,12 @@ class CourseCategoryFactory extends Factory
     public function definition()
     {
         return [
-            'category_name' => $this->faker->unique()->name(),
+            'category_name' =>
+                $this->faker->firstNameMale() .
+                ' ' .
+                $this->faker->lastName() .
+                ' ' .
+                $this->faker->firstNameFemale(),
             'status' => $this->faker->boolean(),
             'created_by' => User::factory()
         ];

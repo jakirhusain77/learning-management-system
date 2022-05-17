@@ -42,6 +42,10 @@ return [
         'sanctum' => [
             'driver' => 'sanctum',
             'provider' => 'users'
+        ],
+        'student' => [
+            'driver' => 'sanctum',
+            'provider' => 'students'
         ]
     ],
 
@@ -97,6 +101,12 @@ return [
     'passwords' => [
         'users' => [
             'provider' => 'users',
+            'table' => 'password_resets',
+            'expire' => 60,
+            'throttle' => 60
+        ],
+        'students' => [
+            'provider' => 'students',
             'table' => 'password_resets',
             'expire' => 60,
             'throttle' => 60

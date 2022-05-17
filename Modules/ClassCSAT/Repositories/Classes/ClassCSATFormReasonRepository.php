@@ -47,6 +47,6 @@ ClassCSATFormReasonRepositoryInterface
                         ->where('parent_id', null);
                 })
             )
-            ->get();
+            ->get(['id','question']);
     }
 }

@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
+use Modules\Class\Entities\ClassPackage;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Package\Database\factories\PackageFactory;
 

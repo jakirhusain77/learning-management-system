@@ -1,0 +1,143 @@
+<?php
+
+namespace Modules\Class\Http\Traits;
+
+use Date;
+use DateTime;
+use DateTimeZone;
+use Exception;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Maatwebsite\Excel\Excel;
+use Modules\Class\Entities\Classes;
+use Modules\Class\Entities\ClassOccurranceDate;
+use Modules\Class\Entities\ZoomUsers;
+use Modules\Class\Exports\ClassDetailsExport;
+use Modules\Class\Exports\ClassExport;
+use Modules\Class\Http\Resources\ClassParticipantsResource;
+use Modules\Class\Repositories\Interfaces\ClassRepositoryInterface;
+
+trait ClassTrait
+{
+    private ClassRepositoryInterface $classRepo;
+    private Excel $excel;
+
+    public function __construct(
+        ClassRepositoryInterface $classRepo,
+        Excel $excel
+    ) {
+        $this->classRepo = $classRepo;
+        $this->excel = $excel;
+    }
+
+    public function getZoomUser()
+    {
+        return $this->classRepo->getZoomUsers();
+    }
+
+    public function syncUser()
+    {
+        $user = \Zoom::user()->all();
+        $ids = [];
+        foreach($user as $val){
+            $check = $this->classRepo->checkZoomUsers($val->email);
+            if($check == 0){
+                $ids[] = $val->id;
+                $zoomUser = new ZoomUsers();
+                $zoomUser->first_name = $val->first_name;
+                $zoomUser->last_name = $val->last_name;
+                $zoomUser->email = $val->email;
+                $zoomUser->user_id = $val->id;
+                $zoomUser->status = ZoomUsers::ACTIVE;
+                $zoomUser->pmi = $val->pmi;
+                $zoomUser->save();
+            }
+        }
+        return apiResponse([],'Zoom users Synced Successfully',200);
+    }
+      
+   public function testing()
+   {
+    $meeting = \Zoom::meeting();
+    $data = $meeting->find(93047738257);
+    dd($data);
+   }
+
+   public function export()
+    {        
+        return $this->excel->download(
+            new ClassExport($this->classRepo),
+            'Class.csv',
+            Excel::CSV
+          );
+    }
+
+    /**
+     * @param Classes $class
+     * @return mixed
+     */
+    public function getOccurrenceDate(Classes $class):mixed
+    {
+        $dates = ClassOccurranceDate::query()
+                    ->where('class_id',$class->id)
+                    ->get('class_start')
+                    ->toArray();
+        $response = [];
+        foreach($dates as $key => $val){
+            $response[$key]['key'] = $val['class_start'];
+            $response[$key]['value'] = date('Y-d-m',strtotime($val['class_start']));
+        }
+        return $response;
+    }
+
+    /**
+     * @param Classes $class
+     */
+    public function exportDetails(Classes $class)
+    {  
+        if(request('date')){
+            $occurrenceData = ClassOccurranceDate::query()
+                                ->where('class_id',$class->id)
+                                ->where('class_start',date('Y-m-d H:i:s',strtotime(request('date'))))
+                                ->first('id')
+                                ->toArray();
+            return $this->excel->download(
+                new ClassDetailsExport($this->classRepo,$occurrenceData['id']),
+                'Class_details.csv',
+                Excel::CSV
+                );
+        }
+        
+        $occurrenceData = $class->classOccurranceDate()->get()->toArray();
+        return $this->excel->download(
+            new ClassDetailsExport($this->classRepo,$occurrenceData[0]['id']),
+            'Class_details.csv',
+            Excel::CSV
+          );
+    }
+   
+    private function __IsttoUtcZoomTimeFormat(string $dateTime)
+    {
+        try {
+			date_default_timezone_set('Asia/Kolkata'); 
+            $date = new DateTime($dateTime);
+
+			$date->setTimezone(new DateTimeZone('UTC'));
+
+            return $date->format('Y-m-d\TG:i:s\Z');
+        } catch (Exception $e) {
+            return '';
+        }
+    }
+
+    private function __toZoomTimeFormat(string $dateTime)
+    {
+        try {
+            $date = new DateTime($dateTime);
+            return $date->format('Y-m-d\TH:i:s');
+        } catch (Exception $e) {
+            return '';
+        }
+    }
+  
+}

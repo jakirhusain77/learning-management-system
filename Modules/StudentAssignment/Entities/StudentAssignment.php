@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\Result\Entities\CourseFeaturedAssignmentMapping;
 use Modules\Result\Entities\Result;
 use Modules\StudentAssignment\Database\factories\StudentAssignmentFactory;
 use Spatie\MediaLibrary\HasMedia;
@@ -18,12 +19,12 @@ class StudentAssignment extends Model implements HasMedia
 {
     use HasFactory, InteractsWithMedia;
 
+    public const STATUS_DEACTIVE = 0;
     public const STATUS_ACTIVE = 1;
+    public const STATUS_PENDING = 2;
     public const STATUS_SUBMITTED = 3;
     public const STATUS_RESUBMITTED = 4;
-    public const STATUS_PENDING = 2;
-    public const STATUS_DEACTIVE = 0;
-    protected $guarded = [];
+    public const STATUS_EVALUATED = 5;
 
     protected static function newFactory()
     {
@@ -63,14 +64,6 @@ class StudentAssignment extends Model implements HasMedia
     }
 
     /**
-     * @return HasMany
-     */
-    public function results(): HasMany
-    {
-        return $this->hasMany(Result::class, 'assignment_id');
-    }
-
-    /**
      * @return Model|null
      */
     public function active_result(): ?Model
@@ -83,8 +76,19 @@ class StudentAssignment extends Model implements HasMedia
     /**
      * @return HasMany
      */
+    public function results(): HasMany
+    {
+        return $this->hasMany(Result::class, 'assignment_id');
+    }
+
+    /**
+     * @return HasMany
+     */
     public function courseFeaturedAssignmentMapping(): HasMany
     {
-        return $this->hasMany(CourseFeaturedAssignmentMapping::class, 'assignment_id');
+        return $this->hasMany(
+            CourseFeaturedAssignmentMapping::class,
+            'assignment_id'
+        );
     }
 }

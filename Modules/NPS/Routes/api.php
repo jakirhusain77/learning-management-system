@@ -12,10 +12,6 @@ Route::middleware(['auth:sanctum', 'json.response'])
             NPSController::class,
             'graph_index'
         ])->name('nps.graph_index');
-        Route::get('nps-search', [
-            NPSController::class,
-            'search'
-        ])->name('nps.search');
         Route::get('/nps/reasons', [ NPSController::class, 'getNPSFormReason'])->name('nps.reasons');
         Route::get('/nps/exports', [ NPSController::class, 'export'])->name('nps.exports');
         Route::get('/nps/survey-data/{id}', [ NPSController::class, 'getSurveyData'])->name('nps.survey-data');

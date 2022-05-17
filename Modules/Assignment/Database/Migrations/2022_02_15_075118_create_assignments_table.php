@@ -32,6 +32,7 @@ class CreateAssignmentsTable extends Migration
             $table->integer('word_count');
             $table->integer('ref_assignment_no')->nullable();
             $table->integer('status')->default(Assignment::STATUS_ACTIVE);
+            $table->tinyInteger('is_bootcamp_written')->default(0);
             $table
                 ->foreignId('package_id')
                 ->nullable()

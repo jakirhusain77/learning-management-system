@@ -31,6 +31,28 @@ trait AssignmentCSATTrait
         $this->excel = $excel;
     }
 
+     /**
+     * Display a listing of the resource.
+     * @param $rating
+     * @return mixed
+     */
+    public function getCSATQuestionsAccordingToRating($rating): mixed
+    {
+        if($rating >= 4){
+            $question = AssignmentCSATFormReasonsResources::make($this->assignmentCSATFormReasonsRepo->findById(14));
+        }
+        
+        if($rating == 3){
+            $question = AssignmentCSATFormReasonsResources::make($this->assignmentCSATFormReasonsRepo->findById(8));
+        }
+
+        if($rating < 3){
+            $question = AssignmentCSATFormReasonsResources::make($this->assignmentCSATFormReasonsRepo->findById(1));
+        }
+        
+        return $question;
+    }
+
     /**
      * Display a listing of the resource.
      * @return mixed

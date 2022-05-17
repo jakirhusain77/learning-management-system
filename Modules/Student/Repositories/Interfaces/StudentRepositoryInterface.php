@@ -80,4 +80,15 @@ interface StudentRepositoryInterface
      * @return int
      */
     public function deactivate(array $ids): int;
+
+    /**
+     * @param int $days
+     * @return int
+     */
+    public function totalStudentsForLastSpecificDays(int $days): int;
+
+    /**
+     * @return Collection
+     */
+    public function topStudentsWithAssignmentPending(): Collection;
 }

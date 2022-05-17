@@ -20,15 +20,20 @@ class NPSFormResource extends JsonResource
     {
         return [
             $this->merge(
-                Arr::except(parent::toArray($request), [
-                    'updated_at'
+                Arr::only(parent::toArray($request), [
+                    'id',
+                    'suggestions',
+                    'survey_type',
+                    'rating',
+                    'reason',
+                    'created_at'
                 ])
             ),
-            'student'       => $this->student->only('id', 'full_name'),
+            'student'       => $this->student->only('id', 'full_name', 'email', 'phone'),
             'enrollment'    => $this->enrollment->only('id', 'enrollment_code'),
             'course'        => $this->course->only('id', 'course_name'),
             'batch'         => $this->batch->only('id', 'batch_data'),
-            // 'reasons'       => NPSFormReasonMapingResource::collection($this->NPSFormReasonMaping)
+            'reasons'       => NPSFormReasonMapingResource::collection($this->NPSFormReasonsMapping)
         ];
     }
 }

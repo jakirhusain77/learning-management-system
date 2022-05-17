@@ -3,6 +3,8 @@
 namespace Modules\Assignment\Http\Traits;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\DB;
+use Modules\Assignment\Entities\Assignment;
 use Modules\Assignment\Http\Requests\DeactivateMultipleRequest;
 use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
 use Modules\AssignmentTag\Entities\Tag;
@@ -11,6 +13,7 @@ use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
 use Modules\Topic\Repositories\Interfaces\TopicDocDetailRepositoryInterface;
 use Modules\Topic\Repositories\Interfaces\TopicRepositoryInterface;
+use Throwable;
 
 trait AssignmentTrait
 {
@@ -35,30 +38,6 @@ trait AssignmentTrait
         $this->tagRepo = $tagRepo;
         $this->enrollmentRepo = $enrollmentRepo;
         $this->studentAssignmentRepo = $studentAssignmentRepo;
-    }
-
-    /**
-     * @param $request
-     * @param $assignment
-     * @return void
-     */
-    public function attachTags($request, $assignment): void
-    {
-        if ($request->has('tags')) {
-            foreach ($request->tags as $item) {
-                if ($item['key'] == 0) {
-                    $newTag = $this->tagRepo->create([
-                        'type' => Tag::ASSIGNMENT_TAG,
-                        'name' => $item['value'],
-                        'status' => Tag::ACTIVE,
-                        'created_by' => auth()->user()->id
-                    ]);
-                    $assignment->tags()->attach($newTag->id, []);
-                } elseif ($tag = $this->tagRepo->findById($item['key'])) {
-                    $assignment->tags()->attach($tag->id, []);
-                }
-            }
-        }
     }
 
     /**
@@ -100,6 +79,83 @@ trait AssignmentTrait
         return apiResponse([], 'Assignments deleted successfully');
     }
 
+    /**
+     * @throws Throwable
+     */
+    public function createAssignment($request)
+    {
+        $request->request->add(['created_by' => auth()->user()->id]);
+        return DB::transaction(function () use ($request) {
+            $topic = $this->topicRepository->create([
+                'title' => $request->assignment_topic,
+                'created_by' => $request->created_by
+            ]);
+
+            $request->request->add([
+                'topic_id' => $topic->id,
+                'assignment_code' => 'AL-' . $request->course_id
+            ]);
+
+            $assignment = $this->assignmentRepo->create(
+                $request->only([
+                    'course_id',
+                    'assignment_code',
+                    'assignment_type',
+                    'topic_id',
+                    'number_of_exercises',
+                    'assignment_download_file',
+                    'plagiarism',
+                    'word_count',
+                    'ref_assignment_no',
+                    'status',
+                    'package_id',
+                    'created_by'
+                ])
+            );
+            if (!empty($request->topic_content)) {
+                foreach ($request->topic_content as $docDetail) {
+                    $this->topicDocDetailRepo->create([
+                        'topic_id' => $topic->id,
+                        'title' => $docDetail['title'],
+                        'link' => $docDetail['link'] ?? null,
+                        'note' => $docDetail['note'] ?? null,
+                        'created_by' => auth()->user()->id
+                    ]);
+                }
+            }
+            $this->attachTags($request, $assignment);
+            $this->createAssignmentsForPackageStudents(
+                $assignment->course_id,
+                $assignment
+            );
+            return $assignment;
+        });
+    }
+
+    /**
+     * @param $request
+     * @param $assignment
+     * @return void
+     */
+    public function attachTags($request, $assignment): void
+    {
+        if ($request->has('tags')) {
+            foreach ($request->tags as $item) {
+                if ($item['key'] == 0) {
+                    $newTag = $this->tagRepo->create([
+                        'type' => Tag::ASSIGNMENT_TAG,
+                        'name' => $item['value'],
+                        'status' => Tag::ACTIVE,
+                        'created_by' => auth()->user()->id
+                    ]);
+                    $assignment->tags()->attach($newTag->id, []);
+                } elseif ($tag = $this->tagRepo->findById($item['key'])) {
+                    $assignment->tags()->attach($tag->id, []);
+                }
+            }
+        }
+    }
+
     public function createAssignmentsForPackageStudents($courseId, $assignment)
     {
         $students = $this->enrollmentRepo->enrollmentsWithASpecificCourseId(
@@ -113,5 +169,55 @@ trait AssignmentTrait
                 'created_by' => auth()->user()->id
             ]);
         }
+    }
+
+    /**
+     * @throws Throwable
+     */
+    public function updateAssignment($request, Assignment $assignment): void
+    {
+        $request->request->add(['updated_by' => auth()->user()->id]);
+        DB::transaction(function () use ($assignment, $request) {
+            if ($request->has('assignment_topic')) {
+                $this->topicRepository->update($assignment->topic_id, [
+                    'title' => $request->assignment_topic,
+                    'updated_by' => $request['updated_by']
+                ]);
+            }
+
+            $assignment->update(
+                $request->only([
+                    'assignment_download_file',
+                    'assignment_type',
+                    'plagiarism',
+                    'word_count',
+                    'number_of_exercises',
+                    'ref_assignment_no',
+                    'status',
+                    'updated_by'
+                ])
+            );
+
+            if (!$request->has('topic_content')) {
+                $this->topicDocDetailRepo->deleteAllRecordsWithId(
+                    $assignment->topic_id
+                );
+            } else {
+                $this->topicDocDetailRepo->deleteAllRecordsWithId(
+                    $assignment->topic_id
+                );
+                foreach ($request->topic_content as $docDetail) {
+                    $this->topicDocDetailRepo->create([
+                        'topic_id' => $assignment->topic_id,
+                        'title' => $docDetail['title'],
+                        'link' => $docDetail['link'],
+                        'note' => $docDetail['note'],
+                        'created_by' => auth()->user()->id,
+                        'updated_by' => auth()->user()->id
+                    ]);
+                }
+            }
+            $this->syncTags($request, $assignment);
+        });
     }
 }

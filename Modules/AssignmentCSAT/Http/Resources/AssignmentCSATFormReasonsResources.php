@@ -22,7 +22,8 @@ class AssignmentCSATFormReasonsResources extends JsonResource
             $this->merge(
                 Arr::except(parent::toArray($request), [
                     'created_at',
-                    'updated_at'
+                    'updated_at',
+                    'parent_id'
                 ])
             )
         ];

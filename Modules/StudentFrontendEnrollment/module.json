@@ -1,0 +1,13 @@
+{
+    "name": "StudentFrontendEnrollment",
+    "alias": "studentfrontendenrollment",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\StudentFrontendEnrollment\\Providers\\StudentFrontendEnrollmentServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}
