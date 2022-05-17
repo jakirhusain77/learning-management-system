@@ -64,7 +64,7 @@ trait ProjectTaskTrait
     ): JsonResponse {
         $this->createComment(
             $taskId,
-            $request->get('user_id'),
+            auth()->user()->kanboard_id,
             $request->get('content')
         );
         return apiResponse('', 'Comment created successfully');
