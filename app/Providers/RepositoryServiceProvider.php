@@ -90,9 +90,11 @@ use Modules\Permission\Repositories\Interfaces\PermissionRepositoryInterface;
 use Modules\ProjectManagement\Repositories\Classes\ProjectCategoryRepository;
 use Modules\ProjectManagement\Repositories\Classes\ProjectMentorRepository;
 use Modules\ProjectManagement\Repositories\Classes\ProjectRepository;
+use Modules\ProjectManagement\Repositories\Classes\ProjectTaskStudentFileRepository;
 use Modules\ProjectManagement\Repositories\Interfaces\ProjectCategoryRepositoryInterface;
 use Modules\ProjectManagement\Repositories\Interfaces\ProjectMentorRepositoryInterface;
 use Modules\ProjectManagement\Repositories\Interfaces\ProjectRepositoryInterface;
+use Modules\ProjectManagement\Repositories\Interfaces\ProjectTaskStudentFilesRepositoryInterface;
 use Modules\Result\Repositories\Classes\CourseFeaturedAssignmentMappingRepository;
 use Modules\Result\Repositories\Classes\ResultExerciseScoreRepository;
 use Modules\Result\Repositories\Classes\ResultRepository;
@@ -112,9 +114,16 @@ use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositor
 use Modules\StudentClasses\Repositories\Classes\StudentClassesRepository;
 use Modules\StudentClasses\Repositories\Interfaces\StudentClassesRepositoryInterface;
 use Modules\StudentDashboard\Repositories\Classes\StudentDashboardRepository;
+use Modules\StudentDashboard\Repositories\Interfaces\StudentDashboardInterface;
 use Modules\StudentDashboard\Repositories\Interfaces\StudentDashboardRepositoryInterface;
 use Modules\StudentDegree\Repositories\Classes\StudentDegreeRepository;
 use Modules\StudentDegree\Repositories\Interfaces\StudentDegreeRepositoryInterface;
+use Modules\StudentFrontendEnrollment\Repositories\Classes\StudentFrontendEnrollmentRepository;
+use Modules\StudentFrontendEnrollment\Repositories\Interfaces\StudentFrontendEnrollmentRepositoryInterface;
+use Modules\StudentMyCourses\Repositories\Classes\StudentMyCoursesRepository;
+use Modules\StudentMyCourses\Repositories\Interfaces\StudentMyCoursesRepositoryInterface;
+use Modules\StudentProfile\Repositories\Classes\StudentProfileRepository;
+use Modules\StudentProfile\Repositories\Interfaces\StudentProfileRepositoryInterface;
 use Modules\StudentResults\Repositories\Classes\StudentResultsRepository;
 use Modules\StudentResults\Repositories\Interfaces\StudentResultsRepositoryInterface;
 use Modules\StudentUniversity\Repositories\Classes\StudentUniversityRepository;
@@ -127,13 +136,6 @@ use Modules\User\Repositories\Interfaces\JobRoleMappingRepositoryInterface;
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 use Modules\User\Repositories\RepositoryClasses\JobRoleMappingRepository;
 use Modules\User\Repositories\RepositoryClasses\UserRepository;
-use Modules\StudentProfile\Repositories\Interfaces\StudentProfileRepositoryInterface;
-use Modules\StudentProfile\Repositories\Classes\StudentProfileRepository;
-use Modules\StudentDashboard\Repositories\Interfaces\StudentDashboardInterface;
-use Modules\StudentMyCourses\Repositories\Classes\StudentMyCoursesRepository;
-use Modules\StudentMyCourses\Repositories\Interfaces\StudentMyCoursesRepositoryInterface;
-use Modules\StudentFrontendEnrollment\Repositories\Classes\StudentFrontendEnrollmentRepository;
-use Modules\StudentFrontendEnrollment\Repositories\Interfaces\StudentFrontendEnrollmentRepositoryInterface;
 
 class RepositoryServiceProvider extends ServiceProvider
 {
@@ -381,6 +383,10 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             ProjectMentorRepositoryInterface::class,
             ProjectMentorRepository::class
+        );
+        $this->app->bind(
+            ProjectTaskStudentFilesRepositoryInterface::class,
+            ProjectTaskStudentFileRepository::class
         );
         $this->app->bind(
             StudentProfileRepositoryInterface::class,

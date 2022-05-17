@@ -12,10 +12,16 @@ use Modules\ProjectManagement\Http\Requests\Tasks\UpdateProjectTaskRequest;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\ProjectManagement\Http\Traits\ProjectTaskTrait;
 use Modules\ProjectManagement\Jobs\StudentTaskCreationJob;
+use Modules\ProjectManagement\Repositories\Interfaces\ProjectTaskStudentFilesRepositoryInterface;
 
 class ProjectTaskController extends Controller
 {
     use kanboardTrait, ProjectTaskTrait;
+
+    public function __construct(
+        protected ProjectTaskStudentFilesRepositoryInterface $projectTaskStudentFilesRepo
+    ) {
+    }
 
     /**
      * @param Project $project
@@ -97,8 +103,39 @@ class ProjectTaskController extends Controller
     {
         $response = $this->getTask($taskId)->json('result');
         $comments = $this->getAllComments($taskId)->json('result');
-
+        $taskFilesResponse = collect(
+            $this->getAllTaskFiles($taskId)->json('result')
+        );
+        $adminFiles = collect();
+        $studentFiles = collect();
+        $taskFilesResponse->map(function ($file) use (
+            $studentFiles,
+            $adminFiles
+        ) {
+            if (
+                !is_null(
+                    $this->projectTaskStudentFilesRepo->find(
+                        'file_id',
+                        $file['id']
+                    )
+                )
+            ) {
+                $studentFiles->push($file);
+            } else {
+                $adminFiles->push($file);
+            }
+        });
         $task = Arr::add($response, 'comments', $comments);
+        $task = Arr::add(
+            $task,
+            'admin_attachments',
+            $adminFiles->values()->all()
+        );
+        $task = Arr::add(
+            $task,
+            'student_attachments',
+            $studentFiles->values()->all()
+        );
         return apiResponse(['task' => $task]);
     }
 
