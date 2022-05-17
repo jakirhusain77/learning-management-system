@@ -36,27 +36,64 @@ trait StudentDashboardTrait
 
     public function getLatestFivePendingAssignment()
     {
-        return LatestAssignmentResource::collection(
-            $this->studentDashboardRepo->getPendingAssignmentLatestFive(
-                auth()->user()->id
-            )
-        );
+
+        $res = [
+            'status' => 1,
+            'data' =>LatestAssignmentResource::collection(
+                $this->studentDashboardRepo->getPendingAssignmentLatestFive(
+                    auth()->user()->id
+                )
+            ),
+            'message' => 'Successfull'
+        ];
+        if($res == null){
+            $res = [
+                'status' => 1,
+                'data' => [],
+                'message'=> "Assignment not found" 
+            ];
+        }
+        return $res;
     }
 
     public function getLatestFiveClass()
     {
-        return LatestFiveClassResourse::collection(
-            $this->studentDashboardRepo->getLatestFiveClass(auth()->user()->id)
-        );
+        $res = [
+            'status' => 1,
+            'data' => LatestFiveClassResourse::collection(
+                $this->studentDashboardRepo->getLatestFiveClass(auth()->user()->id)
+            ),
+            'message' => 'Successfull'
+        ];
+        if($res == null){
+            $res = [
+                'status' => 1,
+                'data' => [],
+                'message'=> "class not found" 
+            ];
+        }
+        return $res;
     }
 
     public function coursesForAssignmentSubmission()
     {
-        return CourseForAssignmentSubmissionResource::collection(
-            $this->studentDashboardRepo->getCourseAssignmentSubmission(
-                auth()->user()->id
-            )
-        );
+        $res = [
+            'status' => 1,
+            'data' => CourseForAssignmentSubmissionResource::collection(
+                $this->studentDashboardRepo->getCourseAssignmentSubmission(
+                    auth()->user()->id
+                )
+            ),
+            'message' => 'Successfull'
+        ];
+        if($res == null){
+            $res = [
+                'status' => 1,
+                'data' => [],
+                'message'=> "Assignment not found" 
+            ];
+        }
+        return $res;
     }
 
     public function getCoursesListForDropdown()
