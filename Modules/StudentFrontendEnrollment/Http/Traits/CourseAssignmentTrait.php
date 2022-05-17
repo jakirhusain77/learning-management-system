@@ -103,8 +103,6 @@ trait CourseAssignmentTrait
 
     public function submit_evaluation(Request $request)
     {
-        // return $request->reason_id;
-
         DB::transaction(function () use ($request){
             // table => 'evaluator_csat_form'
             $evaluatorcsatform = new EvaluatorCSATForm();

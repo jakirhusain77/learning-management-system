@@ -28,6 +28,18 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'update'
         ])->name('projects.tasks.update');
 
+        // Task Files Routes
+
+        Route::post('/projects/{project}/tasks/{id}/files', [
+            ProjectTaskController::class,
+            'storeTaskFile'
+        ])->name('projects.tasks.files.store');
+
+        Route::delete('/projects/tasks/{id}/files/{fileId}', [
+            ProjectTaskController::class,
+            'deleteTaskFile'
+        ])->name('projects.tasks.files.destroy');
+
         Route::post('/projects/{project}/tasks/{id}/change-column', [
             ProjectTaskController::class,
             'changeTaskColumn'

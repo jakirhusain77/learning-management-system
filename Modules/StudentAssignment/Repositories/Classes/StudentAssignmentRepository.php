@@ -316,4 +316,37 @@ class StudentAssignmentRepository extends BaseRepository implements
             ])
             ->count();
     }
+
+    /**
+     * @return int
+     */
+    public function totalStudentAssignmentsWhereStatusIsPending(): int
+    {
+        return $this->model
+            ::query()
+            ->where('status', StudentAssignment::STATUS_ACTIVE)
+            ->count();
+    }
+
+    /**
+     * @return int
+     */
+    public function totalStudentAssignmentsWhereStatusIsSubmitted(): int
+    {
+        return $this->model
+            ::query()
+            ->where('status', StudentAssignment::STATUS_SUBMITTED)
+            ->count();
+    }
+
+    /**
+     * @return int
+     */
+    public function totalStudentAssignmentsWhereStatusIsEvaluated(): int
+    {
+        return $this->model
+            ::query()
+            ->where('status', StudentAssignment::STATUS_EVALUATED)
+            ->count();
+    }
 }

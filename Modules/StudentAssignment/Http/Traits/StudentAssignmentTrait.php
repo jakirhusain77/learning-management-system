@@ -430,50 +430,59 @@ trait StudentAssignmentTrait
     public function studentAssignmentsDashboardData(): JsonResponse
     {
         return apiResponse([
-            [
-                '7 days',
-                $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDays(
-                    7
-                ),
-                $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsPending(
-                    7
-                ),
-                $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsSubmitted(
-                    7
-                ),
-                $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsEvaluated(
-                    7
-                )
-            ],
-            [
-                '30 days',
-                $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDays(
-                    30
-                ),
-                $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsPending(
-                    30
-                ),
-                $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsSubmitted(
-                    30
-                ),
-                $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsEvaluated(
-                    30
-                )
-            ],
-            [
-                '90 days',
-                $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDays(
-                    90
-                ),
-                $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsPending(
-                    90
-                ),
-                $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsSubmitted(
-                    90
-                ),
-                $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsEvaluated(
-                    90
-                )
+            'total' => $this->studentAssignmentRepo
+                ->allWithSearchWithOutPagination()
+                ->count(),
+            'pending' => $this->studentAssignmentRepo->totalStudentAssignmentsWhereStatusIsPending(),
+            'submitted' => $this->studentAssignmentRepo->totalStudentAssignmentsWhereStatusIsSubmitted(),
+            'reviewed' => $this->studentAssignmentRepo->totalStudentAssignmentsWhereStatusIsEvaluated(),
+            'bar' => [
+                ['Days', 'Total', 'Pending', 'Submitted', 'Reviewed'],
+                [
+                    '7 days',
+                    $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDays(
+                        7
+                    ),
+                    $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsPending(
+                        7
+                    ),
+                    $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsSubmitted(
+                        7
+                    ),
+                    $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsEvaluated(
+                        7
+                    )
+                ],
+                [
+                    '30 days',
+                    $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDays(
+                        30
+                    ),
+                    $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsPending(
+                        30
+                    ),
+                    $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsSubmitted(
+                        30
+                    ),
+                    $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsEvaluated(
+                        30
+                    )
+                ],
+                [
+                    '90 days',
+                    $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDays(
+                        90
+                    ),
+                    $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsPending(
+                        90
+                    ),
+                    $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsSubmitted(
+                        90
+                    ),
+                    $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsEvaluated(
+                        90
+                    )
+                ]
             ]
         ]);
     }
