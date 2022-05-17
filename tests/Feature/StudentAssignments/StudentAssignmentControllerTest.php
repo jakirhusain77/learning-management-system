@@ -301,7 +301,9 @@ class StudentAssignmentControllerTest extends TestCase
     public function itCheckThatStudentAssignmentCanBeSubmitted(): void
     {
         Sanctum::actingAs(User::factory()->create());
-        $studentAssignment = StudentAssignment::factory()->create();
+        $studentAssignment = StudentAssignment::factory()->create([
+            'status' => StudentAssignment::STATUS_ACTIVE
+        ]);
         $response = $this->post(
             route('student-assignments.submit', $studentAssignment->id),
             [
@@ -414,14 +416,17 @@ class StudentAssignmentControllerTest extends TestCase
         );
 
         $response = $this->get(
-            route('student-assignments.resubmit-data', [$studentAssignment->id,$student->id]));
+            route('student-assignments.resubmit-data', [
+                $studentAssignment->id,
+                $student->id
+            ])
+        );
 
-            // dd($response->json());
+        // dd($response->json());
 
         $response->assertStatus(200);
         // $this->assertDatabaseCount('results', 1);
         $this->assertEquals('200', $response->json('status'));
-       
     }
 
     /**
@@ -699,8 +704,12 @@ class StudentAssignmentControllerTest extends TestCase
     public function itChecksThatMultipleStudentAssignmentCanBeDeleted(): void
     {
         Sanctum::actingAs(User::factory()->create());
-        $studentAssignment = StudentAssignment::factory()->create();
-        $studentAssignment1 = StudentAssignment::factory()->create();
+        $studentAssignment = StudentAssignment::factory()->create([
+            'status' => StudentAssignment::STATUS_ACTIVE
+        ]);
+        $studentAssignment1 = StudentAssignment::factory()->create([
+            'status' => StudentAssignment::STATUS_ACTIVE
+        ]);
         $response = $this->delete(
             route('student-assignments.delete-multiple'),
             ['ids' => [$studentAssignment->id, $studentAssignment1->id]]
@@ -726,8 +735,12 @@ class StudentAssignmentControllerTest extends TestCase
         $studentAssignment = StudentAssignment::factory()->create([
             'status' => StudentAssignment::STATUS_SUBMITTED
         ]);
-        $studentAssignment1 = StudentAssignment::factory()->create();
-        $studentAssignment2 = StudentAssignment::factory()->create();
+        $studentAssignment1 = StudentAssignment::factory()->create([
+            'status' => StudentAssignment::STATUS_ACTIVE
+        ]);
+        $studentAssignment2 = StudentAssignment::factory()->create([
+            'status' => StudentAssignment::STATUS_ACTIVE
+        ]);
         $response = $this->delete(
             route('student-assignments.delete-multiple'),
             [

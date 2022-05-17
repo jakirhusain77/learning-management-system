@@ -20,7 +20,7 @@ class StudentAssignmentSeeder extends Seeder
             ->forCreator()
             ->count(5)
             ->create([
-                'created_at' => now()->subDays(10)
+                'created_at' => now()->subDays(5)
             ]);
         StudentAssignment::factory()
             ->forAssignment()
@@ -28,7 +28,7 @@ class StudentAssignmentSeeder extends Seeder
             ->forCreator()
             ->count(5)
             ->create([
-                'created_at' => now()->subDays(9)
+                'created_at' => now()->subDays(30)
             ]);
         StudentAssignment::factory()
             ->forAssignment()
@@ -36,7 +36,7 @@ class StudentAssignmentSeeder extends Seeder
             ->forCreator()
             ->count(5)
             ->create([
-                'created_at' => now()->subDays(8)
+                'created_at' => now()->subDays(90)
             ]);
     }
 }

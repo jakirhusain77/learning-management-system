@@ -1,7 +1,11 @@
 <?php
 
-
+use Modules\AssignmentCSAT\Http\Controllers\AssignmentCSATController as ControllersAssignmentCSATController;
+use Modules\ClassCSAT\Http\Controllers\ClassCSATController as ControllersClassCSATController;
+use Modules\StudentFrontendEnrollment\Http\Controllers\AssignmentCSATController;
+use Modules\StudentFrontendEnrollment\Http\Controllers\ClassCSATController;
 use Modules\StudentFrontendEnrollment\Http\Controllers\StudentFrontendEnrollmentController;
+use Modules\StudentFrontendEnrollment\Http\Controllers\TaskController;
 
 Route::middleware(['auth:student', 'json.response'])
     ->prefix('v1')
@@ -22,4 +26,56 @@ Route::middleware(['auth:student', 'json.response'])
             StudentFrontendEnrollmentController::class,
             'submit_evaluation'
         ])->name('submit_evaluation');
+
+
+        Route::get('students/{enrollment}/tasks', [
+            TaskController::class,
+            'index'
+        ])->name('students.enrollment.tasks.index');
+        Route::get('/student/projects/{project}/tasks/{id}', [
+            TaskController::class,
+            'show'
+        ])->name('student.projects.tasks.show');
+        Route::post('student/projects/{project}/tasks/{id}', [
+            TaskController::class,
+            'update'
+        ])->name('student.projects.tasks.attachment.update');
+
+        Route::post('/student/projects/{project}/tasks/{id}/change-column', [
+            TaskController::class,
+            'changeTaskColumn'
+        ])->name('student.tasks.change-column');
+
+        Route::get('student/projects/{project}/tasks/{id}/comments', [
+            TaskController::class,
+            'indexComment'
+        ])->name('student.tasks.comments.index');
+
+        Route::post('/student/projects/{project}/tasks/{id}/comments', [
+            TaskController::class,
+            'storeComment'
+        ])->name('student.tasks.comments.store');
+
+
+        Route::get('/check-eligibility-class-csat/{class_occurance_date_id}',[
+            ClassCSATController::class,
+            'check_eligibilty'
+        ]);
+        Route::get('/student/class-csat-questions', [
+            ControllersClassCSATController::class,
+            'questions'
+        ])->name('class-csat.questions');
+        Route::post('/submit-class-csat', [
+            ClassCSATController::class,
+            'submit_class_csat'
+        ])->name('submit_evaluation');
+
+        Route::get('/student/assignment-csat-questions', [
+            ControllersAssignmentCSATController::class,
+            'getCSATFormReason'
+        ])->name('assignment-csat.questions');
+        Route::post('/submit-assignment-csat', [
+            AssignmentCSATController::class,
+            'submit_assignment_csat'
+        ])->name('assignment.submit_evaluation');
     });

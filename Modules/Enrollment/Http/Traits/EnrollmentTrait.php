@@ -10,7 +10,6 @@ use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Excel;
 use Maatwebsite\Excel\Validators\ValidationException;
 use Modules\AssignmentTag\Entities\Tag;
-use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Exports\EnrollmentExport;
 use Modules\Enrollment\Http\Requests\EnrollmentCsvImportRequest;
@@ -18,36 +17,9 @@ use Modules\Enrollment\Http\Requests\StoreBatchRequest;
 use Modules\Enrollment\Http\Requests\StoreEnrollmentRequest;
 use Modules\Enrollment\Http\Requests\StorePackageEnrollmentRequest;
 use Modules\Enrollment\Imports\EnrollmentImport;
-use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
-use Modules\Package\Repositories\Interfaces\PackageCourseMappingRepositoryInterface;
-use Modules\Student\Http\Controllers\StudentController;
-use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 
 trait EnrollmentTrait
 {
-    private EnrollmentRepositoryInterface $enrollmentRepo;
-    private StudentController $studentController;
-    private StudentRepositoryInterface $studentRepository;
-    private Excel $excel;
-    private PackageCourseMappingRepositoryInterface $packageCourseMappingRepo;
-    private TagRepositoryInterface $tagRepo;
-
-    public function __construct(
-        EnrollmentRepositoryInterface $enrollmentRepo,
-        StudentController $studentController,
-        StudentRepositoryInterface $studentRepository,
-        Excel $excel,
-        PackageCourseMappingRepositoryInterface $packageCourseMappingRepo,
-        TagRepositoryInterface $tagRepo
-    ) {
-        $this->enrollmentRepo = $enrollmentRepo;
-        $this->studentController = $studentController;
-        $this->studentRepository = $studentRepository;
-        $this->excel = $excel;
-        $this->packageCourseMappingRepo = $packageCourseMappingRepo;
-        $this->tagRepo = $tagRepo;
-    }
-
     /**
      * @param StoreEnrollmentRequest $request
      * @param $student
@@ -166,6 +138,25 @@ trait EnrollmentTrait
      * @param Request $request
      * @return JsonResponse
      */
+    public function certify(Request $request): JsonResponse
+    {
+        $data = Validator::make($request->all(), [
+            'enrollment_ids' => ['required', 'array'],
+            'enrollment_ids.*' => ['required', 'exists:enrollments,id']
+        ])->validate();
+
+        $this->enrollmentRepo->updateCertifiedStatus(
+            $data['enrollment_ids'],
+            auth()->user()->id
+        );
+
+        return $this->apiResponse([], 'Enrollments certified successfully');
+    }
+
+    /**
+     * @param Request $request
+     * @return JsonResponse
+     */
     public function updateCertifiedStatus(Request $request): JsonResponse
     {
         $data = Validator::make($request->all(), [
@@ -187,25 +178,6 @@ trait EnrollmentTrait
         ]);
 
         return $this->apiResponse([], 'Enrollment status updated successfully');
-    }
-
-    /**
-     * @param Request $request
-     * @return JsonResponse
-     */
-    public function certify(Request $request): JsonResponse
-    {
-        $data = Validator::make($request->all(), [
-            'enrollment_ids' => ['required', 'array'],
-            'enrollment_ids.*' => ['required', 'exists:enrollments,id']
-        ])->validate();
-
-        $this->enrollmentRepo->updateCertifiedStatus(
-            $data['enrollment_ids'],
-            auth()->user()->id
-        );
-
-        return $this->apiResponse([], 'Enrollments certified successfully');
     }
 
     /**
@@ -319,7 +291,7 @@ trait EnrollmentTrait
         Enrollment $enrollment
     ): JsonResponse {
         $data = Validator::make($request->all(), [
-            'mcq_score' => ['required','numeric','min:1', 'max:100'],
+            'mcq_score' => ['required', 'numeric', 'min:1', 'max:100'],
             'mcq_completed' => [
                 'required',
                 Rule::in([
@@ -332,6 +304,49 @@ trait EnrollmentTrait
         $enrollment->update($data);
 
         return apiResponse([], 'Enrollment mcq score updated successfully');
+    }
+
+    /**
+     * @return JsonResponse
+     */
+    public function enrollmentsDashboardData(): JsonResponse
+    {
+        return apiResponse([
+            'total' => $this->enrollmentRepo
+                ->allWithSearchWithOutPagination()
+                ->count(),
+            'students' => $this->studentRepository->totalStudents(),
+            'bar' => [
+                ['Days', 'Enrollment', 'Student'],
+                [
+                    '7 days',
+                    $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(
+                        7
+                    ),
+                    $this->studentRepository->totalStudentsForLastSpecificDays(
+                        7
+                    )
+                ],
+                [
+                    '30 days',
+                    $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(
+                        30
+                    ),
+                    $this->studentRepository->totalStudentsForLastSpecificDays(
+                        30
+                    )
+                ],
+                [
+                    '90 days',
+                    $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(
+                        90
+                    ),
+                    $this->studentRepository->totalStudentsForLastSpecificDays(
+                        90
+                    )
+                ]
+            ]
+        ]);
     }
 
     protected function attachTags($request, $student)

@@ -10,13 +10,9 @@ use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Excel;
 use Maatwebsite\Excel\Validators\ValidationException;
 use Modules\Assignment\Entities\Assignment;
-use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
 use Modules\AssignmentTag\Entities\Tag;
-use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
-use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\Result\Entities\Result;
 use Modules\Result\Http\Controllers\ResultController;
-use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Exports\AssignmentExport;
 use Modules\StudentAssignment\Http\Requests\DestroyMultipleRequest;
@@ -24,38 +20,10 @@ use Modules\StudentAssignment\Http\Requests\SubmitStudentAssignmentRequest;
 use Modules\StudentAssignment\Http\Requests\UpdateMultipleRequest;
 use Modules\StudentAssignment\Http\Resources\StudentAssignmentResubmissionResource;
 use Modules\StudentAssignment\Imports\StudentAssignmentImport;
-use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
-use Modules\Topic\Repositories\Interfaces\TopicRepositoryInterface;
 use Throwable;
 
 trait StudentAssignmentTrait
 {
-    private StudentAssignmentRepositoryInterface $studentAssignmentRepo;
-    private TopicRepositoryInterface $topicRepo;
-    private AssignmentRepositoryInterface $assignmentRepo;
-    private Excel $excel;
-    private EnrollmentRepositoryInterface $enrollmentRepo;
-    private TagRepositoryInterface $tagRepo;
-    private ResultRepositoryInterface $resultRepo;
-
-    public function __construct(
-        StudentAssignmentRepositoryInterface $studentAssignmentRepo,
-        TopicRepositoryInterface $topicRepo,
-        AssignmentRepositoryInterface $assignmentRepo,
-        Excel $excel,
-        EnrollmentRepositoryInterface $enrollmentRepo,
-        TagRepositoryInterface $tagRepo,
-        ResultRepositoryInterface $resultRepo
-    ) {
-        $this->studentAssignmentRepo = $studentAssignmentRepo;
-        $this->topicRepo = $topicRepo;
-        $this->assignmentRepo = $assignmentRepo;
-        $this->excel = $excel;
-        $this->enrollmentRepo = $enrollmentRepo;
-        $this->tagRepo = $tagRepo;
-        $this->resultRepo = $resultRepo;
-    }
-
     /**
      * @param Request $request
      * @return JsonResponse
@@ -267,7 +235,6 @@ trait StudentAssignmentTrait
         SubmitStudentAssignmentRequest $request,
         StudentAssignment $studentAssignment
     ): JsonResponse {
-
         if (
             $studentAssignment->status === StudentAssignment::STATUS_SUBMITTED
         ) {
@@ -291,20 +258,37 @@ trait StudentAssignmentTrait
             $studentAssignment
                 ->addMediaFromRequest('file')
                 ->toMediaCollection('student_assignments', 's3');
-            $newMedia = count($studentAssignment->fresh()?->getMedia('student_assignments')) - 1;
+            $newMedia =
+                count(
+                    $studentAssignment->fresh()?->getMedia(
+                        'student_assignments'
+                    )
+                ) - 1;
 
-            if($studentAssignment->assignment->assignment_type == Assignment::TYPE_WRITTEN){
-                $total_marks = json_decode($studentAssignment->enrollment->passing_criteria)[0]->perWriMarkrs ?? 10;
+            if (
+                $studentAssignment->assignment->assignment_type ==
+                Assignment::TYPE_WRITTEN
+            ) {
+                $total_marks =
+                    json_decode(
+                        $studentAssignment->enrollment->passing_criteria
+                    )[0]->perWriMarkrs ?? 10;
             }
 
-            if($studentAssignment->assignment->assignment_type == Assignment::TYPE_SUBJECTIVE){
-                $total_marks = json_decode($studentAssignment->enrollment->passing_criteria)[0]->perSubMarks ?? 10;
+            if (
+                $studentAssignment->assignment->assignment_type ==
+                Assignment::TYPE_SUBJECTIVE
+            ) {
+                $total_marks =
+                    json_decode(
+                        $studentAssignment->enrollment->passing_criteria
+                    )[0]->perSubMarks ?? 10;
             }
 
             $request->request->add([
-                'submitted_file' => $studentAssignment->fresh()?->getMedia('student_assignments')[
-                    $newMedia
-                ]?->getUrl(),
+                'submitted_file' => $studentAssignment->fresh()?->getMedia(
+                    'student_assignments'
+                )[$newMedia]?->getUrl(),
                 'total_marks' => $total_marks
             ]);
             app(ResultController::class)->createResult($request);
@@ -321,6 +305,7 @@ trait StudentAssignmentTrait
      * @param Request $request
      * @param StudentAssignment $studentAssignment
      * @return JsonResponse
+     * @throws Throwable
      */
     public function re_submit(
         Request $request,
@@ -331,13 +316,20 @@ trait StudentAssignmentTrait
             'reason' => ['required']
         ])->validate();
 
-        if(!auth()->user()->hasRole('super-admin') && !auth()->user()->hasRole('admin')){
+        if (
+            !auth()
+                ->user()
+                ->hasRole('super-admin') &&
+            !auth()
+                ->user()
+                ->hasRole('admin')
+        ) {
             return apiResponse(
                 [],
                 'Only Admin / Super Admin can mark For resubmission',
                 403
             );
-        }        
+        }
 
         if (
             $studentAssignment->status !== StudentAssignment::STATUS_SUBMITTED
@@ -371,7 +363,7 @@ trait StudentAssignmentTrait
                 'resubmission_feedback' => $request['feedback']
             ]);
 
-          $student_upadte = $studentAssignment->update([
+            $student_upadte = $studentAssignment->update([
                 'status' => StudentAssignment::STATUS_ACTIVE,
                 'submit_counter' => $studentAssignment->submit_counter + 1
             ]);
@@ -404,11 +396,7 @@ trait StudentAssignmentTrait
         );
 
         return $resubmitData
-            ? apiResponse(
-                $resubmitData,
-                'Successful',
-                200
-            )
+            ? apiResponse($resubmitData, 'Successful', 200)
             : apiResponse([], 'Some Error Occured', 500);
     }
 
@@ -434,5 +422,68 @@ trait StudentAssignmentTrait
                 }
             }
         }
+    }
+
+    /**
+     * @return JsonResponse
+     */
+    public function studentAssignmentsDashboardData(): JsonResponse
+    {
+        return apiResponse([
+            'total' => $this->studentAssignmentRepo
+                ->allWithSearchWithOutPagination()
+                ->count(),
+            'pending' => $this->studentAssignmentRepo->totalStudentAssignmentsWhereStatusIsPending(),
+            'submitted' => $this->studentAssignmentRepo->totalStudentAssignmentsWhereStatusIsSubmitted(),
+            'reviewed' => $this->studentAssignmentRepo->totalStudentAssignmentsWhereStatusIsEvaluated(),
+            'bar' => [
+                ['Days', 'Total', 'Pending', 'Submitted', 'Reviewed'],
+                [
+                    '7 days',
+                    $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDays(
+                        7
+                    ),
+                    $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsPending(
+                        7
+                    ),
+                    $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsSubmitted(
+                        7
+                    ),
+                    $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsEvaluated(
+                        7
+                    )
+                ],
+                [
+                    '30 days',
+                    $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDays(
+                        30
+                    ),
+                    $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsPending(
+                        30
+                    ),
+                    $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsSubmitted(
+                        30
+                    ),
+                    $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsEvaluated(
+                        30
+                    )
+                ],
+                [
+                    '90 days',
+                    $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDays(
+                        90
+                    ),
+                    $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsPending(
+                        90
+                    ),
+                    $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsSubmitted(
+                        90
+                    ),
+                    $this->studentAssignmentRepo->totalStudentAssignmentsForLastSpecificDaysWhereStatusIsEvaluated(
+                        90
+                    )
+                ]
+            ]
+        ]);
     }
 }

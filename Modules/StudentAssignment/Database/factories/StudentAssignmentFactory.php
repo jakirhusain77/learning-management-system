@@ -29,7 +29,11 @@ class StudentAssignmentFactory extends Factory
             'assignment_id' => Assignment::factory(),
             'submission_last_date' => $this->faker->date(),
             'submit_counter' => $this->faker->numberBetween(0, 10),
-            'status' => $this->faker->boolean(),
+            'status' => $this->faker->randomElement([
+                StudentAssignment::STATUS_ACTIVE,
+                StudentAssignment::STATUS_SUBMITTED,
+                StudentAssignment::STATUS_EVALUATED
+            ]),
             'number_of_exercises' => $this->faker->numberBetween(1, 10),
             'mandatory' => $this->faker->boolean(90),
             'created_by' => User::factory()

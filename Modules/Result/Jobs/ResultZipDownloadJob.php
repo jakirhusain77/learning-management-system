@@ -39,7 +39,7 @@ class ResultZipDownloadJob implements ShouldQueue
 
         $fileName = Str::random(16) . '_' . date('Y-m-d-H-i-s') . '.zip';
         $zip = new ZipArchive();
-        $zip->open($fileName, ZipArchive::CREATE);
+        $zip->open(public_path($fileName), ZipArchive::CREATE);
 
         foreach ($results as $item) {
             $download_file = file_get_contents($item->submitted_file);
@@ -54,8 +54,12 @@ class ResultZipDownloadJob implements ShouldQueue
         }
         $zip->close();
 
-        $path = 'results/zip/files/' . $fileName;
-        $s3Url = Storage::disk('s3')->temporaryUrl($path, now()->addDays(3));
+        $path = public_path($fileName);
+        Storage::disk('s3')->put($fileName,file_get_contents($path));
+        sleep(1);
+        $s3Url = Storage::disk('s3')->temporaryUrl($fileName, now()->addDays(3));
+        unlink($path);
+
         Mail::to($this->user)->queue(new ResultZipDownload($s3Url));
     }
 }

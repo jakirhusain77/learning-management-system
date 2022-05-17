@@ -62,6 +62,6 @@ class Project extends Model
      */
     public function mentors(): HasMany
     {
-        return $this->hasMany(ProjectMentor::class);
+        return $this->hasMany(ProjectMentor::class, 'project_id');
     }
 }

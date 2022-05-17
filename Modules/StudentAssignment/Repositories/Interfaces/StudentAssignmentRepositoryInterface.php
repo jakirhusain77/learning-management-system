@@ -39,15 +39,56 @@ interface StudentAssignmentRepositoryInterface
      * @param array $relations
      * @return mixed
      */
-    public function allWithSearchSubmittedCount(
-        array $relations = []
-    ): mixed;
+    public function allWithSearchSubmittedCount(array $relations = []): mixed;
 
     /**
      * @param array $relations
      * @return mixed
      */
-    public function allWithSearchCreatedCount(
-        array $relations = []
-    ): mixed;
+    public function allWithSearchCreatedCount(array $relations = []): mixed;
+
+    /**
+     * @param int $days
+     * @return int
+     */
+    public function totalStudentAssignmentsForLastSpecificDays(int $days): int;
+
+    /**
+     * @param int $days
+     * @return int
+     */
+    public function totalStudentAssignmentsForLastSpecificDaysWhereStatusIsSubmitted(
+        int $days
+    ): int;
+
+    /**
+     * @param int $days
+     * @return int
+     */
+    public function totalStudentAssignmentsForLastSpecificDaysWhereStatusIsEvaluated(
+        int $days
+    ): int;
+
+    /**
+     * @param int $days
+     * @return int
+     */
+    public function totalStudentAssignmentsForLastSpecificDaysWhereStatusIsPending(
+        int $days
+    ): int;
+
+    /**
+     * @return int
+     */
+    public function totalStudentAssignmentsWhereStatusIsPending(): int;
+
+    /**
+     * @return int
+     */
+    public function totalStudentAssignmentsWhereStatusIsSubmitted(): int;
+
+    /**
+     * @return int
+     */
+    public function totalStudentAssignmentsWhereStatusIsEvaluated(): int;
 }
