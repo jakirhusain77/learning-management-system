@@ -1,0 +1,116 @@
+<?php
+
+namespace Modules\StudentFrontendEnrollment\Http\Traits;
+
+use Arr;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Throwable;
+use DB;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+use Modules\Class\Entities\ClassOccurranceDate;
+use Modules\ClassCSAT\Entities\ClassCSATForm;
+use Modules\ClassCSAT\Entities\ClassCSATFormReasonMaping;
+use Modules\StudentFrontendEnrollment\Http\Resources\ClassCSATResource;
+
+trait ClassCSATTrait
+{
+
+    // private StudentFrontendEnrollmentRepositoryInterface $stdFrnEnrRepo;
+
+    // public function __construct(
+    //     StudentFrontendEnrollmentRepositoryInterface $stdFrnEnrRepo
+    // )
+    // {
+    //     $this->stdFrnEnrRepo = $stdFrnEnrRepo;
+    // }
+
+    private function getResult(){
+        $check = ClassOccurranceDate::query()
+                    ->whereRelation(
+                        'classParticipants',
+                        fn(Builder $builder) => $builder
+                        ->where(
+                            'class_occurrance_date_id',
+                            1
+                        )
+                        ->where(
+                            'student_id',
+                            auth('student')->user()->id
+                        )
+                    )
+                    ->get();
+        return $check;
+    }
+
+    public function check_eligibilty(ClassOccurranceDate $cod)
+    {
+        $data = ClassCSATResource::collection( 
+            $this->getResult()
+        );
+        if($data){
+            return $data;
+        }
+        
+        // $check = ClassOccurranceDate
+        // DB::transaction(function () use ($request){
+        //     // table => 'evaluator_csat_form'
+        //     $evaluatorcsatform = new EvaluatorCSATForm();
+        //     $evaluatorcsatform->student_id = $request->student_id;
+        //     $evaluatorcsatform->result_id = $request->result_id;
+        //     $evaluatorcsatform->evaluator_id = $request->evaluator_id;
+        //     $evaluatorcsatform->rating = $request->rating;
+        //     $evaluatorcsatform->comment = $request->comment;
+        //     $evaluatorcsatform->status = $request->status;
+        //     $evaluatorcsatform->other_option = $request->other_option ? $request->other_option : null;
+        //     $evaluatorcsatform->save();
+
+        //     $csat_id = $evaluatorcsatform->id;
+
+        //     $reason_id = $request->reason_id;
+        //     // $reason_id = explode(",", $request->reason_id);
+
+        //     for($i=0;$i<count($reason_id);$i++){
+        //         // table => 'evaluator_csat_form_reason_maping'
+        //         $evaluatorcsatformreasonmapping = new EvaluatorCSATFormReasonMaping();
+        //         $evaluatorcsatformreasonmapping->csat_id = $csat_id;
+        //         $evaluatorcsatformreasonmapping->reason_id = $reason_id[$i];
+        //         $evaluatorcsatformreasonmapping->save();
+        //     }
+        // });
+
+        // return apiResponse([], 'Submitted');
+    }
+
+    public function submit_class_csat(Request $request)
+    {
+        DB::transaction(function () use ($request){
+            // table => 'class_csat_form'
+            $class_csat_form = new ClassCSATForm();
+            $class_csat_form->student_id = $request->student_id;
+            $class_csat_form->class_date_relation_id = $request->class_date_relation_id;
+            $class_csat_form->rating = $request->rating;
+            $class_csat_form->comment = $request->comment;
+            $class_csat_form->status = $request->status;
+            $class_csat_form->other_opinion = $request->other_opinion ? $request->other_opinion : null;
+            $class_csat_form->save();
+
+            $class_csat_id = $class_csat_form->id;
+
+            $reason_id = $request->reason_id;
+            // $reason_id = explode(",", $request->reason_id);
+
+            for($i=0;$i<count($reason_id);$i++){
+                // table => 'class_csat_form_reason_maping'
+                $classcsatformreasonmapping = new ClassCSATFormReasonMaping();
+                $classcsatformreasonmapping->csat_id = $class_csat_id;
+                $classcsatformreasonmapping->reason_id = $reason_id[$i];
+                $classcsatformreasonmapping->save();
+            }
+        });
+
+        return apiResponse([], 'Submitted');
+    }
+
+}
