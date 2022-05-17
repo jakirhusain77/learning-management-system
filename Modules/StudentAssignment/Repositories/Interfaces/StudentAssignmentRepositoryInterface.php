@@ -76,4 +76,19 @@ interface StudentAssignmentRepositoryInterface
     public function totalStudentAssignmentsForLastSpecificDaysWhereStatusIsPending(
         int $days
     ): int;
+
+    /**
+     * @return int
+     */
+    public function totalStudentAssignmentsWhereStatusIsPending(): int;
+
+    /**
+     * @return int
+     */
+    public function totalStudentAssignmentsWhereStatusIsSubmitted(): int;
+
+    /**
+     * @return int
+     */
+    public function totalStudentAssignmentsWhereStatusIsEvaluated(): int;
 }

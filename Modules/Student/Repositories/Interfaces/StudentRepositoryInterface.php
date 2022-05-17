@@ -91,4 +91,9 @@ interface StudentRepositoryInterface
      * @return Collection
      */
     public function topStudentsWithAssignmentPending(): Collection;
+
+    /**
+     * @return int
+     */
+    public function totalStudents(): int;
 }
