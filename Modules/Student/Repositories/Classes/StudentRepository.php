@@ -699,4 +699,12 @@ class StudentRepository extends BaseRepository implements
             ->orderByDesc('assignments_pending')
             ->get();
     }
+
+    /**
+     * @return int
+     */
+    public function totalStudents(): int
+    {
+        return $this->model::all()->count();
+    }
 }

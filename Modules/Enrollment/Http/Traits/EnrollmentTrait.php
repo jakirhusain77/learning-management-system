@@ -312,20 +312,39 @@ trait EnrollmentTrait
     public function enrollmentsDashboardData(): JsonResponse
     {
         return apiResponse([
-            [
-                '7 days',
-                $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(7),
-                $this->studentRepository->totalStudentsForLastSpecificDays(7)
-            ],
-            [
-                '30 days',
-                $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(30),
-                $this->studentRepository->totalStudentsForLastSpecificDays(30)
-            ],
-            [
-                '90 days',
-                $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(90),
-                $this->studentRepository->totalStudentsForLastSpecificDays(90)
+            'total' => $this->enrollmentRepo
+                ->allWithSearchWithOutPagination()
+                ->count(),
+            'students' => $this->studentRepository->totalStudents(),
+            'bar' => [
+                ['Days', 'Enrollment', 'Student'],
+                [
+                    '7 days',
+                    $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(
+                        7
+                    ),
+                    $this->studentRepository->totalStudentsForLastSpecificDays(
+                        7
+                    )
+                ],
+                [
+                    '30 days',
+                    $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(
+                        30
+                    ),
+                    $this->studentRepository->totalStudentsForLastSpecificDays(
+                        30
+                    )
+                ],
+                [
+                    '90 days',
+                    $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(
+                        90
+                    ),
+                    $this->studentRepository->totalStudentsForLastSpecificDays(
+                        90
+                    )
+                ]
             ]
         ]);
     }

@@ -654,8 +654,8 @@ class EnrollmentControllerTest extends TestCase
         $response = $this->get(route('enrollments.dashboard.list'));
         $response->assertOk();
         $this->assertCount(3, $response->json('data'));
-        $this->assertEquals(5, $response->json('data.0.1'));
-        $this->assertEquals(10, $response->json('data.1.1'));
-        $this->assertEquals(15, $response->json('data.2.1'));
+        $this->assertEquals(5, $response->json('data.bar.1.1'));
+        $this->assertEquals(10, $response->json('data.bar.2.1'));
+        $this->assertEquals(15, $response->json('data.bar.3.1'));
     }
 }
