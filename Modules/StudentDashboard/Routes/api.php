@@ -6,6 +6,10 @@ use Modules\StudentDashboard\Http\Controllers\StudentDashboardController;
 Route::middleware(['auth:student', 'json.response'])
     ->prefix('v1')
     ->group(function () {
+        Route::get('/student-topperlist', [
+            StudentDashboardController::class,
+            'topperlist_logged_student'
+        ])->name('student_topperlist');
         Route::get('/student-topperlist/{enrollment}', [
             StudentDashboardController::class,
             'topperlist'

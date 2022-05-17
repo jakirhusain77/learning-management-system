@@ -246,4 +246,30 @@ trait StudentDashboardTrait
             'my_pos'   => $pos
         ];
     }
+
+    public function topperlist_logged_student()
+    {
+        $enrollment = Enrollment::where('student_id', auth('student')->user()->id)->first();
+        if(empty($enrollment)){
+            return apiResponse("No Enrollment Found For this Student");
+        }
+        $results = $this->studentDashboardRepo->getTopperData($enrollment->id);
+        
+        $my_result = $this->studentDashboardRepo->getCurrentStudentData($enrollment->id);
+
+        if(!empty($my_result)){
+            for($i=0;$i<count($results);$i++){
+                if($results[$i]->sum == $my_result->sum){
+                    $pos = $i + 1;
+                }
+            }
+        } else{
+            $pos = null;
+        }
+        
+        return [
+            'students' => $results,
+            'my_pos'   => $pos
+        ];
+    }
 }
