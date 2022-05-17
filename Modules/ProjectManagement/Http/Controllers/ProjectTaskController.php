@@ -121,32 +121,8 @@ class ProjectTaskController extends Controller
                 )
             ) {
                 $studentFiles->push($file);
-                //                $studentFiles->push([
-                //                    'id' => $file['id'],
-                //                    'name' => $file['name'],
-                //                    'path' => $file['path'],
-                //                    'is_image' => $file['is_image'],
-                //                    'task_id' => $file['task_id'],
-                //                    'date' => $file['date'],
-                //                    'user_id' => $file['user_id'],
-                //                    'size' => $file['size'],
-                //                    'username' => $file['username'],
-                //                    'user_name' => $file['user_name']
-                //                ]);
             } else {
                 $adminFiles->push($file);
-                //                $adminFiles->push([
-                //                    'id' => $file['id'],
-                //                    'name' => $file['name'],
-                //                    'path' => $file['path'],
-                //                    'is_image' => $file['is_image'],
-                //                    'task_id' => $file['task_id'],
-                //                    'date' => $file['date'],
-                //                    'user_id' => $file['user_id'],
-                //                    'size' => $file['size'],
-                //                    'username' => $file['username'],
-                //                    'user_name' => $file['user_name']
-                //                ]);
             }
         });
         $task = Arr::add($response, 'comments', $comments);
