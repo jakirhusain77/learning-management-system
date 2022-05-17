@@ -6,16 +6,41 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
+use Maatwebsite\Excel\Excel;
+use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
+use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
+use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
+use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Requests\StoreRequest;
 use Modules\StudentAssignment\Http\Requests\UpdateRequest;
 use Modules\StudentAssignment\Http\Resources\StudentAssignmentResource;
 use Modules\StudentAssignment\Http\Traits\StudentAssignmentTrait;
+use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
+use Modules\Topic\Repositories\Interfaces\TopicRepositoryInterface;
 use Throwable;
 
 class StudentAssignmentController extends Controller
 {
     use StudentAssignmentTrait;
+
+    public function __construct(
+        private StudentAssignmentRepositoryInterface $studentAssignmentRepo,
+        private TopicRepositoryInterface $topicRepo,
+        private AssignmentRepositoryInterface $assignmentRepo,
+        private Excel $excel,
+        private EnrollmentRepositoryInterface $enrollmentRepo,
+        private TagRepositoryInterface $tagRepo,
+        private ResultRepositoryInterface $resultRepo
+    ) {
+        $this->studentAssignmentRepo = $studentAssignmentRepo;
+        $this->topicRepo = $topicRepo;
+        $this->assignmentRepo = $assignmentRepo;
+        $this->excel = $excel;
+        $this->enrollmentRepo = $enrollmentRepo;
+        $this->tagRepo = $tagRepo;
+        $this->resultRepo = $resultRepo;
+    }
 
     /**
      * @return AnonymousResourceCollection
@@ -24,10 +49,12 @@ class StudentAssignmentController extends Controller
     {
         return StudentAssignmentResource::collection(
             $this->studentAssignmentRepo->allWithSearch()
-        )->additional(['meta' => [
-            'submitted_assignment' => $this->studentAssignmentRepo->allWithSearchSubmittedCount() ,
-            'created_assignment' => $this->studentAssignmentRepo->allWithSearchCreatedCount()
-        ]]);
+        )->additional([
+            'meta' => [
+                'submitted_assignment' => $this->studentAssignmentRepo->allWithSearchSubmittedCount(),
+                'created_assignment' => $this->studentAssignmentRepo->allWithSearchCreatedCount()
+            ]
+        ]);
     }
 
     /**

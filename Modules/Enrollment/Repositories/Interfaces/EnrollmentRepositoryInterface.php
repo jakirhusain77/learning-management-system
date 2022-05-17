@@ -102,4 +102,10 @@ interface EnrollmentRepositoryInterface
         int $courseId,
         int $batchId
     ): Collection;
+
+    /**
+     * @param int $days
+     * @return int
+     */
+    public function totalEnrollmentsForLastSpecificDays(int $days): int;
 }

@@ -4,9 +4,9 @@ namespace Modules\Student\Entities;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -25,6 +25,7 @@ use Modules\Notification\Entities\NotificationUser;
 use Modules\NPS\Entities\NPSForm;
 use Modules\Result\Entities\Result;
 use Modules\Student\Database\factories\StudentFactory;
+use Modules\StudentAssignment\Entities\StudentAssignment;
 use Spatie\Tags\HasTags;
 
 class Student extends Authenticatable
@@ -169,5 +170,13 @@ class Student extends Authenticatable
     public function emailTemplate(): MorphOne
     {
         return $this->morphOne(EmailTemplate::class, 'model');
+    }
+
+    /**
+     * @return HasManyThrough
+     */
+    public function assignments(): HasManyThrough
+    {
+        return $this->hasManyThrough(StudentAssignment::class, Enrollment::class);
     }
 }
