@@ -12,10 +12,16 @@ use Modules\ProjectManagement\Http\Requests\Tasks\UpdateProjectTaskRequest;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\ProjectManagement\Http\Traits\ProjectTaskTrait;
 use Modules\ProjectManagement\Jobs\StudentTaskCreationJob;
+use Modules\ProjectManagement\Repositories\Interfaces\ProjectTaskStudentFilesRepositoryInterface;
 
 class ProjectTaskController extends Controller
 {
     use kanboardTrait, ProjectTaskTrait;
+
+    public function __construct(
+        protected ProjectTaskStudentFilesRepositoryInterface $projectTaskStudentFilesRepo
+    ) {
+    }
 
     /**
      * @param Project $project
@@ -97,8 +103,63 @@ class ProjectTaskController extends Controller
     {
         $response = $this->getTask($taskId)->json('result');
         $comments = $this->getAllComments($taskId)->json('result');
-
+        $taskFilesResponse = collect(
+            $this->getAllTaskFiles($taskId)->json('result')
+        );
+        $adminFiles = collect();
+        $studentFiles = collect();
+        $taskFilesResponse->map(function ($file) use (
+            $studentFiles,
+            $adminFiles
+        ) {
+            if (
+                !is_null(
+                    $this->projectTaskStudentFilesRepo->find(
+                        'file_id',
+                        $file['id']
+                    )
+                )
+            ) {
+                $studentFiles->push($file);
+                //                $studentFiles->push([
+                //                    'id' => $file['id'],
+                //                    'name' => $file['name'],
+                //                    'path' => $file['path'],
+                //                    'is_image' => $file['is_image'],
+                //                    'task_id' => $file['task_id'],
+                //                    'date' => $file['date'],
+                //                    'user_id' => $file['user_id'],
+                //                    'size' => $file['size'],
+                //                    'username' => $file['username'],
+                //                    'user_name' => $file['user_name']
+                //                ]);
+            } else {
+                $adminFiles->push($file);
+                //                $adminFiles->push([
+                //                    'id' => $file['id'],
+                //                    'name' => $file['name'],
+                //                    'path' => $file['path'],
+                //                    'is_image' => $file['is_image'],
+                //                    'task_id' => $file['task_id'],
+                //                    'date' => $file['date'],
+                //                    'user_id' => $file['user_id'],
+                //                    'size' => $file['size'],
+                //                    'username' => $file['username'],
+                //                    'user_name' => $file['user_name']
+                //                ]);
+            }
+        });
         $task = Arr::add($response, 'comments', $comments);
+        $task = Arr::add(
+            $task,
+            'admin_attachments',
+            $adminFiles->values()->all()
+        );
+        $task = Arr::add(
+            $task,
+            'student_attachments',
+            $studentFiles->values()->all()
+        );
         return apiResponse(['task' => $task]);
     }
 

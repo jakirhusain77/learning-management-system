@@ -23,6 +23,7 @@ use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
 use Modules\Notification\Entities\NotificationUser;
 use Modules\NPS\Entities\NPSForm;
+use Modules\ProjectManagement\Entities\ProjectTaskStudentFiles;
 use Modules\Result\Entities\Result;
 use Modules\Student\Database\factories\StudentFactory;
 use Modules\StudentAssignment\Entities\StudentAssignment;
@@ -178,5 +179,13 @@ class Student extends Authenticatable
     public function assignments(): HasManyThrough
     {
         return $this->hasManyThrough(StudentAssignment::class, Enrollment::class);
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function taskFiles(): HasMany
+    {
+        return $this->hasMany(ProjectTaskStudentFiles::class, 'student_id');
     }
 }
