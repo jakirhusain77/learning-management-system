@@ -1,0 +1,36 @@
+<?php
+
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\Migrations\Migration;
+
+class UpdateResultsTable extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up()
+    {
+        Schema::table('results', function (Blueprint $table) {
+            $table->text('unicheck_details')->nullable();
+            $table->text('unicheck_file_details')->nullable();
+            $table->text('unicheck_check_details')->nullable();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down()
+    {
+        Schema::table('results', function (Blueprint $table) {
+            $table->dropColumn('unicheck_details');
+            $table->dropColumn('unicheck_file_details');
+            $table->dropColumn('unicheck_check_details');
+        });
+    }
+}

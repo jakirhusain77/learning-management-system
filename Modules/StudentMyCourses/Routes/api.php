@@ -21,5 +21,17 @@ Route::middleware(['auth:student', 'json.response'])
             'getAssignmentsRelatedToEnrollment'
         ])->name('student-my-courses.get-assignments');
 
-        Route::apiResource('student-my-courses', 'StudentDashboardController');
+        Route::get('/student-my-courses/get-result-preview/{assignment_id}', [
+            StudentMyCoursesController::class,
+            'getResultPreview'
+        ])->name('student-my-courses.get-result-preview');
+
+        Route::post('/student-my-courses/submit-assignment/{studentAssignment}', [
+            StudentMyCoursesController::class,
+            'submitAssignment'
+        ])->name('student-my-courses.submit-assignment');
+
+        
+
+        Route::apiResource('student-my-courses', 'StudentMyCoursesController');
     });

@@ -5,11 +5,23 @@ namespace Modules\StudentAuth\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Password;
 use Illuminate\Validation\ValidationException;
+use Modules\Student\Entities\Student;
+use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
+use Modules\StudentAuth\Emails\ForgetPasswordMail;
 
 class PasswordResetLinkController extends Controller
 {
+
+    private StudentRepositoryInterface $studentRepo;
+
+    public function __construct(StudentRepositoryInterface $studentRepo)
+    {
+        $this->studentRepo = $studentRepo;
+    }
+
     /**
      * Get the broker to be used during password reset.
      *
@@ -34,6 +46,16 @@ class PasswordResetLinkController extends Controller
         $request->validate([
             'email' => ['required', 'email'],
         ]);      
+        // return $request['email'];
+        $student = $this->studentRepo->find('email',$request['email']);
+        $data = [
+            'user_name' => $student['email'],
+            'password' => $student['password']
+        ];
+        // return ($student['password']);
+
+        $mail = Mail::to($student['email'])->queue(new ForgetPasswordMail(data: $data));
+        return $mail;
 
 
         // We will send the password reset link to this user. Once we have attempted

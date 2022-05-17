@@ -35,10 +35,69 @@ class CourseForAssignmentSubmissionResource extends JsonResource
                     'reference_package'
                 ])
             ),
-            'course' => $this->course->only('id', 'course_name'),
-            'batch' => $this->batch->only('id', 'batch_date'),
-            'exercises_details' =>app(StudentMyCoursesController::class)->exerciseCalculation($this->id),
+            'course_name' => $this->get_course_name($this->course),
+            'courseId' => $this->get_course_id($this->course),
+            'batch_name' => $this->get_batch_name($this->batch),
+            'batch_name_id' => $this->get_batch_id($this->batch),
+            'given_assignment' => $this->getTotalAssignment($this->id,'given_assignment'),
+            'submit_assignment' => $this->getTotalAssignment($this->id,'submit_assignment'),
+            'submit_percentage' => $this->getTotalAssignment($this->id,'submit_percentage'),
+            'total_submitted_weekly_assignment' => $this->getTotalAssignment($this->id,'total_submitted_weekly_assignment'),
+            'total_submitted_writing_assignment' => $this->getTotalAssignment($this->id,'total_submitted_writing_assignment'),
+            'total_weekly_assignment' => $this->getTotalAssignment($this->id,'total_weekly_assignment'),
+            'total_writing_assignment' => $this->getTotalAssignment($this->id,'total_writing_assignment')
 
         ];
+    }
+
+
+    private function get_course_name($course){
+        return $course->course_name;
+    }
+
+    private function get_course_id($course){
+        return $course->id;
+    }
+
+    private function get_batch_name($batch){
+        return $batch->batch_date;
+    }
+
+    private function get_batch_id($batch){
+        return $batch->id;
+    }
+
+    private function getTotalAssignment($id,$var){
+        $data = app(StudentMyCoursesController::class)->exerciseCalculation($id);
+        
+        if($var == 'given_assignment'){
+            return $data['given_assignment'];
+        }
+
+        if($var == 'submit_assignment'){
+            return $data['submit_assignment'];
+        }
+
+        if($var == 'submit_percentage'){
+            return $data['submit_percentage'];
+        }
+
+        if($var == 'total_submitted_weekly_assignment'){
+            return $data['total_submitted_weekly_assignment'];
+        }
+
+        if($var == 'total_submitted_writing_assignment'){
+            return $data['total_submitted_writing_assignment'];
+        }
+
+        if($var == 'total_weekly_assignment'){
+            return $data['total_weekly_assignment'];
+        }
+
+        if($var == 'total_writing_assignment'){
+            return $data['total_writing_assignment'];
+        }
+
+
     }
 }

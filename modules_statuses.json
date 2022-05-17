@@ -41,5 +41,6 @@
     "StudentDashboard": true,
     "StudentMyCourses": true,
     "StudentFrontendEnrollment": true,
-    "StudentClasses": true
+    "StudentClasses": true,
+    "StudentTasks": true
 }
