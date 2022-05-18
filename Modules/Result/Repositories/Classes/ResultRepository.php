@@ -48,51 +48,35 @@ class ResultRepository extends BaseRepository implements
      * @param array $relations
      * @return mixed
      */
-    public function allWithSearchSubmittedCount(
-        array $relations = []
-    ): mixed{
-            return $this->searchQuery()
-                ->whereIn(
-                    'status',
-                    [Result::EVALUATED, Result::SUBMITTED]
-                    )
-                ->count();
+    public function allWithSearchSubmittedCount(array $relations = []): mixed
+    {
+        return $this->searchQuery()
+            ->whereIn('status', [Result::EVALUATED, Result::ACTIVE])
+            ->count();
     }
 
     /**
      * @param array $relations
      * @return mixed
      */
-    public function allWithSearchBacklogCount(
-        array $relations = []
-    ): mixed{
+    public function allWithSearchBacklogCount(array $relations = []): mixed
+    {
         return $this->searchQuery()
-        ->where(
-            'status',
-            Result::SUBMITTED
-            )
-        ->where(
-            'status',
-            '!=',
-            Result::EVALUATED
-            )
-        ->whereRaw('ADDDATE(submitted_date, INTERVAL 7 DAY) < CURDATE()')
-        ->count();
+            ->where('status', Result::ACTIVE)
+            ->where('status', '!=', Result::EVALUATED)
+            ->whereRaw('ADDDATE(submitted_date, INTERVAL 7 DAY) < CURDATE()')
+            ->count();
     }
 
     /**
      * @param array $relations
      * @return mixed
      */
-    public function allWithSearchEvaluatedCount(
-        array $relations = []
-    ): mixed{
+    public function allWithSearchEvaluatedCount(array $relations = []): mixed
+    {
         return $this->searchQuery()
-        ->where(
-            'status',
-            Result::EVALUATED
-            )
-        ->count();
+            ->where('status', Result::EVALUATED)
+            ->count();
     }
 
     protected function searchQuery()
@@ -411,7 +395,6 @@ class ResultRepository extends BaseRepository implements
                     request('student')
                 )
             )
-
             ->when(
                 !is_null(request('assignment_type')) &&
                     $this->checkAssignmentType(request('assignment_type')),
@@ -811,5 +794,47 @@ class ResultRepository extends BaseRepository implements
             ->where('student_id', $student_id)
             ->get();
     }
-    
+
+    /**
+     * @return int
+     */
+    public function totalResultsWhereStatusIsPending(): int
+    {
+        return $this->model
+            ::query()
+            ->where('status', Result::ACTIVE)
+            ->where('results.evaluation_date', '>', today()->format('Y-m-d'))
+            ->count();
+    }
+
+    /**
+     * @return int
+     */
+    public function totalResultsWhereStatusIsBacklog(): int
+    {
+        return $this->model
+            ::query()
+            ->where('results.status', '=', Result::ACTIVE)
+            ->where('results.evaluation_date', '<', today()->format('Y-m-d'))
+            ->count();
+    }
+
+    /**
+     * @return int
+     */
+    public function totalResultsWhereStatusIsEvaluated(): int
+    {
+        return $this->model
+            ::query()
+            ->where('status', Result::EVALUATED)
+            ->count();
+    }
+
+    /**
+     * @return int
+     */
+    public function totalResults(): int
+    {
+        return $this->model::query()->count();
+    }
 }
