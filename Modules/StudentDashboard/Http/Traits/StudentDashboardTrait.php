@@ -45,13 +45,13 @@ trait StudentDashboardTrait
                     auth()->user()->id
                 )
             ),
-            'message' => 'Successfull'
+            'error' => null
         ];
         if($res == null){
             $res = [
                 'status' => 1,
                 'data' => [],
-                'message'=> "Assignment not found" 
+                'error'=> "Some error occured" 
             ];
         }
         return $res;
@@ -59,22 +59,22 @@ trait StudentDashboardTrait
 
     public function getLatestThreeClass()
     {
-        return LatestThreeClassResourse::collection(
-            $this->studentDashboardRepo->getLatestFiveClass(auth()->user()->id)
-        );
+        // return LatestThreeClassResourse::collection(
+        //     $this->studentDashboardRepo->getLatestFiveClass(auth()->user()->id)
+        // );
 
         $res = [
             'status' => 1,
             'data' => LatestThreeClassResourse::collection(
                 $this->studentDashboardRepo->getLatestFiveClass(auth()->user()->id)
             ),
-            'message' => 'Successfull'
+            'error' => null
         ];
         if($res == null){
             $res = [
                 'status' => 1,
                 'data' => [],
-                'message'=> "class not found" 
+                'error'=> "class not found" 
             ];
         }
         return $res;
@@ -82,15 +82,24 @@ trait StudentDashboardTrait
 
     public function coursesForAssignmentSubmission()
     {
-        return [
+        $res = [
             'status' => 1,
             'data' => CourseForAssignmentSubmissionResource::collection(
                 $this->studentDashboardRepo->getCourseAssignmentSubmission(
                     auth()->user()->id
                 )
             ),
-            'message' => 'Successfull'
+            'error' => null
         ];
+
+        if($res == null){
+            $res = [
+                'status' => 1,
+                'data' => [],
+                'error'=> "Assignment not found" 
+            ];
+        }
+        return $res;
     }
 
     public function getCoursesListForDropdown()
