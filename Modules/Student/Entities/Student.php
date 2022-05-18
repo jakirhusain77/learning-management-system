@@ -178,7 +178,13 @@ class Student extends Authenticatable
      */
     public function assignments(): HasManyThrough
     {
-        return $this->hasManyThrough(StudentAssignment::class, Enrollment::class);
+        return $this->hasManyThrough(
+            StudentAssignment::class,
+            Enrollment::class,
+            'student_id',
+            'enrollment_id',
+            'id',
+            'id');
     }
 
     /**
