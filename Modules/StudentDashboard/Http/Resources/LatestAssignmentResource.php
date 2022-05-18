@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use JsonSerializable;
+use Modules\Assignment\Entities\Assignment;
 use Modules\Assignment\Http\Resources\AssignmentResource;
 use Modules\AssignmentTag\Http\Resources\TagResource;
 use Modules\Enrollment\Http\Resources\EnrollmentResource;
@@ -30,8 +31,13 @@ class LatestAssignmentResource extends JsonResource
                     'updated_by'
                 ])
             ),
-            'enrollment' => EnrollmentResource::make($this->enrollment)->only('course'),
-            'assignment' => AssignmentResource::make($this->assignment)->only('topic'),
+            // 'enrollment' => EnrollmentResource::make($this->enrollment)->only('course'),
+            // 'assignment' => AssignmentResource::make($this->assignment)->only('topic'),
+
+            'assignment_downlod_file' => $this->assignment->assignment_download_file,
+            'topic_name'  => $this->assignment->topic->title,
+        
         ];
     }
+
 }

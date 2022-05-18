@@ -20,10 +20,10 @@ Route::middleware(['auth:student', 'json.response'])
             'getLatestFivePendingAssignment'
         ])->name('student-dashboard.get-latest-pending-assignments');
 
-        Route::get('/student-dashboard/get-latest-class', [
+        Route::get('/student-dashboard/get-latest-class/dashboard', [
             StudentDashboardController::class,
-            'getLatestFiveClass'
-        ])->name('student-dashboard.get-latest-class');
+            'getLatestThreeClass'
+        ])->name('student-dashboard.get-latest-class.dashboard');
 
         Route::get('/student-dashboard/get-courses-for-assignment-submission', [
             StudentDashboardController::class,

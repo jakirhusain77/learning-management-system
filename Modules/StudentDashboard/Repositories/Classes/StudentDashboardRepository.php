@@ -180,15 +180,12 @@ class StudentDashboardRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = []
     ): mixed{
-        return $this->courseModel::query()
-            ->whereRelation(
-                'enrollments',
-                    fn(Builder $builder) => $builder->where(
-                        'student_id',
-                        $student_id
-                )
+        return $this->enrollmentModel::query()
+            ->where(
+                'student_id',
+                $student_id
             )
-            ->get(['id','course_name']);
+            ->get();
     }
 
     /**

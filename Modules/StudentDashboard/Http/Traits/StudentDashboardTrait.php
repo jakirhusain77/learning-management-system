@@ -6,13 +6,14 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\StudentDashboard\Http\Resources\CourseForAssignmentSubmissionResource;
 use Modules\StudentDashboard\Http\Resources\LatestAssignmentResource;
-use Modules\StudentDashboard\Http\Resources\LatestFiveClassResourse;
 use Modules\StudentDashboard\Repositories\Interfaces\StudentDashboardRepositoryInterface;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\NPS\Entities\NPSForm;
 use Modules\NPS\Http\Resources\NPSSurveyResource;
 use Modules\NPS\Repositories\Interfaces\NPSFormReasonRepositoryInterface;
 use Modules\NPS\Repositories\Interfaces\NPSFormRepositoryInterface;
+use Modules\StudentDashboard\Http\Resources\DropDownCourseResourse;
+use Modules\StudentDashboard\Http\Resources\LatestThreeClassResourse;
 use Modules\StudentDashboard\Http\Resources\PackageCourseCountResource;
 
 trait StudentDashboardTrait
@@ -56,11 +57,15 @@ trait StudentDashboardTrait
         return $res;
     }
 
-    public function getLatestFiveClass()
+    public function getLatestThreeClass()
     {
+        return LatestThreeClassResourse::collection(
+            $this->studentDashboardRepo->getLatestFiveClass(auth()->user()->id)
+        );
+
         $res = [
             'status' => 1,
-            'data' => LatestFiveClassResourse::collection(
+            'data' => LatestThreeClassResourse::collection(
                 $this->studentDashboardRepo->getLatestFiveClass(auth()->user()->id)
             ),
             'message' => 'Successfull'
@@ -77,7 +82,7 @@ trait StudentDashboardTrait
 
     public function coursesForAssignmentSubmission()
     {
-        $res = [
+        return [
             'status' => 1,
             'data' => CourseForAssignmentSubmissionResource::collection(
                 $this->studentDashboardRepo->getCourseAssignmentSubmission(
@@ -86,21 +91,13 @@ trait StudentDashboardTrait
             ),
             'message' => 'Successfull'
         ];
-        if($res == null){
-            $res = [
-                'status' => 1,
-                'data' => [],
-                'message'=> "Assignment not found" 
-            ];
-        }
-        return $res;
     }
 
     public function getCoursesListForDropdown()
     {
-        return $this->studentDashboardRepo->getCoursesListForDropdown(
+        return DropDownCourseResourse::collection($this->studentDashboardRepo->getCoursesListForDropdown(
             auth()->user()->id
-        );
+        ));
     }
 
     public function getPackageNameWithCourseCount()

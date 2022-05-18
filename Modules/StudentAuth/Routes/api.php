@@ -3,6 +3,7 @@
 use Modules\StudentAuth\Http\Controllers\NewPasswordController;
 use Modules\StudentAuth\Http\Controllers\PasswordResetLinkController;
 use Modules\StudentAuth\Http\Controllers\StudentAuthController;
+use Modules\StudentAuth\Http\Controllers\StudentAuthenticationController;
 
 /*
 |--------------------------------------------------------------------------
@@ -15,19 +16,23 @@ use Modules\StudentAuth\Http\Controllers\StudentAuthController;
 |
 */
 
+
 Route::middleware(['json.response'])->prefix('v1')->group(function () {
+  
+    // Route::post('/student/login', [StudentAuthenticationController::class, 'authenticate']);
+
     Route::middleware(['guest'])->group(function () {
 
         Route::post('/student/login', [StudentAuthController::class, 'store'])
-            ->middleware('guest');
+            ->middleware('guest');  
 
         Route::post('/student/forgot-password', [PasswordResetLinkController::class, 'store'])
             ->middleware('guest')
             ->name('password.student.email');
 
-        Route::post('/student/reset-password', [NewPasswordController::class, 'store'])
-            ->middleware('guest')
-            ->name('password.student.update');
+        // Route::post('/student/reset-password', [NewPasswordController::class, 'store'])
+        //     ->middleware('guest')
+        //     ->name('password.student.update');
     });
     Route::middleware(['auth:student'])->group(function () {
         Route::post('/student/logout', [StudentAuthController::class, 'destroy'])
