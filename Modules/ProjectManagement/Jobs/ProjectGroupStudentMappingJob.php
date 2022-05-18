@@ -56,7 +56,7 @@ class ProjectGroupStudentMappingJob implements ShouldQueue
                     'username' => $enrollment->student->email,
                     'name' => $enrollment->student->full_name,
                     'email' => $enrollment->student->email,
-                    'role' => 'app-admin',
+                    'role' => 'app-user',
                     'password' => 'lsmentoradmin'
                 ]);
                 $enrollment->student->update([

@@ -224,36 +224,60 @@ class ProjectTaskController extends Controller
      * @param Project $project
      * @param $taskId
      * @return JsonResponse
-     * @throws RequestException
      */
     public function update(
         UpdateProjectTaskRequest $request,
         Project $project,
         $taskId
     ): JsonResponse {
-        $response = $this->getTask($taskId);
+        try {
+            $response = $this->getTask($taskId);
+        } catch (RequestException $e) {
+            return apiResponse(
+                '',
+                'kanboard getTask api is not working',
+                'error',
+                500
+            );
+        }
 
-        $this->updateTask(
-            $taskId,
-            $request->get('name'),
-            $request->has('description')
-                ? $request->get('description')
-                : $response->json('result.description'),
-            $request->has('category_id')
-                ? $request->get('category_id')
-                : $response->json('result.category_id'),
-            $request->get('time_estimate')
-        );
+        try {
+            $this->updateTask(
+                $taskId,
+                $request->get('name'),
+                $request->has('description')
+                    ? $request->get('description')
+                    : $response->json('result.description'),
+                $request->has('category_id')
+                    ? $request->get('category_id')
+                    : $response->json('result.category_id'),
+                $request->get('time_estimate')
+            );
+        } catch (RequestException $e) {
+            return apiResponse(
+                '',
+                'kanboard updateTask api is not working',
+                'error',
+                500
+            );
+        }
 
         if ($request->has('attachment')) {
-            $this->removeAllTaskFiles($taskId);
-
-            $this->createTaskFile(
-                $response->json('result.project_id'),
-                $taskId,
-                $request->file('attachment')?->getClientOriginalName(),
-                base64_encode($request->file('attachment')?->getContent())
-            );
+            try {
+                $this->createTaskFile(
+                    $response->json('result.project_id'),
+                    $taskId,
+                    $request->file('attachment')?->getClientOriginalName(),
+                    base64_encode($request->file('attachment')?->getContent())
+                );
+            } catch (RequestException $e) {
+                return apiResponse(
+                    '',
+                    'kanboard createTaskFile api is not working',
+                    'error',
+                    500
+                );
+            }
         }
 
         return apiResponse('', 'Task updated successfully');
