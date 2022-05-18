@@ -90,20 +90,15 @@ class NewPasswordController extends Controller
      */
     public function update_password(Request $request): mixed
     {
-        // return auth()->user()->id;
-        $request->validate([
-            'password' => ['required']
-        ]);
-
-
+        $input = json_decode(file_get_contents('php://input'), true);
         $student = $this->studentRepo->findById(auth()->user()->id);
-        $hash_password = Hash::make($request['password']);
+        $hash_password = Hash::make($input['password']);
 
         $this->studentRepo->update($student['id'],['password' => $hash_password]);
 
         $data = [
             'user_name' => $student['email'],
-            'password' => $request['password']
+            'password' => $input['password']
         ];
 
         return [
@@ -113,7 +108,7 @@ class NewPasswordController extends Controller
         ];
 
         // if (
-        //     \Hash::check($request->current_password, auth()->user()->password)
+        //     \Hash::check($input->current_password, auth()->user()->password)
         // ) {
         //     if (!\Hash::check($request->password, auth()->user()->password)) {
         //         $user = Student::where('id', auth()->user()->id)->update([
