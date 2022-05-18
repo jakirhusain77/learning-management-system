@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Modules\Course\Entities\Course;
 use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
+use Modules\StudentAssignment\Entities\StudentAssignment;
 
 class CourseRepository extends BaseRepository implements
     CourseRepositoryInterface
@@ -142,5 +143,36 @@ class CourseRepository extends BaseRepository implements
             )
             ->withCount(['assignments'])
             ->paginate(15);
+    }
+
+    /**
+     * @return Collection
+     */
+    public function topCoursesWithAssignmentPending(): Collection
+    {
+        $limit = !is_null(request('rows')) ? request('rows') : 6;
+        return $this->model
+            ::query()
+            ->select(['id', 'course_name'])
+            ->withCount([
+                'student_assignments as Total',
+                'student_assignments as Pending' => function ($query) {
+                    $query->where(
+                        'student_assignments.status',
+                        '=',
+                        StudentAssignment::STATUS_ACTIVE
+                    );
+                },
+                'student_assignments as Submitted' => function ($query) {
+                    $query->where(
+                        'student_assignments.status',
+                        '=',
+                        StudentAssignment::STATUS_SUBMITTED
+                    );
+                }
+            ])
+            ->limit($limit)
+            ->orderByDesc('Total')
+            ->get();
     }
 }

@@ -4,7 +4,6 @@ namespace Tests\Feature\Course;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
-use Illuminate\Support\Str;
 use Laravel\Sanctum\Sanctum;
 use Modules\Course\Entities\Course;
 use Modules\Course\Entities\CourseEvaluatorMapping;
@@ -12,6 +11,7 @@ use Modules\Course\Entities\CourseMentorMapping;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\CourseCategory\Entities\CourseCategory;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\StudentAssignment\Entities\StudentAssignment;
 use Tests\TestCase;
 
 class CourseControllerTest extends TestCase
@@ -335,5 +335,60 @@ class CourseControllerTest extends TestCase
             'Enrollments updated with new course id',
             $response->json('message')
         );
+    }
+
+    /**
+     * @test
+     */
+    public function itCheckThatCourseDashboardListDataIsFine(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        $courseMostAssignments = Course::factory()
+            ->has(
+                Enrollment::factory()->has(
+                    StudentAssignment::factory([
+                        'status' => StudentAssignment::STATUS_SUBMITTED
+                    ])->count(3),
+                    'studentAssignments'
+                )
+            )
+            ->create(['course_name' => 'Test Course 1']);
+        Course::factory()
+            ->has(
+                Enrollment::factory()->has(
+                    StudentAssignment::factory([
+                        'status' => StudentAssignment::STATUS_ACTIVE
+                    ])->count(2),
+                    'studentAssignments'
+                )
+            )
+            ->create(['course_name' => 'Test Course 2']);
+
+        Course::factory()
+            ->has(
+                Enrollment::factory()->has(
+                    StudentAssignment::factory([
+                        'status' => StudentAssignment::STATUS_EVALUATED
+                    ]),
+                    'studentAssignments'
+                )
+            )
+            ->create(['course_name' => 'Test Course 3']);
+
+        $response = $this->get(
+            route('course.student-assignments.dashboard.list')
+        )->assertOk();
+
+        $this->assertCount(6, $response->json('data.courses'));
+        $this->assertEquals(2, $response->json('data.pie.1.1'));
+        $this->assertEquals(3, $response->json('data.pie.2.1'));
+        $this->assertEquals(6, $response->json('data.pie.3.1'));
+        $this->assertEquals(
+            $courseMostAssignments->id,
+            $response->json('data.courses.0.id')
+        );
+        $this->assertEquals(3, $response->json('data.courses.0.Submitted'));
+        $this->assertEquals(3, $response->json('data.courses.0.Total'));
     }
 }

@@ -18,23 +18,6 @@ use Throwable;
 
 trait CourseTrait
 {
-    private CourseRepositoryInterface $courseRepo;
-    private CourseEvaluatorMappingRepositoryInterface $courseEvaluatorMappingRepo;
-    private CourseMentorMappingRepositoryInterface $courseMentorMappingRepo;
-    private EnrollmentRepositoryInterface $enrollmentRepo;
-
-    public function __construct(
-        CourseRepositoryInterface $courseRepo,
-        CourseEvaluatorMappingRepositoryInterface $courseEvaluatorMappingRepo,
-        CourseMentorMappingRepositoryInterface $courseMentorMappingRepo,
-        EnrollmentRepositoryInterface $enrollmentRepo
-    ) {
-        $this->courseRepo = $courseRepo;
-        $this->courseEvaluatorMappingRepo = $courseEvaluatorMappingRepo;
-        $this->courseMentorMappingRepo = $courseMentorMappingRepo;
-        $this->enrollmentRepo = $enrollmentRepo;
-    }
-
     /**
      * @return JsonResponse
      */
@@ -217,6 +200,28 @@ trait CourseTrait
             'mentors' => CourseMentorsMappingResource::collection(
                 $course->mentors
             )
+        ]);
+    }
+
+    public function courseStudentAssignmentsDashboardData(): JsonResponse
+    {
+        return apiResponse([
+            'pie' => [
+                ['Section', 'Number'],
+                [
+                    'Pending',
+                    $this->studentAssignmentRepo->totalStudentAssignmentsWhereStatusIsPending()
+                ],
+                [
+                    'Submitted',
+                    $this->studentAssignmentRepo->totalStudentAssignmentsWhereStatusIsSubmitted()
+                ],
+                [
+                    'Total',
+                    $this->studentAssignmentRepo->totalStudentAssignments()
+                ]
+            ],
+            'courses' => $this->courseRepo->topCoursesWithAssignmentPending()
         ]);
     }
 }
