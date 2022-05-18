@@ -8,12 +8,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
     ->group(function () {
 
 
-        /** This is a dummy Api for testing purpose*/
-        Route::post('/class/create-dummy', [
+        Route::get('/class/manual-sync', [
             ClassController::class,
-            'dummyCreate'
-        ])->name('class.create-dummy');
-
+            'manualSync'
+        ])->name('class.manual-sync');
 
         Route::post('/class/{class}', [
             ClassController::class,

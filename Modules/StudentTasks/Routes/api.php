@@ -5,10 +5,22 @@ use Modules\StudentTasks\Http\Controllers\StudentTasksController;
 Route::middleware(['auth:student', 'json.response'])
     ->prefix('v1')
     ->group(function () {
-        // Route::get('/student/tasks', [
-        //     StudentTasksController::class,
-        //     'index'
-        // ])->name('student.task');
+        
+        Route::post('/student/tasks/add-comment/{task_id}', [
+            StudentTasksController::class,
+            'addComment'
+        ])->name('student.add-comment');
+        
+        Route::post('/student/tasks/add-attachments/{task_id}', [
+            StudentTasksController::class,
+            'addAttachments'
+        ])->name('student.add-attachments');
+
+        Route::get('/student/tasks/get-attachments/{task_id}', [
+            StudentTasksController::class,
+            'getAllTaskFiles'
+        ])->name('student.get-attachments');
+        
         Route::apiResource('student/tasks', 'StudentTasksController');
 
     });

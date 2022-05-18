@@ -35,6 +35,13 @@ trait ClassTrait
         return $this->classRepo->getZoomUsers();
     }
 
+
+    /** this function needs to be done later after creating job */
+    public function manualSync()
+    {
+        return apiResponse([],'Successfull',200);
+    }
+
     public function syncUser()
     {
         $user = \Zoom::user()->all();
