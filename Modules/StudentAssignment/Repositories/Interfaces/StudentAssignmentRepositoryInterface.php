@@ -91,4 +91,9 @@ interface StudentAssignmentRepositoryInterface
      * @return int
      */
     public function totalStudentAssignmentsWhereStatusIsEvaluated(): int;
+    
+    /**
+     * @return int
+     */
+    public function totalStudentAssignments(): int;
 }

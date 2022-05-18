@@ -13,12 +13,7 @@ use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Excel;
 use Modules\AssignmentTag\Entities\Tag;
-use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 use Modules\Enrollment\Entities\Enrollment;
-use Modules\Enrollment\Http\Resources\EnrollmentResource;
-use Modules\Enrollment\Repositories\Interfaces\EnrollmentQuestionAnswerRepositoryInterface;
-use Modules\Enrollment\Repositories\Interfaces\EnrollmentQuestionRepositoryInterface;
-use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\Package\Entities\Package;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
@@ -26,34 +21,10 @@ use Modules\Student\Exports\StudentExport;
 use Modules\Student\Http\Resources\StudentCustomSearchResource;
 use Modules\Student\Http\Resources\StudentEnrollmentShowResource;
 use Modules\Student\Http\Resources\StudentResource;
-use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 use Modules\StudentAssignment\Http\Resources\StudentEnrollmentAssignmentResource;
 
 trait StudentTrait
 {
-    protected StudentRepositoryInterface $studentRepo;
-    protected TagRepositoryInterface $tagRepo;
-    private EnrollmentQuestionRepositoryInterface $enrollmentQuestionRepo;
-    private EnrollmentQuestionAnswerRepositoryInterface $enrollmentQuestionAnswerRepo;
-    private EnrollmentRepositoryInterface $enrollmentRepo;
-    private Excel $excel;
-
-    public function __construct(
-        StudentRepositoryInterface $studentRepo,
-        TagRepositoryInterface $tagRepo,
-        EnrollmentQuestionRepositoryInterface $enrollmentQuestionRepo,
-        EnrollmentQuestionAnswerRepositoryInterface $enrollmentQuestionAnswerRepo,
-        EnrollmentRepositoryInterface $enrollmentRepo,
-        Excel $excel
-    ) {
-        $this->studentRepo = $studentRepo;
-        $this->tagRepo = $tagRepo;
-        $this->enrollmentQuestionRepo = $enrollmentQuestionRepo;
-        $this->enrollmentQuestionAnswerRepo = $enrollmentQuestionAnswerRepo;
-        $this->enrollmentRepo = $enrollmentRepo;
-        $this->excel = $excel;
-    }
-
     /**
      * @return JsonResponse
      */
@@ -343,6 +314,65 @@ trait StudentTrait
     }
 
     /**
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function getStudentCounts(Request $request): JsonResponse
+    {
+        $data = Validator::make($request->all(), [
+            'data' => ['nullable', 'array'],
+            'data.*.question_id' => [
+                'required_with:data',
+                'exists:enrollment_questions,id'
+            ],
+            'data.*.question_operator' => ['required_with:data', 'in:and,or'],
+            'data.*.options' => ['required_with:data', 'array'],
+            'data.*.options.*' => ['required_with:data', 'string']
+        ])->validate();
+
+        $activeStudent = $this->studentRepo->allWithSearchActiveCount(
+            $data['data'] ?? []
+        );
+        $deactiveStudent = $this->studentRepo->allWithSearchDeactiveCount(
+            $data['data'] ?? []
+        );
+
+        return apiResponse(
+            [
+                'active_student' => $activeStudent,
+                'deactive_student' => $deactiveStudent
+            ],
+            'Successfull',
+            200
+        );
+    }
+
+    /**
+     * @return JsonResponse
+     */
+    public function studentsDashboardData(): JsonResponse
+    {
+        return apiResponse([
+            'pie' => [
+                ['Section', 'Number'],
+                [
+                    'Pending',
+                    $this->studentAssignmentRepo->totalStudentAssignmentsWhereStatusIsPending()
+                ],
+                [
+                    'Submitted',
+                    $this->studentAssignmentRepo->totalStudentAssignmentsWhereStatusIsSubmitted()
+                ],
+                [
+                    'Total',
+                    $this->studentAssignmentRepo->totalStudentAssignments()
+                ]
+            ],
+            'students' => $this->studentRepo->topStudentsWithAssignmentPending()
+        ]);
+    }
+
+    /**
      * @param $request
      * @param $student
      * @return void
@@ -390,57 +420,5 @@ trait StudentTrait
             }
             $student->tags()->sync($tagIds->all());
         }
-    }
-
-    /**
-     * @param Request $request
-     * @return JsonResponse
-     */
-    public function getStudentCounts(Request $request): JsonResponse
-    {
-        $data = Validator::make($request->all(), [
-            'data' => ['nullable', 'array'],
-            'data.*.question_id' => [
-                'required_with:data',
-                'exists:enrollment_questions,id'
-            ],
-            'data.*.question_operator' => ['required_with:data', 'in:and,or'],
-            'data.*.options' => ['required_with:data', 'array'],
-            'data.*.options.*' => ['required_with:data', 'string']
-        ])->validate();
-
-        $activeStudent = $this->studentRepo->allWithSearchActiveCount(
-            $data['data'] ?? []
-        );
-        $deactiveStudent = $this->studentRepo->allWithSearchDeactiveCount(
-            $data['data'] ?? []
-        );
-
-        return apiResponse(
-            [
-                'active_student' => $activeStudent,
-                'deactive_student' => $deactiveStudent
-            ],
-            'Successfull',
-            200
-        );
-    }
-
-    public function studentsDashboardData()
-    {
-        $students = collect();
-        $this->studentRepo
-            ->topStudentsWithAssignmentPending()
-            ->map(function ($student) use ($students) {
-                $students->push([
-                    'name' => $student->full_name,
-                    'data' => [
-                        ['Pending', $student->assignments_pending],
-                        ['Submitted', $student->assignments_submitted],
-                        ['Total', $student->assignments_total]
-                    ]
-                ]);
-            });
-        return apiResponse(['students' => $students->all()]);
     }
 }

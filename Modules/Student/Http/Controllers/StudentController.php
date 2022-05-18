@@ -9,18 +9,36 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
+use Maatwebsite\Excel\Excel;
+use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 use Modules\Enrollment\Http\Resources\EnrollmentResource;
+use Modules\Enrollment\Repositories\Interfaces\EnrollmentQuestionAnswerRepositoryInterface;
+use Modules\Enrollment\Repositories\Interfaces\EnrollmentQuestionRepositoryInterface;
+use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\Student\Entities\Student;
 use Modules\Student\Http\Requests\StoreStudentRequest;
 use Modules\Student\Http\Requests\UpdateStudentRequest;
 use Modules\Student\Http\Resources\StudentIndexResource;
 use Modules\Student\Http\Resources\StudentResource;
 use Modules\Student\Http\Traits\StudentTrait;
+use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
+use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
 use Throwable;
 
 class StudentController extends Controller
 {
     use StudentTrait;
+
+    public function __construct(
+        protected StudentRepositoryInterface $studentRepo,
+        protected TagRepositoryInterface $tagRepo,
+        protected EnrollmentQuestionRepositoryInterface $enrollmentQuestionRepo,
+        protected EnrollmentQuestionAnswerRepositoryInterface $enrollmentQuestionAnswerRepo,
+        protected EnrollmentRepositoryInterface $enrollmentRepo,
+        protected Excel $excel,
+        protected StudentAssignmentRepositoryInterface $studentAssignmentRepo
+    ) {
+    }
 
     /**
      * @param Request $request
@@ -41,14 +59,16 @@ class StudentController extends Controller
 
         return StudentIndexResource::collection(
             $this->studentRepo->allWithSearch($data['data'] ?? [])
-        )->additional(['meta' => [
-            'active_student' => $this->studentRepo->allWithSearchActiveCount(
-                $data['data'] ?? []
-            ),
-            'deactive_student' => $this->studentRepo->allWithSearchDeactiveCount(
-                $data['data'] ?? []
-            )
-        ]]);
+        )->additional([
+            'meta' => [
+                'active_student' => $this->studentRepo->allWithSearchActiveCount(
+                    $data['data'] ?? []
+                ),
+                'deactive_student' => $this->studentRepo->allWithSearchDeactiveCount(
+                    $data['data'] ?? []
+                )
+            ]
+        ]);
     }
 
     /**

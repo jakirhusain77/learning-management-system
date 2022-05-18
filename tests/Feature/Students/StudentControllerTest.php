@@ -2793,7 +2793,7 @@ class StudentControllerTest extends TestCase
     /**
      * @test
      */
-    public function itChecksAssignmentCountIsWork(): void
+    public function itChecksStudentsCountIsWorking(): void
     {
         Sanctum::actingAs(User::factory()->create());
         Student::factory()->create([
@@ -2806,6 +2806,58 @@ class StudentControllerTest extends TestCase
         $response = $this->post(route('students.count'));
         $response->assertOk();
         $response->assertJsonCount(2, 'data');
-        
+    }
+
+    /**
+     * @test
+     */
+    public function itCheckThatStudentDashboardListDataIsFine(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+
+        Student::factory()
+            ->has(
+                Enrollment::factory()->has(
+                    StudentAssignment::factory([
+                        'status' => StudentAssignment::STATUS_SUBMITTED
+                    ])->count(3),
+                    'studentAssignments'
+                )
+            )
+            ->create(['full_name' => 'Umair Raza 1']);
+
+        $studentWithPendingAssignments = Student::factory()
+            ->has(
+                Enrollment::factory()->has(
+                    StudentAssignment::factory([
+                        'status' => StudentAssignment::STATUS_ACTIVE
+                    ])->count(2),
+                    'studentAssignments'
+                )
+            )
+            ->create(['full_name' => 'Umair Raza 2']);
+
+        Student::factory()
+            ->has(
+                Enrollment::factory()->has(
+                    StudentAssignment::factory([
+                        'status' => StudentAssignment::STATUS_EVALUATED
+                    ]),
+                    'studentAssignments'
+                )
+            )
+            ->create(['full_name' => 'Umair Raza 3']);
+
+        $response = $this->get(route('students.dashboard.list'))->assertOk();
+        $this->assertCount(3, $response->json('data.students'));
+        $this->assertEquals(2, $response->json('data.pie.1.1'));
+        $this->assertEquals(3, $response->json('data.pie.2.1'));
+        $this->assertEquals(6, $response->json('data.pie.3.1'));
+        $this->assertEquals(
+            $studentWithPendingAssignments->id,
+            $response->json('data.students.0.id')
+        );
+        $this->assertEquals(2, $response->json('data.students.0.Pending'));
+        $this->assertEquals(2, $response->json('data.students.0.Total'));
     }
 }
