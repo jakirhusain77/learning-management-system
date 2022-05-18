@@ -10,23 +10,33 @@ use Throwable;
 use DB;
 use Illuminate\Http\Request;
 use Modules\Course\Entities\Course;
+use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
 use Modules\CourseFaq\Entities\CourseFaq;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATFormReasonMaping;
 use Modules\StudentFrontendEnrollment\Http\Resources\CourseResource;
+use Modules\StudentFrontendEnrollment\Http\Resources\GetCalendyResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\ResultResource;
 use Modules\StudentFrontendEnrollment\Repositories\Interfaces\StudentFrontendEnrollmentRepositoryInterface;
+use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 
 trait CourseAssignmentTrait
 {
 
     private StudentFrontendEnrollmentRepositoryInterface $stdFrnEnrRepo;
+    private CourseRepositoryInterface $courseRepo;
+    private UserRepositoryInterface $userRepo;
 
     public function __construct(
-        StudentFrontendEnrollmentRepositoryInterface $stdFrnEnrRepo
+        StudentFrontendEnrollmentRepositoryInterface $stdFrnEnrRepo,
+        CourseRepositoryInterface $courseRepo,
+        UserRepositoryInterface $userRepo
+
     )
     {
         $this->stdFrnEnrRepo = $stdFrnEnrRepo;
+        $this->courseRepo = $courseRepo;
+        $this->userRepo = $userRepo;
     }
 
     /**
@@ -38,6 +48,46 @@ trait CourseAssignmentTrait
             $this->stdFrnEnrRepo->getAllFaqs($enrollment->course_id)
         );
     }
+
+    /**
+     * @return mixed
+     */
+    public function getcalendy(Course $course): mixed
+    {
+        $data = [];
+
+        $student_coach_id = $this->userRepo->findById($course->student_coach_id)->only(['full_name','calendly_link']);     
+        $student_coach_id['type'] = 'Coach';
+        array_push($data, $student_coach_id);
+
+        $default_evaluator_id = $this->userRepo->findById($course->default_evaluator_id)->only(['full_name','calendly_link']);        
+        $default_evaluator_id['type'] = 'Subjective Evaluator';
+        array_push($data, $default_evaluator_id);
+
+        $default_written_evaluator_id = $this->userRepo->findById($course->default_written_evaluator_id)->only(['full_name','calendly_link']);        
+        $default_written_evaluator_id['type'] = 'Writing Evaluator';
+        array_push($data, $default_written_evaluator_id);
+
+        $placement_id = $this->userRepo->findById($course->placement_id)->only(['full_name','calendly_link']);        
+        $placement_id['type'] = 'Placements Team';
+        array_push($data, $placement_id);
+
+        $student_writing_coach_id = $this->userRepo->findById($course->student_writing_coach_id)->only(['full_name','calendly_link']);        
+        $student_writing_coach_id['type'] = 'Writing Coach';
+        array_push($data, $student_writing_coach_id);
+
+        $freelance_id = $this->userRepo->findById($course->freelance_id)->only(['full_name','calendly_link']);        
+        $freelance_id['type'] = 'Freelancing Team';
+        array_push($data, $freelance_id);
+
+        return [
+            'status' => 1,
+            'data' => $data,
+            'message' => 'successfull'
+        ];
+        
+    }
+    
 
     public function topper_list(Enrollment $enrollment, Course $course)
     {

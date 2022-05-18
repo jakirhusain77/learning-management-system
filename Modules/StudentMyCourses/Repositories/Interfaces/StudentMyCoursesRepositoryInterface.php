@@ -56,7 +56,7 @@ interface StudentMyCoursesRepositoryInterface
         array $relations = []
     ): mixed;
 
-        /**
+     /**
      * @param $enrolment_id
      * @param array $columns
      * @param array $relations
@@ -96,5 +96,19 @@ interface StudentMyCoursesRepositoryInterface
         array $relations = [],
         $count = 15
     ): LengthAwarePaginator;
+
+     /**
+     * @param $student_id
+     * @param $assignment_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getResultPreview(
+        $student_id,
+        $assignment_id,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
 
 }

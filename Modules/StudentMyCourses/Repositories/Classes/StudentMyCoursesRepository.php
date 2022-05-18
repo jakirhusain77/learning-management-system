@@ -13,6 +13,7 @@ use Modules\Class\Entities\Classes;
 use Modules\Class\Entities\ClassOccurranceDate;
 use Modules\Course\Entities\Course;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\Result\Entities\Result;
 use Modules\Student\Entities\Student;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentMyCourses\Repositories\Interfaces\StudentMyCoursesRepositoryInterface;
@@ -25,6 +26,7 @@ StudentMyCoursesRepositoryInterface
     private Course $courseModel;
     private Student $studentModel;
     private Classes $classModel;
+    private Result $resultModel;
     private ClassOccurranceDate $ClassOccurranceDateModel;
 
     public function __construct(
@@ -33,6 +35,7 @@ StudentMyCoursesRepositoryInterface
         Student $studentModel,
         Course $courseModel,
         Classes $classModel,
+        Result $resultModel,
         ClassOccurranceDate $ClassOccurranceDateModel
     ) {
         $this->studentAssignmentModel = $studentAssignmentModel;
@@ -40,10 +43,28 @@ StudentMyCoursesRepositoryInterface
         $this->studentModel = $studentModel;
         $this->classModel = $classModel;
         $this->courseModel = $courseModel;
+        $this->resultModel = $resultModel;
         $this->ClassOccurranceDateModel = $ClassOccurranceDateModel;
     }
 
-  
+    /**
+     * @param $student_id
+     * @param $assignment_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getResultPreview(
+        $student_id,
+        $assignment_id,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed{
+       return $this->resultModel::query()
+                ->where('student_id',$student_id)
+                ->where('assignment_id',$assignment_id)
+                ->get();
+    }
 
      /**
      * @param $student_id

@@ -78,4 +78,9 @@ Route::middleware(['auth:student', 'json.response'])
             AssignmentCSATController::class,
             'submit_assignment_csat'
         ])->name('assignment.submit_evaluation');
+
+        Route::get('/student/getcalendy/{course}',[
+            StudentFrontendEnrollmentController::class,
+            'getcalendy'
+        ])->name('student.getcalendy');
     });
