@@ -672,31 +672,26 @@ class StudentRepository extends BaseRepository implements
         $limit = !is_null(request('rows')) ? request('rows') : 6;
         return $this->model
             ::query()
+            ->select(['id', 'full_name'])
             ->withCount([
-                'assignments as assignments_pending' => function (
-                    Builder $query
-                ) {
-                    $query->whereRelation(
-                        'assignment',
-                        'status',
+                'assignments as Pending' => function ($query) {
+                    $query->where(
+                        'student_assignments.status',
                         '=',
                         StudentAssignment::STATUS_ACTIVE
                     );
                 },
-                'assignments as assignments_submitted' => function (
-                    Builder $query
-                ) {
-                    $query->whereRelation(
-                        'assignment',
-                        'status',
+                'assignments as Submitted' => function ($query) {
+                    $query->where(
+                        'student_assignments.status',
                         '=',
                         StudentAssignment::STATUS_SUBMITTED
                     );
                 },
-                'assignments as assignments_total'
+                'assignments as Total'
             ])
             ->limit($limit)
-            ->orderByDesc('assignments_pending')
+            ->orderByDesc('Pending')
             ->get();
     }
 
