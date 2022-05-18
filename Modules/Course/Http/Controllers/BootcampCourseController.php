@@ -5,27 +5,33 @@ namespace Modules\Course\Http\Controllers;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\DB;
 use Modules\Course\Entities\Course;
 use Modules\Course\Http\Requests\Store;
 use Modules\Course\Http\Requests\Update;
 use Modules\Course\Http\Resources\CourseResource;
-use Modules\Course\Http\Resources\BootcampCourseResource;
 use Modules\Course\Http\Traits\CourseTrait;
+use Modules\Course\Repositories\Interfaces\CourseEvaluatorMappingRepositoryInterface;
+use Modules\Course\Repositories\Interfaces\CourseMentorMappingRepositoryInterface;
+use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
 use Throwable;
 
 class BootcampCourseController extends Controller
 {
     use CourseTrait;
 
+    public function __construct(
+        protected CourseRepositoryInterface $courseRepo,
+        protected CourseEvaluatorMappingRepositoryInterface $courseEvaluatorMappingRepo,
+        protected CourseMentorMappingRepositoryInterface $courseMentorMappingRepo
+    ) {
+    }
+
     /**
      * @return AnonymousResourceCollection
      */
     public function index(): AnonymousResourceCollection
     {
-        return CourseResource::collection(
-            $this->courseRepo->allWithSearch()
-        );
+        return CourseResource::collection($this->courseRepo->allWithSearch());
     }
 
     /**
