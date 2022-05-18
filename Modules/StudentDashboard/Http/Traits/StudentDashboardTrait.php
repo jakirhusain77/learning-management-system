@@ -15,6 +15,8 @@ use Modules\NPS\Repositories\Interfaces\NPSFormRepositoryInterface;
 use Modules\StudentDashboard\Http\Resources\DropDownCourseResourse;
 use Modules\StudentDashboard\Http\Resources\LatestThreeClassResourse;
 use Modules\StudentDashboard\Http\Resources\PackageCourseCountResource;
+use Modules\StudentDashboard\Http\Resources\TopperListResource;
+use Modules\Result\Entities\ResultExerciseScore;
 
 trait StudentDashboardTrait
 {
@@ -233,13 +235,27 @@ trait StudentDashboardTrait
      */
     public function topperlist(Enrollment $enrollment): mixed
     {
-        $results = $this->studentDashboardRepo->getTopperData($enrollment->id);
+        $results = TopperListResource::collection(
+            $this->studentDashboardRepo->getTopperData($enrollment->id)
+        );
         
         $my_result = $this->studentDashboardRepo->getCurrentStudentData($enrollment->id);
 
+        $total_sum = [];
+        foreach($results as $r){
+            $sum = ResultExerciseScore::where('result_id', $r->id)->get();
+            $sum_count = 0;
+            foreach($sum as $s){
+                $sum_count += $s->obtain_marks;
+            }
+            array_push($total_sum, $sum_count);
+        }
+
+        $pos = 1;
         if(!empty($my_result)){
-            for($i=0;$i<count($results);$i++){
-                if($results[$i]->sum == $my_result->sum){
+            // return $results[1]->student_id;
+            for($i=0;$i<count($total_sum);$i++){
+                if($total_sum[$i] > $my_result->sum){
                     $pos = $i + 1;
                 }
             }
