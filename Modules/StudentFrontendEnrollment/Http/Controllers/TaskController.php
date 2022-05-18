@@ -8,6 +8,7 @@ use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Http;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Http\Requests\Tasks\UpdateProjectTaskRequest;
@@ -46,8 +47,24 @@ class TaskController extends Controller
     {
         $response = $this->getTask($taskId)->json('result');
         $comments = $this->getAllComments($taskId)->json('result');
+        
+        $params = [
+            'jsonrpc' => '2.0',
+            'method' => 'getAllTaskFiles',
+            'id' => time(),
+            'params' => ['task_id' => $taskId]
+        ];
+
+        $attachments = Http::withBasicAuth(
+            env('KANBOARD_USERNAME'),
+            env('KANBOARD_SECRET')
+        )->post('http://kanboard.lawsikho.in/jsonrpc.php', $params);
+
+        $attachments = json_decode($attachments)->result;
 
         $task = Arr::add($response, 'comments', $comments);
+        $task = Arr::add($task, 'attachments', $attachments);
+
         return apiResponse(['task' => $task]);
     }
 

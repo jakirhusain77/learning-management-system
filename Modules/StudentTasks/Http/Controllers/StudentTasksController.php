@@ -8,11 +8,14 @@ use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\ProjectManagement\Http\Traits\ProjectTaskTrait;
+use Symfony\Component\Console\Input\Input;
 
 class StudentTasksController extends Controller
 {
@@ -37,7 +40,6 @@ class StudentTasksController extends Controller
                 ->where('batch_id', $enrollment['batch_id'])
                 ->first();
             if ($project) {
-
                 $data[$key]['tasks'] = $this->getAllTasks(
                     $project->kan_project_id,
                     'assignee:' . auth()->user()->kanboard_id
@@ -70,7 +72,95 @@ class StudentTasksController extends Controller
         $response = $this->getTask($taskId)->json('result');
         $comments = $this->getAllComments($taskId)->json('result');
 
+        $params = [
+            'jsonrpc' => '2.0',
+            'method' => 'getAllTaskFiles',
+            'id' => time(),
+            'params' => ['task_id' => $taskId]
+        ];
+
+        $attachments = Http::withBasicAuth(
+            env('KANBOARD_USERNAME'),
+            env('KANBOARD_SECRET')
+        )->post('http://kanboard.lawsikho.in/jsonrpc.php', $params);
+
+        $attachments = json_decode($attachments)->result;
+
         $task = Arr::add($response, 'comments', $comments);
+        $task = Arr::add($task, 'attachments', $attachments);
         return apiResponse(['task' => $task]);
+    }
+
+    /**
+     * @return mixed
+     * @throws RequestException
+     */
+    public function addComment(): mixed
+    {
+        $input = json_decode(file_get_contents('php://input'), true);
+
+        $response = $this->createComment(
+            $input['task_id'],
+            auth()->user()->kanboard_id,
+            $input['content']
+        );
+
+        return json_encode([
+            'data' => json_decode($response),
+            'status' => 1
+        ]);
+    }
+
+    /**
+     * @param Project $project
+     * @param $taskId
+     * @return mixed
+     * @throws RequestException
+     */
+    public function getAllTaskFiles($taskId): mixed
+    {
+        $params = [
+            'jsonrpc' => '2.0',
+            'method' => 'getAllTaskFiles',
+            'id' => time(),
+            'params' => ['task_id' => $taskId]
+        ];
+
+        $response = Http::withBasicAuth(
+            env('KANBOARD_USERNAME'),
+            env('KANBOARD_SECRET')
+        )->post('http://kanboard.lawsikho.in/jsonrpc.php', $params);
+
+        return json_encode([
+            'data' => json_decode($response)->result,
+            'status' => 1
+        ]);
+    }
+
+    /**
+     * @param Request $request
+     * @param $taskId
+     * @return mixed
+     * @throws RequestException
+     */
+    public function addAttachments(Request $request, $task_id): mixed
+    {
+        $request->validate([
+            'uploadfile' => 'required|mimes:pdf,doc,docx|max:2048'
+        ]);
+
+        $studentFileName = Str::random(8) . '_' . $_FILES['uploadfile']['name'];
+    
+        $response = $this->createTaskFile(
+            $request['projectId'],
+            $task_id,
+            $studentFileName,
+            base64_encode(file_get_contents($_FILES['uploadfile']['tmp_name']))
+        );
+
+        return json_encode([
+            'data' => json_decode($response)->result,
+            'status' => 1
+        ]);
     }
 }
