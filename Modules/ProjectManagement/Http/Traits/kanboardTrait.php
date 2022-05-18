@@ -568,6 +568,26 @@ trait kanboardTrait
      * @return PromiseInterface|Response
      * @throws RequestException
      */
+    public function getAllTaskFiles($taskId): PromiseInterface|Response
+    {
+        $reqData = [
+            'jsonrpc' => '2.0',
+            'method' => 'getAllTaskFiles',
+            'id' => time(),
+            'params' => ['task_id' => $taskId]
+        ];
+        $response = $this->post($reqData);
+        if ($response->failed()) {
+            $response->throw()->json();
+        }
+        return $response;
+    }
+
+    /**
+     * @param $taskId
+     * @return PromiseInterface|Response
+     * @throws RequestException
+     */
     public function removeAllTaskFiles($taskId): PromiseInterface|Response
     {
         $reqData = [
@@ -575,6 +595,26 @@ trait kanboardTrait
             'method' => 'removeAllTaskFiles',
             'id' => time(),
             'params' => ['task_id' => $taskId]
+        ];
+        $response = $this->post($reqData);
+        if ($response->failed()) {
+            $response->throw()->json();
+        }
+        return $response;
+    }
+
+    /**
+     * @param $fileId
+     * @return PromiseInterface|Response
+     * @throws RequestException
+     */
+    public function removeTaskFile($fileId): PromiseInterface|Response
+    {
+        $reqData = [
+            'jsonrpc' => '2.0',
+            'method' => 'removeTaskFile',
+            'id' => time(),
+            'params' => [$fileId]
         ];
         $response = $this->post($reqData);
         if ($response->failed()) {
