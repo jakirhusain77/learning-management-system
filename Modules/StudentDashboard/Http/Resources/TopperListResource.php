@@ -7,6 +7,11 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Modules\StudentDashboard\Http\Controllers\StudentDashboardController;
 use Modules\StudentProfile\Http\Controllers\StudentProfileController;
+use Modules\Student\Entities\Student;
+use Modules\Course\Entities\Course;
+use Modules\CourseBatch\Entities\CourseBatch;
+use Illuminate\Database\Eloquent\Builder;
+
 
 class TopperListResource extends JsonResource
 {
@@ -22,10 +27,59 @@ class TopperListResource extends JsonResource
                     'id'
                 ])
             ),
+            'full_name' => $this->getName($this->student),
+            'sum' => $this->resultExerciseScores->sum('obtain_marks'),
+            'count' => count($this->resultExerciseScores),
+            'course_name' => $this->getCourse($this->student_assignment),
+            'batch_name' => $this->getBatch($this->student_assignment)
             // 'data' => app(StudentDashboardController::class)->getEnollmentment($this->course_id, $this->batch_id),
             // 'a' => $this->batch,
             // 'enrollment' => $this->enrollmentQuestionAnswers,
             // 'enrollment'            => app(StudentProfileController::class)->getQuestionAnswer($this->enrollmentQuestionAnswers),
         ];
+    }
+
+    private function getCourse($student_assignment){
+        $course = Course::query()
+                ->whereRelation(
+                    'enrollments',
+                    fn(Builder $builder) => $builder->where(
+                        'id',
+                        $student_assignment->enrollment_id
+                    )
+                )
+                ->first();
+        return $course->course_name;
+    }
+
+    private function getBatch($student_assignment){
+        $batch = CourseBatch::query()
+                ->whereRelation(
+                    'enrollments',
+                    fn(Builder $builder) => $builder->where(
+                        'id',
+                        $student_assignment->enrollment_id
+                    )
+                )
+                ->first();
+        return $batch->batch_date;
+        $string ='';
+        foreach($course as $val){
+            $string .= $val['course_name']. ",";
+        }
+   
+        return substr($string,0,-1);
+    }
+
+    private function getName($student){
+        $student = Student::query()
+                ->where('id', $student->id)
+                ->get('full_name')->toArray();
+        $string ='';
+        foreach($student as $val){
+            $string .= $val['full_name']. ",";
+        }
+   
+        return substr($string,0,-1);
     }
 }

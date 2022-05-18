@@ -14,6 +14,7 @@ use Modules\Class\Entities\ClassOccurranceDate;
 use Modules\Course\Entities\Course;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Student\Entities\Student;
+use Modules\Result\Entities\Result;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentDashboard\Repositories\Interfaces\StudentDashboardRepositoryInterface;
 
@@ -121,21 +122,39 @@ class StudentDashboardRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = []
     ): mixed {
-        $enroll = Enrollment::find($enrollment_id);
-        $results = Enrollment
-                    ::query()
-                        ->join('students','students.id','enrollments.student_id')
-                        ->join('courses','courses.id','enrollments.course_id')
-                        ->join('course_batches','course_batches.id','enrollments.batch_id')
-                        ->join('student_assignments','enrollments.id','student_assignments.enrollment_id')
-                        ->join('results','results.assignment_id','student_assignments.id')
-                        ->join('result_exercise_scores','result_exercise_scores.result_id','results.id')
-                        ->select('enrollments.id','students.full_name','courses.course_name','course_batches.batch_date',DB::raw('sum(result_exercise_scores.obtain_marks) as sum'), DB::raw('count(result_exercise_scores.obtain_marks) as count'))
-                        ->groupBy('enrollments.id')
-                        ->orderBy('sum', 'DESC')
-                        ->where('enrollments.course_id',$enroll->course_id)
-                        ->where('enrollments.batch_id',$enroll->batch_id)
-                        ->get();
+        // $enroll = Enrollment::find($enrollment_id);
+        // $results = Enrollment
+        //             ::query()
+        //                 ->join('students','students.id','enrollments.student_id')
+        //                 ->join('courses','courses.id','enrollments.course_id')
+        //                 ->join('course_batches','course_batches.id','enrollments.batch_id')
+        //                 ->join('student_assignments','enrollments.id','student_assignments.enrollment_id')
+        //                 ->join('results','results.assignment_id','student_assignments.id')
+        //                 ->join('result_exercise_scores','result_exercise_scores.result_id','results.id')
+        //                 ->select('enrollments.id','students.full_name','courses.course_name','course_batches.batch_date',DB::raw('sum(result_exercise_scores.obtain_marks) as sum'), DB::raw('count(result_exercise_scores.obtain_marks) as count'))
+        //                 ->groupBy('enrollments.id')
+        //                 ->orderBy('sum', 'DESC')
+        //                 ->where('enrollments.course_id',$enroll->course_id)
+        //                 ->where('enrollments.batch_id',$enroll->batch_id)
+        //                 ->get();
+
+        return Result::query()
+                ->whereRelation(
+                    'student_assignment',
+                    fn(Builder $builder) => $builder->whereRelation(
+                        'enrollment',
+                        fn(Builder $builder) => $builder
+                        ->where(
+                            'id',
+                            $enrollment_id
+                        )
+                        ->where(
+                            'bootcamp_id',
+                            null
+                        )
+                    )
+                )
+                ->get();
         return $results;
     }
 
@@ -162,6 +181,7 @@ class StudentDashboardRepository extends BaseRepository implements
                         ->select(DB::raw('sum(result_exercise_scores.obtain_marks) as sum'))
                         ->groupBy('enrollments.id')
                         ->orderBy('sum', 'DESC')
+                        ->where('enrollments.bootcamp_id', null)
                         ->where('enrollments.course_id',$enroll->course_id)
                         ->where('enrollments.batch_id',$enroll->batch_id)
                         ->where('enrollments.student_id',auth('student')->user()->id)
