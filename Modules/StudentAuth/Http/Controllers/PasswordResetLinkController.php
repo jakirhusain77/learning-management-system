@@ -45,11 +45,14 @@ class PasswordResetLinkController extends Controller
      */
     public function store(Request $request)
     {
-        $request->validate([
-            'email' => ['required', 'email'],
-        ]);      
+        // $request->validate([
+        //     'email' => ['required', 'email'],
+        // ]);      
         // return $request['email'];
-        $student = $this->studentRepo->find('email',$request['email']);
+
+        $input = json_decode(file_get_contents('php://input'), true);
+
+        $student = $this->studentRepo->find('email',$input['email']);
         
         $password = Str::random(8);
         $hash_password = Hash::make($password);
