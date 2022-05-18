@@ -99,25 +99,19 @@ interface ResultRepositoryInterface
      * @param array $relations
      * @return mixed
      */
-    public function allWithSearchSubmittedCount(
-        array $relations = []
-    ): mixed;
+    public function allWithSearchSubmittedCount(array $relations = []): mixed;
 
     /**
      * @param array $relations
      * @return mixed
      */
-    public function allWithSearchEvaluatedCount(
-        array $relations = []
-    ): mixed;
+    public function allWithSearchEvaluatedCount(array $relations = []): mixed;
 
     /**
      * @param array $relations
      * @return mixed
      */
-    public function allWithSearchBacklogCount(
-        array $relations = []
-    ): mixed;
+    public function allWithSearchBacklogCount(array $relations = []): mixed;
 
     /**
      * @param array $columns
@@ -128,4 +122,24 @@ interface ResultRepositoryInterface
         array $columns = ['id'],
         array $relations = []
     ): mixed;
+
+    /**
+     * @return int
+     */
+    public function totalResultsWhereStatusIsPending(): int;
+
+    /**
+     * @return int
+     */
+    public function totalResultsWhereStatusIsEvaluated(): int;
+
+    /**
+     * @return int
+     */
+    public function totalResultsWhereStatusIsBacklog(): int;
+
+    /**
+     * @return int
+     */
+    public function totalResults(): int;
 }

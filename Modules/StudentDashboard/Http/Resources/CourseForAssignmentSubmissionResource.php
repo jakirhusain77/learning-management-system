@@ -45,9 +45,14 @@ class CourseForAssignmentSubmissionResource extends JsonResource
             'total_submitted_weekly_assignment' => $this->getTotalAssignment($this->id,'total_submitted_weekly_assignment'),
             'total_submitted_writing_assignment' => $this->getTotalAssignment($this->id,'total_submitted_writing_assignment'),
             'total_weekly_assignment' => $this->getTotalAssignment($this->id,'total_weekly_assignment'),
-            'total_writing_assignment' => $this->getTotalAssignment($this->id,'total_writing_assignment')
+            'total_writing_assignment' => $this->getTotalAssignment($this->id,'total_writing_assignment'),
+            'course_batch' => $this->courseDetails($this->course,$this->batch)
 
         ];
+    }
+
+    private function courseDetails($course,$batch){
+        return $course->course_name . "(".$batch->batch_date.")";
     }
 
 

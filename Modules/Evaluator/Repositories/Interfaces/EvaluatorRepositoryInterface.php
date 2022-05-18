@@ -28,4 +28,9 @@ interface EvaluatorRepositoryInterface
         array $columns = ['*'],
         array $relations = []
     ): Collection;
+
+    /**
+     * @return Collection
+     */
+    public function topEvaluatorsWithMostResultsInBacklog(): Collection;
 }

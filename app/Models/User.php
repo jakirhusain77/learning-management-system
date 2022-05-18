@@ -34,8 +34,9 @@ class User extends Authenticatable
     public const USER_PENDING = 1;
     public const USER_APPROVED = 2;
     public const USER_DISABLED = 3;
+
     protected string $guard_name = 'sanctum';
-    protected $guarded = [];
+
     /**
      * The attributes that should be hidden for serialization.
      *
@@ -152,7 +153,7 @@ class User extends Authenticatable
     /**
      * @return HasMany
      */
-    public function evaluator_listing(): HasMany
+    public function evaluator_results(): HasMany
     {
         return $this->hasMany(Result::class, 'evaluator_id');
     }

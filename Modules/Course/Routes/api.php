@@ -43,4 +43,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             BootcampCourseController::class,
             'index'
         ])->name('bootcamp-course.index');
+
+        Route::get('courses/student-assignments/dashboard/list', [
+            CourseController::class,
+            'courseStudentAssignmentsDashboardData'
+        ])->name('course.student-assignments.dashboard.list');
     });

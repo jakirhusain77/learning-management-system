@@ -11,21 +11,12 @@ use Maatwebsite\Excel\Validators\ValidationException;
 use Modules\Evaluator\Http\Resources\EvaluatorResource;
 use Modules\Evaluator\Repositories\Interfaces\EvaluatorRepositoryInterface;
 
-trait EvaluatorTrait{
-    private EvaluatorRepositoryInterface $EvaluatorRepository;
-    private Excel $excel;
-
-    public function __construct(
-        EvaluatorRepositoryInterface $EvaluatorRepository,
-        Excel $excel
-    ) {
-        $this->EvaluatorRepository = $EvaluatorRepository;
-        $this->excel = $excel;
-    }
+trait EvaluatorTrait
+{
 
     public function export()
     {
-        
+
         return $this->excel->download(
             new EvaluatorExport($this->EvaluatorRepository),
             "evaluator_csat.csv",

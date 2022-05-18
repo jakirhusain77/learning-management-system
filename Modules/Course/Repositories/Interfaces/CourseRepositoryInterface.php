@@ -52,4 +52,9 @@ interface CourseRepositoryInterface
     public function coursesWithAssignmentCount(
         int $count = 15
     ): LengthAwarePaginator;
+
+    /**
+     * @return Collection
+     */
+    public function topCoursesWithAssignmentPending(): Collection;
 }
