@@ -4,6 +4,7 @@ use Modules\AssignmentCSAT\Http\Controllers\AssignmentCSATController as Controll
 use Modules\ClassCSAT\Http\Controllers\ClassCSATController as ControllersClassCSATController;
 use Modules\StudentFrontendEnrollment\Http\Controllers\AssignmentCSATController;
 use Modules\StudentFrontendEnrollment\Http\Controllers\ClassCSATController;
+use Modules\StudentFrontendEnrollment\Http\Controllers\NPSController;
 use Modules\StudentFrontendEnrollment\Http\Controllers\StudentFrontendEnrollmentController;
 use Modules\StudentFrontendEnrollment\Http\Controllers\TaskController;
 
@@ -83,4 +84,13 @@ Route::middleware(['auth:student', 'json.response'])
             StudentFrontendEnrollmentController::class,
             'getcalendy'
         ])->name('student.getcalendy');
+
+        Route::get('/student/nps-questions',[
+            NPSController::class,
+            'getNPSReason'
+        ])->name('nps.questions');
+        Route::post('submit-nps', [
+            NPSController::class,
+            'submit_nps'
+        ])->name('nps.submit');
     });
