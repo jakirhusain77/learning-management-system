@@ -30,9 +30,9 @@ Route::middleware(['json.response'])->prefix('v1')->group(function () {
             ->middleware('guest')
             ->name('password.student.email');
 
-        Route::post('/student/reset-password', [NewPasswordController::class, 'store'])
-            ->middleware('guest')
-            ->name('password.student.update');
+        // Route::post('/student/reset-password', [NewPasswordController::class, 'store'])
+        //     ->middleware('guest')
+        //     ->name('password.student.update');
     });
     Route::middleware(['auth:student'])->group(function () {
         Route::post('/student/logout', [StudentAuthController::class, 'destroy'])

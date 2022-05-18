@@ -11,10 +11,19 @@ use Illuminate\Support\Facades\Password;
 use Illuminate\Support\Str;
 use Illuminate\Validation\Rules;
 use Illuminate\Validation\ValidationException;
+use Mail;
 use Modules\Student\Entities\Student;
+use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 
 class NewPasswordController extends Controller
 {
+
+    private StudentRepositoryInterface $studentRepo;
+
+    public function __construct(StudentRepositoryInterface $studentRepo)
+    {
+        $this->studentRepo = $studentRepo;
+    }
 
     /**
      * Get the broker to be used during password reset.
@@ -33,46 +42,44 @@ class NewPasswordController extends Controller
      *
      * @throws ValidationException
      */
-    public function store(Request $request)
-    {
-        $request->validate([
-            'token' => ['required'],
-            'email' => ['required', 'email'],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()]
-        ]);
+    // public function store(Request $request)
+    // {
+    //     $request->validate([
+    //         'password' => ['required', 'confirmed']
+    //     ]);
 
-        // Here we will attempt to reset the user's password. If it is successful we
-        // will update the password on an actual user model and persist it to the
-        // database. Otherwise, we will parse the error and return the response.
-        $status = $this->broker()->reset(
-            $request->only(
-                'password',
-                'password_confirmation',
-                'token',
-                'email'
-            ),
-            static function ($user) use ($request) {
-                $user
-                    ->forceFill([
-                        'password' => Hash::make($request->password),
-                        'remember_token' => Str::random(60)
-                    ])
-                    ->save();
+    //     // Here we will attempt to reset the user's password. If it is successful we
+    //     // will update the password on an actual user model and persist it to the
+    //     // database. Otherwise, we will parse the error and return the response.
+    //     $status = $this->broker()->reset(
+    //         $request->only(
+    //             'password',
+    //             'password_confirmation',
+    //             'token',
+    //             'email'
+    //         ),
+    //         static function ($user) use ($request) {
+    //             $user
+    //                 ->forceFill([
+    //                     'password' => Hash::make($request->password),
+    //                     'remember_token' => Str::random(60)
+    //                 ])
+    //                 ->save();
 
-                event(new PasswordReset($user));
-            }
-        );
+    //             event(new PasswordReset($user));
+    //         }
+    //     );
 
-        return $status == Password::PASSWORD_RESET
-            ? [
-                "status" => 1,
-                "message" => "Your password has been reset!"
-            ] 
-            : [
-                "status" => 1,
-                "message" => "Email Not Found!"
-            ];
-    }
+    //     return $status == Password::PASSWORD_RESET
+    //         ? [
+    //             "status" => 1,
+    //             "message" => "Your password has been reset!"
+    //         ] 
+    //         : [
+    //             "status" => 1,
+    //             "message" => "Email Not Found!"
+    //         ];
+    // }
 
     /**
      * Handle an incoming registration request.
@@ -83,29 +90,46 @@ class NewPasswordController extends Controller
      */
     public function update_password(Request $request): mixed
     {
+        // return auth()->user()->id;
         $request->validate([
-            'current_password' => ['required', 'string', 'max:255'],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()]
+            'password' => ['required']
         ]);
 
-        if (
-            \Hash::check($request->current_password, auth()->user()->password)
-        ) {
-            if (!\Hash::check($request->password, auth()->user()->password)) {
-                $user = Student::where('id', auth()->user()->id)->update([
-                    'password' => Hash::make($request->password)
-                ]);
-                $message = 'Password Updated successfully';
-            } else {
-                $message = 'Password Same as Before';
-            }
-        } else {
-            $message = 'Current Password Doesn\'t match';
-        }
+
+        $student = $this->studentRepo->findById(auth()->user()->id);
+        $hash_password = Hash::make($request['password']);
+
+        $this->studentRepo->update($student['id'],['password' => $hash_password]);
+
+        $data = [
+            'user_name' => $student['email'],
+            'password' => $request['password']
+        ];
 
         return [
             "status" => 1,
-            "message" => $message
+            'data' => $data,
+            "message" => "'Password Updated successfully'"
         ];
+
+        // if (
+        //     \Hash::check($request->current_password, auth()->user()->password)
+        // ) {
+        //     if (!\Hash::check($request->password, auth()->user()->password)) {
+        //         $user = Student::where('id', auth()->user()->id)->update([
+        //             'password' => Hash::make($request->password)
+        //         ]);
+        //         $message = 'Password Updated successfully';
+        //     } else {
+        //         $message = 'Password Same as Before';
+        //     }
+        // } else {
+        //     $message = 'Current Password Doesn\'t match';
+        // }
+
+        // return [
+        //     "status" => 1,
+        //     "message" => $message
+        // ];
     }
 }

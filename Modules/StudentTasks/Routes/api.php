@@ -1,18 +1,14 @@
 <?php
 
-use Illuminate\Http\Request;
+use Modules\StudentTasks\Http\Controllers\StudentTasksController;
 
-/*
-|--------------------------------------------------------------------------
-| API Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register API routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| is assigned the "api" middleware group. Enjoy building your API!
-|
-*/
+Route::middleware(['auth:student', 'json.response'])
+    ->prefix('v1')
+    ->group(function () {
+        // Route::get('/student/tasks', [
+        //     StudentTasksController::class,
+        //     'index'
+        // ])->name('student.task');
+        Route::apiResource('student/tasks', 'StudentTasksController');
 
-Route::middleware('auth:api')->get('/studenttasks', function (Request $request) {
-    return $request->user();
-});
+    });
