@@ -624,6 +624,26 @@ trait kanboardTrait
     }
 
     /**
+     * @param $fileId
+     * @return PromiseInterface|Response
+     * @throws RequestException
+     */
+    public function downloadTaskFile($fileId): PromiseInterface|Response
+    {
+        $reqData = [
+            'jsonrpc' => '2.0',
+            'method' => 'downloadTaskFile',
+            'id' => time(),
+            'params' => [$fileId]
+        ];
+        $response = $this->post($reqData);
+        if ($response->failed()) {
+            $response->throw()->json();
+        }
+        return $response;
+    }
+
+    /**
      * Comments file Methode
      */
 
