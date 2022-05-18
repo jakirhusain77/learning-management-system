@@ -4,6 +4,7 @@ use Modules\AssignmentCSAT\Http\Controllers\AssignmentCSATController as Controll
 use Modules\ClassCSAT\Http\Controllers\ClassCSATController as ControllersClassCSATController;
 use Modules\StudentFrontendEnrollment\Http\Controllers\AssignmentCSATController;
 use Modules\StudentFrontendEnrollment\Http\Controllers\ClassCSATController;
+use Modules\StudentFrontendEnrollment\Http\Controllers\NotificationController;
 use Modules\StudentFrontendEnrollment\Http\Controllers\NPSController;
 use Modules\StudentFrontendEnrollment\Http\Controllers\StudentFrontendEnrollmentController;
 use Modules\StudentFrontendEnrollment\Http\Controllers\TaskController;
@@ -57,7 +58,7 @@ Route::middleware(['auth:student', 'json.response'])
             'storeComment'
         ])->name('student.tasks.comments.store');
 
-
+        // Class CSAT
         Route::get('/check-eligibility-class-csat/{class_occurance_date_id}',[
             ClassCSATController::class,
             'check_eligibilty'
@@ -71,6 +72,7 @@ Route::middleware(['auth:student', 'json.response'])
             'submit_class_csat'
         ])->name('submit_evaluation');
 
+        // Assignment CSAT
         Route::get('/student/assignment-csat-questions', [
             ControllersAssignmentCSATController::class,
             'getCSATFormReason'
@@ -85,6 +87,7 @@ Route::middleware(['auth:student', 'json.response'])
             'getcalendy'
         ])->name('student.getcalendy');
 
+        // NPS
         Route::get('/student/nps-questions',[
             NPSController::class,
             'getNPSReason'
@@ -93,4 +96,10 @@ Route::middleware(['auth:student', 'json.response'])
             NPSController::class,
             'submit_nps'
         ])->name('nps.submit');
+
+        // Notification
+        Route::get('student/notification', [
+            NotificationController::class,
+            'index'
+        ])->name('notification.index');
     });
