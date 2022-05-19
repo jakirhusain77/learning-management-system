@@ -77,7 +77,6 @@ class EvaluatorControllerTest extends TestCase
         $this->assertEquals(3, $response->json('data.pie.1.1'));
         $this->assertEquals(4, $response->json('data.pie.2.1'));
         $this->assertEquals(5, $response->json('data.pie.3.1'));
-        $this->assertEquals(12, $response->json('data.pie.4.1'));
         $this->assertEquals(
             $evaluatorMostResults->id,
             $response->json('data.evaluators.0.id')

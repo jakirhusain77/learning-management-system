@@ -9,6 +9,7 @@ use Database\Seeders\RolesAndPermissionsSeeder;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Modules\Country\Entities\Country;
+use Modules\Result\Entities\Result;
 use Tests\TestCase;
 
 class UsersTest extends TestCase
@@ -330,5 +331,76 @@ class UsersTest extends TestCase
             route('users.search', ['type' => 'freelancing-team'])
         );
         $response->assertOk()->assertJsonCount(5, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itListsAllTheUserNotifications(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $result = Result::factory()->create();
+        $this->get(route('results.send-email', $result->id));
+        $response = $this->get(route('users.notifications.index'));
+        $response->assertOk()->assertJsonCount(1, 'data');
+    }
+
+    /**
+     * @test
+     */
+    public function itListsAllTheUserUnReadNotifications(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $result = Result::factory()->create();
+        $this->get(route('results.send-email', $result->id));
+        $this->get(route('results.send-email', $result->id));
+        $this->get(route('results.send-email', $result->id));
+        $this->get(route('results.send-email', $result->id));
+        $this->get(route('results.send-email', $result->id));
+        $this->get(route('results.send-email', $result->id));
+        $this->get(route('results.send-email', $result->id));
+        $response = $this->get(route('users.notifications.un-read'));
+        $response->assertOk()->assertJsonCount(5, 'data.notifications');
+        $this->assertEquals(5, $response->json('data.notifications_count'));
+    }
+
+    /**
+     * @test
+     */
+    public function itListsThatWeCanMarkUserNotificationsAsRead(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $result = Result::factory()->create();
+        $this->get(route('results.send-email', $result->id));
+        $listResponse = $this->get(route('users.notifications.index'));
+        $response = $this->get(
+            route(
+                'users.notifications.mark-single-as-read',
+                $listResponse->json('data.0.id')
+            )
+        );
+        $response->assertOk();
+        $this->assertEquals(
+            'Notification marked as read',
+            $response->json('message')
+        );
+    }
+
+    /**
+     * @test
+     */
+    public function itListsThatWeCanMarkAllUserNotificationsAsRead(): void
+    {
+        Sanctum::actingAs(User::factory()->create());
+        $result = Result::factory()->create();
+        $this->get(route('results.send-email', $result->id));
+        $this->get(route('results.send-email', $result->id));
+        $listResponse = $this->get(route('users.notifications.index'));
+        $response = $this->get(route('users.notifications.mark-all-as-read'));
+        $response->assertOk();
+        $this->assertEquals(
+            'Notifications marked as read',
+            $response->json('message')
+        );
     }
 }
