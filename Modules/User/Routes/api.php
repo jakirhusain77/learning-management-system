@@ -27,5 +27,15 @@ Route::middleware(['auth:sanctum', 'json.response'])
             UserController::class,
             'undReadNotifications'
         ])->name('users.notifications.un-read');
+
+        Route::get('users/notifications/mark/read', [
+            UserController::class,
+            'markAsReadAll'
+        ])->name('users.notifications.mark-all-as-read');
+
+        Route::get('users/notifications/{id}/mark/read', [
+            UserController::class,
+            'markSingleAsRead'
+        ])->name('users.notifications.mark-single-as-read');
         Route::apiResource('users', 'UserController');
     });
