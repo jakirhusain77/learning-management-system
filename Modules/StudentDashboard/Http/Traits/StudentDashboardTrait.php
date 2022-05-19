@@ -480,13 +480,15 @@ trait StudentDashboardTrait
 
                 // calculation of position
                 $my_result = $this->studentDashboardRepo->getCurrentStudentData($enrollment->id);
-                // if(!($my_result)){
-                //     $my_result = 0;
-                //     $pos = 0;
-                // }
-
-                if($sum > $my_result){
-                    $pos += 1;
+                if(!($my_result)){
+                    $my_result = 0;
+                    $pos = null;
+                } else{
+                    $my_result = (int)$my_result->sum;
+                    $sum = (int)$sum;
+                    if($sum > $my_result){
+                        $pos = $pos + 1;
+                    }
                 }
             }
 
