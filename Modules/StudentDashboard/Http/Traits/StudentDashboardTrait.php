@@ -399,7 +399,7 @@ trait StudentDashboardTrait
 
     public function topperlist_logged_student()
     {
-        $enrollment = Enrollment::where('student_id', auth('student')->user()->id)->first();
+        $enrollment = Enrollment::where('student_id', auth('student')->user()->id)->orderBy('id', 'DESC')->first();
         if(empty($enrollment)){
             $res = [
                 'status' => 1,
