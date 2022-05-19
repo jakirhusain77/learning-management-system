@@ -24,19 +24,68 @@ class TopperListResource extends JsonResource
         return [
             $this->merge(
                 Arr::only(parent::toArray($request), [
-                    'id'
+                    'id',
+                    'assignment_id'
                 ])
             ),
-            'full_name' => $this->getName($this->student),
-            'sum' => $this->resultExerciseScores->sum('obtain_marks'),
-            'count' => count($this->resultExerciseScores),
-            'course_name' => $this->getCourse($this->student_assignment),
-            'batch_name' => $this->getBatch($this->student_assignment)
+            // '0' => $this->getCourseBatch($this->student_assignment),
+            // 'list' => $this->getListData(),
+            // 'studentPositions' => '',
+            // 'full_name' => $this->getName($this->student),
+            // 'sum' => $this->resultExerciseScores->sum('obtain_marks'),
+            // 'count' => count($this->resultExerciseScores),
+            // 'course_name' => $this->getCourse($this->student_assignment),
+            // 'batch_name' => $this->getBatch($this->student_assignment)
             // 'data' => app(StudentDashboardController::class)->getEnollmentment($this->course_id, $this->batch_id),
             // 'a' => $this->batch,
             // 'enrollment' => $this->enrollmentQuestionAnswers,
             // 'enrollment'            => app(StudentProfileController::class)->getQuestionAnswer($this->enrollmentQuestionAnswers),
         ];
+    }
+
+    private function getListData(){
+        $count = count($this->resultExerciseScores);
+        $details = [
+            'batch_name' => $this->getBatch($this->student_assignment),
+            'cnt' => $count,
+            'course_name' => $this->getCourse($this->student_assignment),
+            'full_name' => $this->getName($this->student),
+            'id' => '',
+            'status' => '',
+            'sum' => $this->resultExerciseScores->sum('obtain_marks')
+        ];
+
+        $results = [
+            'cnt' => $count,
+            'details' => $details
+        ];
+        return $results;
+    }
+
+    private function getCourseBatch($student_assignment){
+        $course = Course::query()
+                ->whereRelation(
+                    'enrollments',
+                    fn(Builder $builder) => $builder->where(
+                        'id',
+                        $student_assignment->enrollment_id
+                    )
+                )
+                ->first();
+        $batch = CourseBatch::query()
+                ->whereRelation(
+                    'enrollments',
+                    fn(Builder $builder) => $builder->where(
+                        'id',
+                        $student_assignment->enrollment_id
+                    )
+                )
+                ->first();
+        $course_batch = [
+            'batch_name_id' => $batch->id,
+            'course_name_id' => $course->id
+        ];
+        return $course_batch;
     }
 
     private function getCourse($student_assignment){

@@ -119,24 +119,11 @@ class StudentDashboardRepository extends BaseRepository implements
      */
     public function getTopperData(
         $enrollment_id,
+        $course_id,
+        $batch_id,
         array $columns = ['*'],
         array $relations = []
     ): mixed {
-        // $enroll = Enrollment::find($enrollment_id);
-        // $results = Enrollment
-        //             ::query()
-        //                 ->join('students','students.id','enrollments.student_id')
-        //                 ->join('courses','courses.id','enrollments.course_id')
-        //                 ->join('course_batches','course_batches.id','enrollments.batch_id')
-        //                 ->join('student_assignments','enrollments.id','student_assignments.enrollment_id')
-        //                 ->join('results','results.assignment_id','student_assignments.id')
-        //                 ->join('result_exercise_scores','result_exercise_scores.result_id','results.id')
-        //                 ->select('enrollments.id','students.full_name','courses.course_name','course_batches.batch_date',DB::raw('sum(result_exercise_scores.obtain_marks) as sum'), DB::raw('count(result_exercise_scores.obtain_marks) as count'))
-        //                 ->groupBy('enrollments.id')
-        //                 ->orderBy('sum', 'DESC')
-        //                 ->where('enrollments.course_id',$enroll->course_id)
-        //                 ->where('enrollments.batch_id',$enroll->batch_id)
-        //                 ->get();
 
         return Result::query()
                 ->whereRelation(
@@ -149,13 +136,20 @@ class StudentDashboardRepository extends BaseRepository implements
                             $enrollment_id
                         )
                         ->where(
+                            'course_id',
+                            $course_id
+                        )
+                        ->where(
+                            'batch_id',
+                            $batch_id
+                        )
+                        ->where(
                             'bootcamp_id',
                             null
                         )
                     )
                 )
                 ->get();
-        return $results;
     }
 
     /**
