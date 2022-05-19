@@ -37,6 +37,8 @@ class CourseForAssignmentSubmissionResource extends JsonResource
             ),
             'course_name' => $this->get_course_name($this->course),
             'courseId' => $this->get_course_id($this->course),
+            'package_name' => $this->get_package_name($this->package),
+            'packageId' => $this->get_package_id($this->package),
             'batch_name' => $this->get_batch_name($this->batch),
             'batch_name_id' => $this->get_batch_id($this->batch),
             'given_assignment' => $this->getTotalAssignment($this->id,'given_assignment'),
@@ -62,6 +64,20 @@ class CourseForAssignmentSubmissionResource extends JsonResource
 
     private function get_course_id($course){
         return $course->id;
+    }
+
+    private function get_package_name($package){
+       if($package){
+        return $package->name;
+       }
+       return null;
+    }
+
+    private function get_package_id($package){
+        if($package){
+         return $package->id;
+        }
+        return null;
     }
 
     private function get_batch_name($batch){
