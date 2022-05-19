@@ -10,7 +10,7 @@ Route::middleware(['auth:student', 'json.response'])
             StudentDashboardController::class,
             'topperlist_logged_student'
         ])->name('student_topperlist.logged_in_user');
-        Route::get('/student-topperlist-dashboard/{enrollment}', [
+        Route::get('/student-topperlist/{enrollment}', [
             StudentDashboardController::class,
             'topperlist'
         ])->name('student_topperlist');
