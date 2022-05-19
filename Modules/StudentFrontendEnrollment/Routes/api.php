@@ -98,6 +98,10 @@ Route::middleware(['auth:student', 'json.response'])
         ])->name('nps.submit');
 
         // Notification
+        Route::get('student/notification/latest_five', [
+            NotificationController::class,
+            'latest_five'
+        ])->name('notification.latest_five');
         Route::get('student/notification', [
             NotificationController::class,
             'index'
