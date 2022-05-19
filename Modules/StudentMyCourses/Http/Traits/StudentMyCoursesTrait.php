@@ -12,6 +12,7 @@ use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormRepositoryI
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
+use Modules\Package\Repositories\Interfaces\PackageRepositoryInterface;
 use Modules\Result\Entities\Result;
 use Modules\Result\Http\Resources\ResultResource;
 use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
@@ -29,6 +30,7 @@ trait StudentMyCoursesTrait
 {
     private EnrollmentRepositoryInterface $enrollmentRepo;
     private ResultRepositoryInterface $resultRepo;
+    private PackageRepositoryInterface $packageRepo;
     private StudentMyCoursesRepositoryInterface $studentMyCoursesRepo;
     private AssignmentCSATFormRepositoryInterface $assignmentCSATFormRepo;
     private AssignmentCSATFormReasonsRepositoryInterface $assignmentCSATFormReasonsRepo;
@@ -40,7 +42,8 @@ trait StudentMyCoursesTrait
         StudentMyCoursesRepositoryInterface $studentMyCoursesRepo,
         AssignmentCSATFormRepositoryInterface $assignmentCSATFormRepo,
         AssignmentCSATFormReasonsRepositoryInterface $assignmentCSATFormReasonsRepo,
-        AssignmentCSATFormReasonsMappingRepositoryInterface $assignmentCSATFormReasonsMappingRepo
+        AssignmentCSATFormReasonsMappingRepositoryInterface $assignmentCSATFormReasonsMappingRepo,
+        PackageRepositoryInterface $packageRepo
     ) {
         $this->enrollmentRepo = $enrollmentRepo;
         $this->resultRepo = $resultRepo;
@@ -48,6 +51,8 @@ trait StudentMyCoursesTrait
         $this->assignmentCSATFormRepo = $assignmentCSATFormRepo;
         $this->assignmentCSATFormReasonsRepo = $assignmentCSATFormReasonsRepo;
         $this->assignmentCSATFormReasonsMappingRepo = $assignmentCSATFormReasonsMappingRepo;
+        $this->packageRepo = $packageRepo;
+        
     }
 
     public function getAllEnrollments()
@@ -115,19 +120,23 @@ trait StudentMyCoursesTrait
 
     public function getPackageEnrollments($package_id)
     {
-        $data = PackageCourseEnrollmentResource::collection($this->studentMyCoursesRepo->getPackageCourseMapping($package_id));             
+        $data = PackageCourseEnrollmentResource::collection($this->studentMyCoursesRepo->getPackageCourseMapping($package_id));   
+        
+        $package= $this->packageRepo->findById($package_id);
 
         $res = [
             'status' => 1,
             'error' => null,
-            'data' => $data
+            'data' => $data,
+            'package_name' => $package['name']
         ];
 
         if(count($data)<=0){
             $res = [
                 'status' => 1,
                 'data' => [],
-                'error'=> "Package Enrollment not found" 
+                'error'=> "Package Enrollment not found" ,
+                'package_name' => $package['name']
             ];
         }
         return $res;
