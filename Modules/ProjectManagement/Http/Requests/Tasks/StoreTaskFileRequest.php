@@ -9,7 +9,7 @@ class StoreTaskFileRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'file' => ['required', 'file', 'mimes:pdf,docx']
+            'file' => ['required', 'file', 'mimes:pdf,docx', 'max:10480']
         ];
     }
 

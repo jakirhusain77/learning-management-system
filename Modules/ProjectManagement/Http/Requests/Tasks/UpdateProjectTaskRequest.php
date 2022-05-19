@@ -13,7 +13,7 @@ class UpdateProjectTaskRequest extends FormRequest
             'time_estimate' => ['required', 'integer', 'min:1'],
             'category_id' => ['nullable', 'integer'],
             'description' => ['nullable', 'string'],
-            'attachment' => ['nullable', 'file', 'mimes:pdf,docx']
+            'attachment' => ['nullable', 'file', 'mimes:pdf,docx', 'max:10480']
         ];
     }
 

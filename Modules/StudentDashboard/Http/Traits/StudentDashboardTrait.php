@@ -43,17 +43,18 @@ trait StudentDashboardTrait
 
     public function getLatestFivePendingAssignment()
     {
+        $data = LatestAssignmentResource::collection(
+            $this->studentDashboardRepo->getPendingAssignmentLatestFive(
+                auth()->user()->id
+            )
+        );
 
         $res = [
             'status' => 1,
-            'data' =>LatestAssignmentResource::collection(
-                $this->studentDashboardRepo->getPendingAssignmentLatestFive(
-                    auth()->user()->id
-                )
-            ),
+            'data' =>$data,
             'error' => null
         ];
-        if($res == null){
+        if(count($data) <= 0){
             $res = [
                 'status' => 1,
                 'data' => [],
@@ -69,14 +70,16 @@ trait StudentDashboardTrait
         //     $this->studentDashboardRepo->getLatestFiveClass(auth()->user()->id)
         // );
 
+        $data =LatestThreeClassResourse::collection(
+            $this->studentDashboardRepo->getLatestFiveClass(auth()->user()->id)
+        );
+
         $res = [
             'status' => 1,
-            'data' => LatestThreeClassResourse::collection(
-                $this->studentDashboardRepo->getLatestFiveClass(auth()->user()->id)
-            ),
+            'data' => $data,
             'error' => null
         ];
-        if($res == null){
+        if(count($data) <= 0){
             $res = [
                 'status' => 1,
                 'data' => [],
@@ -88,17 +91,19 @@ trait StudentDashboardTrait
 
     public function coursesForAssignmentSubmission()
     {
+
+        $data =CourseForAssignmentSubmissionResource::collection(
+            $this->studentDashboardRepo->getCourseAssignmentSubmission(
+                auth()->user()->id
+            )
+            );
         $res = [
             'status' => 1,
-            'data' => CourseForAssignmentSubmissionResource::collection(
-                $this->studentDashboardRepo->getCourseAssignmentSubmission(
-                    auth()->user()->id
-                )
-            ),
+            'data' => $data,
             'error' => null
         ];
 
-        if($res == null){
+        if(count($data) <= 0){
             $res = [
                 'status' => 1,
                 'data' => [],

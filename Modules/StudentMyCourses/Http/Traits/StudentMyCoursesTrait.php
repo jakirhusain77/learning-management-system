@@ -17,7 +17,9 @@ use Modules\Result\Http\Resources\ResultResource;
 use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Resources\StudentAssignmentResource;
+use Modules\StudentDashboard\Http\Resources\CourseForAssignmentSubmissionResource;
 use Modules\StudentDashboard\Http\Resources\LatestAssignmentResource;
+use Modules\StudentDashboard\Http\Resources\PackageCourseCountResource;
 use Modules\StudentMyCourses\Http\Resources\AllEnrollmentListingResource;
 use Modules\StudentMyCourses\Http\Resources\StudentResultPreviewResource;
 use Modules\StudentMyCourses\Repositories\Interfaces\StudentMyCoursesRepositoryInterface;
@@ -48,8 +50,22 @@ trait StudentMyCoursesTrait
     }
 
     public function getAllEnrollments()
-    {
-        return AllEnrollmentListingResource::collection($this->studentMyCoursesRepo->getAllEnrollments(auth()->user()->id));
+    { 
+        $data = CourseForAssignmentSubmissionResource::collection($this->studentMyCoursesRepo->getAllEnrollments(auth()->user()->id));
+        $res = [
+            'status' => 1,
+            'error' => null,
+            'data' => $data
+        ];
+
+        if(count($data)<=0){
+            $res = [
+                'status' => 1,
+                'data' => [],
+                'error'=> "Enrollment not found"
+            ];
+        }
+        return $res;
     }
 
 
@@ -76,9 +92,24 @@ trait StudentMyCoursesTrait
 
     }
 
-    public function getEnrollmentRelatedToPackage($package_id)
+    public function getEnrollmentRelatedToPackage()
     {
-        return AllEnrollmentListingResource::collection($this->studentMyCoursesRepo->getAllPackageEnrollments(auth()->user()->id,$package_id));
+        $data = PackageCourseCountResource::collection($this->studentMyCoursesRepo->getAllPackageEnrollments(auth()->user()->id));
+
+        $res = [
+            'status' => 1,
+            'error' => null,
+            'data' => $data
+        ];
+
+        if(count($data)<=0){
+            $res = [
+                'status' => 1,
+                'data' => [],
+                'error'=> "Package Enrollment not found" 
+            ];
+        }
+        return $res;
     }
 
     public function getAssignmentsRelatedToEnrollment(Enrollment $enrollment)

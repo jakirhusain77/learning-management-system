@@ -11,7 +11,7 @@ Route::middleware(['auth:student', 'json.response'])
             'getAllEnrollments'
         ])->name('student-my-courses.get-all-enrollments');
 
-        Route::get('/student-my-courses/get-all-package-enrollments/{package_id}', [
+        Route::get('/student-my-courses/get-all-package-enrollments', [
             StudentMyCoursesController::class,
             'getEnrollmentRelatedToPackage'
         ])->name('student-my-courses.get-all-package-enrollments');
