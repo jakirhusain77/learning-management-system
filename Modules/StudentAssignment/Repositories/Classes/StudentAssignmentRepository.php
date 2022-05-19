@@ -142,21 +142,6 @@ class StudentAssignmentRepository extends BaseRepository implements
             );
     }
 
-    /**
-     * @param array $columns
-     * @param array $relations
-     * @return Collection
-     */
-    public function allWithSearchWithOutPagination(
-        array $columns = ['*'],
-        array $relations = []
-    ): Collection {
-        return $this->searchQuery()
-            ->with($relations)
-            ->latest()
-            ->get($columns);
-    }
-
     private function checkCourseBatchIds($data): bool
     {
         Validator::make(
@@ -197,6 +182,21 @@ class StudentAssignmentRepository extends BaseRepository implements
         )->validate();
 
         return true;
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return Collection
+     */
+    public function allWithSearchWithOutPagination(
+        array $columns = ['*'],
+        array $relations = []
+    ): Collection {
+        return $this->searchQuery()
+            ->with($relations)
+            ->latest()
+            ->get($columns);
     }
 
     /**
@@ -331,12 +331,16 @@ class StudentAssignmentRepository extends BaseRepository implements
     /**
      * @return int
      */
-    public function totalStudentAssignmentsWhereStatusIsSubmitted(): int
+    public function totalStudentAssignmentsWhereStatusIsSubmittedAndEvaluated(): int
     {
         return $this->model
             ::query()
             ->where('status', StudentAssignment::STATUS_SUBMITTED)
-            ->count();
+            ->count() +
+            $this->model
+                ::query()
+                ->where('status', StudentAssignment::STATUS_EVALUATED)
+                ->count();
     }
 
     /**

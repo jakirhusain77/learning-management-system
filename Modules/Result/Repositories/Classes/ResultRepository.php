@@ -803,7 +803,7 @@ class ResultRepository extends BaseRepository implements
         return $this->model
             ::query()
             ->where('status', Result::ACTIVE)
-            ->where('results.evaluation_date', '>', today()->format('Y-m-d'))
+            ->where('results.evaluation_date', '>=', today()->format('Y-m-d'))
             ->count();
     }
 

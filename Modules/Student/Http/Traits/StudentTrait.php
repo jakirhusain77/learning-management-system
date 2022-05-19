@@ -361,11 +361,7 @@ trait StudentTrait
                 ],
                 [
                     'Submitted',
-                    $this->studentAssignmentRepo->totalStudentAssignmentsWhereStatusIsSubmitted()
-                ],
-                [
-                    'Total',
-                    $this->studentAssignmentRepo->totalStudentAssignments()
+                    $this->studentAssignmentRepo->totalStudentAssignmentsWhereStatusIsSubmittedAndEvaluated()
                 ]
             ],
             'students' => $this->studentRepo->topStudentsWithAssignmentPending()

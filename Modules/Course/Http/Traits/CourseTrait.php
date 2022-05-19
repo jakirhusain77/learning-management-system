@@ -214,11 +214,7 @@ trait CourseTrait
                 ],
                 [
                     'Submitted',
-                    $this->studentAssignmentRepo->totalStudentAssignmentsWhereStatusIsSubmitted()
-                ],
-                [
-                    'Total',
-                    $this->studentAssignmentRepo->totalStudentAssignments()
+                    $this->studentAssignmentRepo->totalStudentAssignmentsWhereStatusIsSubmittedAndEvaluated()
                 ]
             ],
             'courses' => $this->courseRepo->topCoursesWithAssignmentPending()

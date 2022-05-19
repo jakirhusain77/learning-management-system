@@ -2851,8 +2851,7 @@ class StudentControllerTest extends TestCase
         $response = $this->get(route('students.dashboard.list'))->assertOk();
         $this->assertCount(3, $response->json('data.students'));
         $this->assertEquals(2, $response->json('data.pie.1.1'));
-        $this->assertEquals(3, $response->json('data.pie.2.1'));
-        $this->assertEquals(6, $response->json('data.pie.3.1'));
+        $this->assertEquals(4, $response->json('data.pie.2.1'));
         $this->assertEquals(
             $studentWithPendingAssignments->id,
             $response->json('data.students.0.id')
