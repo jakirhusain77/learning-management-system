@@ -135,6 +135,7 @@ StudentMyCoursesRepositoryInterface
                 ->where('student_id',$student_id)
                 ->where('status',Enrollment::ACTIVE)
                 ->where('package_id', '!=', null)
+                ->groupBy('package_id')
                 ->latest()
                 ->get();
     }
