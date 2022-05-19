@@ -9,8 +9,6 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Excel;
 use Modules\Assignment\Entities\Assignment;
-use Modules\Course\Repositories\Interfaces\CourseEvaluatorMappingRepositoryInterface;
-use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
 use Modules\CourseCompletionMaster\Http\Controllers\CourseCompletionMasterController;
 use Modules\Result\Emails\ResultSendMail;
 use Modules\Result\Entities\Result;
@@ -18,45 +16,11 @@ use Modules\Result\Exports\ResultExport;
 use Modules\Result\Http\Resources\EvaluatorDetailsResource;
 use Modules\Result\Http\Resources\ResultCourseEvaluatorMappingResourse;
 use Modules\Result\Jobs\ResultZipDownloadJob;
-use Modules\Result\Repositories\Interfaces\CourseFeaturedAssignmentMappingRepositoryInterface;
-use Modules\Result\Repositories\Interfaces\ResultExerciseScoreRepositoryInterface;
-use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
+use Modules\Result\Notifications\ResultEvaluated;
 use Modules\StudentAssignment\Entities\StudentAssignment;
-use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
-use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 
 trait ResultTrait
 {
-    private ResultRepositoryInterface $resultRepo;
-    private ResultExerciseScoreRepositoryInterface $resultExerciseScoreRepo;
-    private UserRepositoryInterface $userRepo;
-    private CourseRepositoryInterface $courseRepo;
-    private CourseEvaluatorMappingRepositoryInterface $courseEvaluatorMappingRepo;
-    private CourseFeaturedAssignmentMappingRepositoryInterface $courseFeaturedAssignmentMappingRepo;
-    private StudentAssignmentRepositoryInterface $studentAssignmentRepo;
-
-    private Excel $excel;
-
-    public function __construct(
-        ResultRepositoryInterface $resultRepo,
-        ResultExerciseScoreRepositoryInterface $resultExerciseScoreRepo,
-        UserRepositoryInterface $userRepo,
-        CourseRepositoryInterface $courseRepo,
-        CourseEvaluatorMappingRepositoryInterface $courseEvaluatorMappingRepo,
-        CourseFeaturedAssignmentMappingRepositoryInterface $courseFeaturedAssignmentMappingRepo,
-        StudentAssignmentRepositoryInterface $studentAssignmentRepo,
-        Excel $excel
-    ) {
-        $this->resultRepo = $resultRepo;
-        $this->resultExerciseScoreRepo = $resultExerciseScoreRepo;
-        $this->userRepo = $userRepo;
-        $this->courseRepo = $courseRepo;
-        $this->courseEvaluatorMappingRepo = $courseEvaluatorMappingRepo;
-        $this->courseFeaturedAssignmentMappingRepo = $courseFeaturedAssignmentMappingRepo;
-        $this->studentAssignmentRepo = $studentAssignmentRepo;
-        $this->excel = $excel;
-    }
-
     public function export()
     {
         return $this->excel->download(
@@ -66,9 +30,20 @@ trait ResultTrait
         );
     }
 
-    public function getDefaultEvaluatorDetails($id)
+    /**
+     * @return JsonResponse
+     */
+    public function download(): JsonResponse
     {
-        return $this->userRepo->findById($id)->only('id','first_name','last_name');
+        ResultZipDownloadJob::dispatch(auth()->user(), $this->resultRepo);
+        return apiResponse([], 'Zipping started');
+    }
+
+    public function getDefaultEvaluatorDetails($id): ?array
+    {
+        return $this->userRepo->findById(
+            $id
+        )?->only('id', 'first_name', 'last_name');
     }
 
     public function createResult($request)
@@ -227,11 +202,13 @@ trait ResultTrait
         if ($request['change_all']) {
             $result = $this->resultRepo->findById($result_id);
 
-            if ($result->evaluator_id) {
-                $update = $this->resultRepo->assignEvaluatorSingle(
-                    $result->evaluator_id,
-                    $request['evaluator_id']
-                );
+            if ($result !== null) {
+                if ($result->evaluator_id) {
+                    $update = $this->resultRepo->assignEvaluatorSingle(
+                        $result->evaluator_id,
+                        $request['evaluator_id']
+                    );
+                }
             }
             if ($update) {
                 return apiResponse(
@@ -275,16 +252,20 @@ trait ResultTrait
 
         $result_ids = [];
 
-        if($request['current_cond'] && !request('course_id')){
-            return apiResponse([],"Please add filter / search conditions",403);
+        if ($request['current_cond'] && !request('course_id')) {
+            return apiResponse(
+                [],
+                'Please add filter / search conditions',
+                403
+            );
         }
 
         $totalEvaluator = count($request['evaluator_id']);
 
-        if($request['current_cond']){
+        if ($request['current_cond']) {
             $ids = $this->resultRepo->allResultIds();
-            foreach($ids as $id){
-                $result_ids[] = $id['id'] ;
+            foreach ($ids as $id) {
+                $result_ids[] = $id['id'];
             }
 
             $i = 0;
@@ -295,12 +276,15 @@ trait ResultTrait
                     'evaluator_id' => $request['evaluator_id'][$evalIndex]
                 ];
                 $response[] = $this->resultRepo->update($val, $updateArray);
-    
+
                 $i++;
             }
-    
-            return apiResponse([$response], 'Successfully Added evaluators to assignments', 'success');
 
+            return apiResponse(
+                [$response],
+                'Successfully Added evaluators to assignments',
+                'success'
+            );
         }
 
         $i = 0;
@@ -315,7 +299,11 @@ trait ResultTrait
             $i++;
         }
 
-        return apiResponse([$response], 'Successfully Added evaluators to assignments', 'success');
+        return apiResponse(
+            [$response],
+            'Successfully Added evaluators to assignments',
+            'success'
+        );
     }
 
     /**
@@ -394,16 +382,14 @@ trait ResultTrait
                 ]
             );
 
-            return apiResponse($updateFeature, 'Successfully Removed', 'success');
+            return apiResponse(
+                $updateFeature,
+                'Successfully Removed',
+                'success'
+            );
         }
 
         return apiResponse([], 'Error Occured');
-    }
-
-    public function download()
-    {
-        ResultZipDownloadJob::dispatch(auth()->user(), $this->resultRepo);
-        return apiResponse([], 'Zipping started');
     }
 
     /**
@@ -412,28 +398,43 @@ trait ResultTrait
      */
     public function sendMail(Result $result): mixed
     {
-        $scores = $result->resultExerciseScores()->get(['serial_number','obtain_marks']);
-        
+        $scores = $result
+            ->resultExerciseScores()
+            ->get(['serial_number', 'obtain_marks']);
+
         $data = [
             'studentName' => $result->student->full_name,
             'studentEmailID' => $result->student->email,
             'resultCode' => $result->assignment_id,
-            'resultTopic' => $result->student_assignment->assignment->topic->title,
-            'enrollment_no' => $result->student_assignment->enrollment->enrollment_code,
+            'resultTopic' =>
+                $result->student_assignment->assignment->topic->title,
+            'enrollment_no' =>
+                $result->student_assignment->enrollment->enrollment_code,
             'submitteDate' => $result->submitted_date,
             'feedbackToStudent' => $result->feedback_to_student,
             'scores' => $scores
+        ];
 
-        ];   
+        Mail::to($result->student->email)->queue(
+            new ResultSendMail(data: $data)
+        );
 
-        Mail::to($result->student->email)->queue(new ResultSendMail(data: $data));
+        $result->student->notify(new ResultEvaluated());
+        auth()->user()?->notify(new ResultEvaluated());
         $result->update([
             'is_email_sent' => '1',
+            'status' => Result::EVALUATED,
             'mail_notification_sent_date' => date('Y-m-d', time())
         ]);
 
-        app(CourseCompletionMasterController::class)->marksheetCalculation($result->student_assignment->enrollment);
+        $result->student_assignment->update([
+            'status' => StudentAssignment::STATUS_EVALUATED
+        ]);
 
-        return apiResponse('','Mail Send Successfully');
+        app(CourseCompletionMasterController::class)->marksheetCalculation(
+            $result->student_assignment->enrollment
+        );
+
+        return apiResponse('', 'Mail Send Successfully');
     }
 }
