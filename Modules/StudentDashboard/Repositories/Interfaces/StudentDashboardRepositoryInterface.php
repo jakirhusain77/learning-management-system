@@ -51,6 +51,8 @@ interface StudentDashboardRepositoryInterface
      */
     public function getTopperData(
         $enrollment_id,
+        $course_id,
+        $batch_id,
         array $columns = ['*'],
         array $relations = []
     ): mixed;

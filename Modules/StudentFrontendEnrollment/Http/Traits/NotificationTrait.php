@@ -38,4 +38,19 @@ trait NotificationTrait
                     ->paginate($count, $columns);
     }
 
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getLatestFive(
+        array $columns = ['*'],
+        array $relations = []
+    ) : mixed{
+        return $this->notificationModel::query()
+                    ->limit(5)
+                    ->orderBy('id', 'DESC')
+                    ->get();
+    }
+
 }
