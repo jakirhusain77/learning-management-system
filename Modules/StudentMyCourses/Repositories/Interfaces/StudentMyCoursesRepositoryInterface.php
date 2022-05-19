@@ -11,14 +11,14 @@ interface StudentMyCoursesRepositoryInterface
      * @param $student_id
      * @param array $columns
      * @param array $relations
-     * @return LengthAwarePaginator
+     * @return mixed
      */
     public function getAllEnrollments(
         $student_id,
         array $columns = ['*'],
         array $relations = [],
         $count = 15
-    ): LengthAwarePaginator;
+    ): mixed;
 
     /**
      * @param $enrolment_id
@@ -74,28 +74,27 @@ interface StudentMyCoursesRepositoryInterface
      * @param $package_id
      * @param array $columns
      * @param array $relations
-     * @return LengthAwarePaginator
+     * @return mixed
      */
     public function getAllPackageEnrollments(
         $student_id,
-        $package_id,
         array $columns = ['*'],
         array $relations = [],
         $count = 15
-    ): LengthAwarePaginator;
+    ): mixed;
 
     /**
      * @param $enrollment_id
      * @param array $columns
      * @param array $relations
-     * @return LengthAwarePaginator
+     * @return mixed
      */
     public function getAllAsignments(
         $enrollment_id,
         array $columns = ['*'],
         array $relations = [],
         $count = 15
-    ): LengthAwarePaginator;
+    ): mixed;
 
      /**
      * @param $student_id

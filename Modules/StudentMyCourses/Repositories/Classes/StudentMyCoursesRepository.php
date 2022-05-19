@@ -70,34 +70,34 @@ StudentMyCoursesRepositoryInterface
      * @param $student_id
      * @param array $columns
      * @param array $relations
-     * @return LengthAwarePaginator
+     * @return mixed
      */
     public function getAllEnrollments(
         $student_id,
         array $columns = ['*'],
         array $relations = [],
         $count = 15
-    ): LengthAwarePaginator{
+    ): mixed{
         return $this->enrollmentModel::query()
                 ->where('student_id',$student_id)
                 ->where('status',Enrollment::ACTIVE)
                 ->where('package_id',null)
                 ->latest()
-                ->paginate($count,$columns);
+                ->get();
     }
 
     /**
      * @param $enrollment_id
      * @param array $columns
      * @param array $relations
-     * @return LengthAwarePaginator
+     * @return mixed
      */
     public function getAllAsignments(
         $enrollment_id,
         array $columns = ['*'],
         array $relations = [],
         $count = 15
-    ): LengthAwarePaginator{
+    ): mixed{
         return $this->studentAssignmentModel::query()
                     ->whereRelation(
                         'enrollment',
@@ -110,7 +110,7 @@ StudentMyCoursesRepositoryInterface
                         'enrollment',
                             fn(Builder $builder) => $builder->where('status',Enrollment::ACTIVE)
                     )
-                    ->paginate($count,$columns);
+                    ->get();
     }
 
     /**
@@ -118,21 +118,20 @@ StudentMyCoursesRepositoryInterface
      * @param $package_id
      * @param array $columns
      * @param array $relations
-     * @return LengthAwarePaginator
+     * @return mixed
      */
     public function getAllPackageEnrollments(
         $student_id,
-        $package_id,
         array $columns = ['*'],
         array $relations = [],
         $count = 15
-    ): LengthAwarePaginator{
+    ): mixed{
         return $this->enrollmentModel::query()
                 ->where('student_id',$student_id)
                 ->where('status',Enrollment::ACTIVE)
-                ->where('package_id',$package_id)
+                ->where('package_id', '!=', null)
                 ->latest()
-                ->paginate($count,$columns);
+                ->get();
     }
 
     /**
