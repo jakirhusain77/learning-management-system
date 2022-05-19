@@ -13,6 +13,7 @@ use Modules\Class\Entities\Classes;
 use Modules\Class\Entities\ClassOccurranceDate;
 use Modules\Course\Entities\Course;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\Package\Entities\PackageCourseMapping;
 use Modules\Result\Entities\Result;
 use Modules\Student\Entities\Student;
 use Modules\StudentAssignment\Entities\StudentAssignment;
@@ -29,6 +30,8 @@ StudentMyCoursesRepositoryInterface
     private Result $resultModel;
     private ClassOccurranceDate $ClassOccurranceDateModel;
 
+    private PackageCourseMapping $packageCourseMappingModel;
+
     public function __construct(
         StudentAssignment $studentAssignmentModel,
         Enrollment $enrollmentModel,
@@ -36,6 +39,7 @@ StudentMyCoursesRepositoryInterface
         Course $courseModel,
         Classes $classModel,
         Result $resultModel,
+        PackageCourseMapping $packageCourseMappingModel,
         ClassOccurranceDate $ClassOccurranceDateModel
     ) {
         $this->studentAssignmentModel = $studentAssignmentModel;
@@ -45,6 +49,7 @@ StudentMyCoursesRepositoryInterface
         $this->courseModel = $courseModel;
         $this->resultModel = $resultModel;
         $this->ClassOccurranceDateModel = $ClassOccurranceDateModel;
+        $this->packageCourseMappingModel = $packageCourseMappingModel;
     }
 
     /**
@@ -130,6 +135,46 @@ StudentMyCoursesRepositoryInterface
                 ->where('student_id',$student_id)
                 ->where('status',Enrollment::ACTIVE)
                 ->where('package_id', '!=', null)
+                ->latest()
+                ->get();
+    }
+
+    /**
+     * @param $student_id
+     * @param $package_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getPackageCourseMapping(
+        $package_id,
+        array $columns = ['*'],
+        array $relations = [],
+    ): mixed{
+        return $this->packageCourseMappingModel::query()
+                ->where('package_id', $package_id)
+                ->latest()
+                ->get();
+    }
+
+
+    /**
+     * @param $student_id
+     * @param $package_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getSprcificPackageEnrollments(
+        $student_id,
+        $package_id,
+        array $columns = ['*'],
+        array $relations = [],
+    ): mixed{
+        return $this->enrollmentModel::query()
+                ->where('student_id',$student_id)
+                ->where('package_id', $package_id)
+                ->where('status', Enrollment::ACTIVE)
                 ->latest()
                 ->get();
     }
