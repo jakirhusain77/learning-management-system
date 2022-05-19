@@ -150,7 +150,7 @@ trait StudentMyCoursesTrait
                 ->where('student_id',auth()->user()->id)
                 ->first('enrollment_code');
 
-        return $data['enrollment_code'];
+        return $data['enrollment_code'] ?? null;
     }
 
     public function getCount($package_id, $course_id)
