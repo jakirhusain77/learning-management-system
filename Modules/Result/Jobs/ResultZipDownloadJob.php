@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Modules\Result\Emails\ResultZipDownload;
+use Modules\Result\Notifications\ResultZipCompleted;
 use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
 use ZipArchive;
 
@@ -55,11 +56,15 @@ class ResultZipDownloadJob implements ShouldQueue
         $zip->close();
 
         $path = public_path($fileName);
-        Storage::disk('s3')->put($fileName,file_get_contents($path));
+        Storage::disk('s3')->put($fileName, file_get_contents($path));
         sleep(1);
-        $s3Url = Storage::disk('s3')->temporaryUrl($fileName, now()->addDays(3));
+        $s3Url = Storage::disk('s3')->temporaryUrl(
+            $fileName,
+            now()->addDays(3)
+        );
         unlink($path);
 
         Mail::to($this->user)->queue(new ResultZipDownload($s3Url));
+        $this->user->notify(new ResultZipCompleted());
     }
 }
