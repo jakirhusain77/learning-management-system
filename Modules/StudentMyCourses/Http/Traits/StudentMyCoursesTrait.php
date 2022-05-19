@@ -21,6 +21,7 @@ use Modules\StudentDashboard\Http\Resources\CourseForAssignmentSubmissionResourc
 use Modules\StudentDashboard\Http\Resources\LatestAssignmentResource;
 use Modules\StudentDashboard\Http\Resources\PackageCourseCountResource;
 use Modules\StudentMyCourses\Http\Resources\AllEnrollmentListingResource;
+use Modules\StudentMyCourses\Http\Resources\PackageCourseEnrollmentResource;
 use Modules\StudentMyCourses\Http\Resources\StudentResultPreviewResource;
 use Modules\StudentMyCourses\Repositories\Interfaces\StudentMyCoursesRepositoryInterface;
 
@@ -110,6 +111,59 @@ trait StudentMyCoursesTrait
             ];
         }
         return $res;
+    }
+
+    public function getPackageEnrollments($package_id)
+    {
+        $data = PackageCourseEnrollmentResource::collection($this->studentMyCoursesRepo->getPackageCourseMapping($package_id));             
+
+        $res = [
+            'status' => 1,
+            'error' => null,
+            'data' => $data
+        ];
+
+        if(count($data)<=0){
+            $res = [
+                'status' => 1,
+                'data' => [],
+                'error'=> "Package Enrollment not found" 
+            ];
+        }
+        return $res;
+    }
+
+    public function getCount($package_id, $course_id)
+    {
+        $enrollment = $this->studentMyCoursesRepo->getSprcificPackageEnrollments(auth()->user()->id,$package_id);
+            
+        if (count($enrollment)) {
+            $courseExpiryDate = $enrollment[0]['course_expiry_date'];
+
+            $data['totalAssignment'] = Assignment::query()
+                                    ->where('course_id', $course_id)
+                                    ->where('created_at','<=',$courseExpiryDate)
+                                    ->where('status',Assignment::STATUS_ACTIVE)
+                                    ->count();
+            
+            $data['totalWriAssignment'] = Assignment::query()
+                                    ->where('course_id', $course_id)
+                                    ->where('created_at','<=',$courseExpiryDate)
+                                    ->where('assignment_type',Assignment::TYPE_WRITTEN)
+                                    ->where('status',Assignment::STATUS_ACTIVE)
+                                    ->count();
+            $data['totalSubAssignment'] = Assignment::query()
+                                    ->where('course_id', $course_id)
+                                    ->where('created_at','<=',$courseExpiryDate)
+                                    ->where('assignment_type',Assignment::TYPE_SUBJECTIVE)
+                                    ->where('status',Assignment::STATUS_ACTIVE)
+                                    ->count();
+        } 
+        else {
+            $data['totalAssignment'] =  $data['count']['totalWriAssignment'] = $data['count']['totalSubAssignment'] = 0;
+        }
+
+        return $data;
     }
 
     public function getAssignmentsRelatedToEnrollment(Enrollment $enrollment)

@@ -71,7 +71,6 @@ interface StudentMyCoursesRepositoryInterface
 
     /**
      * @param $student_id
-     * @param $package_id
      * @param array $columns
      * @param array $relations
      * @return mixed
@@ -81,6 +80,33 @@ interface StudentMyCoursesRepositoryInterface
         array $columns = ['*'],
         array $relations = [],
         $count = 15
+    ): mixed;
+
+     /**
+     * @param $student_id
+     * @param $package_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getSprcificPackageEnrollments(
+        $student_id,
+        $package_id,
+        array $columns = ['*'],
+        array $relations = [],
+    ): mixed;
+
+    /**
+     * @param $student_id
+     * @param $package_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getPackageCourseMapping(
+        $package_id,
+        array $columns = ['*'],
+        array $relations = [],
     ): mixed;
 
     /**
