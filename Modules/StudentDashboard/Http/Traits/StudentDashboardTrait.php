@@ -344,7 +344,7 @@ trait StudentDashboardTrait
     
             $final_array = [
                 $course_batch,
-                'list' => $list,
+                'list' => collect($list)->sortByDesc('details.sum')->values()->all(),
                 'studentPositions' => $pos
             ];
 
@@ -480,6 +480,7 @@ trait StudentDashboardTrait
 
                 // calculation of position
                 $my_result = $this->studentDashboardRepo->getCurrentStudentData($enrollment->id);
+
                 if(!($my_result)){
                     $my_result = 0;
                     $pos = null;
@@ -503,13 +504,17 @@ trait StudentDashboardTrait
             // ];
 
             
-
+            // $list = collect($list)->sortByDesc('details.sum')->all();
     
             $final_array = [
                 $course_batch,
-                'list' => $list,
+                'list' => collect($list)->sortByDesc('details.sum')->values()->all(),
                 'studentPositions' => $pos
             ];
+
+            // $final_array = array_column($final_array, 'list');
+            // array_multisort($final_array, SORT_ASC, $final_array);
+            // return $final_array;
 
             $res = [
                 'status' => 1,
