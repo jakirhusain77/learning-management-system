@@ -142,6 +142,17 @@ trait StudentMyCoursesTrait
         return $res;
     }
 
+    public function getEnrollmentCode($package_id,$course_id)
+    {
+        $data = Enrollment::query() 
+                ->where('package_id', $package_id)
+                ->where('course_id',$course_id)
+                ->where('student_id',auth()->user()->id)
+                ->first('enrollment_code');
+
+        return $data['enrollment_code'];
+    }
+
     public function getCount($package_id, $course_id)
     {
         $enrollment = $this->studentMyCoursesRepo->getSprcificPackageEnrollments(auth()->user()->id,$package_id);
