@@ -131,10 +131,10 @@ class StudentDashboardRepository extends BaseRepository implements
                     fn(Builder $builder) => $builder->whereRelation(
                         'enrollment',
                         fn(Builder $builder) => $builder
-                        ->where(
-                            'id',
-                            $enrollment_id
-                        )
+                        // ->where(
+                        //     'id',
+                        //     $enrollment_id
+                        // )
                         ->where(
                             'course_id',
                             $course_id
