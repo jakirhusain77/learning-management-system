@@ -55,7 +55,7 @@ class ResultEvaluated extends Notification
     public function toArray($notifiable)
     {
         return [
-            'test' => 'test 123'
+            'title' => 'Results evaluated'
         ];
     }
 }

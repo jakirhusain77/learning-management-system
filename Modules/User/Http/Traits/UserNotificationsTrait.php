@@ -26,11 +26,11 @@ trait UserNotificationsTrait
      */
     public function undReadNotifications(): JsonResponse
     {
-        $notifications = auth()->user()?->unreadNotifications()
-            ->limit(5)
-            ->get(['id', 'type', 'data', 'read_at', 'created_at']);
+        $notifications = auth()->user()?->unreadNotifications();
         return apiResponse([
-            'notifications' => $notifications,
+            'notifications' => $notifications
+                ->limit(5)
+                ->get(['id', 'type', 'data', 'read_at', 'created_at']),
             'notifications_count' => $notifications->count()
         ]);
     }

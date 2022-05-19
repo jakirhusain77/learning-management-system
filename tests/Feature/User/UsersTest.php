@@ -361,7 +361,7 @@ class UsersTest extends TestCase
         $this->get(route('results.send-email', $result->id));
         $response = $this->get(route('users.notifications.un-read'));
         $response->assertOk()->assertJsonCount(5, 'data.notifications');
-        $this->assertEquals(5, $response->json('data.notifications_count'));
+        $this->assertEquals(7, $response->json('data.notifications_count'));
     }
 
     /**

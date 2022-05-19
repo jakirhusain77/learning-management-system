@@ -4,10 +4,10 @@ namespace Modules\ProjectManagement\Http\Traits;
 
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
-use Modules\ProjectManagement\Entities\Project;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
-
+use Modules\ProjectManagement\Entities\Project;
+use Modules\ProjectManagement\Notifications\MentorAddedToProject;
 
 trait ProjectTrait
 {
@@ -42,6 +42,7 @@ trait ProjectTrait
                     'project_id' => $project->fresh()->id,
                     'mentor_id' => $mentor['id']
                 ]);
+                $mentor->notify(new MentorAddedToProject());
             });
         }
     }
@@ -84,19 +85,31 @@ trait ProjectTrait
             'project_name' => ['required']
         ])->validate();
 
-        if($request['project_id']){
-           $count = $this->projectRepo->checkDuplicateProjectNameEdit($request['project_id'],$request['project_name']);
-           if($count){
-               return apiResponse([],'This project name is already exists.Please try another name',403);
-           }
-           return apiResponse([],'Successfull',200);
+        if ($request['project_id']) {
+            $count = $this->projectRepo->checkDuplicateProjectNameEdit(
+                $request['project_id'],
+                $request['project_name']
+            );
+            if ($count) {
+                return apiResponse(
+                    [],
+                    'This project name is already exists.Please try another name',
+                    403
+                );
+            }
+            return apiResponse([], 'Successfull', 200);
         }
 
-        $count = $this->projectRepo->checkDuplicateProjectName($request['project_name']);
-        if($count){
-            return apiResponse([],'This project name is already exists.Please try another name');
+        $count = $this->projectRepo->checkDuplicateProjectName(
+            $request['project_name']
+        );
+        if ($count) {
+            return apiResponse(
+                [],
+                'This project name is already exists.Please try another name'
+            );
         }
 
-        return apiResponse([],'Successfull',200);
+        return apiResponse([], 'Successfull', 200);
     }
 }
