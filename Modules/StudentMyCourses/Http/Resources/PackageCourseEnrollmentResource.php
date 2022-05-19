@@ -28,6 +28,7 @@ class PackageCourseEnrollmentResource extends JsonResource
             'course_name' => $this->course->course_name ,
             'modified_date' => $this->created_at,
             'pkg_name' => $this->package->name ,
+            'enrollment_code' => 'LS/12645',
             'status' => 'A' , //Static Data, Need Discussion
             'count' => app(StudentMyCoursesController::class)->getCount($this->package->id,$this->course->id)
            
