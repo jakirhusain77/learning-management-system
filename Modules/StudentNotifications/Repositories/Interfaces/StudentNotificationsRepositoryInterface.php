@@ -34,6 +34,21 @@ interface StudentNotificationsRepositoryInterface
         array $relations = []
     ): mixed;
 
+
+    /**
+     * @param $notification_id
+     * @param $parent_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getAllComments(
+        $notification_id,
+        $parent_id = null,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
+
     
 
 }

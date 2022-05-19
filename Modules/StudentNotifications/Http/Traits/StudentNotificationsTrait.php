@@ -7,7 +7,9 @@ use Illuminate\Support\Facades\DB;
 use Modules\Notification\Entities\Notification;
 use Modules\Notification\Entities\NotificationComment;
 use Modules\Notification\Entities\NotificationUser;
+use Modules\StudentNotifications\Http\Resources\NotificationCommentsResource;
 use Modules\StudentNotifications\Repositories\Interfaces\StudentNotificationsRepositoryInterface;
+use PhpParser\Node\Stmt\Return_;
 
 trait StudentNotificationsTrait
 {
@@ -74,5 +76,25 @@ trait StudentNotificationsTrait
 
         return $Notification;      
 
+    }
+
+    public function getAllComments($notification_id,$parent_id = null)
+    {
+        $data = NotificationCommentsResource::collection($this->studentNotificationsRepo->getAllComments($notification_id,$parent_id));
+
+        $res = [
+            'status' => 1,
+            'error' => null,
+            'data' => $data,
+        ];
+
+        if(count($data)<=0){
+            $res = [
+                'status' => 1,
+                'data' => [],
+                'error'=> "Comment not found" ,
+            ];
+        }
+        return $res;
     }
 }

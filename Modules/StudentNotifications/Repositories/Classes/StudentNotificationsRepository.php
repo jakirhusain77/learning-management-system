@@ -13,6 +13,7 @@ use Modules\Class\Entities\Classes;
 use Modules\Class\Entities\ClassOccurranceDate;
 use Modules\Course\Entities\Course;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\Notification\Entities\NotificationComment;
 use Modules\Notification\Entities\NotificationUser;
 use Modules\Result\Entities\Result;
 use Modules\Student\Entities\Student;
@@ -24,11 +25,14 @@ class StudentNotificationsRepository extends BaseRepository implements
 StudentNotificationsRepositoryInterface
 {
     private NotificationUser $notificationUserModel;
+    private NotificationComment $notificationCommentModel;
 
     public function __construct(
-        NotificationUser $notificationUserModel
+        NotificationUser $notificationUserModel,
+        NotificationComment $notificationCommentModel
     ) {
         $this->notificationUserModel = $notificationUserModel;
+        $this->notificationCommentModel = $notificationCommentModel;
     }
 
     /**
@@ -74,5 +78,26 @@ StudentNotificationsRepositoryInterface
                 ]);
     }
 
-    
+    /**
+     * @param $notification_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getAllComments(
+        $notification_id,
+        $parent_id = null,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed{
+        return $this->notificationCommentModel::query()
+                    ->where('notification_id',$notification_id)
+                    ->when(
+                        !is_null($parent_id),
+                        fn(Builder $builder) => $builder->where('parent_id',$parent_id)
+                    )
+                    ->where('deleted_at',null)
+                    ->get();
+
+    }
 }
