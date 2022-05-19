@@ -382,8 +382,7 @@ class CourseControllerTest extends TestCase
 
         $this->assertCount(6, $response->json('data.courses'));
         $this->assertEquals(2, $response->json('data.pie.1.1'));
-        $this->assertEquals(3, $response->json('data.pie.2.1'));
-        $this->assertEquals(6, $response->json('data.pie.3.1'));
+        $this->assertEquals(4, $response->json('data.pie.2.1'));
         $this->assertEquals(
             $courseMostAssignments->id,
             $response->json('data.courses.0.id')

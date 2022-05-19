@@ -30,27 +30,4 @@ class EvaluatorController extends Controller
             $this->EvaluatorRepository->allWithSearch()
         );
     }
-
-    public function evaluatorsResultsDashboardData()
-    {
-        return apiResponse([
-            'pie' => [
-                ['Section', 'Number'],
-                [
-                    'Backlog',
-                    $this->resultRepo->totalResultsWhereStatusIsBacklog()
-                ],
-                [
-                    'Pending',
-                    $this->resultRepo->totalResultsWhereStatusIsPending()
-                ],
-                [
-                    'Evaluated',
-                    $this->resultRepo->totalResultsWhereStatusIsEvaluated()
-                ],
-                ['Total', $this->resultRepo->totalResults()]
-            ],
-            'evaluators' => $this->EvaluatorRepository->topEvaluatorsWithMostResultsInBacklog()
-        ]);
-    }
 }
