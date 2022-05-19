@@ -316,14 +316,17 @@ trait StudentDashboardTrait
 
                 // calculation of position
                 $my_result = $this->studentDashboardRepo->getCurrentStudentData($enrollment->id);
-                // if(!($my_result)){
-                //     $my_result = 0;
-                //     $pos = 0;
-                // }
-
-                if($sum > $my_result){
-                    $pos += 1;
+                if(!($my_result)){
+                    $my_result = 0;
+                    $pos = null;
+                } else{
+                    $my_result = (int)$my_result->sum;
+                    $sum = (int)$sum;
+                    if($sum > $my_result){
+                        $pos = $pos + 1;
+                    }
                 }
+                
             }
 
             $course_batch = [
@@ -341,7 +344,7 @@ trait StudentDashboardTrait
     
             $final_array = [
                 $course_batch,
-                'list' => $list,
+                'list' => collect($list)->sortByDesc('details.sum')->values()->all(),
                 'studentPositions' => $pos
             ];
 
@@ -396,7 +399,7 @@ trait StudentDashboardTrait
 
     public function topperlist_logged_student()
     {
-        $enrollment = Enrollment::where('student_id', auth('student')->user()->id)->first();
+        $enrollment = Enrollment::where('student_id', auth('student')->user()->id)->orderBy('id', 'DESC')->first();
         if(empty($enrollment)){
             $res = [
                 'status' => 1,
@@ -477,13 +480,16 @@ trait StudentDashboardTrait
 
                 // calculation of position
                 $my_result = $this->studentDashboardRepo->getCurrentStudentData($enrollment->id);
-                // if(!($my_result)){
-                //     $my_result = 0;
-                //     $pos = 0;
-                // }
 
-                if($sum > $my_result){
-                    $pos += 1;
+                if(!($my_result)){
+                    $my_result = 0;
+                    $pos = null;
+                } else{
+                    $my_result = (int)$my_result->sum;
+                    $sum = (int)$sum;
+                    if($sum > $my_result){
+                        $pos = $pos + 1;
+                    }
                 }
             }
 
@@ -498,13 +504,17 @@ trait StudentDashboardTrait
             // ];
 
             
-
+            // $list = collect($list)->sortByDesc('details.sum')->all();
     
             $final_array = [
                 $course_batch,
-                'list' => $list,
+                'list' => collect($list)->sortByDesc('details.sum')->values()->all(),
                 'studentPositions' => $pos
             ];
+
+            // $final_array = array_column($final_array, 'list');
+            // array_multisort($final_array, SORT_ASC, $final_array);
+            // return $final_array;
 
             $res = [
                 'status' => 1,
