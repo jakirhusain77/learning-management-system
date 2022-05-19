@@ -17,6 +17,7 @@ use Modules\Result\Http\Resources\EvaluatorDetailsResource;
 use Modules\Result\Http\Resources\ResultCourseEvaluatorMappingResourse;
 use Modules\Result\Jobs\ResultZipDownloadJob;
 use Modules\Result\Notifications\ResultEvaluated;
+use Modules\Result\Notifications\ResultZipStarted;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 
 trait ResultTrait
@@ -35,6 +36,7 @@ trait ResultTrait
      */
     public function download(): JsonResponse
     {
+        auth()->user()?->notify(new ResultZipStarted());
         ResultZipDownloadJob::dispatch(auth()->user(), $this->resultRepo);
         return apiResponse([], 'Zipping started');
     }
