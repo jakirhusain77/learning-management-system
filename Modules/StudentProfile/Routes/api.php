@@ -10,4 +10,12 @@ Route::middleware(['auth:student', 'json.response'])
             StudentProfileController::class,
             'index'
         ])->name('student_profile.index');
+        Route::get('getProfile', [
+            StudentProfileController::class,
+            'getProfile'
+        ])->name('student_profile.getProfile');
+        Route::get('getEnrollFormData', [
+            StudentProfileController::class,
+            'getEnrollFormData'
+        ])->name('student_profile.getEnrollFormData');
     });
