@@ -4,9 +4,9 @@ namespace Modules\StudentAssignment\Imports;
 
 use Carbon\Carbon;
 use DateTime;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Concerns\Importable;
@@ -21,6 +21,7 @@ use Modules\Assignment\Entities\Assignment;
 use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
+use Modules\StudentAssignment\Emails\StudentAssignmentCreated;
 use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
 use Modules\Topic\Repositories\Interfaces\TopicRepositoryInterface;
 use PhpOffice\PhpSpreadsheet\Shared\Date;
@@ -128,7 +129,7 @@ class StudentAssignmentImport implements
                 }
             }
 
-            $this->studentAssignmentRepo->create([
+            $studentAssignment = $this->studentAssignmentRepo->create([
                 'enrollment_id' => $enrollment->id,
                 'assignment_id' => $assignment->id,
                 'submission_last_date' =>
@@ -143,6 +144,10 @@ class StudentAssignmentImport implements
                 'number_of_exercises' => $row['exercises'],
                 'created_by' => $this->authId
             ]);
+
+            Mail::to($studentAssignment->enrollment->student->email)->queue(
+                new StudentAssignmentCreated($studentAssignment)
+            );
         });
     }
 

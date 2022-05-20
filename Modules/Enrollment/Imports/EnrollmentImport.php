@@ -4,6 +4,7 @@ namespace Modules\Enrollment\Imports;
 
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\Importable;
@@ -14,6 +15,7 @@ use Maatwebsite\Excel\Concerns\SkipsOnFailure;
 use Maatwebsite\Excel\Concerns\ToCollection;
 use Maatwebsite\Excel\Concerns\WithChunkReading;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
+use Modules\Enrollment\Emails\EnrollmentCreated;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Http\Traits\EnrollmentTrait;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
@@ -105,6 +107,11 @@ class EnrollmentImport implements
                 $row['batch']
             )
         ]);
+
+        // sending the mail
+        Mail::to($student->email)->queue(
+            new EnrollmentCreated($enrollment->fresh())
+        );
     }
 
     /**

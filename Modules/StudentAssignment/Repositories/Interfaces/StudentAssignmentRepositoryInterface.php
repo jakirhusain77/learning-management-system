@@ -16,7 +16,7 @@ interface StudentAssignmentRepositoryInterface
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int   $count = 15
+        int $count = 15
     ): LengthAwarePaginator;
 
     /**
@@ -96,4 +96,9 @@ interface StudentAssignmentRepositoryInterface
      * @return int
      */
     public function totalStudentAssignments(): int;
+
+    /**
+     * @return int
+     */
+    public function totalStudentAssignmentsWhereStatusIsSubmitted(): int;
 }
