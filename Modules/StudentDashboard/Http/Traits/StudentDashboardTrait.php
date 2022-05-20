@@ -244,15 +244,19 @@ trait StudentDashboardTrait
      */
     public function topperlist(Enrollment $enrollment): mixed
     {
-        $results = TopperListResource::collection(
-            $this->studentDashboardRepo->getTopperData($enrollment->id, $enrollment->course_id, $enrollment->batch_id)
-        );
+        // $results = TopperListResource::collection(
+        //     $this->studentDashboardRepo->getTopperData($enrollment->id, $enrollment->course_id, $enrollment->batch_id)
+        // );
+        $results = $this->studentDashboardRepo->getTopperData($enrollment->id, $enrollment->course_id, $enrollment->batch_id);
         if(count($results) > 0){
             $list = [];
+            $completed_list = [];
             $pos = 1;
+            $count = [];
+            
             for($i=0;$i<count($results);$i++){
                 $result = ResultExerciseScore::where('result_id', $results[$i]->id)->count();
-
+                array_push($count, $result);
                 $sum = ResultExerciseScore::where('result_id', $results[$i]->id)->sum('obtain_marks');
                 $course = Course::query()
                         ->whereRelation(
@@ -299,20 +303,97 @@ trait StudentDashboardTrait
                         )
                     )
                     ->first();
+                // $count_details = [];
+                // $check_already_taken = [];
+                // for($j=0;$j<count($count);$j++){
+                //     if($count[$j] === $result){
+                //         $details = [
+                //             'cnt' => $result,
+                //             'sum' => $sum,
+                //             'course_name' => $course->course_name,
+                //             'batch_name' => $batch->batch_date,
+                //             'fullname' => $student->full_name,
+                //             'status' => 'A' // static, have to change after discussion
+                //         ];
+                //         // $result = $count[$j];
+                //         array_push($count_details, $details);
+                //         array_push($check_already_taken, $result);
+                //         // $result = $count[$j];
+                //         $list_data = [
+                //             'cnt' => $count[$j],
+                //             'details' => $count_details
+                //         ];
+                //     } else{
+                //         if(!in_array($result, $check_already_taken)){
+                //             array_push($check_already_taken, $result);
+                //             $details = [
+                //                 'cnt' => $result,
+                //                 'sum' => $sum,
+                //                 'course_name' => $course->course_name,
+                //                 'batch_name' => $batch->batch_date,
+                //                 'fullname' => $student->full_name,
+                //                 'status' => 'A' // static, have to change after discussion
+                //             ];
+                //             // $result = $result;
+                //             array_push($count_details, $details);
+
+                //             $list_data = [
+                //                 'cnt' => $result,
+                //                 'details' => $count_details
+                //             ];
+                //         }
+                        
+
+                        
+                //     }
+                // }
 
                 $details = [
                     'cnt' => $result,
                     'sum' => $sum,
                     'course_name' => $course->course_name,
                     'batch_name' => $batch->batch_date,
-                    'student_name' => $student->full_name,
+                    'fullname' => $student->full_name,
                     'status' => 'A' // static, have to change after discussion
                 ];
-                $lists = [
+
+                $list_data = [
                     'cnt' => $result,
-                    'details' => $details
+                    'details' => [$details]
                 ];
-                array_push($list, $lists);
+                // array_push($list, $list_data);
+
+
+                // dump($list);
+                if(count($list)>0){
+                    foreach($list as $index => $data){
+                        // dump($data);
+                        if(array_key_exists('cnt', $data) && $data['cnt'] === $list_data['cnt']){
+                            $list[$index] = [
+                                'cnt'  => $data['cnt'], 
+                                'details' => [
+                                    $data['details'][0], 
+                                    $list_data['details'][0] 
+                                ]
+                            ];
+                            // dump('Found');
+                            break;
+                        } else{
+                            array_push($list, $list_data);
+                            // break;
+                            // dump('Not Found');
+                        }
+                        // if($data['cnt'] != $list_data['cnt']){
+                        //     array_push($list, $list_data);
+                        //     dump('Not Found');
+                        // }
+                    }
+                } else{
+                    array_push($list, $list_data);
+                }
+                
+                
+               
 
                 // calculation of position
                 $my_result = $this->studentDashboardRepo->getCurrentStudentData($enrollment->id);
@@ -328,7 +409,7 @@ trait StudentDashboardTrait
                 }
                 
             }
-
+            // dump($count);
             $course_batch = [
                 'course_name_id' => $enrollment->course_id,
                 'batch_name_id' => $enrollment->batch_id
@@ -344,7 +425,7 @@ trait StudentDashboardTrait
     
             $final_array = [
                 $course_batch,
-                'list' => collect($list)->sortByDesc('details.sum')->values()->all(),
+                'list' => collect($list)->sortByDesc('details.sum')->unique('cnt')->values()->all(),
                 'studentPositions' => $pos
             ];
 
@@ -408,15 +489,19 @@ trait StudentDashboardTrait
             ];
             return $res;
         }
-        $results = TopperListResource::collection(
-            $this->studentDashboardRepo->getTopperData($enrollment->id, $enrollment->course_id, $enrollment->batch_id)
-        );
+        // $results = TopperListResource::collection(
+        //     $this->studentDashboardRepo->getTopperData($enrollment->id, $enrollment->course_id, $enrollment->batch_id)
+        // );
+        $results = $this->studentDashboardRepo->getTopperData($enrollment->id, $enrollment->course_id, $enrollment->batch_id);
         if(count($results) > 0){
             $list = [];
             $pos = 1;
+            $count = [];
+            $completed_list = [];
+
             for($i=0;$i<count($results);$i++){
                 $result = ResultExerciseScore::where('result_id', $results[$i]->id)->count();
-
+                array_push($count, $result);
                 $sum = ResultExerciseScore::where('result_id', $results[$i]->id)->sum('obtain_marks');
                 $course = Course::query()
                         ->whereRelation(
@@ -472,11 +557,37 @@ trait StudentDashboardTrait
                     'student_name' => $student->full_name,
                     'status' => 'A' // static, have to change after discussion
                 ];
-                $lists = [
+                $list_data = [
                     'cnt' => $result,
-                    'details' => $details
+                    'details' => [$details]
                 ];
-                array_push($list, $lists);
+                // dump($list);
+                if(count($list)>0){
+                    foreach($list as $index => $data){
+                        // dump($data);
+                        if(array_key_exists('cnt', $data) && $data['cnt'] === $list_data['cnt']){
+                            $list[$index] = [
+                                'cnt'  => $data['cnt'], 
+                                'details' => [
+                                    $data['details'][0], 
+                                    $list_data['details'][0] 
+                                ]
+                            ];
+                            // dump('Found');
+                            break;
+                        } else{
+                            array_push($list, $list_data);
+                            // break;
+                            // dump('Not Found');
+                        }
+                        // if($data['cnt'] != $list_data['cnt']){
+                        //     array_push($list, $list_data);
+                        //     dump('Not Found');
+                        // }
+                    }
+                } else{
+                    array_push($list, $list_data);
+                }
 
                 // calculation of position
                 $my_result = $this->studentDashboardRepo->getCurrentStudentData($enrollment->id);
@@ -508,7 +619,7 @@ trait StudentDashboardTrait
     
             $final_array = [
                 $course_batch,
-                'list' => collect($list)->sortByDesc('details.sum')->values()->all(),
+                'list' => collect($list)->sortByDesc('details.sum')->unique('cnt')->values()->all(),
                 'studentPositions' => $pos
             ];
 
