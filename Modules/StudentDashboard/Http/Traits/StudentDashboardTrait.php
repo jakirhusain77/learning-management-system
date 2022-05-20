@@ -166,19 +166,23 @@ trait StudentDashboardTrait
                 strtotime('-30 days') &&
             $npsCountOneMonth == 0
         ) {
-            return apiResponse([
+
+            return   [
                 'status' => 1,
-                'survey_status' => NPSForm::SURVEY_TYPE_1,
-                'name' => $surveyData->student->full_name,
-                'email' => $surveyData->student->email,
-                'course_name' => $surveyData->course->course_name ?? '',
-                'batch_name' => $surveyData->batch->batch_date ?? '',
-                'course_id' => $surveyData->course->id ?? '',
-                'batch_id' => $surveyData->batch->id ?? '',
-                'enrollment_Id' => $surveyData->id ?? '',
-                'resones' => $allreasons,
-                'error' => null
-            ]);
+                'data' => [
+                    'status' => 1,
+                    'survey_status' => NPSForm::SURVEY_TYPE_1,
+                    'name' => $surveyData->student->full_name,
+                    'email' => $surveyData->student->email,
+                    'course_name' => $surveyData->course->course_name ?? '',
+                    'batch_name' => $surveyData->batch->batch_date ?? '',
+                    'course_id' => $surveyData->course->id ?? '',
+                    'batch_id' => $surveyData->batch->id ?? '',
+                    'enrollment_Id' => $surveyData->id ?? '',
+                    'resones' => $allreasons,
+            ],
+            'error' => null
+        ];
         }
 
         if (
@@ -187,19 +191,23 @@ trait StudentDashboardTrait
             $mcqVaild == 'Y' &&
             $npsCountComplete == 0
         ) {
-            return apiResponse([
+
+            return    [
                 'status' => 1,
-                'survey_status' => NPSForm::SURVEY_TYPE_2,
-                'name' => $surveyData->student->full_name,
-                'email' => $surveyData->student->email,
-                'course_name' => $surveyData->course->course_name ?? '',
-                'batch_name' => $surveyData->batch->batch_date ?? '',
-                'course_id' => $surveyData->course->id ?? '',
-                'batch_id' => $surveyData->batch->id ?? '',
-                'enrollment_Id' => $surveyData->id ?? '',
-                'resones' => $allreasons,
+                'data' => [
+                    'status' => 1,
+                    'survey_status' => NPSForm::SURVEY_TYPE_2,
+                    'name' => $surveyData->student->full_name,
+                    'email' => $surveyData->student->email,
+                    'course_name' => $surveyData->course->course_name ?? '',
+                    'batch_name' => $surveyData->batch->batch_date ?? '',
+                    'course_id' => $surveyData->course->id ?? '',
+                    'batch_id' => $surveyData->batch->id ?? '',
+                    'enrollment_Id' => $surveyData->id ?? '',
+                    'resones' => $allreasons,
+                ],
                 'error' => null
-            ]);
+            ];
         }
 
         if (
@@ -208,25 +216,29 @@ trait StudentDashboardTrait
             $mcqVaild == 'N' &&
             $npsCountComplete == 0
         ) {
-            return apiResponse([
+        return    [
                 'status' => 1,
-                'survey_status' => NPSForm::SURVEY_TYPE_2,
-                'name' => $surveyData->student->full_name,
-                'email' => $surveyData->student->email,
-                'course_name' => $surveyData->course->course_name ?? '',
-                'batch_name' => $surveyData->batch->batch_date ?? '',
-                'course_id' => $surveyData->course->id ?? '',
-                'batch_id' => $surveyData->batch->id ?? '',
-                'enrollment_Id' => $surveyData->id ?? '',
-                'resones' => $allreasons,
+                'data' => [
+                    'status' => 1,
+                    'survey_status' => NPSForm::SURVEY_TYPE_2,
+                    'name' => $surveyData->student->full_name,
+                    'email' => $surveyData->student->email,
+                    'course_name' => $surveyData->course->course_name ?? '',
+                    'batch_name' => $surveyData->batch->batch_date ?? '',
+                    'course_id' => $surveyData->course->id ?? '',
+                    'batch_id' => $surveyData->batch->id ?? '',
+                    'enrollment_Id' => $surveyData->id ?? '',
+                    'resones' => $allreasons,
+                ],
                 'error' => null
-            ]);
+            ];
         }
 
-        return apiResponse([
+        return    [
             'status' => 1,
+            'data' => [],
             'error' => 'survey Not needed '
-        ]);
+        ];
     }
 
     public function check_enrollment(Enrollment $enrollment)
