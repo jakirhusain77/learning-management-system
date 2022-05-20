@@ -28,6 +28,7 @@ use Modules\StudentMyCourses\Http\Resources\GetCourseByIdResource;
 use Modules\StudentMyCourses\Http\Resources\PackageCourseEnrollmentResource;
 use Modules\StudentMyCourses\Http\Resources\StudentResultPreviewResource;
 use Modules\StudentMyCourses\Repositories\Interfaces\StudentMyCoursesRepositoryInterface;
+use PhpParser\Node\Stmt\Return_;
 
 trait StudentMyCoursesTrait
 {
@@ -60,7 +61,25 @@ trait StudentMyCoursesTrait
 
     public function getCourseById(Enrollment $enrollment)   
     {
-        return GetCourseByIdResource::make($enrollment);
+        $data = null;
+        $data = GetCourseByIdResource::make($enrollment);
+        
+        $res = [
+            'status' => 1,
+            'error' => null,
+            'data' => $data
+        ];
+
+        if($data == null){
+            $res = [
+                'status' => 1,
+                'data' => [],
+                'error'=> "No course found"
+            ];
+        }
+        return $res;
+        
+        
     }
 
 
