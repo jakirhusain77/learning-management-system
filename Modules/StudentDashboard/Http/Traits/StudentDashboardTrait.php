@@ -554,7 +554,7 @@ trait StudentDashboardTrait
                     'sum' => $sum,
                     'course_name' => $course->course_name,
                     'batch_name' => $batch->batch_date,
-                    'student_name' => $student->full_name,
+                    'fullname' => $student->full_name,
                     'status' => 'A' // static, have to change after discussion
                 ];
                 $list_data = [
