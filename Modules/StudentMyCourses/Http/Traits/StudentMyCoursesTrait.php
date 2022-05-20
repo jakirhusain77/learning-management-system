@@ -9,6 +9,7 @@ use Modules\Assignment\Entities\Assignment;
 use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormReasonsMappingRepositoryInterface;
 use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormReasonsRepositoryInterface;
 use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormRepositoryInterface;
+use Modules\Course\Entities\Course;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
@@ -23,6 +24,7 @@ use Modules\StudentDashboard\Http\Resources\LatestAssignmentResource;
 use Modules\StudentDashboard\Http\Resources\PackageCourseCountResource;
 use Modules\StudentMyCourses\Http\Resources\AllEnrollmentListingResource;
 use Modules\StudentMyCourses\Http\Resources\AssignmentsDetailsResource;
+use Modules\StudentMyCourses\Http\Resources\GetCourseByIdResource;
 use Modules\StudentMyCourses\Http\Resources\PackageCourseEnrollmentResource;
 use Modules\StudentMyCourses\Http\Resources\StudentResultPreviewResource;
 use Modules\StudentMyCourses\Repositories\Interfaces\StudentMyCoursesRepositoryInterface;
@@ -54,6 +56,11 @@ trait StudentMyCoursesTrait
         $this->assignmentCSATFormReasonsMappingRepo = $assignmentCSATFormReasonsMappingRepo;
         $this->packageRepo = $packageRepo;
         
+    }
+
+    public function getCourseById(Enrollment $enrollment)   
+    {
+        return GetCourseByIdResource::make($enrollment);
     }
 
     public function getAllEnrollments()
