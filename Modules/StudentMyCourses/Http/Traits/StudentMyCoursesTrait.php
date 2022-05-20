@@ -22,6 +22,7 @@ use Modules\StudentDashboard\Http\Resources\CourseForAssignmentSubmissionResourc
 use Modules\StudentDashboard\Http\Resources\LatestAssignmentResource;
 use Modules\StudentDashboard\Http\Resources\PackageCourseCountResource;
 use Modules\StudentMyCourses\Http\Resources\AllEnrollmentListingResource;
+use Modules\StudentMyCourses\Http\Resources\AssignmentsDetailsResource;
 use Modules\StudentMyCourses\Http\Resources\PackageCourseEnrollmentResource;
 use Modules\StudentMyCourses\Http\Resources\StudentResultPreviewResource;
 use Modules\StudentMyCourses\Repositories\Interfaces\StudentMyCoursesRepositoryInterface;
@@ -188,7 +189,23 @@ trait StudentMyCoursesTrait
 
     public function getAssignmentsRelatedToEnrollment(Enrollment $enrollment)
     {
-        return StudentAssignmentResource::collection($this->studentMyCoursesRepo->getAllAsignments($enrollment->id));
+       $data = AssignmentsDetailsResource::collection($this->studentMyCoursesRepo->getAllAsignments($enrollment->id));
+
+
+        $res = [
+            'status' => 1,
+            'error' => null,
+            'data' => $data,
+        ];
+
+        if(count($data)<=0){
+            $res = [
+                'status' => 1,
+                'data' => [],
+                'error'=> "Assignments not found" ,
+            ];
+        }
+        return $res;
     }
 
     public function submitAssignment(Request $request, StudentAssignment $studentAssignment)

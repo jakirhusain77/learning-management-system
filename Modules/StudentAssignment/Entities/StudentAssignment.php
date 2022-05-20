@@ -26,6 +26,9 @@ class StudentAssignment extends Model implements HasMedia
     public const STATUS_RESUBMITTED = 4;
     public const STATUS_EVALUATED = 5;
 
+    public const RESUBMIT_COUNTER = 4; 
+
+
     protected static function newFactory()
     {
         return StudentAssignmentFactory::new();
