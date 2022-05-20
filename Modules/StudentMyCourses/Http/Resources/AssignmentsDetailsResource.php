@@ -255,7 +255,7 @@ class AssignmentsDetailsResource extends JsonResource
 
     private function getTagName($tags)
     {  
-        $data = null;
+        $data = [];
 
          foreach($tags->toArray() as $val){
              $data[]= $val['name']['en'];
