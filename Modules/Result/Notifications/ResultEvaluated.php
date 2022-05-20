@@ -55,7 +55,9 @@ class ResultEvaluated extends Notification
     public function toArray($notifiable)
     {
         return [
-            'title' => 'Results evaluated'
+            'title' => 'Results evaluated',
+            'description' => 'Results evaluated',
+            'data' => []
         ];
     }
 }
