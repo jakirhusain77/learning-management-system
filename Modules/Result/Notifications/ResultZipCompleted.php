@@ -55,7 +55,9 @@ class ResultZipCompleted extends Notification
     public function toArray($notifiable)
     {
         return [
-            'title' => 'Results zipping completed'
+            'title' => 'Results zipping completed',
+            'description' => 'Results zipping completed',
+            'data' => []
         ];
     }
 }
