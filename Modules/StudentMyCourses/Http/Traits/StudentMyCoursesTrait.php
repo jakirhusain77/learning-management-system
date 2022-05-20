@@ -63,6 +63,27 @@ trait StudentMyCoursesTrait
         return GetCourseByIdResource::make($enrollment);
     }
 
+
+    /** This Is dummy for checking Main code need to be done ass soon as possible */
+    public function getCourseCriteria(Enrollment $enrollment)   
+    {
+        $data = [
+            'bootcampPlag' => "N",
+            'min_sub_exe' => "12",
+            'min_wri_exe' => "5",
+            'weeckly' => 0,
+            'written' => 1,
+        ];
+
+        $res = [
+            'status' => 1,
+            'data' =>$data,
+            'error' => null
+        ];
+
+        return $res;
+    }
+
     public function getAllEnrollments()
     { 
         $data = CourseForAssignmentSubmissionResource::collection($this->studentMyCoursesRepo->getAllEnrollments(auth()->user()->id));

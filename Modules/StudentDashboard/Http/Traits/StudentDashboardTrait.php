@@ -177,7 +177,7 @@ trait StudentDashboardTrait
                 'batch_id' => $surveyData->batch->id ?? '',
                 'enrollment_Id' => $surveyData->id ?? '',
                 'resones' => $allreasons,
-                'message' => ''
+                'error' => null
             ]);
         }
 
@@ -198,7 +198,7 @@ trait StudentDashboardTrait
                 'batch_id' => $surveyData->batch->id ?? '',
                 'enrollment_Id' => $surveyData->id ?? '',
                 'resones' => $allreasons,
-                'message' => ''
+                'error' => null
             ]);
         }
 
@@ -219,13 +219,13 @@ trait StudentDashboardTrait
                 'batch_id' => $surveyData->batch->id ?? '',
                 'enrollment_Id' => $surveyData->id ?? '',
                 'resones' => $allreasons,
-                'message' => ''
+                'error' => null
             ]);
         }
 
         return apiResponse([
             'status' => 1,
-            'message' => 'survey Not needed '
+            'error' => 'survey Not needed '
         ]);
     }
 
