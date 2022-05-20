@@ -10,6 +10,11 @@ Route::middleware(['auth:student', 'json.response'])
             StudentMyCoursesController::class,
             'getCourseById'
         ])->name('student-my-courses.get-course-by-id');
+
+        Route::get('/student-my-courses/get-course-criteria/{enrollment}', [
+            StudentMyCoursesController::class,
+            'getCourseCriteria'
+        ])->name('student-my-courses.get-course-criteria');
        
         Route::get('/student-my-courses/get-all-enrollments', [
             StudentMyCoursesController::class,
