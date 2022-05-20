@@ -489,15 +489,19 @@ trait StudentDashboardTrait
             ];
             return $res;
         }
-        $results = TopperListResource::collection(
-            $this->studentDashboardRepo->getTopperData($enrollment->id, $enrollment->course_id, $enrollment->batch_id)
-        );
+        // $results = TopperListResource::collection(
+        //     $this->studentDashboardRepo->getTopperData($enrollment->id, $enrollment->course_id, $enrollment->batch_id)
+        // );
+        $results = $this->studentDashboardRepo->getTopperData($enrollment->id, $enrollment->course_id, $enrollment->batch_id);
         if(count($results) > 0){
             $list = [];
             $pos = 1;
+            $count = [];
+            $completed_list = [];
+
             for($i=0;$i<count($results);$i++){
                 $result = ResultExerciseScore::where('result_id', $results[$i]->id)->count();
-
+                array_push($count, $result);
                 $sum = ResultExerciseScore::where('result_id', $results[$i]->id)->sum('obtain_marks');
                 $course = Course::query()
                         ->whereRelation(
@@ -555,9 +559,35 @@ trait StudentDashboardTrait
                 ];
                 $list_data = [
                     'cnt' => $result,
-                    'details' => $details
+                    'details' => [$details]
                 ];
-                array_push($list, $list_data);
+                // dump($list);
+                if(count($list)>0){
+                    foreach($list as $index => $data){
+                        // dump($data);
+                        if(array_key_exists('cnt', $data) && $data['cnt'] === $list_data['cnt']){
+                            $list[$index] = [
+                                'cnt'  => $data['cnt'], 
+                                'details' => [
+                                    $data['details'][0], 
+                                    $list_data['details'][0] 
+                                ]
+                            ];
+                            // dump('Found');
+                            break;
+                        } else{
+                            array_push($list, $list_data);
+                            // break;
+                            // dump('Not Found');
+                        }
+                        // if($data['cnt'] != $list_data['cnt']){
+                        //     array_push($list, $list_data);
+                        //     dump('Not Found');
+                        // }
+                    }
+                } else{
+                    array_push($list, $list_data);
+                }
 
                 // calculation of position
                 $my_result = $this->studentDashboardRepo->getCurrentStudentData($enrollment->id);
@@ -589,7 +619,7 @@ trait StudentDashboardTrait
     
             $final_array = [
                 $course_batch,
-                'list' => collect($list)->sortByDesc('details.sum')->values()->all(),
+                'list' => collect($list)->sortByDesc('details.sum')->unique('cnt')->values()->all(),
                 'studentPositions' => $pos
             ];
 
