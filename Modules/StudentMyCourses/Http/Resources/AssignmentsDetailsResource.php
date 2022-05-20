@@ -261,10 +261,6 @@ class AssignmentsDetailsResource extends JsonResource
              $data[]= $val['name']['en'];
          }
 
-         if($data !== null){
-             $data = implode(',',$data);
-         }
-
          return $data;
     }
 
