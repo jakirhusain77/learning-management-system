@@ -64,7 +64,9 @@ class AssignmentsDetailsResource extends JsonResource
             'oldPlagRecord' => $this->getOldPlagRecord($this->id,$this->enrollment->student_id), //Not Found in new database (Plag_history_table)
             'plagVal' => $this->getDataFromResultsTable($this->id,'plagVal') ,
             'plagreq' => $this->getDataFromResultsTable($this->id,'plagreq') ,
-            // 'rating_id' => ,
+            
+            'rating_id' => $this->getReason($this->id,$this->enrollment->student_id),   // Static not present in new database 
+            
             'resubmit_counter' => $this->submit_counter,
             'resubmit_counter_value' => $this->countResultForThisSubmission($this->id,$this->enrollment->student_id), /** not in new database */
             'review_done' => $this->getDataFromResultsTable($this->id,'review_done'),
@@ -82,6 +84,22 @@ class AssignmentsDetailsResource extends JsonResource
         ];
     }
 
+
+    private function getReason($student_assignment_id,$student_id)
+    {
+        $datas = Result::query()
+            ->where('assignment_id', $student_assignment_id)
+            ->where('student_id', $student_id)
+            ->where('status',Result::RESUBMIT)
+            ->first('reason');
+        if($datas != null){
+            return $datas['reason'];
+        }
+
+        return null;
+    }
+
+
      private function getAllVideo($topic_id){
             
         $datas = TopicDocDetail::query()
@@ -90,9 +108,9 @@ class AssignmentsDetailsResource extends JsonResource
        $data = null;
 
         foreach($datas as $key => $val){
-            $data[$key]['vComment'] = $val['note'];
-            $data[$key]['vRating'] = null;
-            $data[$key]['vedioRatingDone'] = null;
+            $data[$key]['vComment'] = 'Comment vComment';
+            $data[$key]['vRating'] = 2;
+            $data[$key]['vedioRatingDone'] = 'Y';
             $data[$key]['video_link'] = $val['link'];
             $data[$key]['video_title'] = $val['title'];
         }      
