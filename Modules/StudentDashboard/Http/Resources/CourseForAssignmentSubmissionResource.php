@@ -32,15 +32,32 @@ class CourseForAssignmentSubmissionResource extends JsonResource
                     'batch_id',
                     'package_id',
                     'created_by',
-                    'reference_package'
+                    'reference_package',
+                    'certificate_file',
+                    'certified_datetime',
+                    'certified_by',
+                    'is_certified'
                 ])
             ),
-            'course_name' => $this->get_course_name($this->course),
-            'courseId' => $this->get_course_id($this->course),
-            'package_name' => $this->get_package_name($this->package),
-            'packageId' => $this->get_package_id($this->package),
+
+
+            'batch_id' => $this->get_batch_id($this->batch),
             'batch_name' => $this->get_batch_name($this->batch),
-            'batch_name_id' => $this->get_batch_id($this->batch),
+            'certificatFile' => $this->certificate_file,
+            'certified' => $this->is_certified,
+            'complete' => ($this->complete == 0) ? 'N' : 'Y',
+            'course_id' => $this->get_course_id($this->course),
+            'course_name' => $this->get_course_name($this->course),
+            'course_name_id' => $this->get_course_id($this->course),
+            'marksheet' => null,
+            'marksheetFile' => null,
+            'mcqVaild' => $this->getMcqValid($this->passing_criteria),
+            'passCriteria' => $this->passing_criteria,
+            'pkg_name' => $this->get_package_name($this->package),
+            'reqForCertificate' => ($this->request_for_certificate == 0) ? 'N' : 'Y',
+            'student_email' => $this->student->email,
+            'student_id' => $this->student->id,
+            'packageId' => $this->get_package_id($this->package),            
             'given_assignment' => $this->getTotalAssignment($this->id,'given_assignment'),
             'submit_assignment' => $this->getTotalAssignment($this->id,'submit_assignment'),
             'submit_percentage' => $this->getTotalAssignment($this->id,'submit_percentage'),
@@ -51,6 +68,20 @@ class CourseForAssignmentSubmissionResource extends JsonResource
             'course_batch' => $this->courseDetails($this->course,$this->batch)
 
         ];
+    }
+
+    private function getMcqValid($passing_criteria = null)
+    {
+        if ($passing_criteria) {
+            $criteria = json_decode($passing_criteria, true);
+            if (isset($criteria[0]['lms_mcq']) && $criteria[0]['lms_mcq'] == 'Y') {
+                $data = 'Y';
+            } else {
+               $data = 'N';
+            }
+        } else {
+           $data = 'N';
+        }
     }
 
     private function courseDetails($course,$batch){
