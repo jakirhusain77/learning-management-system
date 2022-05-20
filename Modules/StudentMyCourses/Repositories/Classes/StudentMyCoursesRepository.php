@@ -20,7 +20,7 @@ use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentMyCourses\Repositories\Interfaces\StudentMyCoursesRepositoryInterface;
 
 class StudentMyCoursesRepository extends BaseRepository implements
-StudentMyCoursesRepositoryInterface
+    StudentMyCoursesRepositoryInterface
 {
     private StudentAssignment $studentAssignmentModel;
     private Enrollment $enrollmentModel;
@@ -64,14 +64,14 @@ StudentMyCoursesRepositoryInterface
         $assignment_id,
         array $columns = ['*'],
         array $relations = []
-    ): mixed{
-       return $this->resultModel::query()
-                ->where('student_id',$student_id)
-                ->where('assignment_id',$assignment_id)
-                ->get();
+    ): mixed {
+        return $this->resultModel::query()
+            ->where('student_id', $student_id)
+            ->where('assignment_id', $assignment_id)
+            ->get();
     }
 
-     /**
+    /**
      * @param $student_id
      * @param array $columns
      * @param array $relations
@@ -82,13 +82,13 @@ StudentMyCoursesRepositoryInterface
         array $columns = ['*'],
         array $relations = [],
         $count = 15
-    ): mixed{
+    ): mixed {
         return $this->enrollmentModel::query()
-                ->where('student_id',$student_id)
-                ->where('status',Enrollment::ACTIVE)
-                ->where('package_id',null)
-                ->latest()
-                ->get();
+            ->where('student_id', $student_id)
+            ->where('status', Enrollment::ACTIVE)
+            ->where('package_id', null)
+            ->latest()
+            ->get();
     }
 
     /**
@@ -102,20 +102,24 @@ StudentMyCoursesRepositoryInterface
         array $columns = ['*'],
         array $relations = [],
         $count = 15
-    ): mixed{
+    ): mixed {
         return $this->studentAssignmentModel::query()
-                    ->whereRelation(
-                        'enrollment',
-                            fn(Builder $builder) => $builder->where(
-                                'id',
-                                $enrollment_id
-                        )
-                    )
-                    ->whereRelation(
-                        'enrollment',
-                            fn(Builder $builder) => $builder->where('status',Enrollment::ACTIVE)
-                    )
-                    ->get();
+            ->whereRelation(
+                'enrollment',
+                fn (Builder $builder) => $builder->where(
+                    'id',
+                    $enrollment_id
+                )
+            )
+            ->whereRelation(
+                'enrollment',
+                fn (Builder $builder) => $builder->where('status', Enrollment::ACTIVE)
+            )
+            ->where('submit_counter', '<=', StudentAssignment::RESUBMIT_COUNTER)
+            ->where('created_at', '<=', date('Y-m-d H:i:s'))
+            ->whereIn('status', [StudentAssignment::STATUS_PENDING, StudentAssignment::STATUS_ACTIVE])
+            ->orderBy('submission_last_date', 'ASC')
+            ->get();
     }
 
     /**
@@ -130,13 +134,14 @@ StudentMyCoursesRepositoryInterface
         array $columns = ['*'],
         array $relations = [],
         $count = 15
-    ): mixed{
+    ): mixed {
         return $this->enrollmentModel::query()
-                ->where('student_id',$student_id)
-                ->where('status',Enrollment::ACTIVE)
-                ->where('package_id', '!=', null)
-                ->latest()
-                ->get();
+            ->where('student_id', $student_id)
+            ->where('status', Enrollment::ACTIVE)
+            ->where('package_id', '!=', null)
+            ->groupBy('package_id')
+            ->latest()
+            ->get();
     }
 
     /**
@@ -150,11 +155,11 @@ StudentMyCoursesRepositoryInterface
         $package_id,
         array $columns = ['*'],
         array $relations = [],
-    ): mixed{
+    ): mixed {
         return $this->packageCourseMappingModel::query()
-                ->where('package_id', $package_id)
-                ->latest()
-                ->get();
+            ->where('package_id', $package_id)
+            ->latest()
+            ->get();
     }
 
 
@@ -170,13 +175,13 @@ StudentMyCoursesRepositoryInterface
         $package_id,
         array $columns = ['*'],
         array $relations = [],
-    ): mixed{
+    ): mixed {
         return $this->enrollmentModel::query()
-                ->where('student_id',$student_id)
-                ->where('package_id', $package_id)
-                ->where('status', Enrollment::ACTIVE)
-                ->latest()
-                ->get();
+            ->where('student_id', $student_id)
+            ->where('package_id', $package_id)
+            ->where('status', Enrollment::ACTIVE)
+            ->latest()
+            ->get();
     }
 
     /**
@@ -189,26 +194,26 @@ StudentMyCoursesRepositoryInterface
         $enrolment_id,
         array $columns = ['*'],
         array $relations = []
-    ): mixed{
+    ): mixed {
         return $this->studentAssignmentModel::query()
-                    ->whereRelation(
-                        'enrollment',
-                            fn(Builder $builder) => $builder->where(
-                                'id',
-                                $enrolment_id
-                        )
-                    )
-                    ->whereRelation(
-                        'assignment',
-                            fn(Builder $builder) => $builder->where(
-                                'assignment_type',
-                                Assignment::TYPE_WRITTEN
-                        )
-                    )
-                    ->sum('number_of_exercises');
+            ->whereRelation(
+                'enrollment',
+                fn (Builder $builder) => $builder->where(
+                    'id',
+                    $enrolment_id
+                )
+            )
+            ->whereRelation(
+                'assignment',
+                fn (Builder $builder) => $builder->where(
+                    'assignment_type',
+                    Assignment::TYPE_WRITTEN
+                )
+            )
+            ->sum('number_of_exercises');
     }
 
-        /**
+    /**
      * @param $enrolment_id
      * @param array $columns
      * @param array $relations
@@ -218,26 +223,26 @@ StudentMyCoursesRepositoryInterface
         $enrolment_id,
         array $columns = ['*'],
         array $relations = []
-    ): mixed{
+    ): mixed {
         return $this->studentAssignmentModel::query()
-                    ->whereRelation(
-                        'enrollment',
-                            fn(Builder $builder) => $builder->where(
-                                'id',
-                                $enrolment_id
-                        )
-                    )
-                    ->whereRelation(
-                        'assignment',
-                            fn(Builder $builder) => $builder->where(
-                                'assignment_type',
-                                Assignment::TYPE_SUBJECTIVE
-                        )
-                    )
-                    ->sum('number_of_exercises');
+            ->whereRelation(
+                'enrollment',
+                fn (Builder $builder) => $builder->where(
+                    'id',
+                    $enrolment_id
+                )
+            )
+            ->whereRelation(
+                'assignment',
+                fn (Builder $builder) => $builder->where(
+                    'assignment_type',
+                    Assignment::TYPE_SUBJECTIVE
+                )
+            )
+            ->sum('number_of_exercises');
     }
 
-        /**
+    /**
      * @param $enrolment_id
      * @param array $columns
      * @param array $relations
@@ -247,27 +252,27 @@ StudentMyCoursesRepositoryInterface
         $enrolment_id,
         array $columns = ['*'],
         array $relations = []
-    ): mixed{
+    ): mixed {
         return $this->studentAssignmentModel::query()
-                    ->whereRelation(
-                        'enrollment',
-                            fn(Builder $builder) => $builder->where(
-                                'id',
-                                $enrolment_id
-                        )
-                    )
-                    ->where('status',StudentAssignment::STATUS_SUBMITTED)
-                    ->whereRelation(
-                        'assignment',
-                            fn(Builder $builder) => $builder->where(
-                                'assignment_type',
-                                Assignment::TYPE_WRITTEN
-                        )
-                    )
-                     ->sum('number_of_exercises');
+            ->whereRelation(
+                'enrollment',
+                fn (Builder $builder) => $builder->where(
+                    'id',
+                    $enrolment_id
+                )
+            )
+            ->where('status', StudentAssignment::STATUS_SUBMITTED)
+            ->whereRelation(
+                'assignment',
+                fn (Builder $builder) => $builder->where(
+                    'assignment_type',
+                    Assignment::TYPE_WRITTEN
+                )
+            )
+            ->sum('number_of_exercises');
     }
 
-        /**
+    /**
      * @param $enrolment_id
      * @param array $columns
      * @param array $relations
@@ -277,23 +282,23 @@ StudentMyCoursesRepositoryInterface
         $enrolment_id,
         array $columns = ['*'],
         array $relations = []
-    ): mixed{
+    ): mixed {
         return $this->studentAssignmentModel::query()
-                    ->whereRelation(
-                        'enrollment',
-                            fn(Builder $builder) => $builder->where(
-                                'id',
-                                $enrolment_id
-                        )
-                    )
-                    ->where('status',StudentAssignment::STATUS_SUBMITTED)
-                    ->whereRelation(
-                        'assignment',
-                            fn(Builder $builder) => $builder->where(
-                                'assignment_type',
-                                Assignment::TYPE_SUBJECTIVE
-                        )
-                    )
-                     ->sum('number_of_exercises');
+            ->whereRelation(
+                'enrollment',
+                fn (Builder $builder) => $builder->where(
+                    'id',
+                    $enrolment_id
+                )
+            )
+            ->where('status', StudentAssignment::STATUS_SUBMITTED)
+            ->whereRelation(
+                'assignment',
+                fn (Builder $builder) => $builder->where(
+                    'assignment_type',
+                    Assignment::TYPE_SUBJECTIVE
+                )
+            )
+            ->sum('number_of_exercises');
     }
 }

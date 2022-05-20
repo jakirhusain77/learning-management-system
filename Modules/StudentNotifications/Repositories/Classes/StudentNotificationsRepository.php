@@ -96,6 +96,10 @@ StudentNotificationsRepositoryInterface
                         !is_null($parent_id),
                         fn(Builder $builder) => $builder->where('parent_id',$parent_id)
                     )
+                    ->when(
+                        is_null($parent_id),
+                        fn(Builder $builder) => $builder->where('parent_id',null)
+                    )
                     ->where('deleted_at',null)
                     ->get();
 
