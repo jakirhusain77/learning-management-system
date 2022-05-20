@@ -56,27 +56,63 @@ trait CourseAssignmentTrait
     {
         $data = [];
 
-        $student_coach_id = $this->userRepo->findById($course->student_coach_id)->only(['full_name','calendly_link']);     
+        $student_coach_id = $this->userRepo->findById($course->student_coach_id)->only(['full_name','calendly_link']);
+        
+        $student_coach_id['name'] = $student_coach_id['full_name'];
+        $student_coach_id['calendlyLink'] = $student_coach_id['calendly_link'];
+        unset($student_coach_id['full_name']);
+        unset($student_coach_id['calendly_link']);
+
         $student_coach_id['type'] = 'Coach';
         array_push($data, $student_coach_id);
 
         $default_evaluator_id = $this->userRepo->findById($course->default_evaluator_id)->only(['full_name','calendly_link']);        
+        
+        $default_evaluator_id['name'] = $default_evaluator_id['full_name'];
+        $default_evaluator_id['calendlyLink'] = $default_evaluator_id['calendly_link'];
+        unset($default_evaluator_id['full_name']);
+        unset($default_evaluator_id['calendly_link']);
+
         $default_evaluator_id['type'] = 'Subjective Evaluator';
         array_push($data, $default_evaluator_id);
 
         $default_written_evaluator_id = $this->userRepo->findById($course->default_written_evaluator_id)->only(['full_name','calendly_link']);        
+        
+        $default_written_evaluator_id['name'] = $default_written_evaluator_id['full_name'];
+        $default_written_evaluator_id['calendlyLink'] = $default_written_evaluator_id['calendly_link'];
+        unset($default_written_evaluator_id['full_name']);
+        unset($default_written_evaluator_id['calendly_link']);
+        
         $default_written_evaluator_id['type'] = 'Writing Evaluator';
         array_push($data, $default_written_evaluator_id);
 
         $placement_id = $this->userRepo->findById($course->placement_id)->only(['full_name','calendly_link']);        
+        
+        $placement_id['name'] = $placement_id['full_name'];
+        $placement_id['calendlyLink'] = $placement_id['calendly_link'];
+        unset($placement_id['full_name']);
+        unset($placement_id['calendly_link']);
+        
         $placement_id['type'] = 'Placements Team';
         array_push($data, $placement_id);
 
         $student_writing_coach_id = $this->userRepo->findById($course->student_writing_coach_id)->only(['full_name','calendly_link']);        
+        
+        $student_writing_coach_id['name'] = $student_writing_coach_id['full_name'];
+        $student_writing_coach_id['calendlyLink'] = $student_writing_coach_id['calendly_link'];
+        unset($student_writing_coach_id['full_name']);
+        unset($student_writing_coach_id['calendly_link']);
+        
         $student_writing_coach_id['type'] = 'Writing Coach';
         array_push($data, $student_writing_coach_id);
 
         $freelance_id = $this->userRepo->findById($course->freelance_id)->only(['full_name','calendly_link']);        
+        
+        $freelance_id['name'] = $freelance_id['full_name'];
+        $freelance_id['calendlyLink'] = $freelance_id['calendly_link'];
+        unset($freelance_id['full_name']);
+        unset($freelance_id['calendly_link']);
+        
         $freelance_id['type'] = 'Freelancing Team';
         array_push($data, $freelance_id);
 
