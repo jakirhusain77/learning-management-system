@@ -3,11 +3,12 @@
 namespace Modules\ProjectManagement\Notifications;
 
 use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Notifications\Notification;
+use Modules\ProjectManagement\Entities\Project;
 
-class MentorAddedToProject extends Notification
+class MentorAddedToProject extends Notification implements ShouldQueue
 {
     use Queueable;
 
@@ -16,9 +17,8 @@ class MentorAddedToProject extends Notification
      *
      * @return void
      */
-    public function __construct()
+    public function __construct(private Project $project)
     {
-        //
     }
 
     /**
@@ -29,21 +29,22 @@ class MentorAddedToProject extends Notification
      */
     public function via($notifiable)
     {
-        return ['database'];
+        return ['database', 'mail'];
     }
 
     /**
      * Get the mail representation of the notification.
      *
      * @param mixed $notifiable
-     * @return \Illuminate\Notifications\Messages\MailMessage
+     * @return MailMessage
      */
     public function toMail($notifiable)
     {
         return (new MailMessage())
-            ->line('The introduction to the notification.')
-            ->action('Notification Action', 'https://laravel.com')
-            ->line('Thank you for using our application!');
+            ->markdown('emails.projects.created', [
+                'project' => $this->project
+            ])
+            ->subject('A new project created');
     }
 
     /**

@@ -346,6 +346,17 @@ class StudentAssignmentRepository extends BaseRepository implements
     /**
      * @return int
      */
+    public function totalStudentAssignmentsWhereStatusIsSubmitted(): int
+    {
+        return $this->model
+            ::query()
+            ->where('status', StudentAssignment::STATUS_SUBMITTED)
+            ->count();
+    }
+
+    /**
+     * @return int
+     */
     public function totalStudentAssignmentsWhereStatusIsEvaluated(): int
     {
         return $this->model

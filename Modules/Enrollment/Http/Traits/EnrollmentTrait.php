@@ -5,11 +5,14 @@ namespace Modules\Enrollment\Http\Traits;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Excel;
 use Maatwebsite\Excel\Validators\ValidationException;
 use Modules\AssignmentTag\Entities\Tag;
+use Modules\Enrollment\Emails\PackageEnrollmentCreated;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Exports\EnrollmentExport;
 use Modules\Enrollment\Http\Requests\EnrollmentCsvImportRequest;
@@ -269,6 +272,10 @@ trait EnrollmentTrait
                 $enrollment->id
             )
         ]);
+
+        Mail::to($enrollment->fresh()->student->email)->queue(
+            new PackageEnrollmentCreated($enrollment->fresh())
+        );
     }
 
     /**

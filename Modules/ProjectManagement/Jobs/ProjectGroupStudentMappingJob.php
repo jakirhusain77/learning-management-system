@@ -10,7 +10,11 @@ use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\Client\Response;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Mail;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
+use Modules\ProjectManagement\Emails\ProjectCreated;
+use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 
 class ProjectGroupStudentMappingJob implements ShouldQueue
@@ -21,26 +25,18 @@ class ProjectGroupStudentMappingJob implements ShouldQueue
         SerializesModels,
         kanboardTrait;
 
-    private int $courseId;
-    private int $batchId;
-    private int $groupId;
-    private EnrollmentRepositoryInterface $enrollmentRepo;
-
     /**
      * Create a new job instance.
      *
      * @return void
      */
     public function __construct(
-        int $courseId,
-        int $batchId,
-        int $groupId,
-        EnrollmentRepositoryInterface $enrollmentRepo
+        private int $courseId,
+        private int $batchId,
+        private Project $project,
+        private int $groupId,
+        private EnrollmentRepositoryInterface $enrollmentRepo
     ) {
-        $this->courseId = $courseId;
-        $this->batchId = $batchId;
-        $this->groupId = $groupId;
-        $this->enrollmentRepo = $enrollmentRepo;
     }
 
     public function handle(): void
@@ -59,13 +55,16 @@ class ProjectGroupStudentMappingJob implements ShouldQueue
                     'role' => 'app-user',
                     'password' => 'lsmentoradmin'
                 ]);
+                $kanboardId = $createUserResponse->json('result');
                 $enrollment->student->update([
-                    'kanboard_id' => $createUserResponse->json('result')
+                    'kanboard_id' => $kanboardId
                 ]);
 
-                $this->addToGroup(
-                    $this->groupId,
-                    $createUserResponse->json('result')
+                $this->addUserToGroup($kanboardId, $enrollment);
+            } else {
+                $this->addUserToGroup(
+                    $enrollment->student->kanboard_id,
+                    $enrollment
                 );
             }
         });
@@ -80,5 +79,21 @@ class ProjectGroupStudentMappingJob implements ShouldQueue
     public function addToGroup($groupId, $userId): PromiseInterface|Response
     {
         return $this->addGroupMember($groupId, $userId);
+    }
+
+    /**
+     * @param int $kanboardId
+     * @param $enrollment
+     * @return void
+     * @throws RequestException
+     */
+    private function addUserToGroup(int $kanboardId, $enrollment): void
+    {
+        $this->addToGroup($this->groupId, $kanboardId);
+
+        // send Email to Student
+        Mail::to($enrollment->student->email)->send(
+            new ProjectCreated($this->project)
+        );
     }
 }

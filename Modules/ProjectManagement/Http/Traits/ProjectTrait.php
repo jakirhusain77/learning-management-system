@@ -42,7 +42,7 @@ trait ProjectTrait
                     'project_id' => $project->fresh()->id,
                     'mentor_id' => $mentor['id']
                 ]);
-                $mentor->notify(new MentorAddedToProject());
+                $mentor->notify(new MentorAddedToProject($project->fresh()));
             });
         }
     }
