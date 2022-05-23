@@ -1,5 +1,6 @@
 <?php
 
+use Modules\Course\Http\Controllers\CourseController;
 use Modules\LawSikho\Http\Controllers\LawSikhoController;
 
 Route::middleware(['json.response'])
@@ -9,4 +10,14 @@ Route::middleware(['json.response'])
             LawSikhoController::class,
             'add_student'
         ])->name('lawsikho.add_student');
+
+        Route::post('add-course', [
+           CourseController::class,
+            'store'
+        ])->name('lawsikho.add_course');
+
+        Route::put('course_update/{course}', [
+            CourseController::class,
+             'update'
+         ])->name('lawsikho.update_course');
     });

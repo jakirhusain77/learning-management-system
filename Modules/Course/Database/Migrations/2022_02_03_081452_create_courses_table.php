@@ -57,6 +57,7 @@ class CreateCoursesTable extends Migration
             $table->tinyInteger('course_type')->default(Course::SIMPLE_COURSE);
             $table
                 ->foreignId('created_by')
+                ->nullable()
                 ->constrained('users', 'id')
                 ->cascadeOnDelete();
             $table
