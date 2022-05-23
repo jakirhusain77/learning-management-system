@@ -86,7 +86,11 @@ trait CourseTrait
      */
     public function createCourse($request)
     {
-        $request->request->add(['created_by' => auth()->user()->id]);
+        if(auth()->user()){
+            $request->request->add(['created_by' => auth()->user()->id]);
+        } else{
+            $request->request->add(['created_by' => null]);
+        }
         return DB::transaction(function () use ($request) {
             $course = $this->courseRepo->create(
                 $request->only([
@@ -132,7 +136,11 @@ trait CourseTrait
      */
     public function updateCourse($request, Course $course): void
     {
-        $request->request->add(['updated_by' => auth()->user()->id]);
+        if(auth()->user()){
+            $request->request->add(['updated_by' => auth()->user()->id]);
+        } else{
+            $request->request->add(['updated_by' => null]);
+        }
         DB::transaction(function () use ($course, $request) {
             $course->update(
                 $request->only(
