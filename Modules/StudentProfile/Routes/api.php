@@ -18,4 +18,23 @@ Route::middleware(['auth:student', 'json.response'])
             StudentProfileController::class,
             'getEnrollFormData'
         ])->name('student_profile.getEnrollFormData');
+
+        /** Check If Address */
+        Route::get('getIfAddress', [
+            StudentProfileController::class,
+            'getIfAddress'
+        ])->name('student_profile.getIfAddress');
+        Route::get('getAllCountry', [
+            StudentProfileController::class,
+            'getAllCountry'
+        ])->name('student_profile.getAllCountry');
+        Route::get('getAllState', [
+            StudentProfileController::class,
+            'getAllState'
+        ])->name('student_profile.getAllState');
+        Route::post('saveAddress', [
+            StudentProfileController::class,
+            'saveAddress'
+        ])->name('stduent_profile.saveAddress');
+        /** Check If Address */
     });
