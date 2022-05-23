@@ -4,10 +4,13 @@ namespace Modules\ProjectManagement\Http\Traits;
 
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\ProjectManagement\Entities\Project;
+use Modules\ProjectManagement\Http\Requests\Tasks\StoreCourseCompletionTaskRequest;
 use Modules\ProjectManagement\Http\Requests\Tasks\StoreTaskCommentRequest;
 use Modules\ProjectManagement\Http\Requests\Tasks\StoreTaskFileRequest;
 use Modules\ProjectManagement\Http\Requests\Tasks\UpdateTaskColumnRequest;
+use Modules\ProjectManagement\Jobs\StudentTaskCreationJob;
 use Modules\ProjectManagement\Jobs\Tasks\SendEmailsToMentorsOnTaskCommentAdded;
 use Modules\ProjectManagement\Jobs\Tasks\SendEmailsToStudentsOnTaskCommentAdded;
 
@@ -24,10 +27,9 @@ trait ProjectTaskTrait
      */
     public function changeTaskColumn(
         UpdateTaskColumnRequest $request,
-        Project                 $project,
-                                $taskId
-    ): JsonResponse
-    {
+        Project $project,
+        $taskId
+    ): JsonResponse {
         $this->moveTaskPosition(
             $taskId,
             $project->kan_project_id,
@@ -63,10 +65,9 @@ trait ProjectTaskTrait
      */
     public function storeComment(
         StoreTaskCommentRequest $request,
-        Project                 $project,
-                                $taskId
-    ): JsonResponse
-    {
+        Project $project,
+        $taskId
+    ): JsonResponse {
         try {
             $task = $this->getTask($taskId)->json('result');
         } catch (RequestException $e) {
@@ -94,6 +95,24 @@ trait ProjectTaskTrait
     }
 
     /**
+     * @param Project $project
+     * @param $task
+     * @return void
+     */
+    private function sendEmailsToMentorsAndStudentsOnTaskCommentAddition(
+        Project $project,
+        $task
+    ): void {
+        SendEmailsToMentorsOnTaskCommentAdded::dispatchIf(
+            $project->mentors()->count() > 0,
+            $project,
+            $task
+        );
+
+        SendEmailsToStudentsOnTaskCommentAdded::dispatch($project, $task);
+    }
+
+    /**
      * @param StoreTaskFileRequest $request
      * @param Project $project
      * @param $taskId
@@ -101,10 +120,9 @@ trait ProjectTaskTrait
      */
     public function storeTaskFile(
         StoreTaskFileRequest $request,
-        Project              $project,
-                             $taskId
-    ): JsonResponse
-    {
+        Project $project,
+        $taskId
+    ): JsonResponse {
         try {
             $response = $this->createTaskFile(
                 $project->kan_project_id,
@@ -170,22 +188,48 @@ trait ProjectTaskTrait
     }
 
     /**
-     * @param Project $project
-     * @param $task
-     * @return void
+     * @param StoreCourseCompletionTaskRequest $request
+     * @param Enrollment $enrollment
+     * @return JsonResponse
      */
-    private function sendEmailsToMentorsAndStudentsOnTaskCommentAddition(
-        Project $project,
-                $task
-    ): void
-    {
+    public function storeCourseCompletionTask(
+        StoreCourseCompletionTaskRequest $request,
+        Enrollment $enrollment
+    ): JsonResponse {
+        $project = $this->projectRepository->projectWithSpecificCourseAndBatch(
+            $enrollment->course_id,
+            $enrollment->batch_id
+        );
+        if ($project === null) {
+            return apiResponse('', 'Project dose not exists', 'error', 404);
+        }
 
-        SendEmailsToMentorsOnTaskCommentAdded::dispatchIf(
-            $project->mentors()->count() > 0,
-            $project,
-            $task
+        if ($request->has('attachment')) {
+            $request->request->add([
+                'fileName' => $request->file('attachment')
+                    ?->getClientOriginalName(),
+                'fileContent' => base64_encode(
+                    $request->file('attachment')?->getContent()
+                )
+            ]);
+        }
+
+        $request['student_ids'] = [$enrollment->student->kanboard_id];
+
+        $request->request->add([
+            'creator_id' => auth()->user()->kanboard_id,
+            'project_id' => $project->kan_project_id
+        ]);
+
+        StudentTaskCreationJob::dispatch(
+            $request->except(['attachment']),
+            $project
         );
 
-        SendEmailsToStudentsOnTaskCommentAdded::dispatch($project, $task);
+        return apiResponse(
+            '',
+            'Task creation started successfully',
+            statusCode: 201
+        );
     }
 }

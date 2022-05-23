@@ -6,6 +6,7 @@ use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\Topic\Database\factories\TopicDocDetailFactory;
 
 class TopicDocDetail extends Model
@@ -41,5 +42,13 @@ class TopicDocDetail extends Model
     public function topic(): BelongsTo
     {
         return $this->belongsTo(Topic::class);
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function studentAssignmentVideoMapping(): HasMany
+    {
+        return $this->hasMany(StudentAssignmentVideoMapping::class,'topic_doc_details_id');
     }
 }

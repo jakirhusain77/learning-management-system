@@ -117,4 +117,12 @@ class Assignment extends Model
     {
         return $this->belongsTo(User::class, 'updated_by');
     }
+
+    /**
+     * @return HasMany
+     */
+    public function studentAssignmentVideoMapping(): HasMany
+    {
+        return $this->hasMany(StudentAssignmentVideoMapping::class,'assignment_id');
+    }
 }
