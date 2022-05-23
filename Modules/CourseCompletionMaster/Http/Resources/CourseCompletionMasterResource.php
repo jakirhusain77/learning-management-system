@@ -53,15 +53,12 @@ class CourseCompletionMasterResource extends JsonResource
             ),
             'course' => $this->course->only(['id', 'course_name']),
             'batch' => $this->batch?->only(['id', 'batch_date']),
-            'is_project_available' =>
-                app(
-                    ProjectRepository::class
-                )->projectWithSpecificCourseAndBatch(
-                    $this->course_id,
-                    $this->batch_id
-                ) !== null
-                    ? 'A'
-                    : 'N',
+            'project_id' => app(
+                ProjectRepository::class
+            )->projectWithSpecificCourseAndBatch(
+                $this->course_id,
+                $this->batch_id
+            )?->id,
             'mcq_valid' => $this->mcqValid($this->passing_criteria) ?? 'N',
             'written_done_by_student' => app(
                 CourseCompletionMasterController::class
