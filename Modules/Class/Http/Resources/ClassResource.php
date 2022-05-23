@@ -21,7 +21,6 @@ class ClassResource extends JsonResource
                 Arr::except(parent::toArray($request), [
                     'created_at',
                     'updated_at',
-                    'created_by',
                     'updated_by',
                 ])
             ),
