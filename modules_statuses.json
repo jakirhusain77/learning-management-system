@@ -44,5 +44,6 @@
     "StudentClasses": true,
     "StudentTasks": true,
     "StudentNotifications": true,
-    "LawSikho": true
+    "LawSikho": true,
+    "Forum": true
 }

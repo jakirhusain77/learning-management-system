@@ -52,6 +52,7 @@ class CourseCompletionMasterResource extends JsonResource
                 'what_are_you_doing_currently'
             ),
             'course' => $this->course->only(['id', 'course_name']),
+            'batch' => $this->batch?->only(['id', 'batch_date']),
             'is_project_available' =>
                 app(
                     ProjectRepository::class
