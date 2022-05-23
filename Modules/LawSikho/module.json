@@ -1,0 +1,13 @@
+{
+    "name": "LawSikho",
+    "alias": "lawsikho",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\LawSikho\\Providers\\LawSikhoServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}
