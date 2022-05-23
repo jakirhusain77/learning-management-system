@@ -12,6 +12,7 @@ use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Result\Entities\CourseFeaturedAssignmentMapping;
 use Modules\Result\Entities\Result;
 use Modules\StudentAssignment\Entities\StudentAssignment;
+use Modules\Topic\Entities\StudentAssignmentVideoMapping;
 use Modules\Topic\Entities\TopicDocDetail;
 
 class AssignmentsDetailsResource extends JsonResource
@@ -38,7 +39,7 @@ class AssignmentsDetailsResource extends JsonResource
                 $this->submit_counter,
                 $this->submission_last_date
             ),
-            'all_videos' => $this->getAllVideo($this->assignment->topic->id,$this->enrollment->course->id),
+            'all_videos' => $this->getAllVideo($this->assignment->topic->id,$this->enrollment->student_id,$this->assignment->id),
             'assignment_tag' => $this->getTags($this->assignment->tags),
             'assignment_topic' => $this->assignment->topic->id,
             'assignment_type' => $this->assignment->assignment_type,
@@ -100,7 +101,7 @@ class AssignmentsDetailsResource extends JsonResource
     }
 
 
-     private function getAllVideo($topic_id){
+     private function getAllVideo($topic_id,$student_id,$assignment_id){
             
         $datas = TopicDocDetail::query()
                     ->where('topic_id',$topic_id)
@@ -108,12 +109,24 @@ class AssignmentsDetailsResource extends JsonResource
        $data = null;
 
         foreach($datas as $key => $val){
-            $data[$key]['vComment'] = 'Comment vComment';
-            $data[$key]['vRating'] = 2;
-            $data[$key]['vedioRatingDone'] = 'Y';
             $data[$key]['video_link'] = $val['link'];
             $data[$key]['video_title'] = $val['title'];
-        }      
+
+            $video_data = StudentAssignmentVideoMapping::query()
+                            ->where('topic_doc_details_id',$val['id'])
+                            ->where('assignment_id',$assignment_id)
+                            ->where('student_id',$student_id)
+                            ->first();
+            if($video_data){
+                $data[$key]['vComment'] = $video_data['comment'];
+                $data[$key]['vRating'] = $video_data['rating'];
+                $data[$key]['vedioRatingDone'] = 'Y';
+            } else {
+                $data[$key]['vedioRatingDone'] = 'N';
+            }
+
+
+        } 
       return $data;
 
     }
