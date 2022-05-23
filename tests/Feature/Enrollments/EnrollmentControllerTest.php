@@ -39,37 +39,6 @@ class EnrollmentControllerTest extends TestCase
     /**
      * @test
      */
-    public function itChecksThatListsAllEnrollmentsInPaginateWayOnlyContainsActiveEnrollments(): void
-    {
-        Sanctum::actingAs(User::factory()->create());
-        Enrollment::factory()
-            ->count(3)
-            ->create();
-        Enrollment::factory()
-            ->count(2)
-            ->create(['status' => Enrollment::PENDING]);
-        $response = $this->get(route('enrollments.index'));
-        $response->assertOk();
-        $response->assertJsonCount(3, 'data');
-        $this->assertNotNull($response->json('meta.total'));
-        $this->assertEquals(3, $response->json('meta.total'));
-        $this->assertEquals(
-            Enrollment::ACTIVE,
-            $response->json('data.0.status')
-        );
-        $this->assertEquals(
-            Enrollment::ACTIVE,
-            $response->json('data.1.status')
-        );
-        $this->assertEquals(
-            Enrollment::ACTIVE,
-            $response->json('data.2.status')
-        );
-    }
-
-    /**
-     * @test
-     */
     public function itGivesBackSingleEnrollment(): void
     {
         Sanctum::actingAs(User::factory()->create());

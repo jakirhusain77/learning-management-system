@@ -41,7 +41,6 @@ class EnrollmentRepository extends BaseRepository implements
     {
         return $this->model
             ::query()
-            ->where('status', Enrollment::ACTIVE)
             ->when(
                 !is_null(request('course_batch_id')),
                 fn(Builder $builder) => $builder->whereIn(
