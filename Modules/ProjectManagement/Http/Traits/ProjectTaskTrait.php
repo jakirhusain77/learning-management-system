@@ -8,6 +8,8 @@ use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Http\Requests\Tasks\StoreTaskCommentRequest;
 use Modules\ProjectManagement\Http\Requests\Tasks\StoreTaskFileRequest;
 use Modules\ProjectManagement\Http\Requests\Tasks\UpdateTaskColumnRequest;
+use Modules\ProjectManagement\Jobs\Tasks\SendEmailsToMentorsOnTaskCommentAdded;
+use Modules\ProjectManagement\Jobs\Tasks\SendEmailsToStudentsOnTaskCommentAdded;
 
 trait ProjectTaskTrait
 {
@@ -22,9 +24,10 @@ trait ProjectTaskTrait
      */
     public function changeTaskColumn(
         UpdateTaskColumnRequest $request,
-        Project $project,
-        $taskId
-    ): JsonResponse {
+        Project                 $project,
+                                $taskId
+    ): JsonResponse
+    {
         $this->moveTaskPosition(
             $taskId,
             $project->kan_project_id,
@@ -57,17 +60,35 @@ trait ProjectTaskTrait
      * @param Project $project
      * @param $taskId
      * @return JsonResponse
-     * @throws RequestException
      */
     public function storeComment(
         StoreTaskCommentRequest $request,
-        Project $project,
-        $taskId
-    ): JsonResponse {
-        $this->createComment(
-            $taskId,
-            auth()->user()->kanboard_id,
-            $request->get('content')
+        Project                 $project,
+                                $taskId
+    ): JsonResponse
+    {
+        try {
+            $task = $this->getTask($taskId)->json('result');
+        } catch (RequestException $e) {
+            return apiResponse('', 'kanboard getTask api is giving error', 500);
+        }
+        try {
+            $this->createComment(
+                $taskId,
+                auth()->user()->kanboard_id,
+                $request->get('content')
+            );
+        } catch (RequestException $e) {
+            return apiResponse(
+                '',
+                'kanboard createComment api is giving error',
+                500
+            );
+        }
+
+        $this->sendEmailsToMentorsAndStudentsOnTaskCommentAddition(
+            $project,
+            $task
         );
         return apiResponse('', 'Comment created successfully');
     }
@@ -80,9 +101,10 @@ trait ProjectTaskTrait
      */
     public function storeTaskFile(
         StoreTaskFileRequest $request,
-        Project $project,
-        $taskId
-    ): JsonResponse {
+        Project              $project,
+                             $taskId
+    ): JsonResponse
+    {
         try {
             $response = $this->createTaskFile(
                 $project->kan_project_id,
@@ -145,5 +167,25 @@ trait ProjectTaskTrait
             );
         }
         return apiResponse('', 'Task file deleted successfully');
+    }
+
+    /**
+     * @param Project $project
+     * @param $task
+     * @return void
+     */
+    private function sendEmailsToMentorsAndStudentsOnTaskCommentAddition(
+        Project $project,
+                $task
+    ): void
+    {
+
+        SendEmailsToMentorsOnTaskCommentAdded::dispatchIf(
+            $project->mentors()->count() > 0,
+            $project,
+            $task
+        );
+
+        SendEmailsToStudentsOnTaskCommentAdded::dispatch($project, $task);
     }
 }
