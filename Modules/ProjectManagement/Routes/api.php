@@ -23,6 +23,11 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'store'
         ])->name('projects.tasks.store');
 
+        Route::post('/projects/course-completion-master/{enrollment}/tasks', [
+            ProjectTaskController::class,
+            'storeCourseCompletionTask'
+        ])->name('projects.course-completion-master.tasks.store');
+
         Route::post('/projects/{project}/tasks/{id}', [
             ProjectTaskController::class,
             'update'
