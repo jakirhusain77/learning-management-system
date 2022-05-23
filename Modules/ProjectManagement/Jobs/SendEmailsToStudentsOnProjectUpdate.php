@@ -43,8 +43,7 @@ class SendEmailsToStudentsOnProjectUpdate implements ShouldQueue
         );
         if ($students->count() > 0) {
             $students->map(function ($student) {
-                sleep(1);
-                Mail::to($student['email'])->queue(
+                Mail::to($student['email'])->send(
                     new ProjectUpdated($this->project)
                 );
             });
