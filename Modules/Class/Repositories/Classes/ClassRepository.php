@@ -307,4 +307,69 @@ class ClassRepository extends BaseRepository implements
             ->latest();
     }
 
+    /**
+    * @param array|string[] $columns
+    * @param array $relations
+    * @return mixed
+    */
+    public function getCancelledClass(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed{
+        return $this->searchQuery($relations)
+                    ->WhereHas(
+                        'classes',
+                        fn(Builder $builder) => $builder->where('status', Classes::OF)
+                    )
+                    ->count();
+    }
+
+
+    /**
+    * @param array|string[] $columns
+    * @param array $relations
+    * @return mixed
+    */
+    public function getUpcomingClass(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed{
+        return $this->searchQuery($relations)
+        ->where(
+                'class_start',
+                '>=',
+                date('Y-m-d H:i:s')
+                
+            )
+        ->WhereHas(
+            'classes',
+            fn(Builder $builder) => $builder->where('status', Classes::ONN)
+        )
+        ->count();
+    }
+
+
+    /**
+    * @param array|string[] $columns
+    * @param array $relations
+    * @return mixed
+    */
+    public function getCompletedClass(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed{
+        return $this->searchQuery($relations)
+        ->where(
+            'class_start',
+            '<',
+            date('Y-m-d H:i:s')
+            
+        )
+        ->WhereHas(
+            'classes',
+            fn(Builder $builder) => $builder->where('status', Classes::ONN)
+        )
+        ->count();
+    }
+
 }

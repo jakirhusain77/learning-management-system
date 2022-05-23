@@ -31,7 +31,8 @@ class ClassResource extends JsonResource
             "packages" => ClassPackageResource::collection($this->classPackage),
             "expert" => ClassExpertResource::collection($this->classExpert),
             "host" => ClassHostResource::collection($this->classHost),
-            "topic_and_type" => ClassTopicAndTypeResource::collection($this->classTopicAndType)
+            "topic_and_type" => ClassTopicAndTypeResource::collection($this->classTopicAndType),
+            "created_by" => $this->creator->only(['id','full_name'])
         ];
     }
 }
