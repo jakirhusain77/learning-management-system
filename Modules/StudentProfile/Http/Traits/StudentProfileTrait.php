@@ -3,8 +3,11 @@
 namespace Modules\StudentProfile\Http\Traits;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Modules\Country\Entities\Country;
 use Modules\Enrollment\Entities\EnrollmentQuestion;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
+use Modules\State\Entities\State;
 use Modules\Student\Entities\Student;
 use Modules\StudentProfile\Entities\KnowAboutLawsikhoQuestion;
 use Modules\StudentProfile\Entities\KnowAboutLawsikhoStudentAnswer;
@@ -142,6 +145,104 @@ trait StudentProfileTrait
                 'error'=> "Profile Not Found" 
             ];
         }
+        return $res;
+    }
+
+    public function getIfAddress()
+    {
+        $logged_student = Student::where([
+            'address' => null,
+            'pin_code' => null,
+            'country' => null,
+            'city' => null,
+            'state' => null,
+            'id' => auth('student')->user()->id
+        ])->first();
+
+        if($logged_student){
+            $res = [
+                'data' => true,
+                'error'=> null,
+                'status' => 1,
+            ];
+        } else{
+            $res = [
+                'data' => null,
+                'error' => 'Address filled up',
+                'status' => 1
+            ];
+        }
+        return $res;
+    }
+
+    public function getAllCountry()
+    {
+        $countries = Country::all();
+
+        $country_array = [];
+
+        foreach($countries as $data){
+            array_push($country_array, $data->common_name);
+        }
+        
+        if($countries){
+            $res = [
+                'data' => $country_array,
+                'error'=> null,
+                'status' => 1,
+            ];
+        } else{
+            $res = [
+                'data' => null,
+                'error' => 'No Countries Found',
+                'status' => 1
+            ];
+        }
+        return $res;
+    }
+
+    public function getAllState()
+    {
+        $states = State::all();
+
+        $state_array = [];
+
+        foreach($states as $data){
+            array_push($state_array, $data->name);
+        }
+        
+        if($states){
+            $res = [
+                'data' => $state_array,
+                'error'=> null,
+                'status' => 1,
+            ];
+        } else{
+            $res = [
+                'data' => null,
+                'error' => 'No States Found',
+                'status' => 1
+            ];
+        }
+        return $res;
+    }
+
+    public function saveAddress(Request $request)
+    {
+        $student = Student::find(auth('student')->user()->id);
+        
+        $student->address = $request->address;
+        $student->country = $request->country;
+        $student->city = $request->city;
+        $student->state = $request->state ? $request->state : null;
+        $student->pin_code = $request->pin_code;
+        $student->save();
+
+        $res = [
+            'data' => true,
+            'error' => null,
+            'status' => 1
+        ];
         return $res;
     }
 
