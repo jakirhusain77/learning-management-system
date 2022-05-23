@@ -43,5 +43,6 @@
     "StudentFrontendEnrollment": true,
     "StudentClasses": true,
     "StudentTasks": true,
-    "StudentNotifications": true
+    "StudentNotifications": true,
+    "LawSikho": true
 }
