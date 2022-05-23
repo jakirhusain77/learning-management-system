@@ -24,6 +24,7 @@ use Modules\Class\Http\Resources\ClassParticipantsResource;
 use Modules\Class\Http\Resources\ClassResource;
 use Modules\Class\Http\Resources\ZoomResource;
 use Modules\Class\Http\Traits\ClassTrait;
+use Modules\Class\Jobs\ClassMailJob;
 use Modules\Enrollment\Entities\Enrollment;
 
 class ClassController extends Controller
@@ -35,7 +36,14 @@ class ClassController extends Controller
     */
     public function index(): mixed
     {
-        return ClassOccurranceDateResource::collection($this->classRepo->allWithSearch());
+        return ClassOccurranceDateResource::collection($this->classRepo->allWithSearch())
+            ->additional([
+                    'meta' => [
+                        'cancel_class' => $this->classRepo->getCancelledClass(),
+                        'upcoming_class' => $this->classRepo->getUpcomingClass(),
+                        'completed_class' => $this->classRepo->getCompletedClass()
+                    ]
+                ]);
     }
 
     /**
@@ -169,6 +177,7 @@ class ClassController extends Controller
                                 $participants->student_id = $student['student_id'];
                                 $participants->class_occurrance_date_id = $occurrence->id;
                                 $participants->zoom_meetng_id = $zoom_meet_det['id'];
+                                $participants->classDate = date('Y-m-d H:i:s', strtotime($val['start_time']));
                                 $participants->zoom_user_id = $request->zoom_account_id;
                                 $participants->save();
                                 }
@@ -187,6 +196,7 @@ class ClassController extends Controller
                                 $participants->student_id = $student['student_id'];
                                 $participants->class_occurrance_date_id = $occurrence->id;
                                 $participants->zoom_meetng_id = $zoom_meet_det['id'];
+                                $participants->classDate = date('Y-m-d H:i:s', strtotime($val['start_time']));
                                 $participants->zoom_user_id = $request->zoom_account_id;
                                 $participants->save();
                             }
@@ -218,6 +228,7 @@ class ClassController extends Controller
                                 $participants->student_id = $student['student_id'];
                                 $participants->class_occurrance_date_id = $occurrence->id;
                                 $participants->zoom_meetng_id = $zoom_meet_det['id'];
+                                $participants->classDate = date('Y-m-d H:i:s', strtotime($zoom_meet_det['start_time']));
                                 $participants->zoom_user_id = $request->zoom_account_id;
                                 $participants->save();
                             }
@@ -236,6 +247,7 @@ class ClassController extends Controller
                             $participants->student_id = $student['student_id'];
                             $participants->class_occurrance_date_id = $occurrence->id;
                             $participants->zoom_meetng_id = $zoom_meet_det['id'];
+                            $participants->classDate = date('Y-m-d H:i:s', strtotime($zoom_meet_det['start_time']));
                             $participants->zoom_user_id = $request->zoom_account_id;
                             $participants->save();
                         }
@@ -298,6 +310,54 @@ class ClassController extends Controller
             return $class;
            
         });
+
+
+
+        // if(isset($class->id)){
+
+        //     $hrs =  'Hrs:' . intval($class->durations / 60);
+        //     $mins = 'Min:' . $class->durations % 60;
+
+
+        //     $experts = ClassExpert::query()
+        //                     ->where('class_id',$class->id)
+        //                     ->get();
+        //     $hosts = ClassHost::query()
+        //                     ->where('class_id',$class->id)
+        //                     ->get();
+        //     $typeTopic = ClassTopicAndType::query()
+        //                     ->where('class_id',$class->id)
+        //                     ->get();
+
+
+
+        //     $mail_content = "
+        //         Hello All <br>
+        //         <p>
+        //             <b>Class Details:</b> <br>
+        //             Class Name: {$class->class_name} <br>
+        //             Expert Name: {$exNames} <br>
+        //             Host Name: {$hoNames} <br>
+        //             Start Time: " . date('d-m-Y, H:i:s', strtotime()) . " <br>
+        //             Topic & Type: " .implode(',',$noti_ty_to).  " <br>
+        //             Durations: $hrs  $mins <br>
+        //             $linkdin
+        //             Reading: {$class->recommended_reading} <br>
+        //         </p>
+        //         <p>
+        //         <b>ZOOM Details:</b> <br>
+        //             Meeting Id: {$zoomRecord['zoom_id']} <br>
+        //             Join Link: <a href='{$zoomRecord['zoom_join_url']}'>{$zoomRecord['zoom_join_url']}</a> <br>
+        //             Join Password: {$zoomRecord['zoom_password']} <br>
+        //         </p>
+        //     ";
+
+        //     if($class->id){
+        //         ClassMailJob::dispatch($class->id, $text);   
+        //     } else{
+        //         return apiResponse([], 'No Record Found');
+        //     }
+        // }
         
         return apiResponse(
             $class,
