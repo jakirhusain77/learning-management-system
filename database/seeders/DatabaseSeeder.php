@@ -64,7 +64,8 @@ class DatabaseSeeder extends Seeder
             NotificationCommentSeeder::class,
             EnrollmentCSVReportSeeder::class,
             ProjectCategorySeeder::class,
-            ProjectSeeder::class
+            ProjectSeeder::class,
+            StudentAssignmentVideoMappingSeeder::class
         ]);
     }
 }
