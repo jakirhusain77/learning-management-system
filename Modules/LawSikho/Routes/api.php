@@ -5,8 +5,8 @@ use Modules\LawSikho\Http\Controllers\LawSikhoController;
 Route::middleware(['json.response'])
     ->prefix('v1')
     ->group(function () {
-        Route::get('/student-profile', [
+        Route::post('/add-student', [
             LawSikhoController::class,
-            'index'
+            'add_student'
         ])->name('lawsikho.add_student');
     });

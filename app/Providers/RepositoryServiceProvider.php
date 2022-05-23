@@ -138,6 +138,8 @@ use Modules\User\Repositories\Interfaces\JobRoleMappingRepositoryInterface;
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 use Modules\User\Repositories\RepositoryClasses\JobRoleMappingRepository;
 use Modules\User\Repositories\RepositoryClasses\UserRepository;
+use Modules\LawSikho\Repositories\Classes\StudentRepository as LawSikhoStudentRepository;
+use Modules\LawSikho\Repositories\Interfaces\StudentRepositoryInterface as LawSikhoStudentRepositoryInterface;
 
 class RepositoryServiceProvider extends ServiceProvider
 {
@@ -414,10 +416,15 @@ class RepositoryServiceProvider extends ServiceProvider
             StudentFrontendEnrollmentRepositoryInterface::class,
             StudentFrontendEnrollmentRepository::class
         );
-
+        
         $this->app->bind(
             StudentNotificationsRepositoryInterface::class,
             StudentNotificationsRepository::class
+        );
+
+        $this->app->bind(
+            LawSikhoStudentRepositoryInterface::class,
+            LawSikhoStudentRepository::class
         );
     }
 
