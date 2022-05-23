@@ -8,8 +8,12 @@ use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Modules\ProjectManagement\Emails\Tasks\TaskCreated;
+use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
+use Modules\ProjectManagement\Jobs\Tasks\SendEmailsToMentorsOnTaskCreation;
 
 class StudentTaskCreationJob implements ShouldQueue
 {
@@ -24,7 +28,7 @@ class StudentTaskCreationJob implements ShouldQueue
      *
      * @return void
      */
-    public function __construct(protected array $data)
+    public function __construct(protected array $data, private Project $project)
     {
     }
 
@@ -39,6 +43,8 @@ class StudentTaskCreationJob implements ShouldQueue
         foreach ($this->data['student_ids'] as $student) {
             $this->data['owner_id'] = $student;
             $response = $this->createTask($this->data);
+            $user = $this->getUser($student)->json('result');
+            Mail::to($user['email'])->send(new TaskCreated($this->data));
             if (array_key_exists('fileName', $this->data)) {
                 $this->createTaskFile(
                     $this->data['project_id'],
@@ -48,5 +54,11 @@ class StudentTaskCreationJob implements ShouldQueue
                 );
             }
         }
+
+        SendEmailsToMentorsOnTaskCreation::dispatchIf(
+            $this->project->mentors()->count() > 0,
+            $this->project,
+            $this->data
+        );
     }
 }

@@ -12,6 +12,7 @@ use Modules\ProjectManagement\Http\Requests\Tasks\UpdateProjectTaskRequest;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\ProjectManagement\Http\Traits\ProjectTaskTrait;
 use Modules\ProjectManagement\Jobs\StudentTaskCreationJob;
+use Modules\ProjectManagement\Jobs\Tasks\SendEmailsToMentorsOnTaskCreation;
 use Modules\ProjectManagement\Repositories\Interfaces\ProjectTaskStudentFilesRepositoryInterface;
 
 class ProjectTaskController extends Controller
@@ -169,8 +170,10 @@ class ProjectTaskController extends Controller
                 'project_id' => $project->kan_project_id
             ]);
 
-            StudentTaskCreationJob::dispatch($request->except(['attachment']));
-
+            StudentTaskCreationJob::dispatch(
+                $request->except(['attachment']),
+                $project
+            );
             return apiResponse(
                 '',
                 'Task creation started successfully',
@@ -202,7 +205,10 @@ class ProjectTaskController extends Controller
                 'project_id' => $project->kan_project_id
             ]);
 
-            StudentTaskCreationJob::dispatch($request->except(['attachment']));
+            StudentTaskCreationJob::dispatch(
+                $request->except(['attachment']),
+                $project
+            );
 
             return apiResponse(
                 '',
