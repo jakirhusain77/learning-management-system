@@ -3,10 +3,8 @@
 namespace Modules\StudentFrontendEnrollment\Http\Controllers;
 
 use Arr;
-use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Http;
 use Modules\Enrollment\Entities\Enrollment;
@@ -21,12 +19,17 @@ class TaskController extends Controller
 
     public function index(Enrollment $enrollment)
     {
-        $project = Project::where('course_id', $enrollment->course_id)->where('batch_id', $enrollment->batch_id)->first();
-        if($project){
-            try{
-                return $this->getAllTasks($project->kan_project_id, "assignee:".$enrollment->student->kanboard_id)->json();
-            }
-            catch (RequestException $e) {
+        $project = Project::query()
+            ->where('course_id', $enrollment->course_id)
+            ->where('batch_id', $enrollment->batch_id)
+            ->first();
+        if ($project) {
+            try {
+                return $this->getAllTasks(
+                    $project->kan_project_id,
+                    'assignee:' . $enrollment->student->kanboard_id
+                )->json();
+            } catch (RequestException $e) {
                 return apiResponse(
                     '',
                     'kanboard getAllTasks api is not working',
@@ -41,13 +44,30 @@ class TaskController extends Controller
      * @param Project $project
      * @param $taskId
      * @return JsonResponse
-     * @throws RequestException
      */
     public function show(Project $project, $taskId): JsonResponse
     {
-        $response = $this->getTask($taskId)->json('result');
-        $comments = $this->getAllComments($taskId)->json('result');
-        
+        try {
+            $response = $this->getTask($taskId)->json('result');
+        } catch (RequestException $e) {
+            return apiResponse(
+                '',
+                'kanboard getTask api is not working',
+                'error',
+                500
+            );
+        }
+        try {
+            $comments = $this->getAllComments($taskId)->json('result');
+        } catch (RequestException $e) {
+            return apiResponse(
+                '',
+                'kanboard getAllComments api is not working',
+                'error',
+                500
+            );
+        }
+
         $params = [
             'jsonrpc' => '2.0',
             'method' => 'getAllTaskFiles',
