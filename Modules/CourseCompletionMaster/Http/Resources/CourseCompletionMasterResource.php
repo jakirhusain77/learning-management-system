@@ -51,7 +51,7 @@ class CourseCompletionMasterResource extends JsonResource
                 'phone',
                 'what_are_you_doing_currently'
             ),
-            'course' => $this->course->only('course_name'),
+            'course' => $this->course->only(['id', 'course_name']),
             'is_project_available' =>
                 app(
                     ProjectRepository::class
