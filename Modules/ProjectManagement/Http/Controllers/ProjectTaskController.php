@@ -12,7 +12,7 @@ use Modules\ProjectManagement\Http\Requests\Tasks\UpdateProjectTaskRequest;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\ProjectManagement\Http\Traits\ProjectTaskTrait;
 use Modules\ProjectManagement\Jobs\StudentTaskCreationJob;
-use Modules\ProjectManagement\Jobs\Tasks\SendEmailsToMentorsOnTaskCreation;
+use Modules\ProjectManagement\Repositories\Interfaces\ProjectRepositoryInterface;
 use Modules\ProjectManagement\Repositories\Interfaces\ProjectTaskStudentFilesRepositoryInterface;
 
 class ProjectTaskController extends Controller
@@ -20,7 +20,8 @@ class ProjectTaskController extends Controller
     use kanboardTrait, ProjectTaskTrait;
 
     public function __construct(
-        protected ProjectTaskStudentFilesRepositoryInterface $projectTaskStudentFilesRepo
+        protected ProjectTaskStudentFilesRepositoryInterface $projectTaskStudentFilesRepo,
+        protected ProjectRepositoryInterface $projectRepository
     ) {
     }
 

@@ -8,11 +8,8 @@ use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Mail;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
-use Modules\ProjectManagement\Emails\ProjectUpdated;
 use Modules\ProjectManagement\Entities\Project;
-use Modules\ProjectManagement\Entities\ProjectMentor;
 use Modules\ProjectManagement\Http\Requests\StoreProjectRequest;
 use Modules\ProjectManagement\Http\Requests\UpdateProjectRequest;
 use Modules\ProjectManagement\Http\Resources\ProjectResource;
@@ -31,24 +28,13 @@ class ProjectManagementController extends Controller
 {
     use kanboardTrait, DispatchesJobs, ProjectTrait;
 
-    private ProjectRepositoryInterface $projectRepo;
-    private ProjectCategoryRepositoryInterface $projectCategoryRepo;
-    private UserRepositoryInterface $userRepo;
-    private EnrollmentRepositoryInterface $enrollmentRepo;
-    private ProjectMentorRepositoryInterface $projectMentorRepo;
-
     public function __construct(
-        ProjectRepositoryInterface $projectRepo,
-        ProjectCategoryRepositoryInterface $projectCategoryRepo,
-        UserRepositoryInterface $userRepo,
-        EnrollmentRepositoryInterface $enrollmentRepo,
-        ProjectMentorRepositoryInterface $projectMentorRepo
+        private ProjectRepositoryInterface $projectRepo,
+        private ProjectCategoryRepositoryInterface $projectCategoryRepo,
+        private UserRepositoryInterface $userRepo,
+        private EnrollmentRepositoryInterface $enrollmentRepo,
+        private ProjectMentorRepositoryInterface $projectMentorRepo
     ) {
-        $this->projectRepo = $projectRepo;
-        $this->projectCategoryRepo = $projectCategoryRepo;
-        $this->userRepo = $userRepo;
-        $this->enrollmentRepo = $enrollmentRepo;
-        $this->projectMentorRepo = $projectMentorRepo;
     }
 
     /**
