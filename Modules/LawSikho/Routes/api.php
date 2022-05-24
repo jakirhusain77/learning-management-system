@@ -27,4 +27,8 @@ Route::middleware(['json.response'])
              LawSikhoController::class,
              'course_category'
          ])->name('lawsikho.course_category');
+         Route::get('written-assignment-course', [
+             LawSikhoController::class,
+             'written_assignment_course'
+         ])->name('lawsikho.written_assignment_course');
     });
