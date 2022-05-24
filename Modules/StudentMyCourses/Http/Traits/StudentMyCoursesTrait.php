@@ -322,9 +322,9 @@ trait StudentMyCoursesTrait
             });
         }  
 
-        $request->validate([
-            'file' => 'required|mimes:pdf,doc,docx|max:2048',
-        ]);
+        // $request->validate([
+        //     'file' => 'required|mimes:pdf,doc,docx|max:2048',
+        // ]);
         $path=$request->file('file')->store('public/uploads');
         $studentFileName = str_replace('public/uploads/','',$path);
         
