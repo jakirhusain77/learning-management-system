@@ -358,6 +358,7 @@ trait StudentMyCoursesTrait
 
 
             $submit = DB::transaction(function () use ($studentAssignment,$studentFileName,$passign_criteria) {
+                $plag =null;
                 if($studentAssignment->assignment['plagiarism'] == 1){
                     //Unicheck Related code will go here. for now coding with static data : Mayukh
                     $uniCheckResult = 1 ; //static data
@@ -421,10 +422,11 @@ trait StudentMyCoursesTrait
                     );
                     $result = $this->resultRepo->create($postArr1);
                 }
-                if($studentAssignment->results->count() <= 0){
+
+                if($studentAssignment->results->count() == 1){
                     if($passign_criteria){
                         if($studentAssignment->assignment->assignment_type == Assignment::TYPE_SUBJECTIVE){
-                            for($i = 0 ; $i < $passign_criteria[0]->perSubMarks ; $i++){
+                            for($i = 0 ; $i < $studentAssignment->number_of_exercises ; $i++){
                                 $resultScoreArray = [
                                     'result_id' => $result->id,
                                     'serial_number' => $i+1,
@@ -436,7 +438,7 @@ trait StudentMyCoursesTrait
                         }
 
                         if($studentAssignment->assignment->assignment_type == Assignment::TYPE_WRITTEN){
-                            for($i = 0 ; $i < $studentAssignment->submit_counter ; $i++){
+                            for($i = 0 ; $i < $studentAssignment->number_of_exercises ; $i++){
                                 $resultScoreArray = [
                                     'result_id' => $result->id,
                                     'serial_number' => $i+1,
@@ -447,7 +449,7 @@ trait StudentMyCoursesTrait
                         }
 
                     } else {
-                        for($i = 0 ; $i < $studentAssignment->submit_counter ; $i++){
+                        for($i = 0 ; $i < $studentAssignment->number_of_exercises ; $i++){
                             $resultScoreArray = [
                                 'result_id' => $result->id,
                                 'serial_number' => $i+1,
