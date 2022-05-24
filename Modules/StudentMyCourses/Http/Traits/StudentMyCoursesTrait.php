@@ -351,84 +351,89 @@ trait StudentMyCoursesTrait
             $data['fileData']['raw_name'] = $studentFileName;
 
 
-            if($studentAssignment->assignment['plagiarism'] == 1){
-                //Unicheck Related code will go here. for now coding with static data : Mayukh
-                $uniCheckResult = 1 ; //static data
-                if($uniCheckResult == 1){
+            $submit = DB::transaction(function () use ($studentAssignment,$studentFileName) {
+                if($studentAssignment->assignment['plagiarism'] == 1){
+                    //Unicheck Related code will go here. for now coding with static data : Mayukh
+                    $uniCheckResult = 1 ; //static data
+                    if($uniCheckResult == 1){
 
-                    $data['plag']['msg'] = "success";
-                    $data['plag']['status'] = 1;
+                        $plag['msg'] = "success";
+                        $plag['status'] = 1;
 
-                    $pragPer = $uniCheckResult['pragPar'] ?? null;
-                    $pragReference = $uniCheckResult['pragref_file'] ?? null;
-                    $unicheck_details = $uniCheckResult['unicheck_details'] ?? null;
-                    $unicheck_file_details = $uniCheckResult['unicheck_file_details'] ?? null;
-                    $unicheck_check_details = $uniCheckResult['unicheck_check_details'] ?? null;
+                        $pragPer = $uniCheckResult['pragPar'] ?? null;
+                        $pragReference = $uniCheckResult['pragref_file'] ?? null;
+                        $unicheck_details = $uniCheckResult['unicheck_details'] ?? null;
+                        $unicheck_file_details = $uniCheckResult['unicheck_file_details'] ?? null;
+                        $unicheck_check_details = $uniCheckResult['unicheck_check_details'] ?? null;
 
+                        $postArr1 = array(
+                            'student_id' => auth()->user()->id,
+                            'assignment_id' => $studentAssignment->id,
+                            'plagiarism_result' => $pragPer,
+                            'plagiarism_result_file' => $pragReference,
+                            'submitted_date' => date('Y-m-d H:i:s', time()),
+                            'submitted_file' => $studentFileName,
+                            'unicheck_details' => $unicheck_details,
+                            'unicheck_file_details' => $unicheck_file_details,
+                            'unicheck_check_details' => $unicheck_check_details,
+                            'is_email_sent' => 0,
+                            'status' => Result::ACTIVE,
+                            'evaluator_id' => $studentAssignment->enrollment->course['default_evaluator_id'], //02-04-2020
+                            'bootcamp_id' => $studentAssignment->enrollment['bootcamp_id'],
+                        );
+
+                        $result = $this->resultRepo->create($postArr1);
+                    } 
+                    // elseif ($uniCheckResult == 2) {
+                    //     // $msg = $resValUnicheck['msg'];
+                    //     // $stuMsg = $resValUnicheck['msgFrStudent'];
+                    //     // $fileNamewthExtnsn = $resValUnicheck['fileName'];
+                    //     // $senEmailToAdmin = $this->sendEmailtToAdminAboutUnicheck($msg, $enrollment_no, $assignment_code, $fileNamewthExtnsn);
+                    //     $res = [
+                    //         'status' => 1,
+                    //         'msg' => '$stuMsg'
+                    //     ];
+                    // } else {
+                    //     // $msg = $resValUnicheck['msg'];
+                    //     // $fileNamewthExtnsn = $resValUnicheck['fileName'];
+                    //     // $senEmailToAdmin = $this->sendEmailtToAdminAboutUnicheck($msg, $enrollment_no, $assignment_code, $fileNamewthExtnsn);
+                    //     $res = [
+                    //         'status' => 1,
+                    //         'msg' => 'some technical issue occured. Please try after some time!'
+                    //     ];
+                    // }
+                } else {
                     $postArr1 = array(
                         'student_id' => auth()->user()->id,
                         'assignment_id' => $studentAssignment->id,
-                        'plagiarism_result' => $pragPer,
-                        'plagiarism_result_file' => $pragReference,
                         'submitted_date' => date('Y-m-d H:i:s', time()),
                         'submitted_file' => $studentFileName,
-                        'unicheck_details' => $unicheck_details,
-                        'unicheck_file_details' => $unicheck_file_details,
-                        'unicheck_check_details' => $unicheck_check_details,
                         'is_email_sent' => 0,
                         'status' => Result::ACTIVE,
                         'evaluator_id' => $studentAssignment->enrollment->course['default_evaluator_id'], //02-04-2020
                         'bootcamp_id' => $studentAssignment->enrollment['bootcamp_id'],
                     );
-
                     $result = $this->resultRepo->create($postArr1);
-                } 
-                // elseif ($uniCheckResult == 2) {
-                //     // $msg = $resValUnicheck['msg'];
-                //     // $stuMsg = $resValUnicheck['msgFrStudent'];
-                //     // $fileNamewthExtnsn = $resValUnicheck['fileName'];
-                //     // $senEmailToAdmin = $this->sendEmailtToAdminAboutUnicheck($msg, $enrollment_no, $assignment_code, $fileNamewthExtnsn);
-                //     $res = [
-                //         'status' => 1,
-                //         'msg' => '$stuMsg'
-                //     ];
-                // } else {
-                //     // $msg = $resValUnicheck['msg'];
-                //     // $fileNamewthExtnsn = $resValUnicheck['fileName'];
-                //     // $senEmailToAdmin = $this->sendEmailtToAdminAboutUnicheck($msg, $enrollment_no, $assignment_code, $fileNamewthExtnsn);
-                //     $res = [
-                //         'status' => 1,
-                //         'msg' => 'some technical issue occured. Please try after some time!'
-                //     ];
-                // }
-            } else {
-                $postArr1 = array(
-                    'student_id' => auth()->user()->id,
-                    'assignment_id' => $studentAssignment->id,
-                    'submitted_date' => date('Y-m-d H:i:s', time()),
-                    'submitted_file' => $studentFileName,
-                    'is_email_sent' => 0,
-                    'status' => Result::ACTIVE,
-                    'evaluator_id' => $studentAssignment->enrollment->course['default_evaluator_id'], //02-04-2020
-                    'bootcamp_id' => $studentAssignment->enrollment['bootcamp_id'],
-                );
-                $result = $this->resultRepo->create($postArr1);
-            }
+                }
 
-            if (isset($result)) {
-                $arrUpdateAssignment = array(
-                    'status' => StudentAssignment::STATUS_SUBMITTED,
-                    'submit_counter' => $studentAssignment->submit_counter - 1,
-                    'updated_at' => date('Y-m-d H:i:s')
-                );
-                $this->studentAssignmentRepo->update($studentAssignment->id,$arrUpdateAssignment);
-            }
+                if (isset($result)) {
+                    $arrUpdateAssignment = array(
+                        'status' => StudentAssignment::STATUS_SUBMITTED,
+                        'submit_counter' => $studentAssignment->submit_counter - 1,
+                        'updated_at' => date('Y-m-d H:i:s')
+                    );
+                    $this->studentAssignmentRepo->update($studentAssignment->id,$arrUpdateAssignment);
+                }
 
+                return $plag;
+            });
+            $data['plag'] = $submit;
 
-            return  $res = [
-                'data' => $data,
-                'status' => 1
-            ];
+            
+                return  $res = [
+                    'data' => $data,
+                    'status' => 1
+                ];
         }
     }
 
