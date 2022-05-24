@@ -265,6 +265,7 @@ class AssignmentsDetailsResource extends JsonResource
         $datas=null;
         foreach($data as $val){
             $datas = $val['resubmission_feedback'];
+            break;
         }
         return $datas;
     }
