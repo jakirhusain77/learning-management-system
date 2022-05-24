@@ -285,6 +285,7 @@ trait StudentMyCoursesTrait
     public function submitAssignment(Request $request, StudentAssignment $studentAssignment)
     {  
         $countEnroll = $countPackage = 0;
+        $data['plag'] = null;
 
         if($request->enrollment_id){
             $countEnroll = $this->assignmentCSATFormRepo->checkIfDuplicate(
@@ -342,10 +343,10 @@ trait StudentMyCoursesTrait
             $data['fileData']['client_name'] = $_FILES['uploadfile']['name'];
             // $data['fileData']['file_ext'] = $_FILES['uploadfile']['name'];
             $data['fileData']['file_name'] = $studentFileName;
-            $data['fileData']['file_path'] = $path;
+            $data['fileData']['file_path'] = '/'.$path;
             $data['fileData']['file_size'] = $_FILES['uploadfile']['size'];
             $data['fileData']['file_type'] = $_FILES['uploadfile']['type'];
-            $data['fileData']['full_path'] = $path;
+            $data['fileData']['full_path'] = '/'.$path;
             $data['fileData']['orig_name'] = $_FILES['uploadfile']['name'];
             $data['fileData']['raw_name'] = $studentFileName;
 
@@ -417,9 +418,9 @@ trait StudentMyCoursesTrait
                 $arrUpdateAssignment = array(
                     'status' => StudentAssignment::STATUS_SUBMITTED,
                     'submit_counter' => $studentAssignment->submit_counter - 1,
-                    'updated_at	' => date('Y-m-d', time())
+                    'updated_at' => date('Y-m-d', time())
                 );
-                $updateStudent =$this->resultRepo->update($studentAssignment->id,$arrUpdateAssignment);
+                $this->studentAssignmentRepo->update($studentAssignment->id,$arrUpdateAssignment);
             }
 
 
