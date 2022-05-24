@@ -377,7 +377,7 @@ trait StudentMyCoursesTrait
             } else {
                 $postArr1 = array(
                     'student_id' => auth()->user()->id,
-                    'assign_id' => $studentAssignment->id,
+                    'assignment_id' => $studentAssignment->id,
                     'submitted_date' => date('Y-m-d H:i:s', time()),
                     'submitted_file' => $studentFileName,
                     'is_email_sent' => 0,
