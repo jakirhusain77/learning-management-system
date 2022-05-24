@@ -25,7 +25,7 @@ class CreateStudentAssignmentsTable extends Migration
                 ->constrained()
                 ->cascadeOnDelete();
             $table->date('submission_last_date')->nullable();
-            $table->integer('submit_counter')->default(0);
+            $table->integer('submit_counter')->default(4);
             $table
                 ->integer('status')
                 ->default(StudentAssignment::STATUS_ACTIVE);

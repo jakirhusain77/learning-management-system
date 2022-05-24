@@ -235,6 +235,7 @@ trait StudentAssignmentTrait
         $studentAssignment = $this->studentAssignmentRepo->create([
             'enrollment_id' => $enrollmentId,
             'assignment_id' => $assignmentId,
+            'submit_counter' => 4,
             'submission_last_date' => $request['submission_last_date'],
             'number_of_exercises' => $request['number_of_exercises'],
             'created_by' => $request['created_by']
