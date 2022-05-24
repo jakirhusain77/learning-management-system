@@ -260,11 +260,11 @@ class AssignmentsDetailsResource extends JsonResource
                     ->where('assignment_id',$student_assignment_id)
                     ->where('student_id',$student_id)
                     ->latest()
-                    ->get('feedback_to_student')
+                    ->get('resubmission_feedback')
                     ->toArray();
         $datas=null;
         foreach($data as $val){
-            $datas = $val['feedback_to_student'];
+            $datas = $val['resubmission_feedback'];
         }
         return $datas;
     }
