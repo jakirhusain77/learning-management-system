@@ -6,11 +6,12 @@ use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Modules\Course\Entities\Course;
+use Modules\LawSikho\Http\Traits\CourseTrait;
 use Modules\LawSikho\Http\Traits\StudentTrait;
 
 class LawSikhoController extends Controller
 {
-    use StudentTrait;
+    use StudentTrait, CourseTrait;
 
     public function update_course(Course $course)
     {

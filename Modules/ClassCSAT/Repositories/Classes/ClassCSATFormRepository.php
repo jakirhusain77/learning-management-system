@@ -96,13 +96,12 @@ ClassCSATFormRepositoryInterface
                                     'classCourse',
                                     fn(Builder $query) => $query->whereHas(
                                         'classCourseBatch',
-                                        fn(Builder $qeury) => $query->whereHas(
+                                        fn(Builder $query) => $query->whereHas(
                                             'batch',
                                             fn(Builder $query) => $query->where(
                                                 'batch_date',
                                                 'LIKE',
                                                 '%' . request('search') . '%'
-    
                                             )
                                         )
                                     )
@@ -112,9 +111,9 @@ ClassCSATFormRepositoryInterface
                         ->orWhereHas(
                             'class_occurance_date',
                             fn(Builder $query) => $query->whereRelation(
-                                'class_name',
+                                'classes',
                                 'id',
-                                request('class_id')
+                                request('search')
                             )
                         );
                 })
