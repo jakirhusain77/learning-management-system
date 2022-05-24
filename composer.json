@@ -56,7 +56,8 @@
         },
         "files": [
             "app/Helpers/functions.php",
-            "app/Overrides/Resource.php"
+            "app/Overrides/Resource.php",
+            "app/Helpers/notification.php"
         ]
     },
     "autoload-dev": {
