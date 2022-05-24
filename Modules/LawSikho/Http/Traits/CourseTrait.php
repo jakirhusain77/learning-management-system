@@ -6,6 +6,7 @@ use DB;
 use Hash;
 use Illuminate\Http\JsonResponse;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
+use Modules\CourseCategory\Entities\CourseCategory;
 use Modules\LawSikho\Repositories\Interfaces\StudentRepositoryInterface;
 use Str;
 use Throwable;
@@ -21,7 +22,8 @@ trait CourseTrait
 
     public function course_category()
     {
-        return 'ok';
+        $course_categories = CourseCategory::all('id', 'category_name', 'status');
+        return $course_categories;
     }
 
 }
