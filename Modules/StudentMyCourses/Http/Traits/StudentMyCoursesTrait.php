@@ -289,8 +289,6 @@ trait StudentMyCoursesTrait
     public function submitAssignment(Request $request, StudentAssignment $studentAssignment)
     {  
         $passign_criteria = json_decode($studentAssignment->enrollment->passing_criteria);
-        return $studentAssignment->assignment->assignment_type;
-        return $passign_criteria[0]->perSubMarks;
 
         $countEnroll = $countPackage = 0;
         $data['plag'] = null;
@@ -423,42 +421,42 @@ trait StudentMyCoursesTrait
                     );
                     $result = $this->resultRepo->create($postArr1);
                 }
-
-                if($passign_criteria){
-                    if($studentAssignment->assignment->assignment_type == Assignment::TYPE_SUBJECTIVE){
-                        for($i = 0 ; $i < $passign_criteria[0]->perSubMarks ; $i++){
-                            $resultScoreArray = [
-                                'result_id' => $result->id,
-                                'serial_number' => $i+1,
-                                'full_marks' => $passign_criteria[0]->perSubMarks 
-                            ];
-                            $this->resultExerciseRepo->create($resultScoreArray);
-                            
+                if($studentAssignment->results->count() <= 0){
+                    if($passign_criteria){
+                        if($studentAssignment->assignment->assignment_type == Assignment::TYPE_SUBJECTIVE){
+                            for($i = 0 ; $i < $passign_criteria[0]->perSubMarks ; $i++){
+                                $resultScoreArray = [
+                                    'result_id' => $result->id,
+                                    'serial_number' => $i+1,
+                                    'full_marks' => $passign_criteria[0]->perSubMarks 
+                                ];
+                                $this->resultExerciseRepo->create($resultScoreArray);
+                                
+                            }
                         }
-                    }
 
-                    if($studentAssignment->assignment->assignment_type == Assignment::TYPE_WRITTEN){
+                        if($studentAssignment->assignment->assignment_type == Assignment::TYPE_WRITTEN){
+                            for($i = 0 ; $i < $studentAssignment->submit_counter ; $i++){
+                                $resultScoreArray = [
+                                    'result_id' => $result->id,
+                                    'serial_number' => $i+1,
+                                    'full_marks' => $passign_criteria[0]->perWriMarkrs 
+                                ];
+                                $this->resultExerciseRepo->create($resultScoreArray);
+                            }
+                        }
+
+                    } else {
                         for($i = 0 ; $i < $studentAssignment->submit_counter ; $i++){
                             $resultScoreArray = [
                                 'result_id' => $result->id,
                                 'serial_number' => $i+1,
-                                'full_marks' => $passign_criteria[0]->perWriMarkrs 
+                                'full_marks' => 10 
                             ];
                             $this->resultExerciseRepo->create($resultScoreArray);
                         }
                     }
-
-                } else {
-                    for($i = 0 ; $i < $studentAssignment->submit_counter ; $i++){
-                        $resultScoreArray = [
-                            'result_id' => $result->id,
-                            'serial_number' => $i+1,
-                            'full_marks' => 10 
-                        ];
-                        $this->resultExerciseRepo->create($resultScoreArray);
-                    }
                 }
-
 
                 if (isset($result)) {
                     $arrUpdateAssignment = array(
