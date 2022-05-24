@@ -423,7 +423,6 @@ trait StudentMyCoursesTrait
                     $result = $this->resultRepo->create($postArr1);
                 }
 
-                if($studentAssignment->results->count() == 1){
                     if($passign_criteria){
                         if($studentAssignment->assignment->assignment_type == Assignment::TYPE_SUBJECTIVE){
                             for($i = 0 ; $i < $studentAssignment->number_of_exercises ; $i++){
@@ -458,7 +457,6 @@ trait StudentMyCoursesTrait
                             $this->resultExerciseRepo->create($resultScoreArray);
                         }
                     }
-                }
 
                 if (isset($result)) {
                     $arrUpdateAssignment = array(
