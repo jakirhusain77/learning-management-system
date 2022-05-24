@@ -382,24 +382,25 @@ trait StudentMyCoursesTrait
                     );
 
                     $result = $this->resultRepo->create($postArr1);
-                } elseif ($uniCheckResult == 2) {
-                    // $msg = $resValUnicheck['msg'];
-                    // $stuMsg = $resValUnicheck['msgFrStudent'];
-                    // $fileNamewthExtnsn = $resValUnicheck['fileName'];
-                    // $senEmailToAdmin = $this->sendEmailtToAdminAboutUnicheck($msg, $enrollment_no, $assignment_code, $fileNamewthExtnsn);
-                    $res = [
-                        'status' => 1,
-                        'msg' => '$stuMsg'
-                    ];
-                } else {
-                    // $msg = $resValUnicheck['msg'];
-                    // $fileNamewthExtnsn = $resValUnicheck['fileName'];
-                    // $senEmailToAdmin = $this->sendEmailtToAdminAboutUnicheck($msg, $enrollment_no, $assignment_code, $fileNamewthExtnsn);
-                    $res = [
-                        'status' => 1,
-                        'msg' => 'some technical issue occured. Please try after some time!'
-                    ];
-                }
+                } 
+                // elseif ($uniCheckResult == 2) {
+                //     // $msg = $resValUnicheck['msg'];
+                //     // $stuMsg = $resValUnicheck['msgFrStudent'];
+                //     // $fileNamewthExtnsn = $resValUnicheck['fileName'];
+                //     // $senEmailToAdmin = $this->sendEmailtToAdminAboutUnicheck($msg, $enrollment_no, $assignment_code, $fileNamewthExtnsn);
+                //     $res = [
+                //         'status' => 1,
+                //         'msg' => '$stuMsg'
+                //     ];
+                // } else {
+                //     // $msg = $resValUnicheck['msg'];
+                //     // $fileNamewthExtnsn = $resValUnicheck['fileName'];
+                //     // $senEmailToAdmin = $this->sendEmailtToAdminAboutUnicheck($msg, $enrollment_no, $assignment_code, $fileNamewthExtnsn);
+                //     $res = [
+                //         'status' => 1,
+                //         'msg' => 'some technical issue occured. Please try after some time!'
+                //     ];
+                // }
             } else {
                 $postArr1 = array(
                     'student_id' => auth()->user()->id,
@@ -418,7 +419,7 @@ trait StudentMyCoursesTrait
                 $arrUpdateAssignment = array(
                     'status' => StudentAssignment::STATUS_SUBMITTED,
                     'submit_counter' => $studentAssignment->submit_counter - 1,
-                    'updated_at' => date('Y-m-d', time())
+                    'updated_at' => date('Y-m-d H:i:s')
                 );
                 $this->studentAssignmentRepo->update($studentAssignment->id,$arrUpdateAssignment);
             }
