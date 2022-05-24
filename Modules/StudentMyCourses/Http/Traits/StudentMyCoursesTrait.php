@@ -21,6 +21,7 @@ use Modules\Result\Http\Resources\ResultResource;
 use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Resources\StudentAssignmentResource;
+use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
 use Modules\StudentDashboard\Http\Resources\CourseForAssignmentSubmissionResource;
 use Modules\StudentDashboard\Http\Resources\LatestAssignmentResource;
 use Modules\StudentDashboard\Http\Resources\PackageCourseCountResource;
@@ -35,6 +36,7 @@ use PhpParser\Node\Stmt\Return_;
 trait StudentMyCoursesTrait
 {
     private EnrollmentRepositoryInterface $enrollmentRepo;
+    private StudentAssignmentRepositoryInterface $studentAssignmentRepo;
     private ResultRepositoryInterface $resultRepo;
     private PackageRepositoryInterface $packageRepo;
     private StudentMyCoursesRepositoryInterface $studentMyCoursesRepo;
@@ -44,6 +46,7 @@ trait StudentMyCoursesTrait
 
     public function __construct(
         ResultRepositoryInterface $resultRepo,
+        StudentAssignmentRepositoryInterface $studentAssignmentRepo,
         EnrollmentRepositoryInterface $enrollmentRepo,
         StudentMyCoursesRepositoryInterface $studentMyCoursesRepo,
         AssignmentCSATFormRepositoryInterface $assignmentCSATFormRepo,
@@ -58,6 +61,7 @@ trait StudentMyCoursesTrait
         $this->assignmentCSATFormReasonsRepo = $assignmentCSATFormReasonsRepo;
         $this->assignmentCSATFormReasonsMappingRepo = $assignmentCSATFormReasonsMappingRepo;
         $this->packageRepo = $packageRepo;
+        $this->studentAssignmentRepo = $studentAssignmentRepo;
         
     }
 
@@ -279,14 +283,7 @@ trait StudentMyCoursesTrait
     }
 
     public function submitAssignment(Request $request, StudentAssignment $studentAssignment)
-    {        
-        // $path=$request->file('uploadfile')->store('public/uploads');
-        // $studentFileName = str_replace('public/uploads/','',$path);
-
-        // return $studentFileName;
-
-        // return $_FILES['uploadfile'];
-
+    {  
         $countEnroll = $countPackage = 0;
 
         if($request->enrollment_id){
@@ -328,11 +325,6 @@ trait StudentMyCoursesTrait
                 }
             });
         }  
-
-        // $request->validate([
-        //     'file' => 'required|mimes:pdf,doc,docx|max:2048',
-        // ]);
-
         if ($_FILES['uploadfile']['name'] != "") {
             if ($_FILES['uploadfile']['size'] > 10000000) {
                 $status = 1;
@@ -345,16 +337,27 @@ trait StudentMyCoursesTrait
                 $path=$request->file('uploadfile')->store('public/uploads');
                 $studentFileName = str_replace('public/uploads/','',$path);
             }
-        }
-
-
-        
-        
+        }        
         if($studentFileName){
+            $data['fileData']['client_name'] = $_FILES['uploadfile']['name'];
+            // $data['fileData']['file_ext'] = $_FILES['uploadfile']['name'];
+            $data['fileData']['file_name'] = $studentFileName;
+            $data['fileData']['file_path'] = $path;
+            $data['fileData']['file_size'] = $_FILES['uploadfile']['size'];
+            $data['fileData']['file_type'] = $_FILES['uploadfile']['type'];
+            $data['fileData']['full_path'] = $path;
+            $data['fileData']['orig_name'] = $_FILES['uploadfile']['name'];
+            $data['fileData']['raw_name'] = $studentFileName;
+
+
             if($studentAssignment->assignment['plagiarism'] == 1){
                 //Unicheck Related code will go here. for now coding with static data : Mayukh
                 $uniCheckResult = 1 ; //static data
                 if($uniCheckResult == 1){
+
+                    $data['plag']['msg'] = "success";
+                    $data['plag']['status'] = 1;
+
                     $pragPer = $uniCheckResult['pragPar'] ?? null;
                     $pragReference = $uniCheckResult['pragref_file'] ?? null;
                     $unicheck_details = $uniCheckResult['unicheck_details'] ?? null;
@@ -410,19 +413,20 @@ trait StudentMyCoursesTrait
                 $result = $this->resultRepo->create($postArr1);
             }
 
-            return $result;
-
             if (isset($result)) {
                 $arrUpdateAssignment = array(
-                    'is_assignment_submitted' => 'Y',
-                    'is_new_assignment' => 'N',
-                    'resubmit_counter' => $studentAssignment->submit_counter - 1,
-                    'modified_date' => date('Y-m-d', time())
+                    'status' => StudentAssignment::STATUS_SUBMITTED,
+                    'submit_counter' => $studentAssignment->submit_counter - 1,
+                    'updated_at	' => date('Y-m-d', time())
                 );
-                $updateStudent = $this->CI->student_course_batch_assignement_model->edit($arrUpdateAssignment, $assignmentId);
+                $updateStudent =$this->resultRepo->update($studentAssignment->id,$arrUpdateAssignment);
             }
 
-            
+
+            return  $res = [
+                'data' => $data,
+                'status' => 1
+            ];
         }
     }
 
