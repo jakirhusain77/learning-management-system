@@ -129,6 +129,14 @@ class User extends Authenticatable
     /**
      * @return HasMany
      */
+    public function classes(): HasMany
+    {
+        return $this->hasMany(Course::class, 'created_by');
+    }
+
+    /**
+     * @return HasMany
+     */
     public function job_roles(): HasMany
     {
         return $this->hasMany(UserJobRoleMapping::class, 'user_id');
