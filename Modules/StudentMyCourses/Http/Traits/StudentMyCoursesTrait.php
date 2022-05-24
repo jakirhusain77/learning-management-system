@@ -324,7 +324,7 @@ trait StudentMyCoursesTrait
                         
                     ]);
 
-                foreach($request->selectedOrderIds as $val){
+                foreach(explode(',',$request->selectedOrderIds) as $val){
                     $this->assignmentCSATFormReasonsMappingRepo->create([
                             'csat_id' => $csat->id,
                             'reason_id' => $val
