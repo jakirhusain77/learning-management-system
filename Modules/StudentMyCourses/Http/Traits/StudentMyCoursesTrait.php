@@ -18,6 +18,7 @@ use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\Package\Repositories\Interfaces\PackageRepositoryInterface;
 use Modules\Result\Entities\Result;
 use Modules\Result\Http\Resources\ResultResource;
+use Modules\Result\Repositories\Interfaces\ResultExerciseScoreRepositoryInterface;
 use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Resources\StudentAssignmentResource;
@@ -38,6 +39,7 @@ trait StudentMyCoursesTrait
     private EnrollmentRepositoryInterface $enrollmentRepo;
     private StudentAssignmentRepositoryInterface $studentAssignmentRepo;
     private ResultRepositoryInterface $resultRepo;
+    private ResultExerciseScoreRepositoryInterface $resultExerciseRepo;
     private PackageRepositoryInterface $packageRepo;
     private StudentMyCoursesRepositoryInterface $studentMyCoursesRepo;
     private AssignmentCSATFormRepositoryInterface $assignmentCSATFormRepo;
@@ -46,6 +48,7 @@ trait StudentMyCoursesTrait
 
     public function __construct(
         ResultRepositoryInterface $resultRepo,
+        ResultExerciseScoreRepositoryInterface $resultExerciseRepo,
         StudentAssignmentRepositoryInterface $studentAssignmentRepo,
         EnrollmentRepositoryInterface $enrollmentRepo,
         StudentMyCoursesRepositoryInterface $studentMyCoursesRepo,
@@ -62,6 +65,7 @@ trait StudentMyCoursesTrait
         $this->assignmentCSATFormReasonsMappingRepo = $assignmentCSATFormReasonsMappingRepo;
         $this->packageRepo = $packageRepo;
         $this->studentAssignmentRepo = $studentAssignmentRepo;
+        $this->resultExerciseRepo = $resultExerciseRepo;
         
     }
 
@@ -284,6 +288,8 @@ trait StudentMyCoursesTrait
 
     public function submitAssignment(Request $request, StudentAssignment $studentAssignment)
     {  
+        $passign_criteria = json_decode($studentAssignment->enrollment->passing_criteria);
+
         $countEnroll = $countPackage = 0;
         $data['plag'] = null;
 
@@ -351,7 +357,7 @@ trait StudentMyCoursesTrait
             $data['fileData']['raw_name'] = $studentFileName;
 
 
-            $submit = DB::transaction(function () use ($studentAssignment,$studentFileName) {
+            $submit = DB::transaction(function () use ($studentAssignment,$studentFileName,$passign_criteria) {
                 if($studentAssignment->assignment['plagiarism'] == 1){
                     //Unicheck Related code will go here. for now coding with static data : Mayukh
                     $uniCheckResult = 1 ; //static data
@@ -414,6 +420,42 @@ trait StudentMyCoursesTrait
                         'bootcamp_id' => $studentAssignment->enrollment['bootcamp_id'],
                     );
                     $result = $this->resultRepo->create($postArr1);
+                }
+                if($studentAssignment->results->count() <= 0){
+                    if($passign_criteria){
+                        if($studentAssignment->assignment->assignment_type == Assignment::TYPE_SUBJECTIVE){
+                            for($i = 0 ; $i < $passign_criteria[0]->perSubMarks ; $i++){
+                                $resultScoreArray = [
+                                    'result_id' => $result->id,
+                                    'serial_number' => $i+1,
+                                    'full_marks' => $passign_criteria[0]->perSubMarks 
+                                ];
+                                $this->resultExerciseRepo->create($resultScoreArray);
+                                
+                            }
+                        }
+
+                        if($studentAssignment->assignment->assignment_type == Assignment::TYPE_WRITTEN){
+                            for($i = 0 ; $i < $studentAssignment->submit_counter ; $i++){
+                                $resultScoreArray = [
+                                    'result_id' => $result->id,
+                                    'serial_number' => $i+1,
+                                    'full_marks' => $passign_criteria[0]->perWriMarkrs 
+                                ];
+                                $this->resultExerciseRepo->create($resultScoreArray);
+                            }
+                        }
+
+                    } else {
+                        for($i = 0 ; $i < $studentAssignment->submit_counter ; $i++){
+                            $resultScoreArray = [
+                                'result_id' => $result->id,
+                                'serial_number' => $i+1,
+                                'full_marks' => 10 
+                            ];
+                            $this->resultExerciseRepo->create($resultScoreArray);
+                        }
+                    }
                 }
 
                 if (isset($result)) {
