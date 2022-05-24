@@ -280,6 +280,13 @@ trait StudentMyCoursesTrait
 
     public function submitAssignment(Request $request, StudentAssignment $studentAssignment)
     {        
+        // $path=$request->file('uploadfile')->store('public/uploads');
+        // $studentFileName = str_replace('public/uploads/','',$path);
+
+        // return $studentFileName;
+
+        // return $_FILES['uploadfile'];
+
         $countEnroll = $countPackage = 0;
 
         if($request->enrollment_id){
@@ -325,8 +332,23 @@ trait StudentMyCoursesTrait
         // $request->validate([
         //     'file' => 'required|mimes:pdf,doc,docx|max:2048',
         // ]);
-        $path=$request->file('file')->store('public/uploads');
-        $studentFileName = str_replace('public/uploads/','',$path);
+
+        if ($_FILES['uploadfile']['name'] != "") {
+            if ($_FILES['uploadfile']['size'] > 10000000) {
+                $status = 1;
+                $res = array(
+                    "status" => $status,
+                    "error" => "Not success! File size more than 10mb",
+                    "message" => ""
+                );
+            } else {
+                $path=$request->file('uploadfile')->store('public/uploads');
+                $studentFileName = str_replace('public/uploads/','',$path);
+            }
+        }
+
+
+        
         
         if($studentFileName){
             if($studentAssignment->assignment['plagiarism'] == 1){
