@@ -137,7 +137,7 @@ trait StudentProfileTrait
             'data' => $final_array,
             'error'=> null
         ];
-        
+
         return $res;
     }
 
@@ -228,7 +228,7 @@ trait StudentProfileTrait
         $student->country = $request->country;
         $student->city = $request->city;
         $student->state = $request->state ? $request->state : null;
-        $student->pin_code = $request->pin_code;
+        $student->pin_code = $request->zipcode;
         $student->save();
 
         $res = [
