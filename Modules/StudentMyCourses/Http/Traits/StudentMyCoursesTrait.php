@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Modules\Assignment\Entities\Assignment;
+use Modules\AssignmentCSAT\Entities\AssignmentCSATFormReasons;
+use Modules\AssignmentCSAT\Http\Resources\AssignmentCSATFormReasonsResources;
 use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormReasonsMappingRepositoryInterface;
 use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormReasonsRepositoryInterface;
 use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormRepositoryInterface;
@@ -252,6 +254,27 @@ trait StudentMyCoursesTrait
                 'error'=> "Assignments not found" ,
             ];
         }
+        return $res;
+    }
+
+    /**
+     * Display a listing of the resource.
+     * @return mixed
+     */
+    public function getCSATFormReason($parent_id): mixed
+    {
+        $parent = ($parent_id == 1 || $parent_id == 2) ? 1 : (($parent_id == 4 || $parent_id == 5) ? 14 : 8);
+
+        $res['data'] = AssignmentCSATFormReasons::query()
+                    ->select('id','question as resp')
+                    ->where('parent_id',$parent)
+                    ->get();
+
+        $res['question'] = AssignmentCSATFormReasons::query()
+                    ->where('id',$parent)
+                    ->first();
+        $res['error'] = null;
+        $res['status'] = 1;
         return $res;
     }
 
