@@ -270,7 +270,7 @@ trait StudentMyCoursesTrait
                     ->where('parent_id',$parent)
                     ->get();
 
-        $res['question'] = AssignmentCSATFormReasons::query()
+        $res['question'][] = AssignmentCSATFormReasons::query()
                     ->where('id',$parent)
                     ->first();
         $res['error'] = null;
