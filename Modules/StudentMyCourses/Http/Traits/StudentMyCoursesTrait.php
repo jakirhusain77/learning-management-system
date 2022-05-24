@@ -6,6 +6,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
 use Modules\Assignment\Entities\Assignment;
+use Modules\AssignmentCSAT\Entities\AssignmentCSATFormReasons;
+use Modules\AssignmentCSAT\Http\Resources\AssignmentCSATFormReasonsResources;
 use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormReasonsMappingRepositoryInterface;
 use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormReasonsRepositoryInterface;
 use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormRepositoryInterface;
@@ -19,6 +21,7 @@ use Modules\Result\Http\Resources\ResultResource;
 use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Resources\StudentAssignmentResource;
+use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
 use Modules\StudentDashboard\Http\Resources\CourseForAssignmentSubmissionResource;
 use Modules\StudentDashboard\Http\Resources\LatestAssignmentResource;
 use Modules\StudentDashboard\Http\Resources\PackageCourseCountResource;
@@ -33,6 +36,7 @@ use PhpParser\Node\Stmt\Return_;
 trait StudentMyCoursesTrait
 {
     private EnrollmentRepositoryInterface $enrollmentRepo;
+    private StudentAssignmentRepositoryInterface $studentAssignmentRepo;
     private ResultRepositoryInterface $resultRepo;
     private PackageRepositoryInterface $packageRepo;
     private StudentMyCoursesRepositoryInterface $studentMyCoursesRepo;
@@ -42,6 +46,7 @@ trait StudentMyCoursesTrait
 
     public function __construct(
         ResultRepositoryInterface $resultRepo,
+        StudentAssignmentRepositoryInterface $studentAssignmentRepo,
         EnrollmentRepositoryInterface $enrollmentRepo,
         StudentMyCoursesRepositoryInterface $studentMyCoursesRepo,
         AssignmentCSATFormRepositoryInterface $assignmentCSATFormRepo,
@@ -56,6 +61,7 @@ trait StudentMyCoursesTrait
         $this->assignmentCSATFormReasonsRepo = $assignmentCSATFormReasonsRepo;
         $this->assignmentCSATFormReasonsMappingRepo = $assignmentCSATFormReasonsMappingRepo;
         $this->packageRepo = $packageRepo;
+        $this->studentAssignmentRepo = $studentAssignmentRepo;
         
     }
 
@@ -255,9 +261,31 @@ trait StudentMyCoursesTrait
         return $res;
     }
 
+    /**
+     * Display a listing of the resource.
+     * @return mixed
+     */
+    public function getCSATFormReason($parent_id): mixed
+    {
+        $parent = ($parent_id == 1 || $parent_id == 2) ? 1 : (($parent_id == 4 || $parent_id == 5) ? 14 : 8);
+
+        $res['data'] = AssignmentCSATFormReasons::query()
+                    ->select('id','question as resp')
+                    ->where('parent_id',$parent)
+                    ->get();
+
+        $res['question'][] = AssignmentCSATFormReasons::query()
+                    ->where('id',$parent)
+                    ->first();
+        $res['error'] = null;
+        $res['status'] = 1;
+        return $res;
+    }
+
     public function submitAssignment(Request $request, StudentAssignment $studentAssignment)
-    {        
+    {  
         $countEnroll = $countPackage = 0;
+        $data['plag'] = null;
 
         if($request->enrollment_id){
             $countEnroll = $this->assignmentCSATFormRepo->checkIfDuplicate(
@@ -298,86 +326,114 @@ trait StudentMyCoursesTrait
                 }
             });
         }  
-
-        $request->validate([
-            'file' => 'required|mimes:pdf,doc,docx|max:2048',
-        ]);
-        $path=$request->file('file')->store('public/uploads');
-        $studentFileName = str_replace('public/uploads/','',$path);
-        
+        if ($_FILES['uploadfile']['name'] != "") {
+            if ($_FILES['uploadfile']['size'] > 10000000) {
+                $status = 1;
+                $res = array(
+                    "status" => $status,
+                    "error" => "Not success! File size more than 10mb",
+                    "message" => ""
+                );
+            } else {
+                $path=$request->file('uploadfile')->store('public/uploads');
+                $studentFileName = str_replace('public/uploads/','',$path);
+            }
+        }        
         if($studentFileName){
-            if($studentAssignment->assignment['plagiarism'] == 1){
-                //Unicheck Related code will go here. for now coding with static data : Mayukh
-                $uniCheckResult = 1 ; //static data
-                if($uniCheckResult == 1){
-                    $pragPer = $uniCheckResult['pragPar'] ?? null;
-                    $pragReference = $uniCheckResult['pragref_file'] ?? null;
-                    $unicheck_details = $uniCheckResult['unicheck_details'] ?? null;
-                    $unicheck_file_details = $uniCheckResult['unicheck_file_details'] ?? null;
-                    $unicheck_check_details = $uniCheckResult['unicheck_check_details'] ?? null;
+            $data['fileData']['client_name'] = $_FILES['uploadfile']['name'];
+            // $data['fileData']['file_ext'] = $_FILES['uploadfile']['name'];
+            $data['fileData']['file_name'] = $studentFileName;
+            $data['fileData']['file_path'] = '/'.$path;
+            $data['fileData']['file_size'] = $_FILES['uploadfile']['size'];
+            $data['fileData']['file_type'] = $_FILES['uploadfile']['type'];
+            $data['fileData']['full_path'] = '/'.$path;
+            $data['fileData']['orig_name'] = $_FILES['uploadfile']['name'];
+            $data['fileData']['raw_name'] = $studentFileName;
 
+
+            $submit = DB::transaction(function () use ($studentAssignment,$studentFileName) {
+                if($studentAssignment->assignment['plagiarism'] == 1){
+                    //Unicheck Related code will go here. for now coding with static data : Mayukh
+                    $uniCheckResult = 1 ; //static data
+                    if($uniCheckResult == 1){
+
+                        $plag['msg'] = "success";
+                        $plag['status'] = 1;
+
+                        $pragPer = $uniCheckResult['pragPar'] ?? null;
+                        $pragReference = $uniCheckResult['pragref_file'] ?? null;
+                        $unicheck_details = $uniCheckResult['unicheck_details'] ?? null;
+                        $unicheck_file_details = $uniCheckResult['unicheck_file_details'] ?? null;
+                        $unicheck_check_details = $uniCheckResult['unicheck_check_details'] ?? null;
+
+                        $postArr1 = array(
+                            'student_id' => auth()->user()->id,
+                            'assignment_id' => $studentAssignment->id,
+                            'plagiarism_result' => $pragPer,
+                            'plagiarism_result_file' => $pragReference,
+                            'submitted_date' => date('Y-m-d H:i:s', time()),
+                            'submitted_file' => $studentFileName,
+                            'unicheck_details' => $unicheck_details,
+                            'unicheck_file_details' => $unicheck_file_details,
+                            'unicheck_check_details' => $unicheck_check_details,
+                            'is_email_sent' => 0,
+                            'status' => Result::ACTIVE,
+                            'evaluator_id' => $studentAssignment->enrollment->course['default_evaluator_id'], //02-04-2020
+                            'bootcamp_id' => $studentAssignment->enrollment['bootcamp_id'],
+                        );
+
+                        $result = $this->resultRepo->create($postArr1);
+                    } 
+                    // elseif ($uniCheckResult == 2) {
+                    //     // $msg = $resValUnicheck['msg'];
+                    //     // $stuMsg = $resValUnicheck['msgFrStudent'];
+                    //     // $fileNamewthExtnsn = $resValUnicheck['fileName'];
+                    //     // $senEmailToAdmin = $this->sendEmailtToAdminAboutUnicheck($msg, $enrollment_no, $assignment_code, $fileNamewthExtnsn);
+                    //     $res = [
+                    //         'status' => 1,
+                    //         'msg' => '$stuMsg'
+                    //     ];
+                    // } else {
+                    //     // $msg = $resValUnicheck['msg'];
+                    //     // $fileNamewthExtnsn = $resValUnicheck['fileName'];
+                    //     // $senEmailToAdmin = $this->sendEmailtToAdminAboutUnicheck($msg, $enrollment_no, $assignment_code, $fileNamewthExtnsn);
+                    //     $res = [
+                    //         'status' => 1,
+                    //         'msg' => 'some technical issue occured. Please try after some time!'
+                    //     ];
+                    // }
+                } else {
                     $postArr1 = array(
                         'student_id' => auth()->user()->id,
                         'assignment_id' => $studentAssignment->id,
-                        'plagiarism_result' => $pragPer,
-                        'plagiarism_result_file' => $pragReference,
                         'submitted_date' => date('Y-m-d H:i:s', time()),
                         'submitted_file' => $studentFileName,
-                        'unicheck_details' => $unicheck_details,
-                        'unicheck_file_details' => $unicheck_file_details,
-                        'unicheck_check_details' => $unicheck_check_details,
                         'is_email_sent' => 0,
                         'status' => Result::ACTIVE,
                         'evaluator_id' => $studentAssignment->enrollment->course['default_evaluator_id'], //02-04-2020
                         'bootcamp_id' => $studentAssignment->enrollment['bootcamp_id'],
                     );
-
                     $result = $this->resultRepo->create($postArr1);
-                } elseif ($uniCheckResult == 2) {
-                    // $msg = $resValUnicheck['msg'];
-                    // $stuMsg = $resValUnicheck['msgFrStudent'];
-                    // $fileNamewthExtnsn = $resValUnicheck['fileName'];
-                    // $senEmailToAdmin = $this->sendEmailtToAdminAboutUnicheck($msg, $enrollment_no, $assignment_code, $fileNamewthExtnsn);
-                    $res = [
-                        'status' => 1,
-                        'msg' => '$stuMsg'
-                    ];
-                } else {
-                    // $msg = $resValUnicheck['msg'];
-                    // $fileNamewthExtnsn = $resValUnicheck['fileName'];
-                    // $senEmailToAdmin = $this->sendEmailtToAdminAboutUnicheck($msg, $enrollment_no, $assignment_code, $fileNamewthExtnsn);
-                    $res = [
-                        'status' => 1,
-                        'msg' => 'some technical issue occured. Please try after some time!'
-                    ];
                 }
-            } else {
-                $postArr1 = array(
-                    'student_id' => auth()->user()->id,
-                    'assign_id' => $studentAssignment->id,
-                    'submitted_date' => date('Y-m-d H:i:s', time()),
-                    'submitted_file' => $studentFileName,
-                    'is_email_sent' => 0,
-                    'status' => Result::ACTIVE,
-                    'evaluator_id' => $studentAssignment->enrollment->course['default_evaluator_id'], //02-04-2020
-                    'bootcamp_id' => $studentAssignment->enrollment['bootcamp_id'],
-                );
-                $result = $this->resultRepo->create($postArr1);
-            }
 
-            return $result;
+                if (isset($result)) {
+                    $arrUpdateAssignment = array(
+                        'status' => StudentAssignment::STATUS_SUBMITTED,
+                        'submit_counter' => $studentAssignment->submit_counter - 1,
+                        'updated_at' => date('Y-m-d H:i:s')
+                    );
+                    $this->studentAssignmentRepo->update($studentAssignment->id,$arrUpdateAssignment);
+                }
 
-            if (isset($result)) {
-                $arrUpdateAssignment = array(
-                    'is_assignment_submitted' => 'Y',
-                    'is_new_assignment' => 'N',
-                    'resubmit_counter' => $studentAssignment->submit_counter - 1,
-                    'modified_date' => date('Y-m-d', time())
-                );
-                $updateStudent = $this->CI->student_course_batch_assignement_model->edit($arrUpdateAssignment, $assignmentId);
-            }
+                return $plag;
+            });
+            $data['plag'] = $submit;
 
             
+                return  $res = [
+                    'data' => $data,
+                    'status' => 1
+                ];
         }
     }
 
