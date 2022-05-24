@@ -309,7 +309,7 @@ trait StudentMyCoursesTrait
                 $request->package_id 
             );
         }
-        if( $countEnroll != 0 || $countPackage != 0){
+        if( $countEnroll == 0 || $countPackage == 0){
             //Store data in assignment_csat_form Table
             $csatData =DB::transaction(function () use ($request) {
                     $csat = $this->assignmentCSATFormRepo->create([
