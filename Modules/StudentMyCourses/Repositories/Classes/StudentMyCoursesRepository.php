@@ -117,7 +117,7 @@ class StudentMyCoursesRepository extends BaseRepository implements
             )
             ->where('submit_counter', '<=', StudentAssignment::RESUBMIT_COUNTER)
             ->where('created_at', '<=', date('Y-m-d H:i:s'))
-            ->whereIn('status', [StudentAssignment::STATUS_PENDING, StudentAssignment::STATUS_ACTIVE])
+            ->where('status', "!=", StudentAssignment::STATUS_DEACTIVE)
             ->orderBy('submission_last_date', 'ASC')
             ->get();
     }
