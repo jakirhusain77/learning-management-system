@@ -314,7 +314,7 @@ trait StudentMyCoursesTrait
             $csatData =DB::transaction(function () use ($request) {
                     $csat = $this->assignmentCSATFormRepo->create([
                         'student_id' => auth()->user()->id,   //needs to be dynamic
-                        'enrollment_id' => $request->enrollment_id ?? null ,
+                        'enrollment_id' => $request->enrollid ?? null ,
                         'assignment_id' => $request->assign_id ,
                         'package_id' => $request->package_id ?? null ,
                         'course_id' => $request->course_id ,
