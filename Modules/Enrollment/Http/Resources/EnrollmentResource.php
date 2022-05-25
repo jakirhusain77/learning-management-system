@@ -45,7 +45,7 @@ class EnrollmentResource extends JsonResource
                 'email',
                 'phone'
             ),
-            'creator' => $this->creator->only('id', 'first_name', 'last_name'),
+            // 'creator' => $this->creator->only('id', 'first_name', 'last_name'),
             'total_exercises' => $this->course->assignments->count(),
             'witten_exercises' => $this->course->assignments
                 ->where('assignment_type', '=', Assignment::TYPE_WRITTEN)

@@ -37,7 +37,11 @@ trait StudentTrait
      */
     public function add_student(StoreStudentRequest $request) : JsonResponse
     {
-        $request->request->add(['created_by' => 1]);
+        if(auth()->user()){
+            $request->request->add(['created_by' => auth()->user()->id]);
+        } else{
+            $request->request->add(['created_by' => null]);
+        }
         $student = DB::transaction(function () use ($request) {
             $student = $this->studentRepo->create([
                 'full_name' => $request->full_name,
