@@ -56,7 +56,7 @@ class AssignmentsDetailsResource extends JsonResource
             'featureassignFilePath' => "Static link", //This needs tobe dynamic
             'feedback' => $this->getFeedback($this->id,$this->enrollment->student_id),
             'is_active_enroll' => $this->isActiveEnroll($this->created_at,$this->enrollment->course_expiry_date,$this->enrollment->course->duration_days),
-            'is_assignment_submitted' => (($this->status == 3) || ($this->status == 4)) ? 'Y' : 'N',
+            'is_assignment_submitted' => (($this->status == 3) || ($this->status == 5)) ? 'Y' : 'N',
             'is_email_sent' => $this->getDataFromResultsTable($this->id,'is_email_sent'),
             'is_new_assignment' => ($this->submit_counter == 0) ? 'Y' : 'N',
             'mandatory' => ($this->mandatory == 0) ? 'N' : 'Y',
