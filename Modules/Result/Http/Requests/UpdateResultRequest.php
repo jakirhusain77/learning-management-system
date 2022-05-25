@@ -22,7 +22,6 @@ class UpdateResultRequest extends FormRequest
             'scores.*.obtain_marks' => [
                 Rule::requiredIf($this->has('scores')),
                 'integer',
-                'max:10',
                 'min:0'
             ],
             'feedback_file' => ['nullable', 'file'],
