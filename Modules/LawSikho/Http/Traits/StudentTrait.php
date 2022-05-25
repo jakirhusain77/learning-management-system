@@ -122,4 +122,23 @@ trait StudentTrait
         }
     }
 
+    public function check_if_student_filled_enrollment_form(Student $student)
+    {
+        $if_filled = EnrollmentQuestionAnswer::where('student_id', $student->id)->get();
+        if(count($if_filled) > 0){
+            $res = [
+                'status' => 1,
+                'data' => "Filled Enrollment Form",
+                'error'=> null 
+            ];
+        } else{
+            $res = [
+                'status' => 1,
+                'data' => [],
+                'error'=> "Not Filled Enrollment Form" 
+            ];
+        }
+        return $res;
+    }
+
 }

@@ -78,9 +78,9 @@ trait StudentProfileTrait
     {
         $data = EnrollmentQuestionAnswer::where('student_id', auth('student')->user()->id)->get();
         
+        $question_answer = [];
         // check if logged in user has data
         if(count($data) > 0){
-            $question_answer = [];
             foreach($data as $value){
                 $question = EnrollmentQuestion::where('id', $value->question_id)->first();
 
@@ -91,60 +91,53 @@ trait StudentProfileTrait
                 
                 array_push($question_answer, $qstn);
             }
-
-            $kno_abt_ls = KnowAboutLawsikhoStudentAnswer::where('student_id', auth('student')->user()->id)->get();
-            $know_about_lawsikho = [];
-            $know_about_lawsikho_ids = [];
-            foreach($kno_abt_ls as $kal){
-                $question = KnowAboutLawsikhoQuestion::where('id', $kal->answer_id)->first();
-                
-                array_push($know_about_lawsikho, $question->question);
-                array_push($know_about_lawsikho_ids, $question->id);
-            }
-            $student_info = Student::where('id', auth('student')->user()->id)->first();
-            $generate_student = [
-                'address' => $student_info->address,
-                'birthday' => $student_info->date_of_birth,
-                'city' => $student_info->city,
-                'country' => $student_info->country,
-                'cv_title' => $student_info->cv_title,
-                'enrollform_data' => '',
-                'enrollmentform_id' => '',
-                'father' => $student_info->father_name,
-                'gender' => '',
-                'id_image' => $student_info->id_image,
-                'image' => $student_info->image,
-                'know_abt_lawsikho' => json_encode($know_about_lawsikho_ids),
-                'linkedin_profile' => $student_info->linked_in_link,
-                'other_abt_lawsikho' => '',
-                'state' => $student_info->state,
-                'zipcode' => '',
-            ];
-            $details = [
-                $generate_student,
-                'knwabtLawsikho' => $know_about_lawsikho,
-                'qstnAns' => $question_answer
-            ];
-            $final_array = [
-                'details' => $details,
-                'responseCode' => 1 
-            ];
-
-            // final result
-            $res = [
-                'status' => 1,
-                'data' => $final_array,
-                'error'=> null
-            ];
         }
 
-        if(count($data) <= 0){
-            $res = [
-                'status' => 1,
-                'data' => [],
-                'error'=> "Profile Not Found" 
-            ];
+        $kno_abt_ls = KnowAboutLawsikhoStudentAnswer::where('student_id', auth('student')->user()->id)->get();
+        $know_about_lawsikho = [];
+        $know_about_lawsikho_ids = [];
+        foreach($kno_abt_ls as $kal){
+            $question = KnowAboutLawsikhoQuestion::where('id', $kal->answer_id)->first();
+            
+            array_push($know_about_lawsikho, $question->question);
+            array_push($know_about_lawsikho_ids, $question->id);
         }
+        $student_info = Student::where('id', auth('student')->user()->id)->first();
+        $generate_student = [
+            'address' => $student_info->address,
+            'birthday' => $student_info->date_of_birth,
+            'city' => $student_info->city,
+            'country' => $student_info->country,
+            'cv_title' => $student_info->cv_title,
+            'enrollform_data' => '',
+            'enrollmentform_id' => '',
+            'father' => $student_info->father_name,
+            'gender' => '',
+            'id_image' => $student_info->id_image,
+            'image' => $student_info->image,
+            'know_abt_lawsikho' => json_encode($know_about_lawsikho_ids),
+            'linkedin_profile' => $student_info->linked_in_link,
+            'other_abt_lawsikho' => '',
+            'state' => $student_info->state,
+            'zipcode' => '',
+        ];
+        $details = [
+            $generate_student,
+            'knwabtLawsikho' => $know_about_lawsikho,
+            'qstnAns' => $question_answer
+        ];
+        $final_array = [
+            'details' => $details,
+            'responseCode' => 1 
+        ];
+
+        // final result
+        $res = [
+            'status' => 1,
+            'data' => $final_array,
+            'error'=> null
+        ];
+
         return $res;
     }
 
@@ -235,7 +228,7 @@ trait StudentProfileTrait
         $student->country = $request->country;
         $student->city = $request->city;
         $student->state = $request->state ? $request->state : null;
-        $student->pin_code = $request->pin_code;
+        $student->pin_code = $request->zipcode;
         $student->save();
 
         $res = [

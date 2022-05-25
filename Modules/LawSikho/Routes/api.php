@@ -31,4 +31,8 @@ Route::middleware(['json.response'])
              LawSikhoController::class,
              'written_assignment_course'
          ])->name('lawsikho.written_assignment_course');
+         Route::get('student-enrollment/{student}', [
+             LawSikhoController::class,
+             'check_if_student_filled_enrollment_form'
+         ])->name('lawsikho.check_if_student_filled_enrollment_form');
     });
