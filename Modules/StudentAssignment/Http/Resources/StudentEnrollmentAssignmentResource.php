@@ -41,23 +41,23 @@ class StudentEnrollmentAssignmentResource extends JsonResource
             'updated_date' => $this->updated_at,
             'result' => ResultResource::collection($this->results),
             'assignment' => AssignmentResource::make($this->assignment),
-            'meta' => $this->meta($this->enrollment),
+            // 'meta' => $this->meta($this->enrollment),
         ];
     }
 
-    private function meta($enrollment){
-        $res = [
-            'course' => [
-                'id' => $enrollment->course->id,
-                'name' => $enrollment->course->course_name
-            ],
-            'package' => [
-                'id' => $enrollment->package->id ?? null,
-                'name' => $enrollment->package->name ?? null
-            ]
-        ];
-        return $res;
-    }
+    // private function meta($enrollment){
+    //     $res = [
+    //         'course' => [
+    //             'id' => $enrollment->course->id,
+    //             'name' => $enrollment->course->course_name
+    //         ],
+    //         'package' => [
+    //             'id' => $enrollment->package->id ?? null,
+    //             'name' => $enrollment->package->name ?? null
+    //         ]
+    //     ];
+    //     return $res;
+    // }
 
    
     /**
