@@ -8,9 +8,17 @@ use Illuminate\Support\Facades\Http;
 
 trait VanillaForumTrait
 {
-    public function users()
+    /**
+     * Vanilla Forums User Methods
+     */
+
+    /**
+     * @param $token
+     * @return array|mixed
+     */
+    public function getMe($token): mixed
     {
-        return $this->request('/users', 'get')->json();
+        return $this->request('/users/me', 'get', $token)->json();
     }
 
     /**
@@ -38,6 +46,12 @@ trait VanillaForumTrait
                 $data
             );
         }
+        if ($method === 'patch') {
+            return Http::withToken($token)->patch(
+                env('VANILLA_FORUM_URL') . $url,
+                $data
+            );
+        }
 
         return Http::withToken($token)->post(
             env('VANILLA_FORUM_URL') . $url,
@@ -45,17 +59,201 @@ trait VanillaForumTrait
         );
     }
 
-    public function getMe($token)
+    /**
+     * @param $userId
+     * @param $token
+     * @return array|mixed
+     */
+    public function getUser($userId, $token): mixed
     {
-        return $this->request('/users/me', 'get', $token)->json();
+        return $this->request("/users/{$userId}", 'get', $token)->json();
     }
 
-    public function getAllDiscussions($url, $token)
+    /**
+     * @param $userForumId
+     * @param $token
+     * @return array|mixed
+     */
+    public function getAllDiscussionForActivity($userForumId, $token): mixed
+    {
+        return $this->request(
+            "/discussions?insertUserID={$userForumId}&sort=-dateInserted&limit=3",
+            'get',
+            $token
+        )->json();
+    }
+
+    /**
+     * @param $userForumId
+     * @param $token
+     * @return array|mixed
+     */
+    public function getAllCommentsForActivity($userForumId, $token): mixed
+    {
+        return $this->request(
+            "/comments?insertUserID={$userForumId}&sort=-dateInserted&limit=3&",
+            'get',
+            $token
+        )->json();
+    }
+
+    /**
+     * Vanilla Forums Discussion Methods
+     */
+
+    /**
+     * @param $url
+     * @param $token
+     * @return array|mixed
+     */
+    public function getAllDiscussions($url, $token): mixed
     {
         return $this->request($url, 'get', $token)->json();
     }
 
-    public function accessToken($email, $password)
+    /**
+     * @param $discussionId
+     * @param $token
+     * @return array|mixed
+     */
+    public function getDiscussion($discussionId, $token): mixed
+    {
+        return $this->request(
+            "/discussions/{$discussionId}",
+            'get',
+            $token
+        )->json();
+    }
+
+    /**
+     * @param $discussionId
+     * @param $token
+     * @return array|mixed
+     */
+    public function getDiscussionComments($discussionId, $token): mixed
+    {
+        return $this->request(
+            "/comments?sort=-dateInserted&discussionID={$discussionId}",
+            'get',
+            $token
+        )->json();
+    }
+
+    /**
+     * @param $title
+     * @param $categoryId
+     * @param $body
+     * @param $token
+     * @return array|mixed
+     */
+    public function postDraftForDiscussion(
+        $title,
+        $categoryId,
+        $body,
+        $token
+    ): mixed {
+        return $this->request('/drafts', 'post', $token, [
+            'attributes' => [
+                'body' => $body,
+                'categoryID' => $categoryId,
+                'closed' => false,
+                'format' => 'markdown',
+                'groupID' => 0,
+                'name' => $title,
+                'pinLocation' => 'category',
+                'pinned' => true,
+                'sink' => true,
+                'resolved' => true
+            ],
+            'parentRecordID' => 0,
+            'recordType' => 'discussion'
+        ])->json();
+    }
+
+    /**
+     * Vanilla Forums Category Methods
+     */
+
+    /**
+     * @param $categoryId
+     * @param $token
+     * @return array|mixed
+     */
+    public function getCategory($categoryId, $token): mixed
+    {
+        return $this->request(
+            "/categories/{$categoryId}",
+            'get',
+            $token
+        )->json();
+    }
+
+    /**
+     * Vanilla Forums Comments Methods
+     */
+
+    /**
+     * @param $body
+     * @param $discussionID
+     * @param $token
+     * @param $format
+     * @return array|mixed
+     */
+    public function addComment($body, $discussionID, $token, $format): mixed
+    {
+        return $this->request('/comments', 'post', $token, [
+            'body' => $body,
+            'discussionID' => $discussionID,
+            'format' => $format
+        ])->json();
+    }
+
+    /**
+     * @param $body
+     * @param $discussionId
+     * @param $token
+     * @return array|mixed
+     */
+    public function postDraftForComment($body, $discussionId, $token): mixed
+    {
+        return $this->request('/drafts', 'post', $token, [
+            'attributes' => [
+                'body' => $body,
+                'format' => 'markdown'
+            ],
+            'parentRecordID' => $discussionId,
+            'recordType' => 'comment'
+        ])->json();
+    }
+
+    /**
+     * @param $commentId
+     * @param $body
+     * @param $discussionID
+     * @param $token
+     * @param $format
+     * @return array|mixed
+     */
+    public function editComment(
+        $commentId,
+        $body,
+        $discussionID,
+        $token,
+        $format
+    ): mixed {
+        return $this->request("/comments/{$commentId}", 'patch', $token, [
+            'body' => $body,
+            'discussionID' => $discussionID,
+            'format' => $format
+        ])->json();
+    }
+
+    /**
+     * @param $email
+     * @param $password
+     * @return array|mixed
+     */
+    public function accessToken($email, $password): mixed
     {
         return Http::post('http://172.105.51.246/plugin/apitoken', [
             'email' => $email,
