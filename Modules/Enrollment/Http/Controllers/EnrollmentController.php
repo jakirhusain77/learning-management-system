@@ -65,7 +65,11 @@ class EnrollmentController extends Controller
      */
     public function store(StoreEnrollmentRequest $request): JsonResponse
     {
-        $request->request->add(['created_by' => auth()->user()->id]);
+        if(auth()->user()){
+            $request->request->add(['created_by' => auth()->user()->id]);
+        } else{
+            $request->request->add(['created_by' => null]);                        
+        }
 
         // checking if the email exists in students table
         if (
@@ -111,7 +115,7 @@ class EnrollmentController extends Controller
                     $request
                 ),
                 'status' => Student::ACTIVE,
-                'created_by' => auth()->user()->id
+                'created_by' => null
             ]);
 
             // Attach Tags to Student model
