@@ -2,6 +2,7 @@
 
 namespace Modules\StudentMyCourses\Http\Traits;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Storage;
@@ -32,6 +33,8 @@ use Modules\StudentMyCourses\Http\Resources\GetCourseByIdResource;
 use Modules\StudentMyCourses\Http\Resources\PackageCourseEnrollmentResource;
 use Modules\StudentMyCourses\Http\Resources\StudentResultPreviewResource;
 use Modules\StudentMyCourses\Repositories\Interfaces\StudentMyCoursesRepositoryInterface;
+use Modules\Topic\Entities\StudentAssignmentVideoMapping;
+use Modules\Topic\Entities\TopicDocDetail;
 use PhpParser\Node\Stmt\Return_;
 
 trait StudentMyCoursesTrait
@@ -90,6 +93,54 @@ trait StudentMyCoursesTrait
         return $res;
         
         
+    }
+
+    public function addVideoRating()
+    {
+        $input = json_decode(file_get_contents('php://input'), true);
+        
+        $data['assignment_id'] = Assignment::query()
+                            ->WhereRelation(
+                                'studentAssignments',
+                                'id',
+                                $input["student_assignment_id"]
+                            )
+                            ->first(['id']);
+
+
+        $data['topic_doc_details'] = TopicDocDetail::query()
+                            ->where('topic_id',$input['topicId'])
+                            ->where('link','LIKE',$input['videoUrl'])
+                            ->first('id');     
+
+        $videoRating = new StudentAssignmentVideoMapping;
+ 
+        $videoRating->student_id = auth()->user()->id;
+        $videoRating->topic_doc_details_id = $data['topic_doc_details']['id'];
+        $videoRating->assignment_id = $data['assignment_id']['id'];
+        $videoRating->comment = $input['comment'];
+        $videoRating->rating = $input['ratingId'];
+        $videoRating->created_at = date('Y-m-d H:i:s');
+ 
+        $videoRating->save();
+
+        if($videoRating->id){
+            return [
+                "status" => 1,
+                "error" => null
+            ];
+        } else {
+           return [
+                "status" => 1,
+                "error" => "Failed to process!Please try again later"
+           ];
+        }
+
+        return [
+            "status" => 1,
+            "error" => "Some Error Occurred.."
+        ];
+
     }
 
 
