@@ -38,12 +38,12 @@ Route::middleware(['json.response'])
          ])->name('lawsikho.check_if_student_filled_enrollment_form');
 
         /** Single Course Enrollment */
-        // Route::post('single-course-enrollment', [
-        //     LawSikhoController::class,
-        //     'single_course_enrollment'
-        // ])->name('lawsikho.single_course_enrollment');
         Route::post('single-course-enrollment', [
             EnrollmentController::class,
             'store'
         ])->name('lawsikho.single_course_enrollment');
+        Route::post('bootcamp-course-enrollment', [
+            LawSikhoController::class,
+            'bootcamp_course_enrollment'
+        ])->name('lawsikho.bootcamp_course_enrollment');
     });
