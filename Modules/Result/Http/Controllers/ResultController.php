@@ -106,7 +106,9 @@ class ResultController extends Controller
         if ($request->has('scores') && !is_null($request['scores'][0])) {
             foreach ($request['scores'] as $val) {
                 $minScoreCheck = $val['obtain_marks'] < 4;
-                break;
+                if($val['obtain_marks'] < 4){
+                    break;
+                }
             }
             if ($minScoreCheck) {
                 $this->resultRepo->update($result->id, [
@@ -123,7 +125,7 @@ class ResultController extends Controller
                 return apiResponse(
                     [],
                     'Resubmit Functionality activated!',
-                    200
+                    'success'
                 );
             }
 
