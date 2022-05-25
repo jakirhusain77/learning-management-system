@@ -26,13 +26,53 @@ class StudentResultPreviewResource extends JsonResource
                     'assignment_id',
                     'status',
                     'is_email_sent',
-                    'student_id'
+                    'student_id',
+                    "plagiarism_result",
+                    "plagiarism_result_file",
+                    "submitted_date",
+                    "submitted_file",
+                    "feedback_file",
+                    "feedback_file_original_name",
+                    "feedback_link",
+                    "mail_notification_sent_date",
+                    "evaluation_date",
+                    "feedback_to_student",
+                    "is_review_done",
+                    "waive_marks",
+                    "feature_assignment",
+                    "reason",
+                    "resubmission_feedback",
+                    "bootcamp_id",
+                    "unicheck_details",
+                    "unicheck_file_details",
+                    "unicheck_check_details",
                 ])
             ),
-            'assignment' => $this->student_assignment->assignment->topic->only('id','title'),
-            'result_scores' => ResultExerciseScoresResource::collection(
-                $this->resultExerciseScores
-            )
+            // 'assignment' => $this->student_assignment->assignment->topic->only('id','title'),
+            // 'result_scores' => ResultExerciseScoresResource::collection(
+            //     $this->resultExerciseScores
+            // )
+
+
+
+            'feedBackFilePath' => "http://apv3.lawsikho.in/assets/uploads/feedback_file/", //static Need upload path
+            'feedback_file_name' => $this->feedback_file_original_name,
+            'muScore' => $this->getMultiScore($this->resultExerciseScores),
+            'org_feedback_file_name' => $this->feedback_file_original_name,
+            'pagreq_in_per' => "3.41" //static Need Unicheck
         ];
+    }
+
+    private function getMultiScore($results = null)
+    {
+        $data =null;
+
+        if($results != null){
+            foreach($results as $val){
+              $data[] = $val['obtain_marks'];
+            }
+        }
+
+        return $data;
     }
 }
