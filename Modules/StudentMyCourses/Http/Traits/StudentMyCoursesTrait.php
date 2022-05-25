@@ -532,6 +532,21 @@ trait StudentMyCoursesTrait
 
     public function getResultPreview($assignment_id)
     {
-        return StudentResultPreviewResource::collection($this->studentMyCoursesRepo->getResultPreview(auth()->user()->id,$assignment_id));
+        $data = StudentResultPreviewResource::collection($this->studentMyCoursesRepo->getResultPreview(auth()->user()->id,$assignment_id));
+
+        $res = [
+            'status' => 1,
+            'error' => null,
+            'data' => $data,
+        ];
+
+        if(count($data)<=0){
+            $res = [
+                'status' => 1,
+                'data' => [],
+                'error'=> "Assignments not found" ,
+            ];
+        }
+        return $res;
     }
 }
