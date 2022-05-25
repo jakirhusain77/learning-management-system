@@ -253,7 +253,24 @@ trait StudentTrait
                     );
                 })
                 ->paginate(15)
-        );
+        )->additional([
+            'meta' => $this->course_package_meta($enrollment)
+        ]);
+    }
+
+    public function course_package_meta($enrollment)
+    {
+        $res = [
+            'course' => [
+                'id' => $enrollment->course->id,
+                'name' => $enrollment->course->course_name
+            ],
+            'package' => [
+                'id' => $enrollment->package->id ?? null,
+                'name' => $enrollment->package->name ?? null
+            ]
+        ];
+        return $res;
     }
 
     /**
