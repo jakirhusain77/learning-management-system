@@ -52,8 +52,8 @@ class StudentEnrollmentAssignmentResource extends JsonResource
                 'name' => $enrollment->course->course_name
             ],
             'package' => [
-                'id' => $enrollment->package->id,
-                'name' => $enrollment->package->name
+                'id' => $enrollment->package->id ?? null,
+                'name' => $enrollment->package->name ?? null
             ]
         ];
         return $res;
