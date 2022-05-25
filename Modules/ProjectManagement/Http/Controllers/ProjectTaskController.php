@@ -89,8 +89,10 @@ class ProjectTaskController extends Controller
             'tasks' => $tasks->all(),
             'meta' => [
                 'project' => ['id' => $project->id, 'name' => $project->name],
-                'course_name' => $project->course->course_name,
-                'batch_name' => $project->batch->batch_date
+                // 'course_name' => $project->course->course_name,
+                'course' => ['id' => $project->course->id, 'name' => $project->course->course_name],
+                // 'batch_name' => $project->batch->batch_date,
+                'batch' => ['id' => $project->batch->id, 'name' => $project->batch->batch_date]
             ]
         ]);
     }
