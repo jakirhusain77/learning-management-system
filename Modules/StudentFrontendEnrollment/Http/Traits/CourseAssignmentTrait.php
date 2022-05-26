@@ -328,7 +328,7 @@ trait CourseAssignmentTrait
 
     public function submit_evaluation(Request $request)
     {
-        DB::transaction(function () use ($request){
+       $data = DB::transaction(function () use ($request){
             // table => 'evaluator_csat_form'
             $evaluatorcsatform = new EvaluatorCSATForm();
             $evaluatorcsatform->student_id = $request->student_id;
@@ -352,9 +352,23 @@ trait CourseAssignmentTrait
                 $evaluatorcsatformreasonmapping->reason_id = $reason_id[$i];
                 $evaluatorcsatformreasonmapping->save();
             }
+            return $evaluatorcsatform;
         });
 
-        return apiResponse([], 'Submitted');
+        $res = [
+            "status" => 1,
+            "data" => 'successful',
+            "error" => null
+        ];
+
+        if(!isset($data->id)){
+            $res = array(
+                "status" => 1,
+                "data" => 'Unsuccessful',
+                "error" => null
+            );
+        }
+        return $res;
     }
 
 }
