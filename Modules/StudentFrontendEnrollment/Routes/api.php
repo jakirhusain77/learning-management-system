@@ -12,7 +12,7 @@ use Modules\StudentFrontendEnrollment\Http\Controllers\TaskController;
 Route::middleware(['auth:student', 'json.response'])
     ->prefix('v1')
     ->group(function () {
-        Route::get('/course-faqs-student/{enrollment}',[
+        Route::get('/course-faqs-student/{course_id}',[
             StudentFrontendEnrollmentController::class,
             'course_faqs'
         ])->name('course_faqs');
