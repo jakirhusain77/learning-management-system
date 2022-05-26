@@ -16,6 +16,11 @@ Route::middleware(['auth:student', 'json.response'])
             'getCSATFormReason'
         ])->name('student-my-courses.reasons');
 
+        Route::get('/student-my-courses/evaluator-csat/reasons/{parent_id}', [
+            StudentMyCoursesController::class,
+            'getEvaluatorCSATFormReason'
+        ])->name('student-my-courses.evaluator-csat.reasons');
+
         Route::get('/student-my-courses/get-course-criteria/{enrollment}', [
             StudentMyCoursesController::class,
             'getCourseCriteria'
@@ -55,7 +60,11 @@ Route::middleware(['auth:student', 'json.response'])
             StudentMyCoursesController::class,
             'addVideoRating'
         ])->name('student-my-courses.add-video-rating');
-
+        
+        Route::post('/student-my-courses/add-result-video-rating', [
+            StudentMyCoursesController::class,
+            'addResultVideoRating'
+        ])->name('student-my-courses.add-result-video-rating');
         
 
         Route::apiResource('student-my-courses', 'StudentMyCoursesController');

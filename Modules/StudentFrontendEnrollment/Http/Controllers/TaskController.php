@@ -17,26 +17,65 @@ class TaskController extends Controller
 {
     use kanboardTrait, ProjectTaskTrait;
 
-    public function index(Enrollment $enrollment)
+    public function index($course_id,$batch_id)
     {
         $project = Project::query()
-            ->where('course_id', $enrollment->course_id)
-            ->where('batch_id', $enrollment->batch_id)
+            ->where('course_id', $course_id)
+            ->where('batch_id', $batch_id)
             ->first();
         if ($project) {
-            try {
-                return $this->getAllTasks(
+            $params = [
+                $project->kan_group_id,
+                auth()->user()->kanboard_id
+            ];
+            $isMember = $this->isGroupMember($params);
+            if($isMember['result']){
+                // try {
+                //     return $this->getAllTasks(
+                //         $project->kan_project_id,
+                //         'assignee:' . $enrollment->student->kanboard_id
+                //     )->json();
+                // } catch (RequestException $e) {
+                //     return apiResponse(
+                //         '',
+                //         'kanboard getAllTasks api is not working',
+                //         'error',
+                //         500
+                //     );
+                // }
+
+                $data['columns'] = $this->getColumns($project->kan_project_id)->json();
+
+                $data['projectDetails'][]= [
+                    'kan_group_id' => $project->kan_group_id,
+                    'kan_project_id' => $project->kan_project_id,
+                    'name' => $project->name,
+                ];
+
+
+                $data['tasks'] = $this->getAllTasks(
                     $project->kan_project_id,
-                    'assignee:' . $enrollment->student->kanboard_id
+                    'assignee:' . auth()->user()->kanboard_id
                 )->json();
-            } catch (RequestException $e) {
-                return apiResponse(
-                    '',
-                    'kanboard getAllTasks api is not working',
-                    'error',
-                    500
+
+                return [
+                    'data' => $data,
+                    'status' => 1
+                ];
+
+            } else {
+                $res = array(
+                    "status" => 1,
+                    "data" => array(),
+                    "error" => "Don't have kanboard project access."
                 );
             }
+        } else {
+            $res = array(
+                "status" => 1,
+                "data" => array(),
+                "error" => "Don't have kanboard access."
+            );
         }
     }
 

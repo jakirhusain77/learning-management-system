@@ -53,9 +53,23 @@ trait CourseAssignmentTrait
      */
     public function course_faqs(Enrollment $enrollment): mixed
     {
-        return CourseResource::collection( 
+        $data = CourseResource::collection( 
             $this->stdFrnEnrRepo->getAllFaqs($enrollment->course_id)
         );
+        $res = [
+            'status' => 1,
+            'error' => null,
+            'data' => $data,
+        ];
+
+        if(count($data)<=0){
+            $res = [
+                'status' => 1,
+                'data' => [],
+                'error'=> "Data not available" ,
+            ];
+        }
+        return $res;
     }
 
     /**
@@ -306,7 +320,7 @@ trait CourseAssignmentTrait
             $res = [
                 'status' => 1,
                 'data' => [],
-                'error'=> "res not found" ,
+                'error'=> "result not found" ,
             ];
         }
         return $res;
@@ -314,10 +328,10 @@ trait CourseAssignmentTrait
 
     public function submit_evaluation(Request $request)
     {
-        DB::transaction(function () use ($request){
+       $data = DB::transaction(function () use ($request){
             // table => 'evaluator_csat_form'
             $evaluatorcsatform = new EvaluatorCSATForm();
-            $evaluatorcsatform->student_id = $request->student_id;
+            $evaluatorcsatform->student_id = auth()->user()->id;
             $evaluatorcsatform->result_id = $request->result_id;
             $evaluatorcsatform->evaluator_id = $request->evaluator_id;
             $evaluatorcsatform->rating = $request->rating;
@@ -338,9 +352,23 @@ trait CourseAssignmentTrait
                 $evaluatorcsatformreasonmapping->reason_id = $reason_id[$i];
                 $evaluatorcsatformreasonmapping->save();
             }
+            return $evaluatorcsatform;
         });
 
-        return apiResponse([], 'Submitted');
+        $res = [
+            "status" => 1,
+            "data" => 'successful',
+            "error" => null
+        ];
+
+        if(!isset($data->id)){
+            $res = array(
+                "status" => 1,
+                "data" => 'Unsuccessful',
+                "error" => null
+            );
+        }
+        return $res;
     }
 
 }
