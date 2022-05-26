@@ -10,7 +10,6 @@ use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
-use Symfony\Component\Routing\Exception\RouteNotFoundException;
 use Throwable;
 
 class Handler extends ExceptionHandler
@@ -65,7 +64,6 @@ class Handler extends ExceptionHandler
         }
 
         if ($exception instanceof ValidationException) {
-            //custom response
             $response = [
                 'status' => 'error',
                 'message' => 'Form validation failed',
@@ -77,7 +75,6 @@ class Handler extends ExceptionHandler
             return response()->json($response, 422);
         }
         if ($exception instanceof ModelNotFoundException) {
-            //custom response
             $response = [
                 'status' => 'error',
                 'message' => 'Resource Not Found',
@@ -91,6 +88,14 @@ class Handler extends ExceptionHandler
             $exception instanceof AuthenticationException &&
             $request->acceptsJson()
         ) {
+            if ($exception->guards()[0] === 'student') {
+                $response = [
+                    'status' => 0,
+                    'message' => 'User is Unauthenticated'
+                ];
+                return response()->json($response, 401);
+            }
+
             $response = [
                 'data' => [],
                 'status' => 'error',

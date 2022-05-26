@@ -52,6 +52,12 @@ trait VanillaForumTrait
                 $data
             );
         }
+        if ($method === 'delete') {
+            return Http::withToken($token)->delete(
+                env('VANILLA_FORUM_URL') . $url,
+                $data
+            );
+        }
 
         return Http::withToken($token)->post(
             env('VANILLA_FORUM_URL') . $url,
@@ -171,6 +177,58 @@ trait VanillaForumTrait
     }
 
     /**
+     * @param $title
+     * @param $categoryId
+     * @param $body
+     * @param $token
+     * @return array|mixed
+     */
+    public function postDiscussion($title, $categoryId, $body, $token): mixed
+    {
+        return $this->request('/discussions', 'post', $token, [
+            'body' => $body,
+            'categoryID' => $categoryId,
+            'closed' => false,
+            'format' => 'markdown',
+            'groupID' => 0,
+            'name' => $title,
+            'pinLocation' => 'category',
+            'pinned' => true,
+            'sink' => true,
+            'resolved' => true
+        ])->json();
+    }
+
+    /**
+     * @param $title
+     * @param $categoryId
+     * @param $body
+     * @param $discussionId
+     * @param $token
+     * @return array|mixed
+     */
+    public function editDiscussion(
+        $title,
+        $categoryId,
+        $body,
+        $discussionId,
+        $token
+    ): mixed {
+        return $this->request("/discussions/{$discussionId}", 'post', $token, [
+            'body' => $body,
+            'categoryID' => $categoryId,
+            'closed' => false,
+            'format' => 'markdown',
+            'groupID' => 0,
+            'name' => $title,
+            'pinLocation' => 'category',
+            'pinned' => true,
+            'sink' => true,
+            'resolved' => true
+        ])->json();
+    }
+
+    /**
      * Vanilla Forums Category Methods
      */
 
@@ -206,6 +264,20 @@ trait VanillaForumTrait
             'discussionID' => $discussionID,
             'format' => $format
         ])->json();
+    }
+
+    /**
+     * @param $commentID
+     * @param $token
+     * @return array|mixed
+     */
+    public function deleteComment($commentID, $token): mixed
+    {
+        return $this->request(
+            "/comments/{$commentID}",
+            'delete',
+            $token
+        )->json();
     }
 
     /**
@@ -246,6 +318,52 @@ trait VanillaForumTrait
             'discussionID' => $discussionID,
             'format' => $format
         ])->json();
+    }
+
+    /**
+     * Vanilla Forum Tag Methods
+     */
+
+    /**
+     * @param $tags
+     * @param $discussionID
+     * @param $token
+     * @return array|mixed
+     */
+    public function addTagToDiscussion($tags, $discussionID, $token): mixed
+    {
+        return $this->request(
+            "/discussions/{$discussionID}/tags",
+            'post',
+            $token,
+            [
+                'tagIDs' => $tags,
+                'urlcodes' => ['http://172.105.51.246/post/discussion']
+            ]
+        )->json();
+    }
+
+    /**
+     * Vanilla Forum Drafts Methods
+     */
+
+    /**
+     * @param $token
+     * @return array|mixed
+     */
+    public function getAllDrafts($token): mixed
+    {
+        return $this->request('/drafts', 'get', $token)->json();
+    }
+
+    /**
+     * @param $draftId
+     * @param $token
+     * @return array|mixed
+     */
+    public function deleteDrafts($draftId, $token): mixed
+    {
+        return $this->request("/drafts/{$draftId}", 'delete', $token)->json();
     }
 
     /**
