@@ -16,6 +16,7 @@ use Modules\Course\Entities\Course;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
+use Modules\EvaluatorCSAT\Entities\EvaluatorCSATFormReason;
 use Modules\Package\Repositories\Interfaces\PackageRepositoryInterface;
 use Modules\Result\Entities\Result;
 use Modules\Result\Entities\StudentResultVideoMapping;
@@ -399,6 +400,32 @@ trait StudentMyCoursesTrait
             ->get();
 
         $res['question'][] = AssignmentCSATFormReasons::query()
+            ->where('id', $parent)
+            ->first();
+        $res['error'] = null;
+        $res['status'] = 1;
+        return $res;
+    }
+
+    /**
+     * Display a listing of the resource.
+     * @return mixed
+     */
+    public function getEvaluatorCSATFormReason($parent_id): mixed
+    {
+        $parent =
+            $parent_id == 1 || $parent_id == 2
+                ? 1
+                : ($parent_id == 4 || $parent_id == 5
+                    ? 17
+                    : 12);
+
+        $res['data'] = EvaluatorCSATFormReason::query()
+            ->select('id', 'question as resp')
+            ->where('parent_id', $parent)
+            ->get();
+
+        $res['question'][] = EvaluatorCSATFormReason::query()
             ->where('id', $parent)
             ->first();
         $res['error'] = null;
