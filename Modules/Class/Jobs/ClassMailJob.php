@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Redis;
 use Modules\Class\Emails\ClassCreateMail;
 use Modules\Class\Entities\ClassParticipants;
+use Modules\Notification\Jobs\CreateNotificationForAll;
 use Modules\Student\Entities\Student;
 
 class ClassMailJob implements ShouldQueue
@@ -73,13 +74,17 @@ class ClassMailJob implements ShouldQueue
                                 )
                             )
                             ->get(['id','full_name','email'])->toArray();
-                            
+
+            
             foreach($student_details as $key => $val){
                 $data['title'] = $this->title;
                 $data['content'] = $this->mail_content;
                 $data['user_name'] = $val['full_name'];
                 Mail::to($val['email'])->queue(new ClassCreateMail(data: $data));
             }   
+
+            // Create Notification
+            create_notification($this->title, $this->mail_content, $this->user);
 
 
             // DB::transaction(function () {
