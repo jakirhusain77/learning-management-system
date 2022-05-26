@@ -148,7 +148,7 @@ trait CourseAssignmentTrait
     }
     
 
-    public function topper_list(Enrollment $enrollment, Course $course)
+    public function topper_list(Course $course, CourseBatch $batch)
     {
         // $course_topper = Enrollment::query()
         //                 ->join('students','students.id','enrollments.student_id')
@@ -163,7 +163,7 @@ trait CourseAssignmentTrait
         //                 ->where('enrollments.batch_id', $enrollment->batch_id)
         //                 ->get();
         // return $course_topper;
-        $results = $this->studentDashboardRepo->getTopperData($enrollment->id, $enrollment->course_id, $enrollment->batch_id);
+        $results = $this->studentDashboardRepo->getTopperData(1,$course->id, $batch->id);
 
         if(count($results) > 0){
             $list = [];
@@ -260,17 +260,17 @@ trait CourseAssignmentTrait
                
 
                 // calculation of position
-                $my_result = $this->studentDashboardRepo->getCurrentStudentData($enrollment->id);
-                if(!($my_result)){
-                    $my_result = 0;
-                    $pos = null;
-                } else{
-                    $my_result = (int)$my_result->sum;
-                    $sum = (int)$sum;
-                    if($sum > $my_result){
-                        $pos = $pos + 1;
-                    }
-                }
+                // $my_result = $this->studentDashboardRepo->getCurrentStudentData($enrollment->id);
+                // if(!($my_result)){
+                //     $my_result = 0;
+                //     $pos = null;
+                // } else{
+                //     $my_result = (int)$my_result->sum;
+                //     $sum = (int)$sum;
+                //     if($sum > $my_result){
+                //         $pos = $pos + 1;
+                //     }
+                // }
                 
             }
             // $course_batch = [
@@ -279,13 +279,13 @@ trait CourseAssignmentTrait
             // ];
 
             
-                dump($details['sum']);
+                // dump($details['sum']);
     
-            $final_array = [
-                // $course_batch,
-                'list' => collect($list)->sortByDesc('details.sum')->unique('cnt')->values()->all(),
-                'studentPositions' => $pos
-            ];
+            // $final_array = [
+            //     // $course_batch,
+            //     'list' => collect($list)->sortByDesc('details.sum')->unique('cnt')->values()->all(),
+            //     'studentPositions' => $pos
+            // ];
 
             $res = [
                 'status' => 1,
