@@ -32,7 +32,7 @@ class StudentIndexResource extends JsonResource
             ),
             'batches' => $this->batch($this->enrollments),
             'tags' => TagResource::collection($this->tags),
-            'creator' => $this->creator->only('id', 'first_name', 'last_name'),
+            'creator' => $this->creator?->only('id', 'first_name', 'last_name'),
             'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];
     }
