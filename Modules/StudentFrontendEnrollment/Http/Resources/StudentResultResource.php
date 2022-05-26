@@ -7,7 +7,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use JsonSerializable;
-use Modules\Class\Entities\Classes;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
 use Modules\Result\Entities\CourseFeaturedAssignmentMapping;
 use Modules\Result\Entities\Result;
@@ -169,7 +168,7 @@ class StudentResultResource extends JsonResource
 
     private function checkCsat($student_id, $evaluator_id, $result_id)
     {
-        $data = Classes::query()
+        $data = EvaluatorCSATForm::query()
             ->where('result_id', $result_id)
             ->where('evaluator_id', $evaluator_id)
             ->where('student_id', $student_id)
