@@ -17,11 +17,11 @@ class TaskController extends Controller
 {
     use kanboardTrait, ProjectTaskTrait;
 
-    public function index(Enrollment $enrollment)
+    public function index($course_id,$batch_id)
     {
         $project = Project::query()
-            ->where('course_id', $enrollment->course_id)
-            ->where('batch_id', $enrollment->batch_id)
+            ->where('course_id', $course_id)
+            ->where('batch_id', $batch_id)
             ->first();
         if ($project) {
             $params = [
@@ -55,7 +55,7 @@ class TaskController extends Controller
 
                 $data['tasks'] = $this->getAllTasks(
                     $project->kan_project_id,
-                    'assignee:' . $enrollment->student->kanboard_id
+                    'assignee:' . auth()->user()->kanboard_id
                 )->json();
 
                 return [
