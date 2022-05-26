@@ -53,9 +53,23 @@ trait CourseAssignmentTrait
      */
     public function course_faqs(Enrollment $enrollment): mixed
     {
-        return CourseResource::collection( 
+        $data = CourseResource::collection( 
             $this->stdFrnEnrRepo->getAllFaqs($enrollment->course_id)
         );
+        $res = [
+            'status' => 1,
+            'error' => null,
+            'data' => $data,
+        ];
+
+        if(count($data)<=0){
+            $res = [
+                'status' => 1,
+                'data' => [],
+                'error'=> "Data not available" ,
+            ];
+        }
+        return $res;
     }
 
     /**
@@ -306,7 +320,7 @@ trait CourseAssignmentTrait
             $res = [
                 'status' => 1,
                 'data' => [],
-                'error'=> "res not found" ,
+                'error'=> "result not found" ,
             ];
         }
         return $res;

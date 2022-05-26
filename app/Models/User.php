@@ -189,4 +189,12 @@ class User extends Authenticatable
     {
         return $this->hasMany(NotificationComment::class);
     }
+
+    /**
+     * @return HasMany
+     */
+    public function studentResultVideoMapping(): HasMany
+    {
+        return $this->hasMany(StudentResultVideoMapping::class, 'evaluator_id');
+    }
 }

@@ -26,9 +26,13 @@ class CourseResource extends JsonResource
                     'updated_at',
                     'deleted_at',
                     'created_by',
-                    'updated_by'
+                    'updated_by',
+                    'question',
+                    'id',
+                    'status'
                 ])
             ),
+            'questions' => $this->question
         ];
     }
 }

@@ -36,28 +36,34 @@ class CourseForAssignmentSubmissionResource extends JsonResource
                     'certificate_file',
                     'certified_datetime',
                     'certified_by',
-                    'is_certified'
+                    'is_certified',
+                    "enrollment_code",
+                    "status",
+                    "bootcamp_id",
+                    "bootcamp_name",
+                    "course_activated",
+                    "enrollment_code_created_at",
+                    "course_plan_type_id",
+                    "passing_criteria",
+                    "is_passing_condition_added",
+                    "request_for_certificate",
+                    "subjective_passing_percent",
+                    "written_passing_percent",
+                    "completed",
+                    "completed_at",
+                    "mcq_completed",
+                    "mcq_score",
                 ])
             ),
 
 
-            'batch_id' => $this->get_batch_id($this->batch),
             'batch_name' => $this->get_batch_name($this->batch),
-            'certificatFile' => $this->certificate_file,
-            'certified' => $this->is_certified,
-            'complete' => ($this->complete == 0) ? 'N' : 'Y',
+            'batch_name_id' => $this->get_batch_id($this->batch),
+            'bootcamp_name' => $this->bootcamp_name,
             'course_id' => $this->get_course_id($this->course),
+            'courseId' => $this->get_course_id($this->course),
             'course_name' => $this->get_course_name($this->course),
-            'course_name_id' => $this->get_course_id($this->course),
-            'marksheet' => null,
-            'marksheetFile' => null,
-            'mcqVaild' => $this->getMcqValid($this->passing_criteria),
-            'passCriteria' => $this->passing_criteria,
-            'pkg_name' => $this->get_package_name($this->package),
-            'reqForCertificate' => ($this->request_for_certificate == 0) ? 'N' : 'Y',
-            'student_email' => $this->student->email,
-            'student_id' => $this->student->id,
-            'packageId' => $this->get_package_id($this->package),            
+
             'given_assignment' => $this->getTotalAssignment($this->id,'given_assignment'),
             'submit_assignment' => $this->getTotalAssignment($this->id,'submit_assignment'),
             'submit_percentage' => $this->getTotalAssignment($this->id,'submit_percentage'),
@@ -65,7 +71,7 @@ class CourseForAssignmentSubmissionResource extends JsonResource
             'total_submitted_writing_assignment' => $this->getTotalAssignment($this->id,'total_submitted_writing_assignment'),
             'total_weekly_assignment' => $this->getTotalAssignment($this->id,'total_weekly_assignment'),
             'total_writing_assignment' => $this->getTotalAssignment($this->id,'total_writing_assignment'),
-            'course_batch' => $this->courseDetails($this->course,$this->batch)
+            'course_batch' => $this->courseDetails($this->course,$this->batch),
 
         ];
     }
