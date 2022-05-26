@@ -169,7 +169,7 @@ class StudentResultResource extends JsonResource
     private function checkCsat($student_id, $evaluator_id, $result_id)
     {
         $data = EvaluatorCSATForm::query()
-            ->where('result_id_', $result_id)
+            ->where('result_id', $result_id)
             ->where('evaluator_id', $evaluator_id)
             ->where('student_id', $student_id)
             ->count();
