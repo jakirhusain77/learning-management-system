@@ -381,7 +381,6 @@ class ClassController extends Controller
 
             if($class->id){
                 ClassMailJob::dispatch($class->id,$host_data,$expert_data,$mail_content,$title,auth()->user());
-                create_notification($class->class_name, $mail_content);    
             } else{
                 return apiResponse([], 'No Record Found');
             }
@@ -700,8 +699,7 @@ class ClassController extends Controller
             ";
 
             if($class->id){
-                ClassMailJob::dispatch($class->id,$host_data,$expert_data,$mail_content,$title,auth()->user());  
-                create_notification($class->class_name, $mail_content);    
+                ClassMailJob::dispatch($class->id,$host_data,$expert_data,$mail_content,$title,auth()->user());    
             } else{
                 return apiResponse([], 'No Record Found');
             }
@@ -821,7 +819,6 @@ class ClassController extends Controller
 
             if($class->id){
                 ClassMailJob::dispatch($class->id,$host_data,$expert_data,$mail_content,$title,auth()->user());   
-                create_notification($class->class_name, $mail_content);    
             } else{
                 return apiResponse([], 'No Record Found');
             }
