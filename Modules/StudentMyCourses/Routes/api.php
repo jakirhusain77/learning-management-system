@@ -16,6 +16,11 @@ Route::middleware(['auth:student', 'json.response'])
             'getCSATFormReason'
         ])->name('student-my-courses.reasons');
 
+        Route::get('/student-my-courses/evaluator-csat/reasons/{parent_id}', [
+            StudentMyCoursesController::class,
+            'getEvaluatorCSATFormReason'
+        ])->name('student-my-courses.evaluator-csat.reasons');
+
         Route::get('/student-my-courses/get-course-criteria/{enrollment}', [
             StudentMyCoursesController::class,
             'getCourseCriteria'
