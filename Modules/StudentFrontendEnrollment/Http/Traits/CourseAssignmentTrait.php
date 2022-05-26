@@ -45,9 +45,23 @@ trait CourseAssignmentTrait
      */
     public function course_faqs(Enrollment $enrollment): mixed
     {
-        return CourseResource::collection( 
+        $data = CourseResource::collection( 
             $this->stdFrnEnrRepo->getAllFaqs($enrollment->course_id)
         );
+        $res = [
+            'status' => 1,
+            'error' => null,
+            'data' => $data,
+        ];
+
+        if(count($data)<=0){
+            $res = [
+                'status' => 1,
+                'data' => [],
+                'error'=> "Data not available" ,
+            ];
+        }
+        return $res;
     }
 
     /**
@@ -135,12 +149,25 @@ trait CourseAssignmentTrait
                         ->join('student_assignments','enrollments.id','student_assignments.enrollment_id')
                         ->join('results','results.assignment_id','student_assignments.id')
                         ->join('result_exercise_scores', 'result_exercise_scores.result_id', 'results.id')
-                        ->select('enrollments.id as enrollment_id', 'students.full_name as student_name', 'courses.course_name', 'course_batches.batch_date as batch_name', DB::raw('sum(result_exercise_scores.obtain_marks) as sum'), DB::raw('count(result_exercise_scores.obtain_marks) as cnt'), )
+                        ->select('enrollments.id as enrollment_id', 'students.full_name as fullname', 'students.id as id','students.status as id', 'students.status as status','courses.course_name', 'course_batches.batch_date as batch_name', DB::raw('sum(result_exercise_scores.obtain_marks) as sum'), DB::raw('count(result_exercise_scores.obtain_marks) as cnt'), )
                         ->groupBy('enrollments.id')
                         ->where('enrollments.course_id', $enrollment->course_id)
                         ->where('enrollments.batch_id', $enrollment->batch_id)
                         ->get();
-        return $course_topper;
+        $res = [
+            'status' => 1,
+            'error' => null,
+            'data' => $course_topper,
+        ];
+
+        if(count($course_topper)<=0){
+            $res = [
+                'status' => 1,
+                'data' => [],
+                'error'=> "Data not available" ,
+            ];
+        }
+        return $res;
     }
 
     public function result_listing(Enrollment $enrollment)
@@ -159,7 +186,7 @@ trait CourseAssignmentTrait
             $res = [
                 'status' => 1,
                 'data' => [],
-                'error'=> "res not found" ,
+                'error'=> "result not found" ,
             ];
         }
         return $res;

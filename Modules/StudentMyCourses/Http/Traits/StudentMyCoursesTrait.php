@@ -18,6 +18,7 @@ use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\Package\Repositories\Interfaces\PackageRepositoryInterface;
 use Modules\Result\Entities\Result;
+use Modules\Result\Entities\StudentResultVideoMapping;
 use Modules\Result\Http\Resources\ResultResource;
 use Modules\Result\Repositories\Interfaces\ResultExerciseScoreRepositoryInterface;
 use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
@@ -138,6 +139,44 @@ trait StudentMyCoursesTrait
         ];
     }
 
+    public function addResultVideoRating()
+    {
+        $input = json_decode(file_get_contents('php://input'), true);
+
+        $videoRating = new StudentResultVideoMapping();
+
+        $videoRating->student_id = auth()->user()->id;
+        $videoRating->evaluator_id = $input['evaluator_id'];
+        $videoRating->assignment_id = $input['assign_id'];
+        $videoRating->course_id = $input['courseId'];
+        $videoRating->result_id = $input['id'];
+        $videoRating->comment = $input['comment'];
+        $videoRating->rating_value = $input['ratingId'];
+        $videoRating->created_at = date('Y-m-d H:i:s');
+
+        $videoRating->save();
+
+        // if ($videoRating->id) {
+        //     if ($input['ratingId'] < 5) {
+        //         $sendMail = $this->sendMailFrLowRating($userName, $courseID, $assignId, $evaluatorId, $rating, $comment, $resultId, $topic);
+        //     }
+        //     return true;
+        // } else {
+        //     return false;
+        // }
+
+        if ($videoRating->id) {
+            return [
+                'status' => 1,
+            ];
+        } else {
+            return [
+                'status' => 1,
+                'error' => 'Failed to process!Please try again later'
+            ];
+        }
+    }
+
     /** This Is dummy for checking Main code need to be done ass soon as possible */
     public function getCourseCriteria(Enrollment $enrollment)
     {
@@ -160,7 +199,7 @@ trait StudentMyCoursesTrait
 
     public function getAllEnrollments()
     {
-        $data = CourseForAssignmentSubmissionResource::collection(
+        $data = AllEnrollmentListingResource::collection(
             $this->studentMyCoursesRepo->getAllEnrollments(auth()->user()->id)
         );
         $res = [

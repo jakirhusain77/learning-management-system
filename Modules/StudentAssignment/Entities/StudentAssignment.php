@@ -94,4 +94,12 @@ class StudentAssignment extends Model implements HasMedia
             'assignment_id'
         );
     }
+
+    /**
+     * @return HasMany
+     */
+    public function studentResultVideoMapping(): HasMany
+    {
+        return $this->hasMany(StudentResultVideoMapping::class, 'assignment_id');
+    }
 }

@@ -201,4 +201,12 @@ class Course extends Model
             'id'
         );
     }
+
+    /**
+     * @return HasMany
+     */
+    public function studentResultVideoMapping(): HasMany
+    {
+        return $this->hasMany(StudentResultVideoMapping::class, 'course_id');
+    }
 }
