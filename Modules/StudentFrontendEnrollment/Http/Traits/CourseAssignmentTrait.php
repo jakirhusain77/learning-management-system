@@ -331,7 +331,7 @@ trait CourseAssignmentTrait
        $data = DB::transaction(function () use ($request){
             // table => 'evaluator_csat_form'
             $evaluatorcsatform = new EvaluatorCSATForm();
-            $evaluatorcsatform->student_id = $request->student_id;
+            $evaluatorcsatform->student_id = auth()->user()->id;
             $evaluatorcsatform->result_id = $request->result_id;
             $evaluatorcsatform->evaluator_id = $request->evaluator_id;
             $evaluatorcsatform->rating = $request->rating;
