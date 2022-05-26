@@ -10,6 +10,11 @@ Route::middleware(['auth:student', 'json.response'])
             'indexDiscussions'
         ])->name('forum.discussions.index');
 
+        Route::post('/forum/discussions', [
+            ForumController::class,
+            'storeDiscussions'
+        ])->name('forum.discussions.store');
+
         Route::get('/forum/discussions/featured', [
             ForumController::class,
             'indexFeatureDiscussions'
@@ -25,6 +30,16 @@ Route::middleware(['auth:student', 'json.response'])
             'showDiscussionDetails'
         ])->name('forum.discussions.details.show');
 
+        Route::get('/forum/discussions/{id}', [
+            ForumController::class,
+            'showDiscussion'
+        ])->name('forum.discussions.show');
+
+        Route::put('/forum/discussions/{id}', [
+            ForumController::class,
+            'updateDiscussion'
+        ])->name('forum.discussions.update');
+
         Route::post('/forum/discussions/{id}/comments', [
             ForumController::class,
             'storeComment'
@@ -39,6 +54,11 @@ Route::middleware(['auth:student', 'json.response'])
             ForumController::class,
             'updateComment'
         ])->name('forum.discussions.comments.update');
+
+        Route::delete('/forum/discussions/comments/{comment_id}', [
+            ForumController::class,
+            'destroyComment'
+        ])->name('forum.discussions.comments.destroy');
 
         Route::put('/forum/discussions/{id}/bookmark', [
             ForumController::class,
@@ -59,4 +79,19 @@ Route::middleware(['auth:student', 'json.response'])
             ForumController::class,
             'showMyActivity'
         ])->name('forum.users.my.activity');
+
+        Route::get('/forum/categories/{id}', [
+            ForumController::class,
+            'showCategory'
+        ])->name('forum.categories.show');
+
+        Route::get('/forum/drafts', [
+            ForumController::class,
+            'indexDrafts'
+        ])->name('forum.drafts.index');
+
+        Route::delete('/forum/drafts/{id}', [
+            ForumController::class,
+            'removeDrafts'
+        ])->name('forum.drafts.destroy');
     });
