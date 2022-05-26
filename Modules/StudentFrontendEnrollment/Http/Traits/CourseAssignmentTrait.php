@@ -54,7 +54,7 @@ trait CourseAssignmentTrait
     public function course_faqs($course_id): mixed
     {
         $data = CourseResource::collection( 
-            $this->stdFrnEnrRepo->getAllFaqs($course_id)
+            $this->stdFrnEnrRepo->getAllFaqs($course_id )
         );
         $res = [
             'status' => 1,
