@@ -16,7 +16,7 @@ Route::middleware(['auth:student', 'json.response'])
             StudentFrontendEnrollmentController::class,
             'course_faqs'
         ])->name('course_faqs');
-        Route::get('/topper-list-student/{enrollment}',[
+        Route::get('/topper-list-student/{course}/{batch}',[
             StudentFrontendEnrollmentController::class,
             'topper_list'
         ])->name('topper_list');

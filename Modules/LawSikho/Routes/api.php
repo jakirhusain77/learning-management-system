@@ -46,4 +46,8 @@ Route::middleware(['json.response'])
             LawSikhoController::class,
             'bootcamp_course_enrollment'
         ])->name('lawsikho.bootcamp_course_enrollment');
+        Route::post('store-enrollment-form', [
+            LawSikhoController::class,
+            'store_enrollment_form'
+        ])->name('lawsikho.store_enrollment_form');
     });
