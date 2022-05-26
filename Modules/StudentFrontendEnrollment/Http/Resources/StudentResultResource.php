@@ -68,8 +68,8 @@ class StudentResultResource extends JsonResource
             'created_at' => $this->created_at,
             'csat_filled_up' => $this->checkCsat(
                 $this->student_id,
-                $this->student_assignment->enrollment->id,
-                $this->student_assignment->assignment->id
+                $this->evaluator_id,
+                $this->id
             ),
             'enrollment_no' =>
                 $this->student_assignment->enrollment->enrollment_code,
@@ -166,11 +166,11 @@ class StudentResultResource extends JsonResource
         return $data == 1 ? 'Y' : 'N';
     }
 
-    private function checkCsat($student_id, $enrollment_id, $assignment_id)
+    private function checkCsat($student_id, $evaluator_id, $result_id)
     {
         $data = AssignmentCSATForm::query()
-            ->where('assignment_id', $assignment_id)
-            ->where('enrollment_id', $enrollment_id)
+            ->where('result_id', $result_id)
+            ->where('evaluator_id', $evaluator_id)
             ->where('student_id', $student_id)
             ->count();
         return $data > 0 ? 'Y' : 'N';
