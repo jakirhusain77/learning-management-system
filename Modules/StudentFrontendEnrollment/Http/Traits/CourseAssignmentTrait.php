@@ -332,29 +332,26 @@ trait CourseAssignmentTrait
             // table => 'evaluator_csat_form'
             $evaluatorcsatform = new EvaluatorCSATForm();
             $evaluatorcsatform->student_id = auth()->user()->id;
-            $evaluatorcsatform->result_id = $request->result_id;
-            $evaluatorcsatform->evaluator_id = $request->evaluator_id;
+            $evaluatorcsatform->result_id = $request->resultId;
+            $evaluatorcsatform->evaluator_id = $request->evaluatorId;
             $evaluatorcsatform->rating = $request->rating;
-            $evaluatorcsatform->comment = $request->comment;
-            $evaluatorcsatform->status = $request->status;
-            $evaluatorcsatform->other_option = $request->other_option ? $request->other_option : null;
+            $evaluatorcsatform->comment = $request->details;
+            $evaluatorcsatform->status = EvaluatorCSATForm::STATUS_TYPE_1;
+            $evaluatorcsatform->other_option = $request->otherComment ? $request->otherComment : null;
             $evaluatorcsatform->save();
 
             $csat_id = $evaluatorcsatform->id;
 
-            $reason_id = $request->reason_id;
-            // $reason_id = explode(",", $request->reason_id);
-
-            for($i=0;$i<count($reason_id);$i++){
+            for($i=0;$i<count($request->reason);$i++){
                 // table => 'evaluator_csat_form_reason_maping'
                 $evaluatorcsatformreasonmapping = new EvaluatorCSATFormReasonMaping();
                 $evaluatorcsatformreasonmapping->csat_id = $csat_id;
-                $evaluatorcsatformreasonmapping->reason_id = $reason_id[$i];
+                $evaluatorcsatformreasonmapping->reason_id = $request->reason[$i];
                 $evaluatorcsatformreasonmapping->save();
             }
             return $evaluatorcsatform;
         });
-
+        
         $res = [
             "status" => 1,
             "data" => 'successful',
