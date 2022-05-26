@@ -715,4 +715,21 @@ trait kanboardTrait
         }
         return $response;
     }
+
+
+
+    public function isGroupMember($params = array())
+    {
+        $reqData = array(
+            "jsonrpc" => "2.0",
+            "method" => "isGroupMember",
+            "id" => time(),
+            "params" => $params
+        );
+        $response = $this->post($reqData);
+        if ($response->failed()) {
+            $response->throw()->json();
+        }
+        return $response;
+    }
 }
