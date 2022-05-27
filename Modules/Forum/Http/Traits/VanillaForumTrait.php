@@ -33,7 +33,8 @@ trait VanillaForumTrait
         $method,
         $token,
         array $data = []
-    ): PromiseInterface|Response {
+    ): PromiseInterface|Response
+    {
         if ($method === 'get') {
             return Http::withToken($token)->get(
                 env('VANILLA_FORUM_URL') . $url
@@ -197,7 +198,8 @@ trait VanillaForumTrait
         $categoryId,
         $body,
         $token
-    ): mixed {
+    ): mixed
+    {
         return $this->request('/drafts', 'post', $token, [
             'attributes' => [
                 'body' => $body,
@@ -253,7 +255,8 @@ trait VanillaForumTrait
         $body,
         $discussionId,
         $token
-    ): mixed {
+    ): mixed
+    {
         return $this->request("/discussions/{$discussionId}", 'post', $token, [
             'body' => $body,
             'categoryID' => $categoryId,
@@ -318,6 +321,49 @@ trait VanillaForumTrait
     {
         return $this->request(
             "/categories?parentCategoryID={$parentCategoryId}",
+            'get',
+            $token
+        )->json();
+    }
+
+    /**
+     * @param $categoryName
+     * @param $token
+     * @return array|mixed
+     */
+    public function getIdOfCategory($categoryName, $token): mixed
+    {
+        return $this->request(
+            "/categories/search?query={$categoryName}",
+            'get',
+            $token
+        )->json();
+    }
+
+    /**
+     * @param $token
+     * @param int $id
+     * @return array|mixed
+     */
+    public function getChildCategory($token, $id = 10): mixed
+    {
+        return $this->request(
+            "/categories?maxDepth={$id}",
+            'get',
+            $token
+        )->json();
+    }
+
+    /**
+     * @param $categoryId
+     * @param $token
+     * @return array|mixed
+     */
+    public function getDiscussionByCategory($categoryId, $token): mixed
+    {
+        // /discussions?categoryID=
+        return $this->request(
+            "/discussions?categoryID={$categoryId}",
             'get',
             $token
         )->json();
@@ -389,7 +435,8 @@ trait VanillaForumTrait
         $discussionID,
         $token,
         $format
-    ): mixed {
+    ): mixed
+    {
         return $this->request("/comments/{$commentId}", 'patch', $token, [
             'body' => $body,
             'discussionID' => $discussionID,

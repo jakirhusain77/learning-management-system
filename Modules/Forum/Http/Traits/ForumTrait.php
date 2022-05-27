@@ -549,6 +549,42 @@ trait ForumTrait
     }
 
     /**
+     * @param $categoryName
+     * @return JsonResponse|string
+     */
+    public function getIdOfCategoryByName($categoryName): JsonResponse|string
+    {
+        try {
+            $categoryResponse = $this->getIdOfCategory(
+                $categoryName,
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        return studentApiResponse($categoryResponse, null, 1);
+    }
+
+    /**
+     * @param $categoryId
+     * @return JsonResponse|string
+     */
+    public function breadCrubms($categoryId): JsonResponse|string
+    {
+        try {
+            $categoryResponse = $this->getCategory(
+                $categoryId,
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        return studentApiResponse($categoryResponse, null, 1);
+    }
+
+    /**
      * @return JsonResponse|string
      */
     public function indexTags(): JsonResponse|string
@@ -558,8 +594,19 @@ trait ForumTrait
         } catch (RequestException $e) {
             return $e->getMessage();
         }
-
         return studentApiResponse($response, null, 1);
+    }
+
+    public function childCategory(): JsonResponse|string
+    {
+        try {
+            $childCategoryResponse = $this->getChildCategory(
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+        return studentApiResponse($childCategoryResponse, null, 1);
     }
 
     /**
@@ -578,5 +625,23 @@ trait ForumTrait
         }
 
         return studentApiResponse($response, null, 1);
+    }
+
+    /**
+     * @param $category_id
+     * @return JsonResponse|string
+     */
+    public function discussionByCategory($category_id): JsonResponse|string
+    {
+        try {
+            $discussionResponse = $this->getDiscussionByCategory(
+                $category_id,
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        return studentApiResponse($discussionResponse, null, 1);
     }
 }
