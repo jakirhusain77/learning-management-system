@@ -75,7 +75,7 @@ trait EnrollmentTrait
                 } else{
                     $number = (int)preg_replace("/resp_/", "", $key );
                     $other_answer_string = $response[0]["resp_oth_$question_number"] ?? "";
-                    
+
                     $eqa = new EnrollmentQuestionAnswer();
                     $eqa->user_type = "student";
                     $eqa->student_id = $student_id;
@@ -87,7 +87,7 @@ trait EnrollmentTrait
                 // array_push($data, [$key=>gettype($value)]);
             }
         }
-        return $data;
+        return "form submitted";
     }
 
 }
