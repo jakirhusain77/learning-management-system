@@ -94,4 +94,21 @@ Route::middleware(['auth:student', 'json.response'])
             ForumController::class,
             'removeDrafts'
         ])->name('forum.drafts.destroy');
+
+        Route::get('/forum/category_id/{category_name}', [
+            ForumController::class,
+            'getIdOfCategoryByName'
+        ])->name('forum.get_id_of_category_by_name');
+        Route::get('/forum/discussion/{category_id}', [
+            ForumController::class,
+            'discussionByCategory'
+        ])->name('form.get_discussion_by_category');
+        Route::get('/forum/child_category', [
+            ForumController::class,
+            'child_category'
+        ])->name('forum.child_category');
+        Route::get('/forum/get_bread_crumbs', [
+            ForumController::class,
+            'getBreadCrumbs'
+        ])->name('forum.get_bread_crumbs');
     });

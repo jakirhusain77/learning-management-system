@@ -428,4 +428,45 @@ trait ForumTrait
 
         return studentApiResponse($categoryResponse, null, 1);
     }
+
+    public function getIdOfCategoryByName($categoryName)
+    {
+        try {
+            $categoryResponse = $this->getIdOfCategory(
+                $categoryName,
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        return studentApiResponse($categoryResponse, null, 1);
+    }
+
+    public function child_category()
+    {
+        try {
+            $childCategoryResponse = $this->getChildCategory(
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        return studentApiResponse($childCategoryResponse, null, 1);
+    }
+
+    public function discussionByCategory($category_id)
+    {
+        try {
+            $discussionResponse = $this->getDiscussionByCategory(
+                $category_id,
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        return studentApiResponse($discussionResponse, null, 1);
+    }
 }

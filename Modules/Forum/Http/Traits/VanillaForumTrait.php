@@ -246,6 +246,34 @@ trait VanillaForumTrait
         )->json();
     }
 
+    public function getIdOfCategory($categoryName, $token): mixed
+    {
+        return $this->request(
+            "/categories/search?query={$categoryName}",
+            'get',
+            $token
+        )->json();
+    }
+
+    public function getChildCategory($token, $id=10)
+    {
+        return $this->request(
+            "/categories?maxDepth={$id}",
+            'get',
+            $token
+        )->json();
+    }
+
+    public function getDiscussionByCategory($categoryId, $token)
+    {
+        // /discussions?categoryID=
+        return $this->request(
+            "/discussions?categoryID={$categoryId}",
+            'get',
+            $token
+        )->json();
+    }
+
     /**
      * Vanilla Forums Comments Methods
      */
