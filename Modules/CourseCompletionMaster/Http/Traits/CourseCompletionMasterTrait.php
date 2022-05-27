@@ -342,4 +342,29 @@ trait CourseCompletionMasterTrait
           $pdf = \PDF::loadView('certificate', $data);
           return $pdf->stream('document.pdf');
     }
+
+
+    public function getClassDetailsForListing($student_id,$course_id,$batch_id)
+    {
+        $data['total'] = $this->courseCompletionMasterRepo->getTotalClassDetails($student_id,$course_id,$batch_id);
+        if($data['total']){
+            $data['attended'] = $this->courseCompletionMasterRepo->getAttendedClassDetails($student_id,$course_id,$batch_id);
+            if($data['attended']){
+                $data['attendence_persent'] = ($data['attended']/$data['total'])*100;
+            } else {
+                $data['attendence_persent'] = "0.00";
+            }
+
+            $data['absent'] = $this->courseCompletionMasterRepo->getAbsentClassDetails($student_id,$course_id,$batch_id);
+            if($data['absent']){
+                $data['absence_persent'] = ($data['absent']/$data['total'])*100;
+            } else {
+                $data['absence_persent'] = "0.00";
+            }
+
+            return $data;
+        }
+
+        return null;
+    }
 }
