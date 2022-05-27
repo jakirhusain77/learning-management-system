@@ -105,10 +105,10 @@ Route::middleware(['auth:student', 'json.response'])
         ])->name('form.get_discussion_by_category');
         Route::get('/forum/child_category', [
             ForumController::class,
-            'child_category'
+            'childCategory'
         ])->name('forum.child_category');
         Route::get('/forum/bread_crumbs/{category_id}', [
             ForumController::class,
-            'bread_crubms'
+            'breadCrubms'
         ])->name('forum.bread_crumbs');
     });

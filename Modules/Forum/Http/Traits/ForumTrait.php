@@ -451,7 +451,7 @@ trait ForumTrait
      * @param $categoryId
      * @return JsonResponse|string
      */
-    public function bread_crubms($categoryId): JsonResponse|string
+    public function breadCrubms($categoryId): JsonResponse|string
     {
         try {
             $categoryResponse = $this->getCategory(
@@ -468,7 +468,7 @@ trait ForumTrait
     /**
      * @return JsonResponse|string
      */
-    public function child_category(): JsonResponse|string
+    public function childCategory(): JsonResponse|string
     {
         try {
             $childCategoryResponse = $this->getChildCategory(
