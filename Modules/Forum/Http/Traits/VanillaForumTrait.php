@@ -46,12 +46,14 @@ trait VanillaForumTrait
                 $data
             );
         }
+
         if ($method === 'patch') {
             return Http::withToken($token)->patch(
                 env('VANILLA_FORUM_URL') . $url,
                 $data
             );
         }
+
         if ($method === 'delete') {
             return Http::withToken($token)->delete(
                 env('VANILLA_FORUM_URL') . $url,
@@ -63,6 +65,20 @@ trait VanillaForumTrait
             env('VANILLA_FORUM_URL') . $url,
             $data
         );
+    }
+
+    /**
+     * @param $userForumId
+     * @param $token
+     * @return array|mixed
+     */
+    public function getUserDiscussions($userForumId, $token): mixed
+    {
+        return $this->request(
+            "/discussions?insertUserID={$userForumId}&sort=-dateInserted&limit=500",
+            'get',
+            $token
+        )->json();
     }
 
     /**
@@ -115,6 +131,30 @@ trait VanillaForumTrait
     public function getAllDiscussions($url, $token): mixed
     {
         return $this->request($url, 'get', $token)->json();
+    }
+
+    /**
+     * @param $query
+     * @param $token
+     * @return array|mixed
+     */
+    public function searchDiscussion($query, $token): mixed
+    {
+        return $this->request(
+            "/discussions/search?query={$query}",
+            'get',
+            $token
+        )->json();
+    }
+
+    /**
+     * @param $query
+     * @param $token
+     * @return array|mixed
+     */
+    public function completeSearch($query, $token): mixed
+    {
+        return $this->request("/search?query={$query}", 'get', $token)->json();
     }
 
     /**
@@ -229,8 +269,31 @@ trait VanillaForumTrait
     }
 
     /**
+     * @param $discussionId
+     * @param $token
+     * @return array|mixed
+     */
+    public function deleteDiscussion($discussionId, $token): mixed
+    {
+        return $this->request(
+            "/discussions/{$discussionId}",
+            'delete',
+            $token
+        )->json();
+    }
+
+    /**
      * Vanilla Forums Category Methods
      */
+
+    /**
+     * @param $token
+     * @return array|mixed
+     */
+    public function allCategories($token): mixed
+    {
+        return $this->request('/categories', 'get', $token)->json();
+    }
 
     /**
      * @param $categoryId
@@ -241,6 +304,20 @@ trait VanillaForumTrait
     {
         return $this->request(
             "/categories/{$categoryId}",
+            'get',
+            $token
+        )->json();
+    }
+
+    /**
+     * @param $parentCategoryId
+     * @param $token
+     * @return array|mixed
+     */
+    public function getSubCategories($parentCategoryId, $token): mixed
+    {
+        return $this->request(
+            "/categories?parentCategoryID={$parentCategoryId}",
             'get',
             $token
         )->json();
@@ -364,6 +441,29 @@ trait VanillaForumTrait
     public function deleteDrafts($draftId, $token): mixed
     {
         return $this->request("/drafts/{$draftId}", 'delete', $token)->json();
+    }
+
+    /**
+     * Vanilla Forum Tags Methods
+     */
+
+    /**
+     * @param $token
+     * @return array|mixed
+     */
+    public function getAllTags($token): mixed
+    {
+        return $this->request('/tags', 'get', $token)->json();
+    }
+
+    /**
+     * @param $tagID
+     * @param $token
+     * @return array|mixed
+     */
+    public function getTag($tagID, $token): mixed
+    {
+        return $this->request("/tags/{$tagID}", 'get', $token)->json();
     }
 
     /**
