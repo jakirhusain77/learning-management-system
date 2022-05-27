@@ -246,6 +246,11 @@ trait VanillaForumTrait
         )->json();
     }
 
+    /**
+     * @param $categoryName
+     * @param $token
+     * @return array|mixed
+     */
     public function getIdOfCategory($categoryName, $token): mixed
     {
         return $this->request(
@@ -255,7 +260,11 @@ trait VanillaForumTrait
         )->json();
     }
 
-    public function getChildCategory($token, $id=10)
+    /**
+     * @param $token
+     * @return array|mixed
+     */
+    public function getChildCategory($token, $id=10): mixed
     {
         return $this->request(
             "/categories?maxDepth={$id}",
@@ -264,7 +273,12 @@ trait VanillaForumTrait
         )->json();
     }
 
-    public function getDiscussionByCategory($categoryId, $token)
+    /**
+     * @param $categoryId
+     * @param $token
+     * @return array|mixed
+     */
+    public function getDiscussionByCategory($categoryId, $token):mixed
     {
         // /discussions?categoryID=
         return $this->request(

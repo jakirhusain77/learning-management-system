@@ -429,7 +429,11 @@ trait ForumTrait
         return studentApiResponse($categoryResponse, null, 1);
     }
 
-    public function getIdOfCategoryByName($categoryName)
+    /**
+     * @param $categoryName
+     * @return JsonResponse|string
+     */
+    public function getIdOfCategoryByName($categoryName): JsonResponse|string
     {
         try {
             $categoryResponse = $this->getIdOfCategory(
@@ -443,7 +447,11 @@ trait ForumTrait
         return studentApiResponse($categoryResponse, null, 1);
     }
 
-    public function bread_crubms($categoryId)
+    /**
+     * @param $categoryId
+     * @return JsonResponse|string
+     */
+    public function bread_crubms($categoryId): JsonResponse|string
     {
         try {
             $categoryResponse = $this->getCategory(
@@ -457,7 +465,10 @@ trait ForumTrait
         return studentApiResponse($categoryResponse, null, 1);
     }
 
-    public function child_category()
+    /**
+     * @return JsonResponse|string
+     */
+    public function child_category(): JsonResponse|string
     {
         try {
             $childCategoryResponse = $this->getChildCategory(
@@ -470,7 +481,11 @@ trait ForumTrait
         return studentApiResponse($childCategoryResponse, null, 1);
     }
 
-    public function discussionByCategory($category_id)
+    /**
+     * @param $categoryId
+     * @return JsonResponse|string
+     */
+    public function discussionByCategory($category_id): JsonResponse|string
     {
         try {
             $discussionResponse = $this->getDiscussionByCategory(
