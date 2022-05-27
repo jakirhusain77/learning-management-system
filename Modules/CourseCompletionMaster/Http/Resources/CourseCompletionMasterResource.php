@@ -2,9 +2,11 @@
 
 namespace Modules\CourseCompletionMaster\Http\Resources;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
+use Modules\Class\Entities\ClassParticipants;
 use Modules\CourseCompletionMaster\Http\Controllers\CourseCompletionMasterController;
 use Modules\ProjectManagement\Repositories\Classes\ProjectRepository;
 use Modules\Result\Http\Resources\ResultResource;
@@ -79,9 +81,12 @@ class CourseCompletionMasterResource extends JsonResource
                 $this->written_passing_percent
             ),
             'total_pass_percent' =>
-                $this->totalPassPercent($this->passing_criteria) ?? 0
+                $this->totalPassPercent($this->passing_criteria) ?? 0,
+            'class_details' => app(CourseCompletionMasterController::class)->getClassDetailsForListing($this->student_id,$this->course_id,$this->batch_id)
         ];
     }
+
+
 
     private function mcqValid($passing_criteria)
     {
