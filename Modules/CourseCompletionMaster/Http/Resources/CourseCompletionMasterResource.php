@@ -82,7 +82,7 @@ class CourseCompletionMasterResource extends JsonResource
             ),
             'total_pass_percent' =>
                 $this->totalPassPercent($this->passing_criteria) ?? 0,
-            //'class_details' => app(CourseCompletionMasterController::class)->getClassDetailsForListing($this->student_id,$this->course_id,$this->batch_id)
+            'class_details' => app(CourseCompletionMasterController::class)->getClassDetailsForListing($this->student_id,$this->course_id,$this->batch_id)
         ];
     }
 
