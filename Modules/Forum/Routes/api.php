@@ -10,6 +10,16 @@ Route::middleware(['auth:student', 'json.response'])
             'indexDiscussions'
         ])->name('forum.discussions.index');
 
+        Route::get('/forum/discussions/search', [
+            ForumController::class,
+            'listSearchDiscussions'
+        ])->name('forum.discussions.search');
+
+        Route::get('/forum/auto-complete-search', [
+            ForumController::class,
+            'autoCompleteSearchDiscussions'
+        ])->name('forum.auto-complete-search');
+
         Route::post('/forum/discussions', [
             ForumController::class,
             'storeDiscussions'
@@ -38,6 +48,11 @@ Route::middleware(['auth:student', 'json.response'])
         Route::put('/forum/discussions/{id}', [
             ForumController::class,
             'updateDiscussion'
+        ])->name('forum.discussions.update');
+
+        Route::delete('/forum/discussions/{id}', [
+            ForumController::class,
+            'destroyDiscussion'
         ])->name('forum.discussions.update');
 
         Route::post('/forum/discussions/{id}/comments', [
@@ -70,20 +85,40 @@ Route::middleware(['auth:student', 'json.response'])
             'listBookmarkedDiscussions'
         ])->name('forum.discussions.bookmarked.list');
 
+        Route::get('/forum/users/{id}/discussions', [
+            ForumController::class,
+            'indexUserDiscussions'
+        ])->name('forum.users.discussions.index');
+
         Route::get('/forum/users/me', [
             ForumController::class,
             'showMyProfile'
         ])->name('forum.users.me');
+
+        Route::get('/forum/student/id', [
+            ForumController::class,
+            'showMyForumId'
+        ])->name('forum.student.id');
 
         Route::get('/forum/users/my/activity', [
             ForumController::class,
             'showMyActivity'
         ])->name('forum.users.my.activity');
 
+        Route::get('/forum/categories', [
+            ForumController::class,
+            'indexCategories'
+        ])->name('forum.categories.index');
+
         Route::get('/forum/categories/{id}', [
             ForumController::class,
             'showCategory'
         ])->name('forum.categories.show');
+
+        Route::get('/forum/categories/{id}/sub', [
+            ForumController::class,
+            'showSubCategories'
+        ])->name('forum.categories.sub.index');
 
         Route::get('/forum/drafts', [
             ForumController::class,
@@ -94,4 +129,29 @@ Route::middleware(['auth:student', 'json.response'])
             ForumController::class,
             'removeDrafts'
         ])->name('forum.drafts.destroy');
+
+        Route::get('/forum/tags', [ForumController::class, 'indexTags'])->name(
+            'forum.tags.index'
+        );
+
+        Route::get('/forum/tags/{id}', [
+            ForumController::class,
+            'showTag'
+        ])->name('forum.tags.show');
+        Route::get('/forum/category_id/{category_name}', [
+            ForumController::class,
+            'getIdOfCategoryByName'
+        ])->name('forum.get_id_of_category_by_name');
+        Route::get('/forum/discussion/{category_id}', [
+            ForumController::class,
+            'discussionByCategory'
+        ])->name('form.get_discussion_by_category');
+        Route::get('/forum/child_category', [
+            ForumController::class,
+            'childCategory'
+        ])->name('forum.child_category');
+        Route::get('/forum/bread_crumbs/{category_id}', [
+            ForumController::class,
+            'breadCrubms'
+        ])->name('forum.bread_crumbs');
     });
