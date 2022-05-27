@@ -443,6 +443,20 @@ trait ForumTrait
         return studentApiResponse($categoryResponse, null, 1);
     }
 
+    public function bread_crubms($categoryId)
+    {
+        try {
+            $categoryResponse = $this->getCategory(
+                $categoryId,
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        return studentApiResponse($categoryResponse, null, 1);
+    }
+
     public function child_category()
     {
         try {

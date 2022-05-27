@@ -107,8 +107,8 @@ Route::middleware(['auth:student', 'json.response'])
             ForumController::class,
             'child_category'
         ])->name('forum.child_category');
-        Route::get('/forum/get_bread_crumbs', [
+        Route::get('/forum/bread_crumbs/{category_id}', [
             ForumController::class,
-            'getBreadCrumbs'
-        ])->name('forum.get_bread_crumbs');
+            'bread_crubms'
+        ])->name('forum.bread_crumbs');
     });
