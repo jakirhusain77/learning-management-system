@@ -6,7 +6,9 @@ use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Modules\Forum\Http\Requests\Discussion\Comments\StoreAndUpdateDiscussionCommentRequest;
 use Modules\Forum\Http\Requests\Discussion\Comments\StoreDraftCommentRequest;
+use Modules\Forum\Http\Requests\Discussion\StoreDiscussionRequest;
 use Modules\Forum\Http\Requests\Discussion\StoreDraftDiscussionRequest;
+use Modules\Forum\Http\Requests\Discussion\UpdateDiscussionRequest;
 
 trait ForumTrait
 {
@@ -60,6 +62,62 @@ trait ForumTrait
     /**
      * @return JsonResponse|string
      */
+    public function indexDrafts(): JsonResponse|string
+    {
+        try {
+            $response = $this->getAllDrafts(auth()->user()->forum_access_token);
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        return studentApiResponse($response, null, 1);
+    }
+
+    /**
+     * @param UpdateDiscussionRequest $request
+     * @param $discussionId
+     * @return JsonResponse|string
+     */
+    public function updateDiscussion(
+        UpdateDiscussionRequest $request,
+        $discussionId
+    ): JsonResponse|string {
+        try {
+            $response = $this->editDiscussion(
+                $request->get('title'),
+                $request->get('category_id'),
+                $request->get('body'),
+                $discussionId,
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        return studentApiResponse($response, null, 1);
+    }
+
+    /**
+     * @param $draftId
+     * @return JsonResponse|string
+     */
+    public function removeDrafts($draftId): JsonResponse|string
+    {
+        try {
+            $response = $this->deleteDrafts(
+                $draftId,
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        return studentApiResponse($response, null, 1);
+    }
+
+    /**
+     * @return JsonResponse|string
+     */
     public function listBookmarkedDiscussions(): JsonResponse|string
     {
         try {
@@ -96,6 +154,34 @@ trait ForumTrait
         } catch (RequestException $e) {
             return $e->getMessage();
         }
+        return studentApiResponse($response, null, 1);
+    }
+
+    public function storeDiscussions(StoreDiscussionRequest $request)
+    {
+        try {
+            $response = $this->postDiscussion(
+                $request->get('title'),
+                $request->get('category_id'),
+                $request->get('body'),
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+        dump($response);
+        if ($request->has('tags') && count($request->get('tags')) > 0) {
+            try {
+                $tagResponse = $this->addTagToDiscussion(
+                    $request->get('tags'),
+                    $response['discussionID'],
+                    auth()->user()->forum_access_token
+                );
+            } catch (RequestException $e) {
+                return $e->getMessage();
+            }
+        }
+
         return studentApiResponse($response, null, 1);
     }
 
@@ -241,6 +327,24 @@ trait ForumTrait
     }
 
     /**
+     * @param $discussionId
+     * @return JsonResponse|string
+     */
+    public function showDiscussion($discussionId): JsonResponse|string
+    {
+        try {
+            $discussionResponse = $this->getDiscussion(
+                $discussionId,
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        return studentApiResponse($discussionResponse, null, 1);
+    }
+
+    /**
      * @param StoreAndUpdateDiscussionCommentRequest $request
      * @param $discussionID
      * @return JsonResponse|string
@@ -287,5 +391,41 @@ trait ForumTrait
         }
 
         return studentApiResponse($response, null, 1);
+    }
+
+    /**
+     * @param $commentID
+     * @return JsonResponse|string
+     */
+    public function destroyComment($commentID): JsonResponse|string
+    {
+        try {
+            $response = $this->deleteComment(
+                $commentID,
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        return studentApiResponse($response, null, 1);
+    }
+
+    /**
+     * @param $categoryId
+     * @return JsonResponse|string
+     */
+    public function showCategory($categoryId): JsonResponse|string
+    {
+        try {
+            $categoryResponse = $this->getCategory(
+                $categoryId,
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        return studentApiResponse($categoryResponse, null, 1);
     }
 }
