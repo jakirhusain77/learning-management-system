@@ -13,6 +13,7 @@
         "carlos-meneses/laravel-mpdf": "^2.1",
         "fruitcake/laravel-cors": "^2.0",
         "guzzlehttp/guzzle": "^7.0.1",
+        "guzzlehttp/oauth-subscriber": "^0.6.0",
         "laravel/framework": "^8.75",
         "laravel/horizon": "^5.8",
         "laravel/sanctum": "^2.11",
@@ -57,7 +58,8 @@
         "files": [
             "app/Helpers/functions.php",
             "app/Overrides/Resource.php",
-            "app/Helpers/notification.php"
+            "app/Helpers/notification.php",
+            "app/Helpers/unicheck_helper.php"
         ]
     },
     "autoload-dev": {

@@ -65,7 +65,6 @@ Route::middleware(['auth:student', 'json.response'])
             StudentMyCoursesController::class,
             'addResultVideoRating'
         ])->name('student-my-courses.add-result-video-rating');
-        
 
         Route::apiResource('student-my-courses', 'StudentMyCoursesController');
     });
