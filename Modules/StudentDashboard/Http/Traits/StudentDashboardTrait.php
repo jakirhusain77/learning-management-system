@@ -4,6 +4,7 @@ namespace Modules\StudentDashboard\Http\Traits;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 use Modules\Course\Entities\Course;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Enrollment\Entities\Enrollment;
@@ -13,6 +14,7 @@ use Modules\StudentDashboard\Repositories\Interfaces\StudentDashboardRepositoryI
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\NPS\Entities\NPSForm;
 use Modules\NPS\Http\Resources\NPSSurveyResource;
+use Modules\NPS\Repositories\Interfaces\NPSFormReasonMapinRepositoryInterface;
 use Modules\NPS\Repositories\Interfaces\NPSFormReasonRepositoryInterface;
 use Modules\NPS\Repositories\Interfaces\NPSFormRepositoryInterface;
 use Modules\StudentDashboard\Http\Resources\DropDownCourseResourse;
@@ -21,6 +23,7 @@ use Modules\StudentDashboard\Http\Resources\PackageCourseCountResource;
 use Modules\StudentDashboard\Http\Resources\TopperListResource;
 use Modules\Result\Entities\ResultExerciseScore;
 use Modules\Student\Entities\Student;
+use Modules\StudentAssignment\Http\Requests\StoreNPSRequest;
 
 trait StudentDashboardTrait
 {
@@ -28,17 +31,20 @@ trait StudentDashboardTrait
     private EnrollmentRepositoryInterface $enrollmentRepo;
     private NPSFormRepositoryInterface $NPSFormRepo;
     private NPSFormReasonRepositoryInterface $NPSFormReasonRepo;
+    private NPSFormReasonMapinRepositoryInterface $NPSFormReasonMappingRepo;
 
     public function __construct(
         StudentDashboardRepositoryInterface $studentDashboardRepo,
         EnrollmentRepositoryInterface $enrollmentRepo,
         NPSFormRepositoryInterface $NPSFormRepo,
-        NPSFormReasonRepositoryInterface $NPSFormReasonRepo
+        NPSFormReasonRepositoryInterface $NPSFormReasonRepo,
+        NPSFormReasonMapinRepositoryInterface $NPSFormReasonMappingRepo
     ) {
         $this->studentDashboardRepo = $studentDashboardRepo;
         $this->enrollmentRepo = $enrollmentRepo;
         $this->NPSFormRepo = $NPSFormRepo;
         $this->NPSFormReasonRepo = $NPSFormReasonRepo;
+        $this->NPSFormReasonMappingRepo = $NPSFormReasonMappingRepo;
     }
 
     public function getLatestFivePendingAssignment()
@@ -126,6 +132,10 @@ trait StudentDashboardTrait
          return count($data);
     }
 
+
+    
+
+
     /**
      * @param Enrollment $enrollment
      * Display a listing of the resource.
@@ -133,111 +143,194 @@ trait StudentDashboardTrait
      */
     public function getSurveyData(Enrollment $enrollment): mixed
     {
-        // $surveyData = NPSSurveyResource::make($enrollment);
+        $surveyData = NPSSurveyResource::make($enrollment);
 
-        // if (isset($surveyData->passing_criteria)) {
-        //     $criteria = json_decode($surveyData->passing_criteria, true);
-        //     if (
-        //         isset($criteria[0]['lms_mcq']) &&
-        //         $criteria[0]['lms_mcq'] == 'Y'
-        //     ) {
-        //         $mcqVaild = 'Y';
-        //     } else {
-        //         $mcqVaild = 'N';
-        //     }
-        // } else {
-        //     $mcqVaild = 'Y';
-        // }
+        // return $surveyData;
 
-        // $npsCountOneMonth = $this->NPSFormRepo->getNPSData(
-        //     $enrollment->id,
-        //     NPSForm::SURVEY_TYPE_1
-        // );
-        // $npsCountComplete = $this->NPSFormRepo->getNPSData(
-        //     $enrollment->id,
-        //     NPSForm::SURVEY_TYPE_2
-        // );
+        if (isset($surveyData->passing_criteria)) { 
+            $criteria = json_decode($surveyData->passing_criteria, true);
+            if (
+                isset($criteria[0]['lms_mcq']) &&
+                $criteria[0]['lms_mcq'] == 'Y'
+            ) {
+                $mcqVaild = 'Y';
+            } else {
+                $mcqVaild = 'N';
+            }
+        } else {
+            $mcqVaild = 'Y';
+        }
 
-        // $allreasons = $this->NPSFormReasonRepo->allWithOutPagination();
+        $npsCountOneMonth = $this->NPSFormRepo->getNPSData(
+            $enrollment->id,
+            NPSForm::SURVEY_TYPE_1
+        );
+        $npsCountComplete = $this->NPSFormRepo->getNPSData(
+            $enrollment->id,
+            NPSForm::SURVEY_TYPE_2
+        );
 
-        // if (
-        //     $surveyData->enrollment_code_created_at &&
-        //     strtotime($surveyData->enrollment_code_created_at) <
-        //         strtotime('-30 days') &&
-        //     $npsCountOneMonth == 0
-        // ) {
+        $allreasons = $this->NPSFormReasonRepo->allWithOutPagination();
 
-        //     return   [
-        //         'status' => 1,
-        //         'data' => [
-        //             'status' => 1,
-        //             'survey_status' => NPSForm::SURVEY_TYPE_1,
-        //             'name' => $surveyData->student->full_name,
-        //             'email' => $surveyData->student->email,
-        //             'course_name' => $surveyData->course->course_name ?? '',
-        //             'batch_name' => $surveyData->batch->batch_date ?? '',
-        //             'course_id' => $surveyData->course->id ?? '',
-        //             'batch_id' => $surveyData->batch->id ?? '',
-        //             'enrollment_Id' => $surveyData->id ?? '',
-        //             'resones' => $allreasons,
-        //     ],
-        //     'error' => null
-        // ];
-        // }
+        if (
+            $surveyData->enrollment_code_created_at &&
+            strtotime($surveyData->enrollment_code_created_at) <
+                strtotime('-30 days') &&
+            $npsCountOneMonth == 0
+        ) {
 
-        // if (
-        //     $surveyData->completed == 1 &&
-        //     $surveyData->mcq_completed == 1 &&
-        //     $mcqVaild == 'Y' &&
-        //     $npsCountComplete == 0
-        // ) {
+            return   [
+                'status' => 1,
+                'data' => [
+                    'status' => 1,
+                    'survey_status' => NPSForm::SURVEY_TYPE_1,
+                    'name' => $surveyData->student->full_name,
+                    'email' => $surveyData->student->email,
+                    'course_name' => $surveyData->course->course_name ?? '',
+                    'batch_name' => $surveyData->batch->batch_date ?? '',
+                    'course_id' => $surveyData->course->id ?? '',
+                    'batch_id' => $surveyData->batch->id ?? '',
+                    'enrollment_Id' => $surveyData->id ?? '',
+                    'resones' => $allreasons,
+                ],
+                'error' => null
+            ];
+        }
 
-        //     return    [
-        //         'status' => 1,
-        //         'data' => [
-        //             'status' => 1,
-        //             'survey_status' => NPSForm::SURVEY_TYPE_2,
-        //             'name' => $surveyData->student->full_name,
-        //             'email' => $surveyData->student->email,
-        //             'course_name' => $surveyData->course->course_name ?? '',
-        //             'batch_name' => $surveyData->batch->batch_date ?? '',
-        //             'course_id' => $surveyData->course->id ?? '',
-        //             'batch_id' => $surveyData->batch->id ?? '',
-        //             'enrollment_Id' => $surveyData->id ?? '',
-        //             'resones' => $allreasons,
-        //         ],
-        //         'error' => null
-        //     ];
-        // }
+        if (
+            $surveyData->completed == 1 &&
+            $surveyData->mcq_completed == 1 &&
+            $mcqVaild == 'Y' &&
+            $npsCountComplete == 0
+        ) {
 
-        // if (
-        //     $surveyData->completed == 1 &&
-        //     $surveyData->mcq_completed == 0 &&
-        //     $mcqVaild == 'N' &&
-        //     $npsCountComplete == 0
-        // ) {
-        // return    [
-        //         'status' => 1,
-        //         'data' => [
-        //             'status' => 1,
-        //             'survey_status' => NPSForm::SURVEY_TYPE_2,
-        //             'name' => $surveyData->student->full_name,
-        //             'email' => $surveyData->student->email,
-        //             'course_name' => $surveyData->course->course_name ?? '',
-        //             'batch_name' => $surveyData->batch->batch_date ?? '',
-        //             'course_id' => $surveyData->course->id ?? '',
-        //             'batch_id' => $surveyData->batch->id ?? '',
-        //             'enrollment_Id' => $surveyData->id ?? '',
-        //             'resones' => $allreasons,
-        //         ],
-        //         'error' => null
-        //     ];
-        // }
+            return    [
+                'status' => 1,
+                'data' => [
+                    'status' => 1,
+                    'survey_status' => NPSForm::SURVEY_TYPE_2,
+                    'name' => $surveyData->student->full_name,
+                    'email' => $surveyData->student->email,
+                    'course_name' => $surveyData->course->course_name ?? '',
+                    'batch_name' => $surveyData->batch->batch_date ?? '',
+                    'course_id' => $surveyData->course->id ?? '',
+                    'batch_id' => $surveyData->batch->id ?? '',
+                    'enrollment_Id' => $surveyData->id ?? '',
+                    'resones' => $allreasons,
+                ],
+                'error' => null
+            ];
+        }
+
+        if (
+            $surveyData->completed == 1 &&
+            $surveyData->mcq_completed == 0 &&
+            $mcqVaild == 'N' &&
+            $npsCountComplete == 0
+        ) {
+        return    [
+                'status' => 1,
+                'data' => [
+                    'status' => 1,
+                    'survey_status' => NPSForm::SURVEY_TYPE_2,
+                    'name' => $surveyData->student->full_name,
+                    'email' => $surveyData->student->email,
+                    'course_name' => $surveyData->course->course_name ?? '',
+                    'batch_name' => $surveyData->batch->batch_date ?? '',
+                    'course_id' => $surveyData->course->id ?? '',
+                    'batch_id' => $surveyData->batch->id ?? '',
+                    'enrollment_Id' => $surveyData->id ?? '',
+                    'resones' => $allreasons,
+                ],
+                'error' => null
+            ];
+        }
 
         return    [
             'status' => 1,
             'data' => [],
             'error' => 'survey Not needed '
+        ];
+    }
+
+    // /**
+    //  * @param Enrollment $enrollment
+    //  * Display a listing of the resource.
+    //  * @return mixed
+    // */
+    // public function getSurveyData(Enrollment $enrollment): mixed
+    // {
+    //     return $enrollment;
+    // }
+
+
+    /**
+     * @return mixed
+     */
+    public function storeNPS(
+    ): mixed {
+
+        $input = json_decode(file_get_contents('php://input'), true);
+
+        // return $input;
+
+        $npsData =DB::transaction(function () use ($input) {
+            if($input['rating'] > 8){
+                $nps = $this->NPSFormRepo->create([
+                    'student_id' => auth()->user()->id, 
+                    'enrollment_id' => $input['enrollId'] ,
+                    'course_id' => $input['courseId'] ,
+                    'batch_id' => $input['batchId'] ,
+                    'survey_type' => $input['surveyType'],
+                    'rating' => $input['rating'],
+                    'suggestions' => $input['answer'],
+                    'reason' => 'N'         
+                    
+                ]);
+            } elseif($input['rating'] > 6) {
+                $nps = $this->NPSFormRepo->create([
+                    'student_id' => auth()->user()->id, 
+                    'enrollment_id' => $input['enrollId'] ,
+                    'course_id' => $input['courseId'] ,
+                    'batch_id' => $input['batchId'] ,
+                    'survey_type' => $input['surveyType'],
+                    'rating' => $input['rating'],
+                    'experience' => $input['answer'],
+                    'reason' => 'N'         
+                    
+                ]);
+            } else {
+                $nps = $this->NPSFormRepo->create([
+                    'student_id' => auth()->user()->id,  
+                    'enrollment_id' => $input['enrollId'] ,
+                    'course_id' => $input['courseId'] ,
+                    'batch_id' => $input['batchId'] ,
+                    'survey_type' => $input['surveyType'],
+                    'rating' => $input['rating'],
+                    'experience' => $input['answer'],
+                    'reason' => 'Y'         
+                    
+                ]);
+            }
+
+            foreach($input['reason'] as $val){
+                    $NPSReasonMaping = $this->NPSFormReasonMappingRepo->create([
+                        'nps_id' => $nps->id,
+                        'reason_id' => $val
+                    ]) ;
+            }
+
+            return $nps;
+        });
+
+        if(isset($npsData->id)){
+            return [
+                "status" => 1,
+            ];
+        } 
+        return [
+            "status" => 1,
+            'error' => "Some error occurred"
         ];
     }
 
