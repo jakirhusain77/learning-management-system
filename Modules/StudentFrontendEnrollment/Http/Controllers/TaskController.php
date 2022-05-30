@@ -64,14 +64,14 @@ class TaskController extends Controller
                 ];
 
             } else {
-                $res = array(
+                return array(
                     "status" => 1,
                     "data" => array(),
                     "error" => "Don't have kanboard project access."
                 );
             }
         } else {
-            $res = array(
+            return array(
                 "status" => 1,
                 "data" => array(),
                 "error" => "Don't have kanboard access."
