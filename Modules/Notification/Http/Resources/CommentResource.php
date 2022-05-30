@@ -25,6 +25,10 @@ class CommentResource extends JsonResource
                     'updated_at',
                 ])
             ),
+            'created_at' => date(
+                'Y-m-d h:i A', 
+                strtotime($this->created_at)
+            ),
             'comments' => UserResource::collection($this->comment),
         ];
     }
