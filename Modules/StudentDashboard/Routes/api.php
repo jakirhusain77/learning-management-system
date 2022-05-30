@@ -49,5 +49,10 @@ Route::middleware(['auth:student', 'json.response'])
             StudentDashboardController::class,
             'check_enrollment'
         ])->name('check_enrollment');
+
+        Route::post('/add-nps', [
+            StudentDashboardController::class,
+            'storeNPS'
+        ])->name('storeNPS');
         Route::apiResource('student-dashboard', 'StudentDashboardController');
     });
