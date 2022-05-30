@@ -145,7 +145,9 @@ trait StudentDashboardTrait
     {
         $surveyData = NPSSurveyResource::make($enrollment);
 
-        if (isset($surveyData->passing_criteria)) {
+        return $surveyData;
+
+        if (isset($surveyData->passing_criteria)) { 
             $criteria = json_decode($surveyData->passing_criteria, true);
             if (
                 isset($criteria[0]['lms_mcq']) &&
@@ -190,9 +192,9 @@ trait StudentDashboardTrait
                     'batch_id' => $surveyData->batch->id ?? '',
                     'enrollment_Id' => $surveyData->id ?? '',
                     'resones' => $allreasons,
-            ],
-            'error' => null
-        ];
+                ],
+                'error' => null
+            ];
         }
 
         if (
