@@ -58,12 +58,12 @@ class ResultExport implements
             $row->student_assignment->enrollment->enrollment_code,
             $row->student->full_name,
             $row->student_assignment->enrollment->course->course_name,
-            $row->student_assignment->enrollment->batch->batch_date,
+            $row->student_assignment->enrollment->batch?->batch_date,
             $row->student_assignment->assignment->assignment_code,
             $row->student_assignment->assignment->assignment_type === 0
                 ? 'Subjective'
                 : 'Written',
-            $row->student_assignment->assignment->topic->title,
+            $row->student_assignment->assignment->topic?->title,
             $row->plagiarism_result,
             $row->submitted_date,
             $row->evaluator?->first_name . ' ' . $row->evaluator?->last_name,
