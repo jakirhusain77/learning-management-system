@@ -100,6 +100,13 @@ class LiveDataMigrate extends Command
         echo "User Category/Role ended \n";
     }
 
+    private function countryMigration(): void
+    {
+        echo "Country migration started \n";
+        app(DatabaseSeeder::class)->call(CountrySeeder::class);
+        echo "Country migration ended \n";
+    }
+
     private function migrateUser(): void
     {
         // User table Migration
@@ -120,10 +127,10 @@ class LiveDataMigrate extends Command
                     'last_name' =>
                         count($userExplodedNames) > 1
                             ? str_replace(
-                                $userExplodedNames[0],
-                                '',
-                                $user->full_name
-                            )
+                            $userExplodedNames[0],
+                            '',
+                            $user->full_name
+                        )
                             : '',
                     'full_name' => $user->full_name,
                     'email' => $user->email,
@@ -148,6 +155,21 @@ class LiveDataMigrate extends Command
             }
         }
         echo "User Table Migration End \n";
+    }
+
+    /**
+     * @param $status
+     * @return int
+     */
+    private function checkUserStatus($status): int
+    {
+        if ($status === 'A') {
+            return User::USER_APPROVED;
+        }
+        if ($status === 'P') {
+            return User::USER_PENDING;
+        }
+        return User::USER_DISABLED;
     }
 
     private function courseCategoryMigrate(): void
@@ -181,55 +203,20 @@ class LiveDataMigrate extends Command
         echo "Course Category ended \n";
     }
 
-    private function topicsMigrations(): void
+    /**
+     * @param $status
+     * @return int
+     */
+    private function checkCourseCategoryStatus($status): int
     {
-        echo "Topics migration Started \n";
-
-        $topics = DB::connection('staging')->select(
-            'select * from tbl_topic_master ORDER BY id ASC LIMIT 50'
-        );
-
-        foreach ($topics as $topic) {
-            try {
-                Topic::create([
-                    'id' => $topic->id,
-                    'title' => $topic->topic_name,
-                    'created_by' => 1,
-                    'updated_by' => 1,
-                    'created_at' => $topic->added_date,
-                    'updated_at' => $topic->modified_date
-                ]);
-            } catch (QueryException $e) {
-                echo json_encode($e->errorInfo) . "\n";
-            }
+        if ($status === 'A') {
+            return 1;
         }
-        echo "Topics migration ended \n";
-    }
-
-    private function packageMigrations(): void
-    {
-        echo "Package migration Started \n";
-
-        $packages = DB::connection('staging')->select(
-            'select * from tbl_package_master ORDER BY id ASC LIMIT 50'
-        );
-
-        foreach ($packages as $package) {
-            try {
-                Package::create([
-                    'id' => $package->id,
-                    'name' => $package->pkg_name,
-                    'duration_days' => $package->pkg_duration,
-                    'created_by' => 1,
-                    'updated_by' => 1,
-                    'created_at' => $package->added_date,
-                    'updated_at' => $package->modified_date
-                ]);
-            } catch (QueryException $e) {
-                echo json_encode($e->errorInfo) . "\n";
-            }
+        if ($status === 'D') {
+            return 3;
         }
-        echo "Package migration ended \n";
+
+        return 2;
     }
 
     private function batchMigrations(): void
@@ -257,6 +244,18 @@ class LiveDataMigrate extends Command
             }
         }
         echo "Batch migration ended \n";
+    }
+
+    /**
+     * @param $status
+     * @return int
+     */
+    private function checkCourseBatchStatus($status): int
+    {
+        if ($status === 'A') {
+            return CourseBatch::STATUS_ACTIVE;
+        }
+        return CourseBatch::STATUS_PENDING;
     }
 
     private function courseMigrations(): void
@@ -331,56 +330,6 @@ class LiveDataMigrate extends Command
         echo "Course migration ended \n";
     }
 
-    private function countryMigration(): void
-    {
-        echo "Country migration started \n";
-        app(DatabaseSeeder::class)->call(CountrySeeder::class);
-        echo "Country migration ended \n";
-    }
-
-    /**
-     * @param $status
-     * @return int
-     */
-    private function checkUserStatus($status): int
-    {
-        if ($status === 'A') {
-            return User::USER_APPROVED;
-        }
-        if ($status === 'P') {
-            return User::USER_PENDING;
-        }
-        return User::USER_DISABLED;
-    }
-
-    /**
-     * @param $status
-     * @return int
-     */
-    private function checkCourseCategoryStatus($status): int
-    {
-        if ($status === 'A') {
-            return 1;
-        }
-        if ($status === 'D') {
-            return 3;
-        }
-
-        return 2;
-    }
-
-    /**
-     * @param $status
-     * @return int
-     */
-    private function checkCourseBatchStatus($status): int
-    {
-        if ($status === 'A') {
-            return CourseBatch::STATUS_ACTIVE;
-        }
-        return CourseBatch::STATUS_PENDING;
-    }
-
     /**
      * @param $status
      * @return int
@@ -393,6 +342,15 @@ class LiveDataMigrate extends Command
         return Course::STATUS_PENDING;
     }
 
+    private function checkCourseFreelancer($freelancer)
+    {
+        if ($freelancer === 0) {
+            return null;
+        }
+        $user = User::query()->find($freelancer);
+        return $user->id ?? null;
+    }
+
     private function checkCoursePlacement($placement)
     {
         if ($placement === 0) {
@@ -402,12 +360,54 @@ class LiveDataMigrate extends Command
         return $user->id ?? null;
     }
 
-    private function checkCourseFreelancer($freelancer)
+    private function topicsMigrations(): void
     {
-        if ($freelancer === 0) {
-            return null;
+        echo "Topics migration Started \n";
+
+        $topics = DB::connection('staging')->select(
+            'select * from tbl_topic_master ORDER BY id ASC LIMIT 50'
+        );
+
+        foreach ($topics as $topic) {
+            try {
+                Topic::create([
+                    'id' => $topic->id,
+                    'title' => $topic->topic_name,
+                    'created_by' => 1,
+                    'updated_by' => 1,
+                    'created_at' => $topic->added_date,
+                    'updated_at' => $topic->modified_date
+                ]);
+            } catch (QueryException $e) {
+                echo json_encode($e->errorInfo) . "\n";
+            }
         }
-        $user = User::query()->find($freelancer);
-        return $user->id ?? null;
+        echo "Topics migration ended \n";
+    }
+
+    private function packageMigrations(): void
+    {
+        echo "Package migration Started \n";
+
+        $packages = DB::connection('staging')->select(
+            'select * from tbl_package_master ORDER BY id ASC LIMIT 50'
+        );
+
+        foreach ($packages as $package) {
+            try {
+                Package::create([
+                    'id' => $package->id,
+                    'name' => $package->pkg_name,
+                    'duration_days' => $package->pkg_duration,
+                    'created_by' => 1,
+                    'updated_by' => 1,
+                    'created_at' => $package->added_date,
+                    'updated_at' => $package->modified_date
+                ]);
+            } catch (QueryException $e) {
+                echo json_encode($e->errorInfo) . "\n";
+            }
+        }
+        echo "Package migration ended \n";
     }
 }
