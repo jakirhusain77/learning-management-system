@@ -18,6 +18,7 @@ if(!function_exists('create_notification')){
     function create_notification(
         string $title,
         string $content,
+        $class_id,
         User $user
     )
     {
@@ -28,7 +29,7 @@ if(!function_exists('create_notification')){
                                 fn(Builder $builder) => $builder->whereRelation(
                                     'classes',                            
                                     'id',
-                                    12
+                                    $class_id
                                 )
                             )
                         )

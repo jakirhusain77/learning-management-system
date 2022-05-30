@@ -38,7 +38,7 @@ class CreateStudentResultVideoMappingTable extends Migration
                 ->cascadeOnDelete();
 
             $table->integer('rating_value');            
-            $table->text('comment');
+            $table->text('comment')->nullable();
             $table->timestamps();
         });
     }
