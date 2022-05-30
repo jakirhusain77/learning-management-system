@@ -35,7 +35,7 @@ class StudentTasksController extends Controller
             ->where('batch_id', $batch_id)
             ->first();
 
-        $data = null;
+        $data = 'ok';
         if ($project) {
             $data['tasks'] = $this->getAllTasks(
                 $project->kan_project_id,
@@ -54,7 +54,20 @@ class StudentTasksController extends Controller
             ];
         }
 
-        return $data;
+        $res = [
+            'status' => 1,
+            'error' => null,
+            'data' => $data
+        ];
+
+        if ($data == null) {
+            $res = [
+                'status' => 1,
+                'data' => [],
+                'error' => 'No course found'
+            ];
+        }
+        return $res;
     }
 
     /**
