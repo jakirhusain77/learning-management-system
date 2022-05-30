@@ -32,7 +32,7 @@ class AssignmentResource extends JsonResource
                 ])
             ),
             'created_at' => date(
-                'Y-m-d h:i A', 
+                'Y-m-d h:i:s a', 
                 strtotime($this->created_at)
             ),
             'plagiarism' =>
