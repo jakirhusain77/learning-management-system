@@ -154,4 +154,12 @@ Route::middleware(['auth:student', 'json.response'])
             ForumController::class,
             'breadCrubms'
         ])->name('forum.bread_crumbs');
+        Route::post('/forum/get_match_tags/{discussion_id}', [
+            ForumController::class,
+            'match_tags'
+        ])->name('forum.match_tags');
+        Route::post('/forum/discussion', [
+            ForumController::class,
+            'discussions'
+        ])->name('forum.discussions_by_tag');
     });

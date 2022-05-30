@@ -369,6 +369,24 @@ trait VanillaForumTrait
         )->json();
     }
 
+    public function getMatchTags($discussionID, $token)
+    {
+        return $this->request(
+            "/discussions/{$discussionID}/tags?",
+            'post',
+            $token
+        )->json();
+    }
+
+    public function getDiscussions($token)
+    {
+        return $this->request(
+            "/discussions/1/tags?",
+            'post',
+            $token
+        )->json();
+    }
+
     /**
      * Vanilla Forums Comments Methods
      */
