@@ -58,16 +58,19 @@ class StudentTasksController extends Controller
             }
         }
 
-        return $data;
+        return [
+            'data' => $data,
+            'status' => 1
+        ];
     }
 
     /**
      * @param Project $project
      * @param $taskId
-     * @return JsonResponse
+     * @return mixed
      * @throws RequestException
      */
-    public function show(Project $project, $taskId): JsonResponse
+    public function show(Project $project, $taskId): mixed
     {
         $response = $this->getTask($taskId)->json('result');
         $comments = $this->getAllComments($taskId)->json('result');
@@ -88,7 +91,10 @@ class StudentTasksController extends Controller
 
         $task = Arr::add($response, 'comments', $comments);
         $task = Arr::add($task, 'attachments', $attachments);
-        return apiResponse(['task' => $task]);
+        return [
+            'data' => $task,
+            'status' => 1
+        ];
     }
 
     /**
