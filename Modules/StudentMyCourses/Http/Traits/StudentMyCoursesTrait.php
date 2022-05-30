@@ -433,7 +433,7 @@ trait StudentMyCoursesTrait
         return $res;
     }
 
-    private function checkPlagiarismDetails($check_id)
+    public function checkPlagiarismDetails($check_id)
     {
         $res = [];
         $loopCounter = 0;
@@ -465,7 +465,7 @@ trait StudentMyCoursesTrait
         return $res;
     }
 
-    private function checkPlagiarism($saved_file_name, $data)
+    public function checkPlagiarism($saved_file_name, $data)
     {
         $file_id = $check_id = null;
         $upload_response = unicheck_file_upload(

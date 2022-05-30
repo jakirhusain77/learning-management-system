@@ -64,47 +64,46 @@ class TaskController extends Controller
                 ];
 
             } else {
-                return array(
+                return [
                     "status" => 1,
-                    "data" => array(),
+                    "data" => [],
                     "error" => "Don't have kanboard project access."
-                );
+                ];
             }
         } else {
-            return array(
+            return [
                 "status" => 1,
-                "data" => array(),
+                "data" => [],
                 "error" => "Don't have kanboard access."
-            );
+            ];
         }
     }
 
     /**
      * @param Project $project
      * @param $taskId
-     * @return JsonResponse
+     * @return mixed
      */
-    public function show(Project $project, $taskId): JsonResponse
+    public function show(Project $project, $taskId): mixed
     {
         try {
             $response = $this->getTask($taskId)->json('result');
         } catch (RequestException $e) {
-            return apiResponse(
-                '',
-                'kanboard getTask api is not working',
-                'error',
-                500
-            );
+            return [
+                "status" => 1,
+                "data" => [],
+                "error" => "kanboard getTask api is not working"
+            ];
         }
         try {
             $comments = $this->getAllComments($taskId)->json('result');
         } catch (RequestException $e) {
-            return apiResponse(
-                '',
-                'kanboard getAllComments api is not working',
-                'error',
-                500
-            );
+            return [
+                "status" => 1,
+                "data" => [],
+                "error" => "kanboard getAllComments api is not working"
+            ];
+            
         }
 
         $params = [
@@ -124,7 +123,10 @@ class TaskController extends Controller
         $task = Arr::add($response, 'comments', $comments);
         $task = Arr::add($task, 'attachments', $attachments);
 
-        return apiResponse(['task' => $task]);
+        return [
+            'data' => $task,
+            'status' => 1
+        ];
     }
 
     /**
