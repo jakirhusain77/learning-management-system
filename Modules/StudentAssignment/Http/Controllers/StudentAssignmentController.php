@@ -11,6 +11,7 @@ use Maatwebsite\Excel\Excel;
 use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
+use Modules\Result\Repositories\Interfaces\ResultExerciseScoreRepositoryInterface;
 use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
 use Modules\StudentAssignment\Emails\StudentAssignmentUpdated;
 use Modules\StudentAssignment\Entities\StudentAssignment;
@@ -33,7 +34,8 @@ class StudentAssignmentController extends Controller
         private Excel $excel,
         private EnrollmentRepositoryInterface $enrollmentRepo,
         private TagRepositoryInterface $tagRepo,
-        private ResultRepositoryInterface $resultRepo
+        private ResultRepositoryInterface $resultRepo,
+        private ResultExerciseScoreRepositoryInterface $resultExerciseRepo
     ) {
     }
 
