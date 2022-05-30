@@ -28,34 +28,30 @@ class StudentTasksController extends Controller
         $this->enrollRepo = $enrollRepo;
     }
 
-    public function index()
+    public function index($course_id,$batch_id)
     {
-        $enrollments = Enrollment::query()
-            ->where('student_id', auth()->user()->id)
-            ->get(['course_id', 'batch_id'])
-            ->toArray();
-        $data = [];
-        foreach ($enrollments as $key => $enrollment) {
-            $project = Project::where('course_id', $enrollment['course_id'])
-                ->where('batch_id', $enrollment['batch_id'])
-                ->first();
-            if ($project) {
-                $data[$key]['tasks'] = $this->getAllTasks(
-                    $project->kan_project_id,
-                    'assignee:' . auth()->user()->kanboard_id
-                )->json();
+       
+        $project = Project::where('course_id', $course_id)
+            ->where('batch_id', $batch_id)
+            ->first();
 
-                $data[$key]['columns'] = $this->getColumns(
-                    $project->kan_project_id,
-                    'assignee:' . auth()->user()->kanboard_id
-                )->json();
+        $data = null;
+        if ($project) {
+            $data['tasks'] = $this->getAllTasks(
+                $project->kan_project_id,
+                'assignee:' . auth()->user()->kanboard_id
+            )->json();
 
-                $data[$key]['projectDetails'] = [
-                    'name' => $project['name'],
-                    'kan_group_id' => $project['kan_group_id'],
-                    'kan_project_id' => $project['kan_project_id']
-                ];
-            }
+            $data['columns'] = $this->getColumns(
+                $project->kan_project_id,
+                'assignee:' . auth()->user()->kanboard_id
+            )->json();
+
+            $data['projectDetails'] = [
+                'name' => $project['name'],
+                'kan_group_id' => $project['kan_group_id'],
+                'kan_project_id' => $project['kan_project_id']
+            ];
         }
 
         return $data;
