@@ -54,8 +54,8 @@ class StudentResultResource extends JsonResource
             ),
 
             'added_date' => $this->created_at,
-            'assign_code' => $this->student_assignment->assignment->id,
-            'assign_id' => $this->student_assignment->assignment->id,
+            'assign_code' => $this->student_assignment->id,
+            'assign_id' => $this->student_assignment->id,
             'assign_no' => null, //static needs change
             'assign_topic' => $this->student_assignment->assignment->topic_id,
             'assign_type' =>

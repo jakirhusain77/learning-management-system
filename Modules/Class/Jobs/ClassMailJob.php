@@ -69,7 +69,7 @@ class ClassMailJob implements ShouldQueue
                                     fn(Builder $builder) => $builder->whereRelation(
                                         'classes',                            
                                         'id',
-                                        12
+                                        $this->class_id
                                     )
                                 )
                             )
@@ -84,7 +84,7 @@ class ClassMailJob implements ShouldQueue
             }   
 
             // Create Notification
-            create_notification($this->title, $this->mail_content, $this->user);
+            create_notification($this->title, $this->mail_content,$this->class_id, $this->user);
 
 
             // DB::transaction(function () {
