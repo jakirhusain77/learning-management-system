@@ -31,6 +31,10 @@ class AssignmentResource extends JsonResource
                     'assignment_type'
                 ])
             ),
+            'created_at' => date(
+                'Y-m-d h:i:s a', 
+                strtotime($this->created_at)
+            ),
             'plagiarism' =>
                 $this->plagiarism === Assignment::PLAGIARISM_YES ? 'Yes' : 'No',
             'assignment_type' =>

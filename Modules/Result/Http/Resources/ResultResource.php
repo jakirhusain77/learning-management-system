@@ -32,8 +32,13 @@ class ResultResource extends JsonResource
                     'assignment_id',
                     'status',
                     'is_email_sent',
-                    'student_id'
+                    'student_id',
+                    'submitted_date'
                 ])
+            ),
+            'submitted_date' => date(
+                'Y-m-d h:i:s a',
+                strtotime($this->submitted_date)
             ),
             'evaluation_due_date' => date(
                 'Y-m-d',
