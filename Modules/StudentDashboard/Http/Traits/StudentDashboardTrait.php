@@ -145,7 +145,7 @@ trait StudentDashboardTrait
     {
         $surveyData = NPSSurveyResource::make($enrollment);
 
-        return $surveyData;
+        // return $surveyData;
 
         if (isset($surveyData->passing_criteria)) { 
             $criteria = json_decode($surveyData->passing_criteria, true);
