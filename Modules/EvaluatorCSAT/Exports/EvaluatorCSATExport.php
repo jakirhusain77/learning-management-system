@@ -67,8 +67,8 @@ class EvaluatorCSATExport implements
             $evaluatorCSAT->rating,
             $evaluatorCSAT->result->student_assignment->assignment->assignment_code,
             $evaluatorCSAT->result->student_assignment->enrollment->course->course_name,
-            $evaluatorCSAT->result->student_assignment->enrollment->batch->batch_date,
-            $evaluatorCSAT->result->student_assignment->enrollment->package->name,
+            $evaluatorCSAT->result->student_assignment->enrollment->batch?->batch_date,
+            $evaluatorCSAT->result->student_assignment->enrollment->package?->name,
             $evaluatorCSAT->comment,
             $evaluatorCSAT->other_option,
             $data1
