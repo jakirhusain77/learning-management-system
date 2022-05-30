@@ -5,16 +5,41 @@ use Modules\StudentMyCourses\Http\Controllers\StudentMyCoursesController;
 Route::middleware(['auth:student', 'json.response'])
     ->prefix('v1')
     ->group(function () {
+
+        Route::get('/student-my-courses/get-course-by-id/{enrollment}', [
+            StudentMyCoursesController::class,
+            'getCourseById'
+        ])->name('student-my-courses.get-course-by-id');
+
+        Route::get('/student-my-courses/reasons/{parent_id}', [
+            StudentMyCoursesController::class,
+            'getCSATFormReason'
+        ])->name('student-my-courses.reasons');
+
+        Route::get('/student-my-courses/evaluator-csat/reasons/{parent_id}', [
+            StudentMyCoursesController::class,
+            'getEvaluatorCSATFormReason'
+        ])->name('student-my-courses.evaluator-csat.reasons');
+
+        Route::get('/student-my-courses/get-course-criteria/{enrollment}', [
+            StudentMyCoursesController::class,
+            'getCourseCriteria'
+        ])->name('student-my-courses.get-course-criteria');
        
         Route::get('/student-my-courses/get-all-enrollments', [
             StudentMyCoursesController::class,
             'getAllEnrollments'
         ])->name('student-my-courses.get-all-enrollments');
 
-        Route::get('/student-my-courses/get-all-package-enrollments/{package_id}', [
+        Route::get('/student-my-courses/get-all-package-enrollments', [
             StudentMyCoursesController::class,
             'getEnrollmentRelatedToPackage'
         ])->name('student-my-courses.get-all-package-enrollments');
+
+        Route::get('/student-my-courses/get-package-enrollments/{package_id}', [
+            StudentMyCoursesController::class,
+            'getPackageEnrollments'
+        ])->name('student-my-courses.get-package-enrollments');
 
         Route::get('/student-my-courses/get-assignments/{enrollment}', [
             StudentMyCoursesController::class,
@@ -31,7 +56,15 @@ Route::middleware(['auth:student', 'json.response'])
             'submitAssignment'
         ])->name('student-my-courses.submit-assignment');
 
+        Route::post('/student-my-courses/add-video-rating', [
+            StudentMyCoursesController::class,
+            'addVideoRating'
+        ])->name('student-my-courses.add-video-rating');
         
+        Route::post('/student-my-courses/add-result-video-rating', [
+            StudentMyCoursesController::class,
+            'addResultVideoRating'
+        ])->name('student-my-courses.add-result-video-rating');
 
         Route::apiResource('student-my-courses', 'StudentMyCoursesController');
     });

@@ -7,7 +7,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use JsonSerializable;
-use Modules\Assignment\Entities\Assignment;
 use Modules\CourseCompletionMaster\Http\Controllers\CourseCompletionMasterController;
 
 class StudentEnrollmentShowResource extends JsonResource
@@ -35,7 +34,12 @@ class StudentEnrollmentShowResource extends JsonResource
                     'reference_package'
                 ])
             ),
-            'course' => $this->course->only('id', 'course_name'),
+            'course' => [
+                'id' => $this->course->id,
+                'course_name' => $this->course->course_name,
+                'image' =>
+                    'https://images.unsplash.com/photo-1452421822248-d4c2b47f0c81?crop=entropy&cs=tinysrgb&fm=jpg&ixlib=rb-1.2.1&q=80&raw_url=true&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1374'
+            ],
             'package' => $this->package?->only('id', 'name'),
             'type' => $this->package ? 'Package' : 'Standard',
             'reference_package' => $this->referencePackage?->only('name'),
@@ -71,25 +75,13 @@ class StudentEnrollmentShowResource extends JsonResource
                 $this->subjectiveOutOf($this->passing_criteria) ?? 0,
             'subjective_pass_percent' =>
                 $this->PassPercent($this->passing_criteria) ?? 0,
-            'submission_percentage' => $this->submissionPercentage($this->passing_criteria,$this->student->id, $this->id),
+            'submission_percentage' => $this->submissionPercentage(
+                $this->passing_criteria,
+                $this->student->id,
+                $this->id
+            ),
             'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];
-    }
-
-    private function submissionPercentage($passing_criteria = null, $student_id, $id)
-    {        
-        $totalExercise =  ($this->writtenOutOf($passing_criteria) ?? 0) + ($this->subjectiveOutOf($passing_criteria) ?? 0);
-        $total_done =  app(
-            CourseCompletionMasterController::class
-        )->getWrittenDoneByStudent($student_id, $id) +
-        app(
-            CourseCompletionMasterController::class
-        )->getSubjectiDoneByStudent($student_id, $id);
-        $calPer = 0;
-        if (( $total_done > 0) && ( $totalExercise > 0)) {
-            $calPer = ( $total_done / $totalExercise ) * 100;
-        }
-        return number_format($calPer, 2);
     }
 
     private function mcqValid($passing_criteria)
@@ -131,5 +123,27 @@ class StudentEnrollmentShowResource extends JsonResource
         ) {
             return $criteria[0]['minSubjectiveAssignment'];
         }
+    }
+
+    private function submissionPercentage(
+        $passing_criteria = null,
+        $student_id,
+        $id
+    ) {
+        $totalExercise =
+            ($this->writtenOutOf($passing_criteria) ?? 0) +
+            ($this->subjectiveOutOf($passing_criteria) ?? 0);
+        $total_done =
+            app(
+                CourseCompletionMasterController::class
+            )->getWrittenDoneByStudent($student_id, $id) +
+            app(
+                CourseCompletionMasterController::class
+            )->getSubjectiDoneByStudent($student_id, $id);
+        $calPer = 0;
+        if ($total_done > 0 && $totalExercise > 0) {
+            $calPer = ($total_done / $totalExercise) * 100;
+        }
+        return number_format($calPer, 2);
     }
 }

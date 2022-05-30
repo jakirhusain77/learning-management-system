@@ -6,6 +6,7 @@ use App\Repositories\RepositoryClasses\BaseRepository;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\Assignment\Entities\Assignment;
+use Modules\Class\Entities\ClassParticipants;
 use Modules\CourseCompletionMaster\Repositories\Interfaces\CourseCompletionMasterRepositoryInterface;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Result\Entities\Result;
@@ -19,15 +20,18 @@ class CourseCompletionMasterRepository extends BaseRepository implements
      *
      * @param Enrollment $enrollment
      * @param Result $result
+     * @param ClassParticipants $classParticipants
      * @param ResultExerciseScore $resultExerciseScore
      */
     public function __construct(
         Enrollment $enrollment,
         Result $result,
-        ResultExerciseScore $resultExerciseScore
+        ResultExerciseScore $resultExerciseScore,
+        ClassParticipants $classParticipants
     ) {
         $this->enrollment = $enrollment;
         $this->result = $result;
+        $this->classParticipants = $classParticipants;
         $this->resultExerciseScore = $resultExerciseScore;
     }
 
@@ -382,4 +386,143 @@ class CourseCompletionMasterRepository extends BaseRepository implements
             ->orderBy('serial_number')
             ->get();
     }
+
+    /**
+     * @param $course_id
+     * @param $batch_id
+     * @param $student_id
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getTotalClassDetails(
+        $student_id,
+        $course_id,
+        $batch_id,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed{
+        return $this->classParticipants::query()
+        ->where('student_id',$student_id)
+        ->where('is_attended','!=','P')
+        ->whereRelation(
+            'classOccurranceDate',
+                fn(Builder $builder) => $builder->whereRelation(
+                    'classes',
+                    fn(Builder $builder) => $builder->whereRelation(
+                        'classCourse',
+                        'course_id',
+                        $course_id
+                    )
+                )
+            )
+        ->whereRelation(
+            'classOccurranceDate',
+                fn(Builder $builder) => $builder->whereRelation(
+                    'classes',
+                    fn(Builder $builder) => $builder->whereRelation(
+                        'classCourse',
+                        fn(Builder $builder) => $builder->whereRelation(
+                            'classCourseBatch',
+                            'batch_id',
+                            $batch_id
+                        )
+                    )
+                )
+            )
+            ->count();
+    }
+
+    /**
+     * @param $course_id
+     * @param $batch_id
+     * @param $student_id
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getAttendedClassDetails(
+        $student_id,
+        $course_id,
+        $batch_id,
+        array $relations = []
+    ): mixed{
+        return $this->classParticipants::query()
+                ->where('student_id',$student_id)
+                ->where('is_attended','Y')
+                ->whereRelation(
+                    'classOccurranceDate',
+                        fn(Builder $builder) => $builder->whereRelation(
+                            'classes',
+                            fn(Builder $builder) => $builder->whereRelation(
+                                'classCourse',
+                                'course_id',
+                                $course_id
+                            )
+                        )
+                    )
+                ->whereRelation(
+                    'classOccurranceDate',
+                        fn(Builder $builder) => $builder->whereRelation(
+                            'classes',
+                            fn(Builder $builder) => $builder->whereRelation(
+                                'classCourse',
+                                fn(Builder $builder) => $builder->whereRelation(
+                                    'classCourseBatch',
+                                    'batch_id',
+                                    $batch_id
+                                )
+                            )
+                        )
+                    )
+                    ->count();
+    }   
+
+    /**
+     * @param $course_id
+     * @param $batch_id
+     * @param $student_id
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getAbsentClassDetails(
+        $student_id,
+        $course_id,
+        $batch_id,
+        array $relations = []
+    ): mixed{
+       return $this->classParticipants::query()
+            ->where('student_id',$student_id)
+            ->where('is_attended','N')
+            ->whereRelation(
+                'classOccurranceDate',
+                    fn(Builder $builder) => $builder->whereRelation(
+                        'classes',
+                        fn(Builder $builder) => $builder->whereRelation(
+                            'classCourse',
+                            'course_id',
+                            $course_id
+                        )
+                    )
+                )
+            ->whereRelation(
+                'classOccurranceDate',
+                    fn(Builder $builder) => $builder->whereRelation(
+                        'classes',
+                        fn(Builder $builder) => $builder->whereRelation(
+                            'classCourse',
+                            fn(Builder $builder) => $builder->whereRelation(
+                                'classCourseBatch',
+                                'batch_id',
+                                $batch_id
+                            )
+                        )
+                    )
+                )
+                ->count();
+    }
+
+
+
 }

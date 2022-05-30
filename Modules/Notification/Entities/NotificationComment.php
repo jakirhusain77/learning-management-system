@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Modules\Notification\Database\factories\NotificationCommentFactory;
+use Modules\Student\Entities\Student;
 
 class NotificationComment extends Model
 {
@@ -35,5 +36,13 @@ class NotificationComment extends Model
     public function user() : BelongsTo
     {
         return $this->belongsTo(User::class, 'created_by', 'id');
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function student() : BelongsTo
+    {
+        return $this->belongsTo(Student::class, 'created_by', 'id');
     }
 }

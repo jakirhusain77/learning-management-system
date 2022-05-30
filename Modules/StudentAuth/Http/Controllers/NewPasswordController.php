@@ -92,6 +92,7 @@ class NewPasswordController extends Controller
     {
         $input = json_decode(file_get_contents('php://input'), true);
         $student = $this->studentRepo->findById(auth()->user()->id);
+        
         $hash_password = Hash::make($input['password']);
 
         $this->studentRepo->update($student['id'],['password' => $hash_password]);

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Assignment\Entities\Assignment;
@@ -18,15 +19,16 @@ use Modules\CourseCriteria\Entities\CourseCriteria;
 use Modules\CourseFaq\Entities\CourseFaq;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\NPS\Entities\NPSForm;
+use Modules\Result\Entities\CourseFeaturedAssignmentMapping;
+use Modules\StudentAssignment\Entities\StudentAssignment;
 
 class Course extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $guarded = [];
-
     public const SIMPLE_COURSE = 1;
     public const BOOTCAMP_COURSE = 2;
+    protected $guarded = [];
 
     protected static function newFactory()
     {
@@ -183,5 +185,28 @@ class Course extends Model
     public function courseFeaturedAssignmentMapping(): HasMany
     {
         return $this->hasMany(CourseFeaturedAssignmentMapping::class, 'course_id');
+    }
+
+    /**
+     * @return HasManyThrough
+     */
+    public function student_assignments(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            StudentAssignment::class,
+            Enrollment::class,
+            'course_id',
+            'enrollment_id',
+            'id',
+            'id'
+        );
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function studentResultVideoMapping(): HasMany
+    {
+        return $this->hasMany(StudentResultVideoMapping::class, 'course_id');
     }
 }

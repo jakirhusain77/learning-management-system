@@ -24,3 +24,24 @@ if (!function_exists('apiResponse')) {
         return response()->json($response, $statusCode);
     }
 }
+
+if (!function_exists('studentApiResponse')) {
+    /**
+     * @param $data
+     * @param string|null $error
+     * @param int $status
+     * @return JsonResponse
+     */
+    function studentApiResponse(
+        $data,
+        string $error = null,
+        int $status = 1
+    ): JsonResponse {
+        $response = [
+            'status' => $status,
+            'data' => $data,
+            'error' => $error
+        ];
+        return response()->json($response);
+    }
+}

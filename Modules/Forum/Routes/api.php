@@ -1,0 +1,165 @@
+<?php
+
+use Modules\Forum\Http\Controllers\ForumController;
+
+Route::middleware(['auth:student', 'json.response'])
+    ->prefix('v1')
+    ->group(function () {
+        Route::get('/forum/discussions', [
+            ForumController::class,
+            'indexDiscussions'
+        ])->name('forum.discussions.index');
+
+        Route::get('/forum/discussions/search', [
+            ForumController::class,
+            'listSearchDiscussions'
+        ])->name('forum.discussions.search');
+
+        Route::get('/forum/auto-complete-search', [
+            ForumController::class,
+            'autoCompleteSearchDiscussions'
+        ])->name('forum.auto-complete-search');
+
+        Route::post('/forum/discussions', [
+            ForumController::class,
+            'storeDiscussions'
+        ])->name('forum.discussions.store');
+
+        Route::get('/forum/discussions/featured', [
+            ForumController::class,
+            'indexFeatureDiscussions'
+        ])->name('forum.discussions.featured.index');
+
+        Route::post('/forum/discussions/drafts', [
+            ForumController::class,
+            'storeDraftDiscussion'
+        ])->name('forum.discussions.drafts.store');
+
+        Route::get('/forum/discussions/{id}/details', [
+            ForumController::class,
+            'showDiscussionDetails'
+        ])->name('forum.discussions.details.show');
+
+        Route::get('/forum/discussions/{id}', [
+            ForumController::class,
+            'showDiscussion'
+        ])->name('forum.discussions.show');
+
+        Route::put('/forum/discussions/{id}', [
+            ForumController::class,
+            'updateDiscussion'
+        ])->name('forum.discussions.update');
+
+        Route::delete('/forum/discussions/{id}', [
+            ForumController::class,
+            'destroyDiscussion'
+        ])->name('forum.discussions.update');
+
+        Route::post('/forum/discussions/{id}/comments', [
+            ForumController::class,
+            'storeComment'
+        ])->name('forum.discussions.comments.store');
+
+        Route::post('/forum/discussions/{id}/comments/drafts', [
+            ForumController::class,
+            'storeDraftComment'
+        ])->name('forum.discussions.comments.drafts.store');
+
+        Route::patch('/forum/discussions/{id}/comments/{comment_id}', [
+            ForumController::class,
+            'updateComment'
+        ])->name('forum.discussions.comments.update');
+
+        Route::delete('/forum/discussions/comments/{comment_id}', [
+            ForumController::class,
+            'destroyComment'
+        ])->name('forum.discussions.comments.destroy');
+
+        Route::put('/forum/discussions/{id}/bookmark', [
+            ForumController::class,
+            'indexBookmarkDiscussions'
+        ])->name('forum.discussions.bookmark');
+
+        Route::get('/forum/discussions/bookmarked', [
+            ForumController::class,
+            'listBookmarkedDiscussions'
+        ])->name('forum.discussions.bookmarked.list');
+
+        Route::get('/forum/users/{id}/discussions', [
+            ForumController::class,
+            'indexUserDiscussions'
+        ])->name('forum.users.discussions.index');
+
+        Route::get('/forum/users/me', [
+            ForumController::class,
+            'showMyProfile'
+        ])->name('forum.users.me');
+
+        Route::get('/forum/student/id', [
+            ForumController::class,
+            'showMyForumId'
+        ])->name('forum.student.id');
+
+        Route::get('/forum/users/my/activity', [
+            ForumController::class,
+            'showMyActivity'
+        ])->name('forum.users.my.activity');
+
+        Route::get('/forum/categories', [
+            ForumController::class,
+            'indexCategories'
+        ])->name('forum.categories.index');
+
+        Route::get('/forum/categories/{id}', [
+            ForumController::class,
+            'showCategory'
+        ])->name('forum.categories.show');
+
+        Route::get('/forum/categories/{id}/sub', [
+            ForumController::class,
+            'showSubCategories'
+        ])->name('forum.categories.sub.index');
+
+        Route::get('/forum/drafts', [
+            ForumController::class,
+            'indexDrafts'
+        ])->name('forum.drafts.index');
+
+        Route::delete('/forum/drafts/{id}', [
+            ForumController::class,
+            'removeDrafts'
+        ])->name('forum.drafts.destroy');
+
+        Route::get('/forum/tags', [ForumController::class, 'indexTags'])->name(
+            'forum.tags.index'
+        );
+
+        Route::get('/forum/tags/{id}', [
+            ForumController::class,
+            'showTag'
+        ])->name('forum.tags.show');
+        Route::get('/forum/category_id/{category_name}', [
+            ForumController::class,
+            'getIdOfCategoryByName'
+        ])->name('forum.get_id_of_category_by_name');
+        Route::get('/forum/discussion/{category_id}', [
+            ForumController::class,
+            'discussionByCategory'
+        ])->name('form.get_discussion_by_category');
+        Route::get('/forum/child_category', [
+            ForumController::class,
+            'childCategory'
+        ])->name('forum.child_category');
+        Route::get('/forum/bread_crumbs/{category_id}', [
+            ForumController::class,
+            'breadCrubms'
+        ])->name('forum.bread_crumbs');
+        Route::post('/forum/get_match_tags/{discussion_id}', [
+            ForumController::class,
+            'match_tags'
+        ])->name('forum.match_tags');
+        Route::post('/forum/discussion', [
+            ForumController::class,
+            'discussions'
+        ])->name('forum.discussions_by_tag');
+    });

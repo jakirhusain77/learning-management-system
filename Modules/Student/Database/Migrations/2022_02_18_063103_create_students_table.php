@@ -41,6 +41,7 @@ class CreateStudentsTable extends Migration
             $table->rememberToken();
             $table
                 ->foreignId('created_by')
+                ->nullable()
                 ->constrained('users', 'id')
                 ->cascadeOnDelete();
             $table

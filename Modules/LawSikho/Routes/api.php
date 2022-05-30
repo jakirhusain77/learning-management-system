@@ -1,0 +1,53 @@
+<?php
+
+use Modules\Course\Http\Controllers\CourseController;
+use Modules\Enrollment\Http\Controllers\EnrollmentController;
+use Modules\LawSikho\Http\Controllers\LawSikhoController;
+
+Route::middleware(['json.response'])
+    ->prefix('v1')
+    ->group(function () {
+        /** Student */
+        Route::post('/add-student', [
+            LawSikhoController::class,
+            'add_student'
+        ])->name('lawsikho.add_student');
+
+        /** Course */
+        Route::post('add-course', [
+           CourseController::class,
+            'store'
+        ])->name('lawsikho.add_course');
+        Route::put('course_update/{course}', [
+            CourseController::class,
+             'update'
+         ])->name('lawsikho.update_course');
+
+         /** Course Category */
+         Route::get('course-category', [
+             LawSikhoController::class,
+             'course_category'
+         ])->name('lawsikho.course_category');
+         Route::get('written-assignment-course', [
+             LawSikhoController::class,
+             'written_assignment_course'
+         ])->name('lawsikho.written_assignment_course');
+         Route::get('student-enrollment/{student}', [
+             LawSikhoController::class,
+             'check_if_student_filled_enrollment_form'
+         ])->name('lawsikho.check_if_student_filled_enrollment_form');
+
+        /** Single Course Enrollment */
+        Route::post('single-course-enrollment', [
+            EnrollmentController::class,
+            'store'
+        ])->name('lawsikho.single_course_enrollment');
+        Route::post('bootcamp-course-enrollment', [
+            LawSikhoController::class,
+            'bootcamp_course_enrollment'
+        ])->name('lawsikho.bootcamp_course_enrollment');
+        Route::post('store-enrollment-form', [
+            LawSikhoController::class,
+            'store_enrollment_form'
+        ])->name('lawsikho.store_enrollment_form');
+    });

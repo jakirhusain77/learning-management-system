@@ -85,15 +85,20 @@ interface StudentAssignmentRepositoryInterface
     /**
      * @return int
      */
-    public function totalStudentAssignmentsWhereStatusIsSubmitted(): int;
+    public function totalStudentAssignmentsWhereStatusIsSubmittedAndEvaluated(): int;
 
     /**
      * @return int
      */
     public function totalStudentAssignmentsWhereStatusIsEvaluated(): int;
-    
+
     /**
      * @return int
      */
     public function totalStudentAssignments(): int;
+
+    /**
+     * @return int
+     */
+    public function totalStudentAssignmentsWhereStatusIsSubmitted(): int;
 }

@@ -32,22 +32,66 @@ class CourseForAssignmentSubmissionResource extends JsonResource
                     'batch_id',
                     'package_id',
                     'created_by',
-                    'reference_package'
+                    'reference_package',
+                    'certificate_file',
+                    'certified_datetime',
+                    'certified_by',
+                    'is_certified',
+                    "enrollment_code",
+                    "status",
+                    "bootcamp_id",
+                    "bootcamp_name",
+                    "course_activated",
+                    "enrollment_code_created_at",
+                    "course_plan_type_id",
+                    "passing_criteria",
+                    "is_passing_condition_added",
+                    "request_for_certificate",
+                    "subjective_passing_percent",
+                    "written_passing_percent",
+                    "completed",
+                    "completed_at",
+                    "mcq_completed",
+                    "mcq_score",
                 ])
             ),
-            'course_name' => $this->get_course_name($this->course),
-            'courseId' => $this->get_course_id($this->course),
+
+
             'batch_name' => $this->get_batch_name($this->batch),
             'batch_name_id' => $this->get_batch_id($this->batch),
+            'bootcamp_name' => $this->bootcamp_name,
+            'course_id' => $this->get_course_id($this->course),
+            'courseId' => $this->get_course_id($this->course),
+            'course_name' => $this->get_course_name($this->course),
+
             'given_assignment' => $this->getTotalAssignment($this->id,'given_assignment'),
             'submit_assignment' => $this->getTotalAssignment($this->id,'submit_assignment'),
             'submit_percentage' => $this->getTotalAssignment($this->id,'submit_percentage'),
             'total_submitted_weekly_assignment' => $this->getTotalAssignment($this->id,'total_submitted_weekly_assignment'),
             'total_submitted_writing_assignment' => $this->getTotalAssignment($this->id,'total_submitted_writing_assignment'),
             'total_weekly_assignment' => $this->getTotalAssignment($this->id,'total_weekly_assignment'),
-            'total_writing_assignment' => $this->getTotalAssignment($this->id,'total_writing_assignment')
+            'total_writing_assignment' => $this->getTotalAssignment($this->id,'total_writing_assignment'),
+            'course_batch' => $this->courseDetails($this->course,$this->batch),
 
         ];
+    }
+
+    private function getMcqValid($passing_criteria = null)
+    {
+        if ($passing_criteria) {
+            $criteria = json_decode($passing_criteria, true);
+            if (isset($criteria[0]['lms_mcq']) && $criteria[0]['lms_mcq'] == 'Y') {
+                $data = 'Y';
+            } else {
+               $data = 'N';
+            }
+        } else {
+           $data = 'N';
+        }
+    }
+
+    private function courseDetails($course,$batch){
+        return $course->course_name . "(".$batch->batch_date.")";
     }
 
 
@@ -57,6 +101,20 @@ class CourseForAssignmentSubmissionResource extends JsonResource
 
     private function get_course_id($course){
         return $course->id;
+    }
+
+    private function get_package_name($package){
+       if($package){
+        return $package->name;
+       }
+       return null;
+    }
+
+    private function get_package_id($package){
+        if($package){
+         return $package->id;
+        }
+        return null;
     }
 
     private function get_batch_name($batch){

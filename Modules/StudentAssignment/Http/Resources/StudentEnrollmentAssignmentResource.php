@@ -9,6 +9,7 @@ use Illuminate\Support\Arr;
 use Modules\Assignment\Http\Resources\AssignmentResource;
 use Modules\Result\Http\Resources\ResultResource;
 use Modules\StudentAssignment\Entities\StudentAssignment;
+use Modules\Enrollment\Entities\Enrollment;
 
 class StudentEnrollmentAssignmentResource extends JsonResource
 {
@@ -39,10 +40,26 @@ class StudentEnrollmentAssignmentResource extends JsonResource
             'added_date' => $this->created_at,
             'updated_date' => $this->updated_at,
             'result' => ResultResource::collection($this->results),
-            'assignment' => AssignmentResource::make($this->assignment)
+            'assignment' => AssignmentResource::make($this->assignment),
+            // 'meta' => $this->meta($this->enrollment),
         ];
     }
 
+    // private function meta($enrollment){
+    //     $res = [
+    //         'course' => [
+    //             'id' => $enrollment->course->id,
+    //             'name' => $enrollment->course->course_name
+    //         ],
+    //         'package' => [
+    //             'id' => $enrollment->package->id ?? null,
+    //             'name' => $enrollment->package->name ?? null
+    //         ]
+    //     ];
+    //     return $res;
+    // }
+
+   
     /**
      * @param $status
      * @param $submitCounter

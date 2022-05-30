@@ -87,6 +87,26 @@ trait kanboardTrait
     }
 
     /**
+     * @param $userId
+     * @return PromiseInterface|Response
+     * @throws RequestException
+     */
+    public function getUser($userId): PromiseInterface|Response
+    {
+        $reqData = [
+            'jsonrpc' => '2.0',
+            'method' => 'getUser',
+            'id' => time(),
+            'params' => ['user_id' => $userId]
+        ];
+        $response = $this->post($reqData);
+        if ($response->failed()) {
+            $response->throw()->json();
+        }
+        return $response;
+    }
+
+    /**
      * @return PromiseInterface|Response
      * @throws RequestException
      */
@@ -689,6 +709,23 @@ trait kanboardTrait
                 'content' => $content
             ]
         ];
+        $response = $this->post($reqData);
+        if ($response->failed()) {
+            $response->throw()->json();
+        }
+        return $response;
+    }
+
+
+
+    public function isGroupMember($params = array())
+    {
+        $reqData = array(
+            "jsonrpc" => "2.0",
+            "method" => "isGroupMember",
+            "id" => time(),
+            "params" => $params
+        );
         $response = $this->post($reqData);
         if ($response->failed()) {
             $response->throw()->json();

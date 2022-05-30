@@ -4,17 +4,14 @@ namespace Modules\Evaluator\Repositories\Classes;
 
 use App\Models\User;
 use App\Repositories\RepositoryClasses\BaseRepository;
-use Carbon\Carbon;
-use DateTime;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
-use Illuminate\Database\Eloquent\Model;
-use Modules\Evaluator\Entities\Evaluator;
 use Modules\Evaluator\Repositories\Interfaces\EvaluatorRepositoryInterface;
+use Modules\Result\Entities\Result;
 
 class EvaluatorRepository extends BaseRepository implements
-EvaluatorRepositoryInterface
+    EvaluatorRepositoryInterface
 {
     /**
      * UserRepository constructor.
@@ -38,18 +35,6 @@ EvaluatorRepositoryInterface
         int $count = 15
     ): LengthAwarePaginator {
         return $this->searchQuery($relations)->paginate($count, $columns);
-    }
-
-    /**
-     * @param array $columns
-     * @param array $relations
-     * @return Collection
-     */
-    public function allWithSearchWithOutPagination(
-        array $columns = ['*'],
-        array $relations = []
-    ): Collection {
-        return $this->searchQuery($relations)->get($columns);
     }
 
     private function searchQuery($relations)
@@ -80,18 +65,24 @@ EvaluatorRepositoryInterface
             ->when(
                 !is_null(request('evaluator_id')),
                 fn(Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->Where('id', request('evaluator_id'));
+                    $query->Where('id', request('evaluator_id'));
                 })
             )
             ->when(
                 !is_null(request('course_id')),
                 fn(Builder $builder) => $builder->whereHas(
-                    'evaluator_listing', function($query){
-                        $query->whereHas('student_assignment', function($query){
-                            $query->whereHas('enrollment', function($query){
-                                $query->whereHas('course', function($query){
-                                    $query->where('id', '=', request('course_id'));
+                    'evaluator_results',
+                    function ($query) {
+                        $query->whereHas('student_assignment', function (
+                            $query
+                        ) {
+                            $query->whereHas('enrollment', function ($query) {
+                                $query->whereHas('course', function ($query) {
+                                    $query->where(
+                                        'id',
+                                        '=',
+                                        request('course_id')
+                                    );
                                 });
                             });
                         });
@@ -101,13 +92,16 @@ EvaluatorRepositoryInterface
             ->when(
                 !is_null(request('current_date_range')),
                 fn(Builder $builder) => $builder->whereHas(
-                    'evaluator_listing', function ($query){
+                    'evaluator_results',
+                    function ($query) {
                         $query->whereBetween('created_at', [
                             date(
                                 'Y-m-d',
-                                strtotime('-' . request('current_date_range') . ' day')
+                                strtotime(
+                                    '-' . request('current_date_range') . ' day'
+                                )
                             ),
-                            date('Y-m-d')." 23:59:59"
+                            date('Y-m-d') . ' 23:59:59'
                         ]);
                     }
                 )
@@ -115,7 +109,8 @@ EvaluatorRepositoryInterface
             ->when(
                 !is_null(request('from_date')) && !is_null(request('to_date')),
                 fn(Builder $builder) => $builder->whereHas(
-                    'evaluator_listing', function ($query){
+                    'evaluator_results',
+                    function ($query) {
                         $query->whereBetween('evaluation_date', [
                             $this->formatDate(request('from_date')),
                             $this->formatDate(request('to_date'))
@@ -123,14 +118,65 @@ EvaluatorRepositoryInterface
                     }
                 )
             )
-            ->with("roles")->whereHas("roles", function($q) {
-                $q->where("name", "evaluator");
+            ->with('roles')
+            ->whereHas('roles', function ($q) {
+                $q->where('name', 'evaluator');
             })
             ->latest();
     }
 
-    private function formatDate($date){
-        return date("Y-m-d", strtotime($date));
+    private function formatDate($date)
+    {
+        return date('Y-m-d', strtotime($date));
     }
 
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return Collection
+     */
+    public function allWithSearchWithOutPagination(
+        array $columns = ['*'],
+        array $relations = []
+    ): Collection {
+        return $this->searchQuery($relations)->get($columns);
+    }
+
+    /**
+     * @return Collection
+     */
+    public function topEvaluatorsWithMostResultsInBacklog(): Collection
+    {
+        $limit = !is_null(request('rows')) ? request('rows') : 6;
+        return $this->model
+            ::query()
+            ->select(['id', 'full_name'])
+            ->withCount([
+                'evaluator_results as Backlog' => function (Builder $query) {
+                    $query
+                        ->where('results.status', '=', Result::ACTIVE)
+                        ->where(
+                            'results.evaluation_date',
+                            '<',
+                            today()->format('Y-m-d')
+                        );
+                },
+                'evaluator_results as Pending' => function (Builder $query) {
+                    $query
+                        ->where('results.status', '=', Result::ACTIVE)
+                        ->where(
+                            'results.evaluation_date',
+                            '>',
+                            today()->format('Y-m-d')
+                        );
+                },
+                'evaluator_results as Evaluated' => function (Builder $query) {
+                    $query->where('results.status', '=', Result::EVALUATED);
+                },
+                'evaluator_results as Total'
+            ])
+            ->limit($limit)
+            ->orderByDesc('Backlog')
+            ->get();
+    }
 }

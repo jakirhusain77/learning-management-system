@@ -194,4 +194,20 @@ class Student extends Authenticatable
     {
         return $this->hasMany(ProjectTaskStudentFiles::class, 'student_id');
     }
+
+    /**
+     * @return HasMany
+     */
+    public function studentAssignmentVideoMapping(): HasMany
+    {
+        return $this->hasMany(StudentAssignmentVideoMapping::class,'student_id');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function studentResultVideoMapping(): HasMany
+    {
+        return $this->hasMany(StudentResultVideoMapping::class, 'student_id');
+    }
 }

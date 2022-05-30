@@ -19,7 +19,7 @@ class StoreProjectTaskRequest extends FormRequest
             ],
             'column_id' => ['required', 'integer'],
             'category_id' => ['nullable', 'integer'],
-            'attachment' => ['nullable', 'file', 'mimes:pdf,docx'],
+            'attachment' => ['nullable', 'file', 'mimes:pdf,docx', 'max:10480'],
             'end_date' => [
                 'required',
                 'date',

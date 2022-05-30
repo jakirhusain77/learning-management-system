@@ -122,6 +122,8 @@ use Modules\StudentFrontendEnrollment\Repositories\Classes\StudentFrontendEnroll
 use Modules\StudentFrontendEnrollment\Repositories\Interfaces\StudentFrontendEnrollmentRepositoryInterface;
 use Modules\StudentMyCourses\Repositories\Classes\StudentMyCoursesRepository;
 use Modules\StudentMyCourses\Repositories\Interfaces\StudentMyCoursesRepositoryInterface;
+use Modules\StudentNotifications\Repositories\Classes\StudentNotificationsRepository;
+use Modules\StudentNotifications\Repositories\Interfaces\StudentNotificationsRepositoryInterface;
 use Modules\StudentProfile\Repositories\Classes\StudentProfileRepository;
 use Modules\StudentProfile\Repositories\Interfaces\StudentProfileRepositoryInterface;
 use Modules\StudentResults\Repositories\Classes\StudentResultsRepository;
@@ -136,6 +138,8 @@ use Modules\User\Repositories\Interfaces\JobRoleMappingRepositoryInterface;
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 use Modules\User\Repositories\RepositoryClasses\JobRoleMappingRepository;
 use Modules\User\Repositories\RepositoryClasses\UserRepository;
+use Modules\LawSikho\Repositories\Classes\StudentRepository as LawSikhoStudentRepository;
+use Modules\LawSikho\Repositories\Interfaces\StudentRepositoryInterface as LawSikhoStudentRepositoryInterface;
 
 class RepositoryServiceProvider extends ServiceProvider
 {
@@ -411,6 +415,16 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             StudentFrontendEnrollmentRepositoryInterface::class,
             StudentFrontendEnrollmentRepository::class
+        );
+        
+        $this->app->bind(
+            StudentNotificationsRepositoryInterface::class,
+            StudentNotificationsRepository::class
+        );
+
+        $this->app->bind(
+            LawSikhoStudentRepositoryInterface::class,
+            LawSikhoStudentRepository::class
         );
     }
 

@@ -2,7 +2,10 @@
 
 namespace Modules\StudentDashboard\Http\Traits;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\Course\Entities\Course;
+use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\StudentDashboard\Http\Resources\CourseForAssignmentSubmissionResource;
 use Modules\StudentDashboard\Http\Resources\LatestAssignmentResource;
@@ -15,6 +18,9 @@ use Modules\NPS\Repositories\Interfaces\NPSFormRepositoryInterface;
 use Modules\StudentDashboard\Http\Resources\DropDownCourseResourse;
 use Modules\StudentDashboard\Http\Resources\LatestThreeClassResourse;
 use Modules\StudentDashboard\Http\Resources\PackageCourseCountResource;
+use Modules\StudentDashboard\Http\Resources\TopperListResource;
+use Modules\Result\Entities\ResultExerciseScore;
+use Modules\Student\Entities\Student;
 
 trait StudentDashboardTrait
 {
@@ -37,21 +43,22 @@ trait StudentDashboardTrait
 
     public function getLatestFivePendingAssignment()
     {
+        $data = LatestAssignmentResource::collection(
+            $this->studentDashboardRepo->getPendingAssignmentLatestFive(
+                auth()->user()->id
+            )
+        );
 
         $res = [
             'status' => 1,
-            'data' =>LatestAssignmentResource::collection(
-                $this->studentDashboardRepo->getPendingAssignmentLatestFive(
-                    auth()->user()->id
-                )
-            ),
-            'message' => 'Successfull'
+            'data' =>$data,
+            'error' => null
         ];
-        if($res == null){
+        if(count($data) <= 0){
             $res = [
                 'status' => 1,
                 'data' => [],
-                'message'=> "Assignment not found" 
+                'error'=> "Some error occured" 
             ];
         }
         return $res;
@@ -59,22 +66,24 @@ trait StudentDashboardTrait
 
     public function getLatestThreeClass()
     {
-        return LatestThreeClassResourse::collection(
+        // return LatestThreeClassResourse::collection(
+        //     $this->studentDashboardRepo->getLatestFiveClass(auth()->user()->id)
+        // );
+
+        $data =LatestThreeClassResourse::collection(
             $this->studentDashboardRepo->getLatestFiveClass(auth()->user()->id)
         );
 
         $res = [
             'status' => 1,
-            'data' => LatestThreeClassResourse::collection(
-                $this->studentDashboardRepo->getLatestFiveClass(auth()->user()->id)
-            ),
-            'message' => 'Successfull'
+            'data' => $data,
+            'error' => null
         ];
-        if($res == null){
+        if(count($data) <= 0){
             $res = [
                 'status' => 1,
                 'data' => [],
-                'message'=> "class not found" 
+                'error'=> "class not found" 
             ];
         }
         return $res;
@@ -82,15 +91,26 @@ trait StudentDashboardTrait
 
     public function coursesForAssignmentSubmission()
     {
-        return [
+
+        $data =CourseForAssignmentSubmissionResource::collection(
+            $this->studentDashboardRepo->getCourseAssignmentSubmission(
+                auth()->user()->id
+            )
+            );
+        $res = [
             'status' => 1,
-            'data' => CourseForAssignmentSubmissionResource::collection(
-                $this->studentDashboardRepo->getCourseAssignmentSubmission(
-                    auth()->user()->id
-                )
-            ),
-            'message' => 'Successfull'
+            'data' => $data,
+            'error' => null
         ];
+
+        if(count($data) <= 0){
+            $res = [
+                'status' => 1,
+                'data' => [],
+                'error'=> "Assignment not found" 
+            ];
+        }
+        return $res;
     }
 
     public function getCoursesListForDropdown()
@@ -113,100 +133,112 @@ trait StudentDashboardTrait
      */
     public function getSurveyData(Enrollment $enrollment): mixed
     {
-        $surveyData = NPSSurveyResource::make($enrollment);
+        // $surveyData = NPSSurveyResource::make($enrollment);
 
-        if (isset($surveyData->passing_criteria)) {
-            $criteria = json_decode($surveyData->passing_criteria, true);
-            if (
-                isset($criteria[0]['lms_mcq']) &&
-                $criteria[0]['lms_mcq'] == 'Y'
-            ) {
-                $mcqVaild = 'Y';
-            } else {
-                $mcqVaild = 'N';
-            }
-        } else {
-            $mcqVaild = 'Y';
-        }
+        // if (isset($surveyData->passing_criteria)) {
+        //     $criteria = json_decode($surveyData->passing_criteria, true);
+        //     if (
+        //         isset($criteria[0]['lms_mcq']) &&
+        //         $criteria[0]['lms_mcq'] == 'Y'
+        //     ) {
+        //         $mcqVaild = 'Y';
+        //     } else {
+        //         $mcqVaild = 'N';
+        //     }
+        // } else {
+        //     $mcqVaild = 'Y';
+        // }
 
-        $npsCountOneMonth = $this->NPSFormRepo->getNPSData(
-            $enrollment->id,
-            NPSForm::SURVEY_TYPE_1
-        );
-        $npsCountComplete = $this->NPSFormRepo->getNPSData(
-            $enrollment->id,
-            NPSForm::SURVEY_TYPE_2
-        );
+        // $npsCountOneMonth = $this->NPSFormRepo->getNPSData(
+        //     $enrollment->id,
+        //     NPSForm::SURVEY_TYPE_1
+        // );
+        // $npsCountComplete = $this->NPSFormRepo->getNPSData(
+        //     $enrollment->id,
+        //     NPSForm::SURVEY_TYPE_2
+        // );
 
-        $allreasons = $this->NPSFormReasonRepo->allWithOutPagination();
+        // $allreasons = $this->NPSFormReasonRepo->allWithOutPagination();
 
-        if (
-            $surveyData->enrollment_code_created_at &&
-            strtotime($surveyData->enrollment_code_created_at) <
-                strtotime('-30 days') &&
-            $npsCountOneMonth == 0
-        ) {
-            return apiResponse([
-                'status' => 1,
-                'survey_status' => NPSForm::SURVEY_TYPE_1,
-                'name' => $surveyData->student->full_name,
-                'email' => $surveyData->student->email,
-                'course_name' => $surveyData->course->course_name ?? '',
-                'batch_name' => $surveyData->batch->batch_date ?? '',
-                'course_id' => $surveyData->course->id ?? '',
-                'batch_id' => $surveyData->batch->id ?? '',
-                'enrollment_Id' => $surveyData->id ?? '',
-                'resones' => $allreasons,
-                'message' => ''
-            ]);
-        }
+        // if (
+        //     $surveyData->enrollment_code_created_at &&
+        //     strtotime($surveyData->enrollment_code_created_at) <
+        //         strtotime('-30 days') &&
+        //     $npsCountOneMonth == 0
+        // ) {
 
-        if (
-            $surveyData->completed == 1 &&
-            $surveyData->mcq_completed == 1 &&
-            $mcqVaild == 'Y' &&
-            $npsCountComplete == 0
-        ) {
-            return apiResponse([
-                'status' => 1,
-                'survey_status' => NPSForm::SURVEY_TYPE_2,
-                'name' => $surveyData->student->full_name,
-                'email' => $surveyData->student->email,
-                'course_name' => $surveyData->course->course_name ?? '',
-                'batch_name' => $surveyData->batch->batch_date ?? '',
-                'course_id' => $surveyData->course->id ?? '',
-                'batch_id' => $surveyData->batch->id ?? '',
-                'enrollment_Id' => $surveyData->id ?? '',
-                'resones' => $allreasons,
-                'message' => ''
-            ]);
-        }
+        //     return   [
+        //         'status' => 1,
+        //         'data' => [
+        //             'status' => 1,
+        //             'survey_status' => NPSForm::SURVEY_TYPE_1,
+        //             'name' => $surveyData->student->full_name,
+        //             'email' => $surveyData->student->email,
+        //             'course_name' => $surveyData->course->course_name ?? '',
+        //             'batch_name' => $surveyData->batch->batch_date ?? '',
+        //             'course_id' => $surveyData->course->id ?? '',
+        //             'batch_id' => $surveyData->batch->id ?? '',
+        //             'enrollment_Id' => $surveyData->id ?? '',
+        //             'resones' => $allreasons,
+        //     ],
+        //     'error' => null
+        // ];
+        // }
 
-        if (
-            $surveyData->completed == 1 &&
-            $surveyData->mcq_completed == 0 &&
-            $mcqVaild == 'N' &&
-            $npsCountComplete == 0
-        ) {
-            return apiResponse([
-                'status' => 1,
-                'survey_status' => NPSForm::SURVEY_TYPE_2,
-                'name' => $surveyData->student->full_name,
-                'email' => $surveyData->student->email,
-                'course_name' => $surveyData->course->course_name ?? '',
-                'batch_name' => $surveyData->batch->batch_date ?? '',
-                'course_id' => $surveyData->course->id ?? '',
-                'batch_id' => $surveyData->batch->id ?? '',
-                'enrollment_Id' => $surveyData->id ?? '',
-                'resones' => $allreasons,
-                'message' => ''
-            ]);
-        }
+        // if (
+        //     $surveyData->completed == 1 &&
+        //     $surveyData->mcq_completed == 1 &&
+        //     $mcqVaild == 'Y' &&
+        //     $npsCountComplete == 0
+        // ) {
 
-        return apiResponse([
+        //     return    [
+        //         'status' => 1,
+        //         'data' => [
+        //             'status' => 1,
+        //             'survey_status' => NPSForm::SURVEY_TYPE_2,
+        //             'name' => $surveyData->student->full_name,
+        //             'email' => $surveyData->student->email,
+        //             'course_name' => $surveyData->course->course_name ?? '',
+        //             'batch_name' => $surveyData->batch->batch_date ?? '',
+        //             'course_id' => $surveyData->course->id ?? '',
+        //             'batch_id' => $surveyData->batch->id ?? '',
+        //             'enrollment_Id' => $surveyData->id ?? '',
+        //             'resones' => $allreasons,
+        //         ],
+        //         'error' => null
+        //     ];
+        // }
+
+        // if (
+        //     $surveyData->completed == 1 &&
+        //     $surveyData->mcq_completed == 0 &&
+        //     $mcqVaild == 'N' &&
+        //     $npsCountComplete == 0
+        // ) {
+        // return    [
+        //         'status' => 1,
+        //         'data' => [
+        //             'status' => 1,
+        //             'survey_status' => NPSForm::SURVEY_TYPE_2,
+        //             'name' => $surveyData->student->full_name,
+        //             'email' => $surveyData->student->email,
+        //             'course_name' => $surveyData->course->course_name ?? '',
+        //             'batch_name' => $surveyData->batch->batch_date ?? '',
+        //             'course_id' => $surveyData->course->id ?? '',
+        //             'batch_id' => $surveyData->batch->id ?? '',
+        //             'enrollment_Id' => $surveyData->id ?? '',
+        //             'resones' => $allreasons,
+        //         ],
+        //         'error' => null
+        //     ];
+        // }
+
+        return    [
             'status' => 1,
-            'message' => 'survey Not needed '
-        ]);
+            'data' => [],
+            'error' => 'survey Not needed '
+        ];
     }
 
     public function check_enrollment(Enrollment $enrollment)
@@ -224,49 +256,403 @@ trait StudentDashboardTrait
      */
     public function topperlist(Enrollment $enrollment): mixed
     {
-        $results = $this->studentDashboardRepo->getTopperData($enrollment->id);
-        
-        $my_result = $this->studentDashboardRepo->getCurrentStudentData($enrollment->id);
-
-        if(!empty($my_result)){
+        // $results = TopperListResource::collection(
+        //     $this->studentDashboardRepo->getTopperData($enrollment->id, $enrollment->course_id, $enrollment->batch_id)
+        // );
+        $results = $this->studentDashboardRepo->getTopperData($enrollment->id, $enrollment->course_id, $enrollment->batch_id);
+        if(count($results) > 0){
+            $list = [];
+            $completed_list = [];
+            $pos = 1;
+            $count = [];
+            
             for($i=0;$i<count($results);$i++){
-                if($results[$i]->sum == $my_result->sum){
-                    $pos = $i + 1;
+                $result = ResultExerciseScore::where('result_id', $results[$i]->id)->count();
+                array_push($count, $result);
+                $sum = ResultExerciseScore::where('result_id', $results[$i]->id)->sum('obtain_marks');
+                $course = Course::query()
+                        ->whereRelation(
+                            'enrollments',
+                            fn(Builder $builder) => $builder->whereRelation(
+                                'studentAssignments',
+                                fn(Builder $builder) => $builder->whereRelation(
+                                    'results',
+                                    fn(Builder $builder) => $builder->where(
+                                        'assignment_id',
+                                        $results[$i]->assignment_id
+                                    )
+                                )
+                            )
+                        )
+                        ->first();
+                $batch = CourseBatch::query()
+                    ->whereRelation(
+                        'enrollments',
+                        fn(Builder $builder) => $builder->whereRelation(
+                            'studentAssignments',
+                            fn(Builder $builder) => $builder->whereRelation(
+                                'results',
+                                fn(Builder $builder) => $builder->where(
+                                    'assignment_id',
+                                    $results[$i]->assignment_id
+                                )
+                            )
+                        )
+                    )
+                    ->first();
+                $student = Student::query()
+                    ->whereRelation(
+                        'enrollments',
+                        fn(Builder $builder) => $builder->whereRelation(
+                            'studentAssignments',
+                            fn(Builder $builder) => $builder->whereRelation(
+                                'results',
+                                fn(Builder $builder) => $builder->where(
+                                    'assignment_id',
+                                    $results[$i]->assignment_id
+                                )
+                            )
+                        )
+                    )
+                    ->first();
+                // $count_details = [];
+                // $check_already_taken = [];
+                // for($j=0;$j<count($count);$j++){
+                //     if($count[$j] === $result){
+                //         $details = [
+                //             'cnt' => $result,
+                //             'sum' => $sum,
+                //             'course_name' => $course->course_name,
+                //             'batch_name' => $batch->batch_date,
+                //             'fullname' => $student->full_name,
+                //             'status' => 'A' // static, have to change after discussion
+                //         ];
+                //         // $result = $count[$j];
+                //         array_push($count_details, $details);
+                //         array_push($check_already_taken, $result);
+                //         // $result = $count[$j];
+                //         $list_data = [
+                //             'cnt' => $count[$j],
+                //             'details' => $count_details
+                //         ];
+                //     } else{
+                //         if(!in_array($result, $check_already_taken)){
+                //             array_push($check_already_taken, $result);
+                //             $details = [
+                //                 'cnt' => $result,
+                //                 'sum' => $sum,
+                //                 'course_name' => $course->course_name,
+                //                 'batch_name' => $batch->batch_date,
+                //                 'fullname' => $student->full_name,
+                //                 'status' => 'A' // static, have to change after discussion
+                //             ];
+                //             // $result = $result;
+                //             array_push($count_details, $details);
+
+                //             $list_data = [
+                //                 'cnt' => $result,
+                //                 'details' => $count_details
+                //             ];
+                //         }
+                        
+
+                        
+                //     }
+                // }
+
+                $details = [
+                    'cnt' => $result,
+                    'sum' => $sum,
+                    'course_name' => $course->course_name,
+                    'batch_name' => $batch->batch_date,
+                    'fullname' => $student->full_name,
+                    'status' => 'A' // static, have to change after discussion
+                ];
+
+                $list_data = [
+                    'cnt' => $result,
+                    'details' => [$details]
+                ];
+                // array_push($list, $list_data);
+
+
+                // dump($list);
+                if(count($list)>0){
+                    foreach($list as $index => $data){
+                        // dump($data);
+                        if(array_key_exists('cnt', $data) && $data['cnt'] === $list_data['cnt']){
+                            $list[$index] = [
+                                'cnt'  => $data['cnt'], 
+                                'details' => [
+                                    $data['details'][0], 
+                                    $list_data['details'][0] 
+                                ]
+                            ];
+                            // dump('Found');
+                            break;
+                        } else{
+                            array_push($list, $list_data);
+                            // break;
+                            // dump('Not Found');
+                        }
+                        // if($data['cnt'] != $list_data['cnt']){
+                        //     array_push($list, $list_data);
+                        //     dump('Not Found');
+                        // }
+                    }
+                } else{
+                    array_push($list, $list_data);
                 }
+                
+                
+               
+
+                // calculation of position
+                $my_result = $this->studentDashboardRepo->getCurrentStudentData($enrollment->id);
+                if(!($my_result)){
+                    $my_result = 0;
+                    $pos = null;
+                } else{
+                    $my_result = (int)$my_result->sum;
+                    $sum = (int)$sum;
+                    if($sum > $my_result){
+                        $pos = $pos + 1;
+                    }
+                }
+                
             }
-        } else{
-            $pos = null;
+            // dump($count);
+            $course_batch = [
+                'course_name_id' => $enrollment->course_id,
+                'batch_name_id' => $enrollment->batch_id
+            ];
+    
+            // $list_details = [
+            //     'cnt' => $cnt,
+            //     'details' => ''
+            // ];
+
+            
+
+    
+            $final_array = [
+                $course_batch,
+                'list' => collect($list)->sortByDesc('details.sum')->unique('cnt')->values()->all(),
+                'studentPositions' => $pos
+            ];
+
+            $res = [
+                'status' => 1,
+                'data' => $final_array,
+                'error' => null
+            ];
         }
         
-        return [
-            'students' => $results,
-            'my_pos'   => $pos
-        ];
+        // $cnt = $results->map(function($r) use ($list) {
+        //     $result = ResultExerciseScore::where('result_id', $r->id)->count();
+        //     array_push($list, $result);
+        // });
+        // return $list;
+        // return $cnt;
+
+
+        // $total_sum = [];
+        // foreach($results as $r){
+        //     $sum = ResultExerciseScore::where('result_id', $r->id)->get();
+        //     $sum_count = 0;
+        //     foreach($sum as $s){
+        //         $sum_count += $s->obtain_marks;
+        //     }
+        //     array_push($total_sum, $sum_count);
+        // }
+
+        // $pos = 1;
+        // if(!empty($my_result)){
+        //     // return $results[1]->student_id;
+        //     for($i=0;$i<count($total_sum);$i++){
+        //         if($total_sum[$i] > $my_result->sum){
+        //             $pos = $i + 1;
+        //         }
+        //     }
+        // } else{
+        //     $pos = null;
+        // }
+
+        
+
+        if(count($results) <= 0){
+            $res = [
+                'status' => 1,
+                'data' => [],
+                'error'=> "Toppers Not Available" 
+            ];
+        }
+        return $res;
     }
 
     public function topperlist_logged_student()
     {
-        $enrollment = Enrollment::where('student_id', auth('student')->user()->id)->first();
+        $enrollment = Enrollment::where('student_id', auth('student')->user()->id)->orderBy('id', 'DESC')->first();
         if(empty($enrollment)){
-            return apiResponse("No Enrollment Found For this Student");
+            $res = [
+                'status' => 1,
+                'data' => [],
+                'error'=> "No Enrollment Found For this Student" 
+            ];
+            return $res;
         }
-        $results = $this->studentDashboardRepo->getTopperData($enrollment->id);
-        
-        $my_result = $this->studentDashboardRepo->getCurrentStudentData($enrollment->id);
+        // $results = TopperListResource::collection(
+        //     $this->studentDashboardRepo->getTopperData($enrollment->id, $enrollment->course_id, $enrollment->batch_id)
+        // );
+        $results = $this->studentDashboardRepo->getTopperData($enrollment->id, $enrollment->course_id, $enrollment->batch_id);
+        if(count($results) > 0){
+            $list = [];
+            $pos = 1;
+            $count = [];
+            $completed_list = [];
 
-        if(!empty($my_result)){
             for($i=0;$i<count($results);$i++){
-                if($results[$i]->sum == $my_result->sum){
-                    $pos = $i + 1;
+                $result = ResultExerciseScore::where('result_id', $results[$i]->id)->count();
+                array_push($count, $result);
+                $sum = ResultExerciseScore::where('result_id', $results[$i]->id)->sum('obtain_marks');
+                $course = Course::query()
+                        ->whereRelation(
+                            'enrollments',
+                            fn(Builder $builder) => $builder->whereRelation(
+                                'studentAssignments',
+                                fn(Builder $builder) => $builder->whereRelation(
+                                    'results',
+                                    fn(Builder $builder) => $builder->where(
+                                        'assignment_id',
+                                        $results[$i]->assignment_id
+                                    )
+                                )
+                            )
+                        )
+                        ->first();
+                $batch = CourseBatch::query()
+                    ->whereRelation(
+                        'enrollments',
+                        fn(Builder $builder) => $builder->whereRelation(
+                            'studentAssignments',
+                            fn(Builder $builder) => $builder->whereRelation(
+                                'results',
+                                fn(Builder $builder) => $builder->where(
+                                    'assignment_id',
+                                    $results[$i]->assignment_id
+                                )
+                            )
+                        )
+                    )
+                    ->first();
+                $student = Student::query()
+                    ->whereRelation(
+                        'enrollments',
+                        fn(Builder $builder) => $builder->whereRelation(
+                            'studentAssignments',
+                            fn(Builder $builder) => $builder->whereRelation(
+                                'results',
+                                fn(Builder $builder) => $builder->where(
+                                    'assignment_id',
+                                    $results[$i]->assignment_id
+                                )
+                            )
+                        )
+                    )
+                    ->first();
+
+                $details = [
+                    'cnt' => $result,
+                    'sum' => $sum,
+                    'course_name' => $course->course_name,
+                    'batch_name' => $batch->batch_date,
+                    'fullname' => $student->full_name,
+                    'status' => 'A' // static, have to change after discussion
+                ];
+                $list_data = [
+                    'cnt' => $result,
+                    'details' => [$details]
+                ];
+                // dump($list);
+                if(count($list)>0){
+                    foreach($list as $index => $data){
+                        // dump($data);
+                        if(array_key_exists('cnt', $data) && $data['cnt'] === $list_data['cnt']){
+                            $list[$index] = [
+                                'cnt'  => $data['cnt'], 
+                                'details' => [
+                                    $data['details'][0], 
+                                    $list_data['details'][0] 
+                                ]
+                            ];
+                            // dump('Found');
+                            break;
+                        } else{
+                            array_push($list, $list_data);
+                            // break;
+                            // dump('Not Found');
+                        }
+                        // if($data['cnt'] != $list_data['cnt']){
+                        //     array_push($list, $list_data);
+                        //     dump('Not Found');
+                        // }
+                    }
+                } else{
+                    array_push($list, $list_data);
+                }
+
+                // calculation of position
+                $my_result = $this->studentDashboardRepo->getCurrentStudentData($enrollment->id);
+
+                if(!($my_result)){
+                    $my_result = 0;
+                    $pos = null;
+                } else{
+                    $my_result = (int)$my_result->sum;
+                    $sum = (int)$sum;
+                    if($sum > $my_result){
+                        $pos = $pos + 1;
+                    }
                 }
             }
-        } else{
-            $pos = null;
+
+            $course_batch = [
+                'course_name_id' => $enrollment->course_id,
+                'batch_name_id' => $enrollment->batch_id
+            ];
+    
+            // $list_details = [
+            //     'cnt' => $cnt,
+            //     'details' => ''
+            // ];
+
+            
+            // $list = collect($list)->sortByDesc('details.sum')->all();
+    
+            $final_array = [
+                $course_batch,
+                'list' => collect($list)->sortByDesc('details.sum')->unique('cnt')->values()->all(),
+                'studentPositions' => $pos
+            ];
+
+            // $final_array = array_column($final_array, 'list');
+            // array_multisort($final_array, SORT_ASC, $final_array);
+            // return $final_array;
+
+            $res = [
+                'status' => 1,
+                'data' => $final_array,
+                'error' => null
+            ];
         }
-        
-        return [
-            'students' => $results,
-            'my_pos'   => $pos
-        ];
+
+        if(count($results) <= 0){
+            $res = [
+                'status' => 1,
+                'data' => [],
+                'error'=> "Toppers Not Available" 
+            ];
+        }
+        return $res;
     }
 }

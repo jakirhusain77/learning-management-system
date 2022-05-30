@@ -12,26 +12,20 @@ use Illuminate\Support\Facades\Hash;
 use Modules\User\Http\Requests\Store;
 use Modules\User\Http\Requests\Update;
 use Modules\User\Http\Resources\UserResource;
-use Modules\User\Http\Resources\UserSearchResource;
+use Modules\User\Http\Traits\UserNotificationsTrait;
+use Modules\User\Http\Traits\UserTrait;
 use Modules\User\Repositories\Interfaces\JobRoleMappingRepositoryInterface;
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 use Throwable;
 
 class UserController extends Controller
 {
-    use ActivityLog;
-
-    /**
-     * @var UserRepositoryInterface
-     */
-    protected UserRepositoryInterface $userRepository;
+    use ActivityLog, UserTrait, UserNotificationsTrait;
 
     public function __construct(
-        UserRepositoryInterface $userRepository,
-        JobRoleMappingRepositoryInterface $userJobRoleMapRepo
+        protected UserRepositoryInterface $userRepository,
+        protected JobRoleMappingRepositoryInterface $userJobRoleMapRepo
     ) {
-        $this->userRepository = $userRepository;
-        $this->userJobRoleMapRepo = $userJobRoleMapRepo;
     }
 
     /**
@@ -180,43 +174,5 @@ class UserController extends Controller
     {
         $this->userRepository->delete($user->id);
         return $this->apiResponse([], 'User deleted successfully');
-    }
-
-    /**
-     * @param $id
-     * @return JsonResponse
-     */
-    public function activity($id): JsonResponse
-    {
-        if (!$this->userRepository->findById($id)) {
-            return $this->apiResponse([], 'User Not Found', 'error', 404);
-        }
-        return $this->apiResponse(
-            $this->logListOfAuthUser(['id', 'description', 'causer_id'], $id)
-        );
-    }
-
-    /**
-     * @return JsonResponse
-     */
-    public function permissions(): JsonResponse
-    {
-        $permissions = auth()
-            ->user()
-            ->getAllPermissions()
-            ->map(function ($permission) {
-                return $permission->name;
-            });
-        return $this->apiResponse(['permissions' => $permissions]);
-    }
-
-    /**
-     * @return JsonResponse
-     */
-    public function search(): JsonResponse
-    {
-        return $this->apiResponse(
-            UserSearchResource::collection($this->userRepository->searchUsers())
-        );
     }
 }

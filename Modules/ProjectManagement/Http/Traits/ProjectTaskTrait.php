@@ -4,10 +4,15 @@ namespace Modules\ProjectManagement\Http\Traits;
 
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\ProjectManagement\Entities\Project;
+use Modules\ProjectManagement\Http\Requests\Tasks\StoreCourseCompletionTaskRequest;
 use Modules\ProjectManagement\Http\Requests\Tasks\StoreTaskCommentRequest;
 use Modules\ProjectManagement\Http\Requests\Tasks\StoreTaskFileRequest;
 use Modules\ProjectManagement\Http\Requests\Tasks\UpdateTaskColumnRequest;
+use Modules\ProjectManagement\Jobs\StudentTaskCreationJob;
+use Modules\ProjectManagement\Jobs\Tasks\SendEmailsToMentorsOnTaskCommentAdded;
+use Modules\ProjectManagement\Jobs\Tasks\SendEmailsToStudentsOnTaskCommentAdded;
 
 trait ProjectTaskTrait
 {
@@ -57,19 +62,54 @@ trait ProjectTaskTrait
      * @param Project $project
      * @param $taskId
      * @return JsonResponse
-     * @throws RequestException
      */
     public function storeComment(
         StoreTaskCommentRequest $request,
         Project $project,
         $taskId
     ): JsonResponse {
-        $this->createComment(
-            $taskId,
-            auth()->user()->kanboard_id,
-            $request->get('content')
+        try {
+            $task = $this->getTask($taskId)->json('result');
+        } catch (RequestException $e) {
+            return apiResponse('', 'kanboard getTask api is giving error', 500);
+        }
+        try {
+            $this->createComment(
+                $taskId,
+                auth()->user()->kanboard_id,
+                $request->get('content')
+            );
+        } catch (RequestException $e) {
+            return apiResponse(
+                '',
+                'kanboard createComment api is giving error',
+                500
+            );
+        }
+
+        $this->sendEmailsToMentorsAndStudentsOnTaskCommentAddition(
+            $project,
+            $task
         );
         return apiResponse('', 'Comment created successfully');
+    }
+
+    /**
+     * @param Project $project
+     * @param $task
+     * @return void
+     */
+    private function sendEmailsToMentorsAndStudentsOnTaskCommentAddition(
+        Project $project,
+        $task
+    ): void {
+        SendEmailsToMentorsOnTaskCommentAdded::dispatchIf(
+            $project->mentors()->count() > 0,
+            $project,
+            $task
+        );
+
+        SendEmailsToStudentsOnTaskCommentAdded::dispatch($project, $task);
     }
 
     /**
@@ -145,5 +185,51 @@ trait ProjectTaskTrait
             );
         }
         return apiResponse('', 'Task file deleted successfully');
+    }
+
+    /**
+     * @param StoreCourseCompletionTaskRequest $request
+     * @param Enrollment $enrollment
+     * @return JsonResponse
+     */
+    public function storeCourseCompletionTask(
+        StoreCourseCompletionTaskRequest $request,
+        Enrollment $enrollment
+    ): JsonResponse {
+        $project = $this->projectRepository->projectWithSpecificCourseAndBatch(
+            $enrollment->course_id,
+            $enrollment->batch_id
+        );
+        if ($project === null) {
+            return apiResponse('', 'Project dose not exists', 'error', 404);
+        }
+
+        if ($request->has('attachment')) {
+            $request->request->add([
+                'fileName' => $request->file('attachment')
+                    ?->getClientOriginalName(),
+                'fileContent' => base64_encode(
+                    $request->file('attachment')?->getContent()
+                )
+            ]);
+        }
+
+        $request['student_ids'] = [$enrollment->student->kanboard_id];
+
+        $request->request->add([
+            'creator_id' => auth()->user()->kanboard_id,
+            'project_id' => $project->kan_project_id
+        ]);
+
+        StudentTaskCreationJob::dispatch(
+            $request->except(['attachment']),
+            $project
+        );
+
+        return apiResponse(
+            '',
+            'Task creation started successfully',
+            statusCode: 201
+        );
     }
 }

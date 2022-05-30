@@ -8,6 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Modules\Class\Emails\ClassCreateMail;
 use Modules\Class\Entities\ClassCourseBatch;
 use Modules\Class\Entities\ClassCourseMapping;
 use Modules\Class\Entities\Classes;
@@ -24,6 +26,7 @@ use Modules\Class\Http\Resources\ClassParticipantsResource;
 use Modules\Class\Http\Resources\ClassResource;
 use Modules\Class\Http\Resources\ZoomResource;
 use Modules\Class\Http\Traits\ClassTrait;
+use Modules\Class\Jobs\ClassMailJob;
 use Modules\Enrollment\Entities\Enrollment;
 
 class ClassController extends Controller
@@ -35,7 +38,14 @@ class ClassController extends Controller
     */
     public function index(): mixed
     {
-        return ClassOccurranceDateResource::collection($this->classRepo->allWithSearch());
+        return ClassOccurranceDateResource::collection($this->classRepo->allWithSearch())
+            ->additional([
+                    'meta' => [
+                        'cancel_class' => $this->classRepo->getCancelledClass(),
+                        'upcoming_class' => $this->classRepo->getUpcomingClass(),
+                        'completed_class' => $this->classRepo->getCompletedClass()
+                    ]
+                ]);
     }
 
     /**
@@ -65,8 +75,7 @@ class ClassController extends Controller
                     )
                     ->count();
             ;
-
-
+                    
         if($check_data && $check_data > 0) {
             return apiResponse(
                 [],
@@ -85,15 +94,26 @@ class ClassController extends Controller
         
             if($request->class_end) {
                 $key = 'end_date_time';
-                $val = date('Y-m-d H:i:s',strtotime($request->class_end));
+
+                // $selectedTime = date('H:i:s',strtotime($request->class_end));
+                // $selectedDate = date('Y-m-d',strtotime($request->class_end));
+                // $endTime = date('H:i:s',strtotime("+330 minutes", strtotime($selectedTime)));
+
+                $val = $this->__toZoomTimeFormat($request->class_end);
+                // $val = $this->__toZoomTimeFormat($selectedDate." ".$endTime);
             } else {
                 $key = 'end_times';
                 $val = $request->end_times;  
             }
+
+            // $selectedTime = date('H:i:s',strtotime($request->class_start));
+            // $selectedDate = date('Y-m-d',strtotime($request->class_start));
+            // $endTime = date('H:i:s',strtotime("+330 minutes", strtotime($selectedTime)));
                 
             $meeting = \Zoom::meeting()->make([
                 'topic' => $request->class_name,
                 'type' => $request->class_type,
+                // 'start_time' => $this->__toZoomTimeFormat($selectedDate." ".$endTime),
                 'start_time' => $this->__toZoomTimeFormat($request->class_start),
                 'duration' => $request->duration,
                 'password' => $request->password,
@@ -169,6 +189,7 @@ class ClassController extends Controller
                                 $participants->student_id = $student['student_id'];
                                 $participants->class_occurrance_date_id = $occurrence->id;
                                 $participants->zoom_meetng_id = $zoom_meet_det['id'];
+                                $participants->classDate = date('Y-m-d H:i:s', strtotime($val['start_time']));
                                 $participants->zoom_user_id = $request->zoom_account_id;
                                 $participants->save();
                                 }
@@ -187,6 +208,7 @@ class ClassController extends Controller
                                 $participants->student_id = $student['student_id'];
                                 $participants->class_occurrance_date_id = $occurrence->id;
                                 $participants->zoom_meetng_id = $zoom_meet_det['id'];
+                                $participants->classDate = date('Y-m-d H:i:s', strtotime($val['start_time']));
                                 $participants->zoom_user_id = $request->zoom_account_id;
                                 $participants->save();
                             }
@@ -218,6 +240,7 @@ class ClassController extends Controller
                                 $participants->student_id = $student['student_id'];
                                 $participants->class_occurrance_date_id = $occurrence->id;
                                 $participants->zoom_meetng_id = $zoom_meet_det['id'];
+                                $participants->classDate = date('Y-m-d H:i:s', strtotime($zoom_meet_det['start_time']));
                                 $participants->zoom_user_id = $request->zoom_account_id;
                                 $participants->save();
                             }
@@ -236,6 +259,7 @@ class ClassController extends Controller
                             $participants->student_id = $student['student_id'];
                             $participants->class_occurrance_date_id = $occurrence->id;
                             $participants->zoom_meetng_id = $zoom_meet_det['id'];
+                            $participants->classDate = date('Y-m-d H:i:s', strtotime($zoom_meet_det['start_time']));
                             $participants->zoom_user_id = $request->zoom_account_id;
                             $participants->save();
                         }
@@ -298,6 +322,69 @@ class ClassController extends Controller
             return $class;
            
         });
+
+
+
+        if(isset($class->id)){
+
+            $hrs =  'Hrs:' . intval($class->durations / 60);
+            $mins = 'Min:' . $class->durations % 60;
+
+            $expert_data = $host_data = $typeTopic_data = null;
+            $experts = ClassExpert::query()
+                            ->where('class_id',$class->id)
+                            ->get();
+            foreach($experts as $key => $val){
+                $expert_data['name'][$key] = $val['expert_name'];
+                $expert_data['email'][$key]= $val['expert_email'];
+                $expert_data['linkedin'][$key] = $val['linkedin'];
+            }
+            
+            $hosts = ClassHost::query()
+                            ->where('class_id',$class->id)
+                            ->get();
+            foreach($hosts as $key => $val){
+                $host_data['name'][$key] = $val['host_name'];
+                $host_data['email'][$key]= $val['host_email'];
+                $host_data['linkedin'][$key] = $val['linkedin'];
+            }
+            $typeTopics = ClassTopicAndType::query()
+                            ->where('class_id',$class->id)
+                            ->get();
+            foreach($typeTopics as $key => $val){
+                $typeTopic_data[] = $val['topic'] ."(".$val['type'].")" ;
+            }
+            
+
+
+            $title = "New class has been added :" . $class->class_name;
+            $mail_content = "
+                Hello All <br>
+                <p>
+                    <b>Class Details:</b> <br>
+                    Class Name: {$class->class_name} <br>
+                    Expert Name: ".implode(',',$expert_data['name'])." <br>
+                    Host Name: ".implode(',',$host_data['name'])." <br>
+                    Start Time: " . date('d-m-Y, H:i:s', strtotime($request->class_start)) . " <br>
+                    Topic & Type: " .implode(',',$typeTopic_data).  " <br>
+                    Durations: $hrs  $mins <br>
+                    LinkedIn: ".implode(',', $expert_data['linkedin'])."
+                    Reading: {$class->recommended_reading} <br>
+                </p>
+                <p>
+                <b>ZOOM Details:</b> <br>
+                    Meeting Id: {$class->zoom_id} <br>
+                    Join Link: <a href='{$class->zoom_join_url}'>{$class->zoom_join_url}</a> <br>
+                    Join Password: {$class->zoom_password} <br>
+                </p>
+            ";
+
+            if($class->id){
+                ClassMailJob::dispatch($class->id,$host_data,$expert_data,$mail_content,$title,auth()->user());
+            } else{
+                return apiResponse([], 'No Record Found');
+            }
+        }
         
         return apiResponse(
             $class,
@@ -557,6 +644,68 @@ class ClassController extends Controller
             
         });
 
+        if($classes){
+
+            $hrs =  'Hrs:' . intval($class->durations / 60);
+            $mins = 'Min:' . $class->durations % 60;
+
+            $expert_data = $host_data = $typeTopic_data = null;
+            $experts = ClassExpert::query()
+                            ->where('class_id',$class->id)
+                            ->get();
+            foreach($experts as $key => $val){
+                $expert_data['name'][$key] = $val['expert_name'];
+                $expert_data['email'][$key]= $val['expert_email'];
+                $expert_data['linkedin'][$key] = $val['linkedin'];
+            }
+            
+            $hosts = ClassHost::query()
+                            ->where('class_id',$class->id)
+                            ->get();
+            foreach($hosts as $key => $val){
+                $host_data['name'][$key] = $val['host_name'];
+                $host_data['email'][$key]= $val['host_email'];
+                $host_data['linkedin'][$key] = $val['linkedin'];
+            }
+            $typeTopics = ClassTopicAndType::query()
+                            ->where('class_id',$class->id)
+                            ->get();
+            foreach($typeTopics as $key => $val){
+                $typeTopic_data[] = $val['topic'] ."(".$val['type'].")" ;
+            }
+            
+
+            $startDate = $class->classOccurranceDate->first();
+            $title = "Updated class information :" . $class->class_name;
+            $mail_content = "
+                Hello All <br>
+                <p>
+                    <b>Class Details:</b> <br>
+                    Class Name: {$class->class_name} <br>
+                    Expert Name: ".implode(',',$expert_data['name'])." <br>
+                    Host Name: ".implode(',',$host_data['name'])." <br>
+                    Start Time: " . date('d-m-Y, H:i:s', strtotime($startDate['class_start'])) . " <br>
+                    Topic & Type: " .implode(',',$typeTopic_data).  " <br>
+                    Durations: $hrs  $mins <br>
+                    LinkedIn: ".implode(',', $expert_data['linkedin'])."
+                    Reading: {$class->recommended_reading} <br>
+                </p>
+                <p>
+                <b>ZOOM Details:</b> <br>
+                    Meeting Id: {$class->zoom_id} <br>
+                    Join Link: <a href='{$class->zoom_join_url}'>{$class->zoom_join_url}</a> <br>
+                    Join Password: {$class->zoom_password} <br>
+                </p>
+            ";
+
+            if($class->id){
+                ClassMailJob::dispatch($class->id,$host_data,$expert_data,$mail_content,$title,auth()->user());    
+            } else{
+                return apiResponse([], 'No Record Found');
+            }
+        }
+        
+
         return apiResponse($classes,'Class updated successfully');
     }
 
@@ -614,9 +763,9 @@ class ClassController extends Controller
 
     /**
      * @param Classes $class
-     * @return JsonResponse
+     * @return mixed
      */
-    public function destroy(Classes $class): JsonResponse
+    public function destroy(Classes $class): mixed
     {
         $meeting = \Zoom::meeting()->find($class->zoom_id);
         $meeting->delete();
@@ -624,6 +773,57 @@ class ClassController extends Controller
         $data = $this->classRepo->update($class->id,[
             'status' => Classes::OF
         ]);
+        if($data){
+            $expert_data = $host_data = $typeTopic_data = null;
+            $experts = ClassExpert::query()
+                            ->where('class_id',$class->id)
+                            ->get();
+            foreach($experts as $key => $val){
+                $expert_data['name'][$key] = $val['expert_name'];
+                $expert_data['email'][$key]= $val['expert_email'];
+                $expert_data['linkedin'][$key] = $val['linkedin'];
+            }
+            
+            $hosts = ClassHost::query()
+                            ->where('class_id',$class->id)
+                            ->get();
+            foreach($hosts as $key => $val){
+                $host_data['name'][$key] = $val['host_name'];
+                $host_data['email'][$key]= $val['host_email'];
+                $host_data['linkedin'][$key] = $val['linkedin'];
+            }
+            $typeTopics = ClassTopicAndType::query()
+                            ->where('class_id',$class->id)
+                            ->get();
+            foreach($typeTopics as $key => $val){
+                $typeTopic_data[] = $val['topic'] ."(".$val['type'].")" ;
+            }
+            
+            $startDate = $class->classOccurranceDate->first();
+            $title = "Class Has Been Cancelled:" . $class->class_name;
+            $mail_content = "Dear Student ,<br><br>
+                        We regret to inform you that your class has been cancelled due to unforeseen circumstances.<br><br>
+                        <p>
+                        Details of the cancelled session:  <br>
+                        <br><br>
+                            Class Name: {$class->class_name} <br>
+                            Expert: ".implode(',',$expert_data['name'])." <br>
+                            Host: ".implode(',',$host_data['name'])." <br>
+                            Time of Session: " . date('d-m-Y, H:i:s', strtotime($startDate['class_start'])) . " <br>
+                            Topic & Type: " .implode(',',$typeTopic_data).  " <br>
+                        </p><br><br>
+                        <p>
+                        Please see the class schedule for the date of your next class. A notification with details will be sent before the scheduled day of the class.
+                        </p>                        
+                    ";
+
+            if($class->id){
+                ClassMailJob::dispatch($class->id,$host_data,$expert_data,$mail_content,$title,auth()->user());   
+            } else{
+                return apiResponse([], 'No Record Found');
+            }
+
+        }
         return apiResponse($data, 'Class deleted successfully');
     }
 

@@ -73,6 +73,7 @@ class CreateEnrollmentsTable extends Migration
             $table->decimal('mcq_score', 5, 2)->nullable();
             $table
                 ->foreignId('created_by')
+                ->nullable()
                 ->constrained('users', 'id')
                 ->cascadeOnDelete();
 

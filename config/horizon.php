@@ -3,7 +3,6 @@
 use Illuminate\Support\Str;
 
 return [
-
     /*
     |--------------------------------------------------------------------------
     | Horizon Domain
@@ -56,7 +55,7 @@ return [
 
     'prefix' => env(
         'HORIZON_PREFIX',
-        Str::slug(env('APP_NAME', 'laravel'), '_').'_horizon:'
+        Str::slug(env('APP_NAME', 'laravel'), '_') . '_horizon:'
     ),
 
     /*
@@ -84,7 +83,7 @@ return [
     */
 
     'waits' => [
-        'redis:default' => 60,
+        'redis:default' => 60
     ],
 
     /*
@@ -104,7 +103,7 @@ return [
         'completed' => 60,
         'recent_failed' => 10080,
         'failed' => 10080,
-        'monitored' => 10080,
+        'monitored' => 10080
     ],
 
     /*
@@ -121,8 +120,8 @@ return [
     'metrics' => [
         'trim_snapshots' => [
             'job' => 24,
-            'queue' => 24,
-        ],
+            'queue' => 24
+        ]
     ],
 
     /*
@@ -169,11 +168,11 @@ return [
             'connection' => 'redis',
             'queue' => ['default'],
             'balance' => 'auto',
-            'maxProcesses' => 1,
-            'memory' => 128,
-            'tries' => 1,
-            'nice' => 0,
-        ],
+            'maxProcesses' => 10,
+            'memory' => 1048,
+            'tries' => 3,
+            'nice' => 0
+        ]
     ],
 
     'environments' => [
@@ -181,14 +180,14 @@ return [
             'supervisor-1' => [
                 'maxProcesses' => 10,
                 'balanceMaxShift' => 1,
-                'balanceCooldown' => 3,
-            ],
+                'balanceCooldown' => 3
+            ]
         ],
 
         'local' => [
             'supervisor-1' => [
-                'maxProcesses' => 3,
-            ],
-        ],
-    ],
+                'maxProcesses' => 3
+            ]
+        ]
+    ]
 ];

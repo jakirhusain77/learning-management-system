@@ -6,11 +6,13 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Maatwebsite\Excel\Excel;
 use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
+use Modules\StudentAssignment\Emails\StudentAssignmentUpdated;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Requests\StoreRequest;
 use Modules\StudentAssignment\Http\Requests\UpdateRequest;
@@ -33,13 +35,6 @@ class StudentAssignmentController extends Controller
         private TagRepositoryInterface $tagRepo,
         private ResultRepositoryInterface $resultRepo
     ) {
-        $this->studentAssignmentRepo = $studentAssignmentRepo;
-        $this->topicRepo = $topicRepo;
-        $this->assignmentRepo = $assignmentRepo;
-        $this->excel = $excel;
-        $this->enrollmentRepo = $enrollmentRepo;
-        $this->tagRepo = $tagRepo;
-        $this->resultRepo = $resultRepo;
     }
 
     /**
@@ -171,6 +166,16 @@ class StudentAssignmentController extends Controller
                 ])
             );
             $this->syncTags($request, $studentAssignment->assignment);
+
+            // Send the Mail to Student
+            Mail::to($studentAssignment->enrollment->student->email)->queue(
+                new StudentAssignmentUpdated($studentAssignment)
+            );
+
+            // Send the Mail to Admin
+            Mail::to(env('ADMIN_EMAIL'))->queue(
+                new StudentAssignmentUpdated($studentAssignment)
+            );
         });
         return apiResponse(
             [

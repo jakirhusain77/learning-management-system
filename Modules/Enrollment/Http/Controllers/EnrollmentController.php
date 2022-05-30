@@ -6,8 +6,11 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Maatwebsite\Excel\Excel;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
+use Modules\Enrollment\Emails\EnrollmentCreated;
+use Modules\Enrollment\Emails\EnrollmentUpdated;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Http\Requests\StoreEnrollmentRequest;
 use Modules\Enrollment\Http\Requests\UpdateEnrollmentRequest;
@@ -32,12 +35,6 @@ class EnrollmentController extends Controller
         private PackageCourseMappingRepositoryInterface $packageCourseMappingRepo,
         private TagRepositoryInterface $tagRepo
     ) {
-        $this->enrollmentRepo = $enrollmentRepo;
-        $this->studentController = $studentController;
-        $this->studentRepository = $studentRepository;
-        $this->excel = $excel;
-        $this->packageCourseMappingRepo = $packageCourseMappingRepo;
-        $this->tagRepo = $tagRepo;
     }
 
     /**
@@ -68,7 +65,12 @@ class EnrollmentController extends Controller
      */
     public function store(StoreEnrollmentRequest $request): JsonResponse
     {
-        $request->request->add(['created_by' => auth()->user()->id]);
+        if(auth()->user()){
+            $request->request->add(['created_by' => auth()->user()->id]);
+        } else{
+            $request->request->add(['created_by' => null]);                        
+        }
+
         // checking if the email exists in students table
         if (
             $student = $this->studentRepository->find(
@@ -79,8 +81,19 @@ class EnrollmentController extends Controller
             $enrollment = DB::transaction(function () use ($student, $request) {
                 // Attach Tags to Student model
                 $this->attachTags($request, $student);
-                return $this->createCourseEnrollment($request, $student);
+
+                $courseEnrollment = $this->createCourseEnrollment(
+                    $request,
+                    $student
+                );
+
+                // sending the mail
+                Mail::to($student->email)->queue(
+                    new EnrollmentCreated($courseEnrollment)
+                );
+                return $courseEnrollment;
             });
+
             return $this->apiResponse(
                 [
                     'enrollment' => EnrollmentResource::make(
@@ -102,12 +115,24 @@ class EnrollmentController extends Controller
                     $request
                 ),
                 'status' => Student::ACTIVE,
-                'created_by' => auth()->user()->id
+                'created_by' => null
             ]);
+
             // Attach Tags to Student model
             $this->attachTags($request, $student);
-            return $this->createCourseEnrollment($request, $student);
+
+            $courseEnrollment = $this->createCourseEnrollment(
+                $request,
+                $student
+            );
+
+            // sending the mail
+            Mail::to($student->email)->queue(
+                new EnrollmentCreated($courseEnrollment)
+            );
+            return $courseEnrollment;
         });
+
         return $this->apiResponse(
             [
                 'enrollment' => EnrollmentResource::make($enrollment->fresh())
@@ -127,9 +152,14 @@ class EnrollmentController extends Controller
         Enrollment $enrollment
     ): JsonResponse {
         $request->request->add(['updated_by' => auth()->user()->id]);
+
         $this->enrollmentRepo->update(
             $enrollment->id,
             $request->only('status', 'updated_by')
+        );
+
+        Mail::to($enrollment->student->email)->queue(
+            new EnrollmentUpdated($request->get('status'))
         );
 
         return $this->apiResponse(

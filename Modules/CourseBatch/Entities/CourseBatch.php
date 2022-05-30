@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
 use Modules\CourseBatch\Database\factories\CourseBatchFactory;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\Notification\Entities\BatchNotification;
 
 class CourseBatch extends Model
 {
@@ -69,5 +70,13 @@ class CourseBatch extends Model
     public function classCourseBatch(): HasMany
     {
         return $this->hasMany(ClassCourseBatch::class,'batch_id');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function batch_notification() : HasMany
+    {
+        return $this->hasMany(BatchNotification::class, 'batch_id');
     }
 }

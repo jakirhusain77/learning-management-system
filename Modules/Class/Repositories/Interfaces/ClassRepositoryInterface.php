@@ -81,4 +81,37 @@ interface ClassRepositoryInterface
     ): mixed;
 
 
+    /**
+    * @param array|string[] $columns
+    * @param array $relations
+    * @return mixed
+    */
+    public function getCancelledClass(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
+
+
+    /**
+    * @param array|string[] $columns
+    * @param array $relations
+    * @return mixed
+    */
+    public function getUpcomingClass(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
+
+
+    /**
+    * @param array|string[] $columns
+    * @param array $relations
+    * @return mixed
+    */
+    public function getCompletedClass(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
+
+
 }

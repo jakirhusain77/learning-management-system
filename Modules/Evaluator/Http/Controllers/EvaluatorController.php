@@ -2,16 +2,24 @@
 
 namespace Modules\Evaluator\Http\Controllers;
 
-use Illuminate\Contracts\Support\Renderable;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
+use Maatwebsite\Excel\Excel;
 use Modules\Evaluator\Http\Resources\EvaluatorResource;
 use Modules\Evaluator\Http\Traits\EvaluatorTrait;
+use Modules\Evaluator\Repositories\Interfaces\EvaluatorRepositoryInterface;
+use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
 
 class EvaluatorController extends Controller
 {
     use EvaluatorTrait;
+
+    public function __construct(
+        protected EvaluatorRepositoryInterface $EvaluatorRepository,
+        protected ResultRepositoryInterface $resultRepo,
+        protected Excel $excel
+    ) {
+    }
 
     /**
      * @return AnonymousResourceCollection

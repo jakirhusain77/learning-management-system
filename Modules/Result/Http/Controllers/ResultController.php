@@ -3,21 +3,39 @@
 namespace Modules\Result\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use DB;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Support\Facades\Validator;
+use Maatwebsite\Excel\Excel;
+use Modules\Course\Repositories\Interfaces\CourseEvaluatorMappingRepositoryInterface;
+use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
 use Modules\Result\Entities\Result;
 use Modules\Result\Http\Requests\StoreResultRequest;
 use Modules\Result\Http\Requests\UpdateResultRequest;
 use Modules\Result\Http\Resources\ResultResource;
 use Modules\Result\Http\Traits\ResultTrait;
+use Modules\Result\Repositories\Interfaces\CourseFeaturedAssignmentMappingRepositoryInterface;
+use Modules\Result\Repositories\Interfaces\ResultExerciseScoreRepositoryInterface;
+use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
 use Modules\StudentAssignment\Entities\StudentAssignment;
+use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
+use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 use Throwable;
 
 class ResultController extends Controller
 {
     use ResultTrait;
+
+    public function __construct(
+        protected ResultRepositoryInterface $resultRepo,
+        protected ResultExerciseScoreRepositoryInterface $resultExerciseScoreRepo,
+        protected UserRepositoryInterface $userRepo,
+        protected CourseRepositoryInterface $courseRepo,
+        protected CourseEvaluatorMappingRepositoryInterface $courseEvaluatorMappingRepo,
+        protected CourseFeaturedAssignmentMappingRepositoryInterface $courseFeaturedAssignmentMappingRepo,
+        protected StudentAssignmentRepositoryInterface $studentAssignmentRepo,
+        protected Excel $excel
+    ) {
+    }
 
     /**
      * @return AnonymousResourceCollection
@@ -31,7 +49,7 @@ class ResultController extends Controller
                 'all_assignments' => $this->resultRepo->getPendinAssignmentcount(),
                 'submitted' => $this->resultRepo->allWithSearchSubmittedCount(),
                 'evaluated' => $this->resultRepo->allWithSearchEvaluatedCount(),
-                'backlog' => $this->resultRepo->allWithSearchBacklogCount(),
+                'backlog' => $this->resultRepo->allWithSearchBacklogCount()
             ]
         ]);
     }
@@ -88,7 +106,9 @@ class ResultController extends Controller
         if ($request->has('scores') && !is_null($request['scores'][0])) {
             foreach ($request['scores'] as $val) {
                 $minScoreCheck = $val['obtain_marks'] < 4;
-                break;
+                if($val['obtain_marks'] < 4){
+                    break;
+                }
             }
             if ($minScoreCheck) {
                 $this->resultRepo->update($result->id, [
@@ -105,7 +125,7 @@ class ResultController extends Controller
                 return apiResponse(
                     [],
                     'Resubmit Functionality activated!',
-                    200
+                    'success'
                 );
             }
 

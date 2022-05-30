@@ -42,5 +42,8 @@
     "StudentMyCourses": true,
     "StudentFrontendEnrollment": true,
     "StudentClasses": true,
-    "StudentTasks": true
+    "StudentTasks": true,
+    "StudentNotifications": true,
+    "LawSikho": true,
+    "Forum": true
 }

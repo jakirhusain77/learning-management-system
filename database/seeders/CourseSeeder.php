@@ -10,6 +10,7 @@ use Modules\Course\Entities\CourseMentorMapping;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\CourseCategory\Entities\CourseCategory;
 use Modules\CourseCriteria\Entities\CourseCriteria;
+use Modules\Enrollment\Entities\Enrollment;
 
 class CourseSeeder extends Seeder
 {
@@ -26,7 +27,11 @@ class CourseSeeder extends Seeder
             ->hasCriteria()
             ->hasFaqs(10)
             ->hasCategory()
-            ->hasEnrollments(5)
+            ->has(
+                Enrollment::factory()
+                    ->for(CourseBatch::factory(), 'batch')
+                    ->count(5)
+            )
             ->hasAssignments(5)
             ->create([
                 'default_evaluator_id' => $user->id,

@@ -40,6 +40,8 @@ class StudentFactory extends Factory
             'kanboard_id' => $this->faker->randomElement([706, 707]),
             'enrollment_form_filled_at' => $this->faker->dateTime(),
             'password' => Hash::make('password'),
+            'forum_id' => 2,
+            'forum_access_token' => env('VANILLA_ADMIN_TOKEN'),
             'status' => $this->faker->randomElement([
                 Student::PENDING,
                 Student::ACTIVE,

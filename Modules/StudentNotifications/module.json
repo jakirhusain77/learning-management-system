@@ -1,0 +1,13 @@
+{
+    "name": "StudentNotifications",
+    "alias": "studentnotifications",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\StudentNotifications\\Providers\\StudentNotificationsServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

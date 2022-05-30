@@ -200,7 +200,19 @@ trait StudentTrait
                 ->whereNull('bootcamp_name')
                 ->whereNull('batch_id')
                 ->paginate(15)
-        );
+        )->additional([
+            'meta' => $this->package_meta($package)
+        ]);
+    }
+
+    private function package_meta($package){
+        $res = [
+            'package' => [
+                'id' => $package->id ?? null,
+                'name' => $package->name ?? null
+            ]
+        ];
+        return $res;
     }
 
     /**
@@ -219,7 +231,20 @@ trait StudentTrait
                 ->where('bootcamp_id', $bootcamp)
                 ->whereNull('package_id')
                 ->paginate(15)
-        );
+        )->additional([
+            'meta' => $this->bootcamp_meta($bootcamp)
+        ]);
+    }
+
+    private function bootcamp_meta($bootcamp){
+        $enrollment = Enrollment::where('bootcamp_id', $bootcamp)->first();
+        $res = [
+            'bootcamp' => [
+                'id' => $bootcamp,
+                'name' => $enrollment->bootcamp_name ?? null
+            ]
+        ];
+        return $res;
     }
 
     /**
@@ -253,7 +278,24 @@ trait StudentTrait
                     );
                 })
                 ->paginate(15)
-        );
+        )->additional([
+            'meta' => $this->course_package_meta($enrollment)
+        ]);
+    }
+
+    public function course_package_meta($enrollment)
+    {
+        $res = [
+            'course' => [
+                'id' => $enrollment->course->id,
+                'name' => $enrollment->course->course_name
+            ],
+            'package' => [
+                'id' => $enrollment->package->id ?? null,
+                'name' => $enrollment->package->name ?? null
+            ]
+        ];
+        return $res;
     }
 
     /**
@@ -361,11 +403,7 @@ trait StudentTrait
                 ],
                 [
                     'Submitted',
-                    $this->studentAssignmentRepo->totalStudentAssignmentsWhereStatusIsSubmitted()
-                ],
-                [
-                    'Total',
-                    $this->studentAssignmentRepo->totalStudentAssignments()
+                    $this->studentAssignmentRepo->totalStudentAssignmentsWhereStatusIsSubmittedAndEvaluated()
                 ]
             ],
             'students' => $this->studentRepo->topStudentsWithAssignmentPending()

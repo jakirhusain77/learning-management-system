@@ -16,6 +16,8 @@ use Modules\ProjectManagement\Http\Resources\ProjectResource;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\ProjectManagement\Http\Traits\ProjectTrait;
 use Modules\ProjectManagement\Jobs\ProjectGroupStudentMappingJob;
+use Modules\ProjectManagement\Jobs\SendEmailsToMentorsOnProjectUpdate;
+use Modules\ProjectManagement\Jobs\SendEmailsToStudentsOnProjectUpdate;
 use Modules\ProjectManagement\Repositories\Interfaces\ProjectCategoryRepositoryInterface;
 use Modules\ProjectManagement\Repositories\Interfaces\ProjectMentorRepositoryInterface;
 use Modules\ProjectManagement\Repositories\Interfaces\ProjectRepositoryInterface;
@@ -26,24 +28,13 @@ class ProjectManagementController extends Controller
 {
     use kanboardTrait, DispatchesJobs, ProjectTrait;
 
-    private ProjectRepositoryInterface $projectRepo;
-    private ProjectCategoryRepositoryInterface $projectCategoryRepo;
-    private UserRepositoryInterface $userRepo;
-    private EnrollmentRepositoryInterface $enrollmentRepo;
-    private ProjectMentorRepositoryInterface $projectMentorRepo;
-
     public function __construct(
-        ProjectRepositoryInterface $projectRepo,
-        ProjectCategoryRepositoryInterface $projectCategoryRepo,
-        UserRepositoryInterface $userRepo,
-        EnrollmentRepositoryInterface $enrollmentRepo,
-        ProjectMentorRepositoryInterface $projectMentorRepo
+        private ProjectRepositoryInterface $projectRepo,
+        private ProjectCategoryRepositoryInterface $projectCategoryRepo,
+        private UserRepositoryInterface $userRepo,
+        private EnrollmentRepositoryInterface $enrollmentRepo,
+        private ProjectMentorRepositoryInterface $projectMentorRepo
     ) {
-        $this->projectRepo = $projectRepo;
-        $this->projectCategoryRepo = $projectCategoryRepo;
-        $this->userRepo = $userRepo;
-        $this->enrollmentRepo = $enrollmentRepo;
-        $this->projectMentorRepo = $projectMentorRepo;
     }
 
     /**
@@ -77,6 +68,7 @@ class ProjectManagementController extends Controller
                 422
             );
         }
+
         $project = DB::transaction(function () use ($request) {
             // Creating the Kanboard Project
             $createProjectResponse = $this->createProject(
@@ -123,6 +115,7 @@ class ProjectManagementController extends Controller
                 new ProjectGroupStudentMappingJob(
                     $request->get('course_id'),
                     $request->get('batch_id'),
+                    $project->fresh(),
                     $createGroupResponse->json('result'),
                     $this->enrollmentRepo
                 )
@@ -155,7 +148,9 @@ class ProjectManagementController extends Controller
                 $request->get('name'),
                 $project->kan_project_id
             );
+
             $project->update(['name' => $request->get('name')]);
+
             if (
                 $request->has('mentors') &&
                 count($request->get('mentors')) > 0
@@ -164,7 +159,9 @@ class ProjectManagementController extends Controller
                     $project->id
                 );
                 $this->projectMentorsMapping($request, $project);
-            } elseif (
+            }
+
+            if (
                 $request->has('mentors') &&
                 count($request->get('mentors')) === 0
             ) {
@@ -172,12 +169,28 @@ class ProjectManagementController extends Controller
                     $project->id
                 );
             }
+
+            $this->sendEmailsToMentorsAndStudents($project);
         });
+
         return $this->apiResponse(
             [
                 'project' => ProjectResource::make($project->fresh())
             ],
             'Project updated successfully'
         );
+    }
+
+    /**
+     * @param Project $project
+     * @return void
+     */
+    private function sendEmailsToMentorsAndStudents(Project $project): void
+    {
+        SendEmailsToMentorsOnProjectUpdate::dispatchIf(
+            $project->mentors()->count() > 0,
+            $project
+        );
+        SendEmailsToStudentsOnProjectUpdate::dispatch($project);
     }
 }

@@ -12,6 +12,7 @@ use Modules\ProjectManagement\Http\Requests\Tasks\UpdateProjectTaskRequest;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\ProjectManagement\Http\Traits\ProjectTaskTrait;
 use Modules\ProjectManagement\Jobs\StudentTaskCreationJob;
+use Modules\ProjectManagement\Repositories\Interfaces\ProjectRepositoryInterface;
 use Modules\ProjectManagement\Repositories\Interfaces\ProjectTaskStudentFilesRepositoryInterface;
 
 class ProjectTaskController extends Controller
@@ -19,7 +20,8 @@ class ProjectTaskController extends Controller
     use kanboardTrait, ProjectTaskTrait;
 
     public function __construct(
-        protected ProjectTaskStudentFilesRepositoryInterface $projectTaskStudentFilesRepo
+        protected ProjectTaskStudentFilesRepositoryInterface $projectTaskStudentFilesRepo,
+        protected ProjectRepositoryInterface $projectRepository
     ) {
     }
 
@@ -87,8 +89,10 @@ class ProjectTaskController extends Controller
             'tasks' => $tasks->all(),
             'meta' => [
                 'project' => ['id' => $project->id, 'name' => $project->name],
-                'course_name' => $project->course->course_name,
-                'batch_name' => $project->batch->batch_date
+                // 'course_name' => $project->course->course_name,
+                'course' => ['id' => $project->course->id, 'name' => $project->course->course_name],
+                // 'batch_name' => $project->batch->batch_date,
+                'batch' => ['id' => $project->batch->id, 'name' => $project->batch->batch_date]
             ]
         ]);
     }
@@ -169,8 +173,10 @@ class ProjectTaskController extends Controller
                 'project_id' => $project->kan_project_id
             ]);
 
-            StudentTaskCreationJob::dispatch($request->except(['attachment']));
-
+            StudentTaskCreationJob::dispatch(
+                $request->except(['attachment']),
+                $project
+            );
             return apiResponse(
                 '',
                 'Task creation started successfully',
@@ -202,7 +208,10 @@ class ProjectTaskController extends Controller
                 'project_id' => $project->kan_project_id
             ]);
 
-            StudentTaskCreationJob::dispatch($request->except(['attachment']));
+            StudentTaskCreationJob::dispatch(
+                $request->except(['attachment']),
+                $project
+            );
 
             return apiResponse(
                 '',

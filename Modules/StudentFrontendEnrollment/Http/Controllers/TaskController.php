@@ -3,10 +3,8 @@
 namespace Modules\StudentFrontendEnrollment\Http\Controllers;
 
 use Arr;
-use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Http;
 use Modules\Enrollment\Entities\Enrollment;
@@ -19,21 +17,65 @@ class TaskController extends Controller
 {
     use kanboardTrait, ProjectTaskTrait;
 
-    public function index(Enrollment $enrollment)
+    public function index($course_id,$batch_id)
     {
-        $project = Project::where('course_id', $enrollment->course_id)->where('batch_id', $enrollment->batch_id)->first();
-        if($project){
-            try{
-                return $this->getAllTasks($project->kan_project_id, "assignee:".$enrollment->student->kanboard_id)->json();
-            }
-            catch (RequestException $e) {
-                return apiResponse(
-                    '',
-                    'kanboard getAllTasks api is not working',
-                    'error',
-                    500
+        $project = Project::query()
+            ->where('course_id', $course_id)
+            ->where('batch_id', $batch_id)
+            ->first();
+        if ($project) {
+            $params = [
+                $project->kan_group_id,
+                auth()->user()->kanboard_id
+            ];
+            $isMember = $this->isGroupMember($params);
+            if($isMember['result']){
+                // try {
+                //     return $this->getAllTasks(
+                //         $project->kan_project_id,
+                //         'assignee:' . $enrollment->student->kanboard_id
+                //     )->json();
+                // } catch (RequestException $e) {
+                //     return apiResponse(
+                //         '',
+                //         'kanboard getAllTasks api is not working',
+                //         'error',
+                //         500
+                //     );
+                // }
+
+                $data['columns'] = $this->getColumns($project->kan_project_id)->json();
+
+                $data['projectDetails'][]= [
+                    'kan_group_id' => $project->kan_group_id,
+                    'kan_project_id' => $project->kan_project_id,
+                    'name' => $project->name,
+                ];
+
+
+                $data['tasks'] = $this->getAllTasks(
+                    $project->kan_project_id,
+                    'assignee:' . auth()->user()->kanboard_id
+                )->json();
+
+                return [
+                    'data' => $data,
+                    'status' => 1
+                ];
+
+            } else {
+                $res = array(
+                    "status" => 1,
+                    "data" => array(),
+                    "error" => "Don't have kanboard project access."
                 );
             }
+        } else {
+            $res = array(
+                "status" => 1,
+                "data" => array(),
+                "error" => "Don't have kanboard access."
+            );
         }
     }
 
@@ -41,13 +83,30 @@ class TaskController extends Controller
      * @param Project $project
      * @param $taskId
      * @return JsonResponse
-     * @throws RequestException
      */
     public function show(Project $project, $taskId): JsonResponse
     {
-        $response = $this->getTask($taskId)->json('result');
-        $comments = $this->getAllComments($taskId)->json('result');
-        
+        try {
+            $response = $this->getTask($taskId)->json('result');
+        } catch (RequestException $e) {
+            return apiResponse(
+                '',
+                'kanboard getTask api is not working',
+                'error',
+                500
+            );
+        }
+        try {
+            $comments = $this->getAllComments($taskId)->json('result');
+        } catch (RequestException $e) {
+            return apiResponse(
+                '',
+                'kanboard getAllComments api is not working',
+                'error',
+                500
+            );
+        }
+
         $params = [
             'jsonrpc' => '2.0',
             'method' => 'getAllTaskFiles',

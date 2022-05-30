@@ -17,5 +17,25 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('/search/users', [UserController::class, 'search'])->name(
             'users.search'
         );
+
+        Route::get('users/notifications', [
+            UserController::class,
+            'notifications'
+        ])->name('users.notifications.index');
+
+        Route::get('users/notifications/un-read', [
+            UserController::class,
+            'undReadNotifications'
+        ])->name('users.notifications.un-read');
+
+        Route::get('users/notifications/mark/read', [
+            UserController::class,
+            'markAsReadAll'
+        ])->name('users.notifications.mark-all-as-read');
+
+        Route::get('users/notifications/{id}/mark/read', [
+            UserController::class,
+            'markSingleAsRead'
+        ])->name('users.notifications.mark-single-as-read');
         Route::apiResource('users', 'UserController');
     });

@@ -31,7 +31,7 @@ class EvaluatorExport implements
     public function collection(): Collection
     {
         return $this->evaluatorRepo->allWithSearchWithOutPagination(
-            // relations: ['student']
+        // relations: ['student']
         );
     }
 
@@ -46,27 +46,27 @@ class EvaluatorExport implements
     }
 
     public function map($evaluator): array
-    {   
+    {
         // $data = [];
         // $reasons =$evaluatorCSAT->evaluatorCSATFormReasonMaping->map(fn($evaluatorCSATFormReasonMaping) => $evaluatorCSATFormReasonMaping->evaluatorCSATFormReason->question);
         // foreach($reasons as $reason){
-        //     $data[] = $reason; 
+        //     $data[] = $reason;
         // }
         // $data1 = implode(',', $data);
 
         return [
             $evaluator->full_name,
-            count($evaluator->evaluator_listing),
-            count($evaluator->evaluator_listing->where('is_email_sent', '=', 0)->whereBetween(
+            count($evaluator->evaluator_results),
+            count($evaluator->evaluator_results->where('is_email_sent', '=', 0)->whereBetween(
                 'submitted_date', [
                     date(
                         'Y-m-d',
                         strtotime('-' . 7 . ' day')
                     ),
-                    date('Y-m-d')." 23:59:59"
+                    date('Y-m-d') . " 23:59:59"
                 ]
             )),
-            count($evaluator->evaluator_listing->where(
+            count($evaluator->evaluator_results->where(
                 'submitted_date',
                 '<=',
                 date(

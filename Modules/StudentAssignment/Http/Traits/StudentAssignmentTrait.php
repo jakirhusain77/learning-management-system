@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Excel;
 use Maatwebsite\Excel\Validators\ValidationException;
@@ -13,6 +14,8 @@ use Modules\Assignment\Entities\Assignment;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\Result\Entities\Result;
 use Modules\Result\Http\Controllers\ResultController;
+use Modules\StudentAssignment\Emails\StudentAssignmentCreated;
+use Modules\StudentAssignment\Emails\StudentAssignmentUpdated;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Exports\AssignmentExport;
 use Modules\StudentAssignment\Http\Requests\DestroyMultipleRequest;
@@ -133,27 +136,40 @@ trait StudentAssignmentTrait
         $request->request->add(['topic_id' => $topic->id]);
         foreach ($request['ids'] as $id) {
             $studentAssignment = $this->studentAssignmentRepo->find('id', $id);
-            $this->studentAssignmentRepo->update(
-                $studentAssignment?->id,
-                $request->only([
-                    'submission_last_date',
-                    'number_of_exercises',
-                    'updated_by'
-                ])
-            );
-            $this->assignmentRepo->update(
-                $studentAssignment?->assignment_id,
-                $request->only([
-                    'assignment_download_file',
-                    'assignment_type',
-                    'topic_id',
-                    'plagiarism',
-                    'word_count',
-                    'updated_by'
-                ])
-            );
-            // Sync Tags
-            $this->syncTags($request, $studentAssignment?->assignment);
+            if ($studentAssignment !== null) {
+                $this->studentAssignmentRepo->update(
+                    $studentAssignment->id,
+                    $request->only([
+                        'submission_last_date',
+                        'number_of_exercises',
+                        'updated_by'
+                    ])
+                );
+                $this->assignmentRepo->update(
+                    $studentAssignment?->assignment_id,
+                    $request->only([
+                        'assignment_download_file',
+                        'assignment_type',
+                        'topic_id',
+                        'plagiarism',
+                        'word_count',
+                        'updated_by'
+                    ])
+                );
+
+                // Sync Tags
+                $this->syncTags($request, $studentAssignment?->assignment);
+
+                // Send the Mail to Student
+                Mail::to($studentAssignment->enrollment->student->email)->queue(
+                    new StudentAssignmentUpdated($studentAssignment)
+                );
+
+                // Send the Mail to Admin
+                Mail::to(env('ADMIN_EMAIL'))->queue(
+                    new StudentAssignmentUpdated($studentAssignment)
+                );
+            }
         }
     }
 
@@ -216,13 +232,18 @@ trait StudentAssignmentTrait
         $enrollmentId,
         $assignmentId
     ): Model {
-        return $this->studentAssignmentRepo->create([
+        $studentAssignment = $this->studentAssignmentRepo->create([
             'enrollment_id' => $enrollmentId,
             'assignment_id' => $assignmentId,
+            'submit_counter' => 4,
             'submission_last_date' => $request['submission_last_date'],
             'number_of_exercises' => $request['number_of_exercises'],
             'created_by' => $request['created_by']
         ]);
+        Mail::to($studentAssignment->enrollment->student->email)->queue(
+            new StudentAssignmentCreated($studentAssignment)
+        );
+        return $studentAssignment;
     }
 
     /**
@@ -250,7 +271,7 @@ trait StudentAssignmentTrait
             'assignment_id' => $studentAssignment->id
         ]);
 
-        DB::transaction(function () use ($request, $studentAssignment) {
+        DB::transaction(static function () use ($request, $studentAssignment) {
             $studentAssignment->update([
                 'submit_counter' => $studentAssignment->submit_counter + 1,
                 'status' => StudentAssignment::STATUS_SUBMITTED
@@ -317,12 +338,8 @@ trait StudentAssignmentTrait
         ])->validate();
 
         if (
-            !auth()
-                ->user()
-                ->hasRole('super-admin') &&
-            !auth()
-                ->user()
-                ->hasRole('admin')
+            !auth()->user()?->hasRole('super-admin') &&
+            !auth()->user()?->hasRole('admin')
         ) {
             return apiResponse(
                 [],
@@ -363,11 +380,10 @@ trait StudentAssignmentTrait
                 'resubmission_feedback' => $request['feedback']
             ]);
 
-            $student_upadte = $studentAssignment->update([
+            return $studentAssignment->update([
                 'status' => StudentAssignment::STATUS_ACTIVE,
                 'submit_counter' => $studentAssignment->submit_counter + 1
             ]);
-            return $student_upadte;
         });
 
         return $resubmitData
@@ -376,7 +392,7 @@ trait StudentAssignmentTrait
                 'Assignment status changed to re-submit successfully',
                 200
             )
-            : apiResponse([], 'Some Error Occured', 500);
+            : apiResponse([], 'Some Error Occurred', 500);
     }
 
     /**
@@ -397,31 +413,7 @@ trait StudentAssignmentTrait
 
         return $resubmitData
             ? apiResponse($resubmitData, 'Successful', 200)
-            : apiResponse([], 'Some Error Occured', 500);
-    }
-
-    /**
-     * @param $request
-     * @param $assignment
-     * @return void
-     */
-    private function attachTags($request, $assignment): void
-    {
-        if ($request->has('tags')) {
-            foreach ($request->tags as $item) {
-                if ($item['key'] == 0) {
-                    $newTag = $this->tagRepo->create([
-                        'type' => Tag::ASSIGNMENT_TAG,
-                        'name' => $item['value'],
-                        'status' => Tag::ACTIVE,
-                        'created_by' => auth()->user()->id
-                    ]);
-                    $assignment->tags()->attach($newTag->id, []);
-                } elseif ($tag = $this->tagRepo->findById($item['key'])) {
-                    $assignment->tags()->attach($tag->id, []);
-                }
-            }
-        }
+            : apiResponse([], 'Some Error Occurred', 500);
     }
 
     /**
@@ -485,5 +477,29 @@ trait StudentAssignmentTrait
                 ]
             ]
         ]);
+    }
+
+    /**
+     * @param $request
+     * @param $assignment
+     * @return void
+     */
+    private function attachTags($request, $assignment): void
+    {
+        if ($request->has('tags')) {
+            foreach ($request->tags as $item) {
+                if ($item['key'] == 0) {
+                    $newTag = $this->tagRepo->create([
+                        'type' => Tag::ASSIGNMENT_TAG,
+                        'name' => $item['value'],
+                        'status' => Tag::ACTIVE,
+                        'created_by' => auth()->user()->id
+                    ]);
+                    $assignment->tags()->attach($newTag->id, []);
+                } elseif ($tag = $this->tagRepo->findById($item['key'])) {
+                    $assignment->tags()->attach($tag->id, []);
+                }
+            }
+        }
     }
 }

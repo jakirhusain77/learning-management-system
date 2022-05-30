@@ -36,7 +36,9 @@ class StudentSeeder extends Seeder
             ->create(['enrollment_form_filled_at' => now()->subDays(2)]);
         Student::factory()
             ->count(2)
-            ->create(['full_name' => 'test user'])
+            ->create([
+                'full_name' => 'test user'
+            ])
             ->each(function ($student) {
                 $this->courseEnrollments($student->id, [
                     'bootcamp_id' => null,
@@ -75,6 +77,11 @@ class StudentSeeder extends Seeder
                     'student_id' => $student->id
                 ]);
             });
+
+        Student::factory()->create([
+            'full_name' => 'Umair',
+            'email' => 'student@test.com'
+        ]);
     }
 
     public function courseEnrollments($studentId, array $enrollmentData)

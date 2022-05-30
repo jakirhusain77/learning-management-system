@@ -1,0 +1,46 @@
+<?php
+
+namespace Modules\User\Http\Traits;
+
+use Illuminate\Http\JsonResponse;
+use Modules\User\Http\Resources\UserSearchResource;
+
+trait UserTrait
+{
+    /**
+     * @return JsonResponse
+     */
+    public function search(): JsonResponse
+    {
+        return apiResponse(
+            UserSearchResource::collection($this->userRepository->searchUsers())
+        );
+    }
+
+    /**
+     * @param $id
+     * @return JsonResponse
+     */
+    public function activity($id): JsonResponse
+    {
+        if (!$this->userRepository->findById($id)) {
+            return apiResponse([], 'User Not Found', 'error', 404);
+        }
+        return apiResponse(
+            $this->logListOfAuthUser(['id', 'description', 'causer_id'], $id)
+        );
+    }
+
+    /**
+     * @return JsonResponse
+     */
+    public function permissions(): JsonResponse
+    {
+        $permissions = auth()->user()?->getAllPermissions()->map(function (
+            $permission
+        ) {
+            return $permission->name;
+        });
+        return apiResponse(['permissions' => $permissions]);
+    }
+}
