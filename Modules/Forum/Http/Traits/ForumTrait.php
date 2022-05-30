@@ -584,6 +584,33 @@ trait ForumTrait
         return studentApiResponse($categoryResponse, null, 1);
     }
 
+    public function match_tags($discussionID)
+    {
+        try {
+            $tagsResponse = $this->getMatchTags(
+                $discussionID,
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        return studentApiResponse($tagsResponse, null, 1);
+    }
+
+    public function discussions()
+    {
+        try {
+            $discussionResponse = $this->getDiscussions(
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        return studentApiResponse($discussionResponse, null, 1);
+    }
+
     /**
      * @return JsonResponse|string
      */
