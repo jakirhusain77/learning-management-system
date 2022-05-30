@@ -3,6 +3,8 @@
 namespace Modules\CourseBatch\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Modules\CourseBatch\Entities\CourseBatch;
 
 class StoreRequest extends FormRequest
 {
@@ -26,7 +28,13 @@ class StoreRequest extends FormRequest
         return [
             'batch_date' =>
                 'required|string|max:255|unique:course_batches,batch_date',
-            'status' => 'required|boolean',
+            'status' => [
+                'required',
+                Rule::in([
+                    CourseBatch::STATUS_ACTIVE,
+                    CourseBatch::STATUS_PENDING
+                ])
+            ],
             'start_date' => 'nullable|date|date_format:Y-m-d|after:yesterday',
             'date_of_compilation' =>
                 'nullable|date|date_format:Y-m-d|after:start_date'
