@@ -3,6 +3,8 @@
 namespace Modules\Course\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
+use Modules\Course\Entities\Course;
 
 class Store extends FormRequest
 {
@@ -26,7 +28,10 @@ class Store extends FormRequest
         return [
             'course_name' =>
                 'required|string|max:255|unique:courses,course_name',
-            'status' => 'required|boolean',
+            'status' => [
+                'required',
+                Rule::in([Course::STATUS_ACTIVE, Course::STATUS_PENDING])
+            ],
             'duration_days' => 'required|integer',
             'course_category_id' => 'nullable|exists:course_categories,id',
             'default_evaluator_id' => 'nullable|exists:users,id',
