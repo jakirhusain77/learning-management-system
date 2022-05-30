@@ -28,55 +28,49 @@ class StudentTasksController extends Controller
         $this->enrollRepo = $enrollRepo;
     }
 
-    public function index($course_id,$batch_id)
+    public function index()
     {
-       
-        $project = Project::where('course_id', $course_id)
-            ->where('batch_id', $batch_id)
-            ->first();
+        $enrollments = Enrollment::query()
+            ->where('student_id', auth()->user()->id)
+            ->get(['course_id', 'batch_id'])
+            ->toArray();
+        $data = [];
+        foreach ($enrollments as $key => $enrollment) {
+            $project = Project::where('course_id', $enrollment['course_id'])
+                ->where('batch_id', $enrollment['batch_id'])
+                ->first();
+            if ($project) {
+                $data[$key]['tasks'] = $this->getAllTasks(
+                    $project->kan_project_id,
+                    'assignee:' . auth()->user()->kanboard_id
+                )->json();
 
-        $data = 'ok';
-        if ($project) {
-            $data['tasks'] = $this->getAllTasks(
-                $project->kan_project_id,
-                'assignee:' . auth()->user()->kanboard_id
-            )->json();
+                $data[$key]['columns'] = $this->getColumns(
+                    $project->kan_project_id,
+                    'assignee:' . auth()->user()->kanboard_id
+                )->json();
 
-            $data['columns'] = $this->getColumns(
-                $project->kan_project_id,
-                'assignee:' . auth()->user()->kanboard_id
-            )->json();
-
-            $data['projectDetails'] = [
-                'name' => $project['name'],
-                'kan_group_id' => $project['kan_group_id'],
-                'kan_project_id' => $project['kan_project_id']
-            ];
+                $data[$key]['projectDetails'] = [
+                    'name' => $project['name'],
+                    'kan_group_id' => $project['kan_group_id'],
+                    'kan_project_id' => $project['kan_project_id']
+                ];
+            }
         }
 
-        $res = [
-            'status' => 1,
-            'error' => null,
-            'data' => $data
+        return [
+            'data' => $data,
+            'status' => 1
         ];
-
-        if ($data == null) {
-            $res = [
-                'status' => 1,
-                'data' => [],
-                'error' => 'No course found'
-            ];
-        }
-        return $res;
     }
 
     /**
      * @param Project $project
      * @param $taskId
-     * @return JsonResponse
+     * @return mixed
      * @throws RequestException
      */
-    public function show(Project $project, $taskId): JsonResponse
+    public function show(Project $project, $taskId): mixed
     {
         $response = $this->getTask($taskId)->json('result');
         $comments = $this->getAllComments($taskId)->json('result');
@@ -97,7 +91,10 @@ class StudentTasksController extends Controller
 
         $task = Arr::add($response, 'comments', $comments);
         $task = Arr::add($task, 'attachments', $attachments);
-        return apiResponse(['task' => $task]);
+        return [
+            'data' => $task,
+            'status' => 1
+        ];
     }
 
     /**
