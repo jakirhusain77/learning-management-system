@@ -37,7 +37,7 @@ class ResultResource extends JsonResource
                 ])
             ),
             'submitted_date' => date(
-                'Y-m-d H-m A',
+                'Y-m-d h:i:s a',
                 strtotime($this->submitted_date)
             ),
             'evaluation_due_date' => date(

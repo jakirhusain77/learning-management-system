@@ -26,7 +26,7 @@ class UserResource extends JsonResource
                 ])
             ),
             'created_at' => date(
-                'Y-m-d h:i A', 
+                'Y-m-d h:i:s a', 
                 strtotime($this->created_at)
             ),
             'user' => $this->user->only('id', 'full_name')
