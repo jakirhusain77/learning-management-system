@@ -381,7 +381,7 @@ trait VanillaForumTrait
     public function getDiscussions($token)
     {
         return $this->request(
-            "/discussions/1/tags?",
+            "/discussions/1/tags?tag",
             'post',
             $token
         )->json();
