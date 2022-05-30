@@ -28,6 +28,8 @@ class Course extends Model
 
     public const SIMPLE_COURSE = 1;
     public const BOOTCAMP_COURSE = 2;
+    public const STATUS_ACTIVE = 1;
+    public const STATUS_PENDING = 0;
     protected $guarded = [];
 
     protected static function newFactory()
