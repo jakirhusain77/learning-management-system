@@ -173,9 +173,25 @@ trait CourseAssignmentTrait
             
             for($i=0;$i<count($results);$i++){
                 $result = ResultExerciseScore::where('result_id', $results[$i]->id)->count();
-                array_push($count, $result);
-                $sum = ResultExerciseScore::where('result_id', $results[$i]->id)->sum('obtain_marks');
-                $course = Course::query()
+                if($result != 0){
+                    array_push($count, $result);
+                    $sum = ResultExerciseScore::where('result_id', $results[$i]->id)->sum('obtain_marks');
+                    $course = Course::query()
+                            ->whereRelation(
+                                'enrollments',
+                                fn(Builder $builder) => $builder->whereRelation(
+                                    'studentAssignments',
+                                    fn(Builder $builder) => $builder->whereRelation(
+                                        'results',
+                                        fn(Builder $builder) => $builder->where(
+                                            'assignment_id',
+                                            $results[$i]->assignment_id
+                                        )
+                                    )
+                                )
+                            )
+                            ->first();
+                    $batch = CourseBatch::query()
                         ->whereRelation(
                             'enrollments',
                             fn(Builder $builder) => $builder->whereRelation(
@@ -190,87 +206,74 @@ trait CourseAssignmentTrait
                             )
                         )
                         ->first();
-                $batch = CourseBatch::query()
-                    ->whereRelation(
-                        'enrollments',
-                        fn(Builder $builder) => $builder->whereRelation(
-                            'studentAssignments',
+                    $student = Student::query()
+                        ->whereRelation(
+                            'enrollments',
                             fn(Builder $builder) => $builder->whereRelation(
-                                'results',
-                                fn(Builder $builder) => $builder->where(
-                                    'assignment_id',
-                                    $results[$i]->assignment_id
+                                'studentAssignments',
+                                fn(Builder $builder) => $builder->whereRelation(
+                                    'results',
+                                    fn(Builder $builder) => $builder->where(
+                                        'assignment_id',
+                                        $results[$i]->assignment_id
+                                    )
                                 )
                             )
                         )
-                    )
-                    ->first();
-                $student = Student::query()
-                    ->whereRelation(
-                        'enrollments',
-                        fn(Builder $builder) => $builder->whereRelation(
-                            'studentAssignments',
-                            fn(Builder $builder) => $builder->whereRelation(
-                                'results',
-                                fn(Builder $builder) => $builder->where(
-                                    'assignment_id',
-                                    $results[$i]->assignment_id
-                                )
-                            )
-                        )
-                    )
-                    ->first();
+                        ->first();
 
-                $details = [
-                    'cnt' => $result,
-                    'sum' => $sum,
-                    'course_name' => $course->course_name,
-                    'batch_name' => $batch->batch_date,
-                    'fullname' => $student->full_name,
-                    'status' => 'A' // static, have to change after discussion
-                ];
+                    $details = [
+                        'cnt' => $result,
+                        'sum' => $sum,
+                        'course_name' => $course->course_name,
+                        'batch_name' => $batch->batch_date,
+                        'fullname' => $student->full_name,
+                        'status' => 'A' // static, have to change after discussion
+                    ];
 
-                $list_data = [
-                    'cnt' => $result,
-                    'details' => [$details]
-                ];
+                    $list_data = [
+                        'cnt' => $result,
+                        'details' => [$details]
+                    ];
 
 
-                if(count($list)>0){
-                    foreach($list as $index => $data){
-                        if(array_key_exists('cnt', $data) && $data['cnt'] === $list_data['cnt']){
-                            $list[$index] = [
-                                'cnt'  => $data['cnt'], 
-                                'details' => [
-                                    $data['details'][0], 
-                                    $list_data['details'][0] 
-                                ]
-                            ];
-                            // dump('Found');
-                            break;
-                        } else{
-                            array_push($list, $list_data);
+                    if(count($list)>0){
+                        foreach($list as $index => $data){
+                            if(array_key_exists('cnt', $data) && $data['cnt'] === $list_data['cnt']){
+                                $list[$index] = [
+                                    'cnt'  => $data['cnt'], 
+                                    'details' => [
+                                        $data['details'][0], 
+                                        $list_data['details'][0] 
+                                    ]
+                                ];
+                                // dump('Found');
+                                break;
+                            } else{
+                                array_push($list, $list_data);
+                            }
                         }
+                    } else{
+                        array_push($list, $list_data);
                     }
-                } else{
-                    array_push($list, $list_data);
+                    
+                    
+                
+
+                    // calculation of position
+                    // $my_result = $this->studentDashboardRepo->getCurrentStudentData($enrollment->id);
+                    // if(!($my_result)){
+                    //     $my_result = 0;
+                    //     $pos = null;
+                    // } else{
+                    //     $my_result = (int)$my_result->sum;
+                    //     $sum = (int)$sum;
+                    //     if($sum > $my_result){
+                    //         $pos = $pos + 1;
+                    //     }
+                    // }
                 }
                 
-                
-               
-
-                // calculation of position
-                // $my_result = $this->studentDashboardRepo->getCurrentStudentData($enrollment->id);
-                // if(!($my_result)){
-                //     $my_result = 0;
-                //     $pos = null;
-                // } else{
-                //     $my_result = (int)$my_result->sum;
-                //     $sum = (int)$sum;
-                //     if($sum > $my_result){
-                //         $pos = $pos + 1;
-                //     }
-                // }
                 
             }
             // $course_batch = [
