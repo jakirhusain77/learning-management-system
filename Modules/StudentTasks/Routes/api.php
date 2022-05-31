@@ -21,10 +21,10 @@ Route::middleware(['auth:student', 'json.response'])
             'getAllTaskFiles'
         ])->name('student.get-attachments');
 
-        Route::get('/student/tasks/get-list/{course_id}/{batch_id}', [
-            StudentTasksController::class,
-            'index'
-        ])->name('student.get-list');
+        // Route::get('/student/tasks/get-list/{course_id}/{batch_id}', [
+        //     StudentTasksController::class,
+        //     'index'
+        // ])->name('student.get-list');
         
         Route::apiResource('student/tasks', 'StudentTasksController');
 

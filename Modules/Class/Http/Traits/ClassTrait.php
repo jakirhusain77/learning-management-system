@@ -16,6 +16,7 @@ use Modules\Class\Exports\ClassDetailsExport;
 use Modules\Class\Exports\ClassExport;
 use Modules\Class\Http\Resources\ClassParticipantsResource;
 use Modules\Class\Repositories\Interfaces\ClassRepositoryInterface;
+use Modules\Package\Entities\Package;
 
 trait ClassTrait
 {
@@ -145,6 +146,18 @@ trait ClassTrait
         } catch (Exception $e) {
             return '';
         }
+    }
+
+    public function getPackage($package)
+    {
+        $packages = $package->map(function($pac){
+            $package = Package::where('id', $pac->package_id)->first();
+            return [
+                'id' => $package->id,
+                'name' => $package->name
+            ];
+        });
+        return $packages;
     }
   
 }
