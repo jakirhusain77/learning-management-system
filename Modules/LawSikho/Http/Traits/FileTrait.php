@@ -11,6 +11,8 @@ use Modules\AssignmentTag\Entities\Tag;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 use Modules\Enrollment\Entities\EnrollmentQuestion;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
+use Modules\LawSikho\Http\Requests\StoreCVRequest;
+use Modules\LawSikho\Http\Requests\StoreIDRequest;
 use Modules\LawSikho\Http\Requests\StorePhotoRequest;
 use Modules\LawSikho\Http\Requests\StoreStudentRequest;
 use Modules\LawSikho\Http\Resources\StudentResource;
@@ -27,16 +29,79 @@ trait FileTrait
 {
     public function store_photo(StorePhotoRequest $request)
     {
-        return $request->file('photo');
+        if($_FILES['photo']['name'] != ''){
+            $file = $request->file('photo');
+            $fileName = 1 . '_' . time() . '.' . $file->extension();
+            $type = $file->getClientMimeType();
+            $size = $file->getSize();
+
+            $file->storeAs('uploads/student/1/photo/', $fileName, 'public');
+
+            $data['client_name'] = $file->getClientOriginalName();
+            $data['file_ext'] = $file->getClientOriginalExtension();
+            $data['file_name'] = $fileName;
+            $data['file_path'] = asset('storage/uploads/student/1/photo/');
+            $data['file_size'] = $file->getSize();
+            $data['file_type'] = $file->getClientMimeType();
+            $data['full_path'] = asset(
+                'storage/uploads/student/1/photo/' . $fileName
+            );
+            $data['orig_name'] = $file->getClientOriginalName();
+
+            $data['raw_name'] = $fileName;
+        }
+        return $data;
     }
 
-    public function store_id_proof()
+    public function store_id_proof(StoreIDRequest $request)
     {
-        return 'id';
+        if($_FILES['id']['name'] != ''){
+            $file = $request->file('id');
+            $fileName = 1 . '_' . time() . '.' . $file->extension();
+            $type = $file->getClientMimeType();
+            $size = $file->getSize();
+
+            $file->storeAs('uploads/student/1/id/', $fileName, 'public');
+
+            $data['client_name'] = $file->getClientOriginalName();
+            $data['file_ext'] = $file->getClientOriginalExtension();
+            $data['file_name'] = $fileName;
+            $data['file_path'] = asset('storage/uploads/student/1/id/');
+            $data['file_size'] = $file->getSize();
+            $data['file_type'] = $file->getClientMimeType();
+            $data['full_path'] = asset(
+                'storage/uploads/student/1/id/' . $fileName
+            );
+            $data['orig_name'] = $file->getClientOriginalName();
+
+            $data['raw_name'] = $fileName;
+        }
+        return $data;
     }
 
-    public function store_cv()
+    public function store_cv(StoreCVRequest $request)
     {
-        return 'cv';
+        if($_FILES['cv']['name'] != ''){
+            $file = $request->file('cv');
+            $fileName = 1 . '_' . time() . '.' . $file->extension();
+            $type = $file->getClientMimeType();
+            $size = $file->getSize();
+
+            $file->storeAs('uploads/student/1/cv/', $fileName, 'public');
+
+            $data['client_name'] = $file->getClientOriginalName();
+            $data['file_ext'] = $file->getClientOriginalExtension();
+            $data['file_name'] = $fileName;
+            $data['file_path'] = asset('storage/uploads/student/1/cv/');
+            $data['file_size'] = $file->getSize();
+            $data['file_type'] = $file->getClientMimeType();
+            $data['full_path'] = asset(
+                'storage/uploads/student/1/cv/' . $fileName
+            );
+            $data['orig_name'] = $file->getClientOriginalName();
+
+            $data['raw_name'] = $fileName;
+        }
+        return $data;
     }
 }
