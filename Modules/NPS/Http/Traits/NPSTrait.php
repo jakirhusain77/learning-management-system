@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Excel;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\NPS\Entities\NPSForm;
+use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\NPS\Exports\NPSExport;
 use Modules\NPS\Http\Resources\NPSFormReasonResource;
 use Modules\NPS\Http\Resources\NPSFormResource;
@@ -84,9 +85,12 @@ trait NPSTrait
 
         $allreasons = $this->getNPSFormReason();
 
+        // get assignment created_at data for checking
+        $assignment_created_at = StudentAssignment::where('enrollment_id', $surveyData->id)->first();
+
         if (
-            $surveyData->enrollment_code_created_at &&
-            strtotime($surveyData->enrollment_code_created_at) <
+            $assignment_created_at->created_at &&
+            strtotime($assignment_created_at->created_at) <
                 strtotime('-30 days') &&
             $npsCountOneMonth == 0
         ) {
