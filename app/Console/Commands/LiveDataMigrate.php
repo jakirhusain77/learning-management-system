@@ -8,13 +8,18 @@ use Database\Seeders\DatabaseSeeder;
 use DB;
 use Illuminate\Console\Command;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Hash;
+use Modules\Assignment\Entities\Assignment;
 use Modules\Course\Entities\Course;
 use Modules\Course\Entities\CourseEvaluatorMapping;
 use Modules\Course\Entities\CourseMentorMapping;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\CourseCategory\Entities\CourseCategory;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\Package\Entities\Package;
+use Modules\Package\Entities\PackageCourseMapping;
 use Modules\Role\Entities\Role;
+use Modules\Student\Entities\Student;
 use Modules\Topic\Entities\Topic;
 
 class LiveDataMigrate extends Command
@@ -74,6 +79,18 @@ class LiveDataMigrate extends Command
         //Migrate Packages
         $this->packageMigrations();
 
+        //Migrate Packages
+        $this->packageCourseMappingMigrations();
+
+        // Migrate Assignment Library
+        $this->assignmentLibraryMigrations();
+
+        // Migrate Students
+        $this->studentMigrations();
+
+        // Migrate Enrollments
+        $this->enrollmentsMigrations();
+
         return 0;
     }
 
@@ -85,7 +102,7 @@ class LiveDataMigrate extends Command
         );
         foreach ($roles as $role) {
             try {
-                Role::create([
+                Role::query()->create([
                     'id' => $role->id,
                     'name' => $role->name,
                     'guard_name' => 'sanctum',
@@ -117,7 +134,7 @@ class LiveDataMigrate extends Command
         foreach ($users as $user) {
             try {
                 $userExplodedNames = explode(' ', $user->full_name);
-                $createdUser = User::create([
+                $createdUser = User::query()->create([
                     'id' => $user->id,
                     'title' => '',
                     'first_name' =>
@@ -127,10 +144,10 @@ class LiveDataMigrate extends Command
                     'last_name' =>
                         count($userExplodedNames) > 1
                             ? str_replace(
-                            $userExplodedNames[0],
-                            '',
-                            $user->full_name
-                        )
+                                $userExplodedNames[0],
+                                '',
+                                $user->full_name
+                            )
                             : '',
                     'full_name' => $user->full_name,
                     'email' => $user->email,
@@ -180,7 +197,7 @@ class LiveDataMigrate extends Command
             'select * from tbl_course_category ORDER BY id ASC'
         );
 
-        CourseCategory::create([
+        CourseCategory::query()->create([
             'parent_id' => null,
             'category_name' => 'Bootcamp Written Assignment',
             'status' => 1,
@@ -188,7 +205,7 @@ class LiveDataMigrate extends Command
         ]);
         foreach ($courseCategories as $category) {
             try {
-                CourseCategory::create([
+                CourseCategory::query()->create([
                     'parent_id' => $category->id_parent,
                     'category_name' => $category->category_name,
                     'status' => $this->checkCourseCategoryStatus(
@@ -229,7 +246,7 @@ class LiveDataMigrate extends Command
 
         foreach ($batches as $batch) {
             try {
-                CourseBatch::create([
+                CourseBatch::query()->create([
                     'id' => $batch->id,
                     'batch_date' => $batch->batch_name,
                     'start_date' => today(),
@@ -365,12 +382,12 @@ class LiveDataMigrate extends Command
         echo "Topics migration Started \n";
 
         $topics = DB::connection('staging')->select(
-            'select * from tbl_topic_master ORDER BY id ASC LIMIT 50'
+            'select * from tbl_topic_master ORDER BY id ASC LIMIT 3000'
         );
 
         foreach ($topics as $topic) {
             try {
-                Topic::create([
+                Topic::query()->create([
                     'id' => $topic->id,
                     'title' => $topic->topic_name,
                     'created_by' => 1,
@@ -385,17 +402,41 @@ class LiveDataMigrate extends Command
         echo "Topics migration ended \n";
     }
 
+    private function packageCourseMappingMigrations(): void
+    {
+        echo "Package Course Mapping migration Started \n";
+
+        $packageCourseMappings = DB::connection('staging')->select(
+            'select * from tbl_pkg_course_mapping ORDER BY id ASC'
+        );
+
+        foreach ($packageCourseMappings as $mapping) {
+            try {
+                PackageCourseMapping::query()->create([
+                    'id' => $mapping->id,
+                    'package_id' => $mapping->pkg_id,
+                    'course_id' => $mapping->course_id,
+                    'created_at' => $mapping->added_date,
+                    'updated_at' => $mapping->modified_date
+                ]);
+            } catch (QueryException $e) {
+                echo json_encode($e->errorInfo) . "\n";
+            }
+        }
+        echo "Package Course Mapping migration ended \n";
+    }
+
     private function packageMigrations(): void
     {
         echo "Package migration Started \n";
 
         $packages = DB::connection('staging')->select(
-            'select * from tbl_package_master ORDER BY id ASC LIMIT 50'
+            'select * from tbl_package_master ORDER BY id ASC'
         );
 
         foreach ($packages as $package) {
             try {
-                Package::create([
+                Package::query()->create([
                     'id' => $package->id,
                     'name' => $package->pkg_name,
                     'duration_days' => $package->pkg_duration,
@@ -409,5 +450,226 @@ class LiveDataMigrate extends Command
             }
         }
         echo "Package migration ended \n";
+    }
+
+    private function assignmentLibraryMigrations(): void
+    {
+        echo "Assignment Library migration Started \n";
+
+        $assignments = DB::connection('staging')->select(
+            'select * from tbl_course_assignment_mapping ORDER BY id ASC LIMIT 50'
+        );
+
+        foreach ($assignments as $assignment) {
+            try {
+                Assignment::query()->create([
+                    'id' => $assignment->id,
+                    'course_id' => $assignment->course_id,
+                    'topic_id' => $assignment->assignment_topic,
+                    'assignment_code' => $assignment->assignment_code,
+                    'assignment_download_file' =>
+                        $assignment->assignment_download_file,
+                    'assignment_type' => $assignment->assignment_type,
+                    'number_of_exercises' => 2,
+                    'plagiarism' => $assignment->plagreq,
+                    'word_count' => $assignment->wordcount,
+                    'ref_assignment_no' => $assignment->assignment_no,
+                    'status' => $this->checkAssignmentStatus(
+                        $assignment->status
+                    ),
+                    'package_id' => null,
+                    'created_by' => 1,
+                    'updated_by' => 1,
+                    'created_at' => $assignment->added_date,
+                    'updated_at' => $assignment->modified_date
+                ]);
+            } catch (QueryException $e) {
+                echo json_encode($e->errorInfo) . "\n";
+            }
+        }
+        echo "Assignment Library migration ended \n";
+    }
+
+    private function studentMigrations(): void
+    {
+        echo "Students migration Started \n";
+
+        $students = DB::connection('staging')->select(
+            'select * from tbl_students ORDER BY id ASC LIMIT 1200'
+        );
+
+        foreach ($students as $student) {
+            try {
+                Student::query()->create([
+                    'id' => $student->id,
+                    'reg_code' => $student->reg_code,
+                    'full_name' => $student->fullname,
+                    'email' => $student->student_email,
+                    'address' => $student->student_address,
+                    'phone' => $student->student_mobile ?? 918121020023,
+                    'kanboard_id' => $student->kanboard_id,
+                    'enrollment_form_filled_at' => $student->added_date,
+                    'password' => Hash::make($student->student_password),
+                    'forum_id' => $student->forum_id,
+                    'forum_access_token' => $student->forum_access_token,
+                    'forum_token_time' => $student->forum_token_insert,
+                    'what_are_you_doing_currently' =>
+                        $student->what_are_you_doing,
+                    'forum_pass' => $student->forum_pass,
+                    'status' => $this->checkStudentStatus($student->status),
+                    'last_login' => $student->last_login,
+                    'created_by' => 1,
+                    'updated_by' => 1,
+                    'created_at' => $student->added_date,
+                    'updated_at' => $student->modified_date
+                ]);
+            } catch (QueryException $e) {
+                echo json_encode($e->errorInfo) . "\n";
+            }
+        }
+        echo "Students migration ended \n";
+    }
+
+    private function enrollmentsMigrations(): void
+    {
+        echo "Enrollments migration Started \n";
+
+        $enrollments = DB::connection('staging')->select(
+            'select * from tbl_student_course_batch ORDER BY id ASC LIMIT 50'
+        );
+
+        foreach ($enrollments as $enrollment) {
+            try {
+                Enrollment::query()->create([
+                    'id' => $enrollment->id,
+                    'course_id' => $enrollment->course_name_id,
+                    'enrollment_code' => $enrollment->enrollment_code,
+                    'batch_id' => $enrollment->batch_name_id,
+                    'status' => $this->checkEnrollmentStatus(
+                        $enrollment->status
+                    ),
+                    'bootcamp_id' => $enrollment->bootcamp_id,
+                    'bootcamp_name' => $enrollment->bootcamp_name,
+                    'course_activated' =>
+                        $enrollment->isCourse_activated === 'Y',
+                    'enrollment_code_created_at' =>
+                        $enrollment->enrollcode_created_at,
+                    'course_expiry_date' => $enrollment->course_expiry_date,
+                    'student_id' => $enrollment->student_id,
+                    'package_id' => $enrollment->pkg_id,
+                    'is_certified' => $this->checkEnrollmentCertifiedStatus(
+                        $enrollment->certified
+                    ),
+                    'course_plan_type_id' => $enrollment->course_plan_type_id,
+                    'reference_package' => $enrollment->packageRef,
+                    'passing_criteria' => $enrollment->passCriteria,
+                    'mcq_completed' => $this->checkMcqCompletedStatus(
+                        $enrollment->mcq_complete
+                    ),
+                    'mcq_score' => $enrollment->mcq_score,
+                    'certified_by' => $enrollment->certified_by,
+                    'certified_datetime' => $enrollment->certified_datetime,
+                    'certificate_file' => $enrollment->certificatFile,
+                    'is_passing_condition_added' =>
+                        $enrollment->passCondAddedInCat === 'Y',
+                    'request_for_certificate' => $this->checkEnrollmentRequestForCertificateStatus(
+                        $enrollment->reqForCertificate
+                    ),
+                    'current_percent' => $enrollment->current_percent,
+                    'subjective_passing_percent' => $enrollment->subPassPercent,
+                    'written_passing_percent' => $enrollment->wriPassPercent,
+                    'completed' => $enrollment->complete,
+                    'completed_at' => $enrollment->complete_on,
+                    'created_by' => 1,
+                    'updated_by' => 1,
+                    'created_at' => $enrollment->added_date,
+                    'updated_at' => $enrollment->modified_date
+                ]);
+            } catch (QueryException $e) {
+                echo json_encode($e->errorInfo) . "\n";
+            }
+        }
+        echo "Enrollments migration ended \n";
+    }
+
+    /**
+     * @param $status
+     * @return int
+     */
+    private function checkAssignmentStatus($status): int
+    {
+        if ($status === 'A') {
+            return Assignment::STATUS_ACTIVE;
+        }
+        return Assignment::STATUS_DEACTIVE;
+    }
+
+    /**
+     * @param $status
+     * @return int
+     */
+    private function checkStudentStatus($status): int
+    {
+        if ($status === 'A') {
+            return Student::ACTIVE;
+        }
+        if ($status === 'P') {
+            return Student::PENDING;
+        }
+        return Student::DISABLED;
+    }
+
+    /**
+     * @param $status
+     * @return int
+     */
+    private function checkEnrollmentStatus($status): int
+    {
+        if ($status === 'A') {
+            return Enrollment::ACTIVE;
+        }
+        return Enrollment::PENDING;
+    }
+
+    /**
+     * @param $certified
+     * @return int
+     */
+    private function checkEnrollmentCertifiedStatus($certified): int
+    {
+        if (isset($certified)) {
+            if ($certified === 'Y') {
+                return Enrollment::CERTIFIED;
+            }
+            return Enrollment::NOT_CERTIFIED;
+        }
+        return Enrollment::NOT_CERTIFIED;
+    }
+
+    /**
+     * @param $status
+     * @return int
+     */
+    private function checkMcqCompletedStatus($status): int
+    {
+        if (isset($status)) {
+            if ($status === 'Y') {
+                return Enrollment::MCQ_COMPLETED;
+            }
+            return Enrollment::MCQ_NOT_COMPLETED;
+        }
+        return Enrollment::MCQ_NOT_COMPLETED;
+    }
+
+    /**
+     * @param $status
+     * @return bool
+     */
+    private function checkEnrollmentRequestForCertificateStatus($status): bool
+    {
+        if (isset($status)) {
+            return $status === 'Y';
+        }
+        return false;
     }
 }

@@ -5,6 +5,7 @@ namespace Modules\Package\Database\factories;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Modules\Course\Entities\Course;
 use Modules\Package\Entities\Package;
+use Modules\Package\Entities\PackageCourseMapping;
 
 class PackageCourseMappingFactory extends Factory
 {
@@ -13,7 +14,7 @@ class PackageCourseMappingFactory extends Factory
      *
      * @var string
      */
-    protected $model = \Modules\Package\Entities\PackageCourseMapping::class;
+    protected $model = PackageCourseMapping::class;
 
     /**
      * Define the model's default state.
