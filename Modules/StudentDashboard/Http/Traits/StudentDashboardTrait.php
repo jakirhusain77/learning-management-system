@@ -180,8 +180,6 @@ trait StudentDashboardTrait
         ) {
 
             return   [
-                'status' => 1,
-                'data' => [
                     'status' => 1,
                     'survey_status' => NPSForm::SURVEY_TYPE_1,
                     'name' => $surveyData->student->full_name,
@@ -192,8 +190,6 @@ trait StudentDashboardTrait
                     'batch_id' => $surveyData->batch->id ?? '',
                     'enrollment_Id' => $surveyData->id ?? '',
                     'resones' => $allreasons,
-                ],
-                'error' => null
             ];
         }
 
@@ -205,8 +201,6 @@ trait StudentDashboardTrait
         ) {
 
             return    [
-                'status' => 1,
-                'data' => [
                     'status' => 1,
                     'survey_status' => NPSForm::SURVEY_TYPE_2,
                     'name' => $surveyData->student->full_name,
@@ -217,8 +211,6 @@ trait StudentDashboardTrait
                     'batch_id' => $surveyData->batch->id ?? '',
                     'enrollment_Id' => $surveyData->id ?? '',
                     'resones' => $allreasons,
-                ],
-                'error' => null
             ];
         }
 
@@ -228,21 +220,17 @@ trait StudentDashboardTrait
             $mcqVaild == 'N' &&
             $npsCountComplete == 0
         ) {
-        return    [
+        return    [            
                 'status' => 1,
-                'data' => [
-                    'status' => 1,
-                    'survey_status' => NPSForm::SURVEY_TYPE_2,
-                    'name' => $surveyData->student->full_name,
-                    'email' => $surveyData->student->email,
-                    'course_name' => $surveyData->course->course_name ?? '',
-                    'batch_name' => $surveyData->batch->batch_date ?? '',
-                    'course_id' => $surveyData->course->id ?? '',
-                    'batch_id' => $surveyData->batch->id ?? '',
-                    'enrollment_Id' => $surveyData->id ?? '',
-                    'resones' => $allreasons,
-                ],
-                'error' => null
+                'survey_status' => NPSForm::SURVEY_TYPE_2,
+                'name' => $surveyData->student->full_name,
+                'email' => $surveyData->student->email,
+                'course_name' => $surveyData->course->course_name ?? '',
+                'batch_name' => $surveyData->batch->batch_date ?? '',
+                'course_id' => $surveyData->course->id ?? '',
+                'batch_id' => $surveyData->batch->id ?? '',
+                'enrollment_Id' => $surveyData->id ?? '',
+                'resones' => $allreasons,
             ];
         }
 
