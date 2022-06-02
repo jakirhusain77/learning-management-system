@@ -44,7 +44,13 @@ class EnrollmentController extends Controller
     {
         return EnrollmentResource::collection(
             $this->enrollmentRepo->allWithSearch()
-        );
+        )->additional([
+            'meta' => [
+                // 'totalssss' => count($this->enrollmentRepo->allWithSearch()),
+                'active' => count($this->enrollmentRepo->allWithActiveSearch()),
+                'deactive' => count($this->enrollmentRepo->allWithDeactiveSearch())
+            ]
+        ]);
     }
 
     /**
