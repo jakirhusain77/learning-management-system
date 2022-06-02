@@ -32,12 +32,13 @@ trait EnrollmentTrait
         StoreEnrollmentRequest $request,
         $student
     ): Model {
-        if(is_array($request->course_id)){
-            for($i=0;$i<count($request->course_id);$i++){
+        if (is_array($request->course_id)) {
+            for ($i = 0; $i < count($request->course_id); $i++) {
                 if ($request->has('batch_id')) {
                     $enrollment = $this->enrollmentRepo->create([
                         'course_id' => $request['course_id'][$i],
-                        'reference_package' => $request['reference_package'] ?? null,
+                        'reference_package' =>
+                            $request['reference_package'] ?? null,
                         'bootcamp_name' => $request['bootcamp_name'] ?? null,
                         'batch_id' => $request['batch_id'],
                         'student_id' => $student->id,
@@ -57,7 +58,8 @@ trait EnrollmentTrait
                 }
                 return $this->enrollmentRepo->create([
                     'course_id' => $request['course_id'][$i],
-                    'reference_package' => $request['reference_package'] ?? null,
+                    'reference_package' =>
+                        $request['reference_package'] ?? null,
                     'bootcamp_name' => $request['bootcamp_name'] ?? null,
                     'student_id' => $student->id,
                     'status' => Enrollment::ACTIVE,
@@ -65,11 +67,12 @@ trait EnrollmentTrait
                     'created_by' => $request['created_by']
                 ]);
             }
-        } else{
+        } else {
             if ($request->has('batch_id')) {
                 $enrollment = $this->enrollmentRepo->create([
                     'course_id' => $request['course_id'],
-                    'reference_package' => $request['reference_package'] ?? null,
+                    'reference_package' =>
+                        $request['reference_package'] ?? null,
                     'bootcamp_name' => $request['bootcamp_name'] ?? null,
                     'batch_id' => $request['batch_id'],
                     'student_id' => $student->id,
@@ -317,9 +320,8 @@ trait EnrollmentTrait
      * @param int $enrollmentId
      * @return string
      */
-    protected function generateEnrollmentCodeForPackage(
-        int $enrollmentId
-    ): string {
+    public function generateEnrollmentCodeForPackage(int $enrollmentId): string
+    {
         return 'LS/BWAP/' . $enrollmentId;
     }
 
