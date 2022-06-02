@@ -15,7 +15,11 @@ class CreateStudentTaskFileMappingTable extends Migration
     {
         Schema::create('student_task_file_mapping', function (Blueprint $table) {
             $table->id();
-
+            $table
+                ->foreignId('student_id')
+                ->constrained('students', 'id')
+                ->cascadeOnDelete();
+            $table->string('file_name');
             $table->timestamps();
         });
     }
