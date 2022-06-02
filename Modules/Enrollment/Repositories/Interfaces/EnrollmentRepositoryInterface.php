@@ -21,6 +21,30 @@ interface EnrollmentRepositoryInterface
     ): LengthAwarePaginator;
 
     /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @param int $count
+     * @return mixed
+     */
+    public function allWithActiveSearch(
+        array $columns = ['*'],
+        array $relations = [],
+        int $count = 15
+    ): mixed;
+
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @param int $count
+     * @return mixed
+     */
+    public function allWithDeactiveSearch(
+        array $columns = ['*'],
+        array $relations = [],
+        int $count = 15
+    ): mixed;
+
+    /**
      * @param array $columns
      * @param array $relations
      * @return Collection
