@@ -3,12 +3,12 @@
 namespace App\Console\Commands;
 
 use App\Models\User;
+use Carbon\Carbon;
 use Database\Seeders\CountrySeeder;
 use Database\Seeders\DatabaseSeeder;
 use DB;
 use Illuminate\Console\Command;
 use Illuminate\Database\QueryException;
-use Illuminate\Support\Facades\Hash;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Course\Entities\Course;
 use Modules\Course\Entities\CourseEvaluatorMapping;
@@ -18,8 +18,11 @@ use Modules\CourseCategory\Entities\CourseCategory;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Package\Entities\Package;
 use Modules\Package\Entities\PackageCourseMapping;
+use Modules\Result\Entities\Result;
+use Modules\Result\Entities\ResultExerciseScore;
 use Modules\Role\Entities\Role;
 use Modules\Student\Entities\Student;
+use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\Topic\Entities\Topic;
 
 class LiveDataMigrate extends Command
@@ -85,8 +88,8 @@ class LiveDataMigrate extends Command
         // Migrate Assignment Library
         $this->assignmentLibraryMigrations();
 
-        // Migrate Students
-        $this->studentMigrations();
+        //        // Migrate Students
+        //        $this->studentMigrations();
 
         // Migrate Enrollments
         $this->enrollmentsMigrations();
@@ -164,7 +167,7 @@ class LiveDataMigrate extends Command
                         $user->forum_token_insert == '0000-00-00'
                             ? null
                             : $user->forum_token_insert,
-                    'password' => $user->password
+                    'password' => bcrypt($user->password)
                 ]);
                 $createdUser->assignRole($user->category_id);
             } catch (QueryException $e) {
@@ -495,7 +498,7 @@ class LiveDataMigrate extends Command
         echo "Students migration Started \n";
 
         $students = DB::connection('staging')->select(
-            'select * from tbl_students ORDER BY id ASC LIMIT 1200'
+            'select * from tbl_students ORDER BY id ASC'
         );
 
         foreach ($students as $student) {
@@ -509,7 +512,7 @@ class LiveDataMigrate extends Command
                     'phone' => $student->student_mobile ?? 918121020023,
                     'kanboard_id' => $student->kanboard_id,
                     'enrollment_form_filled_at' => $student->added_date,
-                    'password' => Hash::make($student->student_password),
+                    'password' => bcrypt($student->student_password),
                     'forum_id' => $student->forum_id,
                     'forum_access_token' => $student->forum_access_token,
                     'forum_token_time' => $student->forum_token_insert,
@@ -535,12 +538,42 @@ class LiveDataMigrate extends Command
         echo "Enrollments migration Started \n";
 
         $enrollments = DB::connection('staging')->select(
-            'select * from tbl_student_course_batch ORDER BY id ASC LIMIT 50'
+            'select * from tbl_student_course_batch where pkg_id IS NULL ORDER BY id ASC LIMIT 10'
         );
 
         foreach ($enrollments as $enrollment) {
             try {
-                Enrollment::query()->create([
+                $student = DB::connection('staging')->select(
+                    "select * from tbl_students where id = {$enrollment->student_id} LIMIT 1"
+                );
+                if ($student) {
+                    Student::query()->create([
+                        'id' => $student[0]->id,
+                        'reg_code' => $student[0]->reg_code,
+                        'full_name' => $student[0]->fullname,
+                        'email' => $student[0]->student_email,
+                        'address' => $student[0]->student_address,
+                        'phone' => $student[0]->student_mobile ?? 918121020023,
+                        'kanboard_id' => $student[0]->kanboard_id,
+                        'enrollment_form_filled_at' => $student[0]->added_date,
+                        'password' => bcrypt($student[0]->student_password),
+                        'forum_id' => $student[0]->forum_id,
+                        'forum_access_token' => $student[0]->forum_access_token,
+                        'forum_token_time' => $student[0]->forum_token_insert,
+                        'what_are_you_doing_currently' =>
+                            $student[0]->what_are_you_doing,
+                        'forum_pass' => $student[0]->forum_pass,
+                        'status' => $this->checkStudentStatus(
+                            $student[0]->status
+                        ),
+                        'last_login' => $student[0]->last_login,
+                        'created_by' => 1,
+                        'updated_by' => 1,
+                        'created_at' => $student[0]->added_date,
+                        'updated_at' => $student[0]->modified_date
+                    ]);
+                }
+                $newEnrollment = Enrollment::query()->create([
                     'id' => $enrollment->id,
                     'course_id' => $enrollment->course_name_id,
                     'enrollment_code' => $enrollment->enrollment_code,
@@ -585,6 +618,135 @@ class LiveDataMigrate extends Command
                     'created_at' => $enrollment->added_date,
                     'updated_at' => $enrollment->modified_date
                 ]);
+                $studentAssignments = DB::connection('staging')->select(
+                    "select * from tbl_student_course_batch_assignement where student_course_batch_id = {$enrollment->id}"
+                );
+
+                if ($studentAssignments) {
+                    foreach ($studentAssignments as $studentAssignment) {
+                        $assignmentLibrary = Assignment::query()->create([
+                            'course_id' =>
+                                $studentAssignment->student_course_id,
+                            'topic_id' => $studentAssignment->assignment_topic,
+                            'assignment_code' =>
+                                $studentAssignment->assignment_code,
+                            'assignment_download_file' =>
+                                $studentAssignment->assignment_downlod_file,
+                            'assignment_type' =>
+                                $studentAssignment->assignment_type,
+                            'number_of_exercises' =>
+                                $studentAssignment->numberOfExcersise,
+                            'plagiarism' => $studentAssignment->plagreq,
+                            'word_count' =>
+                                $studentAssignment->wordcount ?? 1500,
+                            'ref_assignment_no' =>
+                                $studentAssignment->assignment_no,
+                            'status' => $this->checkAssignmentStatus(
+                                $studentAssignment->status
+                            ),
+                            'package_id' => null,
+                            'created_by' => 1,
+                            'updated_by' => 1,
+                            'created_at' => $studentAssignment->added_date,
+                            'updated_at' => $studentAssignment->modified_date
+                        ]);
+
+                        StudentAssignment::query()->create([
+                            'id' => $studentAssignment->id,
+                            'enrollment_id' => $enrollment->id,
+                            'assignment_id' => $assignmentLibrary->id,
+                            'submission_last_date' =>
+                                $studentAssignment->submission_last_date,
+                            'submit_counter' =>
+                                $studentAssignment->resubmit_counter,
+                            'status' => $studentAssignment->status,
+                            'number_of_exercises' =>
+                                $studentAssignment->numberOfExcersise,
+                            'mandatory' => $this->checkEnrollmentRequestForCertificateStatus(
+                                $studentAssignment->mandatory
+                            ),
+                            'created_by' => 1,
+                            'updated_by' => 1,
+                            'created_at' => $studentAssignment->added_date,
+                            'updated_at' => $studentAssignment->modified_date
+                        ]);
+
+                        $results = DB::connection('staging')->select(
+                            "select * from tbl_results where assign_id = {$studentAssignment->id}"
+                        );
+
+                        if ($results) {
+                            foreach ($results as $result) {
+                                $newResult = Result::query()->create([
+                                    'id' => $result->id,
+                                    'assignment_id' => $result->assign_id,
+                                    'student_id' => $newEnrollment->student->id,
+                                    'evaluator_id' => $result->evaluator_id,
+                                    'status' => $this->checkResultStatus(
+                                        $result->status
+                                    ),
+                                    'plagiarism_result' =>
+                                        $result->pagreq_in_per,
+                                    'plagiarism_result_file' =>
+                                        $result->prag_ref_file,
+                                    'submitted_date' => $result->submitted_date,
+                                    'evaluation_date' => Carbon::make(
+                                        $result->submitted_date
+                                    )?->addDays(7),
+                                    'submitted_file' => $result->submitted_file,
+                                    'waive_marks' => $result->waive_marks,
+
+                                    'feedback_file' =>
+                                        $result->feedback_file_name,
+                                    'feedback_file_original_name' =>
+                                        $result->org_feedback_file_name,
+                                    'feedback_link' =>
+                                        $result->org_student_file,
+                                    'mail_notification_sent_date' =>
+                                        $result->mail_notification,
+                                    'is_email_sent' => $this->checkResultEmailStatus(
+                                        $result->is_email_sent
+                                    ),
+                                    'feedback_to_student' =>
+                                        $result->feedback_to_student,
+                                    'is_review_done' => $result->is_review_done,
+                                    'bootcamp_id' => $result->bootcamp_id,
+                                    'unicheck_details' =>
+                                        $result->unicheck_details,
+                                    'unicheck_file_details' =>
+                                        $result->unicheck_file_details,
+                                    'unicheck_check_details' =>
+                                        $result->unicheck_check_details,
+                                    'created_at' =>
+                                        $studentAssignment->added_date,
+                                    'updated_at' =>
+                                        $studentAssignment->modified_date
+                                ]);
+
+                                $resultScores = DB::connection(
+                                    'staging'
+                                )->select(
+                                    "select * from tbl_result_exercise_scores where result_id = {$newResult->id}"
+                                );
+
+                                if ($resultScores) {
+                                    foreach ($resultScores as $score) {
+                                        ResultExerciseScore::query()->create([
+                                            'id' => $score->id,
+                                            'result_id' => $score->result_id,
+                                            'serial_number' => $score->sl_no,
+                                            'full_marks' => $score->full_marks,
+                                            'obtain_marks' =>
+                                                $score->obtain_marks,
+                                            'created_at' => $score->created_at,
+                                            'updated_at' => $score->updated_at
+                                        ]);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
             } catch (QueryException $e) {
                 echo json_encode($e->errorInfo) . "\n";
             }
@@ -671,5 +833,36 @@ class LiveDataMigrate extends Command
             return $status === 'Y';
         }
         return false;
+    }
+
+    /**
+     * @param $status
+     * @return int
+     */
+    private function checkResultStatus($status): int
+    {
+        if ($status === 'A') {
+            return Result::ACTIVE;
+        }
+        if ($status === 'P') {
+            return Result::PENDING;
+        }
+        return Result::DEACTIVE;
+    }
+
+    /**
+     * @param $status
+     * @return int
+     */
+    private function checkResultEmailStatus($status): int
+    {
+        if (isset($status)) {
+            if ($status === 'Sent') {
+                return Result::EMAIL_SENT;
+            }
+            return Result::EMAIL_NOT_SENT;
+        }
+
+        return Result::EMAIL_NOT_SENT;
     }
 }
