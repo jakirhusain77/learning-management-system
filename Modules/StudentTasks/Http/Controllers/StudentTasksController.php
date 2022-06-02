@@ -198,9 +198,38 @@ class StudentTasksController extends Controller
             env('KANBOARD_USERNAME'),
             env('KANBOARD_SECRET')
         )->post('http://kanboard.lawsikho.in/jsonrpc.php', $params);
+        // return json_decode($response)->result;
+
+        if($response['result']){
+            // $getFile['result'] = json_decode($response)->result;
+            $decoded_response = json_decode($response)->result;
+            // return $decoded_response[0]->id;
+            foreach($decoded_response as $key => $value){
+                $count = StudentTaskFileMapping::where('student_id', auth('student')->user()->id)->where('file_name', $value->name)->count();
+                if ($count > 0) {
+                    $decoded_response[$key]->studentFile = true;
+                    $decoded_response[$key]->downloadLink = 'uploads/tasks/'.$decoded_response[$key]->name;
+                } else {
+                    $decoded_response[$key]->studentFile = false;
+                    $decoded_response[$key]->downloadLink = false;
+                }
+                $getFile['result'] = $decoded_response;
+            }
+        } else{
+            $getFile['result'] = Null;
+        }
+
+        $res = array(
+            "status" => 1,
+            "data" => $getFile['result']
+        );
+
+        // $db_response = StudentTaskFileMapping::where('student_id', auth('student')->user()->id)->get();
+        // return $db_response;
 
         return json_encode([
-            'data' => json_decode($response)->result,
+            'data' => $res,
+            // 'data' => json_decode($response)->result,
             'status' => 1
         ]);
     }
@@ -229,7 +258,7 @@ class StudentTasksController extends Controller
         if($response){
             if($_FILES['uploadfile']['name'] != ''){
                 $file = $request->file('uploadfile');
-                $fileName = 1 . '_' . time() . '.' . $file->extension();
+                $fileName = $studentFileName;
                 $type = $file->getClientMimeType();
                 $size = $file->getSize();
     
