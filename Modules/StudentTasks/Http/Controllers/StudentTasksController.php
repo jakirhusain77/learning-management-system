@@ -15,6 +15,7 @@ use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\ProjectManagement\Http\Traits\ProjectTaskTrait;
+use Modules\StudentTasks\Entities\StudentTaskFileMapping;
 use Symfony\Component\Console\Input\Input;
 
 class StudentTasksController extends Controller
@@ -224,6 +225,34 @@ class StudentTasksController extends Controller
             $studentFileName,
             base64_encode(file_get_contents($_FILES['uploadfile']['tmp_name']))
         );
+
+        if($response){
+            if($_FILES['uploadfile']['name'] != ''){
+                $file = $request->file('uploadfile');
+                $fileName = 1 . '_' . time() . '.' . $file->extension();
+                $type = $file->getClientMimeType();
+                $size = $file->getSize();
+    
+                $file->storeAs('uploads/tasks/', $fileName, 'public');
+    
+                // $data['client_name'] = $file->getClientOriginalName();
+                // $data['file_ext'] = $file->getClientOriginalExtension();
+                // $data['file_name'] = $fileName;
+                // $data['file_path'] = asset('storage/uploads/tasks/');
+                // $data['file_size'] = $file->getSize();
+                // $data['file_type'] = $file->getClientMimeType();
+                // $data['full_path'] = asset(
+                //     'storage/uploads/tasks/' . $fileName
+                // );
+                // $data['orig_name'] = $file->getClientOriginalName();
+    
+                // $data['raw_name'] = $fileName;
+                $student_task_file_mapping = new StudentTaskFileMapping();
+                $student_task_file_mapping->student_id = auth('student')->user()->id;
+                $student_task_file_mapping->file_name = $fileName;
+                $student_task_file_mapping->save();
+            }
+        }
 
         return json_encode([
             'data' => json_decode($response)->result,
