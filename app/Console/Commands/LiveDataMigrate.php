@@ -8,6 +8,8 @@ use Database\Seeders\CountrySeeder;
 use Database\Seeders\DatabaseSeeder;
 use DB;
 use Illuminate\Console\Command;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Course\Entities\Course;
@@ -16,6 +18,7 @@ use Modules\Course\Entities\CourseMentorMapping;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\CourseCategory\Entities\CourseCategory;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\Enrollment\Http\Controllers\EnrollmentController;
 use Modules\Package\Entities\Package;
 use Modules\Package\Entities\PackageCourseMapping;
 use Modules\Result\Entities\Result;
@@ -93,6 +96,9 @@ class LiveDataMigrate extends Command
 
         // Migrate Enrollments
         $this->enrollmentsMigrations();
+
+        // Migrate Package Enrollments
+        $this->PackageEnrollmentsMigrations();
 
         return 0;
     }
@@ -460,7 +466,7 @@ class LiveDataMigrate extends Command
         echo "Assignment Library migration Started \n";
 
         $assignments = DB::connection('staging')->select(
-            'select * from tbl_course_assignment_mapping ORDER BY id ASC LIMIT 50'
+            'select * from tbl_course_assignment_mapping ORDER BY id ASC'
         );
 
         foreach ($assignments as $assignment) {
@@ -503,29 +509,7 @@ class LiveDataMigrate extends Command
 
         foreach ($students as $student) {
             try {
-                Student::query()->create([
-                    'id' => $student->id,
-                    'reg_code' => $student->reg_code,
-                    'full_name' => $student->fullname,
-                    'email' => $student->student_email,
-                    'address' => $student->student_address,
-                    'phone' => $student->student_mobile ?? 918121020023,
-                    'kanboard_id' => $student->kanboard_id,
-                    'enrollment_form_filled_at' => $student->added_date,
-                    'password' => bcrypt($student->student_password),
-                    'forum_id' => $student->forum_id,
-                    'forum_access_token' => $student->forum_access_token,
-                    'forum_token_time' => $student->forum_token_insert,
-                    'what_are_you_doing_currently' =>
-                        $student->what_are_you_doing,
-                    'forum_pass' => $student->forum_pass,
-                    'status' => $this->checkStudentStatus($student->status),
-                    'last_login' => $student->last_login,
-                    'created_by' => 1,
-                    'updated_by' => 1,
-                    'created_at' => $student->added_date,
-                    'updated_at' => $student->modified_date
-                ]);
+                $this->createStudent($student);
             } catch (QueryException $e) {
                 echo json_encode($e->errorInfo) . "\n";
             }
@@ -547,77 +531,10 @@ class LiveDataMigrate extends Command
                     "select * from tbl_students where id = {$enrollment->student_id} LIMIT 1"
                 );
                 if ($student) {
-                    Student::query()->create([
-                        'id' => $student[0]->id,
-                        'reg_code' => $student[0]->reg_code,
-                        'full_name' => $student[0]->fullname,
-                        'email' => $student[0]->student_email,
-                        'address' => $student[0]->student_address,
-                        'phone' => $student[0]->student_mobile ?? 918121020023,
-                        'kanboard_id' => $student[0]->kanboard_id,
-                        'enrollment_form_filled_at' => $student[0]->added_date,
-                        'password' => bcrypt($student[0]->student_password),
-                        'forum_id' => $student[0]->forum_id,
-                        'forum_access_token' => $student[0]->forum_access_token,
-                        'forum_token_time' => $student[0]->forum_token_insert,
-                        'what_are_you_doing_currently' =>
-                            $student[0]->what_are_you_doing,
-                        'forum_pass' => $student[0]->forum_pass,
-                        'status' => $this->checkStudentStatus(
-                            $student[0]->status
-                        ),
-                        'last_login' => $student[0]->last_login,
-                        'created_by' => 1,
-                        'updated_by' => 1,
-                        'created_at' => $student[0]->added_date,
-                        'updated_at' => $student[0]->modified_date
-                    ]);
+                    $this->createStudent($student[0]);
                 }
-                $newEnrollment = Enrollment::query()->create([
-                    'id' => $enrollment->id,
-                    'course_id' => $enrollment->course_name_id,
-                    'enrollment_code' => $enrollment->enrollment_code,
-                    'batch_id' => $enrollment->batch_name_id,
-                    'status' => $this->checkEnrollmentStatus(
-                        $enrollment->status
-                    ),
-                    'bootcamp_id' => $enrollment->bootcamp_id,
-                    'bootcamp_name' => $enrollment->bootcamp_name,
-                    'course_activated' =>
-                        $enrollment->isCourse_activated === 'Y',
-                    'enrollment_code_created_at' =>
-                        $enrollment->enrollcode_created_at,
-                    'course_expiry_date' => $enrollment->course_expiry_date,
-                    'student_id' => $enrollment->student_id,
-                    'package_id' => $enrollment->pkg_id,
-                    'is_certified' => $this->checkEnrollmentCertifiedStatus(
-                        $enrollment->certified
-                    ),
-                    'course_plan_type_id' => $enrollment->course_plan_type_id,
-                    'reference_package' => $enrollment->packageRef,
-                    'passing_criteria' => $enrollment->passCriteria,
-                    'mcq_completed' => $this->checkMcqCompletedStatus(
-                        $enrollment->mcq_complete
-                    ),
-                    'mcq_score' => $enrollment->mcq_score,
-                    'certified_by' => $enrollment->certified_by,
-                    'certified_datetime' => $enrollment->certified_datetime,
-                    'certificate_file' => $enrollment->certificatFile,
-                    'is_passing_condition_added' =>
-                        $enrollment->passCondAddedInCat === 'Y',
-                    'request_for_certificate' => $this->checkEnrollmentRequestForCertificateStatus(
-                        $enrollment->reqForCertificate
-                    ),
-                    'current_percent' => $enrollment->current_percent,
-                    'subjective_passing_percent' => $enrollment->subPassPercent,
-                    'written_passing_percent' => $enrollment->wriPassPercent,
-                    'completed' => $enrollment->complete,
-                    'completed_at' => $enrollment->complete_on,
-                    'created_by' => 1,
-                    'updated_by' => 1,
-                    'created_at' => $enrollment->added_date,
-                    'updated_at' => $enrollment->modified_date
-                ]);
+                $newEnrollment = $this->getNewEnrollment($enrollment);
+
                 $studentAssignments = DB::connection('staging')->select(
                     "select * from tbl_student_course_batch_assignement where student_course_batch_id = {$enrollment->id}"
                 );
@@ -754,6 +671,231 @@ class LiveDataMigrate extends Command
         echo "Enrollments migration ended \n";
     }
 
+    private function PackageEnrollmentsMigrations(): void
+    {
+        echo "Package Enrollments migration Started \n";
+
+        $packageEnrollments = DB::connection('staging')
+            ->table('tbl_student_course_batch')
+            ->where(function (\Illuminate\Database\Query\Builder $builder) {
+                $builder
+                    ->whereNotNull('pkg_id')
+                    //                    ->where('pkg_id', '=', 1)
+                    ->where('course_type', '=', 'M');
+            })
+            ->get();
+
+        foreach ($packageEnrollments as $enrollment) {
+            try {
+                $packageCourses = DB::connection('staging')->select(
+                    "select * from tbl_pkg_course_mapping WHERE pkg_id = {$enrollment->pkg_id}"
+                );
+
+                $student = DB::connection('staging')->select(
+                    "select * from tbl_students where id = {$enrollment->student_id} LIMIT 1"
+                );
+
+                if ($student !== null) {
+                    $this->createStudent($student[0]);
+                }
+                if ($packageCourses) {
+                    foreach ($packageCourses as $course) {
+                        $newPackageEnrollment = Enrollment::query()->create([
+                            'course_id' => $course->course_id,
+                            'status' => $this->checkEnrollmentStatus(
+                                $enrollment->status
+                            ),
+                            'bootcamp_id' => $enrollment->bootcamp_id,
+                            'bootcamp_name' => $enrollment->bootcamp_name,
+                            'course_activated' =>
+                                $enrollment->isCourse_activated === 'Y',
+                            'enrollment_code_created_at' =>
+                                $enrollment->enrollcode_created_at,
+                            'course_expiry_date' =>
+                                $enrollment->course_expiry_date,
+                            'student_id' => $enrollment->student_id,
+                            'package_id' => $enrollment->pkg_id,
+                            'is_certified' => $this->checkEnrollmentCertifiedStatus(
+                                $enrollment->certified
+                            ),
+                            'course_plan_type_id' =>
+                                $enrollment->course_plan_type_id,
+                            'reference_package' => $enrollment->packageRef,
+                            'passing_criteria' => $enrollment->passCriteria,
+                            'mcq_completed' => $this->checkMcqCompletedStatus(
+                                $enrollment->mcq_complete
+                            ),
+                            'mcq_score' => $enrollment->mcq_score,
+                            'certified_by' => $enrollment->certified_by,
+                            'certified_datetime' =>
+                                $enrollment->certified_datetime,
+                            'certificate_file' => $enrollment->certificatFile,
+                            'is_passing_condition_added' =>
+                                $enrollment->passCondAddedInCat === 'Y',
+                            'request_for_certificate' => $this->checkEnrollmentRequestForCertificateStatus(
+                                $enrollment->reqForCertificate
+                            ),
+                            'current_percent' => $enrollment->current_percent,
+                            'subjective_passing_percent' =>
+                                $enrollment->subPassPercent,
+                            'written_passing_percent' =>
+                                $enrollment->wriPassPercent,
+                            'completed' => $enrollment->complete,
+                            'completed_at' => $enrollment->complete_on,
+                            'created_by' => 1,
+                            'updated_by' => 1,
+                            'created_at' => $enrollment->added_date,
+                            'updated_at' => $enrollment->modified_date
+                        ]);
+
+                        $newPackageEnrollment->update([
+                            'enrollment_code' => app(
+                                EnrollmentController::class
+                            )->generateEnrollmentCodeForPackage(
+                                $newPackageEnrollment->id
+                            )
+                        ]);
+
+                        $libraryAssignments = DB::connection('staging')->select(
+                            "select * from tbl_course_assignment_mapping where course_id = {$course->course_id}"
+                        );
+
+                        if ($libraryAssignments) {
+                            foreach ($libraryAssignments as $data) {
+                                StudentAssignment::query()->create([
+                                    'enrollment_id' =>
+                                        $newPackageEnrollment->id,
+                                    'assignment_id' => $data->id,
+                                    'submit_counter' => 1,
+                                    'status' =>
+                                        StudentAssignment::STATUS_ACTIVE,
+                                    'number_of_exercises' => 2,
+                                    'mandatory' => $this->checkEnrollmentRequestForCertificateStatus(
+                                        $data->mandatory
+                                    ),
+                                    'created_by' => 1,
+                                    'updated_by' => 1
+                                ]);
+
+                                $results = DB::connection('staging')
+                                    ->table('tbl_results')
+                                    ->where(function (
+                                        \Illuminate\Database\Query\Builder $builder
+                                    ) use ($data, $newPackageEnrollment) {
+                                        $builder
+                                            ->whereNotNull('package_id')
+                                            ->where(
+                                                'student_id',
+                                                '=',
+                                                $newPackageEnrollment->student_id
+                                            )
+                                            ->where(
+                                                'assign_id',
+                                                '=',
+                                                $data->id
+                                            );
+                                    })
+                                    ->get();
+
+                                if ($results) {
+                                    foreach ($results as $result) {
+                                        $newResult = Result::query()->create([
+                                            'id' => $result->id,
+                                            'assignment_id' =>
+                                                $result->assign_id,
+                                            'student_id' =>
+                                                $newPackageEnrollment->student
+                                                    ->id,
+                                            'evaluator_id' =>
+                                                $result->evaluator_id,
+                                            'status' => $this->checkResultStatus(
+                                                $result->status
+                                            ),
+                                            'plagiarism_result' =>
+                                                $result->pagreq_in_per,
+                                            'plagiarism_result_file' =>
+                                                $result->prag_ref_file,
+                                            'submitted_date' =>
+                                                $result->submitted_date,
+                                            'evaluation_date' => Carbon::make(
+                                                $result->submitted_date
+                                            )?->addDays(7),
+                                            'submitted_file' =>
+                                                $result->submitted_file,
+                                            'waive_marks' =>
+                                                $result->waive_marks,
+
+                                            'feedback_file' =>
+                                                $result->feedback_file_name,
+                                            'feedback_file_original_name' =>
+                                                $result->org_feedback_file_name,
+                                            'feedback_link' =>
+                                                $result->org_student_file,
+                                            'mail_notification_sent_date' =>
+                                                $result->mail_notification,
+                                            'is_email_sent' => $this->checkResultEmailStatus(
+                                                $result->is_email_sent
+                                            ),
+                                            'feedback_to_student' =>
+                                                $result->feedback_to_student,
+                                            'is_review_done' =>
+                                                $result->is_review_done,
+                                            'bootcamp_id' =>
+                                                $result->bootcamp_id,
+                                            'unicheck_details' =>
+                                                $result->unicheck_details,
+                                            'unicheck_file_details' =>
+                                                $result->unicheck_file_details,
+                                            'unicheck_check_details' =>
+                                                $result->unicheck_check_details,
+                                            'created_at' => $result->added_date,
+                                            'updated_at' =>
+                                                $result->modified_date
+                                        ]);
+
+                                        $resultScores = DB::connection(
+                                            'staging'
+                                        )
+                                            ->table(
+                                                'tbl_result_exercise_scores'
+                                            )
+                                            ->where('result_id', $newResult->id)
+                                            ->get();
+
+                                        if ($resultScores) {
+                                            foreach ($resultScores as $score) {
+                                                ResultExerciseScore::query()->create(
+                                                    [
+                                                        'id' => $score->id,
+                                                        'result_id' =>
+                                                            $score->result_id,
+                                                        'serial_number' =>
+                                                            $score->sl_no,
+                                                        'full_marks' =>
+                                                            $score->full_marks,
+                                                        'obtain_marks' =>
+                                                            $score->obtain_marks,
+                                                        'created_at' =>
+                                                            $score->created_at,
+                                                        'updated_at' =>
+                                                            $score->updated_at
+                                                    ]
+                                                );
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            } catch (QueryException $e) {
+                echo json_encode($e->errorInfo) . "\n";
+            }
+        }
+        echo "Package Enrollments migration ended \n";
+    }
+
     /**
      * @param $status
      * @return int
@@ -864,5 +1006,84 @@ class LiveDataMigrate extends Command
         }
 
         return Result::EMAIL_NOT_SENT;
+    }
+
+    /**
+     * @param $student
+     * @return void
+     */
+    private function createStudent($student): void
+    {
+        Student::query()->create([
+            'id' => $student->id,
+            'reg_code' => $student->reg_code,
+            'full_name' => $student->fullname,
+            'email' => $student->student_email,
+            'address' => $student->student_address,
+            'phone' => $student->student_mobile ?? 918121020023,
+            'kanboard_id' => $student->kanboard_id,
+            'enrollment_form_filled_at' => $student->added_date,
+            'password' => bcrypt($student->student_password),
+            'forum_id' => $student->forum_id,
+            'forum_access_token' => $student->forum_access_token,
+            'forum_token_time' => $student->forum_token_insert,
+            'what_are_you_doing_currently' => $student->what_are_you_doing,
+            'forum_pass' => $student->forum_pass,
+            'status' => $this->checkStudentStatus($student->status),
+            'last_login' => $student->last_login,
+            'created_by' => 1,
+            'updated_by' => 1,
+            'created_at' => $student->added_date,
+            'updated_at' => $student->modified_date
+        ]);
+    }
+
+    /**
+     * @param mixed $enrollment
+     * @return Builder|Model
+     */
+    private function getNewEnrollment(mixed $enrollment): Builder|Model
+    {
+        return Enrollment::query()->create([
+            'id' => $enrollment->id,
+            'course_id' => $enrollment->course_name_id,
+            'enrollment_code' => $enrollment->enrollment_code,
+            'batch_id' => $enrollment->batch_name_id,
+            'status' => $this->checkEnrollmentStatus($enrollment->status),
+            'bootcamp_id' => $enrollment->bootcamp_id,
+            'bootcamp_name' => $enrollment->bootcamp_name,
+            'course_activated' => $enrollment->isCourse_activated === 'Y',
+            'enrollment_code_created_at' => $enrollment->enrollcode_created_at,
+            'course_expiry_date' => $enrollment->course_expiry_date,
+            'student_id' => $enrollment->student_id,
+            'package_id' => $enrollment->pkg_id,
+            'is_certified' => $this->checkEnrollmentCertifiedStatus(
+                $enrollment->certified
+            ),
+            'course_plan_type_id' => $enrollment->course_plan_type_id,
+            'reference_package' => $enrollment->packageRef,
+            'passing_criteria' => $enrollment->passCriteria,
+            'mcq_completed' => $this->checkMcqCompletedStatus(
+                $enrollment->mcq_complete
+            ),
+            'mcq_score' => $enrollment->mcq_score,
+            'certified_by' => $enrollment->certified_by,
+            'certified_datetime' => $enrollment->certified_datetime,
+            'certificate_file' => $enrollment->certificatFile,
+            'is_passing_condition_added' =>
+                $enrollment->passCondAddedInCat === 'Y',
+            'request_for_certificate' => $this->checkEnrollmentRequestForCertificateStatus(
+                $enrollment->reqForCertificate
+            ),
+            'current_percent' => $enrollment->current_percent,
+            'subjective_passing_percent' => $enrollment->subPassPercent,
+            'written_passing_percent' => $enrollment->wriPassPercent,
+            'completed' => $enrollment->complete,
+            'completed_at' => $enrollment->complete_on,
+            'created_by' => 1,
+            'updated_by' => 1,
+            'created_at' => $enrollment->added_date,
+            'updated_at' => $enrollment->modified_date
+        ]);
     }
 }
