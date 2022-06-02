@@ -101,6 +101,67 @@ class StudentTasksController extends Controller
      * @return mixed
      * @throws RequestException
      */
+    public function moveTaskPosition(): mixed {
+
+        $input = json_decode(file_get_contents('php://input'), true);
+
+        $params = [
+            'jsonrpc' => '2.0',
+            'method' => 'moveTaskPosition',
+            'id' => time(),
+            'params' => [
+                'project_id' => $input['peroject_id'],
+                'task_id' => $input['task_id'],
+                'column_id' => $input['column_id'],
+                'position' => 1,
+                'swimlane_id' => $input['swimlane_id']
+            ]
+        ];
+
+        $response = Http::withBasicAuth(
+            env('KANBOARD_USERNAME'),
+            env('KANBOARD_SECRET')
+        )->post('http://kanboard.lawsikho.in/jsonrpc.php', $params);
+
+        return [
+            'data' => json_decode($response),
+            'status' => 1
+        ];
+    }
+
+
+    /**
+     * @param $taskId
+     * @return mixed
+     * @throws RequestException
+     */
+    public function getAllComments($taskId): mixed 
+    {       
+
+        $params = [
+            'jsonrpc' => '2.0',
+            'method' => 'getAllComments',
+            'id' => time(),
+            'params' => ['task_id' => $taskId]
+        ];
+
+
+        $comments = Http::withBasicAuth(
+            env('KANBOARD_USERNAME'),
+            env('KANBOARD_SECRET')
+        )->post('http://kanboard.lawsikho.in/jsonrpc.php', $params);
+
+        return json_encode([
+            'data' => json_decode($comments),
+            'status' => 1
+        ]);
+      
+    }
+
+    /**
+     * @return mixed
+     * @throws RequestException
+     */
     public function addComment(): mixed
     {
         $input = json_decode(file_get_contents('php://input'), true);
