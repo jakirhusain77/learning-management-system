@@ -6,7 +6,7 @@ Route::middleware(['auth:student', 'json.response'])
     ->prefix('v1')
     ->group(function () {
         
-        Route::post('/student/tasks/add-comment/{task_id}', [
+        Route::post('/student/tasks/add-comment', [
             StudentTasksController::class,
             'addComment'
         ])->name('student.add-comment');
