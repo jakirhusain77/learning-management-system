@@ -50,9 +50,16 @@ trait NotificationTrait
         array $relations = []
     ) : mixed{
         $data = $this->notificationModel::query()
-                    ->limit(5)
-                    ->orderBy('id', 'DESC')
-                    ->get();
+                ->whereRelation(
+                    'user_notification',
+                    fn(Builder $builder) => $builder->where(
+                        'user_id',
+                        auth('student')->user()->id
+                    )
+                )
+                ->limit(5)
+                ->orderBy('id', 'DESC')
+                ->get();
 
         $resArr = [];
         foreach($data as $value){
