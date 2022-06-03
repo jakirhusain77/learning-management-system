@@ -29,6 +29,7 @@ class CreateFirstAssignmentSendLogTable extends Migration
                 ->cascadeOnDelete();
             $table
                 ->foreignId('batch_id')
+                ->nullable()
                 ->constrained('course_batches', 'id')
                 ->cascadeOnDelete();
             $table->date('first_assignment_send_at');
