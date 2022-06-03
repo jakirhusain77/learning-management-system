@@ -21,17 +21,10 @@ class CreateNotificationCommentsTable extends Migration
                 ->cascadeOnDelete();
             $table->integer('parent_id')->nullable();
             $table->text('comment');
-            $table
-                ->foreignId('created_by')
-                ->constrained('users', 'id')
-                ->cascadeOnDelete();
+            $table->unsignedBigInteger('created_by');
             $table->enum('user_type', ['admin', 'student'])->nullable();
             $table->timestamp('deleted_at')->nullable();
-            $table
-                ->foreignId('deleted_by')
-                ->nullable()
-                ->constrained('users', 'id')
-                ->cascadeOnDelete();
+            $table->unsignedBigInteger('deleted_by')->nullable();
             $table->timestamps();
         });
     }
