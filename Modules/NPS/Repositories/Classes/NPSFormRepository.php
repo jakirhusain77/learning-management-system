@@ -220,6 +220,16 @@ class NPSFormRepository extends BaseRepository implements
                     request('course_id')
                 )
             )
+            ->when(
+                !is_null(request('reason_id')),
+                fn(Builder $builder) => $builder->whereRelation(
+                    'NPSFormReasonsMapping',
+                    fn(Builder $builder) => $builder->whereIn(
+                        'reason_id',
+                        request('reason_id')
+                    )
+                )
+            )
             ->with($relations)
             ->latest();
     }
