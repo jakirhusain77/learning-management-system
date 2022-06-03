@@ -208,7 +208,7 @@ class StudentTasksController extends Controller
                 $count = StudentTaskFileMapping::where('student_id', auth('student')->user()->id)->where('file_name', $value->name)->count();
                 if ($count > 0) {
                     $decoded_response[$key]->studentFile = true;
-                    $decoded_response[$key]->downloadLink = 'uploads/tasks/'.$decoded_response[$key]->name;
+                    $decoded_response[$key]->downloadLink = asset('storage/uploads/tasks/'.$decoded_response[$key]->name);
                 } else {
                     $decoded_response[$key]->studentFile = false;
                     $decoded_response[$key]->downloadLink = false;
