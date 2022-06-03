@@ -52,10 +52,12 @@ trait NotificationTrait
         $data = $this->notificationModel::query()
                 ->whereRelation(
                     'user_notification',
-                    fn(Builder $builder) => $builder->where(
+                    fn(Builder $builder) => $builder
+                    ->where(
                         'user_id',
                         auth('student')->user()->id
                     )
+                    ->where('read_at', null)
                 )
                 ->limit(5)
                 ->orderBy('id', 'DESC')
