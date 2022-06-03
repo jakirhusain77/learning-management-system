@@ -11,6 +11,8 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Modules\Notification\Entities\Notification;
+use Modules\Notification\Entities\NotificationCategory;
+use Modules\Notification\Entities\NotificationTag;
 
 trait NotificationTrait
 {
@@ -47,10 +49,47 @@ trait NotificationTrait
         array $columns = ['*'],
         array $relations = []
     ) : mixed{
-        return $this->notificationModel::query()
+        $data = $this->notificationModel::query()
                     ->limit(5)
                     ->orderBy('id', 'DESC')
                     ->get();
+
+        $resArr = [];
+        foreach($data as $value){
+            $category = NotificationCategory::where('id', $value->category_id)->first();
+            // $tag = NotificationTag::query()
+            //     ->whereRelation(
+            //         'notificationTags',
+            //         fn(Builder $builder) => $builder->whereRelation(
+            //             'notification',
+            //             fn(Builder $builder) => $builder
+            //             ->where(
+            //                 'id',
+            //                 $course_id
+            //             )
+            //         )
+            //     )
+            //     ->get();
+            $tag = 'Success';
+            $generateResponse = [
+                'colour' => $category->colour,
+                'content' => $value->content,
+                'id' => $value->id,
+                'new_comments' => "0",
+                'read_at' => null,
+                'sent_at' => $value->sent_at,
+                'tagTitle' => $tag,
+                'title' => $value->title,
+            ];
+            array_push($resArr, $generateResponse);
+        }
+
+        $res = [
+            'status' => 1,
+            'error' => null,
+            'data' => $resArr
+        ];
+        return $res;
     }
 
 }
