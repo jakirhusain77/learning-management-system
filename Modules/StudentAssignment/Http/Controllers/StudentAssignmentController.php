@@ -10,10 +10,12 @@ use Illuminate\Support\Facades\Mail;
 use Maatwebsite\Excel\Excel;
 use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\Result\Repositories\Interfaces\ResultExerciseScoreRepositoryInterface;
 use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
 use Modules\StudentAssignment\Emails\StudentAssignmentUpdated;
+use Modules\StudentAssignment\Entities\FirstAssignmentSendLog;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Requests\StoreRequest;
 use Modules\StudentAssignment\Http\Requests\UpdateRequest;
@@ -84,11 +86,23 @@ class StudentAssignmentController extends Controller
                     // Attach Tags to Assignment
                     $this->attachTags($request, $assignment);
                     // create student assignment
-                    $this->createStudentAssignment(
+                    $student_assignment = $this->createStudentAssignment(
                         $request,
                         $id,
                         $assignment->id
                     );
+                    $check_if_enrollment_exist = StudentAssignment::where('enrollment_id', $id)->get();
+                    if(count($check_if_enrollment_exist) == 1){
+                        $course_batch = Enrollment::where('id', $id)->first();
+                        $fasl = new FirstAssignmentSendLog();
+                        $fasl->enrollment_id = $id;
+                        $fasl->assignment_id = $student_assignment->id;
+                        $fasl->course_id = $course_batch->course_id;
+                        $fasl->batch_id = $course_batch->batch_id;
+                        $fasl->first_assignment_send_at = date('Y-m-d', strtotime($student_assignment->created_at));
+                        $fasl->status = FirstAssignmentSendLog::status_1;
+                        $fasl->save();
+                    }
                 }
             });
             return apiResponse(
@@ -119,7 +133,20 @@ class StudentAssignmentController extends Controller
 
                 // create student assignment
 
-                $this->createStudentAssignment($request, $id, $assignment->id);
+                $student_assignment = $this->createStudentAssignment($request, $id, $assignment->id);
+
+                $check_if_enrollment_exist = StudentAssignment::where('enrollment_id', $id)->get();
+                if(count($check_if_enrollment_exist) == 1){
+                    $course_batch = Enrollment::where('id', $id)->first();
+                    $fasl = new FirstAssignmentSendLog();
+                    $fasl->enrollment_id = $id;
+                    $fasl->assignment_id = $student_assignment->id;
+                    $fasl->course_id = $course_batch->course_id;
+                    $fasl->batch_id = $course_batch->batch_id;
+                    $fasl->first_assignment_send_at = date('Y-m-d', strtotime($student_assignment->created_at));
+                    $fasl->status = FirstAssignmentSendLog::status_1;
+                    $fasl->save();
+                }
             }
         });
         return apiResponse(

@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
 use Modules\AssignmentSendingLog\Entities\AssignmentLogMapping;
 use Modules\Course\Entities\Course;
@@ -15,6 +16,7 @@ use Modules\Enrollment\Database\factories\EnrollmentFactory;
 use Modules\NPS\Entities\NPSForm;
 use Modules\Package\Entities\Package;
 use Modules\Student\Entities\Student;
+use Modules\StudentAssignment\Entities\FirstAssignmentSendLog;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 
 class Enrollment extends Model
@@ -121,5 +123,10 @@ class Enrollment extends Model
     public function assignmentLogMapping(): HasMany
     {
         return $this->hasMany(AssignmentLogMapping::class, 'enrollment_id');
+    }
+
+    public function first_assignment_send_log(): HasOne
+    {
+        return $this->hasOne(FirstAssignmentSendLog::class, 'enrollment_id');
     }
 }

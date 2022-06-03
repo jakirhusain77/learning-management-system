@@ -66,4 +66,8 @@ interface NPSFormRepositoryInterface
         array $columns = ['*'],
         array $relations = []
     ): mixed;
+
+    public function completed_enrollment(): mixed;
+
+    public function historical_date_range(): mixed;
 }
