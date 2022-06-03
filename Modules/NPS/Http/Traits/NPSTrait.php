@@ -2,10 +2,12 @@
 
 namespace Modules\NPS\Http\Traits;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Excel;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\NPS\Entities\NPSForm;
 use Modules\StudentAssignment\Entities\StudentAssignment;
@@ -173,7 +175,7 @@ trait NPSTrait
     /**
      * @return JsonResponse
      */
-    public function graph_index(): JsonResponse
+    public function graph_index(): mixed
     {
         $allData[] = ['number','Count','{role: "style"}'];
         $val = 0;
@@ -232,6 +234,13 @@ trait NPSTrait
         $nps = $promoterPer - $detractorPer; // total nps
         $submittedPer = ($no_of_response / 50) * 100; // Submitted NPS percentage
 
+        // complete condition for totalEligible
+        $con1 = $this->NPSFormRepository->completed_enrollment();
+
+        $con2 = $this->NPSFormRepository->historical_date_range();
+
+        $totalEligible = count($con1) + count($con2);
+
         return $this->apiResponse([
             'allData'           => $allData,
             'countDetractor'    => $detractor."(".$detractorPer."%)",
@@ -239,7 +248,7 @@ trait NPSTrait
             'countPro'          => $promoter."(".$promoterPer."%)",
             'nps'               => $nps,
             'responseCode'      => 1,
-            'totalEligible'     => 0,
+            'totalEligible'     => $totalEligible,
             'totalSubmitted'    => $no_of_response."(".$submittedPer."%)"
         ]);
     }

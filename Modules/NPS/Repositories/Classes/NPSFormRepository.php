@@ -7,6 +7,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\NPS\Entities\NPSForm;
 use Modules\NPS\Repositories\Interfaces\NPSFormRepositoryInterface;
 
@@ -232,5 +233,48 @@ class NPSFormRepository extends BaseRepository implements
             )
             ->with($relations)
             ->latest();
+    }
+
+    public function completed_enrollment(): mixed
+    {
+        $lms = '\"lms_mcq\": \"Y\"';
+        return Enrollment::where('package_id', '=', null)
+                ->where('completed', 1)
+                ->where('passing_criteria', 'like', '%' . $lms . '%')
+                ->where('mcq_completed', 1)
+                ->get();
+    }
+
+    public function historical_date_range(): mixed
+    {
+        if(!is_null(request('historical_date_range'))){
+            $end1 = request('historical_date_range');
+            if($end1 == '7'){
+                $cend = date('Y-m-d', strtotime("-".$end1." day") );            
+            } elseif($end1 == '30')  {
+                $cend = date('Y-m-d', strtotime("-".$end1." day") );           
+            } elseif($end1 == '90')  {
+                $cend = date('Y-m-d', strtotime("-".$end1." day") );            
+            } elseif($end1 == '180')  {
+                $cend = date('Y-m-d', strtotime("-".$end1." day") );            
+            } elseif($end1 == '360')  {
+                $cend = date('Y-m-d', strtotime("-".$end1." day") );            
+            } else {
+                $cend = date("Y-m-d");    
+            }
+        } else {
+            $cend = date("Y-m-d");
+        }
+
+        return Enrollment::query()
+                ->whereHas(
+                    'first_assignment_send_log',
+                    fn(Builder $builder) => $builder->where(
+                        'first_assignment_send_at',
+                        '<',
+                        $cend
+                    )
+                )
+                ->get();
     }
 }
