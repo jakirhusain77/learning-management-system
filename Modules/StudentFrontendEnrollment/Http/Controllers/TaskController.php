@@ -12,6 +12,7 @@ use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Http\Requests\Tasks\UpdateProjectTaskRequest;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\ProjectManagement\Http\Traits\ProjectTaskTrait;
+use Modules\StudentTasks\Http\Controllers\StudentTasksController;
 
 class TaskController extends Controller
 {
@@ -59,10 +60,25 @@ class TaskController extends Controller
                         }
 
                         $data['tasks']['result'][$keys]['date_due'] = date("dS M,Y", $vals['date_due']);
-                        $getTaskFileArr = [
-                            'task_id' => $vals['id']
+                        
+                        // $getTaskFileArr = [
+                        //     'task_id' => 
+                        // ];
+                        // $getFile = $this->getAllTaskFiles($getTaskFileArr);
+                        $params = [
+                            'jsonrpc' => '2.0',
+                            'method' => 'getAllTaskFiles',
+                            'id' => time(),
+                            'params' => ['task_id' => $vals['id']]
                         ];
-                        $getFile = $this->getAllTaskFiles($getTaskFileArr);
+                
+                        $getFile = Http::withBasicAuth(
+                            env('KANBOARD_USERNAME'),
+                            env('KANBOARD_SECRET')
+                        )->post('http://kanboard.lawsikho.in/jsonrpc.php', $params)->json();
+
+                        // $getFile = app(StudentTasksController::class)->getAllTaskFiles();
+                        
                         if ($getFile['result']) {
                             $data['tasks']['result'][$keys]['downloadLink'] = $getFile['result'];
                         } else {
