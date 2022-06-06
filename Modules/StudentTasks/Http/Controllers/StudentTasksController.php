@@ -218,17 +218,15 @@ class StudentTasksController extends Controller
             $getFile['result'] = Null;
         }
 
-        $res = array(
+        $res = [
             "status" => 1,
             "data" => $getFile['result']
-        );
+        ];
 
         // $db_response = StudentTaskFileMapping::where('student_id', auth('student')->user()->id)->get();
         // return $db_response;
 
-        return json_encode([
-            $res,
-        ]);
+        return $res;
     }
 
     /**
