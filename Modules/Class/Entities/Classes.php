@@ -88,4 +88,12 @@ class Classes extends Model
     {
         return $this->hasMany(ClassOccurranceDate::class, 'class_id');
     }
+
+    /**
+    * @return HasMany
+    */
+    public function classParticipants(): HasMany
+    {
+        return $this->hasMany(ClassParticipants::class, 'class_id');
+    }
 }

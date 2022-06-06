@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
@@ -111,7 +112,7 @@ class StudentTasksController extends Controller
             'method' => 'moveTaskPosition',
             'id' => time(),
             'params' => [
-                'project_id' => $input['peroject_id'],
+                'project_id' => $input['project_id'],
                 'task_id' => $input['task_id'],
                 'column_id' => $input['column_id'],
                 'position' => 1,
@@ -207,31 +208,26 @@ class StudentTasksController extends Controller
             foreach($decoded_response as $key => $value){
                 $count = StudentTaskFileMapping::where('student_id', auth('student')->user()->id)->where('file_name', $value->name)->count();
                 if ($count > 0) {
-                    $decoded_response[$key]->studentFile = true;
-                    $decoded_response[$key]->downloadLink = asset('storage/uploads/tasks/'.$decoded_response[$key]->name);
+                    $decoded_response[$key]->studentFile = true;                   
                 } else {
                     $decoded_response[$key]->studentFile = false;
-                    $decoded_response[$key]->downloadLink = false;
                 }
+                $decoded_response[$key]->downloadLink = Storage::path('uploads/tasks/'.$decoded_response[$key]->name);
                 $getFile['result'] = $decoded_response;
             }
         } else{
             $getFile['result'] = Null;
         }
 
-        $res = array(
+        $res = [
             "status" => 1,
             "data" => $getFile['result']
-        );
+        ];
 
         // $db_response = StudentTaskFileMapping::where('student_id', auth('student')->user()->id)->get();
         // return $db_response;
 
-        return json_encode([
-            'data' => $res,
-            // 'data' => json_decode($response)->result,
-            'status' => 1
-        ]);
+        return $res;
     }
 
     /**

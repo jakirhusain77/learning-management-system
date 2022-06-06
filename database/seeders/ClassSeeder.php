@@ -30,12 +30,10 @@ class ClassSeeder extends Seeder
                     ->count(3)
                     ->create([
                         'class_id' => $classes->id
-                    ])
-                    ->each(static function ($ClassOccurranceDate) {
-                        ClassParticipants::factory()->count(5)->create([
-                            'class_occurrance_date_id' => $ClassOccurranceDate->id
-                        ]);
-                    });
+                    ]);
+                ClassParticipants::factory()->count(6)->create([
+                    'class_id' => $classes->id
+                ]);
 
                 ClassCourseMapping::factory()
                     ->count(2)

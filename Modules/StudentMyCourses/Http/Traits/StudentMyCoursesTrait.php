@@ -553,8 +553,10 @@ trait StudentMyCoursesTrait
         Request $request,
         StudentAssignment $studentAssignment
     ) {
+
+        $pragData = $studentAssignment->results()->latest()->first('plagiarism_result');
         if (
-            $studentAssignment->status === StudentAssignment::STATUS_SUBMITTED
+            $studentAssignment->status === StudentAssignment::STATUS_SUBMITTED && $pragData['plagiarism_result'] < 40
         ) {
             return [
                 'error' => 'Can not submit an already submitted assignment',
@@ -571,7 +573,7 @@ trait StudentMyCoursesTrait
         if ($request->enrollment_id) {
             $countEnroll = $this->assignmentCSATFormRepo->checkIfDuplicate(
                 auth()->user()->id,
-                $studentAssignment->assignment->id,
+                $studentAssignment->id,
                 $request->enrollment_id
             );
         }
@@ -579,7 +581,7 @@ trait StudentMyCoursesTrait
         if ($request->package_id) {
             $countPackage = $this->assignmentCSATFormRepo->checkIfDuplicate(
                 auth()->user()->id,
-                $studentAssignment->assignment->id,
+                $studentAssignment->id,
                 null,
                 $request->package_id
             );
