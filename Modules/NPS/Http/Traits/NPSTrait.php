@@ -239,6 +239,11 @@ trait NPSTrait
 
         $con2 = $this->NPSFormRepository->historical_date_range();
 
+        $course = $this->NPSFormRepository->course_data();
+        return $course;
+
+        $batch = $this->NPSFormRepository->batch_data();
+
         $totalEligible = count($con1) + count($con2);
 
         return $this->apiResponse([
@@ -248,7 +253,7 @@ trait NPSTrait
             'countPro'          => $promoter."(".$promoterPer."%)",
             'nps'               => $nps,
             'responseCode'      => 1,
-            'totalEligible'     => $totalEligible,
+            'totalEligible'     => $totalEligible ? $totalEligible : 0,
             'totalSubmitted'    => $no_of_response."(".$submittedPer."%)"
         ]);
     }

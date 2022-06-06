@@ -70,4 +70,8 @@ interface NPSFormRepositoryInterface
     public function completed_enrollment(): mixed;
 
     public function historical_date_range(): mixed;
+
+    public function course_data(): mixed;
+    
+    public function batch_data(): mixed;
 }
