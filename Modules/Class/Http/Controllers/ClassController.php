@@ -94,27 +94,16 @@ class ClassController extends Controller
         
             if($request->class_end) {
                 $key = 'end_date_time';
-
-                // $selectedTime = date('H:i:s',strtotime($request->class_end));
-                // $selectedDate = date('Y-m-d',strtotime($request->class_end));
-                // $endTime = date('H:i:s',strtotime("+330 minutes", strtotime($selectedTime)));
-
-                $val = $this->__toZoomTimeFormat($request->class_end);
-                // $val = $this->__toZoomTimeFormat($selectedDate." ".$endTime);
+                $val = $request->class_end;
             } else {
                 $key = 'end_times';
                 $val = $request->end_times;  
             }
-
-            // $selectedTime = date('H:i:s',strtotime($request->class_start));
-            // $selectedDate = date('Y-m-d',strtotime($request->class_start));
-            // $endTime = date('H:i:s',strtotime("+330 minutes", strtotime($selectedTime)));
                 
             $meeting = \Zoom::meeting()->make([
                 'topic' => $request->class_name,
                 'type' => $request->class_type,
-                // 'start_time' => $this->__toZoomTimeFormat($selectedDate." ".$endTime),
-                'start_time' => $this->__toZoomTimeFormat($request->class_start),
+                'start_time' => $request->class_start,
                 'duration' => $request->duration,
                 'password' => $request->password,
                 'timezone' => 'Asia/Calcutta',
@@ -169,7 +158,7 @@ class ClassController extends Controller
                     $occurrence = new ClassOccurranceDate();
                     $occurrence->class_id = $class->id;
                     $occurrence->occurrence_id = $val['occurrence_id'] ;
-                    $occurrence->class_start = date('Y-m-d H:i:s', strtotime($val['start_time']));
+                    $occurrence->class_start = $this->__toISTFormat($val['start_time']);
                     $occurrence->class_end = $class_end;
                     $occurrence->uuid = $zoom_meet_det['uuid'];
                     $occurrence->csat_link = "http://lsap.lawsikho.in/class-csat/".base64_encode($class->id);
@@ -187,9 +176,9 @@ class ClassController extends Controller
                                 foreach($students->toArray() as $student){
                                 $participants = new ClassParticipants();
                                 $participants->student_id = $student['student_id'];
-                                $participants->class_occurrance_date_id = $occurrence->id;
+                                $participants->class_id = $class->id;
                                 $participants->zoom_meetng_id = $zoom_meet_det['id'];
-                                $participants->classDate = date('Y-m-d H:i:s', strtotime($val['start_time']));
+                                $participants->classDate =  $this->__toISTFormat($val['start_time']);
                                 $participants->zoom_user_id = $request->zoom_account_id;
                                 $participants->save();
                                 }
@@ -206,9 +195,9 @@ class ClassController extends Controller
                             foreach($students->toArray() as $student){
                                 $participants = new ClassParticipants();
                                 $participants->student_id = $student['student_id'];
-                                $participants->class_occurrance_date_id = $occurrence->id;
+                                $participants->class_id = $class->id;
                                 $participants->zoom_meetng_id = $zoom_meet_det['id'];
-                                $participants->classDate = date('Y-m-d H:i:s', strtotime($val['start_time']));
+                                $participants->classDate =  $this->__toISTFormat($val['start_time']);
                                 $participants->zoom_user_id = $request->zoom_account_id;
                                 $participants->save();
                             }
@@ -220,7 +209,7 @@ class ClassController extends Controller
 
                 $occurrence = new ClassOccurranceDate();
                 $occurrence->class_id = $class->id;
-                $occurrence->class_start = date('Y-m-d H:i:s', strtotime($zoom_meet_det['start_time']));
+                $occurrence->class_start =  $this->__toISTFormat($zoom_meet_det['start_time']);
                 $occurrence->class_end = $class_end;
                 $occurrence->uuid = $zoom_meet_det['uuid'];
                 $occurrence->csat_link = "http://lsap.lawsikho.in/class-csat/".base64_encode($class->id);
@@ -238,9 +227,9 @@ class ClassController extends Controller
                             foreach($students->toArray() as $student){
                                 $participants = new ClassParticipants();
                                 $participants->student_id = $student['student_id'];
-                                $participants->class_occurrance_date_id = $occurrence->id;
+                                $participants->class_id = $class->id;
                                 $participants->zoom_meetng_id = $zoom_meet_det['id'];
-                                $participants->classDate = date('Y-m-d H:i:s', strtotime($zoom_meet_det['start_time']));
+                                $participants->classDate =  $this->__toISTFormat($zoom_meet_det['start_time']);
                                 $participants->zoom_user_id = $request->zoom_account_id;
                                 $participants->save();
                             }
@@ -257,9 +246,9 @@ class ClassController extends Controller
                         foreach($students->toArray() as $student){
                             $participants = new ClassParticipants();
                             $participants->student_id = $student['student_id'];
-                            $participants->class_occurrance_date_id = $occurrence->id;
+                            $participants->class_id = $class->id;
                             $participants->zoom_meetng_id = $zoom_meet_det['id'];
-                            $participants->classDate = date('Y-m-d H:i:s', strtotime($zoom_meet_det['start_time']));
+                            $participants->classDate =  $this->__toISTFormat($zoom_meet_det['start_time']);
                             $participants->zoom_user_id = $request->zoom_account_id;
                             $participants->save();
                         }
@@ -530,7 +519,7 @@ class ClassController extends Controller
                                 $participants = new ClassParticipants();
                                 $participants->student_id = $student['student_id'];
                                 $participants->zoom_user_id = $class->zoom_account;
-                                $participants->class_occurrance_date_id = $occurrence->id;
+                                $participants->class_id = $class->id;
                                 $participants->zoom_meetng_id = $update_class['id'];
                                 $participants->zoom_user_id = $request->zoom_account_id;
                                 $participants->save();
@@ -550,7 +539,7 @@ class ClassController extends Controller
                             $participants = new ClassParticipants();
                             $participants->student_id = $student['student_id'];
                             $participants->zoom_user_id = $class->zoom_account;
-                            $participants->class_occurrance_date_id = $occurrence->id;
+                            $participants->class_id = $class->id;
                             $participants->zoom_meetng_id = $update_class['id'];
                             $participants->zoom_user_id = $request->zoom_account_id;
                             $participants->save();
@@ -582,7 +571,7 @@ class ClassController extends Controller
                             $participants = new ClassParticipants();
                             $participants->student_id = $student['student_id'];
                             $participants->zoom_user_id = $class->zoom_account;
-                            $participants->class_occurrance_date_id = $occurrence->id;
+                            $participants->class_id = $class->id;
                             $participants->zoom_meetng_id = $update_class['id'];
                             $participants->zoom_user_id = $request->zoom_account_id;
                             $participants->save();
@@ -601,7 +590,7 @@ class ClassController extends Controller
                         $participants = new ClassParticipants();
                         $participants->student_id = $student['student_id'];
                         $participants->zoom_user_id = $class->zoom_account;
-                        $participants->class_occurrance_date_id = $occurrence->id;
+                        $participants->class_id = $class->id;
                         $participants->zoom_meetng_id = $update_class['id'];
                         $participants->zoom_user_id = $request->zoom_account_id;
                         $participants->save();
