@@ -207,12 +207,11 @@ class StudentTasksController extends Controller
             foreach($decoded_response as $key => $value){
                 $count = StudentTaskFileMapping::where('student_id', auth('student')->user()->id)->where('file_name', $value->name)->count();
                 if ($count > 0) {
-                    $decoded_response[$key]->studentFile = true;
-                    $decoded_response[$key]->downloadLink = 'uploads/tasks/'.$decoded_response[$key]->name;
+                    $decoded_response[$key]->studentFile = true;                   
                 } else {
                     $decoded_response[$key]->studentFile = false;
-                    $decoded_response[$key]->downloadLink = false;
                 }
+                $decoded_response[$key]->downloadLink = 'uploads/tasks/'.$decoded_response[$key]->name;
                 $getFile['result'] = $decoded_response;
             }
         } else{
@@ -228,9 +227,7 @@ class StudentTasksController extends Controller
         // return $db_response;
 
         return json_encode([
-            'data' => $res,
-            // 'data' => json_decode($response)->result,
-            'status' => 1
+            $res,
         ]);
     }
 
