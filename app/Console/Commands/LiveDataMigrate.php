@@ -20,6 +20,7 @@ use Modules\Class\Entities\ClassHost;
 use Modules\Class\Entities\ClassOccurranceDate;
 use Modules\Class\Entities\ClassPackage;
 use Modules\Class\Entities\ClassParticipants;
+use Modules\Class\Entities\ClassTopicAndType;
 use Modules\ClassCSAT\Entities\ClassCSATForm;
 use Modules\ClassCSAT\Entities\ClassCSATFormReason;
 use Modules\ClassCSAT\Entities\ClassCSATFormReasonMaping;
@@ -133,6 +134,9 @@ class LiveDataMigrate extends Command
 
         // Migrate Classes Batch Mapping
         $this->classBatchMappingMigrations();
+
+        // Migrate Classes Topic Mapping
+        $this->classTopicAndTypeMappingMigrations();
 
         return 0;
     }
@@ -740,8 +744,25 @@ class LiveDataMigrate extends Command
 
         foreach ($assignments as $assignment) {
             try {
+                $dbCourse = DB::connection('staging')
+                    ->table('tbl_course')
+                    ->where('id', '=', $assignment->course_id)
+                    ->first();
+
+                if (!$dbCourse) {
+                    continue;
+                }
+
+                $courseFromNewDataBase = Course::query()->find(
+                    $assignment->course_id
+                );
+
+                if (!$courseFromNewDataBase) {
+                    $this->createCourse($dbCourse);
+                }
+
                 $dbTopic = DB::connection('staging')
-                    ->table('tbl_classes')
+                    ->table('tbl_topic_master')
                     ->where('id', '=', $assignment->assignment_topic)->first();
 
                 if (!$dbTopic) {
@@ -2154,6 +2175,50 @@ class LiveDataMigrate extends Command
         echo "Classes Batch migration ended \n";
     }
 
+
+    private function classTopicAndTypeMappingMigrations(): void
+    {
+        echo "Classes Topic and Type mapping migration Started \n";
+
+        $mappings = DB::connection('staging')
+            ->table('tbl_class_type_topic_mapping')
+            ->orderBy('id')
+            ->limit(20)
+            ->get();
+
+        foreach ($mappings as $mapping) {
+            try {
+                $dbClass = DB::connection('staging')
+                    ->table('tbl_classes')
+                    ->where('id', '=', $mapping->class_id)->first();
+
+                if (!$dbClass) {
+                    continue;
+                }
+
+                $classFromNewDataBase = Classes::query()->find(
+                    $mapping->class_id
+                );
+
+                if (!$classFromNewDataBase) {
+                    $this->findClassOrCreate($dbClass);
+                }
+
+                ClassTopicAndType::query()->create([
+                    'id' => $mapping->id,
+                    'class_id' => $mapping->class_id,
+                    'type' => $mapping->type,
+                    'topic' => $mapping->topic,
+                    'created_at' => $mapping->added_date,
+                    'updated_at' => $mapping->added_date
+                ]);
+            } catch (QueryException $e) {
+                echo json_encode($e->errorInfo) . "\n";
+            }
+        }
+        echo "Classes Topic and Type mapping migration ended \n";
+    }
+
     /**
      * @param $form
      * @return void
@@ -2239,9 +2304,11 @@ class LiveDataMigrate extends Command
     {
         echo "Students migration Started \n";
 
-        $students = DB::connection('staging')->select(
-            'select * from tbl_students ORDER BY id ASC'
-        );
+        $students = DB::connection('staging')
+            ->table('tbl_students')
+            ->orderBy('id')
+            ->limit(100)
+            ->get();
 
         foreach ($students as $student) {
             try {
