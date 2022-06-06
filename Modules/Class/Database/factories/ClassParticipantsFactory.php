@@ -1,8 +1,9 @@
 <?php
+
 namespace Modules\Class\Database\factories;
 
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Modules\Class\Entities\ClassOccurranceDate;
+use Modules\Class\Entities\Classes;
 use Modules\Student\Entities\Student;
 
 class ClassParticipantsFactory extends Factory
@@ -22,11 +23,10 @@ class ClassParticipantsFactory extends Factory
     public function definition()
     {
         return [
-            'class_occurrance_date_id' => ClassOccurranceDate::factory(),
+            'class_id' => Classes::factory(),
             'student_id' => Student::factory(),
-            'zoom_meetng_id' => $this->faker->unique()->numberBetween(900000,999999),
+            'zoom_meetng_id' => $this->faker->unique()->numberBetween(900000, 999999),
             'zoom_user_id' => $this->faker->numberBetween(1, 600),
-         ];
+        ];
     }
 }
-
