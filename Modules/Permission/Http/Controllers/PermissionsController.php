@@ -51,8 +51,11 @@ class PermissionsController extends Controller
     /**
      * @return JsonResponse
      */
-    public function userPermissions($id)
+    public function userPermissions($id=null)
     {
+        if(empty($id)){
+            $id = auth()->user()->id;
+        }
         if (!($user = $this->userRepo->findById($id))) {
             return $this->apiResponse([], 'User Not Found', 'error', 404);
         }
