@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
@@ -211,7 +212,7 @@ class StudentTasksController extends Controller
                 } else {
                     $decoded_response[$key]->studentFile = false;
                 }
-                $decoded_response[$key]->downloadLink = 'uploads/tasks/'.$decoded_response[$key]->name;
+                $decoded_response[$key]->downloadLink = Storage::path('uploads/tasks/'.$decoded_response[$key]->name);
                 $getFile['result'] = $decoded_response;
             }
         } else{
