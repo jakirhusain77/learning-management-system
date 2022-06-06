@@ -553,8 +553,10 @@ trait StudentMyCoursesTrait
         Request $request,
         StudentAssignment $studentAssignment
     ) {
+
+        $pragData = $studentAssignment->results()->latest()->first('plagiarism_result');
         if (
-            $studentAssignment->status === StudentAssignment::STATUS_SUBMITTED
+            $studentAssignment->status === StudentAssignment::STATUS_SUBMITTED && $pragData['plagiarism_result'] < 40
         ) {
             return [
                 'error' => 'Can not submit an already submitted assignment',
