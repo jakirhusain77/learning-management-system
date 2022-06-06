@@ -64,8 +64,8 @@ class AssignmentsDetailsResource extends JsonResource
             'numberOfExcersise' => $this->number_of_exercises,
             'oldPlagRecord' => $this->getOldPlagRecord($this->id,$this->enrollment->student_id), //Not Found in new database (Plag_history_table)
             'plagVal' => $this->getDataFromResultsTable($this->id,'plagVal') ,
-            'plagreq' => $this->getDataFromResultsTable($this->id,'plagreq') ,
-            
+            'plag_link' => $this->getDataFromResultsTable($this->id,'plagreq') ,
+            'plagreq' => ($this->assignment->plagiarism) ? 'Y' : 'N',
             'rating_id' => $this->getReason($this->id,$this->enrollment->student_id),   // Static not present in new database 
             
             'resubmit_counter' => $this->submit_counter,
@@ -212,7 +212,7 @@ class AssignmentsDetailsResource extends JsonResource
             return $datas;
         }
 
-        if($string == "plagreq"){
+        if($string == "plag_link"){
             foreach($data as $val){
                 $datas= $val['plagiarism_result_file'];
                 break;
