@@ -111,7 +111,7 @@ class StudentTasksController extends Controller
             'method' => 'moveTaskPosition',
             'id' => time(),
             'params' => [
-                'project_id' => $input['peroject_id'],
+                'project_id' => $input['project_id'],
                 'task_id' => $input['task_id'],
                 'column_id' => $input['column_id'],
                 'position' => 1,
