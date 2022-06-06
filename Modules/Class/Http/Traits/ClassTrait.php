@@ -138,15 +138,12 @@ trait ClassTrait
         }
     }
 
-    private function __toZoomTimeFormat(string $dateTime)
+    private function __toISTFormat(string $dateTime)
     {
-        try {
-            $date = new DateTime($dateTime);
-            return $date->format('Y-m-d\TH:i:s');
-        } catch (Exception $e) {
-            return '';
-        }
+        date_default_timezone_set("Asia/Calcutta"); 
+        return date("Y-m-d H:i:s",strtotime($dateTime));
     }
+    
 
     public function getPackage($package)
     {

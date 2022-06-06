@@ -23,8 +23,8 @@ class CreateClassParticipantsTable extends Migration
                 ->cascadeOnDelete();
             $table->string('zoom_meetng_id')->nullable();
             $table
-                ->foreignId('class_occurrance_date_id')
-                ->constrained('class_occurrance_date','id')
+                ->foreignId('class_id')
+                ->constrained('classes','id')
                 ->cascadeOnDelete();
             $table->integer('zoom_user_id')->nullable();    //This would be a foreign key of ZoomApiConfig table
             $table->string('name')->nullable();

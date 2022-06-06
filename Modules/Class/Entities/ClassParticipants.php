@@ -30,9 +30,9 @@ class ClassParticipants extends Model
     /**
      * @return BelongsTo
      */
-    public function classOccurranceDate(): BelongsTo
+    public function classes(): BelongsTo
     {
-        return $this->belongsTo(ClassOccurranceDate::class,'class_occurrance_date_id');
+        return $this->belongsTo(Classes::class, 'class_id');
     }
 
     /**
