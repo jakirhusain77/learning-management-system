@@ -64,7 +64,7 @@ class AssignmentsDetailsResource extends JsonResource
             'numberOfExcersise' => $this->number_of_exercises,
             'oldPlagRecord' => $this->getOldPlagRecord($this->id,$this->enrollment->student_id), //Not Found in new database (Plag_history_table)
             'plagVal' => $this->getDataFromResultsTable($this->id,'plagVal') ,
-            'plag_link' => $this->getDataFromResultsTable($this->id,'plagreq') ,
+            'plag_link' => $this->getDataFromResultsTable($this->id,'plag_link') ,
             'plagreq' => ($this->assignment->plagiarism) ? 'Y' : 'N',
             'rating_id' => $this->getReason($this->id,$this->enrollment->student_id),   // Static not present in new database 
             
