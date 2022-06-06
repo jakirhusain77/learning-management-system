@@ -31,6 +31,7 @@ class AuthController extends Controller
         return $this->apiResponse(
             data: [
                 'email' => $user->email,
+                'title' => $user->title,
                 'first_name' => $user->first_name,
                 'last_name' => $user->last_name,
                 'token' => $user->createToken($user->first_name)->plainTextToken

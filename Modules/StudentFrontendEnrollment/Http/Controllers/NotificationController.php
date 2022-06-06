@@ -21,8 +21,9 @@ class NotificationController extends Controller
 
     public function latest_five()
     {
-        return NotificationResource::collection( 
-            $this->getLatestFive()
-        );
+        // return NotificationResource::collection( 
+        //     $this->getLatestFive()
+        // );
+        return $this->getLatestFive();
     }
 }
