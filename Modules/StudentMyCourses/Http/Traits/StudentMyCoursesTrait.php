@@ -573,7 +573,7 @@ trait StudentMyCoursesTrait
         if ($request->enrollment_id) {
             $countEnroll = $this->assignmentCSATFormRepo->checkIfDuplicate(
                 auth()->user()->id,
-                $studentAssignment->assignment->id,
+                $studentAssignment->id,
                 $request->enrollment_id
             );
         }
@@ -581,7 +581,7 @@ trait StudentMyCoursesTrait
         if ($request->package_id) {
             $countPackage = $this->assignmentCSATFormRepo->checkIfDuplicate(
                 auth()->user()->id,
-                $studentAssignment->assignment->id,
+                $studentAssignment->id,
                 null,
                 $request->package_id
             );
