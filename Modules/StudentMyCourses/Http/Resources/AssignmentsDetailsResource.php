@@ -47,7 +47,7 @@ class AssignmentsDetailsResource extends JsonResource
             'courseCatId' => $this->enrollment->course->category->id,
             'course_expiry_date' => $this->enrollment->course_expiry_date,
             'creation_date' => $this->created_at,
-            'csatForm' => $this->checkCsat($this->assignment->id,$this->enrollment->student_id),
+            'csatForm' => $this->checkCsat($this->id,$this->enrollment->student_id),
             'duration_days' => $this->enrollment->course->duration_days,
             'enrollment_code' => $this->enrollment->enrollment_code,
             'featureOrgFile' => $this->getFeatureAssignmentDetails($this->enrollment->course->id,$this->assignment->topic->id,'featureOrgFile'),
@@ -232,10 +232,10 @@ class AssignmentsDetailsResource extends JsonResource
         return null;
     }
 
-    private function checkCsat($assignment_id,$student_id){
+    private function checkCsat($student_assignment_id,$student_id){
         
         $data = AssignmentCSATForm::query()
-                    ->where('assignment_id',$assignment_id)
+                    ->where('assignment_id',$student_assignment_id)
                     ->where('student_id',$student_id)
                     ->count();
         return ($data > 0) ? 'Y' : 'N';

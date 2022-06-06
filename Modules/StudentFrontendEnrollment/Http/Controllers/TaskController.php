@@ -61,10 +61,6 @@ class TaskController extends Controller
 
                         $data['tasks']['result'][$keys]['date_due'] = date("dS M,Y", $vals['date_due']);
                         
-                        // $getTaskFileArr = [
-                        //     'task_id' => 
-                        // ];
-                        // $getFile = $this->getAllTaskFiles($getTaskFileArr);
                         $params = [
                             'jsonrpc' => '2.0',
                             'method' => 'getAllTaskFiles',
@@ -76,8 +72,6 @@ class TaskController extends Controller
                             env('KANBOARD_USERNAME'),
                             env('KANBOARD_SECRET')
                         )->post('http://kanboard.lawsikho.in/jsonrpc.php', $params)->json();
-
-                        // $getFile = app(StudentTasksController::class)->getAllTaskFiles();
                         
                         if ($getFile['result']) {
                             $data['tasks']['result'][$keys]['downloadLink'] = $getFile['result'];
