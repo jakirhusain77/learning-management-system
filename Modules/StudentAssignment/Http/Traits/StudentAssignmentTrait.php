@@ -553,7 +553,7 @@ trait StudentAssignmentTrait
 
             return $studentAssignment->update([
                 'status' => StudentAssignment::STATUS_ACTIVE,
-                'submit_counter' => $studentAssignment->submit_counter + 1
+                // 'submit_counter' => $studentAssignment->submit_counter + 1
             ]);
         });
 
