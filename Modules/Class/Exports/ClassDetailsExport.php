@@ -22,10 +22,11 @@ class ClassDetailsExport implements
     private ClassRepositoryInterface $classRepo;
     private $class_occurrence_id;
 
-    public function __construct(ClassRepositoryInterface $classRepo,$class_occurrence_id)
+    public function __construct(ClassRepositoryInterface $classRepo,$class_id,$date)
     {
         $this->classRepo = $classRepo;
-        $this->class_occurrence_id = $class_occurrence_id;
+        $this->class_id = $class_id;
+        $this->date = $date;
     }
 
     /**
@@ -34,7 +35,7 @@ class ClassDetailsExport implements
      */
     public function collection(): Collection
     {   
-        return $this->classRepo->allClassDetailsWithSearchWithOutPgination($this->class_occurrence_id);
+        return $this->classRepo->allClassDetailsWithSearchWithOutPgination($this->class_id,$this->date);
     }
 
     public function headings(): array
@@ -61,7 +62,7 @@ class ClassDetailsExport implements
             $class->join_time,
             $class->duration,
             $class->filled_up_csat,
-            $class->classOccurranceDate->class_start
+            $class->classDate 
         ];
     }
 }
