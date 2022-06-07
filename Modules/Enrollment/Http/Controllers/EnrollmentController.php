@@ -69,7 +69,7 @@ class EnrollmentController extends Controller
      * @return JsonResponse
      * @throws Throwable
      */
-    public function store(StoreEnrollmentRequest $request): JsonResponse
+    public function store(StoreEnrollmentRequest $request): mixed
     {
         if(auth()->user()){
             $request->request->add(['created_by' => auth()->user()->id]);
@@ -84,21 +84,43 @@ class EnrollmentController extends Controller
                 $request['email']
             )
         ) {
-            $enrollment = DB::transaction(function () use ($student, $request) {
-                // Attach Tags to Student model
-                $this->attachTags($request, $student);
-
-                $courseEnrollment = $this->createCourseEnrollment(
-                    $request,
-                    $student
-                );
-
-                // sending the mail
-                Mail::to($student->email)->queue(
-                    new EnrollmentCreated($courseEnrollment)
-                );
-                return $courseEnrollment;
-            });
+            if(is_array($request->course_id)){
+                foreach($request->course_id as $value){
+                    $request->request->add(['course_id' => $value]);
+                    $enrollment = DB::transaction(function () use ($student, $request) {
+                        // Attach Tags to Student model
+                        $this->attachTags($request, $student);
+        
+                        $courseEnrollment = $this->createCourseEnrollment(
+                            $request,
+                            $student
+                        );
+        
+                        // sending the mail
+                        Mail::to($student->email)->queue(
+                            new EnrollmentCreated($courseEnrollment)
+                        );
+                        return $courseEnrollment;
+                    });
+                }
+            }
+            else{
+                $enrollment = DB::transaction(function () use ($student, $request) {
+                    // Attach Tags to Student model
+                    $this->attachTags($request, $student);
+    
+                    $courseEnrollment = $this->createCourseEnrollment(
+                        $request,
+                        $student
+                    );
+    
+                    // sending the mail
+                    Mail::to($student->email)->queue(
+                        new EnrollmentCreated($courseEnrollment)
+                    );
+                    return $courseEnrollment;
+                });
+            }
 
             return $this->apiResponse(
                 [
