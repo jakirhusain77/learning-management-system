@@ -47,8 +47,6 @@ class StudentAssignmentController extends Controller
      */
     public function index(): mixed
     {
-        return URL::to('/');;
-
         return StudentAssignmentResource::collection(
             $this->studentAssignmentRepo->allWithSearch()
         )->additional([
