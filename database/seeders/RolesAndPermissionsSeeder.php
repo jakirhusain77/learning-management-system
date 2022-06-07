@@ -60,6 +60,126 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $permission1->id
         ]);
+        $permission2 = Permission::create([
+            'name' => 'batches',
+            'guard_name' => 'sanctum'
+        ]);
+        Permission::create([
+            'name' => 'batches.index',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission2->id
+        ]);
+        Permission::create([
+            'name' => 'batches.store',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission2->id
+        ]);
+        Permission::create([
+            'name' => 'batches.update',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission2->id
+        ]);
+        Permission::create([
+            'name' => 'batches.delete',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission2->id
+        ]);
+        $permission3 = Permission::create([
+            'name' => 'packages',
+            'guard_name' => 'sanctum'
+        ]);
+        Permission::create([
+            'name' => 'packages.index',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission3->id
+        ]);
+        Permission::create([
+            'name' => 'packages.store',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission3->id
+        ]);
+        Permission::create([
+            'name' => 'packages.update',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission3->id
+        ]);
+        Permission::create([
+            'name' => 'packages.delete',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission3->id
+        ]);
+        $permission4 = Permission::create([
+            'name' => 'students',
+            'guard_name' => 'sanctum'
+        ]);
+        Permission::create([
+            'name' => 'students.index',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission4->id
+        ]);
+        Permission::create([
+            'name' => 'students.store',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission4->id
+        ]);
+        Permission::create([
+            'name' => 'students.update',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission4->id
+        ]);
+        Permission::create([
+            'name' => 'students.delete',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission4->id
+        ]);
+        $permission5 = Permission::create([
+            'name' => 'enrollments',
+            'guard_name' => 'sanctum'
+        ]);
+        Permission::create([
+            'name' => 'enrollments.index',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission5->id
+        ]);
+        Permission::create([
+            'name' => 'enrollments.store',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission5->id
+        ]);
+        Permission::create([
+            'name' => 'enrollments.update',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission5->id
+        ]);
+        Permission::create([
+            'name' => 'enrollments.delete',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission5->id
+        ]);
+        $permission6 = Permission::create([
+            'name' => 'classes',
+            'guard_name' => 'sanctum'
+        ]);
+        Permission::create([
+            'name' => 'classes.index',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission6->id
+        ]);
+        Permission::create([
+            'name' => 'classes.store',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission6->id
+        ]);
+        Permission::create([
+            'name' => 'classes.update',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission6->id
+        ]);
+        Permission::create([
+            'name' => 'classes.delete',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission6->id
+        ]);
 
         // create roles and assign created permissions
 
