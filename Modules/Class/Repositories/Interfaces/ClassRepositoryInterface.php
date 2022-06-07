@@ -33,27 +33,31 @@ interface ClassRepositoryInterface
    ): mixed;
 
    /**
-     * @param $class_occurrence_id 
+     * @param $class_id 
+     * @param $date 
      * @param array|string[] $columns
      * @param array $relations
      * @param int $count
      * @return LengthAwarePaginator
      */
     public function allClassDetailsWithSearch(
-        $class_occurrence_id,
+        $class_id,
+        $date,
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
     ): LengthAwarePaginator;
 
     /**
-    * @param $class_occurrence_id 
+    * @param $class_id 
+    * @param $date 
     * @param array|string[] $columns
     * @param array $relations
     * @return mixed
     */
    public function allClassDetailsWithSearchWithOutPgination(
-        $class_occurrence_id,
+        $class_id,
+        $date,
         array $columns = ['*'],
         array $relations = []
     ): mixed;
