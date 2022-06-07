@@ -277,4 +277,26 @@ class NPSFormRepository extends BaseRepository implements
                 )
                 ->get();
     }
+
+    public function course_data() : mixed
+    {
+        if(!is_null(request('course_id'))){
+            foreach(request('course_id') as $key => $value){
+                return $value;
+            }
+        }
+        // if (!empty($batchID1)) {
+        //     $batchCond = " AND (";
+        //     foreach ($batchID1 as $key14 => $value14) {
+        //         $batchCond .= "`batch_name_id` = '$value14' OR";
+        //     }
+        //     $batchCond = substr($batchCond, 0, -2);
+        //     $batchCond .= " )";
+        // }
+    }
+
+    public function batch_data() : mixed
+    {
+        return 'ok';
+    }
 }
