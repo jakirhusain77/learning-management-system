@@ -7,6 +7,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\URL;
 use Maatwebsite\Excel\Excel;
 use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
@@ -42,9 +43,9 @@ class StudentAssignmentController extends Controller
     }
 
     /**
-     * @return AnonymousResourceCollection
+     * @return mixed
      */
-    public function index(): AnonymousResourceCollection
+    public function index(): mixed
     {
         return StudentAssignmentResource::collection(
             $this->studentAssignmentRepo->allWithSearch()
