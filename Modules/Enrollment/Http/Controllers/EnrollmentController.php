@@ -133,33 +133,66 @@ class EnrollmentController extends Controller
             );
         }
 
-        $enrollment = DB::transaction(function () use ($student, $request) {
-            $student = $this->studentRepository->create([
-                'full_name' => $request['name'],
-                'reg_code' => $this->studentController->generateRegistrationCode(),
-                'email' => $request['email'],
-                'phone' => $request['phone'],
-                'password' => $this->studentController->generatePassword(
-                    $request
-                ),
-                'status' => Student::ACTIVE,
-                'created_by' => null
-            ]);
+        if(is_array($request->course_id)){
+            foreach($request->course_id as $value){
+                $request->request->add(['course_id' => $value]);
+                $enrollment = DB::transaction(function () use ($student, $request) {
+                    $student = $this->studentRepository->create([
+                        'full_name' => $request['name'],
+                        'reg_code' => $this->studentController->generateRegistrationCode(),
+                        'email' => $request['email'],
+                        'phone' => $request['phone'],
+                        'password' => $this->studentController->generatePassword(
+                            $request
+                        ),
+                        'status' => Student::ACTIVE,
+                        'created_by' => $request['created_by']
+                    ]);
 
-            // Attach Tags to Student model
-            $this->attachTags($request, $student);
+                    // Attach Tags to Student model
+                    $this->attachTags($request, $student);
 
-            $courseEnrollment = $this->createCourseEnrollment(
-                $request,
-                $student
-            );
+                    $courseEnrollment = $this->createCourseEnrollment(
+                        $request,
+                        $student
+                    );
 
-            // sending the mail
-            Mail::to($student->email)->queue(
-                new EnrollmentCreated($courseEnrollment)
-            );
-            return $courseEnrollment;
-        });
+                    // sending the mail
+                    Mail::to($student->email)->queue(
+                        new EnrollmentCreated($courseEnrollment)
+                    );
+                    return $courseEnrollment;
+                });
+            }
+        } else{
+            $enrollment = DB::transaction(function () use ($student, $request) {
+                $student = $this->studentRepository->create([
+                    'full_name' => $request['name'],
+                    'reg_code' => $this->studentController->generateRegistrationCode(),
+                    'email' => $request['email'],
+                    'phone' => $request['phone'],
+                    'password' => $this->studentController->generatePassword(
+                        $request
+                    ),
+                    'status' => Student::ACTIVE,
+                    'created_by' => $request['created_by']
+                ]);
+
+                // Attach Tags to Student model
+                $this->attachTags($request, $student);
+
+                $courseEnrollment = $this->createCourseEnrollment(
+                    $request,
+                    $student
+                );
+
+                // sending the mail
+                Mail::to($student->email)->queue(
+                    new EnrollmentCreated($courseEnrollment)
+                );
+                return $courseEnrollment;
+            });
+        }
 
         return $this->apiResponse(
             [
