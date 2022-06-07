@@ -45,10 +45,10 @@ class ClassController extends Controller
                         'cancel_class' => $this->classRepo->getCancelledClass(),
                         'upcoming_class' => $this->classRepo->getUpcomingClass(),
                         'completed_class' => $this->classRepo->getCompletedClass(),
-                        'reschedule' => null,
-                        'total_student' => null,
-                        'present' => null,
-                        'absent' => null,
+                        'reschedule' =>  $this->classRepo->getRescheduledClass(),
+                        'total_student' =>  $this->classRepo->getTotalStudent(),
+                        'present' =>  $this->classRepo->getTotalAttendedStudent(),
+                        'absent' =>  $this->classRepo->getTotalAbsentStudent(),
                     ]
                 ]);
     }
@@ -405,6 +405,7 @@ class ClassController extends Controller
         UpdateClassRequest $request,
         Classes $class
     ): mixed {
+
         $batch_ids = null;
         $courses = $class->classCourse()->get();
         $package = $class->classPackage()->get();
@@ -485,7 +486,7 @@ class ClassController extends Controller
                 'timezone' => 'Asia/Calcutta',
             ]);
             $update_class = $update_class->toArray();
-            $edited_class = $this->classRepo->update($class->id,[
+            $updateClassArr = [
                 'class_name' => $request->class_name,
                 'duration' => $request->duration,
                 'recommended_reading' => $request->reading,
@@ -500,7 +501,14 @@ class ClassController extends Controller
                 'zoom_auto_recording' => $request['auto_recording'] ?? 'none',
                 'RecurrenceData' => $request->class_type == 8 ? json_encode($recurrence_data) : null,
                 'updated_by' => auth()->user()->id
-            ]);
+            ];
+
+            $occurrenceData = $class->classOccurranceDate()->first();
+            if(date('Y-m-d H:i:s',strtotime($request->class_start)) != $occurrenceData['class_start']){
+                $updateClassArr['schedule_changed'] = 1;
+            }
+
+            $edited_class = $this->classRepo->update($class->id,$updateClassArr);
             $meeting = \Zoom::meeting()->find($class->zoom_id);
 
             $meeting = $meeting->toArray();

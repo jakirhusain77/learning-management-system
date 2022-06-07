@@ -95,6 +95,46 @@ interface ClassRepositoryInterface
         array $relations = []
     ): mixed;
 
+     /**
+    * @param array|string[] $columns
+    * @param array $relations
+    * @return mixed
+    */
+    public function getRescheduledClass(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
+
+     /**
+    * @param array|string[] $columns
+    * @param array $relations
+    * @return mixed
+    */
+    public function getTotalStudent(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
+
+     /**
+    * @param array|string[] $columns
+    * @param array $relations
+    * @return mixed
+    */
+    public function getTotalAttendedStudent(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
+
+     /**
+    * @param array|string[] $columns
+    * @param array $relations
+    * @return mixed
+    */
+    public function getTotalAbsentStudent(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
+
 
     /**
     * @param array|string[] $columns
