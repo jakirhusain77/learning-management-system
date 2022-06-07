@@ -22,7 +22,7 @@ class NotificationTagsFactory extends Factory
      */
     public function definition()
     {
-        $title = $this->faker->unique()->randomElement([
+        $title = $this->faker->randomElement([
             NotificationTags::TAG1,
             NotificationTags::TAG2,
             NotificationTags::TAG3,
