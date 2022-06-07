@@ -22,7 +22,7 @@ class NotificationCategoryFactory extends Factory
      */
     public function definition()
     {
-        $title = $this->faker->unique()->randomElement([
+        $title = $this->faker->randomElement([
             NotificationCategory::CATEGORY_1,
             NotificationCategory::CATEGORY_2,
             NotificationCategory::CATEGORY_3,
