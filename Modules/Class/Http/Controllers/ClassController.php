@@ -44,7 +44,11 @@ class ClassController extends Controller
                     'meta' => [
                         'cancel_class' => $this->classRepo->getCancelledClass(),
                         'upcoming_class' => $this->classRepo->getUpcomingClass(),
-                        'completed_class' => $this->classRepo->getCompletedClass()
+                        'completed_class' => $this->classRepo->getCompletedClass(),
+                        'reschedule' => null,
+                        'total_student' => null,
+                        'present' => null,
+                        'absent' => null,
                     ]
                 ]);
     }
