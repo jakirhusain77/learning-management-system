@@ -94,6 +94,26 @@ trait StudentMyCoursesTrait
         return $res;
     }
 
+    public function getCourseNameById(Course $course)
+    {
+
+        $data = $course->course_name;
+        $res = [
+            'status' => 1,
+            'error' => null,
+            'data' => $data
+        ];
+
+        if ($data == null) {
+            $res = [
+                'status' => 1,
+                'data' => [],
+                'error' => 'No course found'
+            ];
+        }
+        return $res;
+    }
+
     public function addVideoRating()
     {
         $input = json_decode(file_get_contents('php://input'), true);
