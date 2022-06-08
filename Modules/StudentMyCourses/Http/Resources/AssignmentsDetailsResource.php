@@ -43,7 +43,7 @@ class AssignmentsDetailsResource extends JsonResource
             'assignment_tag' => $this->getTags($this->assignment->tags),
             'assignment_topic' => $this->assignment->topic->id,
             'assignment_type' => $this->assignment->assignment_type,
-            'batch_name' => $this->enrollment->batch->batch_date,
+            'batch_name' => $this->enrollment->batch->batch_date ?? 0,
             'courseCatId' => $this->enrollment->course->category->id,
             'course_expiry_date' => $this->enrollment->course_expiry_date,
             'creation_date' => $this->created_at,
@@ -72,7 +72,7 @@ class AssignmentsDetailsResource extends JsonResource
             'resubmit_counter_value' => $this->countResultForThisSubmission($this->id,$this->enrollment->student_id), /** not in new database */
             'review_done' => $this->getDataFromResultsTable($this->id,'review_done'),
             'status' => (($this->status == 1) || ($this->status == 2)) ? 'A' : 'D',
-            'student_batch_id' => $this->enrollment->batch->id,
+            'student_batch_id' => $this->enrollment->batch->id ?? null,
             'student_course_batch_id' => $this->enrollment->id,
             'student_course_id' => $this->enrollment->course->id ,
             'submission_last_date' => $this->submission_last_date,
