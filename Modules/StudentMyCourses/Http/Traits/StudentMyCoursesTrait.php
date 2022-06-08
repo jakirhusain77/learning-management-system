@@ -331,15 +331,23 @@ trait StudentMyCoursesTrait
         return $res;
     }
 
-    public function getEnrollmentCode($package_id, $course_id)
+    public function getEnrollmentCode($package_id, $course_id,$string = null)
     {
         $data = Enrollment::query()
             ->where('package_id', $package_id)
             ->where('course_id', $course_id)
             ->where('student_id', auth()->user()->id)
-            ->first('enrollment_code');
+            ->first(['enrollment_code','id']);
+            
+        if($string == 'code'){
+            return $data['enrollment_code'] ?? null;
+        } 
+        if($string == 'id'){
+            return $data['id'] ?? null;
+        }
 
-        return $data['enrollment_code'] ?? null;
+        return null;
+        
     }
 
     public function getCount($package_id, $course_id)

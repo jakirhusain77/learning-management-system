@@ -28,7 +28,8 @@ class PackageCourseEnrollmentResource extends JsonResource
             'course_name' => $this->course->course_name ,
             'modified_date' => $this->created_at,
             'pkg_name' => $this->package->name ,
-            'enrollment_code' => app(StudentMyCoursesController::class)->getEnrollmentCode($this->package->id,$this->course->id),
+            'enrollment_code' => app(StudentMyCoursesController::class)->getEnrollmentCode($this->package->id,$this->course->id,'code'),
+            'enrollment_id' => app(StudentMyCoursesController::class)->getEnrollmentCode($this->package->id,$this->course->id,'id'),
             'status' => 'A' , //Static Data, Need Discussion
             'count' => app(StudentMyCoursesController::class)->getCount($this->package->id,$this->course->id)
            
