@@ -469,11 +469,17 @@ trait StudentAssignmentTrait
                     }
 
                     $arrUpdateAssignment = [
-                        'status' => StudentAssignment::STATUS_SUBMITTED,
                         'submit_counter' =>
                             $studentAssignment->submit_counter - 1,
                         'updated_at' => date('Y-m-d H:i:s')
                     ];
+
+                    if($pragPer && $pragPer >= 40 ){
+                        $arrUpdateAssignment['status'] = StudentAssignment::STATUS_RESUBMITTED;
+                    } else {
+                        $arrUpdateAssignment['status'] = StudentAssignment::STATUS_SUBMITTED;
+                    }
+
                     $this->studentAssignmentRepo->update(
                         $studentAssignment->id,
                         $arrUpdateAssignment
@@ -559,10 +565,12 @@ trait StudentAssignmentTrait
                 'resubmission_feedback' => $request['feedback']
             ]);
 
-            return $studentAssignment->update([
-                'status' => StudentAssignment::STATUS_ACTIVE,
-                // 'submit_counter' => $studentAssignment->submit_counter + 1
-            ]);
+            $updateArr ['status'] = StudentAssignment::STATUS_ACTIVE;
+
+            if($studentAssignment->submit_counter <= 3 ) {
+                $updateArr['submit_counter'] =  $studentAssignment->submit_counter + 1 ;
+            }
+            return $studentAssignment->update($updateArr);
         });
 
         return $resubmitData
