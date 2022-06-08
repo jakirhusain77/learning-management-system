@@ -34,6 +34,7 @@ class CreateAssignmentCsatFormTable extends Migration
                 ->cascadeOnDelete();
             $table
                 ->foreignId('batch_id')
+                ->nullable()
                 ->constrained('course_batches', 'id')
                 ->cascadeOnDelete();
             $table
