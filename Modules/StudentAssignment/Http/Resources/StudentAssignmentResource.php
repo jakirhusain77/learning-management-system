@@ -60,12 +60,13 @@ class StudentAssignmentResource extends JsonResource
     private function getReason($student_assignment_id,$student_id)
     {
         $datas = Result::query()
-            ->where('assignment_id', $student_assignment_id)
+            ->where('assignment_id_', $student_assignment_id)
             ->where('student_id', $student_id)
             ->where('status',Result::RESUBMIT)
+            ->latest()
             ->first('reason');
         if($datas != null){
-            return $datas['reason'];
+            return $datas['reason'];    
         }
 
         return null;
