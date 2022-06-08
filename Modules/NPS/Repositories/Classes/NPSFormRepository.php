@@ -238,7 +238,22 @@ class NPSFormRepository extends BaseRepository implements
     public function completed_enrollment(): mixed
     {
         $lms = '\"lms_mcq\": \"Y\"';
-        return Enrollment::where('package_id', '=', null)
+        return Enrollment::query()
+                ->when(
+                    !is_null(request('course_id')),
+                    fn(Builder $builder) => $builder->whereIn(
+                        'course_id',
+                        request('course_id')
+                    )
+                )
+                ->when(
+                    !is_null(request('course_batch_id')),
+                    fn(Builder $builder) => $builder->whereIn(
+                        'batch_id',
+                        request('course_batch_id')
+                    )
+                )
+                ->where('package_id', '=', null)
                 ->where('completed', 1)
                 ->where('passing_criteria', 'like', '%' . $lms . '%')
                 ->where('mcq_completed', 1)
@@ -267,37 +282,31 @@ class NPSFormRepository extends BaseRepository implements
         }
 
         return Enrollment::query()
-                ->whereHas(
-                    'first_assignment_send_log',
-                    fn(Builder $builder) => $builder->where(
-                        'first_assignment_send_at',
-                        '<',
-                        $cend
+                ->when(
+                    !is_null($cend),
+                    fn(Builder $builder) => $builder->whereHas(
+                        'first_assignment_send_log',
+                        fn(Builder $builder) => $builder->where(
+                            'first_assignment_send_at',
+                            '<',
+                            $cend
+                        )
+                    )
+                )
+                ->when(
+                    !is_null(request('course_id')),
+                    fn(Builder $builder) => $builder->whereIn(
+                        'course_id',
+                        request('course_id')
+                    )
+                )
+                ->when(
+                    !is_null(request('course_batch_id')),
+                    fn(Builder $builder) => $builder->whereIn(
+                        'batch_id',
+                        request('course_batch_id')
                     )
                 )
                 ->get();
-    }
-
-    public function course_data() : mixed
-    {
-        if(!is_null(request('course_id'))){
-            foreach(request('course_id') as $key => $value){
-                return $value;
-            }
-        }
-        // if (!empty($batchID1)) {
-        //     $batchCond = " AND (";
-        //     foreach ($batchID1 as $key14 => $value14) {
-        //         $batchCond .= "`batch_name_id` = '$value14' OR";
-        //     }
-        //     $batchCond = substr($batchCond, 0, -2);
-        //     $batchCond .= " )";
-        // }
-        return null;
-    }
-
-    public function batch_data() : mixed
-    {
-        return 'ok';
     }
 }
