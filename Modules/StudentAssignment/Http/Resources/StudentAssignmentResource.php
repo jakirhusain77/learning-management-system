@@ -77,6 +77,7 @@ class StudentAssignmentResource extends JsonResource
                     ->where('assignment_id', $student_assignment_id)
                     ->where('student_id', $student_id)
                     ->where('status',Result::RESUBMIT)
+                    ->latest()
                     ->get()
                     ->toArray();
         $data = null;
