@@ -26,8 +26,8 @@ class Store extends FormRequest
         return [
             'course_id' =>
                 'required|exists:courses,id|unique:course_criterias,course_id',
-            'minimum_exercises' => 'required|integer|min:0',
-            'each_exercises_marks' => 'required|integer|min:0',
+            'minimum_exercises' => 'required_unless:course_id,!=,1|integer|min:0',
+            'each_exercises_marks' => 'required_unless:course_id,!=,1|integer|min:0',
             'min_attempt_exercises_percent' => 'nullable|integer|min:0',
             'no_writing_assignments' => 'nullable|integer|min:0',
             'writing_assignments_marks' => 'nullable|integer|min:0',

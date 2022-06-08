@@ -7,6 +7,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\NPS\Entities\NPSForm;
 use Modules\NPS\Repositories\Interfaces\NPSFormRepositoryInterface;
 
@@ -220,7 +221,83 @@ class NPSFormRepository extends BaseRepository implements
                     request('course_id')
                 )
             )
+            ->when(
+                !is_null(request('reason_id')),
+                fn(Builder $builder) => $builder->whereRelation(
+                    'NPSFormReasonsMapping',
+                    fn(Builder $builder) => $builder->whereIn(
+                        'reason_id',
+                        request('reason_id')
+                    )
+                )
+            )
             ->with($relations)
             ->latest();
+    }
+
+    public function completed_enrollment(): mixed
+    {
+        $lms = '\"lms_mcq\": \"Y\"';
+        return Enrollment::where('package_id', '=', null)
+                ->where('completed', 1)
+                ->where('passing_criteria', 'like', '%' . $lms . '%')
+                ->where('mcq_completed', 1)
+                ->get();
+    }
+
+    public function historical_date_range(): mixed
+    {
+        if(!is_null(request('historical_date_range'))){
+            $end1 = request('historical_date_range');
+            if($end1 == '7'){
+                $cend = date('Y-m-d', strtotime("-".$end1." day") );            
+            } elseif($end1 == '30')  {
+                $cend = date('Y-m-d', strtotime("-".$end1." day") );           
+            } elseif($end1 == '90')  {
+                $cend = date('Y-m-d', strtotime("-".$end1." day") );            
+            } elseif($end1 == '180')  {
+                $cend = date('Y-m-d', strtotime("-".$end1." day") );            
+            } elseif($end1 == '360')  {
+                $cend = date('Y-m-d', strtotime("-".$end1." day") );            
+            } else {
+                $cend = date("Y-m-d");    
+            }
+        } else {
+            $cend = date("Y-m-d");
+        }
+
+        return Enrollment::query()
+                ->whereHas(
+                    'first_assignment_send_log',
+                    fn(Builder $builder) => $builder->where(
+                        'first_assignment_send_at',
+                        '<',
+                        $cend
+                    )
+                )
+                ->get();
+    }
+
+    public function course_data() : mixed
+    {
+        if(!is_null(request('course_id'))){
+            foreach(request('course_id') as $key => $value){
+                return $value;
+            }
+        }
+        // if (!empty($batchID1)) {
+        //     $batchCond = " AND (";
+        //     foreach ($batchID1 as $key14 => $value14) {
+        //         $batchCond .= "`batch_name_id` = '$value14' OR";
+        //     }
+        //     $batchCond = substr($batchCond, 0, -2);
+        //     $batchCond .= " )";
+        // }
+        return null;
+    }
+
+    public function batch_data() : mixed
+    {
+        return 'ok';
     }
 }

@@ -34,15 +34,15 @@ class ClassOccurranceDateResource extends JsonResource
             'server_time' => date('Y-m-d H:i:s'),
             'class_status' => $this->classes->status == 0 ? 'Cancelled' : ($this->class_end < date('Y-m-d H:i:s') ? 'Completed' : 'Active'),
             'attended' => ClassParticipants::query()
-                ->where('class_occurrance_date_id', $this->id)
+                ->where('class_id', $this->classes->id)
                 ->where('is_attended', ClassParticipants::ATTENDED)
                 ->count(),
             'absent' => ClassParticipants::query()
-                ->where('class_occurrance_date_id', $this->id)
+                ->where('class_id', $this->classes->id)
                 ->where('is_attended', ClassParticipants::ABSENT)
                 ->count(),
             'pending' => ClassParticipants::query()
-                ->where('class_occurrance_date_id', $this->id)
+                ->where('class_id', $this->classes->id)
                 ->where('is_attended', ClassParticipants::PENDING)
                 ->count(),
             'yahoo_link' => $this->makeYahooLink($this->classes, $this->class_start, $this->class_end),

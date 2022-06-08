@@ -267,6 +267,19 @@ trait kanboardTrait
         return $response;
     }
 
+    public function getCategory($params = array())
+    {
+        $reqData = array(
+            "jsonrpc" => "2.0",
+            "method" => "getCategory",
+            "id" => time(),
+            "params" => $params
+        );
+        $response = $this->post($reqData);
+
+        return $response;
+    }
+
     /**
      * Group Members Methods
      */

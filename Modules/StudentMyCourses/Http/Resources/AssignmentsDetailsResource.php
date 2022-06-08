@@ -47,7 +47,7 @@ class AssignmentsDetailsResource extends JsonResource
             'courseCatId' => $this->enrollment->course->category->id,
             'course_expiry_date' => $this->enrollment->course_expiry_date,
             'creation_date' => $this->created_at,
-            'csatForm' => $this->checkCsat($this->assignment->id,$this->enrollment->student_id),
+            'csatForm' => $this->checkCsat($this->id,$this->enrollment->student_id),
             'duration_days' => $this->enrollment->course->duration_days,
             'enrollment_code' => $this->enrollment->enrollment_code,
             'featureOrgFile' => $this->getFeatureAssignmentDetails($this->enrollment->course->id,$this->assignment->topic->id,'featureOrgFile'),
@@ -62,10 +62,10 @@ class AssignmentsDetailsResource extends JsonResource
             'mandatory' => ($this->mandatory == 0) ? 'N' : 'Y',
             'modified_date' => $this->updated_at,
             'numberOfExcersise' => $this->number_of_exercises,
-            'oldPlagRecord' => $this->getOldPlagRecord($this->id,$this->enrollment->student_id), //Not Found in new database (Plag_history_table)
+            'oldPlagRecord' => $this->getOldPlagRecord($this->id,$this->enrollment->student_id) ?? [], //Not Found in new database (Plag_history_table)
             'plagVal' => $this->getDataFromResultsTable($this->id,'plagVal') ,
-            'plagreq' => $this->getDataFromResultsTable($this->id,'plagreq') ,
-            
+            'plag_link' => $this->getDataFromResultsTable($this->id,'plag_link') ,
+            'plagreq' => ($this->assignment->plagiarism) ? 'Y' : 'N',
             'rating_id' => $this->getReason($this->id,$this->enrollment->student_id),   // Static not present in new database 
             
             'resubmit_counter' => $this->submit_counter,
@@ -212,7 +212,7 @@ class AssignmentsDetailsResource extends JsonResource
             return $datas;
         }
 
-        if($string == "plagreq"){
+        if($string == "plag_link"){
             foreach($data as $val){
                 $datas= $val['plagiarism_result_file'];
                 break;
@@ -232,10 +232,10 @@ class AssignmentsDetailsResource extends JsonResource
         return null;
     }
 
-    private function checkCsat($assignment_id,$student_id){
+    private function checkCsat($student_assignment_id,$student_id){
         
         $data = AssignmentCSATForm::query()
-                    ->where('assignment_id',$assignment_id)
+                    ->where('assignment_id',$student_assignment_id)
                     ->where('student_id',$student_id)
                     ->count();
         return ($data > 0) ? 'Y' : 'N';

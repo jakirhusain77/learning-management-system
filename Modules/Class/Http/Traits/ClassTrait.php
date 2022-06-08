@@ -16,6 +16,7 @@ use Modules\Class\Exports\ClassDetailsExport;
 use Modules\Class\Exports\ClassExport;
 use Modules\Class\Http\Resources\ClassParticipantsResource;
 use Modules\Class\Repositories\Interfaces\ClassRepositoryInterface;
+use Modules\Package\Entities\Package;
 
 trait ClassTrait
 {
@@ -103,13 +104,13 @@ trait ClassTrait
     public function exportDetails(Classes $class)
     {  
         if(request('date')){
-            $occurrenceData = ClassOccurranceDate::query()
-                                ->where('class_id',$class->id)
-                                ->where('class_start',date('Y-m-d H:i:s',strtotime(request('date'))))
-                                ->first('id')
-                                ->toArray();
+            // $occurrenceData = ClassOccurranceDate::query()
+            //                     ->where('class_id',$class->id)
+            //                     ->where('class_start',date('Y-m-d H:i:s',strtotime(request('date'))))
+            //                     ->first('id')
+            //                     ->toArray();
             return $this->excel->download(
-                new ClassDetailsExport($this->classRepo,$occurrenceData['id']),
+                new ClassDetailsExport($this->classRepo,$class->id,date('Y-m-d H:i:s',strtotime(request('date')))),
                 'Class_details.csv',
                 Excel::CSV
                 );
@@ -117,7 +118,7 @@ trait ClassTrait
         
         $occurrenceData = $class->classOccurranceDate()->get()->toArray();
         return $this->excel->download(
-            new ClassDetailsExport($this->classRepo,$occurrenceData[0]['id']),
+            new ClassDetailsExport($this->classRepo,$class->id,$occurrenceData[0]['class_start']),
             'Class_details.csv',
             Excel::CSV
           );
@@ -137,14 +138,23 @@ trait ClassTrait
         }
     }
 
-    private function __toZoomTimeFormat(string $dateTime)
+    private function __toISTFormat(string $dateTime)
     {
-        try {
-            $date = new DateTime($dateTime);
-            return $date->format('Y-m-d\TH:i:s');
-        } catch (Exception $e) {
-            return '';
-        }
+        date_default_timezone_set("Asia/Calcutta"); 
+        return date("Y-m-d H:i:s",strtotime($dateTime));
+    }
+    
+
+    public function getPackage($package)
+    {
+        $packages = $package->map(function($pac){
+            $package = Package::where('id', $pac->package_id)->first();
+            return [
+                'id' => $package->id,
+                'name' => $package->name
+            ];
+        });
+        return $packages;
     }
   
 }

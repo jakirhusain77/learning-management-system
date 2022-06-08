@@ -19,7 +19,7 @@ Route::middleware(['auth:student', 'json.response'])
         Route::get('/student/notifications/get-all-comment/{notification_id}', [
             StudentNotificationsController::class,
             'getAllComments'
-        ])->name('student/notifications/get-all-comment');
+        ])->name('student.notifications.get-all-comment');
 
         Route::apiResource('student/notifications', 'StudentNotificationsController');
     });

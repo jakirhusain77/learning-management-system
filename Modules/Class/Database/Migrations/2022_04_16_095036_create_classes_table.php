@@ -25,6 +25,7 @@ class CreateClassesTable extends Migration
             $table->text('zoom_start_url')->nullable();
             $table->text('zoom_join_url')->nullable();
             $table->string('zoom_password')->nullable();
+            $table->tinyInteger('schedule_changed')->default(0);
             $table->tinyInteger('zoom_host_video')->nullable();
             $table->tinyInteger('zoom_mute_upon_entry')->nullable();
             $table->string('zoom_auto_recording')->nullable();

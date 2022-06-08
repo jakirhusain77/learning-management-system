@@ -92,8 +92,20 @@ trait StudentNotificationsTrait
             $res = [
                 'status' => 1,
                 'data' => [],
-                'error'=> "Comment not found" ,
+                'error'=> null,
             ];
+        }
+        return $res;
+    }
+
+    public function getSubComments($notification_id,$parent_id = null)
+    {
+        $data = NotificationCommentsResource::collection($this->studentNotificationsRepo->getAllComments($notification_id,$parent_id));
+
+        $res = $data;
+
+        if(count($data)<=0){
+            $res = [];
         }
         return $res;
     }

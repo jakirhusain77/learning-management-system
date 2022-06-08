@@ -49,11 +49,11 @@ trait StudentProfileTrait
             $final_array = [];
             foreach($data as $value){
                 $details = [
-                    'full_name' => $value->full_name,
+                    'fullname' => $value->full_name,
                     'reg_code' => $value->reg_code,
                     'status' => $value->status,
-                    'email' => $value->email,
-                    'phone' => $value->phone
+                    'student_email' => $value->email,
+                    'student_mobile' => $value->phone
                 ];
                 array_push($final_array, $details);
             }

@@ -3,20 +3,24 @@
 namespace Modules\CourseBatch\Entities;
 
 use App\Models\User;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
+use Modules\Class\Entities\ClassCourseBatch;
 use Modules\CourseBatch\Database\factories\CourseBatchFactory;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Notification\Entities\BatchNotification;
+use Modules\NPS\Entities\NPSForm;
 
 class CourseBatch extends Model
 {
     use HasFactory, SoftDeletes;
 
+    public const STATUS_ACTIVE = 1;
+    public const STATUS_PENDING = 0;
     protected $guarded = [];
 
     protected static function newFactory()
@@ -51,7 +55,7 @@ class CourseBatch extends Model
     /**
      * @return HasMany
      */
-    public function npsform() : HasMany
+    public function npsform(): HasMany
     {
         return $this->hasMany(NPSForm::class, 'batch_id');
     }
@@ -59,23 +63,23 @@ class CourseBatch extends Model
     /**
      * @return HasMany
      */
-    public function assignmentCSATForm() : HasMany
+    public function assignmentCSATForm(): HasMany
     {
         return $this->hasMany(AssignmentCSATForm::class, 'batch_id');
-    }
-    
-    /**
-     * @return HasMany
-     */
-    public function classCourseBatch(): HasMany
-    {
-        return $this->hasMany(ClassCourseBatch::class,'batch_id');
     }
 
     /**
      * @return HasMany
      */
-    public function batch_notification() : HasMany
+    public function classCourseBatch(): HasMany
+    {
+        return $this->hasMany(ClassCourseBatch::class, 'batch_id');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function batch_notification(): HasMany
     {
         return $this->hasMany(BatchNotification::class, 'batch_id');
     }

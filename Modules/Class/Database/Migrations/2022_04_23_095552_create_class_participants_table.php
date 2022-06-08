@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 use Modules\Class\Entities\ClassParticipants;
 
 class CreateClassParticipantsTable extends Migration
@@ -23,8 +23,8 @@ class CreateClassParticipantsTable extends Migration
                 ->cascadeOnDelete();
             $table->string('zoom_meetng_id')->nullable();
             $table
-                ->foreignId('class_occurrance_date_id')
-                ->constrained('class_occurrance_date','id')
+                ->foreignId('class_id')
+                ->constrained('classes', 'id')
                 ->cascadeOnDelete();
             $table->integer('zoom_user_id')->nullable();    //This would be a foreign key of ZoomApiConfig table
             $table->string('name')->nullable();
@@ -32,9 +32,9 @@ class CreateClassParticipantsTable extends Migration
             $table->string('join_time')->nullable();
             $table->string('leave_time')->nullable();
             $table->integer('duration')->nullable();
-            $table->char('is_attended',1)->default(ClassParticipants::PENDING);
+            $table->char('is_attended', 1)->default(ClassParticipants::PENDING);
             $table->dateTime('classDate')->nullable();
-            $table->char('filled_up_csat',1)->default(ClassParticipants::OF);
+            $table->char('filled_up_csat', 1)->default(ClassParticipants::OF);
 
             $table->timestamps();
         });

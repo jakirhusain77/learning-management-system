@@ -1,11 +1,10 @@
 <?php
 
-namespace Modules\ProjectManagement\Emails\tasks;
+namespace Modules\ProjectManagement\Emails\Tasks;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Contracts\Queue\ShouldQueue;
 
 class TaskUpdated extends Mailable
 {

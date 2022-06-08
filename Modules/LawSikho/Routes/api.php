@@ -43,11 +43,27 @@ Route::middleware(['json.response'])
             'store'
         ])->name('lawsikho.single_course_enrollment');
         Route::post('bootcamp-course-enrollment', [
-            LawSikhoController::class,
-            'bootcamp_course_enrollment'
+            EnrollmentController::class,
+            'store'
         ])->name('lawsikho.bootcamp_course_enrollment');
+        // Route::post('bootcamp-course-enrollment', [
+        //     LawSikhoController::class,
+        //     'bootcamp_course_enrollment'
+        // ])->name('lawsikho.bootcamp_course_enrollment');
         Route::post('store-enrollment-form', [
             LawSikhoController::class,
             'store_enrollment_form'
         ])->name('lawsikho.store_enrollment_form');
+        Route::post('store-photo', [
+            LawSikhoController::class,
+            'store_photo'
+        ])->name('lawsikho.store_photo');
+        Route::post('store-id-proof', [
+            LawSikhoController::class,
+            'store_id_proof'
+        ])->name('lawsikho.store_id_proof');
+        Route::post('store-cv', [
+            LawSikhoController::class,
+            'store_cv'
+        ])->name('lawsikho.store_cv');
     });

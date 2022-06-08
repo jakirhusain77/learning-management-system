@@ -22,7 +22,6 @@ class NotificationCommentsResource extends JsonResource
         return [
             $this->merge(
                 Arr::except(parent::toArray($request), [
-                    'created_at',
                     'updated_at',
                 ])
             ),
@@ -38,7 +37,7 @@ class NotificationCommentsResource extends JsonResource
             'admin_name' => $this->user->full_name,
             'student_id' => $this->student->id,
             'student_name' => $this->student->full_name,
-            'sub_comments' => app(StudentNotificationsController::class)->getAllComments($this->notification_id, $this->id),            
+            'sub_comments' => app(StudentNotificationsController::class)->getSubComments($this->notification_id, $this->id),            
             'updated_at' => null,
             'user_type' => "admin",
            

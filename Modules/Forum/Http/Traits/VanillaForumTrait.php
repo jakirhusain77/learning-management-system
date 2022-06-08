@@ -33,7 +33,8 @@ trait VanillaForumTrait
         $method,
         $token,
         array $data = []
-    ): PromiseInterface|Response {
+    ): PromiseInterface|Response
+    {
         if ($method === 'get') {
             return Http::withToken($token)->get(
                 env('VANILLA_FORUM_URL') . $url
@@ -46,8 +47,16 @@ trait VanillaForumTrait
                 $data
             );
         }
+
         if ($method === 'patch') {
             return Http::withToken($token)->patch(
+                env('VANILLA_FORUM_URL') . $url,
+                $data
+            );
+        }
+
+        if ($method === 'delete') {
+            return Http::withToken($token)->delete(
                 env('VANILLA_FORUM_URL') . $url,
                 $data
             );
@@ -57,6 +66,20 @@ trait VanillaForumTrait
             env('VANILLA_FORUM_URL') . $url,
             $data
         );
+    }
+
+    /**
+     * @param $userForumId
+     * @param $token
+     * @return array|mixed
+     */
+    public function getUserDiscussions($userForumId, $token): mixed
+    {
+        return $this->request(
+            "/discussions?insertUserID={$userForumId}&sort=-dateInserted&limit=500",
+            'get',
+            $token
+        )->json();
     }
 
     /**
@@ -112,6 +135,30 @@ trait VanillaForumTrait
     }
 
     /**
+     * @param $query
+     * @param $token
+     * @return array|mixed
+     */
+    public function searchDiscussion($query, $token): mixed
+    {
+        return $this->request(
+            "/discussions/search?query={$query}",
+            'get',
+            $token
+        )->json();
+    }
+
+    /**
+     * @param $query
+     * @param $token
+     * @return array|mixed
+     */
+    public function completeSearch($query, $token): mixed
+    {
+        return $this->request("/search?query={$query}", 'get', $token)->json();
+    }
+
+    /**
      * @param $discussionId
      * @param $token
      * @return array|mixed
@@ -151,7 +198,8 @@ trait VanillaForumTrait
         $categoryId,
         $body,
         $token
-    ): mixed {
+    ): mixed
+    {
         return $this->request('/drafts', 'post', $token, [
             'attributes' => [
                 'body' => $body,
@@ -171,8 +219,84 @@ trait VanillaForumTrait
     }
 
     /**
+     * @param $title
+     * @param $categoryId
+     * @param $body
+     * @param $token
+     * @return array|mixed
+     */
+    public function postDiscussion($title, $categoryId, $body, $token): mixed
+    {
+        return $this->request('/discussions', 'post', $token, [
+            'body' => $body,
+            'categoryID' => $categoryId,
+            'closed' => false,
+            'format' => 'markdown',
+            'groupID' => 0,
+            'name' => $title,
+            'pinLocation' => 'category',
+            'pinned' => true,
+            'sink' => true,
+            'resolved' => true
+        ])->json();
+    }
+
+    /**
+     * @param $title
+     * @param $categoryId
+     * @param $body
+     * @param $discussionId
+     * @param $token
+     * @return array|mixed
+     */
+    public function editDiscussion(
+        $title,
+        $categoryId,
+        $body,
+        $discussionId,
+        $token
+    ): mixed
+    {
+        return $this->request("/discussions/{$discussionId}", 'post', $token, [
+            'body' => $body,
+            'categoryID' => $categoryId,
+            'closed' => false,
+            'format' => 'markdown',
+            'groupID' => 0,
+            'name' => $title,
+            'pinLocation' => 'category',
+            'pinned' => true,
+            'sink' => true,
+            'resolved' => true
+        ])->json();
+    }
+
+    /**
+     * @param $discussionId
+     * @param $token
+     * @return array|mixed
+     */
+    public function deleteDiscussion($discussionId, $token): mixed
+    {
+        return $this->request(
+            "/discussions/{$discussionId}",
+            'delete',
+            $token
+        )->json();
+    }
+
+    /**
      * Vanilla Forums Category Methods
      */
+
+    /**
+     * @param $token
+     * @return array|mixed
+     */
+    public function allCategories($token): mixed
+    {
+        return $this->request('/categories', 'get', $token)->json();
+    }
 
     /**
      * @param $categoryId
@@ -184,6 +308,81 @@ trait VanillaForumTrait
         return $this->request(
             "/categories/{$categoryId}",
             'get',
+            $token
+        )->json();
+    }
+
+    /**
+     * @param $parentCategoryId
+     * @param $token
+     * @return array|mixed
+     */
+    public function getSubCategories($parentCategoryId, $token): mixed
+    {
+        return $this->request(
+            "/categories?parentCategoryID={$parentCategoryId}",
+            'get',
+            $token
+        )->json();
+    }
+
+    /**
+     * @param $categoryName
+     * @param $token
+     * @return array|mixed
+     */
+    public function getIdOfCategory($categoryName, $token): mixed
+    {
+        return $this->request(
+            "/categories/search?query={$categoryName}",
+            'get',
+            $token
+        )->json();
+    }
+
+    /**
+     * @param $token
+     * @param int $id
+     * @return array|mixed
+     */
+    public function getChildCategory($token, $id = 10): mixed
+    {
+        return $this->request(
+            "/categories?maxDepth={$id}",
+            'get',
+            $token
+        )->json();
+    }
+
+    /**
+     * @param $categoryId
+     * @param $token
+     * @return array|mixed
+     */
+    public function getDiscussionByCategory($categoryId, $token): mixed
+    {
+        // /discussions?categoryID=
+        return $this->request(
+            "/discussions?categoryID={$categoryId}",
+            'get',
+            $token
+        )->json();
+    }
+
+    public function getMatchTags($discussionID, $token)
+    {
+        return $this->request(
+            "/discussions/{$discussionID}/tags?",
+            'post',
+            $token
+        )->json();
+    }
+
+    public function getDiscussionsByTag($tagID, $token)
+    {
+        return $this->request(
+            "/discussions?tagID={$tagID}",
+            'post',
             $token
         )->json();
     }
@@ -206,6 +405,20 @@ trait VanillaForumTrait
             'discussionID' => $discussionID,
             'format' => $format
         ])->json();
+    }
+
+    /**
+     * @param $commentID
+     * @param $token
+     * @return array|mixed
+     */
+    public function deleteComment($commentID, $token): mixed
+    {
+        return $this->request(
+            "/comments/{$commentID}",
+            'delete',
+            $token
+        )->json();
     }
 
     /**
@@ -240,12 +453,82 @@ trait VanillaForumTrait
         $discussionID,
         $token,
         $format
-    ): mixed {
+    ): mixed
+    {
         return $this->request("/comments/{$commentId}", 'patch', $token, [
             'body' => $body,
             'discussionID' => $discussionID,
             'format' => $format
         ])->json();
+    }
+
+    /**
+     * Vanilla Forum Tag Methods
+     */
+
+    /**
+     * @param $tags
+     * @param $discussionID
+     * @param $token
+     * @return array|mixed
+     */
+    public function addTagToDiscussion($tags, $discussionID, $token): mixed
+    {
+        return $this->request(
+            "/discussions/{$discussionID}/tags",
+            'post',
+            $token,
+            [
+                'tagIDs' => $tags,
+                'urlcodes' => ['http://172.105.51.246/post/discussion']
+            ]
+        )->json();
+    }
+
+    /**
+     * Vanilla Forum Drafts Methods
+     */
+
+    /**
+     * @param $token
+     * @return array|mixed
+     */
+    public function getAllDrafts($token): mixed
+    {
+        return $this->request('/drafts', 'get', $token)->json();
+    }
+
+    /**
+     * @param $draftId
+     * @param $token
+     * @return array|mixed
+     */
+    public function deleteDrafts($draftId, $token): mixed
+    {
+        return $this->request("/drafts/{$draftId}", 'delete', $token)->json();
+    }
+
+    /**
+     * Vanilla Forum Tags Methods
+     */
+
+    /**
+     * @param $token
+     * @return array|mixed
+     */
+    public function getAllTags($token): mixed
+    {
+        return $this->request('/tags', 'get', $token)->json();
+    }
+
+    /**
+     * @param $tagID
+     * @param $token
+     * @return array|mixed
+     */
+    public function getTag($tagID, $token): mixed
+    {
+        return $this->request("/tags/{$tagID}", 'get', $token)->json();
     }
 
     /**

@@ -21,8 +21,14 @@ class NotificationResource extends JsonResource
         return [
             $this->merge(
                 Arr::except(parent::toArray($request), [
-                    'updated_at'
+                    'updated_at',
+                    'created_at',
+                    'sent_at'
                 ])
+            ),
+            'sent_at' => date(
+                'Y-m-d h:i:s a', 
+                strtotime($this->sent_at)
             ),
             'category' => $this->category->only('title'),
             'tags' => $this->tags->map(function($tag){

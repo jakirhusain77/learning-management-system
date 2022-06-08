@@ -32,36 +32,74 @@ trait EnrollmentTrait
         StoreEnrollmentRequest $request,
         $student
     ): Model {
-        if ($request->has('batch_id')) {
-            $enrollment = $this->enrollmentRepo->create([
+        if (is_array($request->course_id)) {
+            for ($i = 0; $i < count($request->course_id); $i++) {
+                if ($request->has('batch_id')) {
+                    $enrollment = $this->enrollmentRepo->create([
+                        'course_id' => $request['course_id'][$i],
+                        'reference_package' =>
+                            $request['reference_package'] ?? null,
+                        'bootcamp_name' => $request['bootcamp_name'] ?? null,
+                        'batch_id' => $request['batch_id'],
+                        'student_id' => $student->id,
+                        'status' => Enrollment::ACTIVE,
+                        'is_certified' => Enrollment::NOT_CERTIFIED,
+                        'created_by' => $request['created_by']
+                    ]);
+                    $this->enrollmentRepo->update($enrollment->id, [
+                        'batch_id' => $request['batch_id'],
+                        'enrollment_code' => $this->generateEnrollmentCodeForCourse(
+                            $enrollment->id,
+                            $request['course_id'][$i],
+                            $request['batch_id']
+                        )
+                    ]);
+                    return $enrollment;
+                }
+                return $this->enrollmentRepo->create([
+                    'course_id' => $request['course_id'][$i],
+                    'reference_package' =>
+                        $request['reference_package'] ?? null,
+                    'bootcamp_name' => $request['bootcamp_name'] ?? null,
+                    'student_id' => $student->id,
+                    'status' => Enrollment::ACTIVE,
+                    'is_certified' => Enrollment::NOT_CERTIFIED,
+                    'created_by' => $request['created_by']
+                ]);
+            }
+        } else {
+            if ($request->has('batch_id')) {
+                $enrollment = $this->enrollmentRepo->create([
+                    'course_id' => $request['course_id'],
+                    'reference_package' =>
+                        $request['reference_package'] ?? null,
+                    'bootcamp_name' => $request['bootcamp_name'] ?? null,
+                    'batch_id' => $request['batch_id'],
+                    'student_id' => $student->id,
+                    'status' => Enrollment::ACTIVE,
+                    'is_certified' => Enrollment::NOT_CERTIFIED,
+                    'created_by' => $request['created_by']
+                ]);
+                $this->enrollmentRepo->update($enrollment->id, [
+                    'batch_id' => $request['batch_id'],
+                    'enrollment_code' => $this->generateEnrollmentCodeForCourse(
+                        $enrollment->id,
+                        $request['course_id'],
+                        $request['batch_id']
+                    )
+                ]);
+                return $enrollment;
+            }
+            return $this->enrollmentRepo->create([
                 'course_id' => $request['course_id'],
                 'reference_package' => $request['reference_package'] ?? null,
                 'bootcamp_name' => $request['bootcamp_name'] ?? null,
-                'batch_id' => $request['batch_id'],
                 'student_id' => $student->id,
                 'status' => Enrollment::ACTIVE,
                 'is_certified' => Enrollment::NOT_CERTIFIED,
                 'created_by' => $request['created_by']
             ]);
-            $this->enrollmentRepo->update($enrollment->id, [
-                'batch_id' => $request['batch_id'],
-                'enrollment_code' => $this->generateEnrollmentCodeForCourse(
-                    $enrollment->id,
-                    $request['course_id'],
-                    $request['batch_id']
-                )
-            ]);
-            return $enrollment;
         }
-        return $this->enrollmentRepo->create([
-            'course_id' => $request['course_id'],
-            'reference_package' => $request['reference_package'] ?? null,
-            'bootcamp_name' => $request['bootcamp_name'] ?? null,
-            'student_id' => $student->id,
-            'status' => Enrollment::ACTIVE,
-            'is_certified' => Enrollment::NOT_CERTIFIED,
-            'created_by' => $request['created_by']
-        ]);
     }
 
     /**
@@ -282,9 +320,8 @@ trait EnrollmentTrait
      * @param int $enrollmentId
      * @return string
      */
-    protected function generateEnrollmentCodeForPackage(
-        int $enrollmentId
-    ): string {
+    public function generateEnrollmentCodeForPackage(int $enrollmentId): string
+    {
         return 'LS/BWAP/' . $enrollmentId;
     }
 

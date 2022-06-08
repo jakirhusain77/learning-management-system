@@ -18,19 +18,17 @@ if(!function_exists('create_notification')){
     function create_notification(
         string $title,
         string $content,
+        $class_id,
         User $user
     )
     {
         $student_details = Student::query()
                         ->whereRelation('classParticipants',
-                            fn(Builder $builder) => $builder->whereRelation(
-                                'classOccurranceDate',
                                 fn(Builder $builder) => $builder->whereRelation(
                                     'classes',                            
                                     'id',
-                                    12
+                                    $class_id
                                 )
-                            )
                         )
                         ->get(['id','full_name','email']);
 

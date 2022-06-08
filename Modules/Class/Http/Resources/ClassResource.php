@@ -6,6 +6,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Modules\Class\Entities\ZoomUsers;
+use Modules\Class\Http\Controllers\ClassController;
 use Modules\ClassCSAT\Http\Controllers\ClassCSATController;
 
 class ClassResource extends JsonResource
@@ -28,7 +29,8 @@ class ClassResource extends JsonResource
             'zoom_account_details' => ZoomUsers::query()->where('id',$this->zoom_account)->get(['first_name','last_name','email']),
             "occurrence" => $this->classOccurranceDate,
             "course" =>app(ClassCSATController::class)->getCourseBatch($this->classCourse),
-            "packages" => ClassPackageResource::collection($this->classPackage),
+            // "packages" => ClassPackageResource::collection($this->classPackage),
+            "packages" => app(ClassController::class)->getPackage($this->classPackage),
             "expert" => ClassExpertResource::collection($this->classExpert),
             "host" => ClassHostResource::collection($this->classHost),
             "topic_and_type" => ClassTopicAndTypeResource::collection($this->classTopicAndType),
