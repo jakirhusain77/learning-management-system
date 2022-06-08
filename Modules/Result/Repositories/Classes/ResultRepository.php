@@ -83,8 +83,14 @@ class ResultRepository extends BaseRepository implements
     {
         return $this->model
             ::query()
-            ->where('status', '!=', Result::RESUBMIT)
-            ->where('status', '!=', Result::DEACTIVE)
+            ->where(function ($query) {
+                    $query->where('status', '!=', Result::RESUBMIT)
+                        ->where('status', '!=', Result::DEACTIVE);
+            }) 
+            ->orWhere(function ($query) {
+                $query->where('status', '!=', Result::DEACTIVE)
+                    ->where('plagiarism_result', '>=', 40);
+            }) 
             ->when(
                 !is_null(request('evaluator')),
                 fn(Builder $builder) => $builder->where(
