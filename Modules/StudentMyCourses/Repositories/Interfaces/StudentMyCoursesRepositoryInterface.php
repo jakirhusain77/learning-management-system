@@ -84,6 +84,7 @@ interface StudentMyCoursesRepositoryInterface
 
      /**
      * @param $student_id
+     * @param $$course_id
      * @param $package_id
      * @param array $columns
      * @param array $relations
@@ -92,6 +93,7 @@ interface StudentMyCoursesRepositoryInterface
     public function getSprcificPackageEnrollments(
         $student_id,
         $package_id,
+        $course_id,
         array $columns = ['*'],
         array $relations = [],
     ): mixed;

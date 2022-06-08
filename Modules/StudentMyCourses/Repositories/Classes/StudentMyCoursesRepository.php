@@ -173,12 +173,14 @@ class StudentMyCoursesRepository extends BaseRepository implements
     public function getSprcificPackageEnrollments(
         $student_id,
         $package_id,
+        $course_id,
         array $columns = ['*'],
         array $relations = [],
     ): mixed {
         return $this->enrollmentModel::query()
             ->where('student_id', $student_id)
             ->where('package_id', $package_id)
+            ->where('course_id', $course_id)
             ->where('status', Enrollment::ACTIVE)
             ->latest()
             ->get();

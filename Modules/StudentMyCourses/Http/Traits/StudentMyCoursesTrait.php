@@ -326,7 +326,8 @@ trait StudentMyCoursesTrait
     {
         $enrollment = $this->studentMyCoursesRepo->getSprcificPackageEnrollments(
             auth()->user()->id,
-            $package_id
+            $package_id,
+            $course_id
         );
 
         if (count($enrollment)) {
@@ -351,9 +352,9 @@ trait StudentMyCoursesTrait
                 ->where('status', Assignment::STATUS_ACTIVE)
                 ->count();
         } else {
-            $data['totalAssignment'] = $data['count'][
+            $data['totalAssignment'] = $data[
                 'totalWriAssignment'
-            ] = $data['count']['totalSubAssignment'] = 0;
+            ] = $data['totalSubAssignment'] = 0;
         }
 
         return $data;
