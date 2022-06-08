@@ -73,6 +73,7 @@ class ClassController extends Controller
         $check_data = ClassOccurranceDate::query()
                     ->whereBetween('class_start', [$start_time,$end_time])
                     ->whereBetween('class_end',[$start_time,$end_time])
+                    ->where('zoom_account',$request->zoom_account_id)
                     ->whereRelation(
                         'classes',
                         'zoom_account',
@@ -428,6 +429,7 @@ class ClassController extends Controller
         $check_data = ClassOccurranceDate::query()
                     ->whereBetween('class_start', [$start_time,$end_time])
                     ->whereBetween('class_end',[$start_time,$end_time])
+                    ->where('zoom_account',$class->zoom_account)
                     ->where('class_id','!=',$class->id)
                     ->whereRelation(
                         'classes',
@@ -445,6 +447,8 @@ class ClassController extends Controller
                 statusCode: 403
             );
         }
+
+        
 
         $classes = DB::transaction(function () use ($class, $request,$courses,$batch_ids,$package) {
             $meeting = \Zoom::meeting()->find($class->zoom_id);
@@ -576,11 +580,11 @@ class ClassController extends Controller
 
                 }
           } else {
-              $class_end = date('Y-m-d H:i:s', strtotime($update_class['start_time']. ' +'.$update_class['duration'].' minutes'));
+              $class_end = date('Y-m-d H:i:s', strtotime($this->__toISTFormat($update_class['start_time']). ' +'.$update_class['duration'].' minutes'));
 
               $occurrence = new ClassOccurranceDate();
               $occurrence->class_id = $class->id;
-              $occurrence->class_start = $update_class['start_time'];
+              $occurrence->class_start = $this->__toISTFormat($update_class['start_time']);
               $occurrence->class_end = $class_end;
               $occurrence->uuid = $update_class['uuid'];
               $occurrence->csat_link = "http://lsap.lawsikho.in/class-csat/".base64_encode($class->id);
@@ -601,7 +605,7 @@ class ClassController extends Controller
                             $participants->zoom_user_id = $class->zoom_account;
                             $participants->class_id = $class->id;
                             $participants->zoom_meetng_id = $update_class['id'];
-                            $participants->classDate =  $update_class['start_time'];
+                            $participants->classDate =  $this->__toISTFormat($update_class['start_time']);
                             $participants->zoom_user_id = $class->zoom_account;
                             $participants->save();
                         }                        
@@ -622,7 +626,7 @@ class ClassController extends Controller
                         $participants->zoom_user_id = $class->zoom_account;
                         $participants->class_id = $class->id;
                         $participants->zoom_meetng_id = $update_class['id'];
-                        $participants->classDate =  $update_class['start_time'];
+                        $participants->classDate =  $this->__toISTFormat($update_class['start_time']);
                         $participants->zoom_user_id = $class->zoom_account;
                         $participants->save();
                     }
@@ -736,10 +740,10 @@ class ClassController extends Controller
     public function show(Classes $class)
     {
         if(request('date')){
-            // $occurrenceData = ClassOccurranceDate::query()
-            //                     ->where('class_id',$class->id)
-            //                     ->where('class_start',date('Y-m-d H:i:s',strtotime(request('date'))))
-            //                     ->first('id');
+            $occurrenceData = ClassOccurranceDate::query()
+                                ->where('class_id',$class->id)
+                                ->where('class_start',date('Y-m-d H:i:s',strtotime(request('date'))))
+                                ->first('id');
             if($occurrenceData){
                 return ClassParticipantsResource::collection($this->classRepo->allClassDetailsWithSearch($class->id,date('Y-m-d H:i:s',strtotime(request('date')))))->additional([
                     "meta" => [
