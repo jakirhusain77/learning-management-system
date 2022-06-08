@@ -45,6 +45,7 @@ class StudentAssignmentResource extends JsonResource
             'oldPlagRecord' => $this->getOldPlagRecord($this->id,$this->enrollment->student_id) , //Not Found in new database (Plag_history_table)
             'plagVal' => $this->getDataFromResultsTable($this->id,'plagVal') ,
             'plag_link' => $this->getDataFromResultsTable($this->id,'plag_link') ,
+            'feedback' => $this->getDataFromResultsTable($this->id,'feedback'),
             'plagreq' => ($this->assignment->plagiarism) ? 'Y' : 'N',
             'rating_id' => $this->getReason($this->id,$this->enrollment->student_id),
 
@@ -127,6 +128,14 @@ class StudentAssignmentResource extends JsonResource
                 break;
             }
             return ($datas == 0) ? 'N' : 'Y';
+        }
+
+        if($string == "feedback"){
+            foreach($data as $val){
+                $datas= $val['resubmission_feedback'];
+                break;
+            }
+            return $datas ?? null;
         }
 
 
