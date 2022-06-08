@@ -25,7 +25,7 @@ class NotificationTagFactory extends Factory
     {
         return [
             'notification_id' => Notification::factory(),
-            'tag_id' => NotificationTags::factory()
+            'tag_id' => 1
         ];
     }
 }
