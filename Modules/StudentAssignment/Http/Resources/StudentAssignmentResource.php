@@ -157,6 +157,10 @@ class StudentAssignmentResource extends JsonResource
         if ($status === StudentAssignment::STATUS_SUBMITTED) {
             return 'Submitted';
         }
+
+        if ($status === StudentAssignment::STATUS_EVALUATED) {
+            return 'Evaluated';
+        }
         if (
             $submitCounter === 0 &&
             now()->gt(Carbon::make($submission_last_date))
