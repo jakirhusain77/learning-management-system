@@ -338,7 +338,7 @@ trait StudentMyCoursesTrait
             ->where('course_id', $course_id)
             ->where('student_id', auth()->user()->id)
             ->first(['enrollment_code','id']);
-            
+
         if($string == 'code'){
             return $data['enrollment_code'] ?? null;
         } 
@@ -593,6 +593,8 @@ trait StudentMyCoursesTrait
             ];
         }
 
+        return 'Hi';
+
         $passign_criteria = json_decode(
             $studentAssignment->enrollment->passing_criteria
         );
@@ -617,14 +619,14 @@ trait StudentMyCoursesTrait
         }
         if ($countEnroll == 0 && $countPackage == 0) {
             //Store data in assignment_csat_form Table
-            $csatData = DB::transaction(function () use ($request) {
+            $csatData = DB::transaction(function () use ($request,$studentAssignment) {
                 $csat = $this->assignmentCSATFormRepo->create([
                     'student_id' => auth()->user()->id, //needs to be dynamic
-                    'enrollment_id' => $request->enrollid ?? null,
+                    'enrollment_id' => $studentAssignment->enrollment_id ?? null,
                     'assignment_id' => $request->assign_id,
                     'package_id' => $request->package_id ?? null,
-                    'course_id' => $request->course_id,
-                    'batch_id' => $request->batch_id,
+                    'course_id' => $studentAssignment->enrollment->course_id,
+                    'batch_id' => $request->batch_id ?? null,
                     'rating' => $request->rating,
                     'comment' => $request->desc ?? null
                 ]);
