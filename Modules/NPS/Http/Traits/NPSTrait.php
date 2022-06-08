@@ -219,6 +219,21 @@ trait NPSTrait
             if($i==5){
                 $color = "color:#12b95c";
             }
+            if($i==6){
+                $color = "color:#16b95c";
+            }
+            if($i==7){
+                $color = "color:#17b95c";
+            }
+            if($i==8){
+                $color = "color:#18b95c";
+            }
+            if($i==9){
+                $color = "color:#19b95c";
+            }
+            if($i==10){
+                $color = "color:#10b95c";
+            }
             else{
                 $color = "color:#12b98c";
             }
@@ -239,10 +254,10 @@ trait NPSTrait
 
         $con2 = $this->NPSFormRepository->historical_date_range();
 
-        $course = $this->NPSFormRepository->course_data();
-        return $course;
+        // $course = $this->NPSFormRepository->course_data();
+        // return $course;
 
-        $batch = $this->NPSFormRepository->batch_data();
+        // $batch = $this->NPSFormRepository->batch_data();
 
         $totalEligible = count($con1) + count($con2);
 
