@@ -26,10 +26,10 @@ class Result extends Model implements HasMedia
     public const EMAIL_SENT = 1;
     public const EMAIL_NOT_SENT = 0;
 
-    public const REASON_ONE = 1;
-    public const REASON_TWO = 2;
-    public const REASON_THREE = 3;
-    public const REASON_FOUR = 4;
+    public const REASON_ONE = 'Resubmission due to high plagiarism';
+    public const REASON_TWO = 'Resubmission due to incorrect submission by student';
+    public const REASON_THREE = 'Resubmission due to incomplete assignment';
+    public const REASON_FOUR = 'Resubmission due to low marks resubmission after evaluator feedback';
 
     protected $guarded = [];
 
