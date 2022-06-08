@@ -16,11 +16,11 @@ class DatabaseSeeder extends Seeder
         set_time_limit(300);
         $this->call([
             RolesAndPermissionsSeeder::class,
-            StateSeeder::class,
             NotificationTagsSeeder::class,
             NotificationCategorySeeder::class,
             NotificationChannelSeeder::class,
             // CountrySeeder::class,
+            // StateSeeder::class,
             // ClassSeeder::class,
             // CourseCategorySeeder::class,
             // EnrollmentQuestionSeeder::class,
