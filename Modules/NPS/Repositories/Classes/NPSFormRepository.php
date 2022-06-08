@@ -293,6 +293,7 @@ class NPSFormRepository extends BaseRepository implements
         //     $batchCond = substr($batchCond, 0, -2);
         //     $batchCond .= " )";
         // }
+        return null;
     }
 
     public function batch_data() : mixed
