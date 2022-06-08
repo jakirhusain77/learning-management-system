@@ -593,8 +593,6 @@ trait StudentMyCoursesTrait
             ];
         }
 
-        return 'Hi';
-
         $passign_criteria = json_decode(
             $studentAssignment->enrollment->passing_criteria
         );
