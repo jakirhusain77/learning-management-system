@@ -6,6 +6,7 @@ use App\Models\User;
 use Carbon\Carbon;
 use Database\Seeders\CountrySeeder;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\StateSeeder;
 use DB;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
@@ -90,6 +91,9 @@ class LiveDataMigrate extends Command
 
         //Country table Migration
         $this->countryMigration();
+
+        // State table Migration
+        $this->stateMigration();
 
         // User table Migration
         $this->migrateUser();
@@ -208,6 +212,13 @@ class LiveDataMigrate extends Command
         $this->alert('Country migration started ');
         app(DatabaseSeeder::class)->call(CountrySeeder::class);
         $this->alert('Country migration ended ');
+    }
+
+    private function stateMigration(): void
+    {
+        $this->alert('State migration started ');
+        app(DatabaseSeeder::class)->call(StateSeeder::class);
+        $this->alert('State migration ended ');
     }
 
     private function migrateUser(): void
