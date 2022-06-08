@@ -33,7 +33,61 @@ trait EnrollmentTrait
 
     public function store_enrollment_form(Request $request)
     {
-        return $request;
+        $student_id = 1;
+        $response = $request->response;
+        $data = [];
+        $number = '';
+        $number2 = '';
+        foreach($response[0] as $key => $value){
+            if(strpos($key, "resp_oth_") === false){
+                $question_number = (int)preg_replace("/resp_/", "", $key );
+                $answer_string = '';
+                $other_answer_string = null;
+                if(is_array($value)){
+                    if(in_array('Other', $value) || in_array('Others', $value)){
+                        // $key = array_search('Other', $value);
+                        $key2 = array_search('Others', $value);
+                        // unset($value[$key]);
+                        unset($value[$key2]);
+                        // array_push($data, $value);
+
+                        $answer_string = implode(",", $value);
+                        $other_answer_string = $response[0]["resp_oth_$question_number"] ?? "";
+
+                        $eqa = new EnrollmentQuestionAnswer();
+                        $eqa->user_type = "student";
+                        $eqa->student_id = $student_id;
+                        $eqa->question_id = $question_number;
+                        $eqa->answer = $answer_string;
+                        $eqa->is_other = $other_answer_string;
+                        $eqa->save();
+                      }else{
+                        $other_answer_string = $response[0]["resp_oth_$question_number"] ?? "";
+
+                        $eqa = new EnrollmentQuestionAnswer();
+                        $eqa->user_type = "student";
+                        $eqa->student_id = $student_id;
+                        $eqa->question_id = $question_number;
+                        $eqa->answer = $answer_string;
+                        $eqa->is_other = $other_answer_string;
+                        $eqa->save();
+                      }
+                } else{
+                    $number = (int)preg_replace("/resp_/", "", $key );
+                    $other_answer_string = $response[0]["resp_oth_$question_number"] ?? "";
+
+                    $eqa = new EnrollmentQuestionAnswer();
+                    $eqa->user_type = "student";
+                    $eqa->student_id = $student_id;
+                    $eqa->question_id = $question_number;
+                    $eqa->answer = $value;
+                    $eqa->is_other = $other_answer_string;
+                    $eqa->save();
+                }
+                // array_push($data, [$key=>gettype($value)]);
+            }
+        }
+        return "form submitted";
     }
 
 }

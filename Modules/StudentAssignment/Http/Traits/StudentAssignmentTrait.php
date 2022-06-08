@@ -257,8 +257,10 @@ trait StudentAssignmentTrait
         SubmitStudentAssignmentRequest $request,
         StudentAssignment $studentAssignment
     ): JsonResponse {
+
+        $pragData = $studentAssignment->results()->latest()->first('plagiarism_result');
         if (
-            $studentAssignment->status === StudentAssignment::STATUS_SUBMITTED
+            $studentAssignment->status === StudentAssignment::STATUS_SUBMITTED && $pragData['plagiarism_result'] < 40
         ) {
             return apiResponse(
                 [],
@@ -345,7 +347,7 @@ trait StudentAssignmentTrait
                             'unicheck_file_details' => $unicheck_file_details,
                             'unicheck_check_details' => $unicheck_check_details,
                             'is_email_sent' => 0,
-                            'status' => Result::ACTIVE,
+                            // 'status' => Result::ACTIVE,
                             'evaluator_id' =>
                                 $studentAssignment->enrollment->course[
                                     'default_evaluator_id'
@@ -353,6 +355,12 @@ trait StudentAssignmentTrait
                             'bootcamp_id' =>
                                 $studentAssignment->enrollment['bootcamp_id']
                         ];
+
+                        if($pragPer && $pragPer >= 40 ){
+                            $postArr1['status'] = Result::RESUBMIT;
+                        } else {
+                            $postArr1['status'] = Result::ACTIVE;
+                        }
 
                         $result = $this->resultRepo->create($postArr1);
 
@@ -461,11 +469,17 @@ trait StudentAssignmentTrait
                     }
 
                     $arrUpdateAssignment = [
-                        'status' => StudentAssignment::STATUS_SUBMITTED,
                         'submit_counter' =>
                             $studentAssignment->submit_counter - 1,
                         'updated_at' => date('Y-m-d H:i:s')
                     ];
+
+                    if($pragPer && $pragPer >= 40 ){
+                        $arrUpdateAssignment['status'] = StudentAssignment::STATUS_RESUBMITTED;
+                    } else {
+                        $arrUpdateAssignment['status'] = StudentAssignment::STATUS_SUBMITTED;
+                    }
+
                     $this->studentAssignmentRepo->update(
                         $studentAssignment->id,
                         $arrUpdateAssignment
@@ -551,10 +565,12 @@ trait StudentAssignmentTrait
                 'resubmission_feedback' => $request['feedback']
             ]);
 
-            return $studentAssignment->update([
-                'status' => StudentAssignment::STATUS_ACTIVE,
-                // 'submit_counter' => $studentAssignment->submit_counter + 1
-            ]);
+            $updateArr ['status'] = StudentAssignment::STATUS_ACTIVE;
+
+            if($studentAssignment->submit_counter <= 3 ) {
+                $updateArr['submit_counter'] =  $studentAssignment->submit_counter + 1 ;
+            }
+            return $studentAssignment->update($updateArr);
         });
 
         return $resubmitData
