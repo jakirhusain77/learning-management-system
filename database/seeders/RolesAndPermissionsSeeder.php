@@ -161,53 +161,93 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $permission5->id
         ]);
-        $permission6 = Permission::create([ // enrollments
+        $enrollments = Permission::create([ // enrollments
             'name' => 'enrollments',
             'guard_name' => 'sanctum'
         ]);
         Permission::create([
             'name' => 'enrollments.index',
             'guard_name' => 'sanctum',
-            'parent_id' => $permission6->id
+            'parent_id' => $enrollments->id
         ]);
         Permission::create([
             'name' => 'enrollments.store',
             'guard_name' => 'sanctum',
-            'parent_id' => $permission6->id
+            'parent_id' => $enrollments->id
         ]);
         Permission::create([
             'name' => 'enrollments.update',
             'guard_name' => 'sanctum',
-            'parent_id' => $permission6->id
+            'parent_id' => $enrollments->id
         ]);
         Permission::create([
             'name' => 'enrollments.delete',
             'guard_name' => 'sanctum',
-            'parent_id' => $permission6->id
+            'parent_id' => $enrollments->id
         ]);
-        $permission7 = Permission::create([ // classes
+        Permission::create([
+            'name' => 'enrollments.enrollment-csv',
+            'guard_name' => 'sanctum',
+            'parent_id' => $enrollments->id
+        ]);
+        Permission::create([
+            'name' => 'enrollments.assignment-csv',
+            'guard_name' => 'sanctum',
+            'parent_id' => $enrollments->id
+        ]);
+        Permission::create([
+            'name' => 'enrollments.active-enrollment',
+            'guard_name' => 'sanctum',
+            'parent_id' => $enrollments->id
+        ]);
+        Permission::create([
+            'name' => 'enrollments.deactive-enrollment',
+            'guard_name' => 'sanctum',
+            'parent_id' => $enrollments->id
+        ]);
+        Permission::create([
+            'name' => 'enrollments.add-certification',
+            'guard_name' => 'sanctum',
+            'parent_id' => $enrollments->id
+        ]);
+        Permission::create([
+            'name' => 'enrollments.remove-certification',
+            'guard_name' => 'sanctum',
+            'parent_id' => $enrollments->id
+        ]);
+        Permission::create([
+            'name' => 'enrollments.add-assignment',
+            'guard_name' => 'sanctum',
+            'parent_id' => $enrollments->id
+        ]);
+        Permission::create([
+            'name' => 'enrollments.add-multiple-student-batch',
+            'guard_name' => 'sanctum',
+            'parent_id' => $enrollments->id
+        ]);
+        $classes = Permission::create([ // classes
             'name' => 'classes',
             'guard_name' => 'sanctum'
         ]);
         Permission::create([
             'name' => 'classes.index',
             'guard_name' => 'sanctum',
-            'parent_id' => $permission7->id
+            'parent_id' => $classes->id
         ]);
         Permission::create([
             'name' => 'classes.store',
             'guard_name' => 'sanctum',
-            'parent_id' => $permission7->id
+            'parent_id' => $classes->id
         ]);
         Permission::create([
             'name' => 'classes.update',
             'guard_name' => 'sanctum',
-            'parent_id' => $permission7->id
+            'parent_id' => $classes->id
         ]);
         Permission::create([
             'name' => 'classes.delete',
             'guard_name' => 'sanctum',
-            'parent_id' => $permission7->id
+            'parent_id' => $classes->id
         ]);
         $dashboard = Permission::create([ // dashboard
             'name' => 'dashboard',
@@ -238,7 +278,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'parent_id' => $assignments->id
         ]);
         Permission::create([
-            'name' => 'assignments.re-submit',
+            'name' => 'assignments.submit',
             'guard_name' => 'sanctum',
             'parent_id' => $assignments->id
         ]);
