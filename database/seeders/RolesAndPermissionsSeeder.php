@@ -60,6 +60,21 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $permission1->id
         ]);
+        Permission::create([
+            'name' => 'courses.course-criteria',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission1->id
+        ]);
+        Permission::create([
+            'name' => 'courses.faq.store',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission1->id
+        ]);
+        Permission::create([
+            'name' => 'courses.faq.store',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission1->id
+        ]);
         $permission2 = Permission::create([ // course-category
             'name' => 'course-category',
             'guard_name' => 'sanctum'
