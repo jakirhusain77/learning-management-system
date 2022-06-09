@@ -178,7 +178,7 @@ class StudentResultResource extends JsonResource
 
     private function getMultiScore($results = null)
     {
-        $data = null;
+        $data = [];
 
         if ($results != null) {
             foreach ($results as $val) {
