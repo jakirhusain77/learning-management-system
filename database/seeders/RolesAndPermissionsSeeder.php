@@ -424,7 +424,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'parent_id' => $topic->id
         ]);
         Permission::create([
-            'name' => 'topic.update',
+            'name' => 'topic.store',
             'guard_name' => 'sanctum',
             'parent_id' => $topic->id
         ]);
