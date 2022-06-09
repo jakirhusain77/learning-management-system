@@ -1,8 +1,9 @@
 <?php
 
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+use Modules\CourseCategory\Entities\CourseCategory;
 
 class CreateCourseCategoriesTable extends Migration
 {
@@ -18,6 +19,7 @@ class CreateCourseCategoriesTable extends Migration
             $table->integer('parent_id')->nullable();
             $table->string('category_name')->unique();
             $table->boolean('status')->default(false);
+            $table->string('type')->default(CourseCategory::TYPE_BOOTCAMP);
             $table
                 ->foreignId('created_by')
                 ->constrained('users', 'id')
