@@ -59,7 +59,7 @@ class StudentResultPreviewResource extends JsonResource
             'feedback_file_name' => $this->feedback_file_original_name,
             'muScore' => $this->getMultiScore($this->resultExerciseScores),
             'org_feedback_file_name' => $this->feedback_file_original_name,
-            'pagreq_in_per' => "3.41" //static Need Unicheck
+            'pagreq_in_per' => $this->plagiarism_result
         ];
     }
 
