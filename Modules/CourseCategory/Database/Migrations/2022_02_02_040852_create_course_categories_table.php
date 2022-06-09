@@ -19,7 +19,7 @@ class CreateCourseCategoriesTable extends Migration
             $table->integer('parent_id')->nullable();
             $table->string('category_name')->unique();
             $table->boolean('status')->default(false);
-            $table->string('type')->default(CourseCategory::TYPE_BOOTCAMP);
+            $table->string('type')->default(CourseCategory::TYPE_COURSE);
             $table
                 ->foreignId('created_by')
                 ->constrained('users', 'id')
