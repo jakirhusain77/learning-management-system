@@ -452,6 +452,11 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $assignment_library->id
         ]);
+        Permission::create([
+            'name' => 'assignment-library.assignments.delete',
+            'guard_name' => 'sanctum',
+            'parent_id' => $assignment_library->id
+        ]);
         $assignment_sending_reports = Permission::create([ // assignment_sending_reports
             'name' => 'assignment-sending-reports',
             'guard_name' => 'sanctum'
