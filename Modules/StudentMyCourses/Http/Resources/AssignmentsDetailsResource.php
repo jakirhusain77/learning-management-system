@@ -94,7 +94,18 @@ class AssignmentsDetailsResource extends JsonResource
             ->where('status',Result::RESUBMIT)
             ->first('reason');
         if($datas != null){
-            return $datas['reason'];
+            if($datas['reason'] == Result::REASON_ONE){
+                return 1;
+            }
+            if($datas['reason'] == Result::REASON_TWO){
+                return 2;
+            }
+            if($datas['reason'] == Result::REASON_THREE){
+                return 3;
+            }
+            if($datas['reason'] == Result::REASON_FOUR){
+                return 4;
+            }
         }
 
         return null;

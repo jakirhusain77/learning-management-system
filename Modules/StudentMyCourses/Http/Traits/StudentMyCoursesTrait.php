@@ -722,6 +722,11 @@ trait StudentMyCoursesTrait
                             'bootcamp_id' =>
                                 $studentAssignment->enrollment['bootcamp_id']
                         ];
+                        if($pragPer && $pragPer >= 40 ){
+                            $postArr1['status'] = Result::RESUBMIT;
+                        } else {
+                            $postArr1['status'] = Result::ACTIVE;
+                        }
 
                         $result = $this->resultRepo->create($postArr1);
 
