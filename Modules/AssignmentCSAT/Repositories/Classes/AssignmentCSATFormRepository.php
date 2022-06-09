@@ -76,7 +76,7 @@ class AssignmentCSATFormRepository extends BaseRepository implements
                 ::query()
                 ->where('student_id', $student_id)
                 ->where('assignment_id', $assignment_id)
-                ->where('package_id', $enrollment_id)
+                ->where('package_id_', $enrollment_id)
                 ->count();
         }
     }

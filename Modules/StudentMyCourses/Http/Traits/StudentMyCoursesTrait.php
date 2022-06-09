@@ -582,16 +582,19 @@ trait StudentMyCoursesTrait
         Request $request,
         StudentAssignment $studentAssignment
     ) {
-
-        $pragData = $studentAssignment->results()->latest()->first('plagiarism_result');
-        if (
-            $studentAssignment->status === StudentAssignment::STATUS_SUBMITTED && $pragData['plagiarism_result'] < 40
-        ) {
-            return [
-                'error' => 'Can not submit an already submitted assignment',
-                'status' => 1
-            ];
-        }
+        
+        // $pragData = $studentAssignment->results()->latest()->first('plagiarism_result');
+        // if(!$pragData){
+        //     $pragData['plagiarism_result'] = null;
+        // }
+        // if (
+        //     $studentAssignment->status === StudentAssignment::STATUS_SUBMITTED && $pragData['plagiarism_result'] < 40
+        // ) {
+        //     return [
+        //         'error' => 'Can not submit an already submitted assignment',
+        //         'status' => 1
+        //     ];
+        // }
 
         $passign_criteria = json_decode(
             $studentAssignment->enrollment->passing_criteria
@@ -606,6 +609,7 @@ trait StudentMyCoursesTrait
                 $studentAssignment->enrollment_id
             );
         }
+
         //Checking If CSAT already exists using 'package_id'
         if ($studentAssignment->enrollment->package_id) {
             $countPackage = $this->assignmentCSATFormRepo->checkIfDuplicate(
@@ -615,6 +619,9 @@ trait StudentMyCoursesTrait
                 $studentAssignment->enrollment->package_id
             );
         }
+
+        return "$countEnroll.':::::'.$countPackage.";
+
         if ($countEnroll == 0 && $countPackage == 0) {
             //Store data in assignment_csat_form Table
             $csatData = DB::transaction(function () use ($request,$studentAssignment) {
@@ -637,6 +644,9 @@ trait StudentMyCoursesTrait
                 }
             });
         }
+
+       
+
         if ($_FILES['uploadfile']['name'] != '') {
             if ($_FILES['uploadfile']['size'] > 10000000) {
                 $status = 1;
