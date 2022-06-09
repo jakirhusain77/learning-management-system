@@ -410,6 +410,11 @@ class RolesAndPermissionsSeeder extends Seeder
             'parent_id' => $bootcamp_writing_course->id
         ]);
         Permission::create([
+            'name' => 'bootcamp-writing-course.bootcamp-criteria.delete',
+            'guard_name' => 'sanctum',
+            'parent_id' => $bootcamp_writing_course->id
+        ]);
+        Permission::create([
             'name' => 'bootcamp-writing-course.view-assignment',
             'guard_name' => 'sanctum',
             'parent_id' => $bootcamp_writing_course->id
