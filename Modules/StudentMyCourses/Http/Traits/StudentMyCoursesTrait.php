@@ -874,7 +874,7 @@ trait StudentMyCoursesTrait
 
     public function getResultPreview($assignment_id)
     {
-        $data = StudentResultPreviewResource::collection(
+        $data = StudentResultPreviewResource::make(
             $this->studentMyCoursesRepo->getResultPreview(
                 auth()->user()->id,
                 $assignment_id
@@ -887,13 +887,13 @@ trait StudentMyCoursesTrait
             'data' => $data
         ];
 
-        if (count($data) <= 0) {
-            $res = [
-                'status' => 1,
-                'data' => [],
-                'error' => 'Assignments not found'
-            ];
-        }
+        // if (count($data) <= 0) {
+        //     $res = [
+        //         'status' => 1,
+        //         'data' => [],
+        //         'error' => 'Assignments not found'
+        //     ];
+        // }
         return $res;
     }
 }
