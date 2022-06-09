@@ -17,6 +17,8 @@ class CourseCategory extends Model
 {
     use HasFactory, SoftDeletes;
 
+    public const TYPE_BOOTCAMP = 'Bootcamp';
+    public const TYPE_COURSE = 'Course';
     protected $guarded = [];
 
     protected static function newFactory()

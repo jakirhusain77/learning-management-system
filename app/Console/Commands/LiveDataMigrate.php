@@ -320,6 +320,7 @@ class LiveDataMigrate extends Command
     private function createCategory(mixed $category): void
     {
         CourseCategory::query()->create([
+            'id' => $category->id,
             'parent_id' => $category->id_parent,
             'category_name' => $category->category_name,
             'status' => $this->checkCourseCategoryStatus(
