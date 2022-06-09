@@ -494,6 +494,16 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $performances->id
         ]);
+        Permission::create([
+            'name' => 'performances.course-wise-performance',
+            'guard_name' => 'sanctum',
+            'parent_id' => $performances->id
+        ]);
+        Permission::create([
+            'name' => 'performances.batch-wise-performance',
+            'guard_name' => 'sanctum',
+            'parent_id' => $performances->id
+        ]);
         $course_completion_master = Permission::create([ // course_completion_master
             'name' => 'course-completion-master',
             'guard_name' => 'sanctum'
