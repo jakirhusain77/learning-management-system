@@ -161,6 +161,16 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $permission5->id
         ]);
+        Permission::create([
+            'name' => 'students.active',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission5->id
+        ]);
+        Permission::create([
+            'name' => 'students.deactive',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission5->id
+        ]);
         $enrollments = Permission::create([ // enrollments
             'name' => 'enrollments',
             'guard_name' => 'sanctum'
@@ -308,6 +318,11 @@ class RolesAndPermissionsSeeder extends Seeder
         ]);
         Permission::create([
             'name' => 'results.add-feature-assignments',
+            'guard_name' => 'sanctum',
+            'parent_id' => $results->id
+        ]);
+        Permission::create([
+            'name' => 'results.remove-feature-assignments',
             'guard_name' => 'sanctum',
             'parent_id' => $results->id
         ]);
