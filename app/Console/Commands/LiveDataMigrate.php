@@ -294,13 +294,7 @@ class LiveDataMigrate extends Command
         $this->alert('Course Category Started ');
 
         $courseCategories = DB::connection('staging')->table('tbl_course_category')->orderBy('id')->cursor();
-
-        CourseCategory::query()->create([
-            'parent_id' => null,
-            'category_name' => 'Bootcamp Written Assignment',
-            'status' => 1,
-            'created_by' => 1
-        ]);
+        
         foreach ($courseCategories as $category) {
             try {
                 $this->createCategory($category);

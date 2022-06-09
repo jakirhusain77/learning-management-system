@@ -15,16 +15,14 @@ class EnrollmentCSVReport extends Model implements HasMedia
     use HasFactory;
     use InteractsWithMedia;
 
-    protected $fillable = [];
-
     protected $table = 'enrollment_csv_report';
-    
+
     protected static function newFactory()
     {
         return EnrollmentCSVReportFactory::new();
     }
 
-     /**
+    /**
      * @return BelongsTo
      */
     public function user(): BelongsTo
