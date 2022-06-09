@@ -73,7 +73,6 @@ class ClassController extends Controller
         $check_data = ClassOccurranceDate::query()
                     ->whereBetween('class_start', [$start_time,$end_time])
                     ->whereBetween('class_end',[$start_time,$end_time])
-                    ->where('zoom_account',$request->zoom_account_id)
                     ->whereRelation(
                         'classes',
                         'zoom_account',
@@ -429,7 +428,6 @@ class ClassController extends Controller
         $check_data = ClassOccurranceDate::query()
                     ->whereBetween('class_start', [$start_time,$end_time])
                     ->whereBetween('class_end',[$start_time,$end_time])
-                    ->where('zoom_account',$class->zoom_account)
                     ->where('class_id','!=',$class->id)
                     ->whereRelation(
                         'classes',
