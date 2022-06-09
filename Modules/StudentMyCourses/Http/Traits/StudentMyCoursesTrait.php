@@ -603,16 +603,16 @@ trait StudentMyCoursesTrait
             $countEnroll = $this->assignmentCSATFormRepo->checkIfDuplicate(
                 auth()->user()->id,
                 $studentAssignment->id,
-                $request->enrollment_id
+                $studentAssignment->enrollment_id
             );
         }
         //Checking If CSAT already exists using 'package_id'
-        if ($request->pkgId) {
+        if ($studentAssignment->enrollment->package_id) {
             $countPackage = $this->assignmentCSATFormRepo->checkIfDuplicate(
                 auth()->user()->id,
                 $studentAssignment->id,
                 null,
-                $request->pkgId
+                $studentAssignment->enrollment->package_id
             );
         }
         if ($countEnroll == 0 && $countPackage == 0) {
@@ -621,10 +621,10 @@ trait StudentMyCoursesTrait
                 $csat = $this->assignmentCSATFormRepo->create([
                     'student_id' => auth()->user()->id, //needs to be dynamic
                     'enrollment_id' => $studentAssignment->enrollment_id ?? null,
-                    'assignment_id' => $request->assign_id,
-                    'package_id' => $request->pkgId ?? null,
+                    'assignment_id' =>$studentAssignment->id,
+                    'package_id' => $studentAssignment->enrollment->package_id ?? null,
                     'course_id' => $studentAssignment->enrollment->course_id,
-                    'batch_id' => $request->batch_id ?? null,
+                    'batch_id' => $studentAssignment->enrollment->batch_id ?? null,
                     'rating' => $request->rating,
                     'comment' => $request->desc ?? null
                 ]);
