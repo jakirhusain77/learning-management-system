@@ -650,6 +650,31 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $notifications->id
         ]);
+        Permission::create([
+            'name' => 'notifications.send',
+            'guard_name' => 'sanctum',
+            'parent_id' => $notifications->id
+        ]);
+        Permission::create([
+            'name' => 'notifications.comments.index',
+            'guard_name' => 'sanctum',
+            'parent_id' => $notifications->id
+        ]);
+        Permission::create([
+            'name' => 'notifications.comments.store',
+            'guard_name' => 'sanctum',
+            'parent_id' => $notifications->id
+        ]);
+        Permission::create([
+            'name' => 'notifications.comments.update',
+            'guard_name' => 'sanctum',
+            'parent_id' => $notifications->id
+        ]);
+        Permission::create([
+            'name' => 'notifications.comments.delete',
+            'guard_name' => 'sanctum',
+            'parent_id' => $notifications->id
+        ]);
         
 
         // create roles and assign created permissions
