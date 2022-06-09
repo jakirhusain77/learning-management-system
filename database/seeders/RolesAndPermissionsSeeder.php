@@ -576,6 +576,61 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $project_managements->id
         ]);
+        Permission::create([
+            'name' => 'project-managements.store',
+            'guard_name' => 'sanctum',
+            'parent_id' => $project_managements->id
+        ]);
+        Permission::create([
+            'name' => 'project-managements.update',
+            'guard_name' => 'sanctum',
+            'parent_id' => $project_managements->id
+        ]);
+        Permission::create([
+            'name' => 'project-managements.project-column',
+            'guard_name' => 'sanctum',
+            'parent_id' => $project_managements->id
+        ]);
+        Permission::create([
+            'name' => 'project-managements.project-column.store',
+            'guard_name' => 'sanctum',
+            'parent_id' => $project_managements->id
+        ]);
+        Permission::create([
+            'name' => 'project-managements.project-column.update',
+            'guard_name' => 'sanctum',
+            'parent_id' => $project_managements->id
+        ]);
+        Permission::create([
+            'name' => 'project-managements.project-column.delete',
+            'guard_name' => 'sanctum',
+            'parent_id' => $project_managements->id
+        ]);
+        Permission::create([
+            'name' => 'project-managements.task-list',
+            'guard_name' => 'sanctum',
+            'parent_id' => $project_managements->id
+        ]);
+        Permission::create([
+            'name' => 'project-managements.task-list.store',
+            'guard_name' => 'sanctum',
+            'parent_id' => $project_managements->id
+        ]);
+        Permission::create([
+            'name' => 'project-managements.task-list.update',
+            'guard_name' => 'sanctum',
+            'parent_id' => $project_managements->id
+        ]);
+        Permission::create([
+            'name' => 'project-managements.task-list.view-details',
+            'guard_name' => 'sanctum',
+            'parent_id' => $project_managements->id
+        ]);
+        Permission::create([
+            'name' => 'project-managements.task-list.add-comment',
+            'guard_name' => 'sanctum',
+            'parent_id' => $project_managements->id
+        ]);
         $notifications = Permission::create([ // notifications
             'name' => 'notifications',
             'guard_name' => 'sanctum'
