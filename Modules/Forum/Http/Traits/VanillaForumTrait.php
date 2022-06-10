@@ -378,10 +378,10 @@ trait VanillaForumTrait
         )->json();
     }
 
-    public function getDiscussionsByTag($tagID, $token)
+    public function getDiscussionsByTag($discussionID, $token)
     {
         return $this->request(
-            "/discussions?tagID={$tagID}",
+            "/discussions/{$discussionID}/tags?",
             'post',
             $token
         )->json();
