@@ -5,12 +5,18 @@ namespace Modules\StudentNotifications\Http\Traits;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Modules\Course\Entities\Course;
+use Modules\CourseBatch\Entities\CourseBatch;
+use Modules\Notification\Entities\BatchNotification;
+use Modules\Notification\Entities\CourseNotification;
 use Modules\Notification\Entities\Notification;
 use Modules\Notification\Entities\NotificationCategory;
 use Modules\Notification\Entities\NotificationComment;
 use Modules\Notification\Entities\NotificationTag;
 use Modules\Notification\Entities\NotificationTags;
 use Modules\Notification\Entities\NotificationUser;
+use Modules\Notification\Entities\PackageNotification;
+use Modules\Package\Entities\Package;
 use Modules\StudentNotifications\Http\Resources\NotificationCommentsResource;
 use Modules\StudentNotifications\Http\Resources\NotificationResource;
 use Modules\StudentNotifications\Repositories\Interfaces\StudentNotificationsRepositoryInterface;
@@ -169,14 +175,14 @@ trait StudentNotificationsTrait
                     $not_tag = '';
                 }
                 array_push($final_array, [
-                    'id' => $value->id,
-                    'title' => $value->title,
-                    'content' => $value->content,
-                    'colour' => $colour->colour,
-                    'new_comments' => $comments,
-                    'read_at' => $read_at->read_at,
-                    'sent_at' => $value->sent_at,
-                    'tagTitle' => $not_tag->title ?? null,
+                    'id'            => $value->id,
+                    'title'         => $value->title,
+                    'content'       => $value->content,
+                    'colour'        => $colour->colour,
+                    'new_comments'  => $comments,
+                    'read_at'       => $read_at->read_at,
+                    'sent_at'       => $value->sent_at,
+                    'tagTitle'      => $not_tag->title ?? null,
                 ]);
             }
             return [
@@ -233,20 +239,61 @@ trait StudentNotificationsTrait
             $final_array = [];
             foreach($data as $value){
                 $category = NotificationCategory::where('id', $value->category_id)->first();
+                $read_at = NotificationUser::where('notification_id', $value->id)->first();
+                // tag
+                $tag = NotificationTag::where('notification_id', $value->id)->first();
+                if($tag){
+                    $not_tag = NotificationTags::where('id', $tag->tag_id)->first();
+                } else{
+                    $not_tag = '';
+                }
+                // package
+                $pac = PackageNotification::where('notification_id', $value->id)->first();
+                if($pac){
+                    $not_pac = Package::where('id', $pac->package_id)->first();
+                } else{
+                    $not_pac = '';
+                }
+                // batch
+                $bat = BatchNotification::where('notification_id', $value->id)->first();
+                if($bat){
+                    $not_bat = CourseBatch::where('id', $bat->batch_id)->first();
+                } else{
+                    $not_bat = '';
+                }
+                // course
+                $cou = CourseNotification::where('notification_id', $value->id)->first();
+                if($cou){
+                    $not_cou = Course::where('id', $cou->course_id)->first();
+                } else{
+                    $not_cou = '';
+                }
                 array_push($final_array, [
-                    'id' => $value->id,
-                    'title' => $value->title,
-                    'content' => $value->content,
-                    'categoryTitle' => $category->title,
-                    'category_id' => $value->category_id,
-                    'colour' => $category->colour
+                    'id'                => $value->id,
+                    'title'             => $value->title,
+                    'content'           => $value->content,
+                    'categoryTitle'     => $category->title,
+                    'category_id'       => $value->category_id,
+                    'colour'            => $category->colour,
+                    'batch_id'          => $not_bat->id ?? null,
+                    'course_id'         => $not_cou->id ?? null,
+                    'created_at'        => date('Y-m-d H:i:s', strtotime($value->created_at)),
+                    'created_by'        => $value->created_by,
+                    'new_comments'      => $value->new_comments,
+                    'package_id'        => $not_pac->id ?? null,
+                    'read_at'           => $read_at->read_at,
+                    'scheduled_time'    => $value->scheduled_time,
+                    'sent_at'           => $value->sent_at,
+                    'start_date'        => null,
+                    'tagTitle'          => $not_tag->title ?? null,
+                    'updated_at'        => $value->updated_at ? date('Y-m-d H:i:s', strtotime($value->updated_at)) : null
                 ]);
             }
             $result = [
-                'noOfPage' => 1,
-                'paginations' => 1,
+                'noOfPage' => null,
+                'paginations' => null,
                 'records' => $final_array,
-                'total_count' => 1
+                'total_count' => count($data)
             ];
             return [
                 'data' => $result,
