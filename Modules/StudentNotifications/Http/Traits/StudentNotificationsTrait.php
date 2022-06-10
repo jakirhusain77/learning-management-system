@@ -2,12 +2,17 @@
 
 namespace Modules\StudentNotifications\Http\Traits;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Modules\Notification\Entities\Notification;
+use Modules\Notification\Entities\NotificationCategory;
 use Modules\Notification\Entities\NotificationComment;
+use Modules\Notification\Entities\NotificationTag;
+use Modules\Notification\Entities\NotificationTags;
 use Modules\Notification\Entities\NotificationUser;
 use Modules\StudentNotifications\Http\Resources\NotificationCommentsResource;
+use Modules\StudentNotifications\Http\Resources\NotificationResource;
 use Modules\StudentNotifications\Repositories\Interfaces\StudentNotificationsRepositoryInterface;
 use PhpParser\Node\Stmt\Return_;
 
@@ -108,5 +113,83 @@ trait StudentNotificationsTrait
             $res = [];
         }
         return $res;
+    }
+
+    public function getUnread()
+    {
+        $notification = Notification
+            ::query()
+            ->whereRelation(
+                'user_notification',
+                fn(Builder $builder) => $builder
+                ->where(
+                    'user_id',
+                    auth('student')->user()->id
+                )
+                ->where(
+                    'read_at',
+                    null
+                )
+            )
+            ->get();
+        return [
+            'data' => count($notification),
+            'error' => null,
+            'status' => 1
+        ];
+    }
+
+    public function getUnreadDetails()
+    {
+        $notification = Notification
+                    ::query()
+                    ->whereRelation(
+                        'user_notification',
+                        fn(Builder $builder) => $builder
+                        ->where(
+                            'user_id',
+                            auth('student')->user()->id
+                        )
+                        ->where(
+                            'read_at',
+                            null
+                        )
+                    )
+                    ->get();
+        if(count($notification) > 0){
+            $final_array = [];
+            foreach($notification as $value){
+                $colour = NotificationCategory::where('id', $value->category_id)->first();
+                $comments = NotificationComment::where('notification_id', $value->id)->count();
+                $read_at = NotificationUser::where('notification_id', $value->id)->first();
+                $tag = NotificationTag::where('notification_id', $value->id)->first();
+                if($tag){
+                    $not_tag = NotificationTags::where('id', $tag->tag_id)->first();
+                } else{
+                    $not_tag = '';
+                }
+                array_push($final_array, [
+                    'id' => $value->id,
+                    'title' => $value->title,
+                    'content' => $value->content,
+                    'colour' => $colour->colour,
+                    'new_comments' => $comments,
+                    'read_at' => $read_at->read_at,
+                    'sent_at' => $value->sent_at,
+                    'tagTitle' => $not_tag->title ?? null,
+                ]);
+            }
+            return [
+                'data' => $final_array,
+                'error' => null,
+                'status' => 1
+            ];
+        }
+
+        return [
+            'data' => [],
+            'error' => null,
+            'status' => 1
+        ];
     }
 }
