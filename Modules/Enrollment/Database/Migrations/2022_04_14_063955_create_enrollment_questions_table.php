@@ -15,7 +15,6 @@ class CreateEnrollmentQuestionsTable extends Migration
     {
         Schema::create('enrollment_questions', function (Blueprint $table) {
             $table->id();
-            $table->string('category_type');
             $table->longText('question');
             $table->timestamps();
         });

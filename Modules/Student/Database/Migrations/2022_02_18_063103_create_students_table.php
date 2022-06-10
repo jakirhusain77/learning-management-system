@@ -19,7 +19,7 @@ class CreateStudentsTable extends Migration
             $table->string('full_name');
             $table->string('email')->unique();
             $table->string('phone');
-            $table->string('date_of_birth')->nullable();
+            $table->date('date_of_birth')->nullable();
             $table->string('gender')->nullable();
             $table->string('father_name')->nullable();
             $table->string('address')->nullable();

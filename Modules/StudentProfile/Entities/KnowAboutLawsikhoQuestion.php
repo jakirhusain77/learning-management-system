@@ -2,19 +2,18 @@
 
 namespace Modules\StudentProfile\Entities;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Modules\StudentProfile\Database\factories\KnowAboutLawsikhoQuestionFactory;
 
 class KnowAboutLawsikhoQuestion extends Model
 {
     use HasFactory;
 
-    protected $fillable = [];
-
     protected $table = 'know_about_lawsikho_question';
-    
+
     protected static function newFactory()
     {
-        return \Modules\StudentProfile\Database\factories\KnowAboutLawsikhoQuestionFactory::new();
+        return KnowAboutLawsikhoQuestionFactory::new();
     }
 }

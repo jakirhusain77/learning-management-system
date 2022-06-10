@@ -20,10 +20,7 @@ class CreateUsersTable extends Migration
             $table->string('last_name');
             $table->string('full_name');
             $table->string('email')->unique();
-            $table
-                ->string('calendly_link')
-                ->unique()
-                ->nullable();
+            $table->string('calendly_link')->nullable();
             $table
                 ->foreignId('country_id')
                 ->constrained('countries', 'id')
