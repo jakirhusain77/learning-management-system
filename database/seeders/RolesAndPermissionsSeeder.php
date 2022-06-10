@@ -284,6 +284,16 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $classes->id
         ]);
+        Permission::create([
+            'name' => 'classes.details',
+            'guard_name' => 'sanctum',
+            'parent_id' => $classes->id
+        ]);
+        Permission::create([
+            'name' => 'classes.details.sync',
+            'guard_name' => 'sanctum',
+            'parent_id' => $classes->id
+        ]);
         $dashboard = Permission::create([ // dashboard
             'name' => 'dashboard',
             'guard_name' => 'sanctum'
@@ -500,6 +510,11 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $enrollment_csv_report->id
         ]);
+        Permission::create([
+            'name' => 'enrollment-csv-report.download',
+            'guard_name' => 'sanctum',
+            'parent_id' => $enrollment_csv_report->id
+        ]);
         $performances = Permission::create([ // performances
             'name' => 'performances',
             'guard_name' => 'sanctum'
@@ -652,6 +667,11 @@ class RolesAndPermissionsSeeder extends Seeder
         ]);
         Permission::create([
             'name' => 'notifications.index',
+            'guard_name' => 'sanctum',
+            'parent_id' => $notifications->id
+        ]);
+        Permission::create([
+            'name' => 'notifications.update',
             'guard_name' => 'sanctum',
             'parent_id' => $notifications->id
         ]);
