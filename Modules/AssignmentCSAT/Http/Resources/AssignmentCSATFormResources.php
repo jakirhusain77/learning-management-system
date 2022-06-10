@@ -29,7 +29,7 @@ class AssignmentCSATFormResources extends JsonResource
             'student'       => $this->student->only('id', 'full_name'),
             'enrollment'    => $this->enrollment ? $this->enrollment->only('id', 'enrollment_code') : null,
             'course'        => $this->course->only('id', 'course_name'),
-            'batch'         => $this->batch->only('id', 'batch_date'),
+            'batch'         => $this->batch?->only('id', 'batch_date'),
             'package'       => $this->package ? $this->package->only('id','name') : null,
             'question'      => app(AssignmentCSATController::class)->getCSATQuestionsAccordingToRating($this->rating),
             'reasons'       => AssignmentCSATFormReasonsMappingResources::collection($this->assignmentCSATFormReasonsMapping),
