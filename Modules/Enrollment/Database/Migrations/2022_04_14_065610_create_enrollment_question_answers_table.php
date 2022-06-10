@@ -27,7 +27,7 @@ class CreateEnrollmentQuestionAnswersTable extends Migration
                 ->constrained('enrollment_questions', 'id')
                 ->cascadeOnDelete();
             $table->longText('answer');
-            $table->string('is_other');
+            $table->string('is_other')->nullable();
             $table->timestamps();
         });
     }
