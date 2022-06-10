@@ -84,7 +84,7 @@ class EnrollmentController extends Controller
                 $request['email']
             )
         ) {
-            if(is_array($request->course_id)){
+            if(is_array($request->course_id)){ // if course id passed as array
                 foreach($request->course_id as $value){
                     $request->request->add(['course_id' => $value]);
                     $enrollment = DB::transaction(function () use ($student, $request) {
@@ -104,7 +104,7 @@ class EnrollmentController extends Controller
                     });
                 }
             }
-            else{
+            else{ // single course id
                 $enrollment = DB::transaction(function () use ($student, $request) {
                     // Attach Tags to Student model
                     $this->attachTags($request, $student);
@@ -133,38 +133,42 @@ class EnrollmentController extends Controller
             );
         }
 
-        if(is_array($request->course_id)){
-            foreach($request->course_id as $value){
-                $request->request->add(['course_id' => $value]);
-                $enrollment = DB::transaction(function () use ($student, $request) {
-                    $student = $this->studentRepository->create([
-                        'full_name' => $request['name'],
-                        'reg_code' => $this->studentController->generateRegistrationCode(),
-                        'email' => $request['email'],
-                        'phone' => $request['phone'],
-                        'password' => $this->studentController->generatePassword(
-                            $request
-                        ),
-                        'status' => Student::ACTIVE,
-                        'created_by' => $request['created_by']
-                    ]);
-
-                    // Attach Tags to Student model
-                    $this->attachTags($request, $student);
-
-                    $courseEnrollment = $this->createCourseEnrollment(
-                        $request,
-                        $student
-                    );
-
-                    // sending the mail
-                    Mail::to($student->email)->queue(
-                        new EnrollmentCreated($courseEnrollment)
-                    );
-                    return $courseEnrollment;
-                });
+        // create new student, & create enrollment
+        if(is_array($request->course_id)){ // if course id passed as array
+            $student = $this->studentRepository->create([
+                'full_name' => $request['name'],
+                'reg_code' => $this->studentController->generateRegistrationCode(),
+                'email' => $request['email'],
+                'phone' => $request['phone'],
+                'password' => $this->studentController->generatePassword(
+                    $request
+                ),
+                'status' => Student::ACTIVE,
+                'created_by' => $request['created_by']
+            ]);
+            if($student){
+                foreach($request->course_id as $value){
+                    $request->request->add(['course_id' => $value]);
+                    $enrollment = DB::transaction(function () use ($student, $request) {
+    
+                        // Attach Tags to Student model
+                        $this->attachTags($request, $student);
+    
+                        
+                        $courseEnrollment = $this->createCourseEnrollment(
+                            $request,
+                            $student
+                        );
+    
+                        // sending the mail
+                        Mail::to($student->email)->queue(
+                            new EnrollmentCreated($courseEnrollment)
+                        );
+                        return $courseEnrollment;
+                    });
+                }
             }
-        } else{
+        } else{ // if single course id
             $enrollment = DB::transaction(function () use ($student, $request) {
                 $student = $this->studentRepository->create([
                     'full_name' => $request['name'],
