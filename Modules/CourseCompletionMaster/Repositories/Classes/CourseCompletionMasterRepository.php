@@ -6,6 +6,7 @@ use App\Repositories\RepositoryClasses\BaseRepository;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\Assignment\Entities\Assignment;
+use Modules\Class\Entities\Classes;
 use Modules\Class\Entities\ClassParticipants;
 use Modules\CourseCompletionMaster\Repositories\Interfaces\CourseCompletionMasterRepositoryInterface;
 use Modules\Enrollment\Entities\Enrollment;
@@ -406,31 +407,30 @@ class CourseCompletionMasterRepository extends BaseRepository implements
         ->where('student_id',$student_id)
         ->where('is_attended','!=','P')
         ->whereRelation(
-            'classOccurranceDate',
-                fn(Builder $builder) => $builder->whereRelation(
-                    'classes',
-                    fn(Builder $builder) => $builder->whereRelation(
-                        'classCourse',
-                        'course_id',
-                        $course_id
-                    )
-                )
-            )
+            'classes',
+            'status',
+            Classes::ONN
+        )
         ->whereRelation(
-            'classOccurranceDate',
+            'classes',
+            fn(Builder $builder) => $builder->whereRelation(
+                'classCourse',
+                'course_id',
+                $course_id
+            )
+        )
+        ->whereRelation(
+            'classes',
+            fn(Builder $builder) => $builder->whereRelation(
+                'classCourse',
                 fn(Builder $builder) => $builder->whereRelation(
-                    'classes',
-                    fn(Builder $builder) => $builder->whereRelation(
-                        'classCourse',
-                        fn(Builder $builder) => $builder->whereRelation(
-                            'classCourseBatch',
-                            'batch_id',
-                            $batch_id
-                        )
-                    )
+                    'classCourseBatch',
+                    'batch_id',
+                    $batch_id
                 )
             )
-            ->count();
+        )
+        ->count();
     }
 
     /**
@@ -448,34 +448,33 @@ class CourseCompletionMasterRepository extends BaseRepository implements
         array $relations = []
     ): mixed{
         return $this->classParticipants::query()
-                ->where('student_id',$student_id)
-                ->where('is_attended','Y')
-                ->whereRelation(
-                    'classOccurranceDate',
-                        fn(Builder $builder) => $builder->whereRelation(
-                            'classes',
-                            fn(Builder $builder) => $builder->whereRelation(
-                                'classCourse',
-                                'course_id',
-                                $course_id
-                            )
-                        )
+            ->where('student_id',$student_id)
+            ->where('is_attended','Y')
+            ->whereRelation(
+                'classes',
+                'status',
+                Classes::ONN
+            )
+            ->whereRelation(
+                'classes',
+                fn(Builder $builder) => $builder->whereRelation(
+                    'classCourse',
+                    'course_id',
+                    $course_id
+                )
+            )
+            ->whereRelation(
+                'classes',
+                fn(Builder $builder) => $builder->whereRelation(
+                    'classCourse',
+                    fn(Builder $builder) => $builder->whereRelation(
+                        'classCourseBatch',
+                        'batch_id',
+                        $batch_id
                     )
-                ->whereRelation(
-                    'classOccurranceDate',
-                        fn(Builder $builder) => $builder->whereRelation(
-                            'classes',
-                            fn(Builder $builder) => $builder->whereRelation(
-                                'classCourse',
-                                fn(Builder $builder) => $builder->whereRelation(
-                                    'classCourseBatch',
-                                    'batch_id',
-                                    $batch_id
-                                )
-                            )
-                        )
-                    )
-                    ->count();
+                )
+            )
+            ->count();
     }   
 
     /**
@@ -496,31 +495,30 @@ class CourseCompletionMasterRepository extends BaseRepository implements
             ->where('student_id',$student_id)
             ->where('is_attended','N')
             ->whereRelation(
-                'classOccurranceDate',
-                    fn(Builder $builder) => $builder->whereRelation(
-                        'classes',
-                        fn(Builder $builder) => $builder->whereRelation(
-                            'classCourse',
-                            'course_id',
-                            $course_id
-                        )
-                    )
-                )
+                'classes',
+                'status',
+                Classes::ONN
+            )
             ->whereRelation(
-                'classOccurranceDate',
+                'classes',
+                fn(Builder $builder) => $builder->whereRelation(
+                    'classCourse',
+                    'course_id',
+                    $course_id
+                )
+            )
+            ->whereRelation(
+                'classes',
+                fn(Builder $builder) => $builder->whereRelation(
+                    'classCourse',
                     fn(Builder $builder) => $builder->whereRelation(
-                        'classes',
-                        fn(Builder $builder) => $builder->whereRelation(
-                            'classCourse',
-                            fn(Builder $builder) => $builder->whereRelation(
-                                'classCourseBatch',
-                                'batch_id',
-                                $batch_id
-                            )
-                        )
+                        'classCourseBatch',
+                        'batch_id',
+                        $batch_id
                     )
                 )
-                ->count();
+            )
+            ->count();
     }
 
 
