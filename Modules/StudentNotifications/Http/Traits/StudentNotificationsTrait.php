@@ -192,4 +192,72 @@ trait StudentNotificationsTrait
             'status' => 1
         ];
     }
+
+    public function getTags()
+    {
+        $tags = NotificationTags
+                ::query()
+                ->get();
+        if(count($tags) > 0){
+            $final_array = [];
+            foreach($tags as $value){
+                array_push($final_array, $value->title);
+            }
+            return [
+                'data' => $final_array,
+                'error' => null,
+                'status' => 1
+            ];
+        }
+        return [
+            'data' => [],
+            'error' => null,
+            'status' => 1
+        ];
+    }
+
+    public function getAllNotification()
+    {
+        $data = Notification::query()
+                ->whereRelation(
+                    'user_notification',
+                    fn(Builder $builder) => $builder
+                    ->where(
+                        'user_id',
+                        auth('student')->user()->id
+                    )
+                )
+                ->orderBy('id', 'DESC')
+                ->get();
+        if(count($data)>0){
+            $final_array = [];
+            foreach($data as $value){
+                $category = NotificationCategory::where('id', $value->category_id)->first();
+                array_push($final_array, [
+                    'id' => $value->id,
+                    'title' => $value->title,
+                    'content' => $value->content,
+                    'categoryTitle' => $category->title,
+                    'category_id' => $value->category_id,
+                    'colour' => $category->colour
+                ]);
+            }
+            $result = [
+                'noOfPage' => 1,
+                'paginations' => 1,
+                'records' => $final_array,
+                'total_count' => 1
+            ];
+            return [
+                'data' => $result,
+                'error' => null,
+                'status' => 1
+            ];
+        }
+        return [
+            'data' => [],
+            'error' => null,
+            'status' => 1
+        ];
+    }
 }
