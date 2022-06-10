@@ -884,7 +884,7 @@ trait StudentMyCoursesTrait
         $res = [
             'status' => 1,
             'error' => null,
-            'data' => $data
+            'data' => [$data]
         ];
 
         // if (count($data) <= 0) {

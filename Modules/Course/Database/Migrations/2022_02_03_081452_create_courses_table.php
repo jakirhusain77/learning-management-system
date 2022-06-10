@@ -17,7 +17,7 @@ class CreateCoursesTable extends Migration
         Schema::create('courses', function (Blueprint $table) {
             $table->id();
             $table->boolean('status')->default(Course::STATUS_PENDING);
-            $table->string('course_name')->unique();
+            $table->string('course_name');
             $table->integer('duration_days');
             $table
                 ->foreignId('course_category_id')

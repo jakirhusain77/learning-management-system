@@ -38,7 +38,6 @@ class StudentResultResource extends JsonResource
                     'submitted_file',
                     'feedback_file',
                     'feedback_file_original_name',
-                    'feedback_link',
                     'mail_notification_sent_date',
                     'evaluation_date',
                     'is_email_sent',
@@ -178,7 +177,7 @@ class StudentResultResource extends JsonResource
 
     private function getMultiScore($results = null)
     {
-        $data = null;
+        $data = [];
 
         if ($results != null) {
             foreach ($results as $val) {
