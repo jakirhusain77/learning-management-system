@@ -54,6 +54,14 @@ class ProjectRepository extends BaseRepository implements
                     request('course_ids')
                 )
             )
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(
+                    'name',
+                    'LIKE',
+                    '%' . request('search') . '%'
+                )
+            )
             ->with($relations)
             ->latest();
     }
