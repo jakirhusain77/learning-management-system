@@ -274,6 +274,11 @@ class ClassRepository extends BaseRepository implements
             ::query()
             ->where('class_id',$class_id)
             ->where('classDate',$date)
+            ->whereRelation(
+                'classes',
+                'status',
+                Classes::ONN                        
+            )
             ->when(
                 !is_null(request('csat_filled_up')) ,
                 fn(Builder $builder) => $builder->where(

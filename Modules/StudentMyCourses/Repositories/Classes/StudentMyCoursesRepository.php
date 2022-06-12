@@ -68,7 +68,8 @@ class StudentMyCoursesRepository extends BaseRepository implements
         return $this->resultModel::query()
             ->where('student_id', $student_id)
             ->where('assignment_id', $assignment_id)
-            ->get();
+            ->latest()
+            ->first();
     }
 
     /**

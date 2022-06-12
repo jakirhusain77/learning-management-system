@@ -73,11 +73,15 @@ class ClassController extends Controller
         $check_data = ClassOccurranceDate::query()
                     ->whereBetween('class_start', [$start_time,$end_time])
                     ->whereBetween('class_end',[$start_time,$end_time])
-                    ->where('zoom_account',$request->zoom_account_id)
                     ->whereRelation(
                         'classes',
                         'zoom_account',
                         $zoomAcc                        
+                    )
+                    ->whereRelation(
+                        'classes',
+                        'status',
+                        Classes::ONN                        
                     )
                     ->count();
             ;
@@ -422,19 +426,22 @@ class ClassController extends Controller
 
         $start_time =  date('Y-m-d H:i:s',strtotime($request->class_start));
         $durationMin = $request->duration;
-        $zoomAcc = $request->zoom_account_id;
 
         $end_time = date('Y-m-d H:i:s', strtotime("+$durationMin minutes", strtotime($start_time)));
 
         $check_data = ClassOccurranceDate::query()
                     ->whereBetween('class_start', [$start_time,$end_time])
                     ->whereBetween('class_end',[$start_time,$end_time])
-                    ->where('zoom_account',$class->zoom_account)
                     ->where('class_id','!=',$class->id)
                     ->whereRelation(
                         'classes',
                         'zoom_account',
-                        $zoomAcc                        
+                        $class->zoom_account                        
+                    )
+                    ->whereRelation(
+                        'classes',
+                        'status',
+                        Classes::ONN                        
                     )
                     ->count();
             ;
@@ -743,6 +750,11 @@ class ClassController extends Controller
             $occurrenceData = ClassOccurranceDate::query()
                                 ->where('class_id',$class->id)
                                 ->where('class_start',date('Y-m-d H:i:s',strtotime(request('date'))))
+                                ->whereRelation(
+                                    'classes',
+                                    'status',
+                                    Classes::ONN                        
+                                )
                                 ->first('id');
             if($occurrenceData){
                 return ClassParticipantsResource::collection($this->classRepo->allClassDetailsWithSearch($class->id,date('Y-m-d H:i:s',strtotime(request('date')))))->additional([
@@ -752,16 +764,31 @@ class ClassController extends Controller
                                 ->where('class_id',$class->id)
                                 ->where('classDate',date('Y-m-d H:i:s',strtotime(request('date'))))
                                 ->where('is_attended',ClassParticipants::ATTENDED)
+                                ->whereRelation(
+                                    'classes',
+                                    'status',
+                                    Classes::ONN                        
+                                )
                                 ->count(),
                         'absent' => ClassParticipants::query()
                                 ->where('class_id',$class->id)
                                 ->where('classDate',date('Y-m-d H:i:s',strtotime(request('date'))))
                                 ->where('is_attended',ClassParticipants::ABSENT)
+                                ->whereRelation(
+                                    'classes',
+                                    'status',
+                                    Classes::ONN                        
+                                )
                                 ->count(),
                         'pending' => ClassParticipants::query()
                                 ->where('class_id',$class->id)
                                 ->where('classDate',date('Y-m-d H:i:s',strtotime(request('date'))))
                                 ->where('is_attended',ClassParticipants::PENDING)
+                                ->whereRelation(
+                                    'classes',
+                                    'status',
+                                    Classes::ONN                        
+                                )
                                 ->count(),   
                 ]
                 ]);
@@ -778,16 +805,31 @@ class ClassController extends Controller
                             ->where('class_id',$class->id)
                             ->where('classDate',$occurrenceData[0]['class_start'])
                             ->where('is_attended',ClassParticipants::ATTENDED)
+                            ->whereRelation(
+                                'classes',
+                                'status',
+                                Classes::ONN                        
+                            )
                             ->count(),
                 'absent' => ClassParticipants::query()
                             ->where('class_id',$class->id)
                             ->where('classDate',$occurrenceData[0]['class_start'])
                             ->where('is_attended',ClassParticipants::ABSENT)
+                            ->whereRelation(
+                                'classes',
+                                'status',
+                                Classes::ONN                        
+                            )
                             ->count(),
                 'pending' => ClassParticipants::query()
                             ->where('class_id',$class->id)
                             ->where('classDate',$occurrenceData[0]['class_start'])
                             ->where('is_attended',ClassParticipants::PENDING)
+                            ->whereRelation(
+                                'classes',
+                                'status',
+                                Classes::ONN                        
+                            )
                             ->count(),    
             ]
         ]);
@@ -854,9 +896,9 @@ class ClassController extends Controller
             } else{
                 return apiResponse([], 'No Record Found');
             }
-
+            return apiResponse($data, 'Class deleted successfully');
         }
-        return apiResponse($data, 'Class deleted successfully');
+        return apiResponse([], 'Some error occurred!!',500);
     }
 
 }

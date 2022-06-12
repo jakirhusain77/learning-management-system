@@ -6,6 +6,7 @@ use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\URL;
 use JsonSerializable;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
 use Modules\Result\Entities\CourseFeaturedAssignmentMapping;
@@ -38,7 +39,6 @@ class StudentResultResource extends JsonResource
                     'submitted_file',
                     'feedback_file',
                     'feedback_file_original_name',
-                    'feedback_link',
                     'mail_notification_sent_date',
                     'evaluation_date',
                     'is_email_sent',
@@ -83,8 +83,7 @@ class StudentResultResource extends JsonResource
                 $this->student_assignment->id,
                 $this->student_assignment->assignment->topic_id
             ),
-            'feedBackFilePath' =>
-                "'http' =>//apv3.lawsikho.in/assets/uploads/feedback_file/", //staic needs to change
+            'feedBackFilePath' =>URL::to('/storage/'.$this->feedback_file),
             'feedback_file_name' => $this->feedback_file,
             'feedback_to_student' => $this->feedback_to_student,
             'fsubmission_last_date' =>
@@ -178,7 +177,7 @@ class StudentResultResource extends JsonResource
 
     private function getMultiScore($results = null)
     {
-        $data = null;
+        $data = [];
 
         if ($results != null) {
             foreach ($results as $val) {

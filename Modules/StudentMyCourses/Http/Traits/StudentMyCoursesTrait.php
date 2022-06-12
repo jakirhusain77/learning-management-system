@@ -582,8 +582,11 @@ trait StudentMyCoursesTrait
         Request $request,
         StudentAssignment $studentAssignment
     ) {
-
+        
         $pragData = $studentAssignment->results()->latest()->first('plagiarism_result');
+        if(!$pragData){
+            $pragData['plagiarism_result'] = null;
+        }
         if (
             $studentAssignment->status === StudentAssignment::STATUS_SUBMITTED && $pragData['plagiarism_result'] < 40
         ) {
@@ -603,28 +606,30 @@ trait StudentMyCoursesTrait
             $countEnroll = $this->assignmentCSATFormRepo->checkIfDuplicate(
                 auth()->user()->id,
                 $studentAssignment->id,
-                $request->enrollment_id
+                $studentAssignment->enrollment_id
             );
         }
+
         //Checking If CSAT already exists using 'package_id'
-        if ($request->package_id) {
+        if ($studentAssignment->enrollment->package_id) {
             $countPackage = $this->assignmentCSATFormRepo->checkIfDuplicate(
                 auth()->user()->id,
                 $studentAssignment->id,
                 null,
-                $request->package_id
+                $studentAssignment->enrollment->package_id
             );
         }
+
         if ($countEnroll == 0 && $countPackage == 0) {
             //Store data in assignment_csat_form Table
             $csatData = DB::transaction(function () use ($request,$studentAssignment) {
                 $csat = $this->assignmentCSATFormRepo->create([
                     'student_id' => auth()->user()->id, //needs to be dynamic
                     'enrollment_id' => $studentAssignment->enrollment_id ?? null,
-                    'assignment_id' => $request->assign_id,
-                    'package_id' => $request->package_id ?? null,
+                    'assignment_id' =>$studentAssignment->id,
+                    'package_id' => $studentAssignment->enrollment->package_id ?? null,
                     'course_id' => $studentAssignment->enrollment->course_id,
-                    'batch_id' => $request->batch_id ?? null,
+                    'batch_id' => $studentAssignment->enrollment->batch_id ?? null,
                     'rating' => $request->rating,
                     'comment' => $request->desc ?? null
                 ]);
@@ -637,6 +642,9 @@ trait StudentMyCoursesTrait
                 }
             });
         }
+
+       
+
         if ($_FILES['uploadfile']['name'] != '') {
             if ($_FILES['uploadfile']['size'] > 10000000) {
                 $status = 1;
@@ -714,6 +722,11 @@ trait StudentMyCoursesTrait
                             'bootcamp_id' =>
                                 $studentAssignment->enrollment['bootcamp_id']
                         ];
+                        if($pragPer && $pragPer >= 40 ){
+                            $postArr1['status'] = Result::RESUBMIT;
+                        } else {
+                            $postArr1['status'] = Result::ACTIVE;
+                        }
 
                         $result = $this->resultRepo->create($postArr1);
 
@@ -861,7 +874,7 @@ trait StudentMyCoursesTrait
 
     public function getResultPreview($assignment_id)
     {
-        $data = StudentResultPreviewResource::collection(
+        $data = StudentResultPreviewResource::make(
             $this->studentMyCoursesRepo->getResultPreview(
                 auth()->user()->id,
                 $assignment_id
@@ -871,16 +884,16 @@ trait StudentMyCoursesTrait
         $res = [
             'status' => 1,
             'error' => null,
-            'data' => $data
+            'data' => [$data]
         ];
 
-        if (count($data) <= 0) {
-            $res = [
-                'status' => 1,
-                'data' => [],
-                'error' => 'Assignments not found'
-            ];
-        }
+        // if (count($data) <= 0) {
+        //     $res = [
+        //         'status' => 1,
+        //         'data' => [],
+        //         'error' => 'Assignments not found'
+        //     ];
+        // }
         return $res;
     }
 }

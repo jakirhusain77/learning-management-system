@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\URL;
 use Modules\Assignment\Http\Resources\AssignmentResource;
 use Modules\Result\Http\Resources\ResultExerciseScoresResource;
 
@@ -55,11 +56,12 @@ class StudentResultPreviewResource extends JsonResource
 
 
 
-            'feedBackFilePath' => "http://apv3.lawsikho.in/assets/uploads/feedback_file/", //static Need upload path
+            'feedBackFilePath' => URL::to('/storage/'.$this->feedback_file), //static Need upload path
+            // 'feedBackFilePath' => "http://apv3.lawsikho.in/assets/uploads/feedback_file/", //static Need upload path
             'feedback_file_name' => $this->feedback_file_original_name,
             'muScore' => $this->getMultiScore($this->resultExerciseScores),
             'org_feedback_file_name' => $this->feedback_file_original_name,
-            'pagreq_in_per' => "3.41" //static Need Unicheck
+            'pagreq_in_per' => $this->plagiarism_result
         ];
     }
 

@@ -9,6 +9,7 @@ use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Package\Entities\Package;
 use Modules\Student\Entities\Student;
+use Modules\StudentAssignment\Entities\StudentAssignment;
 
 class AssignmentCSATFormFactory extends Factory
 {
@@ -32,7 +33,7 @@ class AssignmentCSATFormFactory extends Factory
             'course_id' => Course::factory()->create(),
             'batch_id' => CourseBatch::factory(),
             'package_id' => Package::factory(),
-            'assignment_id' => Assignment::factory(),
+            'assignment_id' => StudentAssignment::factory(),
             'rating' => $this->faker->numberBetween(1, 5),
             'other' => $this->faker->text(200),
             'comment' => $this->faker->text(120)
