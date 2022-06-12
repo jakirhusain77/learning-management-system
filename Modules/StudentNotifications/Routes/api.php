@@ -20,6 +20,22 @@ Route::middleware(['auth:student', 'json.response'])
             StudentNotificationsController::class,
             'getAllComments'
         ])->name('student.notifications.get-all-comment');
+        Route::get('/getAllNotificationCount/unread', [
+            StudentNotificationsController::class,
+            'getUnread'
+        ])->name('student.getUnreadNotification');
+        Route::get('/bellNotification/unread', [
+            StudentNotificationsController::class,
+            'getUnreadDetails'
+        ])->name('student.getUnreadDetails');
+        Route::get('/getALlNotificationTags', [
+            StudentNotificationsController::class,
+            'getTags'
+        ])->name('student.getTags');
+        Route::get('/getAllNotification', [
+            StudentNotificationsController::class,
+            'getAllNotification'
+        ])->name('student.getAllNotification');
 
         Route::apiResource('student/notifications', 'StudentNotificationsController');
     });
