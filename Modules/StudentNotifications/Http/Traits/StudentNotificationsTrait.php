@@ -251,6 +251,26 @@ trait StudentNotificationsTrait
                         auth('student')->user()->id
                     )
                 )
+                ->when(
+                    !is_null(request('tagVal')),
+                    fn(Builder $builder) => $builder->whereRelation(
+                        'tags',
+                        fn(Builder $builder) => $builder
+                        ->whereRelation(
+                            'notificationTags',
+                            fn(Builder $builder) => $builder
+                            ->whereIn('id',request('tagVal'))
+                        )
+                    )
+                )
+                ->when(
+                    !is_null(request('searchVal')),
+                    fn(Builder $builder) => $builder->where(
+                        'title',
+                        'like',
+                        '%' . request('searchVal') . '%'
+                    )
+                )
                 ->orderBy('id', 'DESC')
                 ->get();
         if(count($data)>0){
