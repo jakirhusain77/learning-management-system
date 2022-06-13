@@ -80,8 +80,15 @@ trait StudentNotificationsTrait
                     ->where('notification_id', $input['notification_id'])
                     ->where('user_id', $input['notification_id'])
                     ->update(['new_comments' => $comment_count['new_comments'], 'read_at' => null]);
+
+        $commentResponse = [
+            'data' => $notificationComment->id,
+            'error' => null,
+            'status' => 1
+        ];
+        return $commentResponse;
         
-        return $notificationComment;        
+        // return $notificationComment;        
 
         });
 
