@@ -147,12 +147,12 @@ trait ClassCSATTrait{
         return $this->apiResponse([
             'totalEligible' => $totalSubmitted ? $totalSubmitted : 0,
             'totalSubmitted' => $totalSubmitted,
-            'countPro' => $promoter."(".$countPro."%)",
-            'countPassive' => $passive."(".$countPassive."%)",
-            'countDetractor' => $detractor."(".$countDetractor."%)",
-            'csat' => ($csat),
+            'countPro' => $promoter."(".number_format($countPro,2)."%)",
+            'countPassive' => $passive."(".number_format($countPassive,2)."%)",
+            'countDetractor' => $detractor."(".number_format($countDetractor,2)."%)",
+            'csat' => number_format($csat,2),
             'allData' => $allData,
-            'avgRating' => $avgRating,
+            'avgRating' => number_format($avgRating,2),
             'responseCode' => 1
         ]);
     }
