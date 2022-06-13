@@ -87,6 +87,11 @@ Route::middleware(['auth:student', 'json.response'])
             'getcalendy'
         ])->name('student.getcalendy');
 
+        Route::get('/student/getStudentCourseBatch',[
+            StudentFrontendEnrollmentController::class,
+            'getStudentCourseBatch'
+        ])->name('student.getStudentCourseBatch');
+
         // NPS
         Route::get('/student/nps-questions',[
             NPSController::class,
