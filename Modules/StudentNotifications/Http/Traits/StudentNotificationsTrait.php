@@ -282,6 +282,37 @@ trait StudentNotificationsTrait
                 ->offset($offset)
                 ->limit($total_result_per_page)
                 ->get();
+        $count_query = Notification::query()
+                ->whereRelation(
+                    'user_notification',
+                    fn(Builder $builder) => $builder
+                    ->where(
+                        'user_id',
+                        auth('student')->user()->id
+                    )
+                )
+                ->when(
+                    !is_null(request('tagVal')),
+                    fn(Builder $builder) => $builder->whereRelation(
+                        'tags',
+                        fn(Builder $builder) => $builder
+                        ->whereRelation(
+                            'notificationTags',
+                            fn(Builder $builder) => $builder
+                            ->whereIn('title', explode(",",request('tagVal')))
+                        )
+                    )
+                )
+                ->when(
+                    !is_null(request('searchVal')),
+                    fn(Builder $builder) => $builder->where(
+                        'title',
+                        'like',
+                        '%' . request('searchVal') . '%'
+                    )
+                )
+                ->orderBy('id', 'DESC')
+                ->count();
         if(count($data)>0){
             $final_array = [];
             foreach($data as $value){
@@ -346,7 +377,8 @@ trait StudentNotificationsTrait
                 'noOfPage' => ceil(count($data) / $total_result_per_page),
                 'paginations' => null,
                 'records' => $final_array,
-                'total_count' => count($data)
+                // 'total_count' => count($data)
+                'total_count' => $count_query
             ];
             return [
                 'data' => $result,
