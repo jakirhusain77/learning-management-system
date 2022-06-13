@@ -242,6 +242,13 @@ trait StudentNotificationsTrait
 
     public function getAllNotification()
     {
+        $total_result_per_page = 20; // static data per page (might change one day)
+        if(!is_null(request('pagenum'))){
+            $count = (request('pagenum') * $total_result_per_page) - $total_result_per_page;
+            $offset = $count;
+        } else{
+            $offset = 0;
+        }
         $data = Notification::query()
                 ->whereRelation(
                     'user_notification',
@@ -272,6 +279,8 @@ trait StudentNotificationsTrait
                     )
                 )
                 ->orderBy('id', 'DESC')
+                ->offset($offset)
+                ->limit($total_result_per_page)
                 ->get();
         if(count($data)>0){
             $final_array = [];
@@ -332,7 +341,7 @@ trait StudentNotificationsTrait
                     'updated_at'        => $value->updated_at ? date('Y-m-d H:i:s', strtotime($value->updated_at)) : null
                 ]);
             }
-            $total_result_per_page = 20; // static data per page (might change one day)
+            
             $result = [
                 'noOfPage' => ceil(count($data) / $total_result_per_page),
                 'paginations' => null,
