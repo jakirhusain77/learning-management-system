@@ -100,6 +100,8 @@ trait StudentNotificationsTrait
     {
         $data = NotificationCommentsResource::collection($this->studentNotificationsRepo->getAllComments($notification_id,$parent_id));
 
+        // mark as read
+        $update = $this->studentNotificationsRepo->markSingleAsRead(auth()->user()->id, $notification_id);
         $res = [
             'status' => 1,
             'error' => null,
