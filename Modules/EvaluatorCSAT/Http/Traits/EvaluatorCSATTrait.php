@@ -185,9 +185,9 @@ trait EvaluatorCSATTrait
         return $this->apiResponse([
             'totalEligible' => $totalSubmitted ? $totalSubmitted : 0,
             'totalSubmitted' => $totalSubmitted,
-            'countPro' => $promoter . "(" . $countPro . "%)",
-            'countPassive' => $passive . "(" . $countPassive . "%)",
-            'countDetractor' => $detractor . "(" . $countDetractor . "%)",
+            'countPro' => $promoter . "(" . number_format($countPro,2) . "%)",
+            'countPassive' => $passive . "(" . number_format($countPassive,2) . "%)",
+            'countDetractor' => $detractor . "(" . number_format($countDetractor,2) . "%)",
             'csat' => ($csat),
             'allData' => $allData,
             'avgRating' => $avgRating,
