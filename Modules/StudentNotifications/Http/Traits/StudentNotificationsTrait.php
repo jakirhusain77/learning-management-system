@@ -259,7 +259,7 @@ trait StudentNotificationsTrait
                         ->whereRelation(
                             'notificationTags',
                             fn(Builder $builder) => $builder
-                            ->whereIn('id',request('tagVal'))
+                            ->whereIn('title', explode(",",request('tagVal')))
                         )
                     )
                 )
