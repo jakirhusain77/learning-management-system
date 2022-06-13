@@ -87,7 +87,7 @@ class StudentDashboardRepository extends BaseRepository implements
                                 fn(Builder $builder) => $builder->where(
                                     'student_id',
                                     $student_id
-                            )
+                            )   
                         )
                 )
             ->where('class_start','>=',date('Y-m-d H:i:s'))
@@ -111,6 +111,23 @@ class StudentDashboardRepository extends BaseRepository implements
                 ->where('student_id',$student_id)
                 ->where('status',Enrollment::ACTIVE)
                 ->where('package_id',null)
+                ->get();
+    }
+
+    /**
+     * @param $student_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getCourseForClass(
+        $student_id,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed{
+        return $this->enrollmentModel::query()
+                ->where('student_id',$student_id)
+                ->where('status',Enrollment::ACTIVE)
                 ->get();
     }
 
