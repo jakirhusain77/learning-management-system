@@ -26,6 +26,12 @@ Route::middleware(['auth:student', 'json.response'])
             'coursesForClass'
         ])->name('student-classes.get-courses');
 
+        Route::get('/student-classes/getClassDetails/{param}', [
+            StudentClassesController::class,
+            'getClassDetails'
+        ])->name('student-classes.getClassDetails');
+
+
 
         Route::apiResource('student-classes', 'StudentClassesController');
     });
