@@ -249,6 +249,11 @@ trait StudentNotificationsTrait
             foreach($data as $value){
                 $category = NotificationCategory::where('id', $value->category_id)->first();
                 $read_at = NotificationUser::where('notification_id', $value->id)->first();
+                if(!is_null($read_at->read_at)){
+                    $colour = '';
+                } else{
+                    $colour = $category->colour;
+                }
                 // tag
                 $tag = NotificationTag::where('notification_id', $value->id)->first();
                 if($tag){
@@ -283,7 +288,7 @@ trait StudentNotificationsTrait
                     'content'           => $value->content,
                     'categoryTitle'     => $category->title,
                     'category_id'       => $value->category_id,
-                    'colour'            => $category->colour,
+                    'colour'            => $colour,
                     'batch_id'          => $not_bat->id ?? null,
                     'course_id'         => $not_cou->id ?? null,
                     'created_at'        => date('Y-m-d H:i:s', strtotime($value->created_at)),
