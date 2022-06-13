@@ -1,6 +1,7 @@
 <?php
 
 use Modules\StudentClasses\Http\Controllers\StudentClassesController;
+use Modules\StudentDashboard\Http\Controllers\StudentDashboardController;
 
 Route::middleware(['auth:student', 'json.response'])
     ->prefix('v1')
@@ -19,6 +20,12 @@ Route::middleware(['auth:student', 'json.response'])
             StudentClassesController::class,
             'getAllClassByDate'
         ])->name('student-classes.get-all-classes-by-date');
+
+        Route::get('/student-classes/get-courses', [
+            StudentDashboardController::class,
+            'coursesForClass'
+        ])->name('student-classes.get-courses');
+
 
         Route::apiResource('student-classes', 'StudentClassesController');
     });

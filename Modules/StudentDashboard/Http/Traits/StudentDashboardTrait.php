@@ -25,6 +25,7 @@ use Modules\Result\Entities\ResultExerciseScore;
 use Modules\Student\Entities\Student;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Requests\StoreNPSRequest;
+use Modules\StudentDashboard\Http\Resources\CourseForClassResourse;
 
 trait StudentDashboardTrait
 {
@@ -112,6 +113,30 @@ trait StudentDashboardTrait
                 'status' => 1,
                 'data' => [],
                 'error'=> "Assignment not found" 
+            ];
+        }
+        return $res;
+    }
+
+    public function coursesForClass()
+    {
+
+        $data =CourseForClassResourse::collection(
+            $this->studentDashboardRepo->getCourseForClass(
+                auth()->user()->id
+            )
+            );
+        $res = [
+            'status' => 1,
+            'data' => $data,
+            'error' => null
+        ];
+
+        if(count($data) <= 0){
+            $res = [
+                'status' => 1,
+                'data' => [],
+                'error'=> "no Course Found" 
             ];
         }
         return $res;
