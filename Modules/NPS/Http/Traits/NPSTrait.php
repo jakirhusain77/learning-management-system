@@ -266,7 +266,7 @@ trait NPSTrait
             'countDetractor'    => $detractor."(".number_format($detractorPer,2)."%)",
             'countPassive'      => $passive."(".number_format($passivePer,2)."%)",
             'countPro'          => $promoter."(".number_format($promoterPer,2)."%)",
-            'nps'               => $nps,
+            'nps'               => number_format($nps,2),
             'responseCode'      => 1,
             'totalEligible'     => $totalEligible ? $totalEligible : 0,
             'totalSubmitted'    => $no_of_response."(".number_format($submittedPer,2)."%)"
