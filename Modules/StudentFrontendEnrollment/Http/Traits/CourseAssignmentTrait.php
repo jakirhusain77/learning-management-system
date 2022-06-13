@@ -335,6 +335,8 @@ trait CourseAssignmentTrait
                             ->first('batch_date');
 
             $data[$key]['course_batch_name'] = $val['course_name'].'('.$batch['batch_date'].')';
+            $data[$key]['courseId'] = $val['course_id'];
+            $data[$key]['batchId'] = $val['batch_id'];
             
 
         }
