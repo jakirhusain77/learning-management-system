@@ -73,10 +73,7 @@ trait StudentDashboardTrait
 
     public function getLatestThreeClass()
     {
-        // return LatestThreeClassResourse::collection(
-        //     $this->studentDashboardRepo->getLatestFiveClass(auth()->user()->id)
-        // );
-
+        
         $data =LatestThreeClassResourse::collection(
             $this->studentDashboardRepo->getLatestFiveClass(auth()->user()->id)
         );
@@ -175,6 +172,8 @@ trait StudentDashboardTrait
 
         // get assignment created_at data for checking
         $assignment_created_at = StudentAssignment::where('enrollment_id', $surveyData->id)->first();
+
+        return $assignment_created_at;
 
         if (
             $assignment_created_at->created_at &&

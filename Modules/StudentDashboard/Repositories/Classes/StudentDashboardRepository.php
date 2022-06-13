@@ -81,11 +81,14 @@ class StudentDashboardRepository extends BaseRepository implements
     ): mixed{
         return $this->ClassOccurranceDateModel::query()
             ->whereRelation(
-                    'classParticipants',
-                        fn(Builder $builder) => $builder->where(
-                            'student_id',
-                            $student_id
-                    )
+                    'classes',
+                        fn(Builder $builder) => $builder ->whereRelation(
+                            'classParticipants',
+                                fn(Builder $builder) => $builder->where(
+                                    'student_id',
+                                    $student_id
+                            )
+                        )
                 )
             ->where('class_start','>=',date('Y-m-d H:i:s'))
             ->limit(3)
