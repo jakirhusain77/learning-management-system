@@ -263,13 +263,13 @@ trait NPSTrait
 
         return $this->apiResponse([
             'allData'           => $allData,
-            'countDetractor'    => $detractor."(".$detractorPer."%)",
-            'countPassive'      => $passive."(".$passivePer."%)",
-            'countPro'          => $promoter."(".$promoterPer."%)",
+            'countDetractor'    => $detractor."(".number_format($detractorPer,2)."%)",
+            'countPassive'      => $passive."(".number_format($passivePer,2)."%)",
+            'countPro'          => $promoter."(".number_format($promoterPer,2)."%)",
             'nps'               => $nps,
             'responseCode'      => 1,
             'totalEligible'     => $totalEligible ? $totalEligible : 0,
-            'totalSubmitted'    => $no_of_response."(".$submittedPer."%)"
+            'totalSubmitted'    => $no_of_response."(".number_format($submittedPer,2)."%)"
         ]);
     }
 
