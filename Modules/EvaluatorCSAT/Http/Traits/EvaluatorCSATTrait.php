@@ -188,9 +188,9 @@ trait EvaluatorCSATTrait
             'countPro' => $promoter . "(" . number_format($countPro,2) . "%)",
             'countPassive' => $passive . "(" . number_format($countPassive,2) . "%)",
             'countDetractor' => $detractor . "(" . number_format($countDetractor,2) . "%)",
-            'csat' => ($csat),
+            'csat' => number_format($csat,2),
             'allData' => $allData,
-            'avgRating' => $avgRating,
+            'avgRating' => number_format($avgRating,2),
             'responseCode' => 1
         ]);
     }
