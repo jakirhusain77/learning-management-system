@@ -14,6 +14,7 @@ use Modules\Course\Entities\Course;
 use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\CourseFaq\Entities\CourseFaq;
+use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATFormReasonMaping;
 use Modules\Result\Entities\ResultExerciseScore;
@@ -21,6 +22,7 @@ use Modules\Student\Entities\Student;
 use Modules\StudentDashboard\Repositories\Interfaces\StudentDashboardRepositoryInterface;
 use Modules\StudentFrontendEnrollment\Http\Resources\CourseResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\GetCalendyResource;
+use Modules\StudentFrontendEnrollment\Http\Resources\ProjectEnrolmentResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\ResultResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\StudentResultResource;
 use Modules\StudentFrontendEnrollment\Repositories\Interfaces\StudentFrontendEnrollmentRepositoryInterface;
@@ -33,12 +35,14 @@ trait CourseAssignmentTrait
     private CourseRepositoryInterface $courseRepo;
     private UserRepositoryInterface $userRepo;
     private StudentDashboardRepositoryInterface $studentDashboardRepo;
+    private EnrollmentRepositoryInterface $enrollmentRepo;
 
     public function __construct(
         StudentFrontendEnrollmentRepositoryInterface $stdFrnEnrRepo,
         CourseRepositoryInterface $courseRepo,
         UserRepositoryInterface $userRepo,
         StudentDashboardRepositoryInterface $studentDashboardRepo,
+        EnrollmentRepositoryInterface $enrollmentRepo
 
     )
     {
@@ -46,6 +50,7 @@ trait CourseAssignmentTrait
         $this->courseRepo = $courseRepo;
         $this->userRepo = $userRepo;
         $this->studentDashboardRepo = $studentDashboardRepo;
+        $this->enrollmentRepo = $enrollmentRepo;
     }
 
     /**
@@ -304,6 +309,50 @@ trait CourseAssignmentTrait
                 'error'=> "Toppers Not Available" 
             ];
         }
+        return $res;
+    }
+
+    public function getStudentCourseBatch() 
+    {
+        $batch = null;
+        $metadata = Enrollment::query()
+                ->where('enrollments.status',Enrollment::ACTIVE)
+                ->where('enrollments.student_id', auth()->user()->id)
+                ->where('enrollments.course_activated',Enrollment::ACTIVE)
+                ->whereNotNull('p1.kan_project_id')
+                ->whereNotNull('p2.kan_project_id')
+                ->leftJoin("courses as c", "c.id", "=", "enrollments.course_id")
+                ->leftJoin("projects as p1", "p1.course_id", "=", "enrollments.course_id")
+                ->leftJoin("projects as p2", "p2.batch_id", "=", "enrollments.batch_id")
+                ->get();
+        $data = ProjectEnrolmentResource::collection($metadata);
+
+        foreach($data as $key => $val){
+            $data2[$key]= $val['batch_id'];
+
+            $batch = CourseBatch::query()
+                            ->where('id',$val['batch_id'])
+                            ->first('batch_date');
+
+            $data[$key]['course_batch_name'] = $val['course_name'].'('.$batch['batch_date'].')';
+            
+
+        }
+
+                
+        $res = [
+            'status' => 1,
+            'error' => null,
+            'data' => $data,
+        ];
+
+        // if(count($data)<=0){
+        //     $res = [
+        //         'status' => 1,
+        //         'data' => [],
+        //         'error'=> "result not found" ,
+        //     ];
+        // }
         return $res;
     }
 
