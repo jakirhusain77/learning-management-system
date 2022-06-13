@@ -47,10 +47,19 @@ trait StudentNotificationsTrait
         }
 
         if ($update) {
-            return $update;
+            $res = [
+                'status' => 1,
+                'data' => [],
+                'error'=> null,
+            ];
         } else {
-            return false;
+            $res = [
+                'status' => 1,
+                'data' => [],
+                'error'=> null,
+            ];
         }
+        return $res;
     }
 
     public function storeComment()
