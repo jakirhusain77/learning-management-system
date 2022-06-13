@@ -332,8 +332,9 @@ trait StudentNotificationsTrait
                     'updated_at'        => $value->updated_at ? date('Y-m-d H:i:s', strtotime($value->updated_at)) : null
                 ]);
             }
+            $total_result_per_page = 10;
             $result = [
-                'noOfPage' => null,
+                'noOfPage' => ceil(count($data) / $total_result_per_page),
                 'paginations' => null,
                 'records' => $final_array,
                 'total_count' => count($data)
