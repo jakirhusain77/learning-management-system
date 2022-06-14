@@ -42,4 +42,22 @@ interface UserRepositoryInterface
         array $array,
         array $columns
     ): \Illuminate\Database\Eloquent\Collection;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function totalUser(array $relations = []): mixed;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function activeUser(array $relations = []): mixed;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function deactiveUser(array $relations = []): mixed;
 }

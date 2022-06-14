@@ -33,7 +33,14 @@ class UserController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
-        return UserResource::collection($this->userRepository->allWithSearch());
+        return UserResource::collection(
+            $this->userRepository->allWithSearch()
+        )->additional([
+            'meta' => [
+                'active_user' => $this->userRepository->activeUser(),
+                'deactive_user' => $this->userRepository->deactiveUser()
+            ]
+        ]);
     }
 
     /**
