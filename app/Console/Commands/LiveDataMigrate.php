@@ -32,11 +32,16 @@ use Modules\Course\Entities\CourseEvaluatorMapping;
 use Modules\Course\Entities\CourseMentorMapping;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\CourseCategory\Entities\CourseCategory;
+use Modules\CourseCategoryCriteria\Entities\CourseCategoryCriteria;
+use Modules\CourseCriteria\Entities\CourseCriteria;
+use Modules\CourseFaq\Entities\CourseFaq;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Entities\EnrollmentCSVReport;
 use Modules\Enrollment\Entities\EnrollmentQuestion;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
 use Modules\Enrollment\Http\Controllers\EnrollmentController;
+use Modules\InternalNotes\Entities\InternalNotesHistory;
+use Modules\InternalNotes\Entities\StudentInternalNotes;
 use Modules\Notification\Entities\BatchNotification;
 use Modules\Notification\Entities\ChannelNotification;
 use Modules\Notification\Entities\CourseNotification;
@@ -58,10 +63,12 @@ use Modules\Result\Entities\Result;
 use Modules\Result\Entities\ResultExerciseScore;
 use Modules\Role\Entities\Role;
 use Modules\Student\Entities\Student;
+use Modules\StudentAssignment\Entities\FirstAssignmentSendLog;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentProfile\Entities\KnowAboutLawsikhoQuestion;
 use Modules\StudentProfile\Entities\KnowAboutLawsikhoStudentAnswer;
 use Modules\Topic\Entities\Topic;
+use Modules\Topic\Entities\TopicDocDetail;
 
 class LiveDataMigrate extends Command
 {
@@ -111,14 +118,26 @@ class LiveDataMigrate extends Command
         //Migrate Course Category
         $this->courseCategoryMigrate();
 
+        // Course Category Criteria Migrate
+        $this->courseCategoryCriteriaMigrate();
+
         //Migrate Course Batches
         $this->batchMigrations();
 
         //Migrate Courses
         $this->courseMigrations();
 
+        // Course Criteria Migrate
+        $this->courseCriteriaMigrate();
+
+        // Course Faq Migrate
+        $this->courseFaqMigrate();
+
         //Migrate Topics
         $this->topicsMigrations();
+
+        //Topics Doc Details Migrations
+        $this->topicsDocDetailsMigrations();
 
         // Migrate Students
         $this->knowAboutLawsikhoQuestionMigrations();
@@ -141,6 +160,12 @@ class LiveDataMigrate extends Command
         // Migrate Students
         $this->studentMigrations();
 
+        // Internal Notes History Migrations
+        $this->internalNotesHistoryMigrations();
+
+        // Student Internal Notes Migrations
+        $this->studentInternalNotesMigrations();
+
         // Migrate Students
         $this->enrollmentFormMigrations();
 //
@@ -149,6 +174,9 @@ class LiveDataMigrate extends Command
 //
 //        // Migrate Package Enrollments
 //        $this->PackageEnrollmentsMigrations();
+//
+//        // First Assignment Send Log Migrations
+//        $this->firstAssignmentSendLogMigrations();
 
         // Migrate Projects
         $this->projectsMigrations();
@@ -387,6 +415,41 @@ class LiveDataMigrate extends Command
         return 2;
     }
 
+    private function courseCategoryCriteriaMigrate(): void
+    {
+        $this->alert('Course Category Criteria Migrate Started ');
+
+        $categoryCriteria = DB::connection('staging')
+            ->table('tbl_course_category_passing_criteria')
+            ->orderBy('id')
+            ->cursor();
+
+        foreach ($categoryCriteria as $criteria) {
+            try {
+                CourseCategoryCriteria::query()->create([
+                    'id' => $criteria->id,
+                    'category_id' => $criteria->categoryId,
+                    'minimum_exercises' => $criteria->totalExercise,
+                    'each_exercises_marks' => $criteria->perSubMarks,
+                    'min_attempt_exercises_percent' => $criteria->minSubjectiveAssignmentPercent,
+                    'no_writing_assignments' => $criteria->totalWrittenAssignment,
+                    'writing_assignments_marks' => $criteria->writtenTotalMarks,
+                    'lms_mcq' => $criteria->lms_mcq,
+                    'pass_marks_needed_percent' => $criteria->minTotalPassPercent,
+                    'pass_marks_needed' => $criteria->subTotalMarksForPass,
+                    'total_marks' => $criteria->totalMarks,
+                    'created_at' => $criteria->added_date,
+                    'updated_at' => $criteria->modified_date,
+                ]);
+            } catch (QueryException $e) {
+                $this->error($e->getMessage());
+                Log::channel('live-data-migration')->info($e->getMessage());
+                $this->newLine(1);
+            }
+        }
+        $this->alert('Course Category Criteria Migrate ended ');
+    }
+
     private function batchMigrations(): void
     {
         $this->alert('Batch migration Started ');
@@ -557,6 +620,87 @@ class LiveDataMigrate extends Command
         return $user->id ?? null;
     }
 
+    private function courseCriteriaMigrate(): void
+    {
+        $this->alert('Course Criteria migration Started ');
+
+        $courseCriteria = DB::connection('staging')
+            ->table('tbl_course_pass_criteria')
+            ->orderBy('id')
+            ->cursor();
+
+        foreach ($courseCriteria as $criteria) {
+            try {
+                CourseCriteria::query()->create([
+                    'id' => $criteria->id,
+                    'category_id' => $criteria->categoryId,
+                    'minimum_exercises' => $criteria->totalExercise,
+                    'each_exercises_marks' => $criteria->perSubMarks,
+                    'min_attempt_exercises_percent' => $criteria->minSubjectiveAssignmentPercent,
+                    'no_writing_assignments' => $criteria->totalWrittenAssignment,
+                    'writing_assignments_marks' => $criteria->writtenTotalMarks,
+                    'lms_mcq' => $criteria->lms_mcq,
+                    'pass_marks_needed_percent' => $criteria->minTotalPassPercent,
+                    'pass_marks_needed' => $criteria->subTotalMarksForPass,
+                    'total_marks' => $criteria->totalMarks,
+                    'created_at' => $criteria->added_date,
+                    'updated_at' => $criteria->modified_date,
+                ]);
+            } catch (QueryException $e) {
+                $this->error($e->getMessage());
+                Log::channel('live-data-migration')->info($e->getMessage());
+                $this->newLine(1);
+            }
+        }
+        $this->alert('Course Criteria migration ended ');
+    }
+
+    private function courseFaqMigrate(): void
+    {
+        $this->alert('Course Faq migration Started ');
+
+        $courseFaq = DB::connection('staging')
+            ->table('tbl_faq')
+            ->orderBy('id')
+            ->cursor();
+
+        foreach ($courseFaq as $faq) {
+            try {
+                CourseFaq::query()->create([
+                    'id' => $faq->id,
+                    'course_id' => $faq->course_id,
+                    'question' => $faq->questions,
+                    'answer' => $faq->answer,
+                    'status' => $this->checkCourseFaqStatus($faq->status),
+                    'created_by' => 1,
+                    'updated_by' => 1,
+                    'created_at' => $faq->added_date,
+                    'updated_at' => $faq->modified_date,
+                ]);
+            } catch (QueryException $e) {
+                $this->error($e->getMessage());
+                Log::channel('live-data-migration')->info($e->getMessage());
+                $this->newLine(1);
+            }
+        }
+        $this->alert('Course Faq migration ended ');
+    }
+
+    /**
+     * @param $status
+     * @return int
+     */
+    private function checkCourseFaqStatus($status): int
+    {
+        if ($status === 'A') {
+            return CourseFaq::STATUS_ACTIVE;
+        }
+        if ($status === 'D') {
+            return CourseFaq::STATUS_DEACTIVE;
+        }
+        return CourseFaq::STATUS_PENDING;
+    }
+
     private function topicsMigrations(): void
     {
         $this->alert('Topics migration Started ');
@@ -573,6 +717,38 @@ class LiveDataMigrate extends Command
             }
         }
         $this->alert('Topics migration ended ');
+    }
+
+
+    private function topicsDocDetailsMigrations(): void
+    {
+        $this->alert('Topics Doc Details Migrations Started ');
+
+        $topics = DB::connection('staging')
+            ->table('tbl_vidio_note_link_assignmentlibrary')
+            ->orderBy('id')
+            ->cursor();
+
+        foreach ($topics as $topic) {
+            try {
+                TopicDocDetail::query()->insert([
+                    'id' => $topic->id,
+                    'topic_id' => $topic->assignment_topic,
+                    'title' => $topic->video_title,
+                    'link' => $topic->video_link,
+                    'note' => $topic->note_link,
+                    'created_by' => 1,
+                    'updated_by' => 1,
+                    'created_at' => $topic->added_date,
+                    'updated_at' => $topic->modified_date
+                ]);
+            } catch (QueryException $e) {
+                $this->error($e->getMessage());
+                Log::channel('live-data-migration')->info($e->getMessage());
+                $this->newLine(1);
+            }
+        }
+        $this->alert('Topics Doc Details Migrations ended ');
     }
 
     /**
@@ -643,7 +819,6 @@ class LiveDataMigrate extends Command
         }
         $this->alert('Enrollment Questions Migrations ended ');
     }
-
 
     private function enrollmentCsvLogMigration(): void
     {
@@ -862,6 +1037,81 @@ class LiveDataMigrate extends Command
         return Student::DISABLED;
     }
 
+    private function internalNotesHistoryMigrations(): void
+    {
+        $this->alert('Internal Notes History migration Started ');
+
+        $notes = DB::connection('staging')
+            ->table('tbl_internal_note_history')
+            ->orderBy('id')
+            ->cursor();
+
+        foreach ($notes as $note) {
+            try {
+                InternalNotesHistory::query()->insert([
+                    'id' => $note->id,
+                    'student_id' => $note->student_id,
+                    'internal_note_id' => $note->internal_note_id,
+                    'notes' => $note->notes,
+                    'status' => $this->checkInternalNotesHistoryStatus($note->status),
+                    'created_by' => $note->added_by,
+                    'created_at' => $note->added_date,
+                    'updated_at' => $note->added_date,
+                ]);
+            } catch (QueryException $e) {
+                $this->error($e->getMessage());
+                Log::channel('live-data-migration')->info($e->getMessage());
+                $this->newLine(1);
+            }
+        }
+        $this->alert('Internal Notes History migration ended ');
+    }
+
+    /**
+     * @param $status
+     * @return int
+     */
+    private function checkInternalNotesHistoryStatus($status): int
+    {
+        if ($status === 'A') {
+            return InternalNotesHistory::STATUS_ACTIVE;
+        }
+        if ($status === 'D') {
+            return InternalNotesHistory::STATUS_DEACTIVE;
+        }
+        return InternalNotesHistory::STATUS_PENDING;
+    }
+
+    private function studentInternalNotesMigrations(): void
+    {
+        $this->alert('Student Internal Notes Migrations Started ');
+
+        $notes = DB::connection('staging')
+            ->table('tbl_student_internal_notes')
+            ->orderBy('id')
+            ->cursor();
+
+        foreach ($notes as $note) {
+            try {
+                StudentInternalNotes::query()->insert([
+                    'id' => $note->id,
+                    'student_id' => $note->id_student,
+                    'history_tab_id' => $note->history_tab_id,
+                    'notes' => $note->notes,
+                    'status' => $note->status = 'Y' ? StudentInternalNotes::Edited : StudentInternalNotes::Not_Edited,
+                    'created_by' => $note->added_by,
+                    'created_at' => $note->added_date,
+                    'updated_at' => $note->modified_date,
+                ]);
+            } catch (QueryException $e) {
+                $this->error($e->getMessage());
+                Log::channel('live-data-migration')->info($e->getMessage());
+                $this->newLine(1);
+            }
+        }
+        $this->alert('Student Internal Notes Migrations ended ');
+    }
+
     private function enrollmentFormMigrations(): void
     {
         $this->alert('Enrollment Form Started ');
@@ -949,6 +1199,40 @@ class LiveDataMigrate extends Command
             }
         }
         $this->alert('Enrollment Form ended ');
+    }
+
+    private function firstAssignmentSendLogMigrations(): void
+    {
+        $this->alert('First Assignment Send Log Migrations Started ');
+
+        $logs = DB::connection('staging')
+            ->table('tbl_first_assignment_send_log')
+            ->orderBy('id', 'ASC')
+            ->cursor();
+
+        foreach ($logs as $log) {
+            try {
+                FirstAssignmentSendLog::query()->insert([
+                    'id' => $log->id,
+                    'enrollment_id' => $log->enrollment_id,
+                    'assignment_id' => $log->assignment_id,
+                    'course_id' => $log->course_id,
+                    'batch_id' => $log->batch_id,
+                    'first_assignment_send_at' => $log->first_assignment_send_at,
+                    'status' =>
+                        $log->status === 'A'
+                            ? FirstAssignmentSendLog::status_1
+                            : FirstAssignmentSendLog::status_2,
+                    'created_at' => $log->created_at,
+                    'updated_at' => $log->created_at
+                ]);
+            } catch (QueryException $e) {
+                $this->error($e->getMessage());
+                Log::channel('live-data-migration')->info($e->getMessage());
+                $this->newLine(1);
+            }
+        }
+        $this->alert('First Assignment Send Log Migrations ended ');
     }
 
     private function projectsMigrations(): void
@@ -1087,34 +1371,6 @@ class LiveDataMigrate extends Command
             }
         }
         $this->alert('Notifications Channels migration ended ');
-    }
-
-
-    private function notificationChannelsMappingMigrations(): void
-    {
-        $this->alert('Notification Channels Mapping Migrations Started ');
-
-        $channels = DB::connection('staging')
-            ->table('tbl_notification_channel_mapping')
-            ->orderBy('id', 'ASC')
-            ->cursor();
-
-        foreach ($channels as $channel) {
-            try {
-                ChannelNotification::query()->insert([
-                    'id' => $channel->id,
-                    'notification_id' => $channel->notification_id,
-                    'channel_id' => $channel->channel_id,
-                    'created_at' => now(),
-                    'updated_at' => now()
-                ]);
-            } catch (QueryException $e) {
-                $this->error($e->getMessage());
-                Log::channel('live-data-migration')->info($e->getMessage());
-                $this->newLine(1);
-            }
-        }
-        $this->alert('Notification Channels Mapping Migrations ended ');
     }
 
     private function notificationTagsMigrations(): void
@@ -1278,6 +1534,33 @@ class LiveDataMigrate extends Command
         $this->alert('Notifications Comments migration ended ');
     }
 
+    private function notificationChannelsMappingMigrations(): void
+    {
+        $this->alert('Notification Channels Mapping Migrations Started ');
+
+        $channels = DB::connection('staging')
+            ->table('tbl_notification_channel_mapping')
+            ->orderBy('id', 'ASC')
+            ->cursor();
+
+        foreach ($channels as $channel) {
+            try {
+                ChannelNotification::query()->insert([
+                    'id' => $channel->id,
+                    'notification_id' => $channel->notification_id,
+                    'channel_id' => $channel->channel_id,
+                    'created_at' => now(),
+                    'updated_at' => now()
+                ]);
+            } catch (QueryException $e) {
+                $this->error($e->getMessage());
+                Log::channel('live-data-migration')->info($e->getMessage());
+                $this->newLine(1);
+            }
+        }
+        $this->alert('Notification Channels Mapping Migrations ended ');
+    }
+
     private function notificationBatchMigration(): void
     {
         $this->alert('Notification Batch migration Started ');
@@ -1333,7 +1616,6 @@ class LiveDataMigrate extends Command
         }
         $this->alert('Notification Package migration ended ');
     }
-
 
     private function notificationCourseMigration(): void
     {
@@ -1453,6 +1735,92 @@ class LiveDataMigrate extends Command
             }
         }
         $this->alert('Classes Hosts migration ended ');
+    }
+
+    private function classExpertsMigrations(): void
+    {
+        $this->alert('Classes Expert migration Started ');
+
+        $experts = DB::connection('staging')
+            ->table('tbl_class_expert')
+            ->orderBy('id', 'ASC')
+            ->cursor();
+
+        foreach ($experts as $expert) {
+            try {
+                $dbClass = DB::connection('staging')
+                    ->table('tbl_classes')
+                    ->where('id', '=', $expert->class_id)->first();
+
+                if (!$dbClass) {
+                    continue;
+                }
+
+                $classFormNewDataBase = Classes::query()->find(
+                    $expert->class_id
+                );
+
+                if (!$classFormNewDataBase) {
+                    $this->findClassOrCreate($dbClass);
+                }
+
+                ClassExpert::query()->create([
+                    'id' => $expert->id,
+                    'class_id' => $expert->class_id,
+                    'expert_name' => $expert->expert_name,
+                    'expert_email' => $expert->expert_email,
+                    'linkedin' => $expert->linkedin,
+                    'created_at' => $expert->added_date
+                ]);
+            } catch (QueryException $e) {
+                $this->error($e->getMessage());
+                Log::channel('live-data-migration')->info($e->getMessage());
+                $this->newLine(1);
+            }
+        }
+        $this->alert('Classes Expert migration ended ');
+    }
+
+    /**
+     * @param $class
+     * @return void
+     */
+    public function findClassOrCreate($class): void
+    {
+        $dbUser = DB::connection('staging')
+            ->table('tbl_users')
+            ->where('id', '=', $class->created_by)
+            ->first();
+
+        if ($dbUser) {
+            $userFormNewDataBase = User::query()->find(
+                $class->created_by
+            );
+            if (!$userFormNewDataBase) {
+                $this->createUser($dbUser);
+            }
+
+            Classes::query()->create([
+                'id' => $class->id,
+                'class_name' => $class->className,
+                'duration' => $class->durations,
+                'recommended_reading' => $class->reading,
+                'status' => $this->checkClassesStatus($class->status),
+                'zoom_id' => $class->zoom_id,
+                'zoom_uuid' => $class->zoom_uuid,
+                'zoom_start_url' => $class->zoom_start_url,
+                'zoom_join_url' => $class->zoom_join_url,
+                'zoom_password' => $class->zoom_password,
+                'zoom_host_video' => $class->zoom_host_video,
+                'zoom_mute_upon_entry' => $class->zoom_mute_upon_entry,
+                'zoom_auto_recording' => $class->zoom_auto_recording,
+                'zoom_account' => $class->zoom_account,
+                'RecurrenceData' => $class->RecurrenceData,
+                'created_by' => $class->created_by,
+                'created_at' => $class->added_date,
+                'updated_at' => $class->modified_date
+            ]);
+        }
     }
 
     private function classOccurrenceDateMigrations(): void
@@ -1664,6 +2032,84 @@ class LiveDataMigrate extends Command
             }
         }
         $this->alert('Classes Topic and Type mapping migration ended ');
+    }
+
+    private function classPackagesMigrations(): void
+    {
+        $this->alert('Classes Package migration Started ');
+
+        $packages = DB::connection('staging')
+            ->table('tbl_class_pkg_mapping')
+            ->orderBy('id')
+            ->cursor();
+
+        foreach ($packages as $package) {
+            try {
+                ClassPackage::query()->create([
+                    'id' => $package->id,
+                    'class_id' => $package->class_id,
+                    'package_id' => $package->pkg_id,
+                    'created_at' => $package->added_date,
+                    'updated_at' => $package->added_date,
+                ]);
+            } catch (QueryException $e) {
+                $this->error($e->getMessage());
+                Log::channel('live-data-migration')->info($e->getMessage());
+                $this->newLine(1);
+            }
+        }
+        $this->alert('Classes Package migration ended ');
+    }
+
+    private function classParticipantsMigrations(): void
+    {
+        $this->alert('Classes Participants migration Started ');
+
+        $participants = DB::connection('staging')
+            ->table('tbl_classes_participants')
+            ->orderBy('id')
+            ->cursor();
+
+        foreach ($participants as $participant) {
+            try {
+                ClassParticipants::query()->create([
+                    'id' => $participant->id,
+                    'student_id' => $participant->student_id,
+                    'zoom_meetng_id' => $participant->zoom_meetng_id,
+                    'class_id' => $participant->class_id,
+                    'zoom_user_id' => $participant->zoom_user_id,
+                    'name' => $participant->name,
+                    'email' => $participant->email,
+                    'join_time' => $participant->join_time,
+                    'leave_time' => $participant->leave_time,
+                    'duration' => $participant->duration,
+                    'is_attended' => $participant->is_attended,
+                    'classDate' => $participant->classDate,
+                    'filled_up_csat' => $participant->filled_up_csat,
+                    'created_at' => $participant->classDate,
+                ]);
+            } catch (QueryException $e) {
+                $this->error($e->getMessage());
+                Log::channel('live-data-migration')->info($e->getMessage());
+                $this->newLine(1);
+            }
+        }
+        $this->alert('Classes Participants migration ended ');
+    }
+
+    /**
+     * @param $status
+     * @return int
+     */
+    private function checkStudentInternalNotesStatus($status): int
+    {
+        if ($status === 'A') {
+            return StudentInternalNotes::Active;
+        }
+        if ($status === 'D') {
+            return StudentInternalNotes::Deactive;
+        }
+        return StudentInternalNotes::Pending;
     }
 
     private function enrollmentsMigrations(): void
@@ -2254,155 +2700,6 @@ class LiveDataMigrate extends Command
                 ]);
             }
         }
-    }
-
-    /**
-     * @param $class
-     * @return void
-     */
-    public function findClassOrCreate($class): void
-    {
-        $dbUser = DB::connection('staging')
-            ->table('tbl_users')
-            ->where('id', '=', $class->created_by)
-            ->first();
-
-        if ($dbUser) {
-            $userFormNewDataBase = User::query()->find(
-                $class->created_by
-            );
-            if (!$userFormNewDataBase) {
-                $this->createUser($dbUser);
-            }
-
-            Classes::query()->create([
-                'id' => $class->id,
-                'class_name' => $class->className,
-                'duration' => $class->durations,
-                'recommended_reading' => $class->reading,
-                'status' => $this->checkClassesStatus($class->status),
-                'zoom_id' => $class->zoom_id,
-                'zoom_uuid' => $class->zoom_uuid,
-                'zoom_start_url' => $class->zoom_start_url,
-                'zoom_join_url' => $class->zoom_join_url,
-                'zoom_password' => $class->zoom_password,
-                'zoom_host_video' => $class->zoom_host_video,
-                'zoom_mute_upon_entry' => $class->zoom_mute_upon_entry,
-                'zoom_auto_recording' => $class->zoom_auto_recording,
-                'zoom_account' => $class->zoom_account,
-                'RecurrenceData' => $class->RecurrenceData,
-                'created_by' => $class->created_by,
-                'created_at' => $class->added_date,
-                'updated_at' => $class->modified_date
-            ]);
-        }
-    }
-
-    private function classExpertsMigrations(): void
-    {
-        $this->alert('Classes Expert migration Started ');
-
-        $experts = DB::connection('staging')
-            ->table('tbl_class_expert')
-            ->orderBy('id', 'ASC')
-            ->cursor();
-
-        foreach ($experts as $expert) {
-            try {
-                $dbClass = DB::connection('staging')
-                    ->table('tbl_classes')
-                    ->where('id', '=', $expert->class_id)->first();
-
-                if (!$dbClass) {
-                    continue;
-                }
-
-                $classFormNewDataBase = Classes::query()->find(
-                    $expert->class_id
-                );
-
-                if (!$classFormNewDataBase) {
-                    $this->findClassOrCreate($dbClass);
-                }
-
-                ClassExpert::query()->create([
-                    'id' => $expert->id,
-                    'class_id' => $expert->class_id,
-                    'expert_name' => $expert->expert_name,
-                    'expert_email' => $expert->expert_email,
-                    'linkedin' => $expert->linkedin,
-                    'created_at' => $expert->added_date
-                ]);
-            } catch (QueryException $e) {
-                $this->error($e->getMessage());
-                Log::channel('live-data-migration')->info($e->getMessage());
-                $this->newLine(1);
-            }
-        }
-        $this->alert('Classes Expert migration ended ');
-    }
-
-    private function classParticipantsMigrations(): void
-    {
-        $this->alert('Classes Participants migration Started ');
-
-        $participants = DB::connection('staging')
-            ->table('tbl_classes_participants')
-            ->orderBy('id')
-            ->cursor();
-
-        foreach ($participants as $participant) {
-            try {
-                ClassParticipants::query()->create([
-                    'id' => $participant->id,
-                    'student_id' => $participant->student_id,
-                    'zoom_meetng_id' => $participant->zoom_meetng_id,
-                    'class_id' => $participant->class_id,
-                    'zoom_user_id' => $participant->zoom_user_id,
-                    'name' => $participant->name,
-                    'email' => $participant->email,
-                    'join_time' => $participant->join_time,
-                    'leave_time' => $participant->leave_time,
-                    'duration' => $participant->duration,
-                    'is_attended' => $participant->is_attended,
-                    'classDate' => $participant->classDate,
-                    'filled_up_csat' => $participant->filled_up_csat,
-                    'created_at' => $participant->classDate,
-                ]);
-            } catch (QueryException $e) {
-                $this->error($e->getMessage());
-                Log::channel('live-data-migration')->info($e->getMessage());
-                $this->newLine(1);
-            }
-        }
-        $this->alert('Classes Participants migration ended ');
-    }
-
-    private function classPackagesMigrations(): void
-    {
-        $this->alert('Classes Package migration Started ');
-
-        $packages = DB::connection('staging')
-            ->table('tbl_class_pkg_mapping')
-            ->orderBy('id')
-            ->cursor();
-
-        foreach ($packages as $package) {
-            try {
-                ClassPackage::query()->create([
-                    'id' => $package->id,
-                    'class_id' => $package->class_id,
-                    'package_id' => $package->pkg_id,
-                    'created_at' => $package->added_date,
-                    'updated_at' => $package->added_date,
-                ]);
-            } catch (QueryException $e) {
-                $this->error($e->getMessage());
-                Log::channel('live-data-migration')->info($e->getMessage());
-                $this->newLine(1);
-            }
-        }
-        $this->alert('Classes Package migration ended ');
     }
 
     private function projectTaskStudentFilesMigrations(): void

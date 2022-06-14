@@ -6,9 +6,11 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
+use Modules\CourseCategory\Entities\CourseCategory;
 use Modules\CourseCategory\Http\Requests\Store;
 use Modules\CourseCategory\Http\Requests\TransferToNewCategoryRequest;
 use Modules\CourseCategory\Http\Requests\UpdateRequest;
+use Modules\CourseCategory\Http\Resources\CategoriesCoursesResource;
 use Modules\CourseCategory\Http\Resources\CourseCategoriesForPackageCreationResource;
 use Modules\CourseCategory\Http\Resources\CourseCategoryResponse;
 use Modules\CourseCategory\Repositories\Interfaces\CourseCategoryRepositoryInterface;
@@ -16,18 +18,11 @@ use Modules\CourseCategoryCriteria\Repositories\Interfaces\CourseCategoryCriteri
 
 class CourseCategoryController extends Controller
 {
-    private CourseCategoryRepositoryInterface $courseCategoryRepo;
-    private CourseCategoryCriteriaRepositoryInterface $courseCategoryCriteriaRepo;
-    private CourseRepositoryInterface $courseRepo;
-
     public function __construct(
-        CourseCategoryRepositoryInterface $courseCategoryRepo,
-        CourseCategoryCriteriaRepositoryInterface $courseCategoryCriteriaRepo,
-        CourseRepositoryInterface $courseRepo
+        private CourseCategoryRepositoryInterface $courseCategoryRepo,
+        private CourseCategoryCriteriaRepositoryInterface $courseCategoryCriteriaRepo,
+        private CourseRepositoryInterface $courseRepo
     ) {
-        $this->courseCategoryRepo = $courseCategoryRepo;
-        $this->courseCategoryCriteriaRepo = $courseCategoryCriteriaRepo;
-        $this->courseRepo = $courseRepo;
     }
 
     /**
@@ -199,8 +194,10 @@ class CourseCategoryController extends Controller
         TransferToNewCategoryRequest $request
     ): JsonResponse {
         if (
-            $this->courseCategoryRepo->findById($request->current_id)
-                ?->courses()->count() > 0
+            $this->courseCategoryRepo
+                ->findById($request->current_id)
+                ?->courses()
+                ->count() > 0
         ) {
             $this->courseRepo->updateTheCourseCategoriesToNew(
                 $request->current_id,
@@ -223,5 +220,25 @@ class CourseCategoryController extends Controller
         return CourseCategoriesForPackageCreationResource::collection(
             $this->courseCategoryRepo->categoriesWithCourses()
         );
+    }
+
+    public function courses($id)
+    {
+        if (!($category = $this->courseCategoryRepo->findById($id))) {
+            return $this->apiResponse(
+                [],
+                'Course Category Not Found',
+                'error',
+                404
+            );
+        }
+        return $this->apiResponse([
+            'courses' => CategoriesCoursesResource::collection(
+                $category
+                    ->courses()
+                    ->with(['student_assignments', 'enrollments'])
+                    ->get(['id', 'course_name'])
+            )
+        ]);
     }
 }
