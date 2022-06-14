@@ -25,7 +25,7 @@ class CreateStudentAssignmentVideoMappingTable extends Migration
                 ->cascadeOnDelete();
             $table
                 ->foreignId('assignment_id')
-                ->constrained('assignments', 'id')
+                ->constrained('student_assignments', 'id')
                 ->cascadeOnDelete();
             $table->text('comment');
             $table->integer('rating');

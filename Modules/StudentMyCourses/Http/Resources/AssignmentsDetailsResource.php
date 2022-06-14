@@ -39,7 +39,7 @@ class AssignmentsDetailsResource extends JsonResource
                 $this->submit_counter,
                 $this->submission_last_date
             ),
-            'all_videos' => $this->getAllVideo($this->assignment->topic->id,$this->enrollment->student_id,$this->assignment->id),
+            'all_videos' => $this->getAllVideo($this->assignment->topic->id,$this->enrollment->student_id,$this->id),
             'assignment_tag' => $this->getTags($this->assignment->tags),
             'assignment_topic' => $this->assignment->topic->id,
             'assignment_type' => $this->assignment->assignment_type,
@@ -112,7 +112,7 @@ class AssignmentsDetailsResource extends JsonResource
     }
 
 
-     private function getAllVideo($topic_id,$student_id,$assignment_id){
+     private function getAllVideo($topic_id,$student_id,$student_assignment_id){
             
         $datas = TopicDocDetail::query()
                     ->where('topic_id',$topic_id)
@@ -125,7 +125,7 @@ class AssignmentsDetailsResource extends JsonResource
 
             $video_data = StudentAssignmentVideoMapping::query()
                             ->where('topic_doc_details_id',$val['id'])
-                            ->where('assignment_id',$assignment_id)
+                            ->where('assignment_id',$student_assignment_id)
                             ->where('student_id',$student_id)
                             ->first();
             if($video_data){
