@@ -31,7 +31,7 @@ Route::middleware(['auth:student', 'json.response'])
             'getClassDetails'
         ])->name('student-classes.getClassDetails');
 
-        Route::get('/student-classes/getAllClass/{param}/{date}', [
+        Route::get('/student-classes/getAllClass/{param}/{date?}', [
             StudentClassesController::class,
             'getAllClass'
         ])->name('student-classes.getAllClass');
