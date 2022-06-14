@@ -70,6 +70,26 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
                         );
                 })
             )
+            ->when(
+                !is_null(request('status')),
+                fn(Builder $builder) => $builder->where(
+                    'status',
+                    request('status')
+                )
+            )
+            ->when(
+                !is_null(request('job_role')),
+                fn(Builder $builder) => $builder->whereRelation(
+                    'job_roles',
+                    fn(Builder $builder) => $builder->whereRelation(
+                        'job_role',
+                        fn(Builder $builder) => $builder->whereIn(
+                            'title',
+                            request('job_role')
+                        )
+                    )
+                )
+            )
             ->latest()
             ->paginate($count, $columns);
     }
