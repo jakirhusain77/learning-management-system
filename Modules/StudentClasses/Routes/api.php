@@ -6,10 +6,10 @@ use Modules\StudentDashboard\Http\Controllers\StudentDashboardController;
 Route::middleware(['auth:student', 'json.response'])
     ->prefix('v1')
     ->group(function () {
-        Route::get('/student-classes/get-all-classes', [
-            StudentClassesController::class,
-            'getAllClass'
-        ])->name('student-classes.get-all-classes');
+        // Route::get('/student-classes/get-all-classes', [
+        //     StudentClassesController::class,
+        //     'getAllClass'
+        // ])->name('student-classes.get-all-classes');
 
         Route::get('/student-classes/get-all-classes-by-course/{course_id}', [
             StudentClassesController::class,
@@ -30,6 +30,11 @@ Route::middleware(['auth:student', 'json.response'])
             StudentClassesController::class,
             'getClassDetails'
         ])->name('student-classes.getClassDetails');
+
+        Route::get('/student-classes/getAllClass/{param}/{date}', [
+            StudentClassesController::class,
+            'getAllClass'
+        ])->name('student-classes.getAllClass');
 
 
 
