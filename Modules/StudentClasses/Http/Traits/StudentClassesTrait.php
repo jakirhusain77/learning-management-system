@@ -339,17 +339,19 @@ trait StudentClassesTrait
                             'student_id',
                             auth()->user()->id
                         )
-                        ->whereRelation(
-                            'classParticipants',
-                            fn(Builder $builder) => $builder->whereBetween(
-                                'classDate',
-                                [$date." 00:00:00", $date." 23:59:59"]
-                            )
-                        )
+                        // ->whereRelation(
+                        //     'classParticipants',
+                        //     fn(Builder $builder) => $builder->whereBetween(
+                        //         'classDate_',
+                        //         [$date." 00:00:00", $date." 23:59:59"]
+                        //     )
+                        // )
                         ->latest()
                         ->limit(3)
                         ->get()
                         ->toArray();
+
+            
 
             if($fetch){
                 foreach($fetch as $key => $val){
