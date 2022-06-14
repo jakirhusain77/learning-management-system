@@ -135,7 +135,7 @@ trait StudentMyCoursesTrait
 
         $videoRating->student_id = auth()->user()->id;
         $videoRating->topic_doc_details_id = $data['topic_doc_details']['id'];
-        $videoRating->assignment_id = $data['assignment_id']['id'];
+        $videoRating->assignment_id = $input['student_assignment_id'];
         $videoRating->comment = $input['comment'];
         $videoRating->rating = $input['ratingId'];
         $videoRating->created_at = date('Y-m-d H:i:s');

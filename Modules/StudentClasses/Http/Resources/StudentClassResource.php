@@ -23,23 +23,14 @@ class StudentClassResource extends JsonResource
                 Arr::except(parent::toArray($request), [
                     'created_at',
                     'updated_at',
-                    'zoom_start_url',
-                    'zoom_account',
-                    'zoom_uuid',
-                    'zoom_password',
-                    'RecurrenceData',
-                    'created_by',
-                    'updated_by',
-                    'zoom_auto_recording',
-                    'zoom_host_video',
-                    'zoom_mute_upon_entry',
-                    'updated_by',
-                    'class_start'
+                    "created_by",
+                    "updated_by"
+                    
                 ])
             ),
-            "course" =>app(ClassCSATController::class)->getCourseBatch($this->classCourse),
-            "packages" => ClassPackageResource::make($this->classPackage),
-            "topic_and_type" => ClassTopicAndTypeResource::collection($this->classTopicAndType)
+            // "course" =>app(ClassCSATController::class)->getCourseBatch($this->classCourse),
+            // "packages" => ClassPackageResource::make($this->classPackage),
+            // "topic_and_type" => ClassTopicAndTypeResource::collection($this->classTopicAndType)
         ];
     }
 }
