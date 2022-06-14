@@ -59,6 +59,13 @@ class RoleRepository extends BaseRepository implements RoleRepositoryInterface
                         );
                 })
             )
+            ->when(
+                !is_null(request('status')),
+                fn(Builder $builder) => $builder->where(
+                    'status',
+                    request('status')
+                )
+            )
             ->with($relations)
             ->latest();
     }
