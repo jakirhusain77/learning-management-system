@@ -11,7 +11,10 @@ class InternalNotesHistory extends Model
 {
     use HasFactory;
 
-    protected $guarded = [];
+    public const STATUS_ACTIVE = 1;
+    public const STATUS_DEACTIVE = 2;
+    public const STATUS_PENDING = 0;
+
     protected $table = 'internal_notes_history';
 
     /**

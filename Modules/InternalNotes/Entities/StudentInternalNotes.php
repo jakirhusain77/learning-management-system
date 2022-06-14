@@ -15,7 +15,8 @@ class StudentInternalNotes extends Model
     public const Active = 1;
     public const Deactive = 2;
     public const Pending = 3;
-    public const Edited = 1;
+    public const Not_Edited = 4;
+    public const Edited = 5;
     protected $guarded = [];
     protected $table = 'students_internal_notes';
 

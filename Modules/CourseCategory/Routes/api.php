@@ -9,13 +9,21 @@ Route::middleware(['auth:sanctum', 'json.response'])
             CourseCategoryController::class,
             'search'
         ])->name('course-categories.search');
+
         Route::post('/course-categories/transfer-to-other', [
             CourseCategoryController::class,
             'transferToOther'
         ])->name('course-categories.transfer-to-other');
+
         Route::get('/course-categories-for-package-creation', [
             CourseCategoryController::class,
             'listForPackageCreation'
         ])->name('course-categories.list-for-package-creation');
+
+        Route::get('/course-categories/courses/{courseCategory}', [
+            CourseCategoryController::class,
+            'courses'
+        ])->name('course-categories.courses');
+
         Route::apiResource('course-categories', 'CourseCategoryController');
     });
