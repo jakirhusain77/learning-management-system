@@ -47,7 +47,7 @@ class EnrollmentController extends Controller
         )->additional([
             'meta' => [
                 // 'totalssss' => count($this->enrollmentRepo->allWithSearch()),
-                'active' => count($this->enrollmentRepo->allWithActiveSearch()),
+                'active' => $this->enrollmentRepo->allWithActiveSearch(),
                 'deactive' => count($this->enrollmentRepo->allWithDeactiveSearch())
             ]
         ]);
