@@ -24,4 +24,16 @@ interface RoleRepositoryInterface
      * @return Collection
      */
     public function searchRoles(array $columns = ['id', 'name']): Collection;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function activeRole(array $relations = []): mixed;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function deactiveRole(array $relations = []): mixed;
 }

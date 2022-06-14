@@ -94,4 +94,66 @@ class RoleRepository extends BaseRepository implements RoleRepositoryInterface
             ->limit(10)
             ->get($columns);
     }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function activeRole(array $relations = []): mixed
+    {
+        return $this->model
+            ->query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->when(
+                !is_null(request('status')),
+                fn(Builder $builder) => $builder->where(
+                    'status',
+                    request('status')
+                )
+            )
+            ->where('status', 1)
+            ->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function deactiveRole(array $relations = []): mixed
+    {
+        return $this->model
+            ->query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->when(
+                !is_null(request('status')),
+                fn(Builder $builder) => $builder->where(
+                    'status',
+                    request('status')
+                )
+            )
+            ->where('status', 0)
+            ->count();
+    }
 }

@@ -40,8 +40,8 @@ class RolesController extends Controller
             $this->roleRepository->allWithSearch()
         )->additional([
             'meta' => [
-                'active_role' => 1,//$this->userRepository->activeUser(),
-                'deactive_role' => 2//$this->userRepository->deactiveUser()
+                'active_role' => $this->roleRepository->activeRole(),
+                'deactive_role' => $this->roleRepository->deactiveRole()
             ]
         ]);
     }
