@@ -132,4 +132,12 @@ interface EnrollmentRepositoryInterface
      * @return int
      */
     public function totalEnrollmentsForLastSpecificDays(int $days): int;
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchBootcamp(
+        array $columns = ['id', 'bootcamp_id', 'bootcamp_name']
+    ): Collection;
 }
