@@ -227,6 +227,8 @@ trait StudentClassesTrait
 
             if($fetch){
                 foreach($fetch as $key => $val){
+                    $fetch[$key]['className'] = $fetch[$key]['class_name'];
+
                     $paricipant = ClassParticipants::query()
                             ->where('class_id',$val['id'])
                             ->first(['student_id','classDate as class_start','is_attended']);
@@ -299,11 +301,11 @@ trait StudentClassesTrait
                 }
             }
             // return $data;
-            // return StudentClassResource::collection($fetch);
+            // return StudentClassResource::collection($fetch);     
 
             return [
                 "status" => 1,
-                "data" => $fetch,
+                "data" => StudentClassResource::collection($fetch),
                 "error" => null
             ]; 
 
@@ -332,6 +334,7 @@ trait StudentClassesTrait
 
             if($fetch){
                 foreach($fetch as $key => $val){
+                    $fetch[$key]['className'] = $fetch[$key]['class_name'];
                     $paricipant = ClassParticipants::query()
                             ->where('class_id',$val['id'])
                             ->first(['student_id','classDate as class_start','is_attended']);
@@ -458,6 +461,8 @@ trait StudentClassesTrait
 
                     if($fetch){
                         foreach($fetch as $key => $val){
+                        $fetch[$key]['className'] = $fetch[$key]['class_name'];
+
                             $paricipant = ClassParticipants::query()
                                     ->where('class_id',$val['id'])
                                     ->first(['student_id','classDate as class_start','is_attended']);
@@ -566,6 +571,7 @@ trait StudentClassesTrait
 
                 if($fetch){
                     foreach($fetch as $key => $val){
+                        $fetch[$key]['className'] = $fetch[$key]['class_name'];
                         $paricipant = ClassParticipants::query()
                                 ->where('class_id',$val['id'])
                                 ->first(['student_id','classDate as class_start','is_attended']);
@@ -646,7 +652,11 @@ trait StudentClassesTrait
                     
             }
         }
-
+        return [
+            "status" => 1,
+            "data" => [],
+            "error" => "Something went Wrong"
+        ]; 
         
     }
 }
