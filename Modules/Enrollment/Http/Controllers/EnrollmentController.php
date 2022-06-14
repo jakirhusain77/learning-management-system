@@ -60,9 +60,30 @@ class EnrollmentController extends Controller
             $rejected = $data->reject(function ($item) {
                 return $item['id'] == request('except');
             });
-            return apiResponse($rejected->values()->all());
+            $result = $rejected->values()->all();
+            $final_result = [];
+            foreach($result as $res){
+                if($res->bootcamp_id != null || $res->bootcamp_name != null){
+                    array_push($final_result, [
+                        'id' => $res->id,
+                        'bootcamp_id' => $res->bootcamp_id,
+                        'bootcamp_name' => $res->bootcamp_name
+                    ]);
+                }
+            }
+            return apiResponse($final_result);
         }
-        return apiResponse($data);
+        $final_result = [];
+        foreach($data as $res){
+            if($res->bootcamp_id != null || $res->bootcamp_name != null){
+                array_push($final_result, [
+                    'id' => $res->id,
+                    'bootcamp_id' => $res->bootcamp_id,
+                    'bootcamp_name' => $res->bootcamp_name
+                ]);
+            }
+        }
+        return apiResponse($final_result);
     }
 
     /**
