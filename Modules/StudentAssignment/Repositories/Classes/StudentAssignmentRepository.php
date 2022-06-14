@@ -107,6 +107,13 @@ class StudentAssignmentRepository extends BaseRepository implements
                 )
             )
             ->when(
+                !is_null(request('status')),
+                fn(Builder $builder) => $builder->where(
+                    'status',
+                    request('status')
+                )
+            )
+            ->when(
                 request('search') && request('search') !== '',
                 fn(Builder $builder) => $builder
                     ->whereRelation(
