@@ -53,6 +53,18 @@ class EnrollmentController extends Controller
         ]);
     }
 
+    public function search()
+    {
+        $data = $this->enrollmentRepo->searchBootcamp();
+        if (!is_null(request('except'))) {
+            $rejected = $data->reject(function ($item) {
+                return $item['id'] == request('except');
+            });
+            return apiResponse($rejected->values()->all());
+        }
+        return apiResponse($data);
+    }
+
     /**
      * @param Enrollment $enrollment
      * @return JsonResponse

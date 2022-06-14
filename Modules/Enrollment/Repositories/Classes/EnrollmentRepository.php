@@ -480,4 +480,29 @@ class EnrollmentRepository extends BaseRepository implements
             ->orderBy('posts_count', 'DESC')
             ->get();
     }
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchBootcamp(
+        array $columns = ['id', 'bootcamp_id', 'bootcamp_name']
+    ): Collection {
+        return $this->model
+            ::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'bootcamp_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->limit(10)
+            ->get($columns);
+    }
 }
