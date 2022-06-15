@@ -24,7 +24,13 @@ class TopicController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
-        return TopicResource::collection($this->topicRepo->allWithSearch());
+        return TopicResource::collection(
+            $this->topicRepo->allWithSearch()
+        )->additional([
+            'meta' => [
+                'total_topic' => $this->topicRepo->total_topic()
+            ]
+        ]);
     }
 
     /**

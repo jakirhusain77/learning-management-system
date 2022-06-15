@@ -64,4 +64,24 @@ class TopicRepository extends BaseRepository implements TopicRepositoryInterface
             ->limit(10)
             ->get($columns);
     }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_topic(array $relations = []): mixed
+    {
+        return $this->model
+            ->query()
+            ->when(
+                request('search') && request('search') !== '',
+                fn(Builder $builder) => $builder->where(
+                    'title',
+                    'LIKE',
+                    '%' . request('search') . '%'
+                )
+            )
+            ->with($relations)
+            ->count();
+    }
 }

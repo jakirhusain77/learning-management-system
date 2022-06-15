@@ -46,4 +46,22 @@ interface ProjectRepositoryInterface
         $projectId,
         $projectName
     ): mixed;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_project(array $relations = []): mixed;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_associated_mentor(array $relations = []): mixed;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_associated_enrollments(array $relations = []): mixed;
 }

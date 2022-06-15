@@ -40,4 +40,10 @@ interface PackageRepositoryInterface
     public function searchPackagesWithCourses(
         array $columns = ['id', 'name']
     ): Collection;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_package(array $relations = []): mixed;
 }

@@ -7,6 +7,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Modules\ProjectManagement\Entities\Project;
+use Modules\ProjectManagement\Entities\ProjectMentor;
 use Modules\ProjectManagement\Repositories\Interfaces\ProjectRepositoryInterface;
 
 class ProjectRepository extends BaseRepository implements
@@ -108,6 +109,46 @@ class ProjectRepository extends BaseRepository implements
             ::query()
             ->where('name', $projectName)
             ->where('id','!=', $projectId)
+            ->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_project(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_associated_mentor(array $relations = []): mixed
+    {
+        $projects = $this->searchQuery($relations)->get();
+        if(count($projects) > 0){
+            $res = 0;
+            foreach($projects as $val){
+                $count = ProjectMentor::where('project_id', $val->id)->count();
+                $res += $count;
+            }
+            return $res;
+        }
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_associated_enrollments(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->count();
+        return $this->searchQuery($relations)
+            ->where('status', '=', Course::STATUS_PENDING)
             ->count();
     }
 }

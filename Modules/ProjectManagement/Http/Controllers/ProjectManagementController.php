@@ -44,7 +44,13 @@ class ProjectManagementController extends Controller
     {
         return ProjectResource::collection(
             $this->projectRepo->allWithFilters()
-        );
+        )->additional([
+            'meta' => [
+                'total_project' => $this->projectRepo->total_project(),
+                'total_associated_mentor' => $this->projectRepo->total_associated_mentor(),
+                'total_associated_enrollments' => $this->projectRepo->total_associated_enrollments()
+            ]
+        ]);
     }
 
     /**

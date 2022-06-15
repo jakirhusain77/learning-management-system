@@ -24,4 +24,10 @@ interface TopicRepositoryInterface
      * @return Collection
      */
     public function searchTopics(array $columns = ['id', 'title']): Collection;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_topic(array $relations = []): mixed;
 }
