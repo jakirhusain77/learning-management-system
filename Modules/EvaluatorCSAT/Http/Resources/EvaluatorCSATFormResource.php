@@ -38,7 +38,25 @@ class EvaluatorCSATFormResource extends JsonResource
             )->getCSATQuestionsAccordingToRating($this->rating),
             'reasons' => EvaluatorCSATFormReasonMapingReasource::collection(
                 $this->evaluatorCSATFormReasonMaping
-            )
+            ),
+            'assignment_id' => $this->getAssignment($this->result),
+            'submitted_date' => $this->getDate($this->result),
+            'student_email' => $this->getStudent($this->student)
         ];
+    }
+
+    // get student email
+    private function getStudent($student){
+        return $student->email;
+    }
+
+    // get submitted date
+    private function getDate($result){
+        return $result->submitted_date;
+    }
+
+    // get assignment id
+    private function getAssignment($result){
+        return $result->assignment_id;
     }
 }
