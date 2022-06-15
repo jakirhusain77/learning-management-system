@@ -18,6 +18,12 @@ interface AssignmentLogRepositoryInterface
         int $count = 15
     ): LengthAwarePaginator;
 
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_record(array $relations = []): mixed;
+
     
 
 }
