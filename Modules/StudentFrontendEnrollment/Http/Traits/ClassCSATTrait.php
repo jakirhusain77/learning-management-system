@@ -139,35 +139,65 @@ trait ClassCSATTrait
                 ? 26
                 : 12);
 
-    $res['data'] = ClassCSATFormReason::query()
-        ->select('id', 'question as resp')
-        ->where('parent_id', $parent)
-        ->get();
+        $res['data'] = ClassCSATFormReason::query()
+            ->select('id', 'question as resp')
+            ->where('parent_id', $parent)
+            ->get();
 
-    $res['question'][] = ClassCSATFormReason::query()
-        ->where('id', $parent)
-        ->first();
-    $res['error'] = null;
-    $res['status'] = 1;
-    return $res;
+        $res['question'][] = ClassCSATFormReason::query()
+            ->where('id', $parent)
+            ->first();
+        $res['error'] = null;
+        $res['status'] = 1;
+        return $res;
     }
 
     public function submit_class_csat(Request $request)
     {
-        DB::transaction(function () use ($request){
+        // $mapId = base64Decode($details['classDateRelId']);
+        // $cond = " AND class_date_relation_id = '$mapId' AND student_id = '$stuId'";
+        // if($this->CI->class_csat_form_model->count_all_cond($cond) == 0) {
+        //     $addArr = [
+        //         'student_id' => $stuId,
+        //         'class_id' => $details['class_id'],
+        //         'class_date_relation_id' => $mapId,
+        //         'rating' => $details['rating'],
+        //         'other_option' => $details['otherComment'] ? $details['otherComment'] : null,
+        //         'comment' => $details['details'],
+        //         'created_at' => date('Y-m-d h:i:s', time()),
+        //     ];
+        //     $addId = $this->CI->class_csat_form_model->add($addArr);
+
+            
+        //     foreach($details['reason'] as $key => $val) {
+        //         $this->CI->class_csat_form_reason_maping_model->add([
+        //             'csat_id' => $addId,
+        //             'reason_id' => $val
+        //         ]);
+        //     }
+        //     $this->CI->classes_participants_model->edit_cond([
+        //         'filled_up_csat' => 'Y'
+        //     ], "AND student_id = '$stuId' AND timeMappingId = '$mapId'");
+
+        //     return true;
+        // } else {
+        //     return false;
+        // }
+        
+       $data = DB::transaction(function () use ($request){
             // table => 'class_csat_form'
             $class_csat_form = new ClassCSATForm();
-            $class_csat_form->student_id = $request->student_id;
-            $class_csat_form->class_date_relation_id = $request->class_date_relation_id;
+            $class_csat_form->student_id = auth()->user()->id;
+            $class_csat_form->class_date_relation_id = base64_decode($request->classDateRelId);
             $class_csat_form->rating = $request->rating;
-            $class_csat_form->comment = $request->comment;
-            $class_csat_form->status = $request->status;
-            $class_csat_form->other_opinion = $request->other_opinion ? $request->other_opinion : null;
+            $class_csat_form->comment = $request->details;
+            $class_csat_form->status = 1;
+            $class_csat_form->other_opinion = $request->otherComment ? $request->otherComment : null;
             $class_csat_form->save();
 
             $class_csat_id = $class_csat_form->id;
 
-            $reason_id = $request->reason_id;
+            $reason_id = $request->reason;
             // $reason_id = explode(",", $request->reason_id);
 
             for($i=0;$i<count($reason_id);$i++){
@@ -177,9 +207,24 @@ trait ClassCSATTrait
                 $classcsatformreasonmapping->reason_id = $reason_id[$i];
                 $classcsatformreasonmapping->save();
             }
+
+            // $participants_data = ClassParticipants::find
+
+            return $class_csat_form->id;
         });
 
-        return apiResponse([], 'Submitted');
+        if($data){
+            return array(
+                "status" => 1,
+                "data" => 'successful',
+                "error" => null
+            );
+        }
+        return array(
+            "status" => 1,
+            "data" => 'Unsuccessful',
+            "error" => null
+        );
     }
 
 }
