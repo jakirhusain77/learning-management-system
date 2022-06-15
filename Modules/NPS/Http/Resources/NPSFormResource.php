@@ -33,7 +33,12 @@ class NPSFormResource extends JsonResource
             'enrollment'    => $this->enrollment->only('id', 'enrollment_code'),
             'course'        => $this->course->only('id', 'course_name'),
             'batch'         => $this->batch->only('id', 'batch_data'),
-            'reasons'       => NPSFormReasonMapingResource::collection($this->NPSFormReasonsMapping)
+            'reasons'       => NPSFormReasonMapingResource::collection($this->NPSFormReasonsMapping),
+            'submitted_date' => $this->getDate($this->enrollment)
         ];
+    }
+
+    private function getDate($enrollment){
+        return $this->studentAssignments?->only('id');
     }
 }

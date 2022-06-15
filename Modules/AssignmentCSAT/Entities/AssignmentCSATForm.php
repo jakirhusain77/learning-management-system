@@ -13,6 +13,7 @@ use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Package\Entities\Package;
 use Modules\Student\Entities\Student;
+use Modules\StudentAssignment\Entities\StudentAssignment;
 
 class AssignmentCSATForm extends Model
 {
@@ -73,6 +74,14 @@ class AssignmentCSATForm extends Model
     public function assignment(): BelongsTo
     {
         return $this->belongsTo(Assignment::class);
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function student_assignment(): BelongsTo
+    {
+        return $this->belongsTo(StudentAssignment::class, 'assignment_id');
     }
 
      /**

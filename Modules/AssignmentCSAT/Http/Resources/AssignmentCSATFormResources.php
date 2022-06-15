@@ -8,6 +8,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use JsonSerializable;
 use Modules\AssignmentCSAT\Http\Controllers\AssignmentCSATController;
+use Modules\Assignment\Entities\Assignment;
+use Modules\Topic\Entities\Topic;
 
 class AssignmentCSATFormResources extends JsonResource
 {
@@ -33,7 +35,29 @@ class AssignmentCSATFormResources extends JsonResource
             'package'       => $this->package ? $this->package->only('id','name') : null,
             'question'      => app(AssignmentCSATController::class)->getCSATQuestionsAccordingToRating($this->rating),
             'reasons'       => AssignmentCSATFormReasonsMappingResources::collection($this->assignmentCSATFormReasonsMapping),
+            'student_email' => $this->getStudent($this->student),
+            'submitted_date' => $this->getDate($this->student_assignment),
+            'assignment_topic' => $this->getAssignment($this->student_assignment)
         ];
+    }
+
+    // get student email
+    private function getStudent($student){
+        return $student->email;
+    }
+
+    // get submitted date
+    private function getDate($result){
+        return $result->submitted_date;
+    }
+
+    // get assignment id
+    private function getAssignment($result){
+        $topic = $this->assignment?->topic?->only('title');
+        return $topic;
+        $assignmnet = Assignment::where('id', $result->assignment_id)->first();
+        $topic = Topic::where('id', $assignmnet->topic_id)->first();
+        return $topic->title;
     }
 }
 
