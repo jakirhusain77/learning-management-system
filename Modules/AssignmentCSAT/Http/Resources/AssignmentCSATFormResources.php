@@ -28,22 +28,16 @@ class AssignmentCSATFormResources extends JsonResource
                     'updated_at',
                 ])
             ),
-            'student'       => $this->student->only('id', 'full_name'),
+            'student'       => $this->student?->only('id', 'full_name', 'email'),
             'enrollment'    => $this->enrollment ? $this->enrollment->only('id', 'enrollment_code') : null,
             'course'        => $this->course->only('id', 'course_name'),
             'batch'         => $this->batch?->only('id', 'batch_date'),
             'package'       => $this->package ? $this->package->only('id','name') : null,
             'question'      => app(AssignmentCSATController::class)->getCSATQuestionsAccordingToRating($this->rating),
             'reasons'       => AssignmentCSATFormReasonsMappingResources::collection($this->assignmentCSATFormReasonsMapping),
-            'student_email' => $this->getStudent($this->student),
             'submitted_date' => $this->getDate($this->student_assignment),
             'assignment_topic' => $this->getAssignment($this->student_assignment)
         ];
-    }
-
-    // get student email
-    private function getStudent($student){
-        return $student->email;
     }
 
     // get submitted date

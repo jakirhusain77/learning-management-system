@@ -31,7 +31,7 @@ class EvaluatorCSATFormResource extends JsonResource
                 ?->only('id', 'name'),
             'assignment' => $this->result->student_assignment->assignment
                 ?->only('id', 'assignment_code'),
-            'student' => $this->student?->only('id', 'full_name'),
+            'student' => $this->student?->only('id', 'full_name', 'email'),
             'evaluator' => $this->evaluator?->only('id', 'full_name'),
             'question' => app(
                 EvaluatorCSATController::class
@@ -41,13 +41,7 @@ class EvaluatorCSATFormResource extends JsonResource
             ),
             'assignment_id' => $this->getAssignment($this->result),
             'submitted_date' => $this->getDate($this->result),
-            'student_email' => $this->getStudent($this->student)
         ];
-    }
-
-    // get student email
-    private function getStudent($student){
-        return $student->email;
     }
 
     // get submitted date
