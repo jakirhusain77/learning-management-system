@@ -23,7 +23,11 @@ class AssignmentController extends Controller
     {
         return AssignmentResource::collection(
             $this->assignmentRepo->allWithSearch()
-        );
+        )->additional([
+            'meta' => [
+                'total_assignment' => $this->assignmentRepo->total_assignment(),
+            ]
+        ]);
     }
 
     /**

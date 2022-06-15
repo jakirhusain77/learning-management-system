@@ -76,5 +76,15 @@ class AssignmentRepository extends BaseRepository implements
             ->update(['status' => Assignment::STATUS_DEACTIVE]);
     }
 
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_assignment(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->count();
+    }
+
     
 }
