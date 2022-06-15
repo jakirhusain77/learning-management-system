@@ -24,13 +24,10 @@ class StudentClassResource extends JsonResource
                     'created_at',
                     'updated_at',
                     "created_by",
-                    "updated_by"
+                    "updated_by",
                     
                 ])
-            ),
-            // "course" =>app(ClassCSATController::class)->getCourseBatch($this->classCourse),
-            // "packages" => ClassPackageResource::make($this->classPackage),
-            // "topic_and_type" => ClassTopicAndTypeResource::collection($this->classTopicAndType)
+            )
         ];
     }
 }

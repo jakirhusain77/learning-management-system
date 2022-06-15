@@ -76,16 +76,21 @@ trait StudentClassesTrait
             if($date){
                 foreach($date as $val){
                     $data[]=date('Y-m-d',strtotime($val['date']));
-                }     
+                }  
+                return [
+                    "status" => 1,
+                    "data" => $data,
+                    "error" => null
+                ];   
             } else {
-                $data = [];
+                return [
+                    "status" => 1,
+                    "data" => [],
+                    "error" => "Date Not Available"
+                ];
             }  
 
-            return [
-                "status" => 1,
-                "data" => $data,
-                "error" => null
-            ]; 
+            
 
         } else {
             $dataType = strstr($param, '_', true);
@@ -142,60 +147,72 @@ trait StudentClassesTrait
                         foreach($date as $val){
                             $data[]=date('Y-m-d',strtotime($val['date']));
                         }     
+                        return [
+                            "status" => 1,
+                            "data" => $data,
+                            "error" => null
+                        ];
                     } else {
-                        $data = [];
+                        return [
+                            "status" => 1,
+                            "data" => [],
+                            "error" => "Date Not Available"
+                        ]; 
                     }               
-                }
-                return [
-                    "status" => 1,
-                    "data" => $data,
-                    "error" => null
-                ];                  
+                }                 
             }
 
             if($dataType == "pkgId"){
                 $pkgId = substr(strstr($param, '_'), 1);
 
-                    $date = ClassOccurranceDate::query()
-                        ->whereRelation(
-                            'classes',
-                            fn(Builder $builder) => $builder->whereRelation(
-                            'classParticipants',
-                            'student_id',
-                            auth()->user()->id
-                            )
+                $date = ClassOccurranceDate::query()
+                    ->whereRelation(
+                        'classes',
+                        fn(Builder $builder) => $builder->whereRelation(
+                        'classParticipants',
+                        'student_id',
+                        auth()->user()->id
                         )
-                        ->whereRelation(
-                            'classes',
-                            fn(Builder $builder) => $builder->whereRelation(
-                             'classPackage',
-                             'package_id',
-                             $pkgId
-                            )
+                    )
+                    ->whereRelation(
+                        'classes',
+                        fn(Builder $builder) => $builder->whereRelation(
+                            'classPackage',
+                            'package_id',
+                            $pkgId
                         )
-                        ->whereRelation(
-                            'classes',
-                            'status',
-                            Classes::ONN
-                        )
-                        ->get('class_start as date')
-                        ->toArray();
-                    if($date){
-                        foreach($date as $val){
-                            $data[]=date('Y-m-d',strtotime($val['date']));
-                        }     
-                    } else {
-                        $data = [];
+                    )
+                    ->whereRelation(
+                        'classes',
+                        'status',
+                        Classes::ONN
+                    )
+                    ->get('class_start as date')
+                    ->toArray();
+                if($date){
+                    foreach($date as $val){
+                        $data[]=date('Y-m-d',strtotime($val['date']));
                     }  
-                return [
-                    "status" => 1,
-                    "data" => $data,
-                    "error" => null
-                ]; 
+                    return [
+                        "status" => 1,
+                        "data" => $data,
+                        "error" => null
+                    ];    
+                } else {
+                    return [
+                        "status" => 1,
+                        "data" => [],
+                        "error" => "Date Not Available"
+                    ];
+                }  
             }
         }
 
-        
+        return [
+            "status" => 1,
+            "data" => [],
+            "error" => "Date Not Available"
+        ];
     }
 
     public function getAllClass($param,$date = null)
@@ -227,6 +244,8 @@ trait StudentClassesTrait
 
             if($fetch){
                 foreach($fetch as $key => $val){
+                    $fetch[$key]['className'] = $fetch[$key]['class_name'];
+
                     $paricipant = ClassParticipants::query()
                             ->where('class_id',$val['id'])
                             ->first(['student_id','classDate as class_start','is_attended']);
@@ -297,14 +316,16 @@ trait StudentClassesTrait
                     }
 
                 }
+                return [
+                    "status" => 1,
+                    "data" => StudentClassResource::collection($fetch),
+                    "error" => null
+                ];
             }
-            // return $data;
-            // return StudentClassResource::collection($fetch);
-
             return [
                 "status" => 1,
-                "data" => $fetch,
-                "error" => null
+                "data" => [],
+                "error" => "Data not Available"
             ]; 
 
         } elseif($param == 'dashboard') {
@@ -318,20 +339,23 @@ trait StudentClassesTrait
                             'student_id',
                             auth()->user()->id
                         )
-                        ->whereRelation(
-                            'classParticipants',
-                            fn(Builder $builder) => $builder->whereBetween(
-                                'classDate',
-                                [$date." 00:00:00", $date." 23:59:59"]
-                            )
-                        )
+                        // ->whereRelation(
+                        //     'classParticipants',
+                        //     fn(Builder $builder) => $builder->whereBetween(
+                        //         'classDate_',
+                        //         [$date." 00:00:00", $date." 23:59:59"]
+                        //     )
+                        // )
                         ->latest()
                         ->limit(3)
                         ->get()
                         ->toArray();
 
+            
+
             if($fetch){
                 foreach($fetch as $key => $val){
+                    $fetch[$key]['className'] = $fetch[$key]['class_name'];
                     $paricipant = ClassParticipants::query()
                             ->where('class_id',$val['id'])
                             ->first(['student_id','classDate as class_start','is_attended']);
@@ -402,13 +426,18 @@ trait StudentClassesTrait
                     }
 
                 }
-            }
 
+                return [
+                    "status" => 1,
+                    "data" => $fetch,
+                    "error" => null
+                ]; 
+            }
             return [
                 "status" => 1,
-                "data" => $fetch,
-                "error" => null
-            ]; 
+                "data" => [],
+                "error" => "Data not Available"
+            ];
         } else {
             $dataType = strstr($param, '_', true);
 
@@ -458,6 +487,8 @@ trait StudentClassesTrait
 
                     if($fetch){
                         foreach($fetch as $key => $val){
+                        $fetch[$key]['className'] = $fetch[$key]['class_name'];
+
                             $paricipant = ClassParticipants::query()
                                     ->where('class_id',$val['id'])
                                     ->first(['student_id','classDate as class_start','is_attended']);
@@ -530,11 +561,19 @@ trait StudentClassesTrait
                         }
                     }
                 }
-                return [
-                    "status" => 1,
-                    "data" => $fetch,
-                    "error" => null
-                ]; 
+                if($fetch){
+                    return [
+                        "status" => 1,
+                        "data" => $fetch,
+                        "error" => null
+                    ]; 
+                } else {
+                    return [
+                        "status" => 1,
+                        "data" => [],
+                        "error" => "Data not Available"
+                    ];
+                }
             }
 
             if($dataType == "pkgId"){
@@ -566,6 +605,7 @@ trait StudentClassesTrait
 
                 if($fetch){
                     foreach($fetch as $key => $val){
+                        $fetch[$key]['className'] = $fetch[$key]['class_name'];
                         $paricipant = ClassParticipants::query()
                                 ->where('class_id',$val['id'])
                                 ->first(['student_id','classDate as class_start','is_attended']);
@@ -636,17 +676,25 @@ trait StudentClassesTrait
                         }
 
                     }
-                }
-
+                    return [
+                        "status" => 1,
+                        "data" => $fetch,
+                        "error" => null
+                    ]; 
+                }                
                 return [
                     "status" => 1,
-                    "data" => $fetch,
-                    "error" => null
-                ]; 
+                    "data" => [],
+                    "error" => "Data not Available"
+                ];
                     
             }
         }
-
+        return [
+            "status" => 1,
+            "data" => [],
+            "error" => "Data not Available"
+        ]; 
         
     }
 }

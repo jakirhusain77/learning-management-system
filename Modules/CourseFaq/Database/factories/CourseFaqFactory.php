@@ -27,7 +27,7 @@ class CourseFaqFactory extends Factory
             'course_id' => Course::factory()->create(),
             'question' => $this->faker->sentence,
             'answer' => $this->faker->sentence,
-            'status' => 1,
+            'status' => CourseFaq::STATUS_ACTIVE,
             'created_by' => User::factory()->create()
         ];
     }
