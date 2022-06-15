@@ -9,9 +9,12 @@ use Throwable;
 use DB;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
+use Modules\Class\Entities\Classes;
 use Modules\Class\Entities\ClassOccurranceDate;
+use Modules\Class\Entities\ClassParticipants;
 use Modules\ClassCSAT\Entities\ClassCSATForm;
 use Modules\ClassCSAT\Entities\ClassCSATFormReasonMaping;
+use Modules\StudentFrontendEnrollment\Http\Resources\ClassCsatCheckResourse;
 use Modules\StudentFrontendEnrollment\Http\Resources\ClassCSATResource;
 
 trait ClassCSATTrait
@@ -44,43 +47,83 @@ trait ClassCSATTrait
         return $check;
     }
 
-    public function check_eligibilty(ClassOccurranceDate $cod)
+    public function check_eligibilty($param)
     {
-        $data = ClassCSATResource::collection( 
-            $this->getResult()
-        );
-        if($data){
-            return $data;
-        }
+        $classOccurrenceId = base64_decode($param);
+
+        $classData = Classes::query()
+                    ->whereRelation(
+                        'classOccurranceDate',
+                        'id',
+                        $classOccurrenceId
+                    )
+                    ->where('status',Classes::ONN)
+                    ->first();
         
-        // $check = ClassOccurranceDate
-        // DB::transaction(function () use ($request){
-        //     // table => 'evaluator_csat_form'
-        //     $evaluatorcsatform = new EvaluatorCSATForm();
-        //     $evaluatorcsatform->student_id = $request->student_id;
-        //     $evaluatorcsatform->result_id = $request->result_id;
-        //     $evaluatorcsatform->evaluator_id = $request->evaluator_id;
-        //     $evaluatorcsatform->rating = $request->rating;
-        //     $evaluatorcsatform->comment = $request->comment;
-        //     $evaluatorcsatform->status = $request->status;
-        //     $evaluatorcsatform->other_option = $request->other_option ? $request->other_option : null;
-        //     $evaluatorcsatform->save();
+        $participants = ClassParticipants::query()
+                        ->whereRelation(
+                            'classes',
+                            'id',
+                            $classData['id']
+                        )
+                        ->where('student_id',auth()->user()->id)
+                        ->count();
+                        
+        if(!$participants){
+            $ret_var['className'] = $classData['class_name'];
+            $ret_var['msg'] = "You do not belong to this class";
+            return array(
+                "status" => 1,
+                "data" => $ret_var,
+                "error" => "Error"
+            );
+        }
 
-        //     $csat_id = $evaluatorcsatform->id;
+        $csat_check = ClassCSATForm::query()
+                    ->where('student_id',auth()->user()->id)
+                    ->where('class_date_relation_id',$classOccurrenceId)
+                    ->count();
+        if($csat_check){
+            $ret_var['className'] = $classData['class_name'];
+            $ret_var['msg'] = "Already Submitted";
+            return array(
+                "status" => 1,
+                "data" => $ret_var,
+                "error" => "Error"
+            );
+        }
 
-        //     $reason_id = $request->reason_id;
-        //     // $reason_id = explode(",", $request->reason_id);
+        $fetch_data = Classes::query()
+                    ->whereRelation(
+                        'classOccurranceDate',
+                        'id',
+                        $classOccurrenceId
+                    )
+                    ->whereRelation(
+                        'classParticipants',
+                        'student_id',
+                        auth()->user()->id
+                    )
+                    ->first();
+        $final_data = ClassCsatCheckResourse::make($fetch_data);
+        $final_data['fullname'] = auth()->user()->full_name;
+        $final_data['student_email'] = auth()->user()->email;
+        $final_data['class_mapping_id'] = $classOccurrenceId;
+        if($final_data){
+            return array(
+                "status" => 1,
+                "data" => $final_data,
+                "error" => null
+            );
+        }
 
-        //     for($i=0;$i<count($reason_id);$i++){
-        //         // table => 'evaluator_csat_form_reason_maping'
-        //         $evaluatorcsatformreasonmapping = new EvaluatorCSATFormReasonMaping();
-        //         $evaluatorcsatformreasonmapping->csat_id = $csat_id;
-        //         $evaluatorcsatformreasonmapping->reason_id = $reason_id[$i];
-        //         $evaluatorcsatformreasonmapping->save();
-        //     }
-        // });
 
-        // return apiResponse([], 'Submitted');
+        return array(
+            "status" => 1,
+            "data" => [],
+            "error" => "Sorry!!! Some Error Occured"
+        );
+
     }
 
     public function submit_class_csat(Request $request)
