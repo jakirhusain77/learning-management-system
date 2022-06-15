@@ -118,6 +118,13 @@ class EvaluatorRepository extends BaseRepository implements
                     }
                 )
             )
+            ->when(
+                !is_null(request('status')),
+                fn(Builder $builder) => $builder->where(
+                    'status',
+                    request('status')
+                )
+            )
             ->with('roles')
             ->whereHas('roles', function ($q) {
                 $q->where('name', 'evaluator');
@@ -178,5 +185,37 @@ class EvaluatorRepository extends BaseRepository implements
             ->limit($limit)
             ->orderByDesc('Backlog')
             ->get();
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_evaluator(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_active_evaluator(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->where('status', '=', User::USER_APPROVED)
+            ->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_deactive_evaluator(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->where('status', '=', User::USER_DISABLED)
+            ->count();
     }
 }

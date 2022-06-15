@@ -28,6 +28,12 @@ class EvaluatorController extends Controller
     {
         return EvaluatorResource::collection(
             $this->EvaluatorRepository->allWithSearch()
-        );
+        )->additional([
+            'meta' => [
+                'total_evaluator' => $this->EvaluatorRepository->total_evaluator(),
+                'total_active_evaluator' => $this->EvaluatorRepository->total_active_evaluator(),
+                'total_deactive_evaluator' => $this->EvaluatorRepository->total_deactive_evaluator()
+            ]
+        ]);
     }
 }
