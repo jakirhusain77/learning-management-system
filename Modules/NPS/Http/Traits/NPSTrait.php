@@ -204,6 +204,9 @@ trait NPSTrait
                     }
                 }
             }
+            if($i==0){
+                $color = "color:#f5685a";
+            }
             if($i==1){
                 $color = "color:#f5685a";
             }
@@ -233,9 +236,6 @@ trait NPSTrait
             }
             if($i==10){
                 $color = "color:#bec338";
-            }
-            else{
-                $color = "color:#f5685a";
             }
 
             array_push($allData, [$i, $val, $color]); // main array generating from here
