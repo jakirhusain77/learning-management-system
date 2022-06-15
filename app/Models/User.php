@@ -30,10 +30,10 @@ class User extends Authenticatable
 {
     use HasApiTokens, HasFactory, Notifiable, HasRoles, SoftDeletes;
 
-    public const USER_BLOCKED = 0;
-    public const USER_PENDING = 1;
-    public const USER_APPROVED = 2;
-    public const USER_DISABLED = 3;
+    public const USER_BLOCKED = 2;
+    public const USER_PENDING = 3;
+    public const USER_APPROVED = 1;
+    public const USER_DISABLED = 0;
 
     protected string $guard_name = 'sanctum';
 

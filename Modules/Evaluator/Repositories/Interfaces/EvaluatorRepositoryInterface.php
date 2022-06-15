@@ -33,4 +33,22 @@ interface EvaluatorRepositoryInterface
      * @return Collection
      */
     public function topEvaluatorsWithMostResultsInBacklog(): Collection;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_evaluator(array $relations = []): mixed;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_active_evaluator(array $relations = []): mixed;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_deactive_evaluator(array $relations = []): mixed;
 }
