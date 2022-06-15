@@ -93,13 +93,12 @@ class PermissionsController extends Controller
         // }
         // return $this->apiResponse(['permissions' => $result_object]);
 
-        $data = [];
+        // $permission_value = [];
         // return $permissions;
-        $permission_value = [];
         foreach($permissions as $value){
             if($value->parent_id === NULL){
                 $permis = Permission::where('parent_id', $value->id)->get();
-                // $permission_value = [];
+                $permission_value = [];
                 foreach($permis as $val){
                     array_push($permission_value, $val->name);
                 }
@@ -114,7 +113,13 @@ class PermissionsController extends Controller
                 if(!property_exists($result_object, $parent->name)){
                     $result_object->{$parent->name} = [$value->name];
                 } else{
-                    array_push($result_object->{$parent->name}, $value->name);
+                    // return $parent->name;
+                    // return $result_object->{$parent->name};
+                    if(in_array($value->name, $result_object->{$parent->name})){
+
+                    } else{
+                        array_push($result_object->{$parent->name}, $value->name);
+                    }
                 }
                 // $data[] = $value->name;
             }
