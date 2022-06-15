@@ -35,7 +35,8 @@ class AssignmentCSATFormResources extends JsonResource
             'package'       => $this->package ? $this->package->only('id','name') : null,
             'question'      => app(AssignmentCSATController::class)->getCSATQuestionsAccordingToRating($this->rating),
             'reasons'       => AssignmentCSATFormReasonsMappingResources::collection($this->assignmentCSATFormReasonsMapping),
-            'submitted_date' => $this->getDate($this->student_assignment),
+            'submitted_date' => date('Y-m-d H:i:s', strtotime($this->created_at)),
+            // 'submitted_date' => $this->getDate($this->student_assignment),
             'assignment_topic' => $this->getAssignment($this->student_assignment)
         ];
     }

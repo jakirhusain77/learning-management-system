@@ -46,7 +46,7 @@ class ClassCSATFormResource extends JsonResource
             'student'       => $this->student->only('id', 'full_name'),
             'question'      => app(ClassCSATController::class)->getCSATQuestionsAccordingToRating($this->rating),
             'reasons'       => ClassCSATFormReasonMapingReasource::collection($this->classCSATFormReasonMaping),
-            'submitted_date' => null
+            'submitted_date' => date('Y-m-d H:i:s', strtotime($this->created_at))
         ];
     }
 }

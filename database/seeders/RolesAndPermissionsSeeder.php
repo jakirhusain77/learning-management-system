@@ -348,13 +348,13 @@ class RolesAndPermissionsSeeder extends Seeder
         ]);
         Permission::create([
             'name' => 'classes.details',
-            'display_name' => '',
+            'display_name' => 'Class Details',
             'guard_name' => 'sanctum',
             'parent_id' => $classes->id
         ]);
         Permission::create([
             'name' => 'classes.details.sync',
-            'display_name' => '',
+            'display_name' => 'Sync',
             'guard_name' => 'sanctum',
             'parent_id' => $classes->id
         ]);
