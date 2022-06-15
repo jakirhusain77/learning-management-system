@@ -13,6 +13,7 @@ use Modules\Class\Entities\Classes;
 use Modules\Class\Entities\ClassOccurranceDate;
 use Modules\Class\Entities\ClassParticipants;
 use Modules\ClassCSAT\Entities\ClassCSATForm;
+use Modules\ClassCSAT\Entities\ClassCSATFormReason;
 use Modules\ClassCSAT\Entities\ClassCSATFormReasonMaping;
 use Modules\StudentFrontendEnrollment\Http\Resources\ClassCsatCheckResourse;
 use Modules\StudentFrontendEnrollment\Http\Resources\ClassCSATResource;
@@ -126,6 +127,29 @@ trait ClassCSATTrait
             "error" => "Sorry!!! Some Error Occured"
         );
 
+    }
+
+    
+    public function questions($parent_id)
+    {
+        $parent =
+        $parent_id == 1 || $parent_id == 2
+            ? 1
+            : ($parent_id == 4 || $parent_id == 5
+                ? 26
+                : 12);
+
+    $res['data'] = ClassCSATFormReason::query()
+        ->select('id', 'question as resp')
+        ->where('parent_id', $parent)
+        ->get();
+
+    $res['question'][] = ClassCSATFormReason::query()
+        ->where('id', $parent)
+        ->first();
+    $res['error'] = null;
+    $res['status'] = 1;
+    return $res;
     }
 
     public function submit_class_csat(Request $request)
