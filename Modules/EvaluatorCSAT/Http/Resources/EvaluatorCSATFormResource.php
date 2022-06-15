@@ -40,7 +40,8 @@ class EvaluatorCSATFormResource extends JsonResource
                 $this->evaluatorCSATFormReasonMaping
             ),
             'assignment_id' => $this->getAssignment($this->result),
-            'submitted_date' => $this->getDate($this->result),
+            'submitted_date' => date('Y-m-d H:i:s', strtotime($this->created_at)),
+            // 'submitted_date' => $this->getDate($this->result),
         ];
     }
 

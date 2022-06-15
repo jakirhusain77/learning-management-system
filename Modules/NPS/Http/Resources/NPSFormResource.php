@@ -34,7 +34,8 @@ class NPSFormResource extends JsonResource
             'course'        => $this->course->only('id', 'course_name'),
             'batch'         => $this->batch->only('id', 'batch_data'),
             'reasons'       => NPSFormReasonMapingResource::collection($this->NPSFormReasonsMapping),
-            'submitted_date' => $this->getDate($this->enrollment)
+            'submitted_date' => date('Y-m-d H:i:s', strtotime($this->created_at)),
+            // 'submitted_date' => $this->getDate($this->enrollment)
         ];
     }
 
