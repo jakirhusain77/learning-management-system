@@ -60,7 +60,8 @@ trait ClassCSATTrait
                     ->where('status',Classes::ONN)
                     ->first();
         
-        $participants = ClassParticipants::query()
+        if($classData){
+            $participants = ClassParticipants::query()
                         ->whereRelation(
                             'classes',
                             'id',
@@ -69,52 +70,53 @@ trait ClassCSATTrait
                         ->where('student_id',auth()->user()->id)
                         ->count();
                         
-        if(!$participants){
-            $ret_var['className'] = $classData['class_name'];
-            $ret_var['msg'] = "You do not belong to this class";
-            return array(
-                "status" => 1,
-                "data" => $ret_var,
-                "error" => "Error"
-            );
-        }
+            if(!$participants){
+                $ret_var['className'] = $classData['class_name'];
+                $ret_var['msg'] = "You do not belong to this class";
+                return array(
+                    "status" => 1,
+                    "data" => $ret_var,
+                    "error" => "Error"
+                );
+            }
 
-        $csat_check = ClassCSATForm::query()
-                    ->where('student_id',auth()->user()->id)
-                    ->where('class_date_relation_id',$classOccurrenceId)
-                    ->count();
-        if($csat_check){
-            $ret_var['className'] = $classData['class_name'];
-            $ret_var['msg'] = "Already Submitted";
-            return array(
-                "status" => 1,
-                "data" => $ret_var,
-                "error" => "Error"
-            );
-        }
+            $csat_check = ClassCSATForm::query()
+                        ->where('student_id',auth()->user()->id)
+                        ->where('class_date_relation_id',$classOccurrenceId)
+                        ->count();
+            if($csat_check){
+                $ret_var['className'] = $classData['class_name'];
+                $ret_var['msg'] = "Already Submitted";
+                return array(
+                    "status" => 1,
+                    "data" => $ret_var,
+                    "error" => "Error"
+                );
+            }
 
-        $fetch_data = Classes::query()
-                    ->whereRelation(
-                        'classOccurranceDate',
-                        'id',
-                        $classOccurrenceId
-                    )
-                    ->whereRelation(
-                        'classParticipants',
-                        'student_id',
-                        auth()->user()->id
-                    )
-                    ->first();
-        $final_data = ClassCsatCheckResourse::make($fetch_data);
-        $final_data['fullname'] = auth()->user()->full_name;
-        $final_data['student_email'] = auth()->user()->email;
-        $final_data['class_mapping_id'] = $classOccurrenceId;
-        if($final_data){
-            return array(
-                "status" => 1,
-                "data" => $final_data,
-                "error" => null
-            );
+            $fetch_data = Classes::query()
+                        ->whereRelation(
+                            'classOccurranceDate',
+                            'id',
+                            $classOccurrenceId
+                        )
+                        ->whereRelation(
+                            'classParticipants',
+                            'student_id',
+                            auth()->user()->id
+                        )
+                        ->first();
+            $final_data = ClassCsatCheckResourse::make($fetch_data);
+            $final_data['fullname'] = auth()->user()->full_name;
+            $final_data['student_email'] = auth()->user()->email;
+            $final_data['class_mapping_id'] = $classOccurrenceId;
+            if($final_data){
+                return array(
+                    "status" => 1,
+                    "data" => $final_data,
+                    "error" => null
+                );
+            }
         }
 
 

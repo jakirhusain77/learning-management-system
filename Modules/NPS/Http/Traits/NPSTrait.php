@@ -237,6 +237,8 @@ trait NPSTrait
             else{
                 $color = "color:#12b98c";
             }
+            return $color;
+
             array_push($allData, [$i, $val, $color]); // main array generating from here
             $val = 0;
         }
