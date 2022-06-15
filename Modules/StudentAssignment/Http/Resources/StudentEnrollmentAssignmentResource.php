@@ -48,13 +48,20 @@ class StudentEnrollmentAssignmentResource extends JsonResource
     }
 
    private function plagValue($result){
+    if(count($result)){
         $lastKey = array_key_last($result->toArray());
+        // return $lastKey;
         return $result[$lastKey]['plagiarism_result'];
+    } 
+    return null;
    }
    
    private function reason($result){
-    $lastKey = array_key_last($result->toArray());
-    return $result[$lastKey]['reason'];
+    if(count($result)){
+        $lastKey = array_key_last($result->toArray());
+        return $result[$lastKey]['reason'];
+    }
+    return null;
 }
     /**
      * @param $status

@@ -45,7 +45,7 @@ class AllEnrollmentListingResource extends JsonResource
             'batch_name' => $this->get_batch_name($this->batch),
             'certificatFile' => $this->certificate_file,
             'certified' => $this->is_certified,
-            'complete' => ($this->complete == 0) ? 'N' : 'Y',
+            'complete' => ($this->completed == 0) ? 'N' : 'Y',
             'course_id' => $this->get_course_id($this->course),
             'course_name' => $this->get_course_name($this->course),
             'course_name_id' => $this->get_course_id($this->course),
@@ -82,6 +82,7 @@ class AllEnrollmentListingResource extends JsonResource
         } else {
            $data = 'N';
         }
+        return $data;
     }
 
     private function courseDetails($course,$batch){
