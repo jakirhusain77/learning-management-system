@@ -6,6 +6,7 @@ use App\Repositories\RepositoryClasses\BaseRepository;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Modules\Assignment\Entities\Assignment;
 use Modules\Course\Entities\Course;
 use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
 use Modules\StudentAssignment\Entities\StudentAssignment;
@@ -220,5 +221,23 @@ class CourseRepository extends BaseRepository implements
         return $this->searchQuery($relations)
             ->where('status', '=', Course::STATUS_PENDING)
             ->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_assignment(array $relations = []): mixed
+    {
+        $result = $this->searchQuery($relations)->get();
+        $res = 0;
+        foreach($result as $value){
+            $assignments = Assignment::where('course_id', $value->id)->first();
+            if(!empty($assignments)){
+                $res ++;
+
+            }
+        }
+        return $res;
     }
 }
