@@ -10,6 +10,7 @@ use Modules\Assignment\Http\Resources\AssignmentResource;
 use Modules\Result\Http\Resources\ResultResource;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\Enrollment\Entities\Enrollment;
+use PhpOffice\PhpSpreadsheet\Calculation\Statistical\Distributions\F;
 
 class StudentEnrollmentAssignmentResource extends JsonResource
 {
@@ -39,27 +40,22 @@ class StudentEnrollmentAssignmentResource extends JsonResource
             ),
             'added_date' => $this->created_at,
             'updated_date' => $this->updated_at,
+            'plagiarism_result' => $this->plagValue($this->results),
+            'reason' => $this->reason($this->results),
             'result' => ResultResource::collection($this->results),
             'assignment' => AssignmentResource::make($this->assignment),
-            // 'meta' => $this->meta($this->enrollment),
         ];
     }
 
-    // private function meta($enrollment){
-    //     $res = [
-    //         'course' => [
-    //             'id' => $enrollment->course->id,
-    //             'name' => $enrollment->course->course_name
-    //         ],
-    //         'package' => [
-    //             'id' => $enrollment->package->id ?? null,
-    //             'name' => $enrollment->package->name ?? null
-    //         ]
-    //     ];
-    //     return $res;
-    // }
-
+   private function plagValue($result){
+        $lastKey = array_key_last($result->toArray());
+        return $result[$lastKey]['plagiarism_result'];
+   }
    
+   private function reason($result){
+    $lastKey = array_key_last($result->toArray());
+    return $result[$lastKey]['reason'];
+}
     /**
      * @param $status
      * @param $submitCounter
