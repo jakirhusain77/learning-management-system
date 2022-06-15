@@ -352,4 +352,36 @@ NotificationRepositoryInterface
             ->latest();
     }
 
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_notification(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_pending_notification(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->where('sent_at', '=', NULL)
+            ->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_sent_notification(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->where('sent_at', '!=', NULL)
+            ->count();
+    }
+
 }

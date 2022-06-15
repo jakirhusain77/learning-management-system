@@ -20,6 +20,12 @@ class NotificationController extends Controller
     {
         return NotificationResource::collection(
             $this->notificationRepo->allWithSearch()
-        );
+        )->additional([
+            'meta' => [
+                'total_notification' => $this->notificationRepo->total_notification(),
+                'total_pending_notification' => $this->notificationRepo->total_pending_notification(),
+                'total_sent_notification' => $this->notificationRepo->total_sent_notification()
+            ]
+        ]);
     }
 }

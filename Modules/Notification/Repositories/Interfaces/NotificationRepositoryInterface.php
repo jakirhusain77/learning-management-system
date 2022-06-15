@@ -58,4 +58,22 @@ interface NotificationRepositoryInterface
         array $relations = []
     ): Collection;
 
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_notification(array $relations = []): mixed;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_pending_notification(array $relations = []): mixed;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_sent_notification(array $relations = []): mixed;
+
 }
