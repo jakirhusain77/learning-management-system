@@ -32,7 +32,13 @@ class CourseCategoryController extends Controller
     {
         return CourseCategoryResponse::collection(
             $this->courseCategoryRepo->allWithSearch()
-        );
+        )->additional([
+            'meta' => [
+                'total_course_category' => $this->courseCategoryRepo->total_course_category(),
+                'total_active_course_category' => $this->courseCategoryRepo->total_active_course_category(),
+                'total_deactive_course_category' => $this->courseCategoryRepo->total_deactive_course_category()
+            ]
+        ]);
     }
 
     /**

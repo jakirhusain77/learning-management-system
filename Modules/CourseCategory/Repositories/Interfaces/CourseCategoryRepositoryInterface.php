@@ -31,4 +31,22 @@ interface CourseCategoryRepositoryInterface
      * @return Collection
      */
     public function categoriesWithCourses(): Collection;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_course_category(array $relations = []): mixed;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_active_course_category(array $relations = []): mixed;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_deactive_course_category(array $relations = []): mixed;
 }

@@ -50,6 +50,13 @@ class CourseCategoryRepository extends BaseRepository implements
                     );
                 })
             )
+            ->when(
+                !is_null(request('status')),
+                fn(Builder $builder) => $builder->where(
+                    'status',
+                    request('status')
+                )
+            )
             ->with($relations)
             ->latest();
     }
@@ -88,5 +95,37 @@ class CourseCategoryRepository extends BaseRepository implements
             ::query()
             ->has('courses')
             ->get(['id', 'category_name']);
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_course_category(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_active_course_category(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->where('status', '=', CourseCategory::ACTIVE)
+            ->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_deactive_course_category(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->where('status', '=', CourseCategory::DEACTIVE)
+            ->count();
     }
 }

@@ -19,6 +19,8 @@ class CourseCategory extends Model
 
     public const TYPE_BOOTCAMP = 'Bootcamp';
     public const TYPE_COURSE = 'Course';
+    public const ACTIVE = 1;
+    public const DEACTIVE = 0;
     protected $guarded = [];
 
     protected static function newFactory()
