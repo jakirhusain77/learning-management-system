@@ -124,4 +124,14 @@ class PackageRepository extends BaseRepository implements
             ->limit(10)
             ->get($columns);
     }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_package(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->count();
+    }
 }
