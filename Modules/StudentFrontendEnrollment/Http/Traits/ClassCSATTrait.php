@@ -113,7 +113,7 @@ trait ClassCSATTrait
             if($final_data){
                 return array(
                     "status" => 1,
-                    "data" => $final_data,
+                    "data" => [$final_data],
                     "error" => null
                 );
             }
