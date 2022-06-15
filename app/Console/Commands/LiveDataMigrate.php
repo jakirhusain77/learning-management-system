@@ -203,7 +203,11 @@ class LiveDataMigrate extends Command
         $this->notificationTagsMappingMigrations();
 
         // Migrate Notifications Users
-        $this->notificationUsersMappingMigrations();
+        $this->notificationUsersMapping1To100000Migrations();
+
+        $this->notificationUsersMapping100000To200000Migrations();
+
+        $this->notificationUsersMapping200000To300000Migrations();
 
         // Migrate Notifications Comments
         $this->notificationCommentsMigrations();
@@ -257,6 +261,44 @@ class LiveDataMigrate extends Command
         $this->classParticipantsMigrations();
 
         return 0;
+    }
+
+    private function courseCategoryCriteriaMigrate(): void
+    {
+        $this->alert('Course Category Criteria Migrate Started ');
+
+        $categoryCriteria = DB::connection('staging')
+            ->table('tbl_course_category_passing_criteria')
+            ->orderBy('id')
+            ->cursor();
+
+        foreach ($categoryCriteria as $criteria) {
+            try {
+                if ($criteria->totalMarks === 0) {
+                    continue;
+                }
+                CourseCategoryCriteria::query()->create([
+                    'id' => $criteria->id,
+                    'category_id' => $criteria->categoryId,
+                    'minimum_exercises' => $criteria->totalExercise,
+                    'each_exercises_marks' => $criteria->perSubMarks,
+                    'min_attempt_exercises_percent' => $criteria->minSubjectiveAssignmentPercent,
+                    'no_writing_assignments' => $criteria->totalWrittenAssignment,
+                    'writing_assignments_marks' => $criteria->writtenTotalMarks,
+                    'lms_mcq' => $criteria->lms_mcq,
+                    'pass_marks_needed_percent' => $criteria->minTotalPassPercent,
+                    'pass_marks_needed' => ($criteria->minTotalPassPercent * $criteria->totalMarks) / 100,
+                    'total_marks' => $criteria->totalMarks,
+                    'created_at' => $criteria->added_date,
+                    'updated_at' => $criteria->modified_date,
+                ]);
+            } catch (QueryException $e) {
+                $this->error($e->getMessage());
+                Log::channel('live-data-migration')->info($e->getMessage());
+                $this->newLine(1);
+            }
+        }
+        $this->alert('Course Category Criteria Migrate ended ');
     }
 
     private function migrateUserRole(): void
@@ -413,41 +455,6 @@ class LiveDataMigrate extends Command
         }
 
         return 2;
-    }
-
-    private function courseCategoryCriteriaMigrate(): void
-    {
-        $this->alert('Course Category Criteria Migrate Started ');
-
-        $categoryCriteria = DB::connection('staging')
-            ->table('tbl_course_category_passing_criteria')
-            ->orderBy('id')
-            ->cursor();
-
-        foreach ($categoryCriteria as $criteria) {
-            try {
-                CourseCategoryCriteria::query()->create([
-                    'id' => $criteria->id,
-                    'category_id' => $criteria->categoryId,
-                    'minimum_exercises' => $criteria->totalExercise,
-                    'each_exercises_marks' => $criteria->perSubMarks,
-                    'min_attempt_exercises_percent' => $criteria->minSubjectiveAssignmentPercent,
-                    'no_writing_assignments' => $criteria->totalWrittenAssignment,
-                    'writing_assignments_marks' => $criteria->writtenTotalMarks,
-                    'lms_mcq' => $criteria->lms_mcq,
-                    'pass_marks_needed_percent' => $criteria->minTotalPassPercent,
-                    'pass_marks_needed' => $criteria->subTotalMarksForPass,
-                    'total_marks' => $criteria->totalMarks,
-                    'created_at' => $criteria->added_date,
-                    'updated_at' => $criteria->modified_date,
-                ]);
-            } catch (QueryException $e) {
-                $this->error($e->getMessage());
-                Log::channel('live-data-migration')->info($e->getMessage());
-                $this->newLine(1);
-            }
-        }
-        $this->alert('Course Category Criteria Migrate ended ');
     }
 
     private function batchMigrations(): void
@@ -625,24 +632,25 @@ class LiveDataMigrate extends Command
         $this->alert('Course Criteria migration Started ');
 
         $courseCriteria = DB::connection('staging')
-            ->table('tbl_course_pass_criteria')
+            ->table('tbl_course_passing_criteria')
             ->orderBy('id')
             ->cursor();
 
+
         foreach ($courseCriteria as $criteria) {
             try {
-                CourseCriteria::query()->create([
+                CourseCriteria::query()->insert([
                     'id' => $criteria->id,
-                    'category_id' => $criteria->categoryId,
+                    'course_id' => $criteria->course_id,
                     'minimum_exercises' => $criteria->totalExercise,
                     'each_exercises_marks' => $criteria->perSubMarks,
                     'min_attempt_exercises_percent' => $criteria->minSubjectiveAssignmentPercent,
-                    'no_writing_assignments' => $criteria->totalWrittenAssignment,
+                    'no_writing_assignments' => $criteria->no_of_writting_ex,
                     'writing_assignments_marks' => $criteria->writtenTotalMarks,
                     'lms_mcq' => $criteria->lms_mcq,
                     'pass_marks_needed_percent' => $criteria->minTotalPassPercent,
-                    'pass_marks_needed' => $criteria->subTotalMarksForPass,
-                    'total_marks' => $criteria->totalMarks,
+                    'pass_marks_needed' => $criteria->passing_marks,
+                    'total_marks' => $criteria->total_marks,
                     'created_at' => $criteria->added_date,
                     'updated_at' => $criteria->modified_date,
                 ]);
@@ -719,6 +727,21 @@ class LiveDataMigrate extends Command
         $this->alert('Topics migration ended ');
     }
 
+    /**
+     * @param mixed $topic
+     * @return void
+     */
+    private function createTopic(mixed $topic): void
+    {
+        Topic::query()->insert([
+            'id' => $topic->id,
+            'title' => $topic->topic_name,
+            'created_by' => 1,
+            'updated_by' => 1,
+            'created_at' => $topic->added_date,
+            'updated_at' => $topic->modified_date
+        ]);
+    }
 
     private function topicsDocDetailsMigrations(): void
     {
@@ -749,22 +772,6 @@ class LiveDataMigrate extends Command
             }
         }
         $this->alert('Topics Doc Details Migrations ended ');
-    }
-
-    /**
-     * @param mixed $topic
-     * @return void
-     */
-    private function createTopic(mixed $topic): void
-    {
-        Topic::query()->insert([
-            'id' => $topic->id,
-            'title' => $topic->topic_name,
-            'created_by' => 1,
-            'updated_by' => 1,
-            'created_at' => $topic->added_date,
-            'updated_at' => $topic->modified_date
-        ]);
     }
 
     private function knowAboutLawsikhoQuestionMigrations(): void
@@ -1473,16 +1480,15 @@ class LiveDataMigrate extends Command
         $this->alert('Notifications Tags Mapping migration ended ');
     }
 
-    private function notificationUsersMappingMigrations(): void
+    private function notificationUsersMapping1To100000Migrations(): void
     {
         $this->alert('Notifications Users Mapping migration Started ');
 
-        $users = DB::connection('staging')
-            ->table('tbl_notification_users_mapping')
-            ->orderBy('id', 'ASC')
-            ->cursor();
-
-        foreach ($users as $user) {
+        foreach (DB::connection('staging')
+                     ->table('tbl_notification_users_mapping')
+                     ->where('id', '>', 100000)
+                     ->orderBy('id')
+                     ->cursor() as $user) {
             try {
                 NotificationUser::query()->insert([
                     'id' => $user->id,
@@ -1500,6 +1506,64 @@ class LiveDataMigrate extends Command
             }
         }
         $this->alert('Notifications Users Mapping migration ended ');
+    }
+
+    private function notificationUsersMapping100000To200000Migrations(): void
+    {
+        $this->alert('Notification Users Mapping100000 To200000 Migrations Started ');
+
+        foreach (DB::connection('staging')
+                     ->table('tbl_notification_users_mapping')
+                     ->where('id', '<', 100000)
+                     ->where('id', '>', 200000)
+                     ->orderBy('id')
+                     ->cursor() as $user) {
+            try {
+                NotificationUser::query()->insert([
+                    'id' => $user->id,
+                    'notification_id' => $user->notification_id,
+                    'user_id' => $user->to_user,
+                    'read_at' => $user->read_at,
+                    'new_comments' => $user->new_comments,
+                    'created_at' => now(),
+                    'updated_at' => now()
+                ]);
+            } catch (QueryException $e) {
+                $this->error($e->getMessage());
+                Log::channel('live-data-migration')->info($e->getMessage());
+                $this->newLine(1);
+            }
+        }
+        $this->alert('Notification Users Mapping 100000 To 200000 Migrations ended ');
+    }
+
+    private function notificationUsersMapping200000To300000Migrations(): void
+    {
+        $this->alert('Notification Users Mapping 200000 To 300000 Migrations Started ');
+
+        foreach (DB::connection('staging')
+                     ->table('tbl_notification_users_mapping')
+                     ->where('id', '<=', 200000)
+                     ->where('id', '>=', 300000)
+                     ->orderBy('id')
+                     ->cursor() as $user) {
+            try {
+                NotificationUser::query()->insert([
+                    'id' => $user->id,
+                    'notification_id' => $user->notification_id,
+                    'user_id' => $user->to_user,
+                    'read_at' => $user->read_at,
+                    'new_comments' => $user->new_comments,
+                    'created_at' => now(),
+                    'updated_at' => now()
+                ]);
+            } catch (QueryException $e) {
+                $this->error($e->getMessage());
+                Log::channel('live-data-migration')->info($e->getMessage());
+                $this->newLine(1);
+            }
+        }
+        $this->alert('Notification Users Mapping 200000 To 300000 Migrations ended ');
     }
 
     private function notificationCommentsMigrations(): void
