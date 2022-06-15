@@ -38,6 +38,14 @@ class ClassParticipants extends Model
     /**
      * @return BelongsTo
      */
+    public function ClassOccurrenceDate(): BelongsTo
+    {
+        return $this->belongsTo(ClassOccurranceDate::class, 'timeMappingId');
+    }
+
+    /**
+     * @return BelongsTo
+     */
     public function student(): BelongsTo
     {
         return $this->belongsTo(Student::class,'student_id');

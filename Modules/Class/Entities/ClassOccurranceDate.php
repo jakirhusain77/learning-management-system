@@ -41,4 +41,12 @@ class ClassOccurranceDate extends Model
     {
         return $this->hasMany(ClassCSATForm::class);
     }
+
+    /**
+     * @return HasMany
+     */
+    public function classParticipants(): HasMany
+    {
+        return $this->hasMany(ClassParticipants::class,'timeMappingId');
+    }
 }

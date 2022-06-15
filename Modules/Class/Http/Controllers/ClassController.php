@@ -193,6 +193,7 @@ class ClassController extends Controller
                                 // $participants->name = $student['full_name'];
                                 // $participants->email = $student['email'];
                                 $participants->class_id = $class->id;
+                                $participants->timeMappingId = $occurrence->id;
                                 $participants->zoom_meetng_id = $zoom_meet_det['id'];
                                 $participants->classDate =  $this->__toISTFormat($val['start_time']);
                                 $participants->zoom_user_id = $request->zoom_account_id;
@@ -214,6 +215,7 @@ class ClassController extends Controller
                                 // $participants->name = $student['full_name'];
                                 // $participants->email = $student['email'];
                                 $participants->class_id = $class->id;
+                                $participants->timeMappingId = $occurrence->id;
                                 $participants->zoom_meetng_id = $zoom_meet_det['id'];
                                 $participants->classDate =  $this->__toISTFormat($val['start_time']);
                                 $participants->zoom_user_id = $request->zoom_account_id;
@@ -252,6 +254,7 @@ class ClassController extends Controller
                                 // $participants->name = $student['full_name'];
                                 // $participants->email = $student['email'];
                                 $participants->class_id = $class->id;
+                                $participants->timeMappingId = $occurrence->id;
                                 $participants->zoom_meetng_id = $zoom_meet_det['id'];
                                 $participants->classDate =  $this->__toISTFormat($zoom_meet_det['start_time']);
                                 $participants->zoom_user_id = $request->zoom_account_id;
@@ -273,6 +276,7 @@ class ClassController extends Controller
                             // $participants->name = $student['full_name'];
                             // $participants->email = $student['email'];
                             $participants->class_id = $class->id;
+                            $participants->timeMappingId = $occurrence->id;
                             $participants->zoom_meetng_id = $zoom_meet_det['id'];
                             $participants->classDate =  $this->__toISTFormat($zoom_meet_det['start_time']);
                             $participants->zoom_user_id = $request->zoom_account_id;
@@ -568,6 +572,7 @@ class ClassController extends Controller
                                 // $participants->email = $student['email'];
                                 $participants->zoom_user_id = $class->zoom_account;
                                 $participants->class_id = $class->id;
+                                $participants->timeMappingId = $occurrence->id;
                                 $participants->zoom_meetng_id = $update_class['id'];
                                 $participants->classDate =  $this->__toISTFormat($val['start_time']);
                                 $participants->zoom_user_id = $class->zoom_account;
@@ -590,6 +595,7 @@ class ClassController extends Controller
                             // $participants->email = $student['email'];
                             $participants->zoom_user_id = $class->zoom_account;
                             $participants->class_id = $class->id;
+                            $participants->timeMappingId = $occurrence->id;
                             $participants->zoom_meetng_id = $update_class['id'];
                             $participants->classDate =  $this->__toISTFormat($val['start_time']);
                             $participants->zoom_user_id = $class->zoom_account;
@@ -629,6 +635,7 @@ class ClassController extends Controller
                             // $participants->email = $student['email'];
                             $participants->zoom_user_id = $class->zoom_account;
                             $participants->class_id = $class->id;
+                            $participants->timeMappingId = $occurrence->id;
                             $participants->zoom_meetng_id = $update_class['id'];
                             $participants->classDate =  $this->__toISTFormat($update_class['start_time']);
                             $participants->zoom_user_id = $class->zoom_account;
@@ -650,6 +657,7 @@ class ClassController extends Controller
                         // $participants->email = $student['email'];
                         $participants->zoom_user_id = $class->zoom_account;
                         $participants->class_id = $class->id;
+                        $participants->timeMappingId = $occurrence->id;
                         $participants->zoom_meetng_id = $update_class['id'];
                         $participants->classDate =  $this->__toISTFormat($update_class['start_time']);
                         $participants->zoom_user_id = $class->zoom_account;
