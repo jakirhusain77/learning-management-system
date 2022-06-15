@@ -46,7 +46,7 @@ Route::middleware(['auth:student', 'json.response'])
             'getPackageEnrollments'
         ])->name('student-my-courses.get-package-enrollments');
 
-        Route::get('/student-my-courses/requestForCertificate', [
+        Route::post('/student-my-courses/requestForCertificate', [
             StudentMyCoursesController::class,
             'requestForCertificate'
         ])->name('student-my-courses.requestForCertificate');
