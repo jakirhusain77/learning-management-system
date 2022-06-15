@@ -75,4 +75,11 @@ interface CourseRepositoryInterface
      * @return mixed
      */
     public function total_deactive(array $relations = []): mixed;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_assignment(array $relations = []): mixed;
+
 }
