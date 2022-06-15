@@ -200,7 +200,7 @@ class CourseRepository extends BaseRepository implements
     public function total_active(array $relations = []): mixed
     {
         return $this->searchQuery($relations)
-            ->where('status', '!=', Course::STATUS_ACTIVE)
+            ->where('status', '=', Course::STATUS_ACTIVE)
             ->count();
     }
 
@@ -211,7 +211,7 @@ class CourseRepository extends BaseRepository implements
     public function total_deactive(array $relations = []): mixed
     {
         return $this->searchQuery($relations)
-            ->where('status', '!=', Course::STATUS_PENDING)
+            ->where('status', '=', Course::STATUS_PENDING)
             ->count();
     }
 }
