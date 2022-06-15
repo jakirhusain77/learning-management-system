@@ -80,18 +80,48 @@ class PermissionsController extends Controller
         // return $result_object;
         // return $data;
 
-        foreach($permissions as $permission){
-            // $data[] = $permission->name;
-            if($permission->parent_id === NULL){
-                $permis = Permission::where('parent_id', $permission->id)->get();
-                $permission_value = [];
-                foreach($permis as $value){
-                    array_push($permission_value, $value->name);
+        // foreach($permissions as $permission){
+        //     // $data[] = $permission->name;
+        //     if($permission->parent_id === NULL){
+        //         $permis = Permission::where('parent_id', $permission->id)->get();
+        //         $permission_value = [];
+        //         foreach($permis as $value){
+        //             array_push($permission_value, $value->name);
+        //         }
+        //         $result_object->{$permission->name} = $permission_value;
+        //     }
+        // }
+        // return $this->apiResponse(['permissions' => $result_object]);
+
+        $data = [];
+        // return $permissions;
+        $permission_value = [];
+        foreach($permissions as $value){
+            if($value->parent_id === NULL){
+                $permis = Permission::where('parent_id', $value->id)->get();
+                // $permission_value = [];
+                foreach($permis as $val){
+                    array_push($permission_value, $val->name);
                 }
-                $result_object->{$permission->name} = $permission_value;
+                $result_object->{$value->name} = $permission_value;
+            }
+            else{
+                $parent = Permission::where('id', $value->parent_id)->first();
+                $permis = Permission::where('parent_id', $value->id)->get();
+
+                $data = [];
+                
+                if(!property_exists($result_object, $parent->name)){
+                    $result_object->{$parent->name} = [$value->name];
+                } else{
+                    array_push($result_object->{$parent->name}, $value->name);
+                }
+                // $data[] = $value->name;
             }
         }
         return $this->apiResponse(['permissions' => $result_object]);
+        return $result_object;
+        return $data;
 
 
 
@@ -108,23 +138,26 @@ class PermissionsController extends Controller
                 $permission_name = strtok($permission->name, '.');
                 if(!property_exists($result_object, $permission_name)){
                     $permis = Permission::where('id', $permission->parent_id)->first();
-                    $permis2 = DB::table('role_has_permissions')->where('permission_id', $permis->id)->first();
-                    $res = Permission::where('id', $permis2->permission_id)->first();
+                    // $permis2 = DB::table('role_has_permissions')->where('permission_id', $permis->id)->first();
+                    // $res = Permission::where('id', $permis2->permission_id)->first();
+                    $permis2 = Permission::where('parent_id', $permission->parent_id)->get();
                     $permission_value = [];
-                    return $permis2;
-                    array_push($permission_value, $permis2->name);
-                    // foreach($permis2 as $value){
-                    //     array_push($permission_value, $value->name);
-                    // }
+                    // return $permis2;
+                    // array_push($permission_value, $permis2->name);
+                    foreach($permis2 as $value){
+                        array_push($permission_value, $value->name);
+                    }
                     $result_object->{$permis->name} = $permission_value;
                 } else{
                     $permis = Permission::where('id', $permission->parent_id)->first();
-                    $permis2 = DB::table('role_has_permissions')->where('permission_id', $permis->id)->first();
+                    // $permis2 = DB::table('role_has_permissions')->where('permission_id', $permis->id)->first();
+                    $permis2 = Permission::where('parent_id', $permission->parent_id)->get();
+
                     $permission_value = [];
-                    array_push($permission_value, $permis2->name);
-                    // foreach($permis2 as $value){
-                    //     array_push($permission_value, $value->name);
-                    // }
+                    // array_push($permission_value, $permis2->name);
+                    foreach($permis2 as $value){
+                        array_push($permission_value, $value->name);
+                    }
                     $result_object->{$permis->name} = $permission_value;
                 }
                 // $parent = Permission::where('name', 'like', 'users.%')->where('parent_id', '!=', null)->first();
