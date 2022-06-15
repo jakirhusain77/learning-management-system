@@ -39,9 +39,9 @@ class CourseController extends Controller
             $this->courseRepo->allWithSearch()
         )->additional([
             'meta' => [
-                // 'total' => count($this->courseRepo->allWithSearch()),
-                // 'submitted_assignment' => $this->studentAssignmentRepo->allWithSearchSubmittedCount(),
-                // 'created_assignment' => $this->studentAssignmentRepo->allWithSearchCreatedCount()
+                'total_course' => $this->courseRepo->total_course(),
+                'total_active' => $this->courseRepo->total_active(),
+                'total_deactive' => $this->courseRepo->total_deactive()
             ]
         ]);
     }
