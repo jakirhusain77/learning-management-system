@@ -63,8 +63,8 @@ Route::middleware(['auth:student', 'json.response'])
             ClassCSATController::class,
             'check_eligibilty'
         ]);
-        Route::get('/student/class-csat-questions', [
-            ControllersClassCSATController::class,
+        Route::get('/student/class-csat-questions/{parent_id}', [
+            ClassCSATController::class,
             'questions'
         ])->name('class-csat.questions');
         Route::post('/submit-class-csat', [
