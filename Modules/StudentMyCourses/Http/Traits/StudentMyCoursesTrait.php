@@ -13,6 +13,7 @@ use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormReasonsMapp
 use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormReasonsRepositoryInterface;
 use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormRepositoryInterface;
 use Modules\Course\Entities\Course;
+use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
@@ -896,4 +897,42 @@ trait StudentMyCoursesTrait
         // }
         return $res;
     }
+
+    public function requestForCertificate()
+    {
+        $input = json_decode(file_get_contents('php://input'), true);
+        if (isset($input['bootcampId'])) {
+            $bootcampId = $input['bootcampId'];
+        } else {
+            $bootcampId = '';
+        }
+
+        $fetch = Enrollment::query()
+                ->where('enrollment_code',$input['enrollment_code'])
+                ->first();
+        
+        $update = Enrollment::find($fetch['id']);
+        $update->request_for_certificate = Enrollment::ACTIVE;
+        $update->save();
+
+        $course = Course::find($fetch['course_id']);
+        $batch = CourseBatch::find($fetch['batch_id']);
+
+        // return $batch->batch_date;
+
+        // Mail::to($val['email'])->queue(new ClassCreateMail(data: $data));
+
+        // $this->sendMailForRequestCertificate($studentName, $studentEmail, $input['enrollment_code'], $courseName, $batchName);
+
+        if ($update) {
+            return array(
+                "status" => 1,
+            );
+        }
+        return array(
+            "status" => 1,
+            'error' => "Some issue occurred"
+        );
+    }
+
 }
