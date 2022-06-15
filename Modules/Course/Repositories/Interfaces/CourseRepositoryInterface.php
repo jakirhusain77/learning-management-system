@@ -57,4 +57,22 @@ interface CourseRepositoryInterface
      * @return Collection
      */
     public function topCoursesWithAssignmentPending(): Collection;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_course(array $relations = []): mixed;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_active(array $relations = []): mixed;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_deactive(array $relations = []): mixed;
 }

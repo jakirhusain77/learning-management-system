@@ -182,4 +182,36 @@ class CourseRepository extends BaseRepository implements
             ->orderByDesc('Total')
             ->get();
     }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_course(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_active(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->where('status', '!=', Course::STATUS_ACTIVE)
+            ->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_deactive(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->where('status', '!=', Course::STATUS_PENDING)
+            ->count();
+    }
 }
