@@ -35,7 +35,15 @@ class CourseController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
-        return CourseResource::collection($this->courseRepo->allWithSearch());
+        return CourseResource::collection(
+            $this->courseRepo->allWithSearch()
+        )->additional([
+            'meta' => [
+                // 'total' => count($this->courseRepo->allWithSearch()),
+                // 'submitted_assignment' => $this->studentAssignmentRepo->allWithSearchSubmittedCount(),
+                // 'created_assignment' => $this->studentAssignmentRepo->allWithSearchCreatedCount()
+            ]
+        ]);
     }
 
     /**

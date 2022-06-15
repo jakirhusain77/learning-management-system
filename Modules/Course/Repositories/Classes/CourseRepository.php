@@ -61,6 +61,13 @@ class CourseRepository extends BaseRepository implements
                         );
                 })
             )
+            ->when(
+                !is_null(request('status')),
+                fn(Builder $builder) => $builder->where(
+                    'status',
+                    request('status')
+                )
+            )
             ->with($relations)
             ->latest();
     }
