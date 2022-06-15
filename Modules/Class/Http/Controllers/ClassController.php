@@ -171,9 +171,13 @@ class ClassController extends Controller
                     $occurrence->class_start = $this->__toISTFormat($val['start_time']);
                     $occurrence->class_end = $class_end;
                     $occurrence->uuid = $zoom_meet_det['uuid'];
-                    $occurrence->csat_link = "http://lsap.lawsikho.in/class-csat/".base64_encode($class->id);
+                    // $occurrence->csat_link = "http://lsap.lawsikho.in/class-csat/".base64_encode($class->id);
                     $occurrence->zoom_sync = "pending";
                     $occurrence->save(); 
+
+                    $class_csat_occurrence =  ClassOccurranceDate::find($occurrence->id);
+                    $class_csat_occurrence->csat_link = "http://lsap.lawsikho.in/class-csat/".base64_encode($occurrence->id);
+                    $class_csat_occurrence->save();
 
                     if($request->data){
                         foreach($courses as $key => $course){
@@ -226,9 +230,13 @@ class ClassController extends Controller
                 $occurrence->class_start =  $this->__toISTFormat($zoom_meet_det['start_time']);
                 $occurrence->class_end = $class_end;
                 $occurrence->uuid = $zoom_meet_det['uuid'];
-                $occurrence->csat_link = "http://lsap.lawsikho.in/class-csat/".base64_encode($class->id);
+                // $occurrence->csat_link = "http://lsap.lawsikho.in/class-csat/".base64_encode($class->id);
                 $occurrence->zoom_sync = "pending";
                 $occurrence->save(); 
+
+                $class_csat_occurrence =  ClassOccurranceDate::find($occurrence->id);
+                $class_csat_occurrence->csat_link = "http://lsap.lawsikho.in/class-csat/".base64_encode($occurrence->id);
+                $class_csat_occurrence->save();
 
                 if($request->data){
                     foreach($courses as $key => $course){
@@ -537,9 +545,14 @@ class ClassController extends Controller
                   $occurrence->class_start = $this->__toISTFormat($val['start_time']);
                   $occurrence->class_end = $class_end;
                   $occurrence->uuid = $update_class['uuid'];
-                  $occurrence->csat_link = "http://lsap.lawsikho.in/class-csat/".base64_encode($class->id);
+                //   $occurrence->csat_link = "http://lsap.lawsikho.in/class-csat/".base64_encode($class->id);
                   $occurrence->zoom_sync = "pending";
                   $occurrence->save(); 
+
+                  $class_csat_occurrence =  ClassOccurranceDate::find($occurrence->id);
+                  $class_csat_occurrence->csat_link = "http://lsap.lawsikho.in/class-csat/".base64_encode($occurrence->id);
+                  $class_csat_occurrence->save();
+
                   if(!empty($courses->toArray())){  
                     foreach($courses as $key => $course){
                         foreach($batch_ids[$key] as $batch){
@@ -594,9 +607,14 @@ class ClassController extends Controller
               $occurrence->class_start = $this->__toISTFormat($update_class['start_time']);
               $occurrence->class_end = $class_end;
               $occurrence->uuid = $update_class['uuid'];
-              $occurrence->csat_link = "http://lsap.lawsikho.in/class-csat/".base64_encode($class->id);
+            //   $occurrence->csat_link = "http://lsap.lawsikho.in/class-csat/".base64_encode($class->id);
               $occurrence->zoom_sync = "pending";
               $occurrence->save(); 
+
+              $class_csat_occurrence =  ClassOccurranceDate::find($occurrence->id);
+              $class_csat_occurrence->csat_link = "http://lsap.lawsikho.in/class-csat/".base64_encode($occurrence->id);
+              $class_csat_occurrence->save();
+
               if(!empty($courses->toArray())){             
                 foreach($courses as $key => $course){
                     foreach($batch_ids[$key] as $batch){
