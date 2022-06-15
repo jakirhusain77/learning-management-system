@@ -24,7 +24,11 @@ class AssignmentSendingLogController extends Controller
     {
         return AssignmentLogResources::collection(
             $this->assignmentLogRepo->allWithSearch()
-        );
+        )->additional([
+            'meta' => [
+                'total_record' => $this->assignmentLogRepo->total_record()
+            ]
+        ]);
     }
 
     /**

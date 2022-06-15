@@ -58,4 +58,14 @@ AssignmentLogRepositoryInterface
             ->with($relations)
             ->latest();
     }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_record(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->count();
+    }
 }

@@ -22,4 +22,10 @@ interface AssignmentRepositoryInterface
      */
     public function deactivateMultiple(array $ids): int;
 
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_assignment(array $relations = []): mixed;
+
 }
