@@ -34,4 +34,22 @@ interface CourseBatchesRepositoryInterface
     public function searchBatchesWithArray(
         array $columns = ['id', 'batch_date']
     ): Collection;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_course_batch(array $relations = []): mixed;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_active_course_batch(array $relations = []): mixed;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_deactive_course_batch(array $relations = []): mixed;
 }

@@ -50,6 +50,13 @@ class CourseBatchesRepository extends BaseRepository implements
                     );
                 })
             )
+            ->when(
+                !is_null(request('status')),
+                fn(Builder $builder) => $builder->where(
+                    'status',
+                    request('status')
+                )
+            )
             ->with($relations)
             ->latest();
     }
@@ -96,5 +103,37 @@ class CourseBatchesRepository extends BaseRepository implements
                 )
             )
             ->get($columns);
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_course_batch(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_active_course_batch(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->where('status', '=', CourseBatch::STATUS_ACTIVE)
+            ->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_deactive_course_batch(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->where('status', '=', CourseBatch::STATUS_PENDING)
+            ->count();
     }
 }
