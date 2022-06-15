@@ -38,7 +38,12 @@ class RolesController extends Controller
     {
         return RoleCollectionResource::collection(
             $this->roleRepository->allWithSearch()
-        );
+        )->additional([
+            'meta' => [
+                'active_role' => $this->roleRepository->activeRole(),
+                'deactive_role' => $this->roleRepository->deactiveRole()
+            ]
+        ]);
     }
 
     /**

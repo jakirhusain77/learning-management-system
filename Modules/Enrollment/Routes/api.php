@@ -35,6 +35,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'search'
         ])->name('enrollments.search');
         Route::apiResource('enrollments', 'EnrollmentController');
+        Route::get('/search/bootcamp', [
+            EnrollmentController::class,
+            'search'
+        ])->name('enrollments.getBootcamp');
         Route::post('/enrollments/add/batch', [
             EnrollmentController::class,
             'addBatch'

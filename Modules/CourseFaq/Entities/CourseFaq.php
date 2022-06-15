@@ -3,8 +3,8 @@
 namespace Modules\CourseFaq\Entities;
 
 use App\Models\User;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Course\Entities\Course;
@@ -14,7 +14,9 @@ class CourseFaq extends Model
 {
     use HasFactory, SoftDeletes;
 
-    protected $guarded = [];
+    public const STATUS_ACTIVE = 1;
+    public const STATUS_PENDING = 0;
+    public const STATUS_DEACTIVE = 2;
 
     protected static function newFactory()
     {

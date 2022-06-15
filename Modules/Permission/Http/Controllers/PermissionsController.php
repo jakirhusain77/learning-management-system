@@ -3,6 +3,7 @@
 namespace Modules\Permission\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use DB;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -62,9 +63,25 @@ class PermissionsController extends Controller
             return $this->apiResponse([], 'User Not Found', 'error', 404);
         }
         $permissions = $user->getAllPermissions();
+        // $a = [];
+        // foreach($permissions as $k){
+        //     $a[] = $k->name;
+        // }
+        // return $a;
         $data = [];
         $result_object = new stdClass();
+        // foreach($permissions as $val){
+        //     if(!is_null($val->parent_id)){
+        //         $result = Permission::where('id', $val->parent_id)->first();
+        //         $result_object->{$result->name} = $val->name;
+        //         $data[] = $val->name;
+        //     }
+        // }
+        // return $result_object;
+        // return $data;
+
         foreach($permissions as $permission){
+            // $data[] = $permission->name;
             if($permission->parent_id === NULL){
                 $permis = Permission::where('parent_id', $permission->id)->get();
                 $permission_value = [];
@@ -74,6 +91,54 @@ class PermissionsController extends Controller
                 $result_object->{$permission->name} = $permission_value;
             }
         }
+        return $this->apiResponse(['permissions' => $result_object]);
+
+
+
+        foreach($permissions as $permission){
+            // $data[] = $permission->name;
+            if($permission->parent_id === NULL){
+                $permis = Permission::where('parent_id', $permission->id)->get();
+                $permission_value = [];
+                foreach($permis as $value){
+                    array_push($permission_value, $value->name);
+                }
+                $result_object->{$permission->name} = $permission_value;
+            } else{
+                $permission_name = strtok($permission->name, '.');
+                if(!property_exists($result_object, $permission_name)){
+                    $permis = Permission::where('id', $permission->parent_id)->first();
+                    $permis2 = DB::table('role_has_permissions')->where('permission_id', $permis->id)->first();
+                    $res = Permission::where('id', $permis2->permission_id)->first();
+                    $permission_value = [];
+                    return $permis2;
+                    array_push($permission_value, $permis2->name);
+                    // foreach($permis2 as $value){
+                    //     array_push($permission_value, $value->name);
+                    // }
+                    $result_object->{$permis->name} = $permission_value;
+                } else{
+                    $permis = Permission::where('id', $permission->parent_id)->first();
+                    $permis2 = DB::table('role_has_permissions')->where('permission_id', $permis->id)->first();
+                    $permission_value = [];
+                    array_push($permission_value, $permis2->name);
+                    // foreach($permis2 as $value){
+                    //     array_push($permission_value, $value->name);
+                    // }
+                    $result_object->{$permis->name} = $permission_value;
+                }
+                // $parent = Permission::where('name', 'like', 'users.%')->where('parent_id', '!=', null)->first();
+                // return $parent;
+                // $data[] = $parent->name;
+                // $permis = Permission::where('parent_id', $parent->id)->get();
+                // $permission_value = [];
+                // foreach($permis as $value){
+                //     array_push($permission_value, $value->name);
+                // }
+                // $result_object->{$permission->name} = $permission_value;
+            }
+        }
+        return $result_object;
         return $this->apiResponse(['permissions' => $result_object]);
 
         // old code

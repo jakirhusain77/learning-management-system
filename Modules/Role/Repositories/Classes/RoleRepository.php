@@ -59,6 +59,13 @@ class RoleRepository extends BaseRepository implements RoleRepositoryInterface
                         );
                 })
             )
+            ->when(
+                !is_null(request('status')),
+                fn(Builder $builder) => $builder->where(
+                    'status',
+                    request('status')
+                )
+            )
             ->with($relations)
             ->latest();
     }
@@ -86,5 +93,27 @@ class RoleRepository extends BaseRepository implements RoleRepositoryInterface
             )
             ->limit(10)
             ->get($columns);
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function activeRole(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->where('status', 1)
+            ->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function deactiveRole(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->where('status', 0)
+            ->count();
     }
 }

@@ -47,10 +47,43 @@ class EnrollmentController extends Controller
         )->additional([
             'meta' => [
                 // 'totalssss' => count($this->enrollmentRepo->allWithSearch()),
-                'active' => count($this->enrollmentRepo->allWithActiveSearch()),
+                'active' => $this->enrollmentRepo->allWithActiveSearch(),
                 'deactive' => count($this->enrollmentRepo->allWithDeactiveSearch())
             ]
         ]);
+    }
+
+    public function search()
+    {
+        $data = $this->enrollmentRepo->searchBootcamp();
+        if (!is_null(request('except'))) {
+            $rejected = $data->reject(function ($item) {
+                return $item['id'] == request('except');
+            });
+            $result = $rejected->values()->all();
+            $final_result = [];
+            foreach($result as $res){
+                if($res->bootcamp_id != null || $res->bootcamp_name != null){
+                    array_push($final_result, [
+                        'id' => $res->id,
+                        'bootcamp_id' => $res->bootcamp_id,
+                        'bootcamp_name' => $res->bootcamp_name
+                    ]);
+                }
+            }
+            return apiResponse($final_result);
+        }
+        $final_result = [];
+        foreach($data as $res){
+            if($res->bootcamp_id != null || $res->bootcamp_name != null){
+                array_push($final_result, [
+                    'id' => $res->id,
+                    'bootcamp_id' => $res->bootcamp_id,
+                    'bootcamp_name' => $res->bootcamp_name
+                ]);
+            }
+        }
+        return apiResponse($final_result);
     }
 
     /**

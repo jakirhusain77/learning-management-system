@@ -47,10 +47,19 @@ trait StudentNotificationsTrait
         }
 
         if ($update) {
-            return $update;
+            $res = [
+                'status' => 1,
+                'data' => [],
+                'error'=> null,
+            ];
         } else {
-            return false;
+            $res = [
+                'status' => 1,
+                'data' => [],
+                'error'=> null,
+            ];
         }
+        return $res;
     }
 
     public function storeComment()
@@ -80,8 +89,15 @@ trait StudentNotificationsTrait
                     ->where('notification_id', $input['notification_id'])
                     ->where('user_id', $input['notification_id'])
                     ->update(['new_comments' => $comment_count['new_comments'], 'read_at' => null]);
+
+        $commentResponse = [
+            'data' => $notificationComment->id,
+            'error' => null,
+            'status' => 1
+        ];
+        return $commentResponse;
         
-        return $notificationComment;        
+        // return $notificationComment;        
 
         });
 
@@ -93,6 +109,8 @@ trait StudentNotificationsTrait
     {
         $data = NotificationCommentsResource::collection($this->studentNotificationsRepo->getAllComments($notification_id,$parent_id));
 
+        // mark as read
+        $update = $this->studentNotificationsRepo->markSingleAsRead(auth()->user()->id, $notification_id);
         $res = [
             'status' => 1,
             'error' => null,
@@ -224,6 +242,13 @@ trait StudentNotificationsTrait
 
     public function getAllNotification()
     {
+        $total_result_per_page = 20; // static data per page (might change one day)
+        if(!is_null(request('pagenum'))){
+            $count = (request('pagenum') * $total_result_per_page) - $total_result_per_page;
+            $offset = $count;
+        } else{
+            $offset = 0;
+        }
         $data = Notification::query()
                 ->whereRelation(
                     'user_notification',
@@ -233,13 +258,71 @@ trait StudentNotificationsTrait
                         auth('student')->user()->id
                     )
                 )
+                ->when(
+                    !is_null(request('tagVal')),
+                    fn(Builder $builder) => $builder->whereRelation(
+                        'tags',
+                        fn(Builder $builder) => $builder
+                        ->whereRelation(
+                            'notificationTags',
+                            fn(Builder $builder) => $builder
+                            ->whereIn('title', explode(",",request('tagVal')))
+                        )
+                    )
+                )
+                ->when(
+                    !is_null(request('searchVal')),
+                    fn(Builder $builder) => $builder->where(
+                        'title',
+                        'like',
+                        '%' . request('searchVal') . '%'
+                    )
+                )
                 ->orderBy('id', 'DESC')
+                ->offset($offset)
+                ->limit($total_result_per_page)
                 ->get();
+        $count_query = Notification::query()
+                ->whereRelation(
+                    'user_notification',
+                    fn(Builder $builder) => $builder
+                    ->where(
+                        'user_id',
+                        auth('student')->user()->id
+                    )
+                )
+                ->when(
+                    !is_null(request('tagVal')),
+                    fn(Builder $builder) => $builder->whereRelation(
+                        'tags',
+                        fn(Builder $builder) => $builder
+                        ->whereRelation(
+                            'notificationTags',
+                            fn(Builder $builder) => $builder
+                            ->whereIn('title', explode(",",request('tagVal')))
+                        )
+                    )
+                )
+                ->when(
+                    !is_null(request('searchVal')),
+                    fn(Builder $builder) => $builder->where(
+                        'title',
+                        'like',
+                        '%' . request('searchVal') . '%'
+                    )
+                )
+                ->orderBy('id', 'DESC')
+                ->count();
         if(count($data)>0){
             $final_array = [];
             foreach($data as $value){
                 $category = NotificationCategory::where('id', $value->category_id)->first();
                 $read_at = NotificationUser::where('notification_id', $value->id)->first();
+                if(!is_null($read_at->read_at)){
+                    $colour = '';
+                } else{
+                    $colour = $category->colour;
+                }
                 // tag
                 $tag = NotificationTag::where('notification_id', $value->id)->first();
                 if($tag){
@@ -274,7 +357,7 @@ trait StudentNotificationsTrait
                     'content'           => $value->content,
                     'categoryTitle'     => $category->title,
                     'category_id'       => $value->category_id,
-                    'colour'            => $category->colour,
+                    'colour'            => $colour,
                     'batch_id'          => $not_bat->id ?? null,
                     'course_id'         => $not_cou->id ?? null,
                     'created_at'        => date('Y-m-d H:i:s', strtotime($value->created_at)),
@@ -289,11 +372,13 @@ trait StudentNotificationsTrait
                     'updated_at'        => $value->updated_at ? date('Y-m-d H:i:s', strtotime($value->updated_at)) : null
                 ]);
             }
+            
             $result = [
-                'noOfPage' => null,
+                'noOfPage' => ceil(count($data) / $total_result_per_page),
                 'paginations' => null,
                 'records' => $final_array,
-                'total_count' => count($data)
+                // 'total_count' => count($data)
+                'total_count' => $count_query
             ];
             return [
                 'data' => $result,

@@ -57,128 +57,14 @@ class EnrollmentRepository extends BaseRepository implements
 
     private function searchQueryActive($relations)
     {
-        return $this->model
-            ::query()
-            ->when(
-                !is_null(request('course_batch_id')),
-                fn(Builder $builder) => $builder->whereIn(
-                    'batch_id',
-                    request('course_batch_id')
-                )
-            )
-            ->when(
-                !is_null(request('course_id')),
-                fn(Builder $builder) => $builder->whereIn(
-                    'course_id',
-                    request('course_id')
-                )
-            )
-            ->when(
-                !is_null(request('package_id')),
-                fn(Builder $builder) => $builder->whereIn(
-                    'package_id',
-                    request('package_id')
-                )
-            )
-            ->when(
-                !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->where(
-                            'enrollment_code',
-                            'like',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
-                            'student',
-                            'full_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
-                            'student',
-                            'email',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
-                            'student',
-                            'phone',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
-                            'package',
-                            'name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
-                })
-            )
+        return $this->searchQuery($relations)
             ->where('status', Enrollment::ACTIVE)
-            ->get();
+            ->count();
     }
 
     private function searchQueryDeactive($relations)
     {
-        return $this->model
-            ::query()
-            ->when(
-                !is_null(request('course_batch_id')),
-                fn(Builder $builder) => $builder->whereIn(
-                    'batch_id',
-                    request('course_batch_id')
-                )
-            )
-            ->when(
-                !is_null(request('course_id')),
-                fn(Builder $builder) => $builder->whereIn(
-                    'course_id',
-                    request('course_id')
-                )
-            )
-            ->when(
-                !is_null(request('package_id')),
-                fn(Builder $builder) => $builder->whereIn(
-                    'package_id',
-                    request('package_id')
-                )
-            )
-            ->when(
-                !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->where(
-                            'enrollment_code',
-                            'like',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
-                            'student',
-                            'full_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
-                            'student',
-                            'email',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
-                            'student',
-                            'phone',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereRelation(
-                            'package',
-                            'name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
-                })
-            )
+        return $this->searchQuery($relations)
             ->where('status', Enrollment::PENDING)
             ->get();
     }
@@ -206,6 +92,20 @@ class EnrollmentRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->whereIn(
                     'package_id',
                     request('package_id')
+                )
+            )
+            ->when(
+                !is_null(request('status')),
+                fn(Builder $builder) => $builder->where(
+                    'status',
+                    request('status')
+                )
+            )
+            ->when(
+                !is_null(request('bootcamp_name')),
+                fn(Builder $builder) => $builder->whereIn(
+                    'bootcamp_name',
+                    request('bootcamp_name')
                 )
             )
             ->when(
@@ -437,5 +337,30 @@ class EnrollmentRepository extends BaseRepository implements
             ])
             ->orderBy('posts_count', 'DESC')
             ->get();
+    }
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchBootcamp(
+        array $columns = ['id', 'bootcamp_id', 'bootcamp_name']
+    ): Collection {
+        return $this->model
+            ::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'bootcamp_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->limit(10)
+            ->get($columns);
     }
 }
