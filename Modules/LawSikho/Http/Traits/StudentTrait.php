@@ -171,9 +171,15 @@ trait StudentTrait
         $check = Student::where('email', $request->email)->first();
 
         if($check){
-            return 'Y';
+            return [
+                'res' => 'Y',
+                'message' => 'User Found'
+            ];
         } else{
-            return 'N';
+            return [
+                'res' => 'N',
+                'message' => 'User Not Found'
+            ];
         }
     }
 
