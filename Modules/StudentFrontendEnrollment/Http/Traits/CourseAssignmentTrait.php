@@ -156,7 +156,7 @@ trait CourseAssignmentTrait
         return [
             'status' => 1,
             'data' => $data,
-            'message' => 'successfull'
+            'error' => null
         ];
         
     }
