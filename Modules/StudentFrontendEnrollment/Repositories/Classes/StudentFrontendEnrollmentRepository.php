@@ -116,6 +116,7 @@ StudentFrontendEnrollmentRepositoryInterface
                         )
                     )
                 )
+                ->where('status', Result::EVALUATED)
                 ->get();
     }
 
