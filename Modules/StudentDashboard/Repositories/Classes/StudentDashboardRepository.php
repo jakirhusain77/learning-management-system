@@ -62,8 +62,16 @@ class StudentDashboardRepository extends BaseRepository implements
                         $student_id
                     )
                 )
-                ->where('submission_last_date','>',date('Y-m-d'))
-                ->where('status',StudentAssignment::STATUS_PENDING)
+                ->where('submission_last_date_','>',date('Y-m-d'))
+                
+                ->where(function($query){
+                    $query->where(function($query){
+                        $query->where('status',StudentAssignment::STATUS_ACTIVE);
+                    });                
+                    $query->orWhere(function($query){
+                        $query->where('status',StudentAssignment::STATUS_PENDING);
+                    });
+                })
                 ->limit(5)
                 ->get();
     }
