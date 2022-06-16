@@ -6,6 +6,10 @@ use Modules\Course\Http\Controllers\CourseController;
 Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
     ->group(function () {
+        Route::get('/course/{course}/batches/performance', [
+            CourseController::class,
+            'batchesPerformance'
+        ])->name('course.batches.performance');
         Route::get('/course/for/assignment-library', [
             CourseController::class,
             'courseIndexForAssignmentLibrary'

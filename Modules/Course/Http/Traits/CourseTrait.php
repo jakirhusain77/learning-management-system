@@ -7,11 +7,13 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Modules\Course\Entities\Course;
 use Modules\Course\Http\Requests\TransferEnrollmentToNewCourseRequest;
+use Modules\Course\Http\Resources\CourseBatchesResource;
 use Modules\Course\Http\Resources\courseIndexForAssignmentLibraryResource;
 use Modules\Course\Http\Resources\CourseMentorsMappingResource;
 use Modules\Course\Repositories\Interfaces\CourseEvaluatorMappingRepositoryInterface;
 use Modules\Course\Repositories\Interfaces\CourseMentorMappingRepositoryInterface;
 use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
+use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\CourseFaq\Http\Resources\CourseFaqResource;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Throwable;
@@ -50,7 +52,8 @@ trait CourseTrait
     ): JsonResponse {
         // If the course is related to Enrollments then we will transfer it
         if (
-            $this->courseRepo->findById($request->current_id)
+            $this->courseRepo
+                ->findById($request->current_id)
                 ?->enrollments->count() > 0
         ) {
             $this->enrollmentRepo->updateTheCourseIdToNewId(
@@ -86,9 +89,9 @@ trait CourseTrait
      */
     public function createCourse($request)
     {
-        if(auth()->user()){
+        if (auth()->user()) {
             $request->request->add(['created_by' => auth()->user()->id]);
-        } else{
+        } else {
             $request->request->add(['created_by' => null]);
         }
         return DB::transaction(function () use ($request) {
@@ -136,9 +139,9 @@ trait CourseTrait
      */
     public function updateCourse($request, Course $course): void
     {
-        if(auth()->user()){
+        if (auth()->user()) {
             $request->request->add(['updated_by' => auth()->user()->id]);
-        } else{
+        } else {
             $request->request->add(['updated_by' => null]);
         }
         DB::transaction(function () use ($course, $request) {
@@ -226,6 +229,26 @@ trait CourseTrait
                 ]
             ],
             'courses' => $this->courseRepo->topCoursesWithAssignmentPending()
+        ]);
+    }
+
+    /**
+     * @param Course $course
+     * @return JsonResponse
+     */
+    public function batchesPerformance(Course $course): JsonResponse
+    {
+        $batchIds = $course
+            ->enrollments()
+            ->pluck('batch_id')
+            ->unique();
+        return $this->apiResponse([
+            'batches_performance' => CourseBatchesResource::collection(
+                CourseBatch::query()
+                    ->with(['student_assignments', 'enrollments'])
+                    ->whereIn('id', $batchIds)
+                    ->get(['id', 'batch_date'])
+            )
         ]);
     }
 }

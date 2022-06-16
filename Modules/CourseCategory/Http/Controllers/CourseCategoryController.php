@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
-use Modules\CourseCategory\Entities\CourseCategory;
 use Modules\CourseCategory\Http\Requests\Store;
 use Modules\CourseCategory\Http\Requests\TransferToNewCategoryRequest;
 use Modules\CourseCategory\Http\Requests\UpdateRequest;
@@ -19,10 +18,11 @@ use Modules\CourseCategoryCriteria\Repositories\Interfaces\CourseCategoryCriteri
 class CourseCategoryController extends Controller
 {
     public function __construct(
-        private CourseCategoryRepositoryInterface $courseCategoryRepo,
+        private CourseCategoryRepositoryInterface         $courseCategoryRepo,
         private CourseCategoryCriteriaRepositoryInterface $courseCategoryCriteriaRepo,
-        private CourseRepositoryInterface $courseRepo
-    ) {
+        private CourseRepositoryInterface                 $courseRepo
+    )
+    {
     }
 
     /**
@@ -198,7 +198,8 @@ class CourseCategoryController extends Controller
 
     public function transferToOther(
         TransferToNewCategoryRequest $request
-    ): JsonResponse {
+    ): JsonResponse
+    {
         if (
             $this->courseCategoryRepo
                 ->findById($request->current_id)
@@ -228,7 +229,11 @@ class CourseCategoryController extends Controller
         );
     }
 
-    public function courses($id)
+    /**
+     * @param $id
+     * @return JsonResponse
+     */
+    public function coursesPerformance($id): JsonResponse
     {
         if (!($category = $this->courseCategoryRepo->findById($id))) {
             return $this->apiResponse(
@@ -238,8 +243,10 @@ class CourseCategoryController extends Controller
                 404
             );
         }
+
+
         return $this->apiResponse([
-            'courses' => CategoriesCoursesResource::collection(
+            'courses_performance' => CategoriesCoursesResource::collection(
                 $category
                     ->courses()
                     ->with(['student_assignments', 'enrollments'])

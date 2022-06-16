@@ -11,6 +11,7 @@ use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\CourseCategory\Entities\CourseCategory;
 use Modules\CourseCriteria\Entities\CourseCriteria;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\StudentAssignment\Entities\StudentAssignment;
 
 class CourseSeeder extends Seeder
 {
@@ -28,8 +29,9 @@ class CourseSeeder extends Seeder
             ->hasFaqs(10)
             ->hasCategory()
             ->has(
-                Enrollment::factory()
+                Enrollment::factory(['package_id' => null])
                     ->for(CourseBatch::factory(), 'batch')
+                    ->has(StudentAssignment::factory())
                     ->count(5)
             )
             ->hasAssignments(5)
