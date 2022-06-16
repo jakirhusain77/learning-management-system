@@ -336,6 +336,11 @@ trait StudentAssignmentTrait
                         $unicheck_file_details = $uniCheckResult['unicheck_file_details'] ?? null;
                         $unicheck_check_details =$uniCheckResult['unicheck_check_details'] ?? null;
 
+                        Result::query()
+                            ->where('student_id',$studentAssignment->enrollment->student_id)
+                            ->where('assignment_id',$studentAssignment->id)
+                            ->update(['latest' => Result::DEACTIVE]);
+
                         $postArr1 = [
                             'student_id' => $studentAssignment->enrollment->student_id,
                             'assignment_id' => $studentAssignment->id,
@@ -346,7 +351,8 @@ trait StudentAssignmentTrait
                             'unicheck_details' => $unicheck_details,
                             'unicheck_file_details' => $unicheck_file_details,
                             'unicheck_check_details' => $unicheck_check_details,
-                            'is_email_sent' => 0,
+                            'is_email_sent' => Result::EMAIL_NOT_SENT,
+                            'latest' => Result::ACTIVE,
                             // 'status' => Result::ACTIVE,
                             'evaluator_id' =>
                                 $studentAssignment->enrollment->course[
@@ -388,12 +394,18 @@ trait StudentAssignmentTrait
                         ];
                     }
                 } else {
+                    Result::query()
+                            ->where('student_id',$studentAssignment->enrollment->student_id)
+                            ->where('assignment_id',$studentAssignment->id)
+                            ->update(['latest' => Result::DEACTIVE]);
+
                     $postArr1 = [
                         'student_id' => $studentAssignment->enrollment->student_id,
                         'assignment_id' => $studentAssignment->id,
                         'submitted_date' => date('Y-m-d H:i:s', time()),
                         'submitted_file' => $fileName,
-                        'is_email_sent' => 0,
+                        'is_email_sent' => Result::EMAIL_NOT_SENT,
+                        'latest' => Result::ACTIVE,
                         'status' => Result::ACTIVE,
                         'evaluator_id' =>
                             $studentAssignment->enrollment->course[
@@ -523,16 +535,16 @@ trait StudentAssignmentTrait
             'reason' => ['required']
         ])->validate();
 
-        if (
-            !auth()->user()?->hasRole('super-admin') &&
-            !auth()->user()?->hasRole('admin')
-        ) {
-            return apiResponse(
-                [],
-                'Only Admin / Super Admin can mark For resubmission',
-                403
-            );
-        }
+        // if (
+        //     !auth()->user()?->hasRole('super-admin') &&
+        //     !auth()->user()?->hasRole('admin')
+        // ) {
+        //     return apiResponse(
+        //         [],
+        //         'Only Admin / Super Admin can mark For resubmission',
+        //         403
+        //     );
+        // }
 
         if (
             $studentAssignment->status !== StudentAssignment::STATUS_SUBMITTED

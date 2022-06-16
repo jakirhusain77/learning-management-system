@@ -583,7 +583,7 @@ trait StudentMyCoursesTrait
         Request $request,
         StudentAssignment $studentAssignment
     ) {
-        
+
         $pragData = $studentAssignment->results()->latest()->first('plagiarism_result');
         if(!$pragData){
             $pragData['plagiarism_result'] = null;
@@ -603,7 +603,7 @@ trait StudentMyCoursesTrait
 
         $countEnroll = $countPackage = 0;
 
-        if ($request->enrollment_id) {
+        if ($request->enrollid) {
             $countEnroll = $this->assignmentCSATFormRepo->checkIfDuplicate(
                 auth()->user()->id,
                 $studentAssignment->id,
@@ -704,6 +704,13 @@ trait StudentMyCoursesTrait
                         $unicheck_file_details = $uniCheckResult['unicheck_file_details'] ?? null;
                         $unicheck_check_details =$uniCheckResult['unicheck_check_details'] ?? null;
 
+                        Result::query()
+                            ->where('student_id',auth()->user()->id)
+                            ->where('assignment_id',$studentAssignment->id)
+                            ->update(['latest' => Result::DEACTIVE]);            
+                        
+
+
                         $postArr1 = [
                             'student_id' => auth()->user()->id,
                             'assignment_id' => $studentAssignment->id,
@@ -714,8 +721,9 @@ trait StudentMyCoursesTrait
                             'unicheck_details' => $unicheck_details,
                             'unicheck_file_details' => $unicheck_file_details,
                             'unicheck_check_details' => $unicheck_check_details,
-                            'is_email_sent' => 0,
-                            'status' => Result::ACTIVE,
+                            'is_email_sent' => Result::EMAIL_NOT_SENT,
+                            'latest' => Result::ACTIVE,
+                            // 'status' => Result::ACTIVE,
                             'evaluator_id' =>
                                 $studentAssignment->enrollment->course[
                                     'default_evaluator_id'
@@ -756,13 +764,18 @@ trait StudentMyCoursesTrait
                         ];
                     }
                 } else {
+                    Result::query()
+                            ->where('student_id',auth()->user()->id)
+                            ->where('assignment_id',$studentAssignment->id)
+                            ->update(['latest' => Result::DEACTIVE]);
                     $postArr1 = [
                         'student_id' => auth()->user()->id,
                         'assignment_id' => $studentAssignment->id,
                         'submitted_date' => date('Y-m-d H:i:s', time()),
                         'submitted_file' => $fileName,
-                        'is_email_sent' => 0,
+                        'is_email_sent' => Result::EMAIL_NOT_SENT,
                         'status' => Result::ACTIVE,
+                        'latest' => Result::ACTIVE,
                         'evaluator_id' =>
                             $studentAssignment->enrollment->course[
                                 'default_evaluator_id'
