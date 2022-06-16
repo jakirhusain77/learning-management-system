@@ -44,7 +44,7 @@ class AllEnrollmentListingResource extends JsonResource
             'batch_id' => $this->get_batch_id($this->batch),
             'batch_name' => $this->get_batch_name($this->batch),
             'certificatFile' => $this->certificate_file,
-            'certified' => $this->is_certified,
+            'certified' => $this->is_certified ? 'Y' : 'N',
             'complete' => ($this->completed == 0) ? 'N' : 'Y',
             'course_id' => $this->get_course_id($this->course),
             'course_name' => $this->get_course_name($this->course),
