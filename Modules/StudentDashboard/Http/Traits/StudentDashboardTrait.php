@@ -52,7 +52,7 @@ trait StudentDashboardTrait
 
     public function getLatestFivePendingAssignment()
     {
-        $data = AssignmentsDetailsResource::collection(
+        $data = AssignmentsDetailsResourcey::collection(
             $this->studentDashboardRepo->getPendingAssignmentLatestFive(
                 auth()->user()->id
             )
@@ -199,7 +199,7 @@ trait StudentDashboardTrait
         // get assignment created_at data for checking
         $assignment_created_at = StudentAssignment::where('enrollment_id', $surveyData->id)->first();
 
-        return $assignment_created_at;
+        // return $assignment_created_at;
 
         if (
             $assignment_created_at->created_at &&
