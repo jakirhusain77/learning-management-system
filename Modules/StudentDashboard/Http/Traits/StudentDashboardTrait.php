@@ -52,7 +52,7 @@ trait StudentDashboardTrait
 
     public function getLatestFivePendingAssignment()
     {
-        $data = AssignmentsDetailsResourcey::collection(
+        $data = AssignmentsDetailsResource::collection(
             $this->studentDashboardRepo->getPendingAssignmentLatestFive(
                 auth()->user()->id
             )
