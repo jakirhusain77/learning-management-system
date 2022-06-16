@@ -33,7 +33,8 @@ class LatestAssignmentResource extends JsonResource
                 ])
             ),
 
-            'review_done'=> ($this->results->first()->is_review_done == 1 ) ? 'Y' : 'N', 
+            // 'review_done'=> ($this->results->first()->is_review_done == 1 ) ? 'Y' : 'N', 
+            'review_done'=> null, 
             'is_assignment_submitted'=> ($this->status != StudentAssignment::STATUS_SUBMITTED) ?  'N' : 'Y', 
 
             // 'enrollment' => EnrollmentResource::make($this->enrollment)->only('course'),
@@ -73,5 +74,6 @@ class LatestAssignmentResource extends JsonResource
         
         ];
     }
+
 
 }

@@ -26,6 +26,7 @@ use Modules\Student\Entities\Student;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Requests\StoreNPSRequest;
 use Modules\StudentDashboard\Http\Resources\CourseForClassResourse;
+use Modules\StudentMyCourses\Http\Resources\AssignmentsDetailsResource;
 
 trait StudentDashboardTrait
 {
@@ -51,7 +52,7 @@ trait StudentDashboardTrait
 
     public function getLatestFivePendingAssignment()
     {
-        $data = LatestAssignmentResource::collection(
+        $data = AssignmentsDetailsResource::collection(
             $this->studentDashboardRepo->getPendingAssignmentLatestFive(
                 auth()->user()->id
             )
