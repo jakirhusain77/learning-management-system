@@ -59,7 +59,7 @@ trait StudentTrait
                         'message' => 'Full Name, Phone, Status Can\'t be null'
                     ],
                     'Field Required',
-                    statusCode: 201
+                    statusCode: 422
                 );
             }
         }
