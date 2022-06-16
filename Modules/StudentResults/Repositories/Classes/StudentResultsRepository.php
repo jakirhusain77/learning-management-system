@@ -46,28 +46,44 @@ class StudentResultsRepository extends BaseRepository implements
     {
         return $this->model
             ::query()
-            ->where('status', Result::ACTIVE)
-            ->where('is_email_sent', Result::ACTIVE)
-            ->where('is_review_done', Result::ACTIVE)
-            ->whereHas('student_assignment', function ($query) use (
-                $enrollment_id
-            ) {
-                $query->whereHas('enrollment', function ($query) use (
-                    $enrollment_id
-                ) {
-                    $query->where('id', '=', $enrollment_id);
+            // ->where('status', Result::ACTIVE)
+            // ->where('is_email_sent', Result::ACTIVE)
+            // ->where('is_review_done', Result::ACTIVE)
+            ->where('latest',Result::ACTIVE)
+            ->where(function($query){
+                $query->where(function($query){
+                    $query->where('status', '!=', Result::RESUBMIT);
+                    $query->where('status', '!=', Result::DEACTIVE);
+                    $query->where('status', '!=', Result::PENDING);
+                    $query->where('is_email_sent', Result::ACTIVE);
+                    $query->where('is_review_done', Result::ACTIVE);
+                });                
+                $query->orWhere(function($query){
+                    $query->where('status', '!=', Result::DEACTIVE);
+                    $query->where('plagiarism_result', '>=', 40);
                 });
             })
-            ->when(
-                !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->where(
-                            'id',
-                            request('search')
-                        );
-                })
+
+            ->whereRelation(
+                'student_assignment', 
+                function ($query) use ($enrollment_id) {
+                    $query->whereRelation(
+                        'enrollment', 
+                        'id',
+                        $enrollment_id
+                    );
+                }
             )
+            // ->when(
+            //     !is_null(request('search')),
+            //     fn(Builder $builder) => $builder->where(function ($query) {
+            //         $query
+            //             ->where(
+            //                 'id',
+            //                 request('search')
+            //             );
+            //     })
+            // )
             ->with($relations)
             ->latest();
     }

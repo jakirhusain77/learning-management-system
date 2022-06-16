@@ -56,12 +56,12 @@ class StudentResultPreviewResource extends JsonResource
 
 
 
-            'feedBackFilePath' => URL::to('/storage/'.$this->feedback_file), //static Need upload path
+            'feedBackFilePath' => $this->feedback_file ? $this->getFeedbackLink($this->feedback_file) : null, //static Need upload path
             // 'feedBackFilePath' => "http://apv3.lawsikho.in/assets/uploads/feedback_file/", //static Need upload path
-            'feedback_file_name' => $this->feedback_file_original_name,
-            'muScore' => $this->getMultiScore($this->resultExerciseScores),
-            'org_feedback_file_name' => $this->feedback_file_original_name,
-            'pagreq_in_per' => $this->plagiarism_result
+            'feedback_file_name' => $this->feedback_file_original_name ?? null,
+            'muScore' => $this->getMultiScore($this->resultExerciseScores) ?? null,
+            'org_feedback_file_name' => $this->feedback_file_original_name ?? null,
+            'pagreq_in_per' => $this->plagiarism_result ?? null
         ];
     }
 
@@ -75,6 +75,15 @@ class StudentResultPreviewResource extends JsonResource
             }
         }
 
+        return $data;
+    }
+    
+    private function getFeedbackLink($param)
+    {
+        $data = null;
+        if($param != null){
+            $data = URL::to('/storage/'.$param);
+        }
         return $data;
     }
 }
