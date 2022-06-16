@@ -59,7 +59,7 @@ class StudentIndexResource extends JsonResource
         // First filter the enrollments where bootcamp is not null
         $enrollments->map(function ($enrollment) use ($tree) {
             $tree->push([
-                'id' => $enrollment->batch->id,
+                'id' => $enrollment?->batch?->id,
                 'batch_date' => $enrollment?->batch?->batch_date
             ]);
         });
