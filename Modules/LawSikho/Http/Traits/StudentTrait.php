@@ -166,7 +166,7 @@ trait StudentTrait
         return $res;
     }
 
-    public function check_student(Request $request)
+    public function check_student(StoreStudentRequest $request)
     {
         $check = Student::where('email', $request->email)->first();
 
