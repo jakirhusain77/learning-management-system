@@ -20,10 +20,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'listForPackageCreation'
         ])->name('course-categories.list-for-package-creation');
 
-        Route::get('/course-categories/courses/{courseCategory}', [
+        Route::get('/course-categories/{courseCategory}/courses/performance', [
             CourseCategoryController::class,
-            'courses'
-        ])->name('course-categories.courses');
+            'coursesPerformance'
+        ])->name('course-categories.courses.performance');
 
         Route::apiResource('course-categories', 'CourseCategoryController');
     });
