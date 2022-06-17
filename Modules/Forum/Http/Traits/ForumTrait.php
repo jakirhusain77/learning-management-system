@@ -232,6 +232,7 @@ trait ForumTrait
                 'status' => 1,
                 'data' => $response,
                 'peginate' => $getPageNum,
+                'stuForumId' => auth()->user()->forum_id,
                 'error' => null
             ];
         }
