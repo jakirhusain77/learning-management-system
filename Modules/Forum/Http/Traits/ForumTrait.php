@@ -199,13 +199,13 @@ trait ForumTrait
      */
     public function indexDiscussions($pageNum = null): mixed
     {
-        $rows = !is_null(request('rows')) ? request('rows') : 9;
-        $url = "/discussions?sort=-dateInserted&limit={$rows}&";
+        // $rows = !is_null(request('rows')) ? request('rows') : 9;
+        $url = "/discussions?sort=-dateInserted&limit=500&";
         if ($pageNum) {
             $url =
                 '/discussions?sort=-dateInserted&page=' .
                 request('pageNum') .
-                "&limit={$rows}&";
+                "&limit=9&";
         }
         try {
             $response = $this->getAllDiscussions(
@@ -226,16 +226,19 @@ trait ForumTrait
             $response[$key]['catName'] = $catName['name'];
         }
 
-        // return $response;
-
-
-
+        if ($pageNum) {
+            return [
+                'status' => 1,
+                'data' => $response,
+                'peginate' => $getPageNum,
+                'error' => null
+            ];
+        }
         return [
             'status' => 1,
             'data' => $response,
-            'peginate' => $getPageNum,
-            'error' => null
         ];
+
     }
 
     public function storeDiscussions(StoreDiscussionRequest $request)
