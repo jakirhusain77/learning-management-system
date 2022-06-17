@@ -65,7 +65,7 @@ Route::middleware(['auth:student', 'json.response'])
             'storeDraftComment'
         ])->name('forum.discussions.comments.drafts.store');
 
-        Route::patch('/forum/discussions/{id}/comments/{comment_id}', [
+        Route::post('/forum/discussions/comments/update', [
             ForumController::class,
             'updateComment'
         ])->name('forum.discussions.comments.update');
