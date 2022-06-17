@@ -15,8 +15,8 @@ class LawSikhoController extends Controller
 {
     use StudentTrait, CourseTrait, EnrollmentTrait, FileTrait;
 
-    public function update_course(Course $course)
-    {
-        return $course;
-    }
+    // public function update_course(Course $course)
+    // {
+    //     return $course;
+    // }
 }
