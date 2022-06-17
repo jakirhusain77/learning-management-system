@@ -10,10 +10,10 @@ class StoreDiscussionRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:255'],
-            'body' => ['required'],
-            'category_id' => ['required'],
-            'tags' => ['nullable', 'array'],
-            'tags.*' => ['required_with:tags', 'integer']
+            'desc' => ['required'],
+            'category' => ['required'],
+            'tag' => ['nullable', 'array'],
+            'tag.*' => ['required_with:tag', 'integer']
         ];
     }
 
