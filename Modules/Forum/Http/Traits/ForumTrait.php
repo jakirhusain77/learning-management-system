@@ -221,6 +221,15 @@ trait ForumTrait
             auth()->user()->forum_access_token
         );
 
+        foreach($response as $key => $val){
+            $catName = $this->getCategory($val['categoryID'],auth()->user()->forum_access_token);
+            $response[$key]['catName'] = $catName['name'];
+        }
+
+        // return $response;
+
+
+
         return [
             'status' => 1,
             'data' => $response,
