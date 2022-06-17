@@ -31,11 +31,25 @@ trait CourseTrait
     public function written_assignment_course()
     {
         $written_assignment_course = Assignment::where('assignment_type', Assignment::TYPE_WRITTEN)->distinct()->groupBy(['course_id'])->get();
-        $written_assignment_course = $written_assignment_course->map(function($wac){
-            $course = Course::where('id', $wac->course_id)->first();
-            return $course->course_name;
-        });
-        return $written_assignment_course;
+        if(count($written_assignment_course) > 0){
+            $written_assignment_course = $written_assignment_course->map(function($wac){
+                $course = Course::where('id', $wac->course_id)->first();
+                return[
+                    'course_name' => $course->course_name,
+                    'course_id' => $course->id
+                ];
+            });
+            return [
+                'data' => $written_assignment_course,
+                'error' => null,
+                'status' => 1
+            ];
+        }
+        return [
+            'data' => [],
+            'error' => null,
+            'status' => 1
+        ];
     }
 
 }
