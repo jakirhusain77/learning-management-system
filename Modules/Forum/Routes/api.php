@@ -55,7 +55,7 @@ Route::middleware(['auth:student', 'json.response'])
             'destroyDiscussion'
         ])->name('forum.discussions.update');
 
-        Route::post('/forum/discussions/{id}/comments', [
+        Route::post('/forum/discussions/comments', [
             ForumController::class,
             'storeComment'
         ])->name('forum.discussions.comments.store');

@@ -466,13 +466,12 @@ trait ForumTrait
      * @return JsonResponse|string
      */
     public function storeComment(
-        StoreAndUpdateDiscussionCommentRequest $request,
-        $discussionID
+        StoreAndUpdateDiscussionCommentRequest $request
     ): JsonResponse|string {
         try {
             $response = $this->addComment(
-                $request->get('body'),
-                $discussionID,
+                $request->get('comment'),
+                $request->get('discussionId'),
                 auth()->user()->forum_access_token,
                 'markdown'
             );
