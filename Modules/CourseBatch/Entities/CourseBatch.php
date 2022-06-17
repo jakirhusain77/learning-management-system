@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
 use Modules\Class\Entities\ClassCourseBatch;
@@ -14,6 +15,7 @@ use Modules\CourseBatch\Database\factories\CourseBatchFactory;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Notification\Entities\BatchNotification;
 use Modules\NPS\Entities\NPSForm;
+use Modules\StudentAssignment\Entities\StudentAssignment;
 
 class CourseBatch extends Model
 {
@@ -42,6 +44,21 @@ class CourseBatch extends Model
     public function updater(): BelongsTo
     {
         return $this->belongsTo(User::class, 'updated_by');
+    }
+
+    /**
+     * @return HasManyThrough
+     */
+    public function student_assignments(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            StudentAssignment::class,
+            Enrollment::class,
+            'batch_id',
+            'enrollment_id',
+            'id',
+            'id'
+        );
     }
 
     /**

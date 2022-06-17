@@ -5,6 +5,7 @@ namespace Modules\LawSikho\Http\Traits;
 use DB;
 use Hash;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Mail;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
@@ -41,6 +42,26 @@ trait StudentTrait
             $request->request->add(['created_by' => auth()->user()->id]);
         } else{
             $request->request->add(['created_by' => null]);
+        }
+        $email = Student::where('email', $request->email)->first();
+        if($email){
+            return apiResponse(
+                [
+                    'student' => $email
+                ],
+                'Student Exist',
+                statusCode: 201
+            );
+        } else{
+            if($request->full_name == null || $request->phone == null || $request->status == null){
+                return apiResponse(
+                    [
+                        'message' => 'Full Name, Phone, Status Can\'t be null'
+                    ],
+                    'Field Required',
+                    statusCode: 422
+                );
+            }
         }
         $student = DB::transaction(function () use ($request) {
             $student = $this->studentRepo->create([
@@ -143,6 +164,23 @@ trait StudentTrait
             ];
         }
         return $res;
+    }
+
+    public function check_student(StoreStudentRequest $request)
+    {
+        $check = Student::where('email', $request->email)->first();
+
+        if($check){
+            return [
+                'res' => 'Y',
+                'message' => 'User Found'
+            ];
+        } else{
+            return [
+                'res' => 'N',
+                'message' => 'User Not Found'
+            ];
+        }
     }
 
 }
