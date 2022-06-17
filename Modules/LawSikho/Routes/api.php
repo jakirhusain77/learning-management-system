@@ -22,9 +22,9 @@ Route::middleware(['json.response'])
            CourseController::class,
             'store'
         ])->name('lawsikho.add_course');
-        Route::put('course_update/{course}', [
-            CourseController::class,
-             'update'
+        Route::post('course_update', [
+            LawSikhoController::class,
+            'update_course'
          ])->name('lawsikho.update_course');
 
          /** Course Category */
