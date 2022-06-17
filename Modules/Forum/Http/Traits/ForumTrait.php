@@ -489,15 +489,13 @@ trait ForumTrait
      * @return JsonResponse|string
      */
     public function updateComment(
-        StoreAndUpdateDiscussionCommentRequest $request,
-        $discussionID,
-        $commentID
+        StoreAndUpdateDiscussionCommentRequest $request
     ): JsonResponse|string {
         try {
             $response = $this->editComment(
-                $commentID,
-                $request->get('body'),
-                $discussionID,
+                $request->get('commentId'),
+                $request->get('comment'),
+                $request->get('discussionId'),
                 auth()->user()->forum_access_token,
                 'markdown'
             );
