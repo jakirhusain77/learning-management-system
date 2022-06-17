@@ -255,9 +255,15 @@ trait ForumTrait
             return $e->getMessage();
         }
         if ($request->has('tag') && count($request->get('tag')) > 0) {
+            
+            foreach ($request->get('tag') as $val) {
+                $tagID[] = substr($val, 0, strpos($val, '&'));
+                // $urlCode[] = substr($val, strpos($val, "&") + 1);
+            }
+
             try {
                 $tagResponse = $this->addTagToDiscussion(
-                    $request->get('tag'),
+                    $tagID,
                     $response['discussionID'],
                     auth()->user()->forum_access_token
                 );
