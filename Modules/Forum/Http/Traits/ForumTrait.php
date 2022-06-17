@@ -13,6 +13,7 @@ use Modules\Forum\Http\Requests\Discussion\UpdateDiscussionRequest;
 trait ForumTrait
 {
     use VanillaForumTrait;
+    public $testArr = [];
 
     /**
      * @return JsonResponse|string
@@ -651,8 +652,9 @@ trait ForumTrait
         return studentApiResponse($response, null, 1);
     }
 
-    public function childCategory(): JsonResponse|string
+    public function childCategory(): mixed
     {
+        $lavel = 0;
         try {
             $childCategoryResponse = $this->getChildCategory(
                 auth()->user()->forum_access_token
@@ -660,7 +662,29 @@ trait ForumTrait
         } catch (RequestException $e) {
             return $e->getMessage();
         }
-        return studentApiResponse($childCategoryResponse, null, 1);
+
+        $this->buildMenu($childCategoryResponse);;
+
+        return  array(
+                "status" => 1,
+                "data" => $this->testArr
+            );
+
+        // return studentApiResponse($childCategoryResponse, null, 1);
+    }
+
+    function buildMenu($array, $lavel = 0)
+    {
+        foreach ($array as $item) {
+            $str['name'] = $item['name'];
+            $str['categoryID'] = $item['categoryID'];
+            $str['lavel'] = $lavel;
+            $this->testArr[] = $str;
+            unset($str);
+            if ($item['children']) {
+                $this->buildMenu($item['children'], $lavel + 1);
+            }
+        }
     }
 
     /**
