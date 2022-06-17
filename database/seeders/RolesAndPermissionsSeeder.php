@@ -12,7 +12,8 @@ class RolesAndPermissionsSeeder extends Seeder
     public function run()
     {
         // create permissions
-        $permission = Permission::create([ // users
+        $permission = Permission::create([
+            // users
             'name' => 'users',
             'display_name' => 'User',
             'guard_name' => 'sanctum'
@@ -41,7 +42,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $permission->id
         ]);
-        $permission1 = Permission::create([ // courses
+        $permission1 = Permission::create([
+            // courses
             'name' => 'courses',
             'display_name' => 'Course',
             'guard_name' => 'sanctum'
@@ -100,7 +102,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $permission1->id
         ]);
-        $permission2 = Permission::create([ // course-category
+        $permission2 = Permission::create([
+            // course-category
             'name' => 'course-category',
             'display_name' => 'Course Category',
             'guard_name' => 'sanctum'
@@ -129,7 +132,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $permission2->id
         ]);
-        $permission3 = Permission::create([ // batches
+        $permission3 = Permission::create([
+            // batches
             'name' => 'batches',
             'display_name' => 'Batch',
             'guard_name' => 'sanctum'
@@ -158,7 +162,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $permission3->id
         ]);
-        $permission4 = Permission::create([ // packages
+        $permission4 = Permission::create([
+            // packages
             'name' => 'packages',
             'display_name' => 'Package',
             'guard_name' => 'sanctum'
@@ -187,7 +192,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $permission4->id
         ]);
-        $permission5 = Permission::create([ // students
+        $permission5 = Permission::create([
+            // students
             'name' => 'students',
             'display_name' => 'Student',
             'guard_name' => 'sanctum'
@@ -240,7 +246,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $permission5->id
         ]);
-        $enrollments = Permission::create([ // enrollments
+        $enrollments = Permission::create([
+            // enrollments
             'name' => 'enrollments',
             'display_name' => 'Enrollment',
             'guard_name' => 'sanctum'
@@ -317,7 +324,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $enrollments->id
         ]);
-        $classes = Permission::create([ // classes
+        $classes = Permission::create([
+            // classes
             'name' => 'classes',
             'display_name' => 'Class',
             'guard_name' => 'sanctum'
@@ -358,7 +366,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $classes->id
         ]);
-        $dashboard = Permission::create([ // dashboard
+        $dashboard = Permission::create([
+            // dashboard
             'name' => 'dashboard',
             'display_name' => '',
             'guard_name' => 'sanctum'
@@ -369,7 +378,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $dashboard->id
         ]);
-        $assignments = Permission::create([ //assignments
+        $assignments = Permission::create([
+            //assignments
             'name' => 'assignments',
             'display_name' => 'Assignment',
             'guard_name' => 'sanctum'
@@ -398,7 +408,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $assignments->id
         ]);
-        $results = Permission::create([ // results
+        $results = Permission::create([
+            // results
             'name' => 'results',
             'display_name' => 'Result',
             'guard_name' => 'sanctum'
@@ -451,7 +462,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $results->id
         ]);
-        $user_role = Permission::create([ // user_role
+        $user_role = Permission::create([
+            // user_role
             'name' => 'user-role',
             'display_name' => 'User Role',
             'guard_name' => 'sanctum'
@@ -480,7 +492,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $user_role->id
         ]);
-        $bootcamp_writing_course = Permission::create([ // bootcamp_writing_course
+        $bootcamp_writing_course = Permission::create([
+            // bootcamp_writing_course
             'name' => 'bootcamp-writing-course',
             'display_name' => 'Bootcamp Writing Course',
             'guard_name' => 'sanctum'
@@ -533,7 +546,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $bootcamp_writing_course->id
         ]);
-        $topic = Permission::create([ // topics
+        $topic = Permission::create([
+            // topics
             'name' => 'topic',
             'display_name' => 'Topic',
             'guard_name' => 'sanctum'
@@ -550,7 +564,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $topic->id
         ]);
-        $assignment_library = Permission::create([ // assignment_library
+        $assignment_library = Permission::create([
+            // assignment_library
             'name' => 'assignment-library',
             'display_name' => 'Assignment Library',
             'guard_name' => 'sanctum'
@@ -585,7 +600,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $assignment_library->id
         ]);
-        $assignment_sending_reports = Permission::create([ // assignment_sending_reports
+        $assignment_sending_reports = Permission::create([
+            // assignment_sending_reports
             'name' => 'assignment-sending-reports',
             'display_name' => 'Assignment Sending Reports',
             'guard_name' => 'sanctum'
@@ -608,7 +624,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $assignment_sending_reports->id
         ]);
-        $enrollment_csv_report = Permission::create([ // enrollment_csv_report
+        $enrollment_csv_report = Permission::create([
+            // enrollment_csv_report
             'name' => 'enrollment-csv-report',
             'display_name' => 'Enrollment CSV Report',
             'guard_name' => 'sanctum'
@@ -625,7 +642,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $enrollment_csv_report->id
         ]);
-        $performances = Permission::create([ // performances
+        $performances = Permission::create([
+            // performances
             'name' => 'performances',
             'display_name' => 'Performance',
             'guard_name' => 'sanctum'
@@ -648,7 +666,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $performances->id
         ]);
-        $course_completion_master = Permission::create([ // course_completion_master
+        $course_completion_master = Permission::create([
+            // course_completion_master
             'name' => 'course-completion-master',
             'display_name' => 'Course Completation Master',
             'guard_name' => 'sanctum'
@@ -659,7 +678,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $course_completion_master->id
         ]);
-        $nps = Permission::create([ // nps
+        $nps = Permission::create([
+            // nps
             'name' => 'nps',
             'display_name' => 'NPS',
             'guard_name' => 'sanctum'
@@ -670,7 +690,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $nps->id
         ]);
-        $assignment_csat = Permission::create([ // assignment_csat
+        $assignment_csat = Permission::create([
+            // assignment_csat
             'name' => 'assignment-csat',
             'display_name' => 'Assignment CSAT',
             'guard_name' => 'sanctum'
@@ -681,7 +702,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $assignment_csat->id
         ]);
-        $evaluator_csat = Permission::create([ // evaluator_csat
+        $evaluator_csat = Permission::create([
+            // evaluator_csat
             'name' => 'evaluator-csat',
             'display_name' => 'Evaluator CSAT',
             'guard_name' => 'sanctum'
@@ -692,7 +714,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $evaluator_csat->id
         ]);
-        $class_csat = Permission::create([ // class_csat
+        $class_csat = Permission::create([
+            // class_csat
             'name' => 'class-csat',
             'display_name' => 'Class CSAT',
             'guard_name' => 'sanctum'
@@ -703,7 +726,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $class_csat->id
         ]);
-        $evaluators = Permission::create([ // evaluators
+        $evaluators = Permission::create([
+            // evaluators
             'name' => 'evaluators',
             'display_name' => 'Evaluator',
             'guard_name' => 'sanctum'
@@ -714,7 +738,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $evaluators->id
         ]);
-        $forum = Permission::create([ // forum
+        $forum = Permission::create([
+            // forum
             'name' => 'forum',
             'display_name' => 'Forum',
             'guard_name' => 'sanctum'
@@ -725,7 +750,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $forum->id
         ]);
-        $project_managements = Permission::create([ // project_management
+        $project_managements = Permission::create([
+            // project_management
             'name' => 'project-managements',
             'display_name' => 'Project Management',
             'guard_name' => 'sanctum'
@@ -802,7 +828,8 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $project_managements->id
         ]);
-        $notifications = Permission::create([ // notifications
+        $notifications = Permission::create([
+            // notifications
             'name' => 'notifications',
             'display_name' => 'Notification',
             'guard_name' => 'sanctum'
@@ -849,7 +876,6 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $notifications->id
         ]);
-        
 
         // create roles and assign created permissions
 
@@ -860,133 +886,129 @@ class RolesAndPermissionsSeeder extends Seeder
                 '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
             'status' => EmailTemplate::STATUS_ACTIVE
         ]);
-        $role = Role::create([
-            'status' => 1,
-            'name' => 'super-admin',
-            'guard_name' => 'sanctum'
-        ]);
+        $role = Role::query()->find(1);
         $role->emailTemplate()->save($emailTemplate);
         $role->givePermissionTo(Permission::all());
 
-        $emailTemplate = new EmailTemplate([
-            'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
-            'mail_template' =>
-                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
-            'status' => EmailTemplate::STATUS_ACTIVE
-        ]);
-        $role = Role::create([
-            'status' => 1,
-            'name' => 'admin',
-            'guard_name' => 'sanctum'
-        ]);
-        $role->emailTemplate()->save($emailTemplate);
-        $role->givePermissionTo(Permission::all());
-        $emailTemplate = new EmailTemplate([
-            'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
-            'mail_template' =>
-                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
-            'status' => EmailTemplate::STATUS_ACTIVE
-        ]);
-        $role = Role::create([
-            'status' => 1,
-            'name' => 'director',
-            'guard_name' => 'sanctum'
-        ]);
-        $role->emailTemplate()->save($emailTemplate);
-        $role->givePermissionTo(Permission::all());
-
-        $emailTemplate = new EmailTemplate([
-            'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
-            'mail_template' =>
-                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
-            'status' => EmailTemplate::STATUS_ACTIVE
-        ]);
-        $role = Role::create([
-            'status' => 1,
-            'name' => 'manager',
-            'guard_name' => 'sanctum'
-        ]);
-        $role->emailTemplate()->save($emailTemplate);
-        $role->givePermissionTo(Permission::all());
-        $emailTemplate = new EmailTemplate([
-            'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
-            'mail_template' =>
-                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
-            'status' => EmailTemplate::STATUS_ACTIVE
-        ]);
-        $role = Role::create([
-            'status' => 1,
-            'name' => 'evaluator',
-            'guard_name' => 'sanctum'
-        ]);
-        $role->emailTemplate()->save($emailTemplate);
-        $role->givePermissionTo(Permission::all());
-
-        $emailTemplate = new EmailTemplate([
-            'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
-            'mail_template' =>
-                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
-            'status' => EmailTemplate::STATUS_ACTIVE
-        ]);
-        $role = Role::create([
-            'status' => 1,
-            'name' => 'student coach',
-            'guard_name' => 'sanctum'
-        ]);
-        $role->emailTemplate()->save($emailTemplate);
-        $role->givePermissionTo(Permission::all());
-        $emailTemplate = new EmailTemplate([
-            'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
-            'mail_template' =>
-                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
-            'status' => EmailTemplate::STATUS_ACTIVE
-        ]);
-        $role = Role::create([
-            'status' => 1,
-            'name' => 'writing coach',
-            'guard_name' => 'sanctum'
-        ]);
-        $role->emailTemplate()->save($emailTemplate);
-        $role->givePermissionTo(Permission::all());
-        $emailTemplate = new EmailTemplate([
-            'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
-            'mail_template' =>
-                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
-            'status' => EmailTemplate::STATUS_ACTIVE
-        ]);
-        $role = Role::create([
-            'status' => 1,
-            'name' => 'career guide',
-            'guard_name' => 'sanctum'
-        ]);
-        $role->emailTemplate()->save($emailTemplate);
-        $role->givePermissionTo(['users.update', 'users.delete']);
-        $emailTemplate = new EmailTemplate([
-            'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
-            'mail_template' =>
-                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
-            'status' => EmailTemplate::STATUS_ACTIVE
-        ]);
-        $role = Role::create([
-            'status' => 1,
-            'name' => 'placements team',
-            'guard_name' => 'sanctum'
-        ]);
-        $role->emailTemplate()->save($emailTemplate);
-        $role->givePermissionTo(['users.update', 'users.delete']);
-        $emailTemplate = new EmailTemplate([
-            'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
-            'mail_template' =>
-                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
-            'status' => EmailTemplate::STATUS_ACTIVE
-        ]);
-
-        $role = Role::create([
-            'status' => 1,
-            'name' => 'freelancing team',
-            'guard_name' => 'sanctum'
-        ]);
-        $role->emailTemplate()->save($emailTemplate);
-        $role->givePermissionTo(['users.update', 'users.delete']);
+        //        $emailTemplate = new EmailTemplate([
+        //            'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
+        //            'mail_template' =>
+        //                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
+        //            'status' => EmailTemplate::STATUS_ACTIVE
+        //        ]);
+        //        $role = Role::create([
+        //            'status' => 1,
+        //            'name' => 'admin',
+        //            'guard_name' => 'sanctum'
+        //        ]);
+        //        $role->emailTemplate()->save($emailTemplate);
+        //        $role->givePermissionTo(Permission::all());
+        //        $emailTemplate = new EmailTemplate([
+        //            'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
+        //            'mail_template' =>
+        //                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
+        //            'status' => EmailTemplate::STATUS_ACTIVE
+        //        ]);
+        //        $role = Role::create([
+        //            'status' => 1,
+        //            'name' => 'director',
+        //            'guard_name' => 'sanctum'
+        //        ]);
+        //        $role->emailTemplate()->save($emailTemplate);
+        //        $role->givePermissionTo(Permission::all());
+        //
+        //        $emailTemplate = new EmailTemplate([
+        //            'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
+        //            'mail_template' =>
+        //                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
+        //            'status' => EmailTemplate::STATUS_ACTIVE
+        //        ]);
+        //        $role = Role::create([
+        //            'status' => 1,
+        //            'name' => 'manager',
+        //            'guard_name' => 'sanctum'
+        //        ]);
+        //        $role->emailTemplate()->save($emailTemplate);
+        //        $role->givePermissionTo(Permission::all());
+        //        $emailTemplate = new EmailTemplate([
+        //            'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
+        //            'mail_template' =>
+        //                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
+        //            'status' => EmailTemplate::STATUS_ACTIVE
+        //        ]);
+        //        $role = Role::create([
+        //            'status' => 1,
+        //            'name' => 'evaluator',
+        //            'guard_name' => 'sanctum'
+        //        ]);
+        //        $role->emailTemplate()->save($emailTemplate);
+        //        $role->givePermissionTo(Permission::all());
+        //
+        //        $emailTemplate = new EmailTemplate([
+        //            'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
+        //            'mail_template' =>
+        //                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
+        //            'status' => EmailTemplate::STATUS_ACTIVE
+        //        ]);
+        //        $role = Role::create([
+        //            'status' => 1,
+        //            'name' => 'student coach',
+        //            'guard_name' => 'sanctum'
+        //        ]);
+        //        $role->emailTemplate()->save($emailTemplate);
+        //        $role->givePermissionTo(Permission::all());
+        //        $emailTemplate = new EmailTemplate([
+        //            'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
+        //            'mail_template' =>
+        //                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
+        //            'status' => EmailTemplate::STATUS_ACTIVE
+        //        ]);
+        //        $role = Role::create([
+        //            'status' => 1,
+        //            'name' => 'writing coach',
+        //            'guard_name' => 'sanctum'
+        //        ]);
+        //        $role->emailTemplate()->save($emailTemplate);
+        //        $role->givePermissionTo(Permission::all());
+        //        $emailTemplate = new EmailTemplate([
+        //            'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
+        //            'mail_template' =>
+        //                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
+        //            'status' => EmailTemplate::STATUS_ACTIVE
+        //        ]);
+        //        $role = Role::create([
+        //            'status' => 1,
+        //            'name' => 'career guide',
+        //            'guard_name' => 'sanctum'
+        //        ]);
+        //        $role->emailTemplate()->save($emailTemplate);
+        //        $role->givePermissionTo(['users.update', 'users.delete']);
+        //        $emailTemplate = new EmailTemplate([
+        //            'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
+        //            'mail_template' =>
+        //                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
+        //            'status' => EmailTemplate::STATUS_ACTIVE
+        //        ]);
+        //        $role = Role::create([
+        //            'status' => 1,
+        //            'name' => 'placements team',
+        //            'guard_name' => 'sanctum'
+        //        ]);
+        //        $role->emailTemplate()->save($emailTemplate);
+        //        $role->givePermissionTo(['users.update', 'users.delete']);
+        //        $emailTemplate = new EmailTemplate([
+        //            'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
+        //            'mail_template' =>
+        //                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
+        //            'status' => EmailTemplate::STATUS_ACTIVE
+        //        ]);
+        //
+        //        $role = Role::create([
+        //            'status' => 1,
+        //            'name' => 'freelancing team',
+        //            'guard_name' => 'sanctum'
+        //        ]);
+        //        $role->emailTemplate()->save($emailTemplate);
+        //        $role->givePermissionTo(['users.update', 'users.delete']);
     }
 }
