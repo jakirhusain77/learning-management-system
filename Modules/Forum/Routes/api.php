@@ -5,7 +5,7 @@ use Modules\Forum\Http\Controllers\ForumController;
 Route::middleware(['auth:student', 'json.response'])
     ->prefix('v1')
     ->group(function () {
-        Route::get('/forum/discussions', [
+        Route::get('/forum/discussions/lists/{pageNum?}', [
             ForumController::class,
             'indexDiscussions'
         ])->name('forum.discussions.index');

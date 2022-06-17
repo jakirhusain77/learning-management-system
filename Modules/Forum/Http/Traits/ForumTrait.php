@@ -13,6 +13,7 @@ use Modules\Forum\Http\Requests\Discussion\UpdateDiscussionRequest;
 trait ForumTrait
 {
     use VanillaForumTrait;
+    public $testArr = [];
 
     /**
      * @return JsonResponse|string
@@ -195,17 +196,17 @@ trait ForumTrait
     }
 
     /**
-     * @return JsonResponse|string
+     * @return mixed
      */
-    public function indexDiscussions(): JsonResponse|string
+    public function indexDiscussions($pageNum = null): mixed
     {
-        $rows = !is_null(request('rows')) ? request('rows') : 15;
-        $url = "/discussions?sort=-dateInserted&limit={$rows}&";
-        if (!is_null(request('pageNum'))) {
+        // $rows = !is_null(request('rows')) ? request('rows') : 9;
+        $url = "/discussions?sort=-dateInserted&limit=500&";
+        if ($pageNum) {
             $url =
                 '/discussions?sort=-dateInserted&page=' .
                 request('pageNum') .
-                "&limit={$rows}&";
+                "&limit=9&";
         }
         try {
             $response = $this->getAllDiscussions(
@@ -215,7 +216,30 @@ trait ForumTrait
         } catch (RequestException $e) {
             return $e->getMessage();
         }
-        return studentApiResponse($response, null, 1);
+        
+        $getPageNum = $this->getAllDiscussionsPageNum(
+                $url,
+            auth()->user()->forum_access_token
+        );
+
+        foreach($response as $key => $val){
+            $catName = $this->getCategory($val['categoryID'],auth()->user()->forum_access_token);
+            $response[$key]['catName'] = $catName['name'];
+        }
+
+        if ($pageNum) {
+            return [
+                'status' => 1,
+                'data' => $response,
+                'peginate' => $getPageNum,
+                'error' => null
+            ];
+        }
+        return [
+            'status' => 1,
+            'data' => $response,
+        ];
+
     }
 
     public function storeDiscussions(StoreDiscussionRequest $request)
@@ -223,17 +247,17 @@ trait ForumTrait
         try {
             $response = $this->postDiscussion(
                 $request->get('title'),
-                $request->get('category_id'),
-                $request->get('body'),
+                $request->get('category'),
+                $request->get('desc'),
                 auth()->user()->forum_access_token
             );
         } catch (RequestException $e) {
             return $e->getMessage();
         }
-        if ($request->has('tags') && count($request->get('tags')) > 0) {
+        if ($request->has('tag') && count($request->get('tag')) > 0) {
             try {
                 $tagResponse = $this->addTagToDiscussion(
-                    $request->get('tags'),
+                    $request->get('tag'),
                     $response['discussionID'],
                     auth()->user()->forum_access_token
                 );
@@ -628,8 +652,9 @@ trait ForumTrait
         return studentApiResponse($response, null, 1);
     }
 
-    public function childCategory(): JsonResponse|string
+    public function childCategory(): mixed
     {
+        $lavel = 0;
         try {
             $childCategoryResponse = $this->getChildCategory(
                 auth()->user()->forum_access_token
@@ -637,7 +662,29 @@ trait ForumTrait
         } catch (RequestException $e) {
             return $e->getMessage();
         }
-        return studentApiResponse($childCategoryResponse, null, 1);
+
+        $this->buildMenu($childCategoryResponse);;
+
+        return  array(
+                "status" => 1,
+                "data" => $this->testArr
+            );
+
+        // return studentApiResponse($childCategoryResponse, null, 1);
+    }
+
+    function buildMenu($array, $lavel = 0)
+    {
+        foreach ($array as $item) {
+            $str['name'] = $item['name'];
+            $str['categoryID'] = $item['categoryID'];
+            $str['lavel'] = $lavel;
+            $this->testArr[] = $str;
+            unset($str);
+            if ($item['children']) {
+                $this->buildMenu($item['children'], $lavel + 1);
+            }
+        }
     }
 
     /**

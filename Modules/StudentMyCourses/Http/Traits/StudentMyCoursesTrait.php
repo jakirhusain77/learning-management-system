@@ -5,6 +5,7 @@ namespace Modules\StudentMyCourses\Http\Traits;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Modules\Assignment\Entities\Assignment;
 use Modules\AssignmentCSAT\Entities\AssignmentCSATFormReasons;
@@ -30,6 +31,7 @@ use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositor
 use Modules\StudentDashboard\Http\Resources\CourseForAssignmentSubmissionResource;
 use Modules\StudentDashboard\Http\Resources\LatestAssignmentResource;
 use Modules\StudentDashboard\Http\Resources\PackageCourseCountResource;
+use Modules\StudentMyCourses\Emails\CertificateRequestMail;
 use Modules\StudentMyCourses\Http\Resources\AllEnrollmentListingResource;
 use Modules\StudentMyCourses\Http\Resources\AssignmentsDetailsResource;
 use Modules\StudentMyCourses\Http\Resources\GetCourseByIdResource;
@@ -929,13 +931,25 @@ trait StudentMyCoursesTrait
         $update->save();
 
         $course = Course::find($fetch['course_id']);
+        
         $batch = CourseBatch::find($fetch['batch_id']);
+        if($batch){
+            $batch_data = $batch->batch_date;
+        } else {
+            $batch_data = null;
+        }
 
-        // return $batch->batch_date;
+        $data = [
+            'student_name' => auth()->user()->full_name,
+            'course_name' => $course->course_name,
+            'batch_name' => $batch_data,
+            'enroll_code' => $input['enrollment_code'],
+        ];
 
-        // Mail::to($val['email'])->queue(new ClassCreateMail(data: $data));
+        $adminEmail = 'admin@ipleaders.in';
+        
 
-        // $this->sendMailForRequestCertificate($studentName, $studentEmail, $input['enrollment_code'], $courseName, $batchName);
+        Mail::to($adminEmail)->queue(new CertificateRequestMail(data: $data));
 
         if ($update) {
             return array(
