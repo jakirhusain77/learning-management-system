@@ -35,7 +35,7 @@ Route::middleware(['auth:student', 'json.response'])
             'storeDraftDiscussion'
         ])->name('forum.discussions.drafts.store');
 
-        Route::get('/forum/discussions/{id}/details', [
+        Route::get('/forum/discussions/details/{id}', [
             ForumController::class,
             'showDiscussionDetails'
         ])->name('forum.discussions.details.show');
