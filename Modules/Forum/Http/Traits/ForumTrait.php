@@ -195,13 +195,13 @@ trait ForumTrait
     }
 
     /**
-     * @return JsonResponse|string
+     * @return mixed
      */
-    public function indexDiscussions(): JsonResponse|string
+    public function indexDiscussions($pageNum = null): mixed
     {
-        $rows = !is_null(request('rows')) ? request('rows') : 15;
+        $rows = !is_null(request('rows')) ? request('rows') : 9;
         $url = "/discussions?sort=-dateInserted&limit={$rows}&";
-        if (!is_null(request('pageNum'))) {
+        if ($pageNum) {
             $url =
                 '/discussions?sort=-dateInserted&page=' .
                 request('pageNum') .
@@ -215,7 +215,18 @@ trait ForumTrait
         } catch (RequestException $e) {
             return $e->getMessage();
         }
-        return studentApiResponse($response, null, 1);
+        
+        $getPageNum = $this->getAllDiscussionsPageNum(
+                $url,
+            auth()->user()->forum_access_token
+        );
+
+        return [
+            'status' => 1,
+            'data' => $response,
+            'peginate' => $getPageNum,
+            'error' => null
+        ];
     }
 
     public function storeDiscussions(StoreDiscussionRequest $request)

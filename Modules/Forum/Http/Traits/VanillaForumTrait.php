@@ -131,9 +131,25 @@ trait VanillaForumTrait
      */
     public function getAllDiscussions($url, $token): mixed
     {
+
         return $this->request($url, 'get', $token)->json();
     }
 
+    /**
+     * Vanilla Forums Discussion Methods
+     */
+
+    /**
+     * @param $url
+     * @param $token
+     * @return array|mixed
+     */
+    public function getAllDiscussionsPageNum($url, $token): mixed
+    {
+        return Http::withToken($token)->get(
+            env('VANILLA_FORUM_URL') . $url
+        )->header('X-App-Page-Result-Count');
+    }
     /**
      * @param $query
      * @param $token
