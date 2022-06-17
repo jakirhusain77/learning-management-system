@@ -247,17 +247,17 @@ trait ForumTrait
         try {
             $response = $this->postDiscussion(
                 $request->get('title'),
-                $request->get('category_id'),
-                $request->get('body'),
+                $request->get('category'),
+                $request->get('desc'),
                 auth()->user()->forum_access_token
             );
         } catch (RequestException $e) {
             return $e->getMessage();
         }
-        if ($request->has('tags') && count($request->get('tags')) > 0) {
+        if ($request->has('tag') && count($request->get('tag')) > 0) {
             try {
                 $tagResponse = $this->addTagToDiscussion(
-                    $request->get('tags'),
+                    $request->get('tag'),
                     $response['discussionID'],
                     auth()->user()->forum_access_token
                 );
