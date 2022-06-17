@@ -70,7 +70,7 @@ Route::middleware(['auth:student', 'json.response'])
             'updateComment'
         ])->name('forum.discussions.comments.update');
 
-        Route::delete('/forum/discussions/comments/{comment_id}', [
+        Route::post('/forum/discussions/comments/{comment_id}', [
             ForumController::class,
             'destroyComment'
         ])->name('forum.discussions.comments.destroy');
