@@ -154,7 +154,7 @@ trait StudentTrait
             $student_id = $student->id;
         } else{
             return [
-                'status' => 1,
+                'status' => 2,
                 'data' => "No Student Found",
                 'error'=> null 
             ];
@@ -168,9 +168,9 @@ trait StudentTrait
             ];
         } else{
             $res = [
-                'status' => 1,
-                'data' => [],
-                'error'=> "Not Filled Enrollment Form" 
+                'status' => 0,
+                'data' => "Not Filled Enrollment Form" ,
+                'error'=> null
             ];
         }
         return $res;
