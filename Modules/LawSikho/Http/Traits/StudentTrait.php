@@ -147,9 +147,19 @@ trait StudentTrait
         }
     }
 
-    public function check_if_student_filled_enrollment_form(Student $student)
+    public function check_if_student_filled_enrollment_form(Request $request)
     {
-        $if_filled = EnrollmentQuestionAnswer::where('student_id', $student->id)->get();
+        $student = Student::where('email', $request->email)->first();
+        if($student){
+            $student_id = $student->id;
+        } else{
+            return [
+                'status' => 1,
+                'data' => "No Student Found",
+                'error'=> null 
+            ];
+        }
+        $if_filled = EnrollmentQuestionAnswer::where('student_id', $student_id)->get();
         if(count($if_filled) > 0){
             $res = [
                 'status' => 1,
