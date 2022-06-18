@@ -99,8 +99,7 @@ class StudentIndexResource extends JsonResource
                             $newArray->push([
                                 'course_name' =>
                                     $enrollment->course->course_name,
-                                'course_batch' => $enrollment?->batch
-                                    ->batch_date
+                                'course_batch' => $enrollment?->batch?->batch_date
                             ]);
                             $newParentArray['courses'] = $newArray
                                 ->unique()
