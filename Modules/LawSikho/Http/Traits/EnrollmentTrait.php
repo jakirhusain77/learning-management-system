@@ -56,7 +56,7 @@ trait EnrollmentTrait
         $data = [];
         $number = '';
         $number2 = '';
-        foreach($response[0] as $key => $value){
+        foreach($response as $key => $value){
             if(strpos($key, "resp_oth_") === false){
                 $question_number = (int)preg_replace("/resp_/", "", $key );
                 $answer_string = '';
