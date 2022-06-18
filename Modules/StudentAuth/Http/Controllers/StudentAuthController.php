@@ -27,6 +27,16 @@ class StudentAuthController extends Controller
                 'message' => 'Invalid Login Credentials'
             ];
         } else {
+
+            $forumAthenicate = vanilla_authenticate($request->userName, $request->password, $user->full_name);
+
+
+            if ($forumAthenicate) {
+                $msg = 'Forum success login';
+            } else {
+                $msg = 'Forum noy success login';
+            }
+
             $res = [
                 "message" => "User logged in successful",
                 "status" => 1,

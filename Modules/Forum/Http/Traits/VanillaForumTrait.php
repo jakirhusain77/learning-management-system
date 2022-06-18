@@ -559,4 +559,35 @@ trait VanillaForumTrait
             'password' => $password
         ])->json();
     }
+
+
+    /**
+     * @param $name
+     * @param $token
+     * @return array|mixed
+     */    
+    public function getUserByName($name, $token): mixed
+    {
+        return $this->request("/users/by-names?name=" . $name, 'get', $token)->json();
+    }
+
+    /**
+     * @param $useName
+     * @param $pass
+     * @param $name
+     * @param $token
+     * @return array|mixed
+     */
+    public function createUser($useName, $pass, $name, $token): mixed
+    {
+        return $this->request('/users', 'post', $token, [
+            'bypassSpam' => false,
+            'email' => $useName,
+            'emailConfirmed' => true,
+            'name' => $name,
+            'password' => $pass,
+            'roleID' => [8]
+        ])->json();
+
+    }
 }
