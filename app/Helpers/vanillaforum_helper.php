@@ -61,8 +61,7 @@ if (!function_exists('vanilla_authenticate')) {
                 $passIs = $student->forum_pass;
             }
 
-            $checkUser = app(ForumController::class)->getUserByName($fullName,$forumToken);
-            /**need discussion with Subhadeep */
+            // $checkUser = app(ForumController::class)->getUserByName($fullName,$forumToken);
             $addStuIdToName = $fullName . $student->id;
             $createUser = app(ForumController::class)->createUser($userId, $passIs, $addStuIdToName, $forumToken);
 
