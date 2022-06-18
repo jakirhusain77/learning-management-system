@@ -154,7 +154,7 @@ trait StudentTrait
             $student_id = $student->id;
         } else{
             return [
-                'status' => 0,
+                'status' => 2,
                 'data' => "No Student Found",
                 'error'=> null 
             ];
