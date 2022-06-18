@@ -35,7 +35,7 @@ Route::middleware(['auth:student', 'json.response'])
             'storeDraftDiscussion'
         ])->name('forum.discussions.drafts.store');
 
-        Route::get('/forum/discussions/{id}/details', [
+        Route::get('/forum/discussions/details/{id}', [
             ForumController::class,
             'showDiscussionDetails'
         ])->name('forum.discussions.details.show');
@@ -55,7 +55,7 @@ Route::middleware(['auth:student', 'json.response'])
             'destroyDiscussion'
         ])->name('forum.discussions.update');
 
-        Route::post('/forum/discussions/{id}/comments', [
+        Route::post('/forum/discussions/comments', [
             ForumController::class,
             'storeComment'
         ])->name('forum.discussions.comments.store');
@@ -65,12 +65,12 @@ Route::middleware(['auth:student', 'json.response'])
             'storeDraftComment'
         ])->name('forum.discussions.comments.drafts.store');
 
-        Route::patch('/forum/discussions/{id}/comments/{comment_id}', [
+        Route::post('/forum/discussions/comments/update', [
             ForumController::class,
             'updateComment'
         ])->name('forum.discussions.comments.update');
 
-        Route::delete('/forum/discussions/comments/{comment_id}', [
+        Route::post('/forum/discussions/comments/delete/{comment_id}', [
             ForumController::class,
             'destroyComment'
         ])->name('forum.discussions.comments.destroy');
@@ -154,7 +154,7 @@ Route::middleware(['auth:student', 'json.response'])
             ForumController::class,
             'breadCrubms'
         ])->name('forum.bread_crumbs');
-        Route::post('/forum/get_match_tags/{discussion_id}', [
+        Route::get('/forum/get_match_tags/{discussion_id}', [
             ForumController::class,
             'match_tags'
         ])->name('forum.match_tags');

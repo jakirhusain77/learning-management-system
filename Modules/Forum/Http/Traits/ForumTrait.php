@@ -232,6 +232,7 @@ trait ForumTrait
                 'status' => 1,
                 'data' => $response,
                 'peginate' => $getPageNum,
+                'stuForumId' => auth()->user()->forum_id,
                 'error' => null
             ];
         }
@@ -255,9 +256,15 @@ trait ForumTrait
             return $e->getMessage();
         }
         if ($request->has('tag') && count($request->get('tag')) > 0) {
+            
+            foreach ($request->get('tag') as $val) {
+                $tagID[] = substr($val, 0, strpos($val, '&'));
+                // $urlCode[] = substr($val, strpos($val, "&") + 1);
+            }
+
             try {
                 $tagResponse = $this->addTagToDiscussion(
-                    $request->get('tag'),
+                    $tagID,
                     $response['discussionID'],
                     auth()->user()->forum_access_token
                 );
@@ -459,13 +466,12 @@ trait ForumTrait
      * @return JsonResponse|string
      */
     public function storeComment(
-        StoreAndUpdateDiscussionCommentRequest $request,
-        $discussionID
+        StoreAndUpdateDiscussionCommentRequest $request
     ): JsonResponse|string {
         try {
             $response = $this->addComment(
-                $request->get('body'),
-                $discussionID,
+                $request->get('comment'),
+                $request->get('discussionId'),
                 auth()->user()->forum_access_token,
                 'markdown'
             );
@@ -483,15 +489,13 @@ trait ForumTrait
      * @return JsonResponse|string
      */
     public function updateComment(
-        StoreAndUpdateDiscussionCommentRequest $request,
-        $discussionID,
-        $commentID
+        StoreAndUpdateDiscussionCommentRequest $request
     ): JsonResponse|string {
         try {
             $response = $this->editComment(
-                $commentID,
-                $request->get('body'),
-                $discussionID,
+                $request->get('commentId'),
+                $request->get('comment'),
+                $request->get('discussionId'),
                 auth()->user()->forum_access_token,
                 'markdown'
             );
