@@ -33,7 +33,25 @@ trait EnrollmentTrait
 
     public function store_enrollment_form(Request $request)
     {
-        $student_id = 1;
+        // insert student data
+        $student = Student::where('email', $request->email)->first();
+        if($student){
+            $student = Student::find($student->id);
+            $student->date_of_birth = $request->birthday ?? null;
+            $student->linked_in_link = $request->linkedin_profile ?? null;
+            $student->gender = $request->gender ?? null;
+            $student->cv_title = $request->hidUserImageCV ?? null;
+            $student->id_image = $request->hidUserImageIdProof ?? null;
+            $student->image = $request->hidUserImage ?? null;
+            $student->save();
+            $student_id = $student->id;
+        } else{
+            return [
+                'status' => 1,
+                'error' => null,
+                'data' => 'No Record Found'
+            ];
+        }
         $response = $request->response;
         $data = [];
         $number = '';
@@ -87,7 +105,11 @@ trait EnrollmentTrait
                 // array_push($data, [$key=>gettype($value)]);
             }
         }
-        return "form submitted";
+        return [
+            'status' => 1,
+            'error' => null,
+            'data' => 'Data Submitted'
+        ];
     }
 
 }
