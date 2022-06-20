@@ -51,11 +51,9 @@ class CourseBatchesResource extends JsonResource
                 ->count(),
             'students_submitted_assignments_percentage' => $this->calculateThePercentage(
                 $this->enrollments()
-                    ->select('id')
                     ->whereHas('studentAssignments')
                     ->count(),
                 $this->enrollments()
-                    ->select('id')
                     ->whereRelation(
                         'studentAssignments',
                         'status',
