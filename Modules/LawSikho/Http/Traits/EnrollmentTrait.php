@@ -62,45 +62,58 @@ trait EnrollmentTrait
                 $answer_string = '';
                 $other_answer_string = null;
                 if(is_array($value)){
-                    if(in_array('Other', $value) || in_array('Others', $value)){
-                        // $key = array_search('Other', $value);
-                        $key2 = array_search('Others', $value);
-                        // unset($value[$key]);
-                        unset($value[$key2]);
-                        // array_push($data, $value);
-
-                        $answer_string = implode(",", $value);
-                        $other_answer_string = $response[0]["resp_oth_$question_number"] ?? "";
+                    $other_answer_string = $response["resp_$question_number"];
+                    if($other_answer_string != ''){
 
                         $eqa = new EnrollmentQuestionAnswer();
                         $eqa->user_type = "student";
                         $eqa->student_id = $student_id;
                         $eqa->question_id = $question_number;
-                        $eqa->answer = $answer_string;
-                        $eqa->is_other = $other_answer_string;
+                        $eqa->answer = json_encode($value);
+                        // $eqa->is_other = $other_answer_string;
                         $eqa->save();
-                      }else{
-                        $other_answer_string = $response[0]["resp_oth_$question_number"] ?? "";
+                    }
+                    // if(in_array('Other', $value) || in_array('Others', $value)){
+                    //     // $key = array_search('Other', $value);
+                    //     $key2 = array_search('Others', $value);
+                    //     // unset($value[$key]);
+                    //     unset($value[$key2]);
+                    //     // array_push($data, $value);
 
-                        $eqa = new EnrollmentQuestionAnswer();
-                        $eqa->user_type = "student";
-                        $eqa->student_id = $student_id;
-                        $eqa->question_id = $question_number;
-                        $eqa->answer = $answer_string;
-                        $eqa->is_other = $other_answer_string;
-                        $eqa->save();
-                      }
+                    //     $answer_string = implode(",", $value);
+                    //     $other_answer_string = $response[0]["resp_oth_$question_number"] ?? "";
+
+                    //     $eqa = new EnrollmentQuestionAnswer();
+                    //     $eqa->user_type = "student";
+                    //     $eqa->student_id = $student_id;
+                    //     $eqa->question_id = $question_number;
+                    //     $eqa->answer = $answer_string;
+                    //     $eqa->is_other = $other_answer_string;
+                    //     $eqa->save();
+                    //   }else{
+                        // $other_answer_string = $response["resp_oth_$question_number"] ?? "";
+
+                        // $eqa = new EnrollmentQuestionAnswer();
+                        // $eqa->user_type = "student";
+                        // $eqa->student_id = $student_id;
+                        // $eqa->question_id = $question_number;
+                        // $eqa->answer = $answer_string;
+                        // $eqa->is_other = $other_answer_string;
+                        // $eqa->save();
+                    //   }
                 } else{
                     $number = (int)preg_replace("/resp_/", "", $key );
-                    $other_answer_string = $response[0]["resp_oth_$question_number"] ?? "";
+                    $other_answer_string = $response["resp_$question_number"];
+                    if($other_answer_string != ''){
+                        $eqa = new EnrollmentQuestionAnswer();
+                        $eqa->user_type = "student";
+                        $eqa->student_id = $student_id;
+                        $eqa->question_id = $question_number;
+                        $eqa->answer = $value;
+                        // $eqa->is_other = $other_answer_string;
+                        $eqa->save();
+                    }
 
-                    $eqa = new EnrollmentQuestionAnswer();
-                    $eqa->user_type = "student";
-                    $eqa->student_id = $student_id;
-                    $eqa->question_id = $question_number;
-                    $eqa->answer = $value;
-                    $eqa->is_other = $other_answer_string;
-                    $eqa->save();
                 }
                 // array_push($data, [$key=>gettype($value)]);
             }
