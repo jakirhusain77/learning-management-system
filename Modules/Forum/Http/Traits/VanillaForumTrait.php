@@ -488,7 +488,7 @@ trait VanillaForumTrait
      * @param $token
      * @return array|mixed
      */
-    public function addTagToDiscussion($tags, $discussionID, $token): mixed
+    public function addTagToDiscussion($tags, $urlcodes, $discussionID, $token): mixed
     {
         return $this->request(
             "/discussions/{$discussionID}/tags",
@@ -496,7 +496,7 @@ trait VanillaForumTrait
             $token,
             [
                 'tagIDs' => $tags,
-                'urlcodes' => ['http://172.105.51.246/post/discussion']
+                'urlcodes' => $urlcodes
             ]
         )->json();
     }

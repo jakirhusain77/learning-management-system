@@ -265,12 +265,12 @@ trait ForumTrait
             
             foreach ($request->get('tag') as $val) {
                 $tagID[] = substr($val, 0, strpos($val, '&'));
-                // $urlCode[] = substr($val, strpos($val, "&") + 1);
+                $urlCode[] = substr($val, strpos($val, "&") + 1);
             }
-
             try {
                 $tagResponse = $this->addTagToDiscussion(
                     $tagID,
+                    $urlCode,
                     $response['discussionID'],
                     auth()->user()->forum_access_token
                 );
@@ -625,28 +625,29 @@ trait ForumTrait
                 $discussionID,
                 auth()->user()->forum_access_token
             );
-            // foreach ($tagsResponse as $kue => $vue) {
-            //     $arr[] = $vue['tagID'];
-            // }
-            // $result = $this->getAllTags(
-            //     auth()->user()->forum_access_token
-            // );
-            // foreach ($result as $key => $val) {
-            //     if (isset($arr) && $arr) {
-            //         if (in_array($val['tagID'], $arr)) {
-            //             $result[$key]['match'] = 1;
-            //         } else {
-            //             $result[$key]['match'] = 0;
-            //         }
-            //     } else {
-            //         $result[$key]['match'] = 0;
-            //     }
-            // }
+            foreach ($tagsResponse as $kue => $vue) {
+                $arr[] = $vue['tagID'];
+            }
+            $result = $this->getAllTags(
+                auth()->user()->forum_access_token
+            );
+
+            foreach ($result as $key => $val) {
+                if (isset($arr) && $arr) {
+                    if (in_array($val['tagID'], $arr)) {
+                        $result[$key]['match'] = 1;
+                    } else {
+                        $result[$key]['match'] = 0;
+                    }
+                } else {
+                    $result[$key]['match'] = 0;
+                }
+            }
         } catch (RequestException $e) {
             return $e->getMessage();
         }
 
-        return studentApiResponse($tagsResponse, null, 1);
+        return studentApiResponse($result, null, 1);
     }
 
     /**
