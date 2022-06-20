@@ -4,8 +4,10 @@ namespace Modules\Forum\Http\Traits;
 
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Modules\Forum\Http\Requests\Discussion\Comments\StoreAndUpdateDiscussionCommentRequest;
 use Modules\Forum\Http\Requests\Discussion\Comments\StoreDraftCommentRequest;
+use Modules\Forum\Http\Requests\Discussion\StoreBookmarkedRequest;
 use Modules\Forum\Http\Requests\Discussion\StoreDiscussionRequest;
 use Modules\Forum\Http\Requests\Discussion\StoreDraftDiscussionRequest;
 use Modules\Forum\Http\Requests\Discussion\UpdateDiscussionRequest;
@@ -42,16 +44,21 @@ trait ForumTrait
 
     /**
      * @param $id
-     * @return JsonResponse|string
+     * @return mixed
      */
-    public function indexBookmarkDiscussions($id): JsonResponse|string
+    public function indexBookmarkDiscussions(StoreBookmarkedRequest $request): mixed
     {
+        $bookmark = true;
+        if($request->get('bookmarked') == "false"){
+            $bookmark = false;
+        }
+
         try {
             $this->request(
-                "/discussions/{$id}/bookmark",
+                "/discussions/{$request->get('id')}/bookmark",
                 'put',
                 auth()->user()->forum_access_token,
-                ['bookmarked' => true]
+                ['bookmarked' =>  $bookmark]
             )->json();
         } catch (RequestException $e) {
             return $e->getMessage();

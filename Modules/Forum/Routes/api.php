@@ -75,7 +75,7 @@ Route::middleware(['auth:student', 'json.response'])
             'destroyComment'
         ])->name('forum.discussions.comments.destroy');
 
-        Route::put('/forum/discussions/{id}/bookmark', [
+        Route::post('/forum/discussions/bookmark', [
             ForumController::class,
             'indexBookmarkDiscussions'
         ])->name('forum.discussions.bookmark');
