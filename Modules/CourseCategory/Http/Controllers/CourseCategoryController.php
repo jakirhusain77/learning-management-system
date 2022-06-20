@@ -314,6 +314,24 @@ class CourseCategoryController extends Controller
             ),
             'total_number_of_students_where_submitted_assignments_is_40_or_above' => $this->calculateTotalStudentsWhoSubmittedAssignmentsPercentageIs40OrAbove(
                 $courses
+            ),
+            'total_percentage_of_students_where_submitted_assignments_is_40_or_above' => calculateThePercentage(
+                $courses->sum('enrollments_count'),
+                $this->calculateTotalStudentsWhoSubmittedAssignmentsPercentageIs40OrAbove(
+                    $courses
+                )
+            ),
+            'total_number_of_students_submitted_assignments_is_zero' => $this->calculateTotalStudentsWhoSubmittedAssignmentsIsZero(
+                $courses
+            ),
+            'total_percentage_of_students_submitted_assignments_is_zero' => calculateThePercentage(
+                $courses->sum('enrollments_count'),
+                $this->calculateTotalStudentsWhoSubmittedAssignmentsIsZero(
+                    $courses
+                )
+            ),
+            'total_percentage_of_students_submitted_assignments_excluding_package_is_zero' => $this->calculateThePercentageOfStudentsWhereStudentAssignmentsIsZeroExculdingPackage(
+                $courses
             )
         ]);
     }
@@ -437,5 +455,82 @@ class CourseCategoryController extends Controller
         }
 
         return $studentCountWith40PercentOrMoreSubmissions;
+    }
+
+    /**
+     * @param $courses
+     * @return int
+     */
+    private function calculateTotalStudentsWhoSubmittedAssignmentsIsZero(
+        $courses
+    ): int {
+        $totalStudentWhoSubmittedAssignmentsIsZero = 0;
+        foreach ($courses as $course) {
+            $totalStudentWhoSubmittedAssignmentsIsZero += $this->calculateTheNumberOfStudentsWithZeroSubmission(
+                $course
+                    ->enrollments()
+                    ->select('id')
+                    ->withCount(['studentAssignments'])
+                    ->get()
+            );
+        }
+
+        return $totalStudentWhoSubmittedAssignmentsIsZero;
+    }
+
+    /**
+     * @param $enrollments
+     * @return int
+     */
+    private function calculateTheNumberOfStudentsWithZeroSubmission(
+        $enrollments
+    ): int {
+        $studentCountWithZeroSubmission = 0;
+        foreach ($enrollments as $enrollment) {
+            if ($enrollment->student_assignments_count = 0) {
+                continue;
+            }
+
+            $studentActiveAssignmentsCount = $enrollment
+                ->studentAssignments()
+                ->select('id')
+                ->where('status', '=', StudentAssignment::STATUS_ACTIVE)
+                ->count();
+            if (
+                $enrollment->student_assignments_count = $studentActiveAssignmentsCount
+            ) {
+                $studentCountWithZeroSubmission++;
+            }
+        }
+
+        return $studentCountWithZeroSubmission;
+    }
+
+    private function calculateThePercentageOfStudentsWhereStudentAssignmentsIsZeroExculdingPackage(
+        $courses
+    ) {
+        $totalEnrollmentsCount = 0;
+        foreach ($courses as $course) {
+            $totalEnrollmentsCount += $course->enrollments
+                ->whereNull('package_id')
+                ->count();
+        }
+
+        $totalStudentWhoSubmittedAssignmentsIsZero = 0;
+        foreach ($courses as $course) {
+            $totalStudentWhoSubmittedAssignmentsIsZero += $this->calculateTheNumberOfStudentsWithZeroSubmission(
+                $course
+                    ->enrollments()
+                    ->select('id')
+                    ->whereNull('package_id')
+                    ->withCount(['studentAssignments'])
+                    ->get()
+            );
+        }
+
+        return calculateThePercentage(
+            $totalEnrollmentsCount,
+            $totalStudentWhoSubmittedAssignmentsIsZero
+        );
     }
 }

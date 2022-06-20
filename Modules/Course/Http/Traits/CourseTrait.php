@@ -50,8 +50,7 @@ trait CourseTrait
 
     public function transferToOther(
         TransferEnrollmentToNewCourseRequest $request
-    ): JsonResponse
-    {
+    ): JsonResponse {
         // If the course is related to Enrollments then we will transfer it
         if (
             $this->courseRepo
@@ -243,8 +242,7 @@ trait CourseTrait
      */
     public function batchesPerformance(
         Course $course
-    ): JsonResponse|AnonymousResourceCollection
-    {
+    ): JsonResponse|AnonymousResourceCollection {
         $batchIds = $course
             ->enrollments()
             ->pluck('batch_id')
@@ -263,7 +261,7 @@ trait CourseTrait
                     )
                 )
                 ->paginate(
-                    !is_null(request('rows')) ? (int)request('rows') : 10,
+                    !is_null(request('rows')) ? (int) request('rows') : 10,
                     ['id', 'batch_date']
                 )
         );
@@ -275,8 +273,7 @@ trait CourseTrait
      */
     public function batchesPerformanceTotal(
         Course $course
-    ): JsonResponse|AnonymousResourceCollection
-    {
+    ): JsonResponse|AnonymousResourceCollection {
         $batches = CourseBatch::query()
             ->withCount(['enrollments', 'student_assignments'])
             ->with(['student_assignments', 'enrollments'])
@@ -310,6 +307,21 @@ trait CourseTrait
             ),
             'total_number_of_students_where_submitted_assignments_is_40_or_above' => $this->calculateTotalStudentsWhoSubmittedAssignmentsPercentageIs40OrAbove(
                 $batches
+            ),
+            'total_percentage_of_students_where_submitted_assignments_is_40_or_above' => calculateThePercentage(
+                $batches->sum('enrollments_count'),
+                $this->calculateTotalStudentsWhoSubmittedAssignmentsPercentageIs40OrAbove(
+                    $batches
+                )
+            ),
+            'total_number_of_students_submitted_assignments_is_zero' => $this->calculateTotalStudentsWhoSubmittedAssignmentsIsZero(
+                $batches
+            ),
+            'total_percentage_of_students_submitted_assignments_is_zero' => calculateThePercentage(
+                $batches->sum('enrollments_count'),
+                $this->calculateTotalStudentsWhoSubmittedAssignmentsIsZero(
+                    $batches
+                )
             )
         ]);
     }
@@ -320,8 +332,7 @@ trait CourseTrait
      */
     public function calculateTotalSubmittedAssignmentsPercentage(
         $batches
-    ): float|int
-    {
+    ): float|int {
         $totalStudentAssignments = $batches->sum('student_assignments_count');
         $totalSubmittedStudentAssignments = 0;
         foreach ($batches as $batch) {
@@ -330,11 +341,10 @@ trait CourseTrait
                 ->count();
         }
 
-        return
-            calculateThePercentage(
-                $totalStudentAssignments,
-                $totalSubmittedStudentAssignments
-            );
+        return calculateThePercentage(
+            $totalStudentAssignments,
+            $totalSubmittedStudentAssignments
+        );
     }
 
     /**
@@ -343,8 +353,7 @@ trait CourseTrait
      */
     public function calculateTotalStudentsWhoSubmittedAssignmentsPercentage(
         $batches
-    ): float|int
-    {
+    ): float|int {
         $totalStudentWithAssignments = 0;
         foreach ($batches as $batch) {
             $totalStudentWithAssignments += $batch
@@ -365,17 +374,15 @@ trait CourseTrait
                 ->count();
         }
 
-        return
-            calculateThePercentage(
-                $totalStudentWithAssignments,
-                $totalStudentWhoSubmittedAssignments
-            );
+        return calculateThePercentage(
+            $totalStudentWithAssignments,
+            $totalStudentWhoSubmittedAssignments
+        );
     }
 
     public function calculateTotalStudentsWhoSubmittedAssignmentsPercentageIs40OrAbove(
         $batches
-    ): int
-    {
+    ): int {
         $totalStudentWhoSubmittedAssignmentsPercentage40OrAbove = 0;
         foreach ($batches as $batch) {
             $totalStudentWhoSubmittedAssignmentsPercentage40OrAbove += $this->calculateTheNumberOfStudentsWith40PercentOrMoreSubmission(
@@ -414,8 +421,7 @@ trait CourseTrait
      */
     public function calculateTheNumberOfStudentsWith40PercentOrMoreSubmission(
         $enrollments
-    ): int
-    {
+    ): int {
         $studentCountWith40PercentOrMoreSubmissions = 0;
         foreach ($enrollments as $enrollment) {
             if ($enrollment->student_assignments_count <= 0) {
@@ -439,5 +445,54 @@ trait CourseTrait
         }
 
         return $studentCountWith40PercentOrMoreSubmissions;
+    }
+
+    /**
+     * @param $courses
+     * @return int
+     */
+    private function calculateTotalStudentsWhoSubmittedAssignmentsIsZero(
+        $courses
+    ): int {
+        $totalStudentWhoSubmittedAssignmentsIsZero = 0;
+        foreach ($courses as $course) {
+            $totalStudentWhoSubmittedAssignmentsIsZero += $this->calculateTheNumberOfStudentsWithZeroSubmission(
+                $course
+                    ->enrollments()
+                    ->select('id')
+                    ->withCount(['studentAssignments'])
+                    ->get()
+            );
+        }
+
+        return $totalStudentWhoSubmittedAssignmentsIsZero;
+    }
+
+    /**
+     * @param $enrollments
+     * @return int
+     */
+    private function calculateTheNumberOfStudentsWithZeroSubmission(
+        $enrollments
+    ): int {
+        $studentCountWithZeroSubmission = 0;
+        foreach ($enrollments as $enrollment) {
+            if ($enrollment->student_assignments_count = 0) {
+                continue;
+            }
+
+            $studentActiveAssignmentsCount = $enrollment
+                ->studentAssignments()
+                ->select('id')
+                ->where('status', '=', StudentAssignment::STATUS_ACTIVE)
+                ->count();
+            if (
+                $enrollment->student_assignments_count = $studentActiveAssignmentsCount
+            ) {
+                $studentCountWithZeroSubmission++;
+            }
+        }
+
+        return $studentCountWithZeroSubmission;
     }
 }
