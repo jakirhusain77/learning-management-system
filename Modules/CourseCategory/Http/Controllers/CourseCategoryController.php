@@ -3,6 +3,7 @@
 namespace Modules\CourseCategory\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
@@ -18,11 +19,10 @@ use Modules\CourseCategoryCriteria\Repositories\Interfaces\CourseCategoryCriteri
 class CourseCategoryController extends Controller
 {
     public function __construct(
-        private CourseCategoryRepositoryInterface         $courseCategoryRepo,
+        private CourseCategoryRepositoryInterface $courseCategoryRepo,
         private CourseCategoryCriteriaRepositoryInterface $courseCategoryCriteriaRepo,
-        private CourseRepositoryInterface                 $courseRepo
-    )
-    {
+        private CourseRepositoryInterface $courseRepo
+    ) {
     }
 
     /**
@@ -75,6 +75,7 @@ class CourseCategoryController extends Controller
                 ])
             );
         }
+
         return $this->apiResponse(
             [
                 'course_category' => CourseCategoryResponse::make(
@@ -178,6 +179,7 @@ class CourseCategoryController extends Controller
             );
         }
         $this->courseCategoryRepo->delete($id);
+
         return $this->apiResponse([], 'Course Category deleted successfully');
     }
 
@@ -191,15 +193,16 @@ class CourseCategoryController extends Controller
             $rejected = $data->reject(function ($item) {
                 return $item['id'] == request('except');
             });
+
             return $this->apiResponse($rejected->values()->all());
         }
+
         return $this->apiResponse($data);
     }
 
     public function transferToOther(
         TransferToNewCategoryRequest $request
-    ): JsonResponse
-    {
+    ): JsonResponse {
         if (
             $this->courseCategoryRepo
                 ->findById($request->current_id)
@@ -216,6 +219,7 @@ class CourseCategoryController extends Controller
                 'Courses updated with new course category id'
             );
         }
+
         return $this->apiResponse([], 'Nothing to update');
     }
 
@@ -231,9 +235,9 @@ class CourseCategoryController extends Controller
 
     /**
      * @param $id
-     * @return JsonResponse
+     * @return JsonResponse|AnonymousResourceCollection
      */
-    public function coursesPerformance($id): JsonResponse
+    public function coursesPerformance($id)
     {
         if (!($category = $this->courseCategoryRepo->findById($id))) {
             return $this->apiResponse(
@@ -244,14 +248,22 @@ class CourseCategoryController extends Controller
             );
         }
 
-
-        return $this->apiResponse([
-            'courses_performance' => CategoriesCoursesResource::collection(
-                $category
-                    ->courses()
-                    ->with(['student_assignments', 'enrollments'])
-                    ->get(['id', 'course_name'])
-            )
-        ]);
+        return CategoriesCoursesResource::collection(
+            $category
+                ->courses()
+                ->when(
+                    !is_null(request('search')),
+                    fn(Builder $builder) => $builder->where(
+                        'course_name',
+                        'LIKE',
+                        request('search') . '%'
+                    )
+                )
+                ->with(['student_assignments', 'enrollments'])
+                ->paginate(
+                    !is_null(request('rows')) ? (int) request('rows') : 10,
+                    ['id', 'course_name']
+                )
+        );
     }
 }
