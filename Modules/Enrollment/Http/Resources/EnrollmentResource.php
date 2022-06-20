@@ -8,6 +8,8 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use JsonSerializable;
 use Modules\Assignment\Entities\Assignment;
+use Modules\CourseCompletionMaster\Http\Controllers\CourseCompletionMasterController;
+use Modules\StudentAssignment\Entities\StudentAssignment;
 
 class EnrollmentResource extends JsonResource
 {
@@ -46,16 +48,86 @@ class EnrollmentResource extends JsonResource
                 'phone'
             ),
             // 'creator' => $this->creator->only('id', 'first_name', 'last_name'),
-            'total_exercises' => $this->course->assignments->count(),
-            'witten_exercises' => $this->course->assignments
-                ->where('assignment_type', '=', Assignment::TYPE_WRITTEN)
-                ->count(),
-            'subjective_exercises' => $this->course->assignments
-                ->where('assignment_type', '=', Assignment::TYPE_SUBJECTIVE)
-                ->count(),
-            'witten_exercises_completed' => 0,
-            'subjective_exercises_completed' => 0,
+            // 'total_exercises' => $this->course->assignments->count(),
+
+            'total_exercises' => $this->totalExcercise($this->studentAssignments),
+            
+            'witten_exercises' => $this->writtenExcercise($this->studentAssignments),
+            'subjective_exercises' => $this->subjectiveExcercise($this->studentAssignments),
+
+            // 'subjective_exercises' => $this->studentAssignments->assignments
+            //     ->where('assignment_type', '=', Assignment::TYPE_SUBJECTIVE)
+            //     ->count(),
+            // 'witten_exercises_completed' => 0,
+            // 'subjective_exercises_completed' => 0,
+
+            'witten_exercises_completed' => $this->totalWittenExercisesCompleted($this->student_id, $this->id,$this->bootcamp_id),
+
+            'subjective_exercises_completed' => app(
+                    CourseCompletionMasterController::class
+                )->getSubjectiDoneByStudent($this->student->id, $this->id),
             'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];
     }
+
+    private function totalWittenExercisesCompleted($student_id, $enrollment_id, $bootcamp_id)
+    {
+        $data = 0;
+        if($bootcamp_id !== null){
+            $data = app(
+                CourseCompletionMasterController::class
+            )->getWrittenDoneByStudent($student_id, $enrollment_id, $bootcamp_id);
+        
+            return $data;
+        }
+        
+        $data = app(
+                CourseCompletionMasterController::class
+            )->getWrittenDoneByStudent($student_id, $enrollment_id) ;
+
+        return $data;
+    }
+
+    private function totalExcercise($studentAssignments)
+    {
+        $data = 0;
+        foreach($studentAssignments as $val){            
+                $data += $val['number_of_exercises'];
+        }      
+        return $data;
+    }
+
+    private function writtenExcercise($studentAssignments)
+    {
+        $data = 0;
+        foreach($studentAssignments as $val){
+            $fetch = Assignment::query()
+                ->where('id',$val['assignment_id'])
+                ->where('assignment_type', Assignment::TYPE_WRITTEN)
+                ->count();
+            if($fetch){
+                $data += $val['number_of_exercises'];
+            }
+        }       
+
+        return $data;
+    }
+
+
+    private function subjectiveExcercise($studentAssignments)
+    {
+        $data = 0;
+        foreach($studentAssignments as $val){
+            $fetch = Assignment::query()
+                ->where('id',$val['assignment_id'])
+                ->where('assignment_type', Assignment::TYPE_SUBJECTIVE)
+                ->count();
+            if($fetch){
+                $data += $val['number_of_exercises'];
+            }
+        }       
+
+        return $data;
+    }
+
 }

@@ -50,7 +50,7 @@ class StudentEnrollmentShowResource extends JsonResource
                 'email',
                 'phone'
             ),
-            'creator' => $this->creator->only('id', 'first_name', 'last_name'),
+            'creator' => $this->creator?->only('id', 'first_name', 'last_name'),
 
             'mcq_valid' => $this->mcqValid($this->passing_criteria) ?? 'N',
             'total_exercise' =>
@@ -61,9 +61,10 @@ class StudentEnrollmentShowResource extends JsonResource
                     CourseCompletionMasterController::class
                 )->getSubjectiDoneByStudent($this->student->id, $this->id),
 
-            'written_done_by_student' => app(
-                CourseCompletionMasterController::class
-            )->getWrittenDoneByStudent($this->student->id, $this->id),
+            // 'written_done_by_student' => app(
+            //     CourseCompletionMasterController::class
+            // )->getWrittenDoneByStudent($this->student->id, $this->id),
+            'written_done_by_student' => $this->totalWittenExercisesCompleted($this->student_id, $this->id,$this->bootcamp_id),
             'subjective_done_by_student' => app(
                 CourseCompletionMasterController::class
             )->getSubjectiDoneByStudent($this->student->id, $this->id),
@@ -82,6 +83,24 @@ class StudentEnrollmentShowResource extends JsonResource
             ),
             'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];
+    }
+
+    private function totalWittenExercisesCompleted($student_id, $enrollment_id, $bootcamp_id)
+    {
+        $data = 0;
+        if($bootcamp_id !== null){
+            $data = app(
+                CourseCompletionMasterController::class
+            )->getWrittenDoneByStudent($student_id, $enrollment_id, $bootcamp_id);
+        
+            return $data;
+        }
+        
+        $data = app(
+                CourseCompletionMasterController::class
+            )->getWrittenDoneByStudent($student_id, $enrollment_id) ;
+
+        return $data;
     }
 
     private function mcqValid($passing_criteria)
