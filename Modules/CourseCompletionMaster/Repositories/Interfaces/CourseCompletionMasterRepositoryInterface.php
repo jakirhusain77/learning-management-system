@@ -37,6 +37,7 @@ interface CourseCompletionMasterRepositoryInterface
      */
     public function getBootcampWrittenCount(
         $bootcamp_id,
+        $enrollment_id,
         $student_id,
         array $columns = ['*'],
         array $relations = [],
