@@ -50,7 +50,7 @@ Route::middleware(['auth:student', 'json.response'])
             'updateDiscussion'
         ])->name('forum.discussions.update');
 
-        Route::post('/forum/discussions/delete/{id}', [
+        Route::get('/forum/discussions/delete/{id}', [
             ForumController::class,
             'destroyDiscussion'
         ])->name('forum.discussions.update');
