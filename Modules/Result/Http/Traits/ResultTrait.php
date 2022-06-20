@@ -424,7 +424,8 @@ trait ResultTrait
         $result->student->notify(new ResultEvaluated());
         auth()->user()?->notify(new ResultEvaluated());
         $result->update([
-            'is_email_sent' => '1',
+            'is_email_sent' => Result::ACTIVE,
+            'is_review_done' => Result::ACTIVE,
             'status' => Result::EVALUATED,
             'mail_notification_sent_date' => date('Y-m-d', time())
         ]);

@@ -44,6 +44,7 @@ trait CourseCompletionMasterTrait
         if ($bootcamp_id) {
             return $this->courseCompletionMasterRepo->getBootcampWrittenCount(
                 $bootcamp_id,
+                $enrollment_id,
                 $student_id
             );
         }
@@ -53,6 +54,7 @@ trait CourseCompletionMasterTrait
                 $student_id
             );
         }
+        return 0;
     }
 
     public function getSubjectiDoneByStudent($student_id, $enrollment_id = null)
@@ -63,6 +65,7 @@ trait CourseCompletionMasterTrait
                 $student_id
             );
         }
+        return 0;
     }
 
     public function export()
