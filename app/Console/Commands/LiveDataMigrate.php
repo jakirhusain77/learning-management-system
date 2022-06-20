@@ -4,8 +4,11 @@ namespace App\Console\Commands;
 
 use App\Models\User;
 use Carbon\Carbon;
+use Database\Seeders\AssignmentCSATFormReasonsSeeder;
 use Database\Seeders\CountrySeeder;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\EvaluatorCSATFormReasonSeeder;
+use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\StateSeeder;
 use DB;
 use Illuminate\Console\Command;
@@ -53,6 +56,7 @@ use Modules\Notification\Entities\NotificationTag;
 use Modules\Notification\Entities\NotificationTags;
 use Modules\Notification\Entities\NotificationUser;
 use Modules\Notification\Entities\PackageNotification;
+use Modules\NPS\Entities\NPSFormReason;
 use Modules\Package\Entities\Package;
 use Modules\Package\Entities\PackageCourseMapping;
 use Modules\ProjectManagement\Entities\Project;
@@ -63,7 +67,6 @@ use Modules\Result\Entities\Result;
 use Modules\Result\Entities\ResultExerciseScore;
 use Modules\Role\Entities\Role;
 use Modules\Student\Entities\Student;
-use Modules\StudentAssignment\Entities\FirstAssignmentSendLog;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentProfile\Entities\KnowAboutLawsikhoQuestion;
 use Modules\StudentProfile\Entities\KnowAboutLawsikhoStudentAnswer;
@@ -109,6 +112,18 @@ class LiveDataMigrate extends Command
         //Country table Migration
         $this->countryMigration();
 
+        //Permissions table Migration
+        $this->permissionsMigration();
+
+        //Assignment C S A T Form Reason Migration
+        $this->assignmentCSATFormReasonMigration();
+
+        //Evaluator Csat Form Reason Migration
+        $this->evaluatorCsatFormReasonMigration();
+
+        //Nps Form Reason Migration
+        $this->npsFormReasonMigration();
+
         // State table Migration
         $this->stateMigration();
 
@@ -127,8 +142,8 @@ class LiveDataMigrate extends Command
         //Migrate Courses
         $this->courseMigrations();
 
-        // Course Criteria Migrate
-        $this->courseCriteriaMigrate();
+//        // Course Criteria Migrate
+//        $this->courseCriteriaMigrate();
 
         // Course Faq Migrate
         $this->courseFaqMigrate();
@@ -168,15 +183,6 @@ class LiveDataMigrate extends Command
 
         // Migrate Students
         $this->enrollmentFormMigrations();
-//
-//        // Migrate Enrollments
-//        $this->enrollmentsMigrations();
-//
-//        // Migrate Package Enrollments
-//        $this->PackageEnrollmentsMigrations();
-//
-//        // First Assignment Send Log Migrations
-//        $this->firstAssignmentSendLogMigrations();
 
         // Migrate Projects
         $this->projectsMigrations();
@@ -201,13 +207,6 @@ class LiveDataMigrate extends Command
 
         // Migrate Notifications Tags Mapping
         $this->notificationTagsMappingMigrations();
-
-        // Migrate Notifications Users
-        $this->notificationUsersMapping1To100000Migrations();
-
-        $this->notificationUsersMapping100000To200000Migrations();
-
-        $this->notificationUsersMapping200000To300000Migrations();
 
         // Migrate Notifications Comments
         $this->notificationCommentsMigrations();
@@ -256,9 +255,6 @@ class LiveDataMigrate extends Command
 
         // Class Packages Migrations
         $this->classPackagesMigrations();
-
-        // Class Participants Migrations
-        $this->classParticipantsMigrations();
 
         return 0;
     }
@@ -327,6 +323,54 @@ class LiveDataMigrate extends Command
         $this->alert('Country migration started ');
         app(DatabaseSeeder::class)->call(CountrySeeder::class);
         $this->alert('Country migration ended ');
+    }
+
+    private function permissionsMigration(): void
+    {
+        $this->alert('Permissions Migration started ');
+        app(DatabaseSeeder::class)->call(RolesAndPermissionsSeeder::class);
+        $this->alert('Permissions Migration ended ');
+    }
+
+    private function assignmentCSATFormReasonMigration(): void
+    {
+        $this->alert('Assignment CSAT Form Reason Migration started ');
+        app(DatabaseSeeder::class)->call(AssignmentCSATFormReasonsSeeder::class);
+        $this->alert('Assignment CSAT Form Reason Migration ended ');
+    }
+
+    private function evaluatorCsatFormReasonMigration(): void
+    {
+        $this->alert('Evaluator Csat Form Reason Migration started ');
+        app(DatabaseSeeder::class)->call(EvaluatorCSATFormReasonSeeder::class);
+        $this->alert('Evaluator Csat Form Reason Migration ended ');
+    }
+
+    private function npsFormReasonMigration(): void
+    {
+        $this->alert('Nps Form Reason Migration started ');
+
+        $reasons = DB::connection('staging')
+            ->table('tbl_nps_form_reason')
+            ->orderBy('id')
+            ->cursor();
+
+
+        foreach ($reasons as $reason) {
+            try {
+                NPSFormReason::query()->insert([
+                    'id' => $reason->id,
+                    'question' => $reason->question,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            } catch (QueryException $e) {
+                $this->error($e->getMessage());
+                Log::channel('live-data-migration')->info($e->getMessage());
+                $this->newLine(1);
+            }
+        }
+        $this->alert('Nps Form Reason Migration ended ');
     }
 
     private function stateMigration(): void
@@ -1014,7 +1058,7 @@ class LiveDataMigrate extends Command
             'phone' => $student->student_mobile ?? 918121020023,
             'kanboard_id' => $student->kanboard_id,
             'enrollment_form_filled_at' => $student->added_date,
-            'password' => bcrypt($student->student_password),
+            'password' => bcrypt($student->tmp_student_password),
             'forum_id' => $student->forum_id,
             'forum_access_token' => $student->forum_access_token,
             'forum_token_time' => $student->forum_token_insert,
@@ -1478,92 +1522,6 @@ class LiveDataMigrate extends Command
             }
         }
         $this->alert('Notifications Tags Mapping migration ended ');
-    }
-
-    private function notificationUsersMapping1To100000Migrations(): void
-    {
-        $this->alert('Notifications Users Mapping migration Started ');
-
-        foreach (DB::connection('staging')
-                     ->table('tbl_notification_users_mapping')
-                     ->where('id', '>', 100000)
-                     ->orderBy('id')
-                     ->cursor() as $user) {
-            try {
-                NotificationUser::query()->insert([
-                    'id' => $user->id,
-                    'notification_id' => $user->notification_id,
-                    'user_id' => $user->to_user,
-                    'read_at' => $user->read_at,
-                    'new_comments' => $user->new_comments,
-                    'created_at' => now(),
-                    'updated_at' => now()
-                ]);
-            } catch (QueryException $e) {
-                $this->error($e->getMessage());
-                Log::channel('live-data-migration')->info($e->getMessage());
-                $this->newLine(1);
-            }
-        }
-        $this->alert('Notifications Users Mapping migration ended ');
-    }
-
-    private function notificationUsersMapping100000To200000Migrations(): void
-    {
-        $this->alert('Notification Users Mapping100000 To200000 Migrations Started ');
-
-        foreach (DB::connection('staging')
-                     ->table('tbl_notification_users_mapping')
-                     ->where('id', '<', 100000)
-                     ->where('id', '>', 200000)
-                     ->orderBy('id')
-                     ->cursor() as $user) {
-            try {
-                NotificationUser::query()->insert([
-                    'id' => $user->id,
-                    'notification_id' => $user->notification_id,
-                    'user_id' => $user->to_user,
-                    'read_at' => $user->read_at,
-                    'new_comments' => $user->new_comments,
-                    'created_at' => now(),
-                    'updated_at' => now()
-                ]);
-            } catch (QueryException $e) {
-                $this->error($e->getMessage());
-                Log::channel('live-data-migration')->info($e->getMessage());
-                $this->newLine(1);
-            }
-        }
-        $this->alert('Notification Users Mapping 100000 To 200000 Migrations ended ');
-    }
-
-    private function notificationUsersMapping200000To300000Migrations(): void
-    {
-        $this->alert('Notification Users Mapping 200000 To 300000 Migrations Started ');
-
-        foreach (DB::connection('staging')
-                     ->table('tbl_notification_users_mapping')
-                     ->where('id', '<=', 200000)
-                     ->where('id', '>=', 300000)
-                     ->orderBy('id')
-                     ->cursor() as $user) {
-            try {
-                NotificationUser::query()->insert([
-                    'id' => $user->id,
-                    'notification_id' => $user->notification_id,
-                    'user_id' => $user->to_user,
-                    'read_at' => $user->read_at,
-                    'new_comments' => $user->new_comments,
-                    'created_at' => now(),
-                    'updated_at' => now()
-                ]);
-            } catch (QueryException $e) {
-                $this->error($e->getMessage());
-                Log::channel('live-data-migration')->info($e->getMessage());
-                $this->newLine(1);
-            }
-        }
-        $this->alert('Notification Users Mapping 200000 To 300000 Migrations ended ');
     }
 
     private function notificationCommentsMigrations(): void
@@ -2123,42 +2081,6 @@ class LiveDataMigrate extends Command
             }
         }
         $this->alert('Classes Package migration ended ');
-    }
-
-    private function classParticipantsMigrations(): void
-    {
-        $this->alert('Classes Participants migration Started ');
-
-        $participants = DB::connection('staging')
-            ->table('tbl_classes_participants')
-            ->orderBy('id')
-            ->cursor();
-
-        foreach ($participants as $participant) {
-            try {
-                ClassParticipants::query()->create([
-                    'id' => $participant->id,
-                    'student_id' => $participant->student_id,
-                    'zoom_meetng_id' => $participant->zoom_meetng_id,
-                    'class_id' => $participant->class_id,
-                    'zoom_user_id' => $participant->zoom_user_id,
-                    'name' => $participant->name,
-                    'email' => $participant->email,
-                    'join_time' => $participant->join_time,
-                    'leave_time' => $participant->leave_time,
-                    'duration' => $participant->duration,
-                    'is_attended' => $participant->is_attended,
-                    'classDate' => $participant->classDate,
-                    'filled_up_csat' => $participant->filled_up_csat,
-                    'created_at' => $participant->classDate,
-                ]);
-            } catch (QueryException $e) {
-                $this->error($e->getMessage());
-                Log::channel('live-data-migration')->info($e->getMessage());
-                $this->newLine(1);
-            }
-        }
-        $this->alert('Classes Participants migration ended ');
     }
 
     /**
