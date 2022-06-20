@@ -155,6 +155,26 @@ class EnrollmentController extends Controller
                 });
             }
 
+            // check for offer from old server
+            if(isset($request->writtenassignment_id) && $request->writtenassignment_id != ''){
+                $request->request->add(['course_id' => $request->writtenassignment_id]);
+                $enrollment = DB::transaction(function () use ($student, $request) {
+                    // Attach Tags to Student model
+                    $this->attachTags($request, $student);
+
+                    $courseEnrollment = $this->createCourseEnrollment(
+                        $request,
+                        $student
+                    );
+
+                    // sending the mail
+                    Mail::to($student->email)->queue(
+                        new EnrollmentCreated($courseEnrollment)
+                    );
+                    return $courseEnrollment;
+                });
+            }
+
             return $this->apiResponse(
                 [
                     'enrollment' => EnrollmentResource::make(
@@ -215,6 +235,26 @@ class EnrollmentController extends Controller
                     'created_by' => $request['created_by']
                 ]);
 
+                // Attach Tags to Student model
+                $this->attachTags($request, $student);
+
+                $courseEnrollment = $this->createCourseEnrollment(
+                    $request,
+                    $student
+                );
+
+                // sending the mail
+                Mail::to($student->email)->queue(
+                    new EnrollmentCreated($courseEnrollment)
+                );
+                return $courseEnrollment;
+            });
+        }
+
+        // check for offer from old server
+        if(isset($request->writtenassignment_id) && $request->writtenassignment_id != ''){
+            $request->request->add(['course_id' => $request->writtenassignment_id]);
+            $enrollment = DB::transaction(function () use ($student, $request) {
                 // Attach Tags to Student model
                 $this->attachTags($request, $student);
 
