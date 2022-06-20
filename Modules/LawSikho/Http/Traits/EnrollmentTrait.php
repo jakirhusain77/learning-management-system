@@ -52,6 +52,16 @@ trait EnrollmentTrait
                 'data' => 'No Record Found'
             ];
         }
+        // know about lawsikho
+        $know_about_lawsikho = $request->know_abt_lawsikho;
+        if(count($know_about_lawsikho) > 0){
+            foreach($know_about_lawsikho as $kalval){
+                $kal = new KnowAboutLawsikhoStudentAnswer();
+                $kal->student_id = $student_id;
+                $kal->answer_id = $kalval;
+                $kal->save();
+            }
+        }
         $response = $request->response;
         $data = [];
         $number = '';
