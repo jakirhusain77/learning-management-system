@@ -109,16 +109,25 @@ trait EnrollmentTrait
                         // $eqa->is_other = $other_answer_string;
                         // $eqa->save();
                     //   }
-                } else{
+                } else {
                     $number = (int)preg_replace("/resp_/", "", $key );
                     $answer_string = $response["resp_$question_number"];
                     if($answer_string != ''){
+
+                        // check for resp_oth
+                        if((strpos($value, 'Other') !== false) || (strpos($value, 'Others') !== false)){
+                            $other_answer_string_value = $response["resp_oth_$question_number"];
+                            if($other_answer_string_value != ''){
+                                $other_answer_string = $other_answer_string_value;
+                            }
+                        }
+
                         $eqa = new EnrollmentQuestionAnswer();
                         $eqa->user_type = "student";
                         $eqa->student_id = $student_id;
                         $eqa->question_id = $question_number;
                         $eqa->answer = $value;
-                        // $eqa->is_other = $other_answer_string;
+                        $eqa->is_other = $other_answer_string;
                         $eqa->save();
                     }
 
