@@ -48,13 +48,12 @@ trait ForumTrait
      */
     public function indexBookmarkDiscussions(StoreBookmarkedRequest $request): mixed
     {
-        $bookmark = true;
+        $bookmark = false;
         if($request->get('bookmarked') == "false"){
-            $bookmark = false;
+            $bookmark = true;
         }
-
         try {
-            $this->request(
+           $data = $this->request(
                 "/discussions/{$request->get('id')}/bookmark",
                 'put',
                 auth()->user()->forum_access_token,
@@ -64,7 +63,7 @@ trait ForumTrait
             return $e->getMessage();
         }
 
-        return studentApiResponse('', null, 1);
+        return studentApiResponse($data['bookmarked'], null, 1);
     }
 
     /**
