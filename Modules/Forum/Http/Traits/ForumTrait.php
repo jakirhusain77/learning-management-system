@@ -48,9 +48,9 @@ trait ForumTrait
      */
     public function indexBookmarkDiscussions(StoreBookmarkedRequest $request): mixed
     {
-        $bookmark = true;
+        $bookmark = false;
         if($request->get('bookmarked') == "false"){
-            $bookmark = false;
+            $bookmark = true;
         }
         try {
            $data = $this->request(
