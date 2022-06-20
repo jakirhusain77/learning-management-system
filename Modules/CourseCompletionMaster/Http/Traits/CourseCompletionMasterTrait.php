@@ -8,13 +8,16 @@ use Illuminate\Http\Request;
 use Modules\CourseCategoryCriteria\Repositories\Interfaces\CourseCategoryCriteriaRepositoryInterface;
 use Illuminate\Support\Facades\Mail;
 use Maatwebsite\Excel\Excel;
+use Modules\Course\Entities\Course;
 use Modules\CourseCompletionMaster\Emails\CourseCompletionEmail;
 use Modules\CourseCompletionMaster\Exports\CourseCompletionMasterExport;
 use Modules\CourseCompletionMaster\Http\Requests\SendEmailRequest;
 use Modules\CourseCompletionMaster\Repositories\Interfaces\CourseCompletionMasterRepositoryInterface;
+use Modules\CourseCriteria\Repositories\Interfaces\CourseCriteriaRepositoryInterface;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\Result\Entities\Result;
+use stdClass;
 
 trait CourseCompletionMasterTrait
 {
@@ -23,17 +26,20 @@ trait CourseCompletionMasterTrait
     private CourseCompletionMasterRepositoryInterface $courseCompletionMasterRepo;
     private EnrollmentRepositoryInterface $enrollmentRepo;
     private CourseCategoryCriteriaRepositoryInterface $courseCategoryCriteriaRepo;
+    private CourseCriteriaRepositoryInterface $courseCriteriaRepo;
 
     public function __construct(
         CourseCategoryCriteriaRepositoryInterface $courseCategoryCriteriaRepo,
         CourseCompletionMasterRepositoryInterface $courseCompletionMasterRepo,
         EnrollmentRepositoryInterface $enrollmentRepo,
+        CourseCriteriaRepositoryInterface $courseCriteriaRepo,
         Excel $excel
     ) {
         $this->excel = $excel;
         $this->enrollmentRepo = $enrollmentRepo;
         $this->courseCompletionMasterRepo = $courseCompletionMasterRepo;
         $this->courseCategoryCriteriaRepo = $courseCategoryCriteriaRepo;
+        $this->courseCriteriaRepo = $courseCriteriaRepo;
     }
 
     public function getWrittenDoneByStudent(
@@ -86,6 +92,11 @@ trait CourseCompletionMasterTrait
         $assignment_ids = [];
         $obtained_marks_Subjective = [];
         $obtained_marks_written = [];
+        $bootcampCriteria = new stdClass();
+
+        $bootcampCriteria->no_writing_assignments = 10;
+
+        return $bootcampCriteria->no_writing_assignments;
 
         $criteria = json_decode($enrollment->passing_criteria);
 
@@ -114,37 +125,85 @@ trait CourseCompletionMasterTrait
         if ($enrollment->bootcamp_id) {
 
             $totalSubScore = array_sum(array_slice($obtained_marks_Subjective, 0, $minSub)) ?? 0;
+            $totalWriScore = 0;
 
-            $bootcampCriteria = $this->courseCategoryCriteriaRepo->find(
-                'category_id',
-                1 //CategoryId needs to be constant
-            ); 
-            $minWri = $bootcampCriteria->no_writing_assignments;
+            $course_type = Course::query()
+                    ->where('id',$enrollment->course_id)
+                    ->where('course_type',Course::BOOTCAMP_COURSE)
+                    ->count();
 
-            $resultsWritten = $this->courseCompletionMasterRepo->getBootcampWrittenResults(
-                $assignment_ids
-            );
-            foreach ($resultsWritten as $result) {
-                $obtained_marks_written[] = $result['obtain_marks'];
-            }
+            if($course_type){
+                $bootcampCriteria = $this->courseCriteriaRepo->find('course_id',$enrollment->course_id); 
 
-            $totalWriScore = array_sum($obtained_marks_written) ?? 0;
+                if($bootcampCriteria){
 
-            $totalScore = $totalSubScore + $totalWriScore;
+                    $minWri = $bootcampCriteria->no_writing_assignments;
+                    $resultsWritten = $this->courseCompletionMasterRepo->getBootcampWrittenResults(
+                        $assignment_ids
+                    );
+                    foreach ($resultsWritten as $result) {
+                        $obtained_marks_written[] = $result['obtain_marks'];
+                    }
+        
+                    $totalWriScore = array_sum($obtained_marks_written) ?? 0;
+
+                    $writtenTotalMarks = $bootcampCriteria->no_writing_assignments*$bootcampCriteria->writing_assignments_marks;
+
+                    $totalScore = $totalSubScore + $totalWriScore;
+                    $countSubs = count($obtained_marks_Subjective);
+                    $countWris = count($obtained_marks_written);
+        
+        
+                    if ($criteria[0]->subTotalMarksForPass) {
+                        $criteria[0]->subjectiveTotalMark = $criteria[0]->subTotalMarksForPass;
+                    }            
+        
+                    if (
+                        $countWris >= $minWri
+                        && $countSubs >= $minSub
+                        && ($totalWriScore * 100) / $writtenTotalMarks >= $bootcampCriteria->pass_marks_needed_percent
+                        && ($totalSubScore * 100) / $criteria[0]->subjectiveTotalMark >= $criteria[0]->subjectivePassPercent
+                    ) {
+                        $complete = 1;
+                    } else {
+                        $complete = 0;
+                    }
+                    
+                    $percent = ($totalScore * 100) / ($criteria[0]->subjectiveTotalMark + $writtenTotalMarks);
+                    
+                    $subPassPercent = ($totalScore * 100) / $criteria[0]->subjectiveTotalMark;
+                    $wriPassPercent = ($totalWriScore * 100) / $writtenTotalMarks;
+        
+                    if ($complete = 1) {
+                        if (is_null($enrollment->completed_at)) {
+                            $update = $this->enrollmentRepo->update($enrollment->id, [
+                                'completed_at' =>  date('Y-m-d H:i:s') 
+                            ]);
+                        }
+                    }
+        
+                    $update = $this->enrollmentRepo->update($enrollment->id, [
+                        'current_percent' => is_numeric($percent) && $percent >= 0 ? $percent : 0,
+                        'subjective_passing_percent' => is_numeric($subPassPercent) && $subPassPercent >= 0 ? $subPassPercent : 0,
+                        'written_passing_percent' => is_numeric($wriPassPercent) && $wriPassPercent >= 0 ? $wriPassPercent : 0,
+                        'completed' => $complete,
+                        'is_passing_condition_added' => 1
+                    ]);
+        
+                    return $update;
+
+                }
+            } 
+
+            $totalScore = $totalSubScore ;
             $countSubs = count($obtained_marks_Subjective);
-            $countWris = count($obtained_marks_written);
 
 
             if ($criteria[0]->subTotalMarksForPass) {
                 $criteria[0]->subjectiveTotalMark = $criteria[0]->subTotalMarksForPass;
-            }
+            }            
 
-            $writtenTotalMarks = $bootcampCriteria->no_writing_assignments*$bootcampCriteria->writing_assignments_marks;
-
-            if (
-                $countWris >= $minWri
-                && $countSubs >= $minSub
-                && ($totalWriScore * 100) / $writtenTotalMarks >= $bootcampCriteria->pass_marks_needed_percent
+            if ($countSubs >= $minSub
                 && ($totalSubScore * 100) / $criteria[0]->subjectiveTotalMark >= $criteria[0]->subjectivePassPercent
             ) {
                 $complete = 1;
@@ -152,10 +211,9 @@ trait CourseCompletionMasterTrait
                 $complete = 0;
             }
             
-            $percent = ($totalScore * 100) / ($criteria[0]->subjectiveTotalMark + $writtenTotalMarks);
+            $percent = ($totalScore * 100) / ($criteria[0]->subjectiveTotalMark);
             
             $subPassPercent = ($totalScore * 100) / $criteria[0]->subjectiveTotalMark;
-            $wriPassPercent = ($totalWriScore * 100) / $writtenTotalMarks;
 
             if ($complete = 1) {
                 if (is_null($enrollment->completed_at)) {
@@ -168,7 +226,7 @@ trait CourseCompletionMasterTrait
             $update = $this->enrollmentRepo->update($enrollment->id, [
                 'current_percent' => is_numeric($percent) && $percent >= 0 ? $percent : 0,
                 'subjective_passing_percent' => is_numeric($subPassPercent) && $subPassPercent >= 0 ? $subPassPercent : 0,
-                'written_passing_percent' => is_numeric($wriPassPercent) && $wriPassPercent >= 0 ? $wriPassPercent : 0,
+                'written_passing_percent' => 0,
                 'completed' => $complete,
                 'is_passing_condition_added' => 1
             ]);
