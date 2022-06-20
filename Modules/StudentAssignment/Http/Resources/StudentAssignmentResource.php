@@ -161,6 +161,14 @@ class StudentAssignmentResource extends JsonResource
         ) {
             return 'Expired';
         }
+        if (
+            $status !== StudentAssignment::STATUS_SUBMITTED &&
+            $status !== StudentAssignment::STATUS_EVALUATED &&
+            now()->gt(Carbon::make($submission_last_date))
+        ) {
+            return 'Expired';
+        }
+        
         if ($status === StudentAssignment::STATUS_SUBMITTED) {
             return 'Submitted';
         }
