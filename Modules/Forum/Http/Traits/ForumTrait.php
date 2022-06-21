@@ -71,10 +71,17 @@ trait ForumTrait
      */
     public function indexDrafts(): mixed
     {
+        
         try {
             $response = $this->getAllDrafts(auth()->user()->forum_access_token);
         } catch (RequestException $e) {
             return $e->getMessage();
+        }
+
+        foreach($response as $key => $val){
+            $response[$key]['allCategory'] = $this->childCategory(
+                auth()->user()->forum_access_token
+            );
         }
 
         return studentApiResponse($response, null, 1);
