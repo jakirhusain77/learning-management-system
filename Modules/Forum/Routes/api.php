@@ -125,7 +125,7 @@ Route::middleware(['auth:student', 'json.response'])
             'indexDrafts'
         ])->name('forum.drafts.index');
 
-        Route::delete('/forum/drafts/{id}', [
+        Route::get('/forum/drafts/{id}', [
             ForumController::class,
             'removeDrafts'
         ])->name('forum.drafts.destroy');
