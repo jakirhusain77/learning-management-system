@@ -6,6 +6,8 @@ use App\Repositories\RepositoryClasses\BaseRepository;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
+use Modules\Course\Entities\Course;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Entities\ProjectMentor;
 use Modules\ProjectManagement\Repositories\Interfaces\ProjectRepositoryInterface;
@@ -137,6 +139,7 @@ class ProjectRepository extends BaseRepository implements
             }
             return $res;
         }
+        return 0;
     }
 
     /**
@@ -145,8 +148,16 @@ class ProjectRepository extends BaseRepository implements
      */
     public function total_associated_enrollments(array $relations = []): mixed
     {
-        return $this->searchQuery($relations)
-            ->count();
+        $enrollments =  $this->searchQuery($relations)->get();
+        if(count($enrollments)){
+            $res = 0;
+            foreach($enrollments as $value){
+                $count = Enrollment::where('course_id', $value->course_id)->where('batch_id', $value->batch_id)->count();
+                $res += $count;
+            }
+            return $res;
+        }
+        return 0;
         return $this->searchQuery($relations)
             ->where('status', '=', Course::STATUS_PENDING)
             ->count();

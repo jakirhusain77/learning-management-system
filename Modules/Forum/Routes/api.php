@@ -80,12 +80,12 @@ Route::middleware(['auth:student', 'json.response'])
             'indexBookmarkDiscussions'
         ])->name('forum.discussions.bookmark');
 
-        Route::get('/forum/discussions/bookmarked', [
+        Route::get('/forum/discussions/bookmarks/list', [
             ForumController::class,
             'listBookmarkedDiscussions'
         ])->name('forum.discussions.bookmarked.list');
 
-        Route::get('/forum/users/{id}/discussions', [
+        Route::get('/forum/user-discussions', [
             ForumController::class,
             'indexUserDiscussions'
         ])->name('forum.users.discussions.index');

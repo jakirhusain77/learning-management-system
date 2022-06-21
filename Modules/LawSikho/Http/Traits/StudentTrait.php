@@ -73,6 +73,11 @@ trait StudentTrait
                     ? Hash::make($request->password)
                     : $this->generatePassword($request),
                 'status' => $request->status,
+                'state' => $request->state,
+                'city' => $request->city,
+                'address' => $request->address,
+                'pin_code' => $request->zipcode,
+                'country' => $request->country,
                 'kanboard_id' => $request->kanboard_id ?? null,
                 'forum_id' => $request->forum_id ?? null,
                 'forum_pass' => $request->forum_pass ?? null,

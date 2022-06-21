@@ -3,9 +3,12 @@
 namespace Modules\CourseCategory\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\Course\Entities\Course;
 use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
+use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\CourseCategory\Http\Requests\Store;
 use Modules\CourseCategory\Http\Requests\TransferToNewCategoryRequest;
 use Modules\CourseCategory\Http\Requests\UpdateRequest;
@@ -14,15 +17,15 @@ use Modules\CourseCategory\Http\Resources\CourseCategoriesForPackageCreationReso
 use Modules\CourseCategory\Http\Resources\CourseCategoryResponse;
 use Modules\CourseCategory\Repositories\Interfaces\CourseCategoryRepositoryInterface;
 use Modules\CourseCategoryCriteria\Repositories\Interfaces\CourseCategoryCriteriaRepositoryInterface;
+use Modules\StudentAssignment\Entities\StudentAssignment;
 
 class CourseCategoryController extends Controller
 {
     public function __construct(
-        private CourseCategoryRepositoryInterface         $courseCategoryRepo,
+        private CourseCategoryRepositoryInterface $courseCategoryRepo,
         private CourseCategoryCriteriaRepositoryInterface $courseCategoryCriteriaRepo,
-        private CourseRepositoryInterface                 $courseRepo
-    )
-    {
+        private CourseRepositoryInterface $courseRepo
+    ) {
     }
 
     /**
@@ -75,6 +78,7 @@ class CourseCategoryController extends Controller
                 ])
             );
         }
+
         return $this->apiResponse(
             [
                 'course_category' => CourseCategoryResponse::make(
@@ -178,6 +182,7 @@ class CourseCategoryController extends Controller
             );
         }
         $this->courseCategoryRepo->delete($id);
+
         return $this->apiResponse([], 'Course Category deleted successfully');
     }
 
@@ -191,15 +196,16 @@ class CourseCategoryController extends Controller
             $rejected = $data->reject(function ($item) {
                 return $item['id'] == request('except');
             });
+
             return $this->apiResponse($rejected->values()->all());
         }
+
         return $this->apiResponse($data);
     }
 
     public function transferToOther(
         TransferToNewCategoryRequest $request
-    ): JsonResponse
-    {
+    ): JsonResponse {
         if (
             $this->courseCategoryRepo
                 ->findById($request->current_id)
@@ -216,6 +222,7 @@ class CourseCategoryController extends Controller
                 'Courses updated with new course category id'
             );
         }
+
         return $this->apiResponse([], 'Nothing to update');
     }
 
@@ -231,9 +238,9 @@ class CourseCategoryController extends Controller
 
     /**
      * @param $id
-     * @return JsonResponse
+     * @return JsonResponse|AnonymousResourceCollection
      */
-    public function coursesPerformance($id): JsonResponse
+    public function coursesPerformance($id)
     {
         if (!($category = $this->courseCategoryRepo->findById($id))) {
             return $this->apiResponse(
@@ -244,14 +251,286 @@ class CourseCategoryController extends Controller
             );
         }
 
+        return CategoriesCoursesResource::collection(
+            $category
+                ->courses()
+                ->when(
+                    !is_null(request('search')),
+                    fn(Builder $builder) => $builder->where(
+                        'course_name',
+                        'LIKE',
+                        request('search') . '%'
+                    )
+                )
+                ->with(['student_assignments', 'enrollments'])
+                ->paginate(
+                    !is_null(request('rows')) ? (int) request('rows') : 10,
+                    ['id', 'course_name']
+                )
+        );
+    }
 
-        return $this->apiResponse([
-            'courses_performance' => CategoriesCoursesResource::collection(
-                $category
-                    ->courses()
-                    ->with(['student_assignments', 'enrollments'])
-                    ->get(['id', 'course_name'])
+    /**
+     * @param $id
+     * @return JsonResponse|AnonymousResourceCollection
+     */
+    public function coursesPerformanceTotal($id)
+    {
+        if (!($category = $this->courseCategoryRepo->findById($id))) {
+            return $this->apiResponse(
+                [],
+                'Course Category Not Found',
+                'error',
+                404
+            );
+        }
+        $courses = $category
+            ->courses()
+            ->withCount(['enrollments', 'student_assignments'])
+            ->with(['student_assignments', 'enrollments'])
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(
+                    'course_name',
+                    'LIKE',
+                    request('search') . '%'
+                )
+            )
+            ->paginate(!is_null(request('rows')) ? (int) request('rows') : 10, [
+                'id',
+                'course_name'
+            ]);
+
+        return apiResponse([
+            'total_number_of_students' => $courses->sum('enrollments_count'),
+            'submitted_assignments_percentage' => $this->calculateTotalSubmittedAssignmentsPercentage(
+                $courses
+            ),
+            'total_number_of_students_who_submitted_the_assignments' => $this->calculateTotalStudentsWhoSubmittedAssignments(
+                $courses
+            ),
+            'total_number_of_students_who_submitted_the_assignments_percentage' => $this->calculateTotalStudentsWhoSubmittedAssignmentsPercentage(
+                $courses
+            ),
+            'total_number_of_students_where_submitted_assignments_is_40_or_above' => $this->calculateTotalStudentsWhoSubmittedAssignmentsPercentageIs40OrAbove(
+                $courses
+            ),
+            'total_percentage_of_students_where_submitted_assignments_is_40_or_above' => calculateThePercentage(
+                $courses->sum('enrollments_count'),
+                $this->calculateTotalStudentsWhoSubmittedAssignmentsPercentageIs40OrAbove(
+                    $courses
+                )
+            ),
+            'total_number_of_students_submitted_assignments_is_zero' => $this->calculateTotalStudentsWhoSubmittedAssignmentsIsZero(
+                $courses
+            ),
+            'total_percentage_of_students_submitted_assignments_is_zero' => calculateThePercentage(
+                $courses->sum('enrollments_count'),
+                $this->calculateTotalStudentsWhoSubmittedAssignmentsIsZero(
+                    $courses
+                )
+            ),
+            'total_percentage_of_students_submitted_assignments_excluding_package_is_zero' => $this->calculateThePercentageOfStudentsWhereStudentAssignmentsIsZeroExculdingPackage(
+                $courses
             )
         ]);
+    }
+
+    /**
+     * @param $courses
+     * @return float|int
+     */
+    public function calculateTotalSubmittedAssignmentsPercentage(
+        $courses
+    ): float|int {
+        $totalStudentAssignments = $courses->sum('student_assignments_count');
+        $totalSubmittedStudentAssignments = 0;
+        foreach ($courses as $course) {
+            $totalSubmittedStudentAssignments += $course->student_assignments
+                ->where('status', '=', StudentAssignment::STATUS_SUBMITTED)
+                ->count();
+        }
+
+        return calculateThePercentage(
+            $totalStudentAssignments,
+            $totalSubmittedStudentAssignments
+        );
+    }
+
+    /**
+     * @param $courses
+     * @return float|int
+     */
+    public function calculateTotalStudentsWhoSubmittedAssignmentsPercentage(
+        $courses
+    ): float|int {
+        $totalStudentWithAssignments = 0;
+        foreach ($courses as $course) {
+            $totalStudentWithAssignments += $course
+                ->enrollments()
+                ->whereHas('studentAssignments')
+                ->count();
+        }
+        $totalStudentWhoSubmittedAssignments = 0;
+        foreach ($courses as $course) {
+            $totalStudentWhoSubmittedAssignments += $course
+                ->enrollments()
+                ->whereRelation(
+                    'studentAssignments',
+                    'status',
+                    '=',
+                    StudentAssignment::STATUS_SUBMITTED
+                )
+                ->count();
+        }
+
+        return calculateThePercentage(
+            $totalStudentWithAssignments,
+            $totalStudentWhoSubmittedAssignments
+        );
+    }
+
+    public function calculateTotalStudentsWhoSubmittedAssignmentsPercentageIs40OrAbove(
+        $courses
+    ): int {
+        $totalStudentWhoSubmittedAssignmentsPercentage40OrAbove = 0;
+        foreach ($courses as $course) {
+            $totalStudentWhoSubmittedAssignmentsPercentage40OrAbove += $this->calculateTheNumberOfStudentsWith40PercentOrMoreSubmission(
+                $course
+                    ->enrollments()
+                    ->select('id')
+                    ->withCount(['studentAssignments'])
+                    ->get()
+            );
+        }
+
+        return $totalStudentWhoSubmittedAssignmentsPercentage40OrAbove;
+    }
+
+    public function calculateTotalStudentsWhoSubmittedAssignments($courses): int
+    {
+        $totalStudentsWhoSubmittedAssignments = 0;
+        foreach ($courses as $course) {
+            $totalStudentsWhoSubmittedAssignments += $course
+                ->enrollments()
+                ->whereRelation(
+                    'studentAssignments',
+                    'status',
+                    '=',
+                    StudentAssignment::STATUS_SUBMITTED
+                )
+                ->count();
+        }
+
+        return $totalStudentsWhoSubmittedAssignments;
+    }
+
+    /**
+     * @param $enrollments
+     * @return int
+     */
+    public function calculateTheNumberOfStudentsWith40PercentOrMoreSubmission(
+        $enrollments
+    ): int {
+        $studentCountWith40PercentOrMoreSubmissions = 0;
+        foreach ($enrollments as $enrollment) {
+            if ($enrollment->student_assignments_count <= 0) {
+                continue;
+            }
+
+            $studentSubmittedAssignmentsCount = $enrollment
+                ->studentAssignments()
+                ->select('id')
+                ->where('status', '=', StudentAssignment::STATUS_SUBMITTED)
+                ->count();
+            if ($studentSubmittedAssignmentsCount > 0) {
+                $percentageOfSubmittedAssignments = calculateThePercentage(
+                    $enrollment->student_assignments_count,
+                    $studentSubmittedAssignmentsCount
+                );
+                if ($percentageOfSubmittedAssignments >= 40) {
+                    $studentCountWith40PercentOrMoreSubmissions++;
+                }
+            }
+        }
+
+        return $studentCountWith40PercentOrMoreSubmissions;
+    }
+
+    /**
+     * @param $courses
+     * @return int
+     */
+    private function calculateTotalStudentsWhoSubmittedAssignmentsIsZero(
+        $courses
+    ): int {
+        $totalStudentWhoSubmittedAssignmentsIsZero = 0;
+        foreach ($courses as $course) {
+            $totalStudentWhoSubmittedAssignmentsIsZero += $this->calculateTheNumberOfStudentsWithZeroSubmission(
+                $course
+                    ->enrollments()
+                    ->select('id')
+                    ->withCount(['studentAssignments'])
+                    ->get()
+            );
+        }
+
+        return $totalStudentWhoSubmittedAssignmentsIsZero;
+    }
+
+    /**
+     * @param $enrollments
+     * @return int
+     */
+    private function calculateTheNumberOfStudentsWithZeroSubmission(
+        $enrollments
+    ): int {
+        $studentCountWithZeroSubmission = 0;
+        foreach ($enrollments as $enrollment) {
+            if ($enrollment->student_assignments_count = 0) {
+                continue;
+            }
+
+            $studentActiveAssignmentsCount = $enrollment
+                ->studentAssignments()
+                ->select('id')
+                ->where('status', '=', StudentAssignment::STATUS_ACTIVE)
+                ->count();
+            if (
+                $enrollment->student_assignments_count = $studentActiveAssignmentsCount
+            ) {
+                $studentCountWithZeroSubmission++;
+            }
+        }
+
+        return $studentCountWithZeroSubmission;
+    }
+
+    private function calculateThePercentageOfStudentsWhereStudentAssignmentsIsZeroExculdingPackage(
+        $courses
+    ) {
+        $totalEnrollmentsCount = 0;
+        foreach ($courses as $course) {
+            $totalEnrollmentsCount += $course->enrollments
+                ->whereNull('package_id')
+                ->count();
+        }
+
+        $totalStudentWhoSubmittedAssignmentsIsZero = 0;
+        foreach ($courses as $course) {
+            $totalStudentWhoSubmittedAssignmentsIsZero += $this->calculateTheNumberOfStudentsWithZeroSubmission(
+                $course
+                    ->enrollments()
+                    ->select('id')
+                    ->whereNull('package_id')
+                    ->withCount(['studentAssignments'])
+                    ->get()
+            );
+        }
+
+        return calculateThePercentage(
+            $totalEnrollmentsCount,
+            $totalStudentWhoSubmittedAssignmentsIsZero
+        );
     }
 }

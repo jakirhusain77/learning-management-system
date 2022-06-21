@@ -10,6 +10,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             CourseController::class,
             'batchesPerformance'
         ])->name('course.batches.performance');
+        Route::get('/course/{course}/batches/performance/total', [
+            CourseController::class,
+            'batchesPerformanceTotal'
+        ])->name('course.batches.performance.total');
         Route::get('/course/for/assignment-library', [
             CourseController::class,
             'courseIndexForAssignmentLibrary'

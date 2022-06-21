@@ -123,9 +123,13 @@ class CategoriesCoursesResource extends JsonResource
         return round(($value / $total) * 100, 2);
     }
 
+    /**
+     * @param $enrollments
+     * @return int
+     */
     private function calculateTheNumberOfStudentsWith40PercentOrMoreSubmission(
         $enrollments
-    ) {
+    ): int {
         $studentCountWith40PercentOrMoreSubmissions = 0;
         foreach ($enrollments as $enrollment) {
             if ($enrollment->student_assignments_count <= 0) {

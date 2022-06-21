@@ -33,7 +33,7 @@ class CourseBatchesResource extends JsonResource
             ),
             'number_of_students' => ($studentCount = $this->enrollments->count()),
 
-            'submitted_assignments_percentage' => $this->calculateThePercentage(
+            'submitted_assignments_percentage' => calculateThePercentage(
                 $this->student_assignments->count(),
                 $this->student_assignments
                     ->where('status', '=', StudentAssignment::STATUS_SUBMITTED)
@@ -49,13 +49,11 @@ class CourseBatchesResource extends JsonResource
                     StudentAssignment::STATUS_SUBMITTED
                 )
                 ->count(),
-            'students_submitted_assignments_percentage' => $this->calculateThePercentage(
+            'students_submitted_assignments_percentage' => calculateThePercentage(
                 $this->enrollments()
-                    ->select('id')
                     ->whereHas('studentAssignments')
                     ->count(),
                 $this->enrollments()
-                    ->select('id')
                     ->whereRelation(
                         'studentAssignments',
                         'status',
@@ -70,7 +68,7 @@ class CourseBatchesResource extends JsonResource
                     ->withCount(['studentAssignments'])
                     ->get()
             ),
-            'percentage_of_where_students_submitted_assignments_is_40_or_above' => $this->calculateThePercentage(
+            'percentage_of_where_students_submitted_assignments_is_40_or_above' => calculateThePercentage(
                 $studentCount,
                 $this->calculateTheNumberOfStudentsWith40PercentOrMoreSubmission(
                     $this->enrollments()
@@ -85,7 +83,7 @@ class CourseBatchesResource extends JsonResource
                     ->withCount(['studentAssignments'])
                     ->get()
             ),
-            'percentage_of_where_students_submitted_assignments_is_zero' => $this->calculateThePercentage(
+            'percentage_of_where_students_submitted_assignments_is_zero' => calculateThePercentage(
                 $studentCount,
                 $this->calculateTheNumberOfStudentsWithZeroSubmission(
                     $this->enrollments()
@@ -98,21 +96,12 @@ class CourseBatchesResource extends JsonResource
     }
 
     /**
-     * @param $total
-     * @param $value
-     * @return float|int
+     * @param $enrollments
+     * @return int
      */
-    private function calculateThePercentage($total, $value): float|int
-    {
-        if ($total <= 0) {
-            return 0;
-        }
-        return round(($value / $total) * 100, 2);
-    }
-
-    private function calculateTheNumberOfStudentsWith40PercentOrMoreSubmission(
+    public function calculateTheNumberOfStudentsWith40PercentOrMoreSubmission(
         $enrollments
-    ) {
+    ): int {
         $studentCountWith40PercentOrMoreSubmissions = 0;
         foreach ($enrollments as $enrollment) {
             if ($enrollment->student_assignments_count <= 0) {
@@ -125,7 +114,7 @@ class CourseBatchesResource extends JsonResource
                 ->where('status', '=', StudentAssignment::STATUS_SUBMITTED)
                 ->count();
             if ($studentSubmittedAssignmentsCount > 0) {
-                $percentageOfSubmittedAssignments = $this->calculateThePercentage(
+                $percentageOfSubmittedAssignments = calculateThePercentage(
                     $enrollment->student_assignments_count,
                     $studentSubmittedAssignmentsCount
                 );
@@ -134,6 +123,7 @@ class CourseBatchesResource extends JsonResource
                 }
             }
         }
+
         return $studentCountWith40PercentOrMoreSubmissions;
     }
 
@@ -161,6 +151,7 @@ class CourseBatchesResource extends JsonResource
                 $studentCountWithZeroSubmission++;
             }
         }
+
         return $studentCountWithZeroSubmission;
     }
 }

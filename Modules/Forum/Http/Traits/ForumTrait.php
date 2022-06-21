@@ -215,6 +215,11 @@ trait ForumTrait
             return $e->getMessage();
         }
 
+        foreach($response as $key => $val){
+            $catName = $this->getCategory($val['categoryID'],auth()->user()->forum_access_token);
+            $response[$key]['catName'] = $catName['name'];
+        }
+
         return studentApiResponse($response, null, 1);
     }
 
@@ -367,8 +372,9 @@ trait ForumTrait
      * @param $userId
      * @return mixed
      */
-    public function indexUserDiscussions($userId): mixed
+    public function indexUserDiscussions(): JsonResponse|string
     {
+        $userId = auth('student')->user()->id;
         try {
             $response = $this->getUserDiscussions(
                 $userId,

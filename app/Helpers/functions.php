@@ -2,7 +2,7 @@
 
 use Illuminate\Http\JsonResponse;
 
-if (!function_exists('apiResponse')) {
+if (! function_exists('apiResponse')) {
     /**
      * @param $data
      * @param string $message
@@ -21,11 +21,12 @@ if (!function_exists('apiResponse')) {
             'message' => $message,
             'status' => $status
         ];
+
         return response()->json($response, $statusCode);
     }
 }
 
-if (!function_exists('studentApiResponse')) {
+if (! function_exists('studentApiResponse')) {
     /**
      * @param $data
      * @param string|null $error
@@ -42,6 +43,23 @@ if (!function_exists('studentApiResponse')) {
             'data' => $data,
             'error' => $error
         ];
+
         return response()->json($response);
+    }
+}
+
+if (! function_exists('calculateThePercentage')) {
+    /**
+     * @param $total
+     * @param $value
+     * @return float|int
+     */
+    function calculateThePercentage($total, $value): float|int
+    {
+        if ($total <= 0) {
+            return 0;
+        }
+
+        return round(($value / $total) * 100, 2);
     }
 }
