@@ -32,17 +32,32 @@ trait CourseTrait
 
     public function written_assignment_course()
     {
-        $written_assignment_course = Assignment::where('assignment_type', Assignment::TYPE_WRITTEN)->distinct()->groupBy(['course_id'])->get();
-        if(count($written_assignment_course) > 0){
-            $written_assignment_course = $written_assignment_course->map(function($wac){
-                $course = Course::where('id', $wac->course_id)->first();
-                return[
-                    'course_name' => $course->course_name,
-                    'course_id' => $course->id
-                ];
-            });
+        // $written_assignment_course = Assignment::where('assignment_type', Assignment::TYPE_WRITTEN)->distinct()->groupBy(['course_id'])->get();
+        // if(count($written_assignment_course) > 0){
+        //     $written_assignment_course = $written_assignment_course->map(function($wac){
+        //         $course = Course::where('id', $wac->course_id)->first();
+        //         return[
+        //             'course_name' => $course->course_name,
+        //             'course_id' => $course->id
+        //         ];
+        //     });
+        //     return [
+        //         'data' => $written_assignment_course,
+        //         'error' => null,
+        //         'status' => 1
+        //     ];
+        // }
+        $course = Course::where('course_type', Course::BOOTCAMP_COURSE)->get();
+        if(count($course) > 0){
+            $ans = [];
+            foreach($course as $val){
+                array_push($ans, [
+                    'course_name' => $val->course_name,
+                    'course_id' => $val->id
+                ]);
+            }
             return [
-                'data' => $written_assignment_course,
+                'data' => $ans,
                 'error' => null,
                 'status' => 1
             ];
