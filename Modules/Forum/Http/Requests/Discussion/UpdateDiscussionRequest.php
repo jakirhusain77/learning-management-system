@@ -10,8 +10,10 @@ class UpdateDiscussionRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:255'],
-            'body' => ['required'],
-            'category_id' => ['required']
+            'desc' => ['required'],
+            'discussionID' => ['required'],
+            'tag' => ['nullable', 'array'],
+            'tag.*' => ['required_with:tag']
         ];
     }
 
