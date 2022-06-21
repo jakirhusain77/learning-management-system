@@ -625,11 +625,11 @@ trait ForumTrait
      * @param $categoryName
      * @return mixed
      */
-    public function getIdOfCategoryByName($categoryName): mixed
+    public function getIdOfCategoryByName(Request $request): mixed
     {
         try {
             $categoryResponse = $this->getIdOfCategory(
-                $categoryName,
+                $request->get('name'),
                 auth()->user()->forum_access_token
             );
         } catch (RequestException $e) {
@@ -770,6 +770,11 @@ trait ForumTrait
             );
         } catch (RequestException $e) {
             return $e->getMessage();
+        }
+
+        foreach($discussionResponse as $key => $val){
+            $catName = $this->getCategory($val['categoryID'],auth()->user()->forum_access_token);
+            $discussionResponse[$key]['catName'] = $catName['name'];
         }
 
         return studentApiResponse($discussionResponse, null, 1);
