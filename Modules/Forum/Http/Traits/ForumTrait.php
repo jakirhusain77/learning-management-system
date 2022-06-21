@@ -328,17 +328,15 @@ trait ForumTrait
 
     /**
      * @param StoreDraftCommentRequest $request
-     * @param $discussionId
      * @return mixed
      */
     public function storeDraftComment(
-        StoreDraftCommentRequest $request,
-        $discussionId
+        StoreDraftCommentRequest $request
     ): mixed {
         try {
             $response = $this->postDraftForComment(
-                $request->get('body'),
-                $discussionId,
+                $request->get('comment'),
+                $request->get('discussionId'),
                 auth()->user()->forum_access_token
             );
         } catch (RequestException $e) {
