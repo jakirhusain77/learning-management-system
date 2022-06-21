@@ -2,31 +2,33 @@
 
 namespace Modules\Class\Http\Traits;
 
-use Date;
 use DateTime;
 use DateTimeZone;
 use Exception;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
 use Maatwebsite\Excel\Excel;
+use MacsiDigital\API\Support\Authentication\JWT;
 use Modules\Class\Entities\Classes;
 use Modules\Class\Entities\ClassOccurranceDate;
 use Modules\Class\Entities\ZoomUsers;
 use Modules\Class\Exports\ClassDetailsExport;
 use Modules\Class\Exports\ClassExport;
-use Modules\Class\Http\Resources\ClassParticipantsResource;
+use Modules\Class\Jobs\SyncClassParticipants;
 use Modules\Class\Repositories\Interfaces\ClassRepositoryInterface;
 use Modules\Package\Entities\Package;
+use Zoom;
 
 trait ClassTrait
 {
     private ClassRepositoryInterface $classRepo;
+
     private Excel $excel;
 
     public function __construct(
         ClassRepositoryInterface $classRepo,
-        Excel $excel
-    ) {
+        Excel                    $excel
+    )
+    {
         $this->classRepo = $classRepo;
         $this->excel = $excel;
     }
@@ -36,20 +38,26 @@ trait ClassTrait
         return $this->classRepo->getZoomUsers();
     }
 
-
     /** this function needs to be done later after creating job */
-    public function manualSync()
+    public function manualSync($id)
     {
-        return apiResponse([],'Successfull',200);
+        if (!$classOccurrenceDate = ClassOccurranceDate::query()->find($id)) {
+            return apiResponse([], 'Class Occurrence Date Not Found', 'error', 404);
+        }
+
+        SyncClassParticipants::dispatch($classOccurrenceDate);
+
+
+        return apiResponse([], 'Class participants syncing started', 200);
     }
 
     public function syncUser()
     {
-        $user = \Zoom::user()->all();
+        $user = Zoom::user()->all();
         $ids = [];
-        foreach($user as $val){
+        foreach ($user as $val) {
             $check = $this->classRepo->checkZoomUsers($val->email);
-            if($check == 0){
+            if ($check == 0) {
                 $ids[] = $val->id;
                 $zoomUser = new ZoomUsers();
                 $zoomUser->first_name = $val->first_name;
@@ -61,40 +69,42 @@ trait ClassTrait
                 $zoomUser->save();
             }
         }
-        return apiResponse([],'Zoom users Synced Successfully',200);
-    }
-      
-   public function testing()
-   {
-    $meeting = \Zoom::meeting();
-    $data = $meeting->find(93047738257);
-    dd($data);
-   }
 
-   public function export()
-    {        
+        return apiResponse([], 'Zoom users Synced Successfully', 200);
+    }
+
+    public function testing()
+    {
+        $meeting = Zoom::meeting();
+        $data = $meeting->find(93047738257);
+        dd($data);
+    }
+
+    public function export()
+    {
         return $this->excel->download(
             new ClassExport($this->classRepo),
             'Class.csv',
             Excel::CSV
-          );
+        );
     }
 
     /**
      * @param Classes $class
-     * @return mixed
+     * @return array
      */
-    public function getOccurrenceDate(Classes $class):mixed
+    public function getOccurrenceDate(Classes $class): array
     {
         $dates = ClassOccurranceDate::query()
-                    ->where('class_id',$class->id)
-                    ->get('class_start')
-                    ->toArray();
+            ->where('class_id', $class->id)
+            ->get('class_start')
+            ->toArray();
         $response = [];
-        foreach($dates as $key => $val){
+        foreach ($dates as $key => $val) {
             $response[$key]['key'] = $val['class_start'];
-            $response[$key]['value'] = date('Y-d-m',strtotime($val['class_start']));
+            $response[$key]['value'] = date('Y-d-m', strtotime($val['class_start']));
         }
+
         return $response;
     }
 
@@ -102,35 +112,50 @@ trait ClassTrait
      * @param Classes $class
      */
     public function exportDetails(Classes $class)
-    {  
-        if(request('date')){
+    {
+        if (request('date')) {
             // $occurrenceData = ClassOccurranceDate::query()
             //                     ->where('class_id',$class->id)
             //                     ->where('class_start',date('Y-m-d H:i:s',strtotime(request('date'))))
             //                     ->first('id')
             //                     ->toArray();
             return $this->excel->download(
-                new ClassDetailsExport($this->classRepo,$class->id,date('Y-m-d H:i:s',strtotime(request('date')))),
+                new ClassDetailsExport($this->classRepo, $class->id, date('Y-m-d H:i:s', strtotime(request('date')))),
                 'Class_details.csv',
                 Excel::CSV
-                );
+            );
         }
-        
+
         $occurrenceData = $class->classOccurranceDate()->get()->toArray();
+
         return $this->excel->download(
-            new ClassDetailsExport($this->classRepo,$class->id,$occurrenceData[0]['class_start']),
+            new ClassDetailsExport($this->classRepo, $class->id, $occurrenceData[0]['class_start']),
             'Class_details.csv',
             Excel::CSV
-          );
+        );
     }
-   
+
+    public function getPackage($package)
+    {
+        $packages = $package->map(function ($pac) {
+            $package = Package::where('id', $pac->package_id)->first();
+
+            return [
+                'id' => $package->id,
+                'name' => $package->name
+            ];
+        });
+
+        return $packages;
+    }
+
     private function __IsttoUtcZoomTimeFormat(string $dateTime)
     {
         try {
-			date_default_timezone_set('Asia/Kolkata'); 
+            date_default_timezone_set('Asia/Kolkata');
             $date = new DateTime($dateTime);
 
-			$date->setTimezone(new DateTimeZone('UTC'));
+            $date->setTimezone(new DateTimeZone('UTC'));
 
             return $date->format('Y-m-d\TG:i:s\Z');
         } catch (Exception $e) {
@@ -140,21 +165,8 @@ trait ClassTrait
 
     private function __toISTFormat(string $dateTime)
     {
-        date_default_timezone_set("Asia/Calcutta"); 
-        return date("Y-m-d H:i:s",strtotime($dateTime));
-    }
-    
+        date_default_timezone_set('Asia/Calcutta');
 
-    public function getPackage($package)
-    {
-        $packages = $package->map(function($pac){
-            $package = Package::where('id', $pac->package_id)->first();
-            return [
-                'id' => $package->id,
-                'name' => $package->name
-            ];
-        });
-        return $packages;
+        return date('Y-m-d H:i:s', strtotime($dateTime));
     }
-  
 }
