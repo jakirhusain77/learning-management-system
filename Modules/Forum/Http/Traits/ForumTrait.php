@@ -355,8 +355,9 @@ trait ForumTrait
      * @param $userId
      * @return JsonResponse|string
      */
-    public function indexUserDiscussions($userId): JsonResponse|string
+    public function indexUserDiscussions(): JsonResponse|string
     {
+        $userId = auth('student')->user()->id;
         try {
             $response = $this->getUserDiscussions(
                 $userId,
