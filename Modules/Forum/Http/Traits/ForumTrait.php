@@ -82,6 +82,15 @@ trait ForumTrait
             $response[$key]['allCategory'] = $this->childCategory(
                 auth()->user()->forum_access_token
             );
+            if(isset($val['parentRecordID'])){
+                if ($val['parentRecordID'] > 0) {
+                    if(isset($response[$key]['discussionDetails'])){
+                        $response[$key]['discussionDetails'] = $this->getDiscussion($val['parentRecordID'], auth()->user()->forum_access_token);
+                    } else {
+                        $response[$key]['discussionDetails'] = null;
+                    }
+                }
+            }
         }
 
         return studentApiResponse($response, null, 1);
@@ -644,7 +653,9 @@ trait ForumTrait
             return $e->getMessage();
         }
 
-        return studentApiResponse($categoryResponse, null, 1);
+        // return $categoryResponse['breadcrumbs'];
+
+        return studentApiResponse($categoryResponse['breadcrumbs'], null, 1);
     }
 
     public function match_tags($discussionID)
