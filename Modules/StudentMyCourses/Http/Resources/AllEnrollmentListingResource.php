@@ -86,7 +86,10 @@ class AllEnrollmentListingResource extends JsonResource
     }
 
     private function courseDetails($course,$batch){
-        return $course->course_name . "(".$batch->batch_date.")";
+        if($batch){
+            return $course->course_name . "(".$batch->batch_date.")";
+        }
+        return $course->course_name;
     }
 
 
