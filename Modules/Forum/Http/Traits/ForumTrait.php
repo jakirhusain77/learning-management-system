@@ -82,6 +82,15 @@ trait ForumTrait
             $response[$key]['allCategory'] = $this->childCategory(
                 auth()->user()->forum_access_token
             );
+            if(isset($val['parentRecordID'])){
+                if ($val['parentRecordID'] > 0) {
+                    if(isset($result[$key]['discussionDetails'])){
+                        $response[$key]['discussionDetails'] = $this->vanillaforumapilib->getDiscussion($val['parentRecordID'], $userId);
+                    } else {
+                        $response[$key]['discussionDetails'] = null;
+                    }
+                }
+            }
         }
 
         return studentApiResponse($response, null, 1);
