@@ -138,7 +138,7 @@ Route::middleware(['auth:student', 'json.response'])
             ForumController::class,
             'showTag'
         ])->name('forum.tags.show');
-        Route::get('/forum/category_id/{category_name}', [
+        Route::post('/forum/category_id/get-by-name', [
             ForumController::class,
             'getIdOfCategoryByName'
         ])->name('forum.get_id_of_category_by_name');
@@ -162,7 +162,7 @@ Route::middleware(['auth:student', 'json.response'])
             ForumController::class,
             'getTagById'
         ])->name('forum.getTagById');
-        Route::post('/forum/discussion-by-tag/{discussion_id}', [
+        Route::get('/forum/discussion-by-tag/{discussion_id}', [
             ForumController::class,
             'discussions'
         ])->name('forum.discussions_by_tag');
