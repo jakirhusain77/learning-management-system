@@ -76,6 +76,7 @@ class CourseRepository extends BaseRepository implements
                     request('course_category')
                 )
             )
+            ->where('course_type', Course::SIMPLE_COURSE)
             ->with($relations)
             ->latest();
     }
