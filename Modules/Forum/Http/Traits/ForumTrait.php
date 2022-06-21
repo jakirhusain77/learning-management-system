@@ -131,6 +131,7 @@ trait ForumTrait
     public function updateDiscussion(
         UpdateDiscussionRequest $request
     ): mixed {
+    //    return $removeTag = $this->ResetDiscussionTag(auth()->user()->forum_access_token,$request->get('discussionID'));
         try {
             $response = $this->editDiscussion(
                 $request->get('title'),
@@ -314,8 +315,8 @@ trait ForumTrait
         try {
             $response = $this->postDraftForDiscussion(
                 $request->get('title'),
-                $request->get('category_id'),
-                $request->get('body'),
+                $request->get('category'),
+                $request->get('desc'),
                 auth()->user()->forum_access_token
             );
         } catch (RequestException $e) {
@@ -648,29 +649,29 @@ trait ForumTrait
                 $discussionID,
                 auth()->user()->forum_access_token
             );
-            foreach ($tagsResponse as $kue => $vue) {
-                $arr[] = $vue['tagID'];
-            }
-            $result = $this->getAllTags(
-                auth()->user()->forum_access_token
-            );
+            // foreach ($tagsResponse as $kue => $vue) {
+            //     $arr[] = $vue['tagID'];
+            // }
+            // $result = $this->getAllTags(
+            //     auth()->user()->forum_access_token
+            // );
 
-            foreach ($result as $key => $val) {
-                if (isset($arr) && $arr) {
-                    if (in_array($val['tagID'], $arr)) {
-                        $result[$key]['match'] = 1;
-                    } else {
-                        $result[$key]['match'] = 0;
-                    }
-                } else {
-                    $result[$key]['match'] = 0;
-                }
-            }
+            // foreach ($result as $key => $val) {
+            //     if (isset($arr) && $arr) {
+            //         if (in_array($val['tagID'], $arr)) {
+            //             $result[$key]['match'] = 1;
+            //         } else {
+            //             $result[$key]['match'] = 0;
+            //         }
+            //     } else {
+            //         $result[$key]['match'] = 0;
+            //     }
+            // }
         } catch (RequestException $e) {
             return $e->getMessage();
         }
 
-        return studentApiResponse($result, null, 1);
+        return studentApiResponse($tagsResponse, null, 1);
     }
 
     /**
@@ -769,5 +770,19 @@ trait ForumTrait
         }
 
         return studentApiResponse($discussionResponse, null, 1);
+    }
+
+    public function getTagById($discussionID)
+    {
+        try {
+            $tagResponse = $this->getTagByDiscussionId(                
+                auth()->user()->forum_access_token,
+                $discussionID,
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        return studentApiResponse($tagResponse, null, 1);
     }
 }

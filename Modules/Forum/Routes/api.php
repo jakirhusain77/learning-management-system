@@ -158,6 +158,10 @@ Route::middleware(['auth:student', 'json.response'])
             ForumController::class,
             'match_tags'
         ])->name('forum.match_tags');
+        Route::get('/forum/get_tags_by_id/{discussion_id}', [
+            ForumController::class,
+            'getTagById'
+        ])->name('forum.getTagById');
         Route::post('/forum/discussion-by-tag/{discussion_id}', [
             ForumController::class,
             'discussions'
