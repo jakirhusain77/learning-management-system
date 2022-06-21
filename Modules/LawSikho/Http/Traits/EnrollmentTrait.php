@@ -37,7 +37,7 @@ trait EnrollmentTrait
         $student = Student::where('email', $request->email)->first();
         if($student){
             $student = Student::find($student->id);
-            $student->date_of_birth = $request->birthday ?? null;
+            $student->date_of_birth = $request->birthday ? date('Y-m-d-d', strtotime($request->birthday)) : null;
             $student->linked_in_link = $request->linkedin_profile ?? null;
             $student->gender = $request->gender ?? null;
             $student->cv_title = $request->hidUserImageCV ?? null;
