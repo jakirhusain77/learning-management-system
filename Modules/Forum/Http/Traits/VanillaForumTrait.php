@@ -272,7 +272,7 @@ trait VanillaForumTrait
         $token
     ): mixed
     {
-        return $this->request("/discussions/{$discussionId}", 'post', $token, [
+        return $this->request("/discussions/{$discussionId}", 'PATCH', $token, [
             'body' => $body,
             'format' => 'markdown',
             'name' => $title,
@@ -585,6 +585,11 @@ trait VanillaForumTrait
 
     public function ResetDiscussionTag($token, $discussionId)
     {
-        return $this->request('/discussions/' . $discussionId . '/tags?', 'PUT', $token)->json();
+        return $this->request('/discussions/' . $discussionId . '/tags', 'PUT', $token)->json();
+    }
+
+    public function getTagByDiscussionId($token, $discussionId)
+    {
+        return $this->request('/discussions/' . $discussionId . '/tags', 'POST', $token)->json();
     }
 }
