@@ -37,4 +37,9 @@ Route::middleware(['auth:student', 'json.response'])
             'saveAddress'
         ])->name('stduent_profile.saveAddress');
         /** Check If Address */
+
+        Route::get('getUserForEnrollApi', [
+            StudentProfileController::class,
+            'getUserForEnrollApi'
+        ])->name('student_profile.getUserForEnrollApi');
     });
