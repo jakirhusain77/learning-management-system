@@ -115,7 +115,7 @@ Route::middleware(['auth:student', 'json.response'])
             'showCategory'
         ])->name('forum.categories.show');
 
-        Route::get('/forum/categories/{id}/sub', [
+        Route::get('/forum/categories/sub/{id}', [
             ForumController::class,
             'showSubCategories'
         ])->name('forum.categories.sub.index');

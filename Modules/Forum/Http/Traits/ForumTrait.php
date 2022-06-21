@@ -653,7 +653,9 @@ trait ForumTrait
             return $e->getMessage();
         }
 
-        return studentApiResponse($categoryResponse, null, 1);
+        // return $categoryResponse['breadcrumbs'];
+
+        return studentApiResponse($categoryResponse['breadcrumbs'], null, 1);
     }
 
     public function match_tags($discussionID)
