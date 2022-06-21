@@ -60,7 +60,7 @@ Route::middleware(['auth:student', 'json.response'])
             'storeComment'
         ])->name('forum.discussions.comments.store');
 
-        Route::post('/forum/discussions/{id}/comments/drafts', [
+        Route::post('/forum/discussions/comments/drafts', [
             ForumController::class,
             'storeDraftComment'
         ])->name('forum.discussions.comments.drafts.store');
