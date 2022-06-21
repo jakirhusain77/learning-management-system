@@ -84,8 +84,8 @@ trait ForumTrait
             );
             if(isset($val['parentRecordID'])){
                 if ($val['parentRecordID'] > 0) {
-                    if(isset($result[$key]['discussionDetails'])){
-                        $response[$key]['discussionDetails'] = $this->vanillaforumapilib->getDiscussion($val['parentRecordID'], $userId);
+                    if(isset($response[$key]['discussionDetails'])){
+                        $response[$key]['discussionDetails'] = $this->getDiscussion($val['parentRecordID'], auth()->user()->forum_access_token);
                     } else {
                         $response[$key]['discussionDetails'] = null;
                     }
