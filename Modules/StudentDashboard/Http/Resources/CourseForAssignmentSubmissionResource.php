@@ -91,7 +91,11 @@ class CourseForAssignmentSubmissionResource extends JsonResource
     }
 
     private function courseDetails($course,$batch){
-        return $course->course_name . "(".$batch->batch_date.")";
+        if($batch){
+            return $course->course_name . "(".$batch->batch_date.")";
+        }
+        return $course->course_name;
+
     }
 
 
@@ -125,7 +129,10 @@ class CourseForAssignmentSubmissionResource extends JsonResource
     }
 
     private function get_batch_id($batch){
-        return $batch->id;
+        if($batch){    
+            return $batch->id;
+        }
+        return null;
     }
 
     private function getTotalAssignment($id,$var){

@@ -475,7 +475,7 @@ trait StudentDashboardTrait
                         'cnt' => $result,
                         'sum' => $sum,
                         'course_name' => $course->course_name,
-                        'batch_name' => $batch->batch_date,
+                        'batch_name' => $batch ? $batch->batch_date : null,
                         'fullname' => $student->full_name,
                         'status' => 'A' // static, have to change after discussion
                     ];
@@ -675,7 +675,7 @@ trait StudentDashboardTrait
                         'cnt' => $result,
                         'sum' => $sum,
                         'course_name' => $course->course_name,
-                        'batch_name' => $batch->batch_date ?? null,
+                        'batch_name' => $batch ? $batch->batch_date : null,
                         'fullname' => $student->full_name,
                         'status' => 'A' // static, have to change after discussion
                     ];
