@@ -86,6 +86,15 @@ class EnrollmentController extends Controller
         return apiResponse($final_result);
     }
 
+    
+    /**
+     * @return JsonResponse
+     */
+    public function searchBootcampWithArray(): JsonResponse
+    {
+        return apiResponse($this->enrollmentRepo->searchBootcampWithArray());
+    }
+
     /**
      * @param Enrollment $enrollment
      * @return JsonResponse
