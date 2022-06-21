@@ -118,7 +118,10 @@ class CourseForAssignmentSubmissionResource extends JsonResource
     }
 
     private function get_batch_name($batch){
-        return $batch->batch_date;
+        if($batch){    
+            return $batch->batch_date;
+        }
+        return null;
     }
 
     private function get_batch_id($batch){
