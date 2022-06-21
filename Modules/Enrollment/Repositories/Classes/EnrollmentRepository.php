@@ -363,4 +363,25 @@ class EnrollmentRepository extends BaseRepository implements
             ->limit(10)
             ->get($columns);
     }
+
+    
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchBootcampWithArray(
+        array $columns = ['bootcamp_id', 'bootcamp_name']
+    ): Collection {
+        return $this->model
+            ::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->whereIn(
+                    'bootcamp_id',
+                    request('search')
+                )
+            )
+            ->groupBy('bootcamp_id')
+            ->get($columns);
+    }
 }
