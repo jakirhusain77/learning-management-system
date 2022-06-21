@@ -18,9 +18,9 @@ trait ForumTrait
     public $testArr = [];
 
     /**
-     * @return JsonResponse|string
+     * @return mixed
      */
-    public function indexFeatureDiscussions(): JsonResponse|string
+    public function indexFeatureDiscussions(): mixed
     {
         try {
             $data = $this->getAllDiscussions(
@@ -67,9 +67,9 @@ trait ForumTrait
     }
 
     /**
-     * @return JsonResponse|string
+     * @return mixed
      */
-    public function indexDrafts(): JsonResponse|string
+    public function indexDrafts(): mixed
     {
         try {
             $response = $this->getAllDrafts(auth()->user()->forum_access_token);
@@ -81,9 +81,9 @@ trait ForumTrait
     }
 
     /**
-     * @return JsonResponse|string
+     * @return mixed
      */
-    public function listSearchDiscussions(): JsonResponse|string
+    public function listSearchDiscussions(): mixed
     {
         try {
             $response = $this->searchDiscussion(
@@ -98,9 +98,9 @@ trait ForumTrait
     }
 
     /**
-     * @return JsonResponse|string
+     * @return mixed
      */
-    public function autoCompleteSearchDiscussions(): JsonResponse|string
+    public function autoCompleteSearchDiscussions(): mixed
     {
         try {
             $response = $this->completeSearch(
@@ -126,22 +126,39 @@ trait ForumTrait
     /**
      * @param UpdateDiscussionRequest $request
      * @param $discussionId
-     * @return JsonResponse|string
+     * @return mixed
      */
     public function updateDiscussion(
-        UpdateDiscussionRequest $request,
-        $discussionId
-    ): JsonResponse|string {
+        UpdateDiscussionRequest $request
+    ): mixed {
         try {
             $response = $this->editDiscussion(
                 $request->get('title'),
-                $request->get('category_id'),
-                $request->get('body'),
-                $discussionId,
+                $request->get('desc'),
+                $request->get('discussionID'),
                 auth()->user()->forum_access_token
             );
         } catch (RequestException $e) {
             return $e->getMessage();
+        }
+
+        if ($request->has('tag') && count($request->get('tag')) > 0) {
+            
+            foreach ($request->get('tag') as $val) {
+                $tagID[] = substr($val, 0, strpos($val, '&'));
+                $urlCode[] = substr($val, strpos($val, "&") + 1);
+            }
+            try {
+                $removeTag = $this->ResetDiscussionTag(auth()->user()->forum_access_token,$request->get('discussionID'));
+                $tagResponse = $this->addTagToDiscussion(
+                    $tagID,
+                    $urlCode,
+                    $request->get('discussionID'),
+                    auth()->user()->forum_access_token
+                );
+            } catch (RequestException $e) {
+                return $e->getMessage();
+            }
         }
 
         return studentApiResponse($response, null, 1);
@@ -149,9 +166,9 @@ trait ForumTrait
 
     /**
      * @param $discussionId
-     * @return JsonResponse|string
+     * @return mixed
      */
-    public function destroyDiscussion($discussionId): JsonResponse|string
+    public function destroyDiscussion($discussionId): mixed
     {
         try {
             $response = $this->deleteDiscussion(
@@ -167,9 +184,9 @@ trait ForumTrait
 
     /**
      * @param $draftId
-     * @return JsonResponse|string
+     * @return mixed
      */
-    public function removeDrafts($draftId): JsonResponse|string
+    public function removeDrafts($draftId): mixed
     {
         try {
             $response = $this->deleteDrafts(
@@ -184,9 +201,9 @@ trait ForumTrait
     }
 
     /**
-     * @return JsonResponse|string
+     * @return mixed
      */
-    public function listBookmarkedDiscussions(): JsonResponse|string
+    public function listBookmarkedDiscussions(): mixed
     {
         try {
             $response = $this->request(
@@ -284,11 +301,11 @@ trait ForumTrait
 
     /**
      * @param StoreDraftDiscussionRequest $request
-     * @return JsonResponse|string
+     * @return mixed
      */
     public function storeDraftDiscussion(
         StoreDraftDiscussionRequest $request
-    ): JsonResponse|string {
+    ): mixed {
         try {
             $response = $this->postDraftForDiscussion(
                 $request->get('title'),
@@ -306,12 +323,12 @@ trait ForumTrait
     /**
      * @param StoreDraftCommentRequest $request
      * @param $discussionId
-     * @return JsonResponse|string
+     * @return mixed
      */
     public function storeDraftComment(
         StoreDraftCommentRequest $request,
         $discussionId
-    ): JsonResponse|string {
+    ): mixed {
         try {
             $response = $this->postDraftForComment(
                 $request->get('body'),
@@ -326,9 +343,9 @@ trait ForumTrait
     }
 
     /**
-     * @return JsonResponse|string
+     * @return mixed
      */
-    public function showMyProfile(): JsonResponse|string
+    public function showMyProfile(): mixed
     {
         try {
             $response = $this->getMe(auth()->user()->forum_access_token);
@@ -348,9 +365,9 @@ trait ForumTrait
 
     /**
      * @param $userId
-     * @return JsonResponse|string
+     * @return mixed
      */
-    public function indexUserDiscussions($userId): JsonResponse|string
+    public function indexUserDiscussions($userId): mixed
     {
         try {
             $response = $this->getUserDiscussions(
@@ -364,9 +381,9 @@ trait ForumTrait
     }
 
     /**
-     * @return JsonResponse|string
+     * @return mixed
      */
-    public function showMyActivity(): JsonResponse|string
+    public function showMyActivity(): mixed
     {
         try {
             $getAllDiscussionForActivityResponse = $this->getAllDiscussionForActivity(
@@ -397,9 +414,9 @@ trait ForumTrait
 
     /**
      * @param $discussionId
-     * @return JsonResponse|string
+     * @return mixed
      */
-    public function showDiscussionDetails($discussionId): JsonResponse|string
+    public function showDiscussionDetails($discussionId): mixed
     {
         try {
             $discussionResponse = $this->getDiscussion(
@@ -450,9 +467,9 @@ trait ForumTrait
 
     /**
      * @param $discussionId
-     * @return JsonResponse|string
+     * @return mixed
      */
-    public function showDiscussion($discussionId): JsonResponse|string
+    public function showDiscussion($discussionId): mixed
     {
         try {
             $discussionResponse = $this->getDiscussion(
@@ -469,11 +486,11 @@ trait ForumTrait
     /**
      * @param StoreAndUpdateDiscussionCommentRequest $request
      * @param $discussionID
-     * @return JsonResponse|string
+     * @return mixed
      */
     public function storeComment(
         StoreAndUpdateDiscussionCommentRequest $request
-    ): JsonResponse|string {
+    ): mixed {
         try {
             $response = $this->addComment(
                 $request->get('comment'),
@@ -492,11 +509,11 @@ trait ForumTrait
      * @param StoreAndUpdateDiscussionCommentRequest $request
      * @param $discussionID
      * @param $commentID
-     * @return JsonResponse|string
+     * @return mixed
      */
     public function updateComment(
         StoreAndUpdateDiscussionCommentRequest $request
-    ): JsonResponse|string {
+    ): mixed {
         try {
             $response = $this->editComment(
                 $request->get('commentId'),
@@ -514,9 +531,9 @@ trait ForumTrait
 
     /**
      * @param $commentID
-     * @return JsonResponse|string
+     * @return mixed
      */
-    public function destroyComment($commentID): JsonResponse|string
+    public function destroyComment($commentID): mixed
     {
         try {
             $response = $this->deleteComment(
@@ -531,9 +548,9 @@ trait ForumTrait
     }
 
     /**
-     * @return JsonResponse|string
+     * @return mixed
      */
-    public function indexCategories(): JsonResponse|string
+    public function indexCategories(): mixed
     {
         try {
             $categoryResponse = $this->allCategories(
@@ -548,9 +565,9 @@ trait ForumTrait
 
     /**
      * @param $categoryId
-     * @return JsonResponse|string
+     * @return mixed
      */
-    public function showCategory($categoryId): JsonResponse|string
+    public function showCategory($categoryId): mixed
     {
         try {
             $categoryResponse = $this->getCategory(
@@ -566,9 +583,9 @@ trait ForumTrait
 
     /**
      * @param $categoryId
-     * @return JsonResponse|string
+     * @return mixed
      */
-    public function showSubCategories($categoryId): JsonResponse|string
+    public function showSubCategories($categoryId): mixed
     {
         try {
             $categoryResponse = $this->getSubCategories(
@@ -584,9 +601,9 @@ trait ForumTrait
 
     /**
      * @param $categoryName
-     * @return JsonResponse|string
+     * @return mixed
      */
-    public function getIdOfCategoryByName($categoryName): JsonResponse|string
+    public function getIdOfCategoryByName($categoryName): mixed
     {
         try {
             $categoryResponse = $this->getIdOfCategory(
@@ -602,9 +619,9 @@ trait ForumTrait
 
     /**
      * @param $categoryId
-     * @return JsonResponse|string
+     * @return mixed
      */
-    public function breadCrubms($categoryId): JsonResponse|string
+    public function breadCrubms($categoryId): mixed
     {
         try {
             $categoryResponse = $this->getCategory(
@@ -651,9 +668,9 @@ trait ForumTrait
     }
 
     /**
-     * @return JsonResponse|string
+     * @return mixed
      */
-    public function indexTags(): JsonResponse|string
+    public function indexTags(): mixed
     {
         try {
             $response = $this->getAllTags(auth()->user()->forum_access_token);
@@ -700,9 +717,9 @@ trait ForumTrait
 
     /**
      * @param $tagId
-     * @return JsonResponse|string
+     * @return mixed
      */
-    public function showTag($tagId): JsonResponse|string
+    public function showTag($tagId): mixed
     {
         try {
             $response = $this->getTag(
@@ -718,9 +735,9 @@ trait ForumTrait
 
     /**
      * @param $category_id
-     * @return JsonResponse|string
+     * @return mixed
      */
-    public function discussionByCategory($category_id): JsonResponse|string
+    public function discussionByCategory($category_id): mixed
     {
         try {
             $discussionResponse = $this->getDiscussionByCategory(
