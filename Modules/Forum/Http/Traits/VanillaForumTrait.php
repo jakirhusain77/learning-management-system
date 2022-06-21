@@ -267,7 +267,6 @@ trait VanillaForumTrait
      */
     public function editDiscussion(
         $title,
-        $categoryId,
         $body,
         $discussionId,
         $token
@@ -275,15 +274,8 @@ trait VanillaForumTrait
     {
         return $this->request("/discussions/{$discussionId}", 'post', $token, [
             'body' => $body,
-            'categoryID' => $categoryId,
-            'closed' => false,
             'format' => 'markdown',
-            'groupID' => 0,
             'name' => $title,
-            'pinLocation' => 'category',
-            'pinned' => true,
-            'sink' => true,
-            'resolved' => true
         ])->json();
     }
 
@@ -589,5 +581,10 @@ trait VanillaForumTrait
             'roleID' => [8]
         ])->json();
 
+    }
+
+    public function ResetDiscussionTag($token, $discussionId)
+    {
+        return $this->request('/discussions/' . $discussionId . '/tags?', 'PUT', $token)->json();
     }
 }

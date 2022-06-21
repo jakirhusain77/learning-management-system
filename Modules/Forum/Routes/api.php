@@ -45,7 +45,7 @@ Route::middleware(['auth:student', 'json.response'])
             'showDiscussion'
         ])->name('forum.discussions.show');
 
-        Route::put('/forum/discussions/{id}', [
+        Route::post('/forum/discussions/update', [
             ForumController::class,
             'updateDiscussion'
         ])->name('forum.discussions.update');
