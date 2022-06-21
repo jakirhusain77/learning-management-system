@@ -91,7 +91,7 @@ trait StudentTrait
      */
     public function show_enrollment_form_data(Student $student): JsonResponse
     {
-        $data = EnrollmentQuestionAnswer::where('student_id', auth('student')->user()->id)->get();
+        $data = EnrollmentQuestionAnswer::where('student_id', $student->id)->get();
         
         $question_answer = [];
         // check if logged in user has data
@@ -115,21 +115,21 @@ trait StudentTrait
             'enrollment_form_data' => $question_answer
         ]));
 
-        $questions = $this->enrollmentQuestionRepo->allWithOutPagination();
-        return apiResponse([
-            'enrollment_form_data' => $questions->map(function ($question) use (
-                $student
-            ) {
-                return [
-                    'question' => $question->question,
-                    'answer' => $this->enrollmentQuestionAnswerRepo->specificStudentWithSpecificQuestion(
-                        $student->id,
-                        $question->id,
-                        ['is_other', 'answer']
-                    )
-                ];
-            })
-        ]);
+        // $questions = $this->enrollmentQuestionRepo->allWithOutPagination();
+        // return apiResponse([
+        //     'enrollment_form_data' => $questions->map(function ($question) use (
+        //         $student
+        //     ) {
+        //         return [
+        //             'question' => $question->question,
+        //             'answer' => $this->enrollmentQuestionAnswerRepo->specificStudentWithSpecificQuestion(
+        //                 $student->id,
+        //                 $question->id,
+        //                 ['is_other', 'answer']
+        //             )
+        //         ];
+        //     })
+        // ]);
     }
 
     /**
