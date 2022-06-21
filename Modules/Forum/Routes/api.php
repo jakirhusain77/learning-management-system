@@ -15,7 +15,7 @@ Route::middleware(['auth:student', 'json.response'])
             'listSearchDiscussions'
         ])->name('forum.discussions.search');
 
-        Route::get('/forum/auto-complete-search', [
+        Route::post('/forum/auto-complete-search', [
             ForumController::class,
             'autoCompleteSearchDiscussions'
         ])->name('forum.auto-complete-search');

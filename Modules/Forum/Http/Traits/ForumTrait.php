@@ -116,11 +116,12 @@ trait ForumTrait
     /**
      * @return mixed
      */
-    public function autoCompleteSearchDiscussions(): mixed
+    public function autoCompleteSearchDiscussions(Request $request): mixed
     {
+        $title = $request->title ?? '';
         try {
             $response = $this->completeSearch(
-                request('query') ?? '',
+                $title,
                 auth()->user()->forum_access_token
             );
         } catch (RequestException $e) {
