@@ -15,7 +15,6 @@ class ClassRepository extends BaseRepository implements
     ClassRepositoryInterface
 {
     /**
-     * UserRepository constructor.
      *
      * @param Classes $model
      * @param ClassOccurranceDate $model2
@@ -31,30 +30,32 @@ class ClassRepository extends BaseRepository implements
 
     }
 
-     /**
-    * @param array|string[] $columns
-    * @param array $relations
-    * @return mixed
-    */
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
     public function getZoomUsers(
         array $columns = ['*'],
         array $relations = []
-    ): mixed{
-        return $this->zoom_model::query()->latest()->get(['id','first_name','last_name','email']);
+    ): mixed
+    {
+        return $this->zoom_model::query()->latest()->get(['id', 'first_name', 'last_name', 'email']);
     }
 
     /**
-    * @param $id
-    * @param array|string[] $columns
-    * @param array $relations
-    * @return mixed
-    */
+     * @param $id
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
     public function checkZoomUsers(
         $email,
         array $columns = ['*'],
         array $relations = []
-    ): mixed{
-        return $this->zoom_model::query()->where('email','LIKE',$email)->count();
+    ): mixed
+    {
+        return $this->zoom_model::query()->where('email', 'LIKE', $email)->count();
     }
 
 
@@ -67,20 +68,22 @@ class ClassRepository extends BaseRepository implements
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int $count = 15
-    ): LengthAwarePaginator {
+        int   $count = 15
+    ): LengthAwarePaginator
+    {
         return $this->searchQuery($relations)->paginate($count, $columns);
     }
 
     /**
-    * @param array|string[] $columns
-    * @param array $relations
-    * @return mixed
-    */
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
     public function allWithSearchWithOutPgination(
         array $columns = ['*'],
         array $relations = []
-    ): mixed {
+    ): mixed
+    {
         return $this->searchQuery($relations)->get($columns);
     }
 
@@ -127,26 +130,26 @@ class ClassRepository extends BaseRepository implements
                         )
                         ->orWhereHas(
                             'classes',
-                            fn(Builder $builder) =>  $builder->whereHas(
+                            fn(Builder $builder) => $builder->whereHas(
                                 'classCourse',
                                 fn(Builder $builder) => $builder->whereRelation(
-                                        'course',
-                                        'course_name',
-                                        'LIKE',
-                                        '%' . request('search') . '%'
-                                    )
+                                    'course',
+                                    'course_name',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                )
                             )
                         );
                 })
             )
             ->when(
-                !is_null(request('min_date')) && !is_null(request('max_date')) ,
+                !is_null(request('min_date')) && !is_null(request('max_date')),
                 fn(Builder $builder) => $builder->whereHas(
                     'classes',
                     fn(Builder $builder) => $builder->whereBetween(
-                        'created_at',[
-                            date('Y-m-d',strtotime(request('min_date'))).' 00:00:00',
-                            date('Y-m-d',strtotime(request('max_date'))).' 23:59:59'
+                        'created_at', [
+                            date('Y-m-d', strtotime(request('min_date'))) . ' 00:00:00',
+                            date('Y-m-d', strtotime(request('max_date'))) . ' 23:59:59'
                         ]
                     )
                 )
@@ -168,10 +171,10 @@ class ClassRepository extends BaseRepository implements
                     fn(Builder $builder) => $builder->WhereHas(
                         'classCourse',
                         fn(Builder $builder) => $builder->whereRelation(
-                                'course',
-                                'id',
-                                request('course_id')
-                            )
+                            'course',
+                            'id',
+                            request('course_id')
+                        )
                     )
                 )
             )
@@ -182,15 +185,13 @@ class ClassRepository extends BaseRepository implements
                     fn(Builder $builder) => $builder->WhereHas(
                         'classPackage',
                         fn(Builder $builder) => $builder->whereRelation(
-                                'package',
-                                'id',
-                                request('package_id')
-                            )
+                            'package',
+                            'id',
+                            request('package_id')
+                        )
                     )
                 )
             )
-
-
             ->when(
                 !is_null(request('batch_id')),
                 fn(Builder $builder) => $builder->whereHas(
@@ -213,7 +214,6 @@ class ClassRepository extends BaseRepository implements
                     )
                 )
             )
-            
             ->when(
                 !is_null(request('class_time')) && request('class_time') == 'F',
                 fn(Builder $builder) => $builder->where(
@@ -234,9 +234,9 @@ class ClassRepository extends BaseRepository implements
             ->latest();
     }
 
-   /**
-     * @param $class_id 
-     * @param $date 
+    /**
+     * @param $class_id
+     * @param $date
      * @param array|string[] $columns
      * @param array $relations
      * @param int $count
@@ -248,211 +248,220 @@ class ClassRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): LengthAwarePaginator{
-        return $this->searchQueryClassdetails($relations,$class_id,$date)->paginate($count, $columns);
+    ): LengthAwarePaginator
+    {
+        return $this->searchQueryClassdetails($relations, $class_id, $date)->paginate($count, $columns);
     }
 
     /**
-    * @param $class_id 
-    * @param $date 
-    * @param array|string[] $columns
-    * @param array $relations
-    * @return mixed
-    */
+     * @param $class_id
+     * @param $date
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
     public function allClassDetailsWithSearchWithOutPgination(
         $class_id,
         $date,
         array $columns = ['*'],
         array $relations = []
-    ): mixed{
-        return $this->searchQueryClassdetails($relations,$class_id,$date)->get($columns);
+    ): mixed
+    {
+        return $this->searchQueryClassdetails($relations, $class_id, $date)->get($columns);
     }
 
-    private function searchQueryClassdetails($relations,$class_id,$date)
+    private function searchQueryClassdetails($relations, $class_id, $date)
     {
         return $this->model3
             ::query()
-            ->where('class_id',$class_id)
-            ->where('classDate',$date)
+            ->where('class_id', $class_id)
+            ->where('classDate', $date)
             ->whereRelation(
                 'classes',
                 'status',
-                Classes::ONN                        
+                Classes::ONN
             )
             ->when(
-                !is_null(request('csat_filled_up')) ,
+                !is_null(request('csat_filled_up')),
                 fn(Builder $builder) => $builder->where(
-                            'filled_up_csat',
-                            request('csat_filled_up')
-                        )                
-            ) 
+                    'filled_up_csat',
+                    request('csat_filled_up')
+                )
+            )
             ->when(
-                !is_null(request('is_attended')) ,
-                fn(Builder $builder)=> $builder->where(
-                            'is_attended',
-                            request('is_attended')
-                        )
-            ) 
+                !is_null(request('is_attended')),
+                fn(Builder $builder) => $builder->where(
+                    'is_attended',
+                    request('is_attended')
+                )
+            )
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->whereRelation(
-                                    'student',
-                                    'full_name',
-                                    'LIKE',
-                                    '%' . request('search') . '%'
-                                
+                            'student',
+                            'full_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+
                         )
                         ->orWhereRelation(
-                                    'student',
-                                    'email',
-                                    'LIKE',
-                                    '%' . request('search') . '%'
-                                
+                            'student',
+                            'email',
+                            'LIKE',
+                            '%' . request('search') . '%'
+
                         );
                 })
-            )   
+            )
             ->with($relations)
             ->latest();
     }
 
     /**
-    * @param array|string[] $columns
-    * @param array $relations
-    * @return mixed
-    */
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
     public function getCancelledClass(
         array $columns = ['*'],
         array $relations = []
-    ): mixed{
+    ): mixed
+    {
         return $this->searchQuery($relations)
-                    ->WhereHas(
-                        'classes',
-                        fn(Builder $builder) => $builder->where('status', Classes::OF)
-                    )
-                    ->count();
+            ->WhereHas(
+                'classes',
+                fn(Builder $builder) => $builder->where('status', Classes::OF)
+            )
+            ->count();
     }
 
 
     /**
-    * @param array|string[] $columns
-    * @param array $relations
-    * @return mixed
-    */
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
     public function getUpcomingClass(
         array $columns = ['*'],
         array $relations = []
-    ): mixed{
+    ): mixed
+    {
         return $this->searchQuery($relations)
-        ->where(
+            ->where(
                 'class_start',
                 '>=',
                 date('Y-m-d H:i:s')
-                
+
             )
-        ->WhereHas(
-            'classes',
-            fn(Builder $builder) => $builder->where('status', Classes::ONN)
-        )
-        ->count();
+            ->WhereHas(
+                'classes',
+                fn(Builder $builder) => $builder->where('status', Classes::ONN)
+            )
+            ->count();
     }
 
 
     /**
-    * @param array|string[] $columns
-    * @param array $relations
-    * @return mixed
-    */
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
     public function getCompletedClass(
         array $columns = ['*'],
         array $relations = []
-    ): mixed{
+    ): mixed
+    {
         return $this->searchQuery($relations)
-        ->where(
-            'class_start',
-            '<',
-            date('Y-m-d H:i:s')
-            
-        )
-        ->WhereHas(
-            'classes',
-            fn(Builder $builder) => $builder->where('status', Classes::ONN)
-        )
-        ->count();
+            ->where(
+                'class_start',
+                '<',
+                date('Y-m-d H:i:s')
+
+            )
+            ->WhereHas(
+                'classes',
+                fn(Builder $builder) => $builder->where('status', Classes::ONN)
+            )
+            ->count();
     }
 
-     /**
-    * @param array|string[] $columns
-    * @param array $relations
-    * @return mixed
-    */
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
     public function getRescheduledClass(
         array $columns = ['*'],
         array $relations = []
-    ): mixed{
+    ): mixed
+    {
         return $this->searchQuery($relations)
-                ->WhereHas(
-                    'classes',
-                    fn(Builder $builder) => $builder->where('schedule_changed', Classes::ONN)
-                )
-                ->count();
+            ->WhereHas(
+                'classes',
+                fn(Builder $builder) => $builder->where('schedule_changed', Classes::ONN)
+            )
+            ->count();
     }
 
-     /**
-    * @param array|string[] $columns
-    * @param array $relations
-    * @return mixed
-    */
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
     public function getTotalStudent(
         array $columns = ['*'],
         array $relations = []
-    ): mixed{
+    ): mixed
+    {
         return $this->searchQueryStudentCount($relations)
-                ->WhereRelation(
-                    'classes',
-                    'status',
-                    Classes::ONN
-                )
-                ->count();
+            ->WhereRelation(
+                'classes',
+                'status',
+                Classes::ONN
+            )
+            ->count();
     }
 
-     /**
-    * @param array|string[] $columns
-    * @param array $relations
-    * @return mixed
-    */
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
     public function getTotalAttendedStudent(
         array $columns = ['*'],
         array $relations = []
-    ): mixed{
+    ): mixed
+    {
         return $this->searchQueryStudentCount($relations)
-                    ->WhereRelation(
-                        'classes',
-                        'status',
-                        Classes::ONN
-                    )
-                    ->where('is_attended',ClassParticipants::ATTENDED)
-                ->count();
+            ->WhereRelation(
+                'classes',
+                'status',
+                Classes::ONN
+            )
+            ->where('is_attended', ClassParticipants::ATTENDED)
+            ->count();
     }
 
-     /**
-    * @param array|string[] $columns
-    * @param array $relations
-    * @return mixed
-    */
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
     public function getTotalAbsentStudent(
         array $columns = ['*'],
         array $relations = []
-    ): mixed{
+    ): mixed
+    {
         return $this->searchQueryStudentCount($relations)
-                    ->WhereRelation(
-                        'classes',
-                        'status',
-                        Classes::ONN
-                    )
-                    ->where('is_attended',ClassParticipants::ABSENT)
-                ->count();
+            ->WhereRelation(
+                'classes',
+                'status',
+                Classes::ONN
+            )
+            ->where('is_attended', ClassParticipants::ABSENT)
+            ->count();
     }
 
     private function searchQueryStudentCount($relations,)
@@ -460,39 +469,39 @@ class ClassRepository extends BaseRepository implements
         return $this->model3
             ::query()
             ->when(
-                !is_null(request('csat_filled_up')) ,
+                !is_null(request('csat_filled_up')),
                 fn(Builder $builder) => $builder->where(
-                            'filled_up_csat',
-                            request('csat_filled_up')
-                        )                
-            ) 
+                    'filled_up_csat',
+                    request('csat_filled_up')
+                )
+            )
             ->when(
-                !is_null(request('is_attended')) ,
-                fn(Builder $builder)=> $builder->where(
-                            'is_attended',
-                            request('is_attended')
-                        )
-            ) 
+                !is_null(request('is_attended')),
+                fn(Builder $builder) => $builder->where(
+                    'is_attended',
+                    request('is_attended')
+                )
+            )
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->whereRelation(
-                                    'student',
-                                    'full_name',
-                                    'LIKE',
-                                    '%' . request('search') . '%'
-                                
+                            'student',
+                            'full_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+
                         )
                         ->orWhereRelation(
-                                    'student',
-                                    'email',
-                                    'LIKE',
-                                    '%' . request('search') . '%'
-                                
+                            'student',
+                            'email',
+                            'LIKE',
+                            '%' . request('search') . '%'
+
                         );
                 })
-            )   
+            )
             ->with($relations)
             ->latest();
     }
