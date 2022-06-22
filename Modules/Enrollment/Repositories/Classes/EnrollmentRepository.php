@@ -373,7 +373,7 @@ class EnrollmentRepository extends BaseRepository implements
      * @return Collection
      */
     public function searchBootcampWithArray(
-        array $columns = ['bootcamp_id', 'bootcamp_name']
+        array $columns = ['id', 'bootcamp_id', 'bootcamp_name']
     ): Collection {
         return $this->model
             ::query()
@@ -384,6 +384,8 @@ class EnrollmentRepository extends BaseRepository implements
                     request('search')
                 )
             )
+            ->where('bootcamp_id', '!=', null)
+            ->where('bootcamp_name', '!=', null)
             ->groupBy('bootcamp_id')
             ->get($columns);
     }
