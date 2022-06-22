@@ -18,6 +18,14 @@ trait UserTrait
     }
 
     /**
+     * @return JsonResponse
+     */
+    public function searchUsersWithArray(): JsonResponse
+    {
+        return apiResponse($this->userRepository->searchUsersWithArray());
+    }
+
+    /**
      * @param $id
      * @return JsonResponse
      */
