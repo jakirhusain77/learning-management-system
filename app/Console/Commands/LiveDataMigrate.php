@@ -100,6 +100,18 @@ class LiveDataMigrate extends Command
         parent::__construct();
     }
 
+    public function displayMemoryUses( $title ){
+
+        $size = memory_get_usage(true);
+        $unit =array('b','kb','mb','gb','tb','pb');
+        $result =  @round($size/pow(1024,($i=floor(log($size,1024)))),2).' '.$unit[$i];
+        $this->info( 'Memory Uses: ' .$title .' : '.$result);
+    }
+
+    public function cleanUpMemory()
+    {
+        gc_collect_cycles();
+    }
     /**
      * Execute the console command.
      *
@@ -107,6 +119,8 @@ class LiveDataMigrate extends Command
      */
     public function handle(): int
     {
+        $this->displayMemoryUses( "Starting Migration" );
+        
         // User Role
         $this->migrateUserRole();
 
@@ -148,9 +162,16 @@ class LiveDataMigrate extends Command
 
         // Course Faq Migrate
         $this->courseFaqMigrate();
-
+       
+        $this->displayMemoryUses( "Before Topic Migration" );
         //Migrate Topics
-        $this->topicsMigrations();
+        //$this->topicsMigrations();
+        $top = new \App\MigrationsHelpers\TopicMigration();
+        $top->migrate();
+        $this->displayMemoryUses( "After Topic Migration" );
+        unset($top);
+        $this->cleanUpMemory();
+        $this->displayMemoryUses( "After Topic Cleanup" );
 
         //Topics Doc Details Migrations
         $this->topicsDocDetailsMigrations();
@@ -755,9 +776,9 @@ class LiveDataMigrate extends Command
     {
         $this->alert('Topics migration Started ');
 
-        $topics = DB::connection('staging')->table('tbl_topic_master')->orderBy('id')->cursor();
+        //$topics = DB::connection('staging')->table('tbl_topic_master')->orderBy('id');
 
-        foreach ($topics as $topic) {
+        foreach (DB::connection('staging')->table('tbl_topic_master')->orderBy('id')->cursor() as $topic) {
             try {
                 $this->createTopic($topic);
             } catch (QueryException $e) {
@@ -765,6 +786,7 @@ class LiveDataMigrate extends Command
                 Log::channel('live-data-migration')->info($e->getMessage());
                 $this->newLine(1);
             }
+            $this->displayMemoryUses( "Topic Master" );
         }
         $this->alert('Topics migration ended ');
     }
