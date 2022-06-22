@@ -626,6 +626,25 @@ class StudentRepository extends BaseRepository implements
     }
 
     /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchStudentsWithArray(
+        array $columns = ['id', 'full_name']
+    ): Collection {
+        return $this->model
+            ::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->whereIn(
+                    'id',
+                    request('search')
+                )
+            )
+            ->get($columns);
+    }
+
+    /**
      * @param array $ids
      * @return int
      */
