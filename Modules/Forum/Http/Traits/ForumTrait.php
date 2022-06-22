@@ -159,7 +159,7 @@ trait ForumTrait
             return $e->getMessage();
         }
 
-        if ($request->has('tag') && count($request->get('tag')) > 0) {
+        if ($request->has('tag')) {
             
             foreach ($request->get('tag') as $val) {
                 $tagID[] = substr($val, 0, strpos($val, '&'));
@@ -300,7 +300,7 @@ trait ForumTrait
         } catch (RequestException $e) {
             return $e->getMessage();
         }
-        if ($request->has('tag') && count($request->get('tag')) > 0) {
+        if ($request->has('tag')) {
             
             foreach ($request->get('tag') as $val) {
                 $tagID[] = substr($val, 0, strpos($val, '&'));
