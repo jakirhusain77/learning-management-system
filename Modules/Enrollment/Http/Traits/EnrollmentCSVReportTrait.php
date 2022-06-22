@@ -89,22 +89,13 @@ trait EnrollmentCSVReportTrait
             
             $file->storeAs('uploads/enrollment_csv_report/', $fileName, 'public');
             
-            // $data['client_name'] = $file->getClientOriginalName();
-            // $data['file_ext'] = $file->getClientOriginalExtension();
-            // $data['file_name'] = $fileName;
-            // $data['file_path'] = asset('storage/uploads/student/cv/');
-            // $data['file_size'] = $file->getSize();
-            // $data['file_type'] = $file->getClientMimeType();
-            // $data['full_path'] = asset(
-            //     'storage/uploads/student/cv/' . $fileName
-            // );
-            // $data['orig_name'] = $file->getClientOriginalName();
-            
-            // $data['raw_name'] = $fileName;
+            $full_path = asset(
+                'storage/uploads/enrollment_csv_report/' . $fileName
+            );
             
             $import = EnrollmentCSVReport::create([
                 'user_id' => $user->id,
-                'file_name' => $fileName
+                'file_name' => $full_path
             ]);
 
             // $file_import = $import->addMediaFromRequest('file')
