@@ -26,6 +26,7 @@ class PackageCourseEnrollmentResource extends JsonResource
                 ])
             ),
             'course_name' => $this->course->course_name ,
+            'course_img' => $this->course->image_path ? $this->course->image_path : "http://lsap.lawsikho.in/assets/images/course-image.jpg",
             'modified_date' => $this->created_at,
             'pkg_name' => $this->package->name ,
             'enrollment_code' => app(StudentMyCoursesController::class)->getEnrollmentCode($this->package->id,$this->course->id,'code'),
