@@ -719,7 +719,9 @@ trait StudentMyCoursesTrait
                             'plagiarism_result' => $pragPer,
                             'plagiarism_result_file' => $pragReference,
                             'submitted_date' => date('Y-m-d H:i:s', time()),
-                            'submitted_file' => $fileName,
+                            'submitted_file' => asset(
+                                'storage/uploads/' . $fileName
+                            ),
                             'unicheck_details' => $unicheck_details,
                             'unicheck_file_details' => $unicheck_file_details,
                             'unicheck_check_details' => $unicheck_check_details,
