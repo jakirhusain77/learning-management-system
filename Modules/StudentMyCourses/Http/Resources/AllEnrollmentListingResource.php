@@ -99,7 +99,7 @@ class AllEnrollmentListingResource extends JsonResource
     }
 
     private function get_course_image_path($course){
-        return $course->image_path;
+        return $course->image_path ? $course->image_path : "http://lsap.lawsikho.in/assets/images/course-image.jpg";;
     }
 
     private function get_course_id($course){

@@ -189,7 +189,7 @@ trait StudentTrait
                 return [
                     'package_name' => $enrollment->package->name,
                     'package_id' => $enrollment->package->id,
-                    'package_img' => $enrollment->package->image_path,
+                    'package_img' => $enrollment->package->image_path ? $enrollment->package->image_path :'https://images.unsplash.com/photo-1452421822248-d4c2b47f0c81?crop=entropy&cs=tinysrgb&fm=jpg&ixlib=rb-1.2.1&q=80&raw_url=true&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1374',
                     'package_assign_date' => $enrollment->created_at
                 ];
             })
