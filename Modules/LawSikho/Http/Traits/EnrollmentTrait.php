@@ -40,9 +40,9 @@ trait EnrollmentTrait
             $student->date_of_birth = $request->birthday ? date('Y-m-d-d', strtotime($request->birthday)) : null;
             $student->linked_in_link = $request->linkedin_profile ?? null;
             $student->gender = $request->gender ?? null;
-            $student->cv_title = $request->hidUserImageCV ?? null;
-            $student->id_image = $request->hidUserImageIdProof ?? null;
-            $student->image = $request->hidUserImage ?? null;
+            $student->cv_title = $request->cv_title ? asset('storage/uploads/student/cv/'.$request->cv_title) : null;
+            $student->id_image = $request->hidUserImageIdProof ? asset('storage/uploads/student/id/'.$request->hidUserImageIdProof) : null;
+            $student->image = $request->hidUserImage ? asset('storage/uploads/student/photo/'.$request->hidUserImage) : null;
             $student->save();
             $student_id = $student->id;
         } else{
