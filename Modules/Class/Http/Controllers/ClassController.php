@@ -54,6 +54,17 @@ class ClassController extends Controller
     }
 
     /**
+     * @return JsonResponse
+     */
+    public function searchClassesWithArray(): mixed
+    {
+        return ClassOccurranceDateResource::collection(
+            $this->classRepo->searchClassesWithArray()
+        );
+        // return apiResponse($this->classRepo->searchClassesWithArray());
+    }
+
+    /**
      * @param StoreAssignmentRequest $request
      * @return mixed
      * @throws Throwable
