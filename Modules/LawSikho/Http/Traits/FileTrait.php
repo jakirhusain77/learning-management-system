@@ -31,20 +31,20 @@ trait FileTrait
     {
         if($_FILES['photo']['name'] != ''){
             $file = $request->file('photo');
-            $fileName = 1 . '_' . time() . '.' . $file->extension();
+            $fileName = rand(10000, 50000) . '_' . time() . '.' . $file->extension();
             $type = $file->getClientMimeType();
             $size = $file->getSize();
 
-            $file->storeAs('uploads/student/1/photo/', $fileName, 'public');
+            $file->storeAs('uploads/student/photo/', $fileName, 'public');
 
             $data['client_name'] = $file->getClientOriginalName();
             $data['file_ext'] = $file->getClientOriginalExtension();
             $data['file_name'] = $fileName;
-            $data['file_path'] = asset('storage/uploads/student/1/photo/');
+            $data['file_path'] = asset('storage/uploads/student/photo/');
             $data['file_size'] = $file->getSize();
             $data['file_type'] = $file->getClientMimeType();
             $data['full_path'] = asset(
-                'storage/uploads/student/1/photo/' . $fileName
+                'storage/uploads/student/photo/' . $fileName
             );
             $data['orig_name'] = $file->getClientOriginalName();
 
@@ -57,20 +57,20 @@ trait FileTrait
     {
         if($_FILES['id']['name'] != ''){
             $file = $request->file('id');
-            $fileName = 1 . '_' . time() . '.' . $file->extension();
+            $fileName = rand(10000, 50000) . '_' . time() . '.' . $file->extension();
             $type = $file->getClientMimeType();
             $size = $file->getSize();
 
-            $file->storeAs('uploads/student/1/id/', $fileName, 'public');
+            $file->storeAs('uploads/student/id/', $fileName, 'public');
 
             $data['client_name'] = $file->getClientOriginalName();
             $data['file_ext'] = $file->getClientOriginalExtension();
             $data['file_name'] = $fileName;
-            $data['file_path'] = asset('storage/uploads/student/1/id/');
+            $data['file_path'] = asset('storage/uploads/student/id/');
             $data['file_size'] = $file->getSize();
             $data['file_type'] = $file->getClientMimeType();
             $data['full_path'] = asset(
-                'storage/uploads/student/1/id/' . $fileName
+                'storage/uploads/student/id/' . $fileName
             );
             $data['orig_name'] = $file->getClientOriginalName();
 
@@ -83,20 +83,20 @@ trait FileTrait
     {
         if($_FILES['cv']['name'] != ''){
             $file = $request->file('cv');
-            $fileName = 1 . '_' . time() . '.' . $file->extension();
+            $fileName = rand(10000, 50000) . '_' . time() . '.' . $file->extension();
             $type = $file->getClientMimeType();
             $size = $file->getSize();
 
-            $file->storeAs('uploads/student/1/cv/', $fileName, 'public');
+            $file->storeAs('uploads/student/cv/', $fileName, 'public');
 
             $data['client_name'] = $file->getClientOriginalName();
             $data['file_ext'] = $file->getClientOriginalExtension();
             $data['file_name'] = $fileName;
-            $data['file_path'] = asset('storage/uploads/student/1/cv/');
+            $data['file_path'] = asset('storage/uploads/student/cv/');
             $data['file_size'] = $file->getSize();
             $data['file_type'] = $file->getClientMimeType();
             $data['full_path'] = asset(
-                'storage/uploads/student/1/cv/' . $fileName
+                'storage/uploads/student/cv/' . $fileName
             );
             $data['orig_name'] = $file->getClientOriginalName();
 
