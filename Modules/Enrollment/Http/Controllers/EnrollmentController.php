@@ -105,6 +105,14 @@ class EnrollmentController extends Controller
     }
 
     /**
+     * @return JsonResponse
+     */
+    public function searchEnrollmentsWithArray(): JsonResponse
+    {
+        return apiResponse($this->enrollmentRepo->searchEnrollmentsWithArray());
+    }
+
+    /**
      * @param Enrollment $enrollment
      * @return JsonResponse
      */
