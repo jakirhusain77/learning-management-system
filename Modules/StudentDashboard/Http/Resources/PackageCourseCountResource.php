@@ -55,6 +55,7 @@ class PackageCourseCountResource extends JsonResource
                 ])
             ),
             'package_name' => $this->package->name,
+            'package_img' => $this->package->image_path,
             'course_count' => $this->package->courses->count(),            
         ];
     }
