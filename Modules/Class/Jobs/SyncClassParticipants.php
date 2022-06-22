@@ -42,7 +42,7 @@ class SyncClassParticipants implements ShouldQueue
             $classParticipants = $this->classOccurrenceDate->classes->classParticipants;
 
             // Zoom only returns 300 max participants, so we need to iterate over all records
-            if (!empty($zoomMeetingParticipants['next_page_token'])) {
+            if (! empty($zoomMeetingParticipants['next_page_token'])) {
                 $this->updateTheNextPageParticipants($meetingId, $classParticipants, $zoomMeetingParticipants['next_page_token']);
             }
 
@@ -50,20 +50,19 @@ class SyncClassParticipants implements ShouldQueue
                 $this->updateClassParticipantsWithZoomData($meetingId, $classParticipants, $participant, $this->classOccurrenceDate);
             }
         } else {
-
             $meetingId = $this->classOccurrenceDate->uuid;
 
-            $participantsRequest = Http::withToken($this->createZoomAuthToken())->get("https://api.zoom.us/v2/report/meetings/{$meetingId}/participants");
+            $participantsRequest = Http::withToken($this->createZoomAuthToken())->get("https://api.zoom.us/v2/report/meetings/{$meetingId}/participants?page_size=300");
 
             $zoomMeetingParticipants = collect($participantsRequest->json());
 
             $classParticipants = $this->classOccurrenceDate->classes()->classParticipants()->where('classDate', $this->classOccurrenceDate->class_start);
 
             // Zoom only returns 300 max participants, so we need to iterate over all records
-            if (!empty($zoomMeetingParticipants['next_page_token'])) {
+            if (! empty($zoomMeetingParticipants['next_page_token'])) {
                 $this->updateTheNextPageParticipants($meetingId, $classParticipants, $zoomMeetingParticipants['next_page_token']);
             }
-            
+
             foreach ($zoomMeetingParticipants['participants'] as $participant) {
                 $this->updateClassParticipantsWithZoomData($meetingId, $classParticipants, $participant, $this->classOccurrenceDate);
             }
@@ -94,7 +93,7 @@ class SyncClassParticipants implements ShouldQueue
             $this->updateClassParticipantsWithZoomData($meetingId, $classParticipants, $participant, $this->classOccurrenceDate);
         }
 
-        if (!empty($zoomMeetingParticipants['next_page_token'])) {
+        if (! empty($zoomMeetingParticipants['next_page_token'])) {
             $this->updateTheNextPageParticipants($meetingId, $classParticipants, $zoomMeetingParticipants['next_page_token']);
         }
     }
