@@ -514,12 +514,12 @@ class ClassRepository extends BaseRepository implements
     public function searchClassesWithArray(
         array $columns = ['*']
     ): Collection {
-        return $this->model2
+        return $this->model
             ::query()
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->whereIn(
-                    'class_id',
+                    'id',
                     request('search')
                 )
             )

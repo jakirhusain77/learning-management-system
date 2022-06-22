@@ -58,9 +58,21 @@ class ClassController extends Controller
      */
     public function searchClassesWithArray(): mixed
     {
-        return ClassOccurranceDateResource::collection(
-            $this->classRepo->searchClassesWithArray()
-        );
+        $data = $this->classRepo->searchClassesWithArray();
+        if(count($data) > 0){
+            $class_val = [];
+            foreach($data as $val){
+                array_push($class_val, [
+                    'id' => $val->id,
+                    'class_name' => $val->class_name
+                ]);
+            }
+            $data = $class_val;
+        }
+        return apiResponse($data);
+        // return ClassOccurranceDateResource::collection(
+        //     $this->classRepo->searchClassesWithArray()
+        // );
         // return apiResponse($this->classRepo->searchClassesWithArray());
     }
 
