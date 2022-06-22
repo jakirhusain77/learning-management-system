@@ -389,4 +389,23 @@ class EnrollmentRepository extends BaseRepository implements
             ->groupBy('bootcamp_id')
             ->get($columns);
     }
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchEnrollmentsWithArray(
+        array $columns = ['id', 'enrollment_code',]
+    ): Collection {
+        return $this->model
+            ::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->whereIn(
+                    'id',
+                    request('search')
+                )
+            )
+            ->get($columns);
+    }
 }

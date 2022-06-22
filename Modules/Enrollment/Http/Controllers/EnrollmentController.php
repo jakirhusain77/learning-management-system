@@ -53,7 +53,7 @@ class EnrollmentController extends Controller
         ]);
     }
 
-    public function search()
+    public function search_bootcamp()
     {
         $data = $this->enrollmentRepo->searchBootcamp();
         if (!is_null(request('except'))) {
@@ -102,6 +102,14 @@ class EnrollmentController extends Controller
     public function searchBootcampWithArray(): JsonResponse
     {
         return apiResponse($this->enrollmentRepo->searchBootcampWithArray());
+    }
+
+    /**
+     * @return JsonResponse
+     */
+    public function searchEnrollmentsWithArray(): JsonResponse
+    {
+        return apiResponse($this->enrollmentRepo->searchEnrollmentsWithArray());
     }
 
     /**

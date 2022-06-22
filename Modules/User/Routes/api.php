@@ -17,6 +17,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('/search/users', [UserController::class, 'search'])->name(
             'users.search'
         );
+        Route::get('/search/specific-users', [
+            UserController::class,
+            'searchUsersWithArray'
+        ])->name('users.specific.search');
 
         Route::get('users/notifications', [
             UserController::class,

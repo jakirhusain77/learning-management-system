@@ -166,6 +166,57 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
     }
 
     /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchUsersWithArray(
+        array $columns = ['id', 'first_name', 'last_name']
+    ): Collection {
+        return $this->model
+            ::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->whereIn(
+                    'id',
+                    request('search')
+                )
+            )
+            ->when(
+                !is_null(request('type')) && request('type') === 'evaluator',
+                fn(Builder $builder) => $builder->role('evaluator')
+            )
+            ->when(
+                !is_null(request('type')) &&
+                    request('type') === 'student-coach',
+                fn(Builder $builder) => $builder->role('student coach')
+            )
+            ->when(
+                !is_null(request('type')) &&
+                    request('type') === 'writing-coach',
+                fn(Builder $builder) => $builder->role('writing coach')
+            )
+            ->when(
+                !is_null(request('type')) && request('type') === 'career-guide',
+                fn(Builder $builder) => $builder->role('career guide')
+            )
+            ->when(
+                !is_null(request('type')) && request('type') === 'mentor',
+                fn(Builder $builder) => $builder->role('mentor')
+            )
+            ->when(
+                !is_null(request('type')) &&
+                    request('type') === 'placements-team',
+                fn(Builder $builder) => $builder->role('placements team')
+            )
+            ->when(
+                !is_null(request('type')) &&
+                    request('type') === 'freelancing-team',
+                fn(Builder $builder) => $builder->role('freelancing team')
+            )
+            ->get($columns);
+    }
+
+    /**
      * @param array $array
      * @param array $columns
      * @return \Illuminate\Database\Eloquent\Collection

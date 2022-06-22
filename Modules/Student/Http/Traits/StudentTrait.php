@@ -36,6 +36,14 @@ trait StudentTrait
     }
 
     /**
+     * @return JsonResponse
+     */
+    public function searchStudentsWithArray(): JsonResponse
+    {
+        return apiResponse($this->studentRepo->searchStudentsWithArray());
+    }
+
+    /**
      * @return string
      */
     public function generateRegistrationCode(): string

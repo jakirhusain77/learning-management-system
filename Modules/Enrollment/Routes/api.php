@@ -34,10 +34,14 @@ Route::middleware(['auth:sanctum', 'json.response'])
             EnrollmentController::class,
             'search'
         ])->name('enrollments.search');
+        Route::get('/search/specific-enrollments', [
+            EnrollmentController::class,
+            'searchEnrollmentsWithArray'
+        ])->name('enrollments.specific.search');
         Route::apiResource('enrollments', 'EnrollmentController');
         Route::get('/search/bootcamp', [
             EnrollmentController::class,
-            'search'
+            'search_bootcamp'
         ])->name('enrollments.getBootcamp');
         Route::get('/search/specific-bootcamp', [
             EnrollmentController::class,
