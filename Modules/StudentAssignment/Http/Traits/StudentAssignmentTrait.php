@@ -7,6 +7,8 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Excel;
 use Maatwebsite\Excel\Validators\ValidationException;
@@ -259,6 +261,10 @@ trait StudentAssignmentTrait
     ): JsonResponse {
 
         $pragData = $studentAssignment->results()->latest()->first('plagiarism_result');
+        if(!$pragData){
+            $pragData['plagiarism_result'] = null;
+        }
+
         if (
             $studentAssignment->status === StudentAssignment::STATUS_SUBMITTED && $pragData['plagiarism_result'] < 40
         ) {
@@ -347,7 +353,9 @@ trait StudentAssignmentTrait
                             'plagiarism_result' => $pragPer,
                             'plagiarism_result_file' => $pragReference,
                             'submitted_date' => date('Y-m-d H:i:s', time()),
-                            'submitted_file' => $fileName,
+                            'submitted_file' => asset(
+                                'storage/uploads/' . $fileName
+                            ),
                             'unicheck_details' => $unicheck_details,
                             'unicheck_file_details' => $unicheck_file_details,
                             'unicheck_check_details' => $unicheck_check_details,
