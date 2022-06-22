@@ -87,6 +87,25 @@ class CourseCategoryRepository extends BaseRepository implements
     }
 
     /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchCourseCategoriesWithArray(
+        array $columns = ['id', 'category_name']
+    ): Collection {
+        return $this->model
+            ::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->whereIn(
+                    'id',
+                    request('search')
+                )
+            )
+            ->get($columns);
+    }
+
+    /**
      * @return Collection
      */
     public function categoriesWithCourses(): Collection

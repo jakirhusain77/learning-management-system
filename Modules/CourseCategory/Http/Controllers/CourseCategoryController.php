@@ -203,6 +203,14 @@ class CourseCategoryController extends Controller
         return $this->apiResponse($data);
     }
 
+    /**
+     * @return JsonResponse
+     */
+    public function searchCourseCategoriesWithArray(): JsonResponse
+    {
+        return apiResponse($this->courseCategoryRepo->searchCourseCategoriesWithArray());
+    }
+
     public function transferToOther(
         TransferToNewCategoryRequest $request
     ): JsonResponse {

@@ -9,6 +9,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             CourseCategoryController::class,
             'search'
         ])->name('course-categories.search');
+        Route::get('/search/specific-course-categories', [
+            CourseCategoryController::class,
+            'searchCourseCategoriesWithArray'
+        ])->name('course-categories.specific.search');
 
         Route::post('/course-categories/transfer-to-other', [
             CourseCategoryController::class,
