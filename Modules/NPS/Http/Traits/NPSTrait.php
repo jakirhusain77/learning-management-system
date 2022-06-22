@@ -51,6 +51,14 @@ trait NPSTrait
     }
 
     /**
+     * @return JsonResponse
+     */
+    public function searchNPSReasonsWithArray(): JsonResponse
+    {
+        return apiResponse($this->NPSFormReasonRepository->searchNPSReasonsWithArray());
+    }
+
+    /**
      * @param $id
      * Display a listing of the resource.
      * @return mixed

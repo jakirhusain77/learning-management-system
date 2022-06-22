@@ -13,6 +13,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'graph_index'
         ])->name('nps.graph_index');
         Route::get('/nps/reasons', [ NPSController::class, 'getNPSFormReason'])->name('nps.reasons');
+        Route::get('/search/specific-nps-reason', [
+            NPSController::class,
+            'searchNPSReasonsWithArray'
+        ])->name('course.specific.nps-search');
         Route::get('/nps/exports', [ NPSController::class, 'export'])->name('nps.exports');
         Route::get('/nps/survey-data/{id}', [ NPSController::class, 'getSurveyData'])->name('nps.survey-data');
 
