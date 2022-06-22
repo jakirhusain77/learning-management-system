@@ -41,6 +41,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             ClassController::class,
             'exportDetails'
         ])->name('class.details.export');
+        Route::get('/search/specific-class', [
+            ClassController::class,
+            'searchClassesWithArray'
+        ])->name('class.specific.search');
 
         Route::apiResource('class', 'ClassController');
     });

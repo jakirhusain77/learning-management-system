@@ -157,5 +157,13 @@ interface ClassRepositoryInterface
         array $relations = []
     ): mixed;
 
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchClassesWithArray(
+        array $columns = ['*']
+    ): Collection;
+
 
 }

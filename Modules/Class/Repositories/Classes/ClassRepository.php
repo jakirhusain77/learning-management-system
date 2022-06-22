@@ -5,6 +5,7 @@ namespace Modules\Class\Repositories\Classes;
 use App\Repositories\RepositoryClasses\BaseRepository;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Collection;
 use Modules\Class\Entities\Classes;
 use Modules\Class\Entities\ClassOccurranceDate;
 use Modules\Class\Entities\ClassParticipants;
@@ -504,6 +505,25 @@ class ClassRepository extends BaseRepository implements
             )
             ->with($relations)
             ->latest();
+    }
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchClassesWithArray(
+        array $columns = ['*']
+    ): Collection {
+        return $this->model
+            ::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->whereIn(
+                    'id',
+                    request('search')
+                )
+            )
+            ->get($columns);
     }
 
 }

@@ -22,7 +22,10 @@ trait UserTrait
      */
     public function searchUsersWithArray(): JsonResponse
     {
-        return apiResponse($this->userRepository->searchUsersWithArray());
+        return apiResponse(
+            UserSearchResource::collection($this->userRepository->searchUsersWithArray())
+        );
+        // return apiResponse($this->userRepository->searchUsersWithArray());
     }
 
     /**
