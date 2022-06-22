@@ -267,23 +267,15 @@ trait VanillaForumTrait
      */
     public function editDiscussion(
         $title,
-        $categoryId,
         $body,
         $discussionId,
         $token
     ): mixed
     {
-        return $this->request("/discussions/{$discussionId}", 'post', $token, [
+        return $this->request("/discussions/{$discussionId}", 'PATCH', $token, [
             'body' => $body,
-            'categoryID' => $categoryId,
-            'closed' => false,
             'format' => 'markdown',
-            'groupID' => 0,
             'name' => $title,
-            'pinLocation' => 'category',
-            'pinned' => true,
-            'sink' => true,
-            'resolved' => true
         ])->json();
     }
 
@@ -589,5 +581,15 @@ trait VanillaForumTrait
             'roleID' => [8]
         ])->json();
 
+    }
+
+    public function ResetDiscussionTag($token, $discussionId)
+    {
+        return $this->request('/discussions/' . $discussionId . '/tags', 'PUT', $token)->json();
+    }
+
+    public function getTagByDiscussionId($token, $discussionId)
+    {
+        return $this->request('/discussions/' . $discussionId . '/tags', 'POST', $token)->json();
     }
 }

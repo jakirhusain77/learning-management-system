@@ -8,7 +8,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
     ->group(function () {
 
 
-        Route::get('/class/manual-sync', [
+        Route::get('/class/{class_occurrance_date}/manual-sync', [
             ClassController::class,
             'manualSync'
         ])->name('class.manual-sync');

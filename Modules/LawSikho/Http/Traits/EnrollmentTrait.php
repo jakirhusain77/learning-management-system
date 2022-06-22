@@ -37,7 +37,7 @@ trait EnrollmentTrait
         $student = Student::where('email', $request->email)->first();
         if($student){
             $student = Student::find($student->id);
-            $student->date_of_birth = $request->birthday ?? null;
+            $student->date_of_birth = $request->birthday ? date('Y-m-d-d', strtotime($request->birthday)) : null;
             $student->linked_in_link = $request->linkedin_profile ?? null;
             $student->gender = $request->gender ?? null;
             $student->cv_title = $request->hidUserImageCV ?? null;
@@ -52,6 +52,16 @@ trait EnrollmentTrait
                 'data' => 'No Record Found'
             ];
         }
+        // know about lawsikho
+        $know_about_lawsikho = $request->know_abt_lawsikho;
+        if(count($know_about_lawsikho) > 0){
+            foreach($know_about_lawsikho as $kalval){
+                $kal = new KnowAboutLawsikhoStudentAnswer();
+                $kal->student_id = $student_id;
+                $kal->answer_id = $kalval;
+                $kal->save();
+            }
+        }
         $response = $request->response;
         $data = [];
         $number = '';
@@ -62,15 +72,23 @@ trait EnrollmentTrait
                 $answer_string = '';
                 $other_answer_string = null;
                 if(is_array($value)){
-                    $other_answer_string = $response["resp_$question_number"];
-                    if($other_answer_string != ''){
+                    $answer_string = $response["resp_$question_number"];
+                    if($answer_string != ''){
+
+                        // check for resp_oth
+                        if(in_array('Other', $value) || in_array('Others', $value)){
+                            $other_answer_string_value = $response["resp_oth_$question_number"];
+                            if($other_answer_string_value != ''){
+                                $other_answer_string = $other_answer_string_value;
+                            }
+                        }
 
                         $eqa = new EnrollmentQuestionAnswer();
                         $eqa->user_type = "student";
                         $eqa->student_id = $student_id;
                         $eqa->question_id = $question_number;
                         $eqa->answer = json_encode($value);
-                        // $eqa->is_other = $other_answer_string;
+                        $eqa->is_other = $other_answer_string;
                         $eqa->save();
                     }
                     // if(in_array('Other', $value) || in_array('Others', $value)){
@@ -101,16 +119,25 @@ trait EnrollmentTrait
                         // $eqa->is_other = $other_answer_string;
                         // $eqa->save();
                     //   }
-                } else{
+                } else {
                     $number = (int)preg_replace("/resp_/", "", $key );
-                    $other_answer_string = $response["resp_$question_number"];
-                    if($other_answer_string != ''){
+                    $answer_string = $response["resp_$question_number"];
+                    if($answer_string != ''){
+
+                        // check for resp_oth
+                        if((strpos($value, 'Other') !== false) || (strpos($value, 'Others') !== false)){
+                            $other_answer_string_value = $response["resp_oth_$question_number"];
+                            if($other_answer_string_value != ''){
+                                $other_answer_string = $other_answer_string_value;
+                            }
+                        }
+
                         $eqa = new EnrollmentQuestionAnswer();
                         $eqa->user_type = "student";
                         $eqa->student_id = $student_id;
                         $eqa->question_id = $question_number;
                         $eqa->answer = $value;
-                        // $eqa->is_other = $other_answer_string;
+                        $eqa->is_other = $other_answer_string;
                         $eqa->save();
                     }
 

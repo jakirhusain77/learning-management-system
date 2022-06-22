@@ -28,6 +28,14 @@ interface CourseCategoryRepositoryInterface
     ): Collection;
 
     /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchCourseCategoriesWithArray(
+        array $columns = ['id', 'category_name']
+    ): Collection;
+
+    /**
      * @return Collection
      */
     public function categoriesWithCourses(): Collection;

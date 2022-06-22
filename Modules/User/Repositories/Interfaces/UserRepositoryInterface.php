@@ -34,6 +34,14 @@ interface UserRepositoryInterface
     ): Collection;
 
     /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchUsersWithArray(
+        array $columns = ['id', 'first_name', 'last_name']
+    ): Collection;
+
+    /**
      * @param array $array
      * @param array $columns
      * @return \Illuminate\Database\Eloquent\Collection

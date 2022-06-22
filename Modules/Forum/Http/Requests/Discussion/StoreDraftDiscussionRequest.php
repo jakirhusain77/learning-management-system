@@ -10,8 +10,8 @@ class StoreDraftDiscussionRequest extends FormRequest
     {
         return [
             'title' => ['required', 'string', 'max:255'],
-            'body' => ['required'],
-            'category_id' => ['required']
+            'desc' => ['required'],
+            'category' => ['required']
         ];
     }
 

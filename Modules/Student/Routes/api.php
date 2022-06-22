@@ -13,6 +13,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             StudentController::class,
             'search'
         ])->name('students.search');
+        Route::get('/search/specific-students', [
+            StudentController::class,
+            'searchStudentsWithArray'
+        ])->name('students..specific.search');
         Route::get('/students/profile/{student}', [
             StudentController::class,
             'show_profile'

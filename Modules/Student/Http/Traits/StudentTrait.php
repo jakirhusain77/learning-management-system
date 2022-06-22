@@ -14,6 +14,8 @@ use Illuminate\Support\Str;
 use Maatwebsite\Excel\Excel;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\Enrollment\Entities\EnrollmentQuestion;
+use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
 use Modules\Package\Entities\Package;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
@@ -31,6 +33,14 @@ trait StudentTrait
     public function search(): JsonResponse
     {
         return apiResponse($this->studentRepo->searchStudents());
+    }
+
+    /**
+     * @return JsonResponse
+     */
+    public function searchStudentsWithArray(): JsonResponse
+    {
+        return apiResponse($this->studentRepo->searchStudentsWithArray());
     }
 
     /**
@@ -89,12 +99,15 @@ trait StudentTrait
      */
     public function show_enrollment_form_data(Student $student): JsonResponse
     {
-        $questions = $this->enrollmentQuestionRepo->allWithOutPagination();
-        return apiResponse([
-            'enrollment_form_data' => $questions->map(function ($question) use (
-                $student
-            ) {
-                return [
+        $data = EnrollmentQuestionAnswer::where('student_id', $student->id)->get();
+        
+        $question_answer = [];
+        // check if logged in user has data
+        if(count($data) > 0){
+            foreach($data as $value){
+                $question = EnrollmentQuestion::where('id', $value->question_id)->first();
+
+                $qstn = [
                     'question' => $question->question,
                     'answer' => $this->enrollmentQuestionAnswerRepo->specificStudentWithSpecificQuestion(
                         $student->id,
@@ -102,8 +115,29 @@ trait StudentTrait
                         ['is_other', 'answer']
                     )
                 ];
-            })
-        ]);
+                
+                array_push($question_answer, $qstn);
+            }
+        }
+        return apiResponse(([
+            'enrollment_form_data' => $question_answer
+        ]));
+
+        // $questions = $this->enrollmentQuestionRepo->allWithOutPagination();
+        // return apiResponse([
+        //     'enrollment_form_data' => $questions->map(function ($question) use (
+        //         $student
+        //     ) {
+        //         return [
+        //             'question' => $question->question,
+        //             'answer' => $this->enrollmentQuestionAnswerRepo->specificStudentWithSpecificQuestion(
+        //                 $student->id,
+        //                 $question->id,
+        //                 ['is_other', 'answer']
+        //             )
+        //         ];
+        //     })
+        // ]);
     }
 
     /**

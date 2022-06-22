@@ -53,37 +53,63 @@ class EnrollmentController extends Controller
         ]);
     }
 
-    public function search()
+    public function search_bootcamp()
     {
         $data = $this->enrollmentRepo->searchBootcamp();
         if (!is_null(request('except'))) {
             $rejected = $data->reject(function ($item) {
                 return $item['id'] == request('except');
             });
-            $result = $rejected->values()->all();
-            $final_result = [];
-            foreach($result as $res){
-                if($res->bootcamp_id != null || $res->bootcamp_name != null){
-                    array_push($final_result, [
-                        'id' => $res->id,
-                        'bootcamp_id' => $res->bootcamp_id,
-                        'bootcamp_name' => $res->bootcamp_name
-                    ]);
-                }
-            }
-            return apiResponse($final_result);
+
+            return apiResponse($rejected->values()->all());
         }
-        $final_result = [];
-        foreach($data as $res){
-            if($res->bootcamp_id != null || $res->bootcamp_name != null){
-                array_push($final_result, [
-                    'id' => $res->id,
-                    'bootcamp_id' => $res->bootcamp_id,
-                    'bootcamp_name' => $res->bootcamp_name
-                ]);
-            }
-        }
-        return apiResponse($final_result);
+
+        return apiResponse($data);
+        // if (!is_null(request('except'))) {
+        //     $rejected = $data->reject(function ($item) {
+        //         return $item['id'] == request('except');
+        //     });
+        //     $result = $rejected->values()->all();
+        //     $final_result = [];
+        //     foreach($result as $res){
+        //         if($res->bootcamp_id != null || $res->bootcamp_name != null){
+        //             array_push($final_result, [
+        //                 'id' => $res->id,
+        //                 'bootcamp_id' => $res->bootcamp_id,
+        //                 'bootcamp_name' => $res->bootcamp_name
+        //             ]);
+        //         }
+        //     }
+        //     return apiResponse($final_result);
+        // }
+        // $final_result = [];
+        // foreach($data as $res){
+        //     if($res->bootcamp_id != null || $res->bootcamp_name != null){
+        //         array_push($final_result, [
+        //             'id' => $res->id,
+        //             'bootcamp_id' => $res->bootcamp_id,
+        //             'bootcamp_name' => $res->bootcamp_name
+        //         ]);
+        //     }
+        // }
+        // return apiResponse($final_result);
+    }
+
+    
+    /**
+     * @return JsonResponse
+     */
+    public function searchBootcampWithArray(): JsonResponse
+    {
+        return apiResponse($this->enrollmentRepo->searchBootcampWithArray());
+    }
+
+    /**
+     * @return JsonResponse
+     */
+    public function searchEnrollmentsWithArray(): JsonResponse
+    {
+        return apiResponse($this->enrollmentRepo->searchEnrollmentsWithArray());
     }
 
     /**

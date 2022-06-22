@@ -70,6 +70,14 @@ interface StudentRepositoryInterface
     ): Collection;
 
     /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchStudentsWithArray(
+        array $columns = ['id', 'full_name']
+    ): Collection;
+
+    /**
      * @param array $ids
      * @return int
      */

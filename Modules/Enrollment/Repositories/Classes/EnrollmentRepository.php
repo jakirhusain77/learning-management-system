@@ -360,7 +360,52 @@ class EnrollmentRepository extends BaseRepository implements
                         );
                 })
             )
+            ->where('bootcamp_id', '!=', null)
+            ->where('bootcamp_name', '!=', null)
+            ->groupBy('bootcamp_id')
             ->limit(10)
+            ->get($columns);
+    }
+
+    
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchBootcampWithArray(
+        array $columns = ['id', 'bootcamp_id', 'bootcamp_name']
+    ): Collection {
+        return $this->model
+            ::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->whereIn(
+                    'bootcamp_id',
+                    request('search')
+                )
+            )
+            ->where('bootcamp_id', '!=', null)
+            ->where('bootcamp_name', '!=', null)
+            ->groupBy('bootcamp_id')
+            ->get($columns);
+    }
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchEnrollmentsWithArray(
+        array $columns = ['id', 'enrollment_code',]
+    ): Collection {
+        return $this->model
+            ::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->whereIn(
+                    'id',
+                    request('search')
+                )
+            )
             ->get($columns);
     }
 }

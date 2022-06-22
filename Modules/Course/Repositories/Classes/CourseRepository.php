@@ -38,6 +38,20 @@ class CourseRepository extends BaseRepository implements
         return $this->searchQuery($relations)->paginate($count, $columns);
     }
 
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @param int $count
+     * @return LengthAwarePaginator
+     */
+    public function bootcampCourse(
+        array $columns = ['*'],
+        array $relations = [],
+        int $count = 15
+    ): LengthAwarePaginator {
+        return $this->searchQueryBootcamp($relations)->paginate($count, $columns);
+    }
+
     private function searchQuery($relations)
     {
         return $this->model
@@ -76,6 +90,50 @@ class CourseRepository extends BaseRepository implements
                     request('course_category')
                 )
             )
+            ->where('course_type', Course::SIMPLE_COURSE)
+            ->with($relations)
+            ->latest();
+    }
+
+    private function searchQueryBootcamp($relations)
+    {
+        return $this->model
+            ::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function (
+                    Builder $query
+                ) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'course_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'category',
+                            'category_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->when(
+                !is_null(request('status')),
+                fn(Builder $builder) => $builder->where(
+                    'status',
+                    request('status')
+                )
+            )
+            ->when(
+                !is_null(request('course_category')),
+                fn(Builder $builder) => $builder->whereIn(
+                    'course_category_id',
+                    request('course_category')
+                )
+            )
+            ->where('course_type', Course::BOOTCAMP_COURSE)
             ->with($relations)
             ->latest();
     }
@@ -198,6 +256,16 @@ class CourseRepository extends BaseRepository implements
     public function total_course(array $relations = []): mixed
     {
         return $this->searchQuery($relations)
+            ->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_course_bootcamp(array $relations = []): mixed
+    {
+        return $this->searchQueryBootcamp($relations)
             ->count();
     }
 

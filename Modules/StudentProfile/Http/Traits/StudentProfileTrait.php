@@ -239,4 +239,36 @@ trait StudentProfileTrait
         return $res;
     }
 
+    public function getUserForEnrollApi()
+    {
+        $data = $this->studentProfileRepo->getProfile();
+        if(count($data) > 0){
+            $final_array = [];
+            $details = [];
+            foreach($data as $value){
+                $details = [
+                    'fullname' => $value->full_name,
+                    'id' => $value->id,
+                    'student_mobile' => $value->phone,
+                    'student_username' => $value->email
+                ];
+                // array_push($final_array, $details);
+            }
+            $res = [
+                'status' => 1,
+                'data' => $details,
+                'error'=> null
+            ];
+        }
+
+        if(count($data) <= 0){
+            $res = [
+                'status' => 1,
+                'data' => [],
+                'error'=> "Profile Not Found" 
+            ];
+        }
+        return $res;
+    }
+
 }

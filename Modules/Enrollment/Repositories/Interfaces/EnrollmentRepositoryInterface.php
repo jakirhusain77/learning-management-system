@@ -140,4 +140,20 @@ interface EnrollmentRepositoryInterface
     public function searchBootcamp(
         array $columns = ['id', 'bootcamp_id', 'bootcamp_name']
     ): Collection;
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchBootcampWithArray(
+        array $columns = ['bootcamp_id', 'bootcamp_name']
+    ): Collection;
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchEnrollmentsWithArray(
+        array $columns = ['id', 'enrollment_code']
+    ): Collection;
 }

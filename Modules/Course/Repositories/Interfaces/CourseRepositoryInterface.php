@@ -21,6 +21,18 @@ interface CourseRepositoryInterface
 
     /**
      * @param array $columns
+     * @param array $relations
+     * @param int $count
+     * @return LengthAwarePaginator
+     */
+    public function bootcampCourse(
+        array $columns = ['*'],
+        array $relations = [],
+        int $count = 15
+    ): LengthAwarePaginator;
+
+    /**
+     * @param array $columns
      * @return Collection
      */
     public function searchCourses(
@@ -81,5 +93,11 @@ interface CourseRepositoryInterface
      * @return mixed
      */
     public function total_assignment(array $relations = []): mixed;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_course_bootcamp(array $relations = []): mixed;
 
 }

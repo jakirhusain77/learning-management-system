@@ -15,7 +15,7 @@ Route::middleware(['auth:student', 'json.response'])
             'listSearchDiscussions'
         ])->name('forum.discussions.search');
 
-        Route::get('/forum/auto-complete-search', [
+        Route::post('/forum/auto-complete-search', [
             ForumController::class,
             'autoCompleteSearchDiscussions'
         ])->name('forum.auto-complete-search');
@@ -45,7 +45,7 @@ Route::middleware(['auth:student', 'json.response'])
             'showDiscussion'
         ])->name('forum.discussions.show');
 
-        Route::put('/forum/discussions/{id}', [
+        Route::post('/forum/discussions/update', [
             ForumController::class,
             'updateDiscussion'
         ])->name('forum.discussions.update');
@@ -60,7 +60,7 @@ Route::middleware(['auth:student', 'json.response'])
             'storeComment'
         ])->name('forum.discussions.comments.store');
 
-        Route::post('/forum/discussions/{id}/comments/drafts', [
+        Route::post('/forum/discussions/comments/drafts', [
             ForumController::class,
             'storeDraftComment'
         ])->name('forum.discussions.comments.drafts.store');
@@ -85,7 +85,7 @@ Route::middleware(['auth:student', 'json.response'])
             'listBookmarkedDiscussions'
         ])->name('forum.discussions.bookmarked.list');
 
-        Route::get('/forum/users/{id}/discussions', [
+        Route::get('/forum/user-discussions', [
             ForumController::class,
             'indexUserDiscussions'
         ])->name('forum.users.discussions.index');
@@ -115,7 +115,7 @@ Route::middleware(['auth:student', 'json.response'])
             'showCategory'
         ])->name('forum.categories.show');
 
-        Route::get('/forum/categories/{id}/sub', [
+        Route::get('/forum/categories/sub/{id}', [
             ForumController::class,
             'showSubCategories'
         ])->name('forum.categories.sub.index');
@@ -125,7 +125,7 @@ Route::middleware(['auth:student', 'json.response'])
             'indexDrafts'
         ])->name('forum.drafts.index');
 
-        Route::delete('/forum/drafts/{id}', [
+        Route::get('/forum/drafts/{id}', [
             ForumController::class,
             'removeDrafts'
         ])->name('forum.drafts.destroy');
@@ -138,7 +138,7 @@ Route::middleware(['auth:student', 'json.response'])
             ForumController::class,
             'showTag'
         ])->name('forum.tags.show');
-        Route::get('/forum/category_id/{category_name}', [
+        Route::post('/forum/category_id/get-by-name', [
             ForumController::class,
             'getIdOfCategoryByName'
         ])->name('forum.get_id_of_category_by_name');
@@ -158,7 +158,11 @@ Route::middleware(['auth:student', 'json.response'])
             ForumController::class,
             'match_tags'
         ])->name('forum.match_tags');
-        Route::post('/forum/discussion-by-tag/{discussion_id}', [
+        Route::get('/forum/get_tags_by_id/{discussion_id}', [
+            ForumController::class,
+            'getTagById'
+        ])->name('forum.getTagById');
+        Route::get('/forum/discussion-by-tag/{discussion_id}', [
             ForumController::class,
             'discussions'
         ])->name('forum.discussions_by_tag');

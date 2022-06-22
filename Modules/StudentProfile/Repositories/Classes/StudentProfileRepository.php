@@ -45,7 +45,7 @@ class StudentProfileRepository extends BaseRepository implements StudentProfileR
      * @return mixed
      */
     public function getProfile(
-        array $columns = ['full_name', 'reg_code', 'status', 'email', 'phone'],
+        array $columns = ['full_name', 'reg_code', 'status', 'email', 'phone', 'id'],
         array $relations = []
     ): mixed {
         return $this->model
