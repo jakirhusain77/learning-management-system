@@ -53,7 +53,7 @@ class EnrollmentController extends Controller
         ]);
     }
 
-    public function search()
+    public function search_bootcamp()
     {
         $data = $this->enrollmentRepo->searchBootcamp();
         if (!is_null(request('except'))) {

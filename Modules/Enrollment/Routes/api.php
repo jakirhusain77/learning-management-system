@@ -37,7 +37,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::apiResource('enrollments', 'EnrollmentController');
         Route::get('/search/bootcamp', [
             EnrollmentController::class,
-            'search'
+            'search_bootcamp'
         ])->name('enrollments.getBootcamp');
         Route::get('/search/specific-bootcamp', [
             EnrollmentController::class,
