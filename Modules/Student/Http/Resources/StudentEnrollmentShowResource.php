@@ -37,7 +37,7 @@ class StudentEnrollmentShowResource extends JsonResource
             'course' => [
                 'id' => $this->course->id,
                 'course_name' => $this->course->course_name,
-                'image' =>
+                'image' => $this->course->image_path ? $this->course->image_path :
                     'https://images.unsplash.com/photo-1452421822248-d4c2b47f0c81?crop=entropy&cs=tinysrgb&fm=jpg&ixlib=rb-1.2.1&q=80&raw_url=true&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1374'
             ],
             'package' => $this->package?->only('id', 'name'),

@@ -189,6 +189,7 @@ trait StudentTrait
                 return [
                     'package_name' => $enrollment->package->name,
                     'package_id' => $enrollment->package->id,
+                    'package_img' => $enrollment->package->image_path,
                     'package_assign_date' => $enrollment->created_at
                 ];
             })
