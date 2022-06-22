@@ -79,19 +79,37 @@ trait EnrollmentCSVReportTrait
         try {
             $import->import($request->file('file'));
 
+            
+            
             $user = auth()->user();
             $file = $request->file('file');
-            $name = $file->getClientOriginalName();
-            $ext = $file->getClientOriginalExtension();
-
+            $fileName = $user->first_name."_".rand(10000, 50000) . '_' . time() . '.' . $file->extension();
+            $type = $file->getClientMimeType();
+            $size = $file->getSize();
+            
+            $file->storeAs('uploads/enrollment_csv_report/', $fileName, 'public');
+            
+            // $data['client_name'] = $file->getClientOriginalName();
+            // $data['file_ext'] = $file->getClientOriginalExtension();
+            // $data['file_name'] = $fileName;
+            // $data['file_path'] = asset('storage/uploads/student/cv/');
+            // $data['file_size'] = $file->getSize();
+            // $data['file_type'] = $file->getClientMimeType();
+            // $data['full_path'] = asset(
+            //     'storage/uploads/student/cv/' . $fileName
+            // );
+            // $data['orig_name'] = $file->getClientOriginalName();
+            
+            // $data['raw_name'] = $fileName;
+            
             $import = EnrollmentCSVReport::create([
                 'user_id' => $user->id,
-                'file_name' => $user->first_name."_".time().".".$ext
+                'file_name' => $fileName
             ]);
 
-            $file_import = $import->addMediaFromRequest('file')
-                    ->usingFileName($import['file_name'])
-                    ->toMediaCollection('enrollment_csv_report');
+            // $file_import = $import->addMediaFromRequest('file')
+            //         ->usingFileName($import['file_name'])
+            //         ->toMediaCollection('enrollment_csv_report');
         } catch (ValidationException $e) {
             return $e->failures();
         }
