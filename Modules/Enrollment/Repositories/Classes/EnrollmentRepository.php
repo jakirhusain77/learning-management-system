@@ -360,6 +360,9 @@ class EnrollmentRepository extends BaseRepository implements
                         );
                 })
             )
+            ->where('bootcamp_id', '!=', null)
+            ->where('bootcamp_name', '!=', null)
+            ->groupBy('bootcamp_id')
             ->limit(10)
             ->get($columns);
     }
