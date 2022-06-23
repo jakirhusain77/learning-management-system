@@ -384,4 +384,22 @@ NotificationRepositoryInterface
             ->count();
     }
 
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchCategoriesWithArray(
+        array $columns = ['id', 'title', 'colour']
+    ): Collection {
+        return NotificationCategory::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->whereIn(
+                    'id',
+                    request('search')
+                )
+            )
+            ->get($columns);
+    }
+
 }
