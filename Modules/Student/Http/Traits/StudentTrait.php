@@ -368,7 +368,7 @@ trait StudentTrait
     {
         $ans = Result::query()
                 ->when(!is_null(request('search')), function (Builder $query) {
-                    $query->whereRelation('studentAssignments',fn(Builder $query) => $query->where(
+                    $query->whereRelation('student_assignment',fn(Builder $query) => $query->where(
                         fn(Builder $builder) => $builder
                             ->whereRelation(
                                 'assignment',
