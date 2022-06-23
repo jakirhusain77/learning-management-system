@@ -33,8 +33,8 @@ class NotificationCommentsResource extends JsonResource
             // 'count' => app(StudentMyCoursesController::class)->getCount($this->package->id,$this->course->id)
 
 
-            'admin_id' => $this->user->id,
-            'admin_name' => $this->user->full_name,
+            'admin_id' => $this->user?->id,
+            'admin_name' => $this->user?->full_name,
             'student_id' => $this->student?->id,
             'student_name' => $this->student?->full_name,
             'sub_comments' => app(StudentNotificationsController::class)->getSubComments($this->notification_id, $this->id),            

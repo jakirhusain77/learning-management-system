@@ -9,6 +9,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Database\Eloquent\Model;
 use Modules\Notification\Entities\Notification;
 use Modules\Notification\Entities\NotificationCategory;
+use Modules\Notification\Entities\NotificationComment;
 use Modules\Notification\Entities\NotificationTag;
 use Modules\Notification\Entities\NotificationTags;
 use Modules\Notification\Repositories\Interfaces\NotificationRepositoryInterface;
@@ -400,6 +401,27 @@ NotificationRepositoryInterface
                 )
             )
             ->get($columns);
+    }
+
+    public function comment_get(
+        $notification_id,
+        $parent_id = null,
+        array $columns = ['*'],
+        array $relations = []
+    ) : mixed
+    {
+        return NotificationComment::query()
+                ->when(
+                    !is_null($parent_id),
+                    fn(Builder $builder) => $builder->where('parent_id',$parent_id)
+                )
+                ->when(
+                    is_null($parent_id),
+                    fn(Builder $builder) => $builder->where('parent_id',null)
+                )
+                ->where('notification_id', $notification_id)
+                ->where('deleted_at',null)
+                ->get();
     }
 
 }
