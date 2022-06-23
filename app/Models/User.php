@@ -207,8 +207,6 @@ class User extends Authenticatable
         return LogOptions::defaults();
     }
 
-    protected static $recordEvents = ['created', 'updated'];
-
     // customizing the log name
     protected static $logName = 'user';
 
