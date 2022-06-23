@@ -76,4 +76,12 @@ interface NotificationRepositoryInterface
      */
     public function total_sent_notification(array $relations = []): mixed;
 
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchCategoriesWithArray(
+        array $columns = ['id', 'title', 'colour']
+    ): Collection;
+
 }

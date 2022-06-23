@@ -34,6 +34,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             NotificationController::class,
             'search_category'
         ])->name('notification.search.category');
+        Route::get('/search/specific-categories', [
+            NotificationController::class,
+            'searchCategoriesWithArray'
+        ])->name('notification.specific.search-category');
         Route::get('/notification/tags', [
             NotificationController::class,
             'tags'

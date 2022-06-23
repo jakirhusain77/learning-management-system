@@ -254,4 +254,12 @@ trait NotificationTrait{
         }
         return apiResponse($data);
     }
+
+    /**
+     * @return JsonResponse
+     */
+    public function searchCategoriesWithArray(): JsonResponse
+    {
+        return apiResponse($this->notificationRepo->searchCategoriesWithArray());
+    }
 }
