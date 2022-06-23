@@ -97,7 +97,9 @@ class ResultController extends Controller
         }
 
         $this->resultRepo->update($result->id, [
-            'feedback_file' => $path ?? null,
+            'feedback_file' => $path ? asset(
+                $path
+                ) : null,
             'feedback_file_original_name' => $originalFileName ?? null,
             'waive_marks' => $request['waive_marks'] ? 3 : null,
             'feedback_link' => $request['feedback_link'] ?? null
