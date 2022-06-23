@@ -53,6 +53,10 @@ return [
             'transport' => 'mailgun',
         ],
 
+        'pepipost' => [
+            'transport' => 'pepipost',
+        ],
+
         'postmark' => [
             'transport' => 'postmark',
         ],
