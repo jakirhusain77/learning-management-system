@@ -32,11 +32,12 @@ trait UserTrait
      * @param $id
      * @return JsonResponse
      */
-    public function activity($id): JsonResponse
+    public function activity($id): mixed
     {
         if (!$this->userRepository->findById($id)) {
             return apiResponse([], 'User Not Found', 'error', 404);
         }
+        return $this->logListOfAuthUser(['id', 'description', 'causer_id'], $id); 
         return apiResponse(
             $this->logListOfAuthUser(['id', 'description', 'causer_id'], $id)
         );
