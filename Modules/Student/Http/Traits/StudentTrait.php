@@ -672,7 +672,6 @@ trait StudentTrait
 
             $forumAthenicate = vanilla_authenticate($student['email'],uniqid(), $student['full_name']);
 
-
             if ($forumAthenicate) {
                 $msg = 'Forum success login';
             } else {
