@@ -320,17 +320,77 @@ trait StudentTrait
 
     public function course_package_meta($enrollment)
     {
+        // check if batch null
+        if($enrollment->batch != null){
+            $batch = [
+                'id' => $enrollment->batch->id,
+                'name' => $enrollment->batch->batch_date
+            ];
+        } else{
+            $batch = null;
+        }
+        // check if package null
+        if($enrollment->package != null){
+            $package = [
+                'id' => $enrollment->package->id,
+                'name' => $enrollment->package->name
+            ];
+        } else{
+            $package = null;
+        }
+        // check if bootcamp null
+        if($enrollment->bootcamp_id != null && $enrollment->bootcamp_name != null){
+            $bootcamp = [
+                'bootcamp_id' => $enrollment->bootcamp_id,
+                'bootcamp_name' => $enrollment->bootcamp_name
+            ];
+        } else{
+            $bootcamp = null;
+        }
         $res = [
             'course' => [
                 'id' => $enrollment->course->id,
                 'name' => $enrollment->course->course_name
             ],
-            'package' => [
-                'id' => $enrollment->package->id ?? null,
-                'name' => $enrollment->package->name ?? null
-            ]
+            'package' => $package,
+            'batch' => $batch,
+            'bootcamp' => $bootcamp,
+            'total_assignments' => $this->showStudentEnrollmentAssignmentsCount($enrollment),
+            'total_submitted' => '',
+            'total_results' => ''
         ];
         return $res;
+    }
+
+    private function showStudentEnrollmentAssignmentsCount(
+        Enrollment $enrollment
+    ): mixed {
+        $ans = StudentEnrollmentAssignmentResource::collection(
+            $enrollment
+                ->studentAssignments()
+                ->when(!is_null(request('search')), function (Builder $query) {
+                    $query->where(
+                        fn(Builder $builder) => $builder
+                            ->whereRelation(
+                                'assignment',
+                                'assignment_code',
+                                'LIKE',
+                                '%' . request('search') . '%'
+                            )
+                            ->orWhereHas(
+                                'assignment',
+                                fn(Builder $builder) => $builder->whereRelation(
+                                    'topic',
+                                    'title',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                )
+                            )
+                    );
+                })
+                ->get()
+        );
+        return count($ans);
     }
 
     /**
