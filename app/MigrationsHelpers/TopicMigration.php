@@ -1,18 +1,29 @@
 <?php
+
 namespace App\MigrationsHelpers;
 
 use DB;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\Log;
 use Modules\Topic\Entities\Topic;
 
-class TopicMigration {
-
+class TopicMigration
+{
     public function migrate()
     {
-        foreach (DB::connection('staging')->table('tbl_topic_master')->orderBy('id')->cursor() as $topic) {
+        foreach (
+            DB::connection('staging')
+                ->table('tbl_topic_master')
+                ->orderBy('id')
+                ->cursor()
+            as $topic
+        ) {
             try {
                 $this->createTopic($topic);
+                $topic = null;
             } catch (QueryException $e) {
                 Log::channel('live-data-migration')->info($e->getMessage());
+                unset($e);
             }
         }
     }
@@ -28,5 +39,4 @@ class TopicMigration {
             'updated_at' => $topic->modified_date
         ]);
     }
-
 }
