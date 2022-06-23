@@ -27,14 +27,11 @@ use Modules\ProjectManagement\Entities\ProjectTaskStudentFiles;
 use Modules\Result\Entities\Result;
 use Modules\Student\Database\factories\StudentFactory;
 use Modules\StudentAssignment\Entities\StudentAssignment;
-use Spatie\Activitylog\LogOptions;
-use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Tags\HasTags;
 
 class Student extends Authenticatable
 {
     use HasFactory, HasApiTokens, HasTags, Notifiable;
-    use LogsActivity;
 
     public const PENDING = 0;
     public const DISABLED = 2;
@@ -212,23 +209,6 @@ class Student extends Authenticatable
     public function studentResultVideoMapping(): HasMany
     {
         return $this->hasMany(StudentResultVideoMapping::class, 'student_id');
-    }
-
-    // activity log
-
-    public function getActivitylogOptions(): LogOptions
-    {
-        return LogOptions::defaults();
-    }
-
-    protected static $recordEvents = ['created', 'updated'];
-
-    // customizing the log name
-    protected static $logName = 'user';
-
-    public function getDescriptionForEvent(string $eventName) : string
-    {
-        return "Logged In Successfully";
     }
 
 }
