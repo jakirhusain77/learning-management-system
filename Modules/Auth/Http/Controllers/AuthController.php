@@ -37,7 +37,7 @@ class AuthController extends Controller
             ->tap(function(Activity $activity) use($user){
                 $activity->causer_id = $user->id;
             })
-            ->log('logged_in');
+            ->log('log in');
 
         return $this->apiResponse(
             data: [
@@ -65,7 +65,7 @@ class AuthController extends Controller
             ->tap(function(Activity $activity){
                 $activity->causer_id = auth()->user()->id;
             })
-            ->log('logged_out');
+            ->log('log out');
         auth()
             ->user()
             ->tokens()
