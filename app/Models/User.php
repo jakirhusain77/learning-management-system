@@ -25,10 +25,12 @@ use Modules\Result\Entities\Result;
 use Modules\Topic\Entities\Topic;
 use Modules\User\Entities\UserJobRoleMapping;
 use Spatie\Permission\Traits\HasRoles;
+use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Activitylog\LogOptions;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable, HasRoles, SoftDeletes;
+    use HasApiTokens, HasFactory, Notifiable, HasRoles, SoftDeletes, LogsActivity;
 
     public const USER_BLOCKED = 2;
     public const USER_PENDING = 3;
@@ -196,5 +198,22 @@ class User extends Authenticatable
     public function studentResultVideoMapping(): HasMany
     {
         return $this->hasMany(StudentResultVideoMapping::class, 'evaluator_id');
+    }
+
+    // activity log
+
+    public function getActivitylogOptions(): LogOptions
+    {
+        return LogOptions::defaults();
+    }
+
+    protected static $recordEvents = ['created', 'updated'];
+
+    // customizing the log name
+    protected static $logName = 'user';
+
+    public function getDescriptionForEvent(string $eventName) : string
+    {
+        return "Logged In Successfully";
     }
 }
