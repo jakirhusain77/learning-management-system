@@ -29,7 +29,7 @@ class UserResource extends JsonResource
                 'Y-m-d h:i:s a', 
                 strtotime($this->created_at)
             ),
-            'user' => $this->user->only('id', 'full_name')
+            'user' => $this->user?->only('id', 'full_name')
         ];
     }
 }

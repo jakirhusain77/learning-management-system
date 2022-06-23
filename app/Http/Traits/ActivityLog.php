@@ -30,4 +30,15 @@ trait ActivityLog
                 ->paginate(15, $columns)
         );
     }
+
+    public function logListOfUser($columns = ['*'], $id)
+    {
+        $date = request('historical_date') ?? date('Y-m-d');
+        return ActivityResponse::collection(
+            Activity::query()
+                ->where('causer_id', '=', $userId ?? auth()->user()->id)
+                ->whereDate('created_at', '=', $date)
+                ->paginate(15, $columns)
+        );
+    }
 }
