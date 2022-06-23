@@ -18,9 +18,13 @@ class ActivityResponse extends JsonResource
      */
     public function toArray($request)
     {
-        return Arr::except(parent::toArray($request), [
-            'created_at',
-            'updated_at'
-        ]);
+        return [
+            $this->merge(
+                Arr::except(parent::toArray($request), [
+                    'updated_at'
+                ])
+            ),
+            // 'created_at' => date('Y-m-d H:i:s', strtotime($this->created_at))
+        ];
     }
 }
