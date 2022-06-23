@@ -494,4 +494,41 @@ trait StudentTrait
             $student->tags()->sync($tagIds->all());
         }
     }
+
+    public function loginAsStudent($student_id)
+    {
+        $student = Student::query()
+        ->where('id', $student_id)
+        ->first();
+        // return $student;
+
+        if (!$student) {
+            $res = [
+                'status' => 0,
+                'message' => 'Invalid Login Credentials'
+            ];
+        } else {
+
+            $forumAthenicate = vanilla_authenticate($student['email'],uniqid(), $student['full_name']);
+
+
+            if ($forumAthenicate) {
+                $msg = 'Forum success login';
+            } else {
+                $msg = 'Forum noy success login';
+            }
+
+            $res = [
+                "message" => "User logged in successful",
+                "status" => 1,
+                "token" => $student->createToken($student['full_name'])->plainTextToken,
+                "userInfo" => array(
+                    "email" => $student['email'],
+                    "name" => $student['full_name']
+                ),
+            ];
+        }
+
+        return $res;
+    }
 }

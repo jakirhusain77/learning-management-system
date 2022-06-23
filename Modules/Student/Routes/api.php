@@ -67,4 +67,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             StudentController::class,
             'studentsDashboardData'
         ])->name('students.dashboard.list');
+
+        Route::get('students/login-from-admin/{student_id}', [
+            StudentController::class,
+            'loginAsStudent'
+        ])->name('students.login-from-admin');
     });
