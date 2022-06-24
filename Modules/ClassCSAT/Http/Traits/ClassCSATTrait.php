@@ -116,19 +116,19 @@ trait ClassCSATTrait{
                 }
             }
             if($i==1){
-                $color = "color:#fa586c";
+                $color = "color:#ef7a88";
             }
             if($i==2){
-                $color = "color:#f9909f";
+                $color = "color:#ef7a88";
             }
             if($i==3){
-                $color = "color:#fbcb69";
+                $color = "color:#efd47b";
             }
             if($i==4){
-                $color = "color:#76d4a2";
+                $color = "color:#78e3a4";
             }
             if($i==5){
-                $color = "color:#12b95c";
+                $color = "color:#78e3a4";
             }
             
             array_push($allData, [$i, $val,$color]); // main array generating from here

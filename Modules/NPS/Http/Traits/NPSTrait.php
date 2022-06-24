@@ -213,37 +213,37 @@ trait NPSTrait
                 }
             }
             if($i==0){
-                $color = "color:#f5685a";
+                $color = "color:#ef7a88";
             }
             if($i==1){
-                $color = "color:#f5685a";
+                $color = "color:#ef7a88";
             }
             if($i==2){
-                $color = "color:#f5685a";
+                $color = "color:#ef7a88";
             }
             if($i==3){
-                $color = "color:#f5685a";
+                $color = "color:#ef7a88";
             }
             if($i==4){
-                $color = "color:#f5685a";
+                $color = "color:#ef7a88";
             }
             if($i==5){
-                $color = "color:#f5685a";
+                $color = "color:#ef7a88";
             }
             if($i==6){
-                $color = "color:#f5685a";
+                $color = "color:#ef7a88";
             }
             if($i==7){
-                $color = "color:#ffca2b";
+                $color = "color:#efd47b";
             }
             if($i==8){
-                $color = "color:#ffca2b";
+                $color = "color:#efd47b";
             }
             if($i==9){
-                $color = "color:#bec338";
+                $color = "color:#78e3a4";
             }
             if($i==10){
-                $color = "color:#bec338";
+                $color = "color:#78e3a4";
             }
 
             array_push($allData, [$i, $val, $color]); // main array generating from here

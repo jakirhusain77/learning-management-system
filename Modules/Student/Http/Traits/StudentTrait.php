@@ -152,10 +152,10 @@ trait StudentTrait
             'enrollments' => StudentEnrollmentShowResource::collection(
                 $this->studentSimpleEnrollment($student)
             ),
-            'packages' => $this->studentPackageEnrollmentPackageNames($student),
-            'bootcamps' => $this->studentBootcampsEnrollmentBootcampNames(
+            'packages' => [$this->studentPackageEnrollmentPackageNames($student)],
+            'bootcamps' => [$this->studentBootcampsEnrollmentBootcampNames(
                 $student
-            )
+            )]
         ]);
     }
 
