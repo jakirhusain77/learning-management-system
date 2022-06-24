@@ -65,6 +65,7 @@ class ProjectRepository extends BaseRepository implements
                     '%' . request('search') . '%'
                 )
             )
+            ->where('status', Project::STATUS_ACTIVE)
             ->with($relations)
             ->latest();
     }
