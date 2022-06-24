@@ -193,6 +193,7 @@ trait NotificationTrait{
             array_push($final_result, [
                 'id' => $notification->id,
                 'title' => $notification->title,
+                'content' => $notification->content,
                 'category_id' => $notification->category_id,
                 'scheduled_time' => $notification->scheduled_time,
                 'sent_at' => $notification->sent_at,
