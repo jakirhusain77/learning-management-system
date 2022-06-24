@@ -70,7 +70,13 @@ class EnrollmentImport implements
                     $row['email']
                 )
             ) {
-                $enrollment = $this->createCourseEnrollment($row, $student);
+                 // check if same course, batch exist for same student
+                $check = Enrollment::where('course_id', $row['course'])->where('batch_id', $row['batch'])->where('student_id', $student->id)->first();
+                if($check){
+                    // return apiResponse('', 'This Student Is Already Enrolled with same batch for this course, Please try with another batch');
+                } else{
+                    $enrollment = $this->createCourseEnrollment($row, $student);
+                }
             } else {
                 $password = Str::random(8);
 
