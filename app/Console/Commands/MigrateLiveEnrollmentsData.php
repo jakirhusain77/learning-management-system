@@ -10,8 +10,14 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Log;
 use Modules\Assignment\Entities\Assignment;
+use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
+use Modules\AssignmentCSAT\Entities\AssignmentCSATFormReasonsMapping;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Http\Controllers\EnrollmentController;
+use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
+use Modules\EvaluatorCSAT\Entities\EvaluatorCSATFormReasonMaping;
+use Modules\NPS\Entities\NPSForm;
+use Modules\NPS\Entities\NPSFormReasonMaping;
 use Modules\Result\Entities\Result;
 use Modules\Result\Entities\ResultExerciseScore;
 use Modules\StudentAssignment\Entities\FirstAssignmentSendLog;
@@ -44,16 +50,19 @@ class MigrateLiveEnrollmentsData extends Command
         parent::__construct();
     }
 
-    public function displayMemoryUses( $title ){
-
+    public function displayMemoryUses($title): void
+    {
         $size = memory_get_usage(true);
-        $unit =array('b','kb','mb','gb','tb','pb');
-        $result =  @round($size/pow(1024,($i=floor(log($size,1024)))),2).' '.$unit[$i];
-        $this->info( 'Memory Uses: ' .$title .' : '.$result);
-        unset($size,$unit,$result,$i , $title);
+        $unit = ['b', 'kb', 'mb', 'gb', 'tb', 'pb'];
+        $result =
+            @round($size / 1024 ** ($i = floor(log($size, 1024))), 2) .
+            ' ' .
+            $unit[$i];
+        $this->info('Memory Uses: ' . $title . ' : ' . $result);
+        unset($size, $unit, $result, $i, $title);
     }
 
-    public function cleanUpMemory()
+    public function cleanUpMemory(): void
     {
         gc_collect_cycles();
     }
@@ -65,7 +74,7 @@ class MigrateLiveEnrollmentsData extends Command
      */
     public function handle()
     {
-        // $this->localDBClean();
+        //        $this->localDBClean();
 
         DB::disableQueryLog();
         DB::connection('staging')->disableQueryLog();
@@ -77,55 +86,92 @@ class MigrateLiveEnrollmentsData extends Command
         // $this->PackageEnrollmentsMigrations();
 
         // First Assignment Send Log Migrations
-         $this->firstAssignmentSendLogMigrations();
+        //        $this->firstAssignmentSendLogMigrations();
 
         return 0;
     }
 
-    public function localDBClean()
+    public function localDBClean(): void
     {
-        // DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-        
-        // DB::table('assignments')->truncate();
-        // DB::table('results')->truncate();
-        // DB::table('result_exercise_scores')->truncate();
-        // DB::table('student_assignments')->truncate();
+        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
 
-        // DB::statement('SET FOREIGN_KEY_CHECKS=1;');  
-        // $this->info( 'Memory Uses After Trancate: ');
+        DB::table('enrollments')->truncate();
+        DB::table('assignments')->truncate();
+        DB::table('results')->truncate();
+        DB::table('result_exercise_scores')->truncate();
+        DB::table('student_assignments')->truncate();
+        DB::table('nps_form')->truncate();
+
+        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        $this->info('Memory Uses After Trancate: ');
     }
 
     private function enrollmentsMigrations(): void
     {
         $this->alert('Enrollments migration Started ');
 
-        // $enrollments = DB::connection('staging')
-        //     ->table('tbl_student_course_batch')
-        //     ->whereNull('pkg_id')
-        //     ->orderBy('id')
-        //     ->cursor();
-        $this->displayMemoryUses( "Starting Migration" );
+        $this->displayMemoryUses('Starting Migration');
         $lastEnrollmentId = 0;
-        $lastEnrollment = Enrollment::orderBy('id','desc')->first();
-        if(!is_null($lastEnrollment)){
+        $lastEnrollment = Enrollment::query()
+            ->orderBy('id', 'desc')
+            ->first();
+        if (!is_null($lastEnrollment)) {
             $lastEnrollmentId = $lastEnrollment->id;
         }
 
-        foreach (DB::connection('staging')
-            ->table('tbl_student_course_batch')
-            ->whereNull('pkg_id')
-            ->where('id' , ">" ,$lastEnrollmentId)
-            ->orderBy('id')
-            ->take(500)
-            ->cursor() as $enrollment) {
+        foreach (
+            DB::connection('staging')
+                ->table('tbl_student_course_batch')
+                ->whereNull('pkg_id')
+                ->where('id', '>', $lastEnrollmentId)
+                ->orderBy('id')
+                ->take(500)
+                ->cursor()
+            as $enrollment
+        ) {
             try {
                 $newEnrollment = $this->getNewEnrollment($enrollment);
+
+                $npsData = DB::connection('staging')
+                    ->table('tbl_nps_form')
+                    ->where('enrollment_id', '=', $enrollment->id)
+                    ->cursor();
+                if ($npsData) {
+                    foreach ($npsData as $nps) {
+                        $newNpsId = NPSForm::query()->insertGetId([
+                            'id' => $nps->id,
+                            'student_id' => $nps->student_id,
+                            'enrollment_id' => $nps->enrollment_id,
+                            'course_id' => $nps->course_id,
+                            'batch_id' => $nps->batch_id,
+                            'survey_type' => $nps->survey_type,
+                            'rating' => $nps->rating,
+                            'reason' => $nps->reason,
+                            'experience' => $nps->experience,
+                            'suggestions' => $nps->suggestions,
+                            'created_at' => $nps->created_at
+                        ]);
+
+                        $npsReasonMappings = DB::connection('staging')
+                            ->table('tbl_nps_form_reason_maping')
+                            ->where('nps_id', '=', $newNpsId)
+                            ->cursor();
+                        if ($npsReasonMappings) {
+                            foreach ($npsReasonMappings as $mapping) {
+                                NPSFormReasonMaping::query()->insert([
+                                    'id' => $mapping->id,
+                                    'nps_id' => $mapping->nps_id,
+                                    'reason_id' => $mapping->reason_id
+                                ]);
+                            }
+                        }
+                    }
+                }
 
                 $studentAssignments = DB::connection('staging')
                     ->table('tbl_student_course_batch_assignement')
                     ->where('student_course_batch_id', '=', $enrollment->id)
                     ->cursor();
-
                 if ($studentAssignments) {
                     foreach ($studentAssignments as $studentAssignment) {
                         $assignmentLibrary = Assignment::query()->insertGetId([
@@ -155,7 +201,7 @@ class MigrateLiveEnrollmentsData extends Command
                             'updated_at' => $studentAssignment->modified_date
                         ]);
 
-                        StudentAssignment::query()->create([
+                        StudentAssignment::query()->insert([
                             'id' => $studentAssignment->id,
                             'enrollment_id' => $enrollment->id,
                             'assignment_id' => $assignmentLibrary,
@@ -179,6 +225,55 @@ class MigrateLiveEnrollmentsData extends Command
                             'updated_at' => $studentAssignment->modified_date
                         ]);
 
+                        $assignmentCSAT = DB::connection('staging')
+                            ->table('tbl_csat_form')
+                            ->where(
+                                'assignment_id',
+                                '=',
+                                $studentAssignment->id
+                            )
+                            ->cursor();
+                        if ($assignmentCSAT) {
+                            foreach ($assignmentCSAT as $csat) {
+                                $newCSATId = AssignmentCSATForm::query()->insertGetId(
+                                    [
+                                        'id' => $csat->id,
+                                        'student_id' => $csat->student_id,
+                                        'enrollment_id' => $csat->enrollment_id,
+                                        'assignment_id' => $csat->assignment_id,
+                                        'course_id' => $csat->course_id,
+                                        'batch_id' => $csat->batch_id,
+                                        'package_id' => $csat->package_id,
+                                        'rating' => $csat->rating,
+                                        'comment' => $csat->comment,
+                                        'created_at' => $csat->created_at
+                                    ]
+                                );
+
+                                $assignmentCSATReasonMappings = DB::connection(
+                                    'staging'
+                                )
+                                    ->table('tbl_csat_form_reason_maping')
+                                    ->where('csat_id', '=', $newCSATId)
+                                    ->cursor();
+                                if ($assignmentCSATReasonMappings) {
+                                    foreach (
+                                        $assignmentCSATReasonMappings
+                                        as $mapping
+                                    ) {
+                                        AssignmentCSATFormReasonsMapping::query()->insert(
+                                            [
+                                                'id' => $mapping->id,
+                                                'csat_id' => $mapping->csat_id,
+                                                'reason_id' =>
+                                                    $mapping->reason_id
+                                            ]
+                                        );
+                                    }
+                                }
+                            }
+                        }
+
                         $results = DB::connection('staging')
                             ->table('tbl_results')
                             ->where('assign_id', '=', $studentAssignment->id)
@@ -187,6 +282,57 @@ class MigrateLiveEnrollmentsData extends Command
                         if ($results) {
                             foreach ($results as $result) {
                                 $this->createResult($result, $newEnrollment);
+
+                                $evaluatorCSAT = DB::connection('staging')
+                                    ->table('tbl_evaluator_csat_form')
+                                    ->where('result_id', '=', $result->id)
+                                    ->cursor();
+                                if ($evaluatorCSAT) {
+                                    foreach ($evaluatorCSAT as $csat) {
+                                        $newCSATId = EvaluatorCSATForm::query()->insertGetId(
+                                            [
+                                                'id' => $csat->id,
+                                                'student_id' =>
+                                                    $csat->student_id,
+                                                'result_id' => $csat->result_id,
+                                                'evaluator_id' =>
+                                                    $csat->evaluator_id,
+                                                'rating' => $csat->rating,
+                                                'other_option' =>
+                                                    $csat->other_option,
+                                                'comment' => $csat->comment,
+                                                'status' => $csat->status,
+                                                'created_at' =>
+                                                    $csat->created_at
+                                            ]
+                                        );
+
+                                        $evaluatorCSATReasonMappings = DB::connection(
+                                            'staging'
+                                        )
+                                            ->table(
+                                                'tbl_evaluator_csat_form_reason_maping'
+                                            )
+                                            ->where('csat_id', '=', $newCSATId)
+                                            ->cursor();
+                                        if ($evaluatorCSATReasonMappings) {
+                                            foreach (
+                                                $evaluatorCSATReasonMappings
+                                                as $mapping
+                                            ) {
+                                                EvaluatorCSATFormReasonMaping::query()->insert(
+                                                    [
+                                                        'id' => $mapping->id,
+                                                        'csat_id' =>
+                                                            $mapping->csat_id,
+                                                        'reason_id' =>
+                                                            $mapping->reason_id
+                                                    ]
+                                                );
+                                            }
+                                        }
+                                    }
+                                }
 
                                 $resultScores = DB::connection('staging')
                                     ->table('tbl_result_exercise_scores')
@@ -223,19 +369,15 @@ class MigrateLiveEnrollmentsData extends Command
                                         unset($score);
                                     }
                                 }
-                                unset($resultScores);
-                                unset($result);
+                                unset($resultScores, $result);
                             }
                         }
-                        unset($studentAssignment);
-                        unset($assignmentLibrary);
-                        unset($results);
+                        unset($studentAssignment, $assignmentLibrary, $results);
                     }
                 }
-               unset($newEnrollment);
-               unset($studentAssignments); 
+                unset($newEnrollment, $studentAssignments);
 
-               $this->displayMemoryUses( "In Loop" );
+                $this->displayMemoryUses('In Loop');
             } catch (QueryException $e) {
                 //$this->error($e->getMessage());
                 Log::channel('live-data-migration')->info($e->getMessage());
@@ -448,6 +590,7 @@ class MigrateLiveEnrollmentsData extends Command
         if ($status === 'A') {
             return Assignment::STATUS_ACTIVE;
         }
+
         return Assignment::STATUS_DEACTIVE;
     }
 
@@ -470,6 +613,7 @@ class MigrateLiveEnrollmentsData extends Command
         if ($status === 'D') {
             return StudentAssignment::STATUS_DEACTIVE;
         }
+
         return StudentAssignment::STATUS_PENDING;
     }
 
@@ -482,6 +626,7 @@ class MigrateLiveEnrollmentsData extends Command
         if (isset($status)) {
             return $status === 'Y';
         }
+
         return false;
     }
 
@@ -497,6 +642,7 @@ class MigrateLiveEnrollmentsData extends Command
         if ($status === 'P') {
             return Result::PENDING;
         }
+
         return Result::DEACTIVE;
     }
 
@@ -510,6 +656,7 @@ class MigrateLiveEnrollmentsData extends Command
             if ($status === 'Sent') {
                 return Result::EMAIL_SENT;
             }
+
             return Result::EMAIL_NOT_SENT;
         }
 
@@ -525,6 +672,7 @@ class MigrateLiveEnrollmentsData extends Command
         if ($status === 'A') {
             return Enrollment::ACTIVE;
         }
+
         return Enrollment::PENDING;
     }
 
@@ -538,8 +686,10 @@ class MigrateLiveEnrollmentsData extends Command
             if ($certified === 'Y') {
                 return Enrollment::CERTIFIED;
             }
+
             return Enrollment::NOT_CERTIFIED;
         }
+
         return Enrollment::NOT_CERTIFIED;
     }
 
@@ -553,8 +703,10 @@ class MigrateLiveEnrollmentsData extends Command
             if ($status === 'Y') {
                 return Enrollment::MCQ_COMPLETED;
             }
+
             return Enrollment::MCQ_NOT_COMPLETED;
         }
+
         return Enrollment::MCQ_NOT_COMPLETED;
     }
 
