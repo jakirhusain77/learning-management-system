@@ -44,6 +44,20 @@ class MigrateLiveEnrollmentsData extends Command
         parent::__construct();
     }
 
+    public function displayMemoryUses( $title ){
+
+        $size = memory_get_usage(true);
+        $unit =array('b','kb','mb','gb','tb','pb');
+        $result =  @round($size/pow(1024,($i=floor(log($size,1024)))),2).' '.$unit[$i];
+        $this->info( 'Memory Uses: ' .$title .' : '.$result);
+        unset($size,$unit,$result,$i , $title);
+    }
+
+    public function cleanUpMemory()
+    {
+        gc_collect_cycles();
+    }
+
     /**
      * Execute the console command.
      *
@@ -51,29 +65,59 @@ class MigrateLiveEnrollmentsData extends Command
      */
     public function handle()
     {
-        //Migrate Enrollments
+        // $this->localDBClean();
+
+        DB::disableQueryLog();
+        DB::connection('staging')->disableQueryLog();
+
+        // Migrate Enrollments
         $this->enrollmentsMigrations();
 
         // Migrate Package Enrollments
-        $this->PackageEnrollmentsMigrations();
+        // $this->PackageEnrollmentsMigrations();
 
         // First Assignment Send Log Migrations
-        $this->firstAssignmentSendLogMigrations();
+         $this->firstAssignmentSendLogMigrations();
 
         return 0;
+    }
+
+    public function localDBClean()
+    {
+        // DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+        
+        // DB::table('assignments')->truncate();
+        // DB::table('results')->truncate();
+        // DB::table('result_exercise_scores')->truncate();
+        // DB::table('student_assignments')->truncate();
+
+        // DB::statement('SET FOREIGN_KEY_CHECKS=1;');  
+        // $this->info( 'Memory Uses After Trancate: ');
     }
 
     private function enrollmentsMigrations(): void
     {
         $this->alert('Enrollments migration Started ');
 
-        $enrollments = DB::connection('staging')
+        // $enrollments = DB::connection('staging')
+        //     ->table('tbl_student_course_batch')
+        //     ->whereNull('pkg_id')
+        //     ->orderBy('id')
+        //     ->cursor();
+        $this->displayMemoryUses( "Starting Migration" );
+        $lastEnrollmentId = 0;
+        $lastEnrollment = Enrollment::orderBy('id','desc')->first();
+        if(!is_null($lastEnrollment)){
+            $lastEnrollmentId = $lastEnrollment->id;
+        }
+
+        foreach (DB::connection('staging')
             ->table('tbl_student_course_batch')
             ->whereNull('pkg_id')
+            ->where('id' , ">" ,$lastEnrollmentId)
             ->orderBy('id')
-            ->cursor();
-
-        foreach ($enrollments as $enrollment) {
+            ->take(500)
+            ->cursor() as $enrollment) {
             try {
                 $newEnrollment = $this->getNewEnrollment($enrollment);
 
@@ -176,17 +220,28 @@ class MigrateLiveEnrollmentsData extends Command
                                             )->info($e->getMessage());
                                             $this->newLine(1);
                                         }
+                                        unset($score);
                                     }
                                 }
+                                unset($resultScores);
+                                unset($result);
                             }
                         }
+                        unset($studentAssignment);
+                        unset($assignmentLibrary);
+                        unset($results);
                     }
                 }
+               unset($newEnrollment);
+               unset($studentAssignments); 
+
+               $this->displayMemoryUses( "In Loop" );
             } catch (QueryException $e) {
-                $this->error($e->getMessage());
+                //$this->error($e->getMessage());
                 Log::channel('live-data-migration')->info($e->getMessage());
-                $this->newLine(1);
+                //$this->newLine(1);
             }
+            unset($enrollment);
         }
         $this->alert('Enrollments migration ended ');
     }
@@ -289,6 +344,7 @@ class MigrateLiveEnrollmentsData extends Command
                 $this->newLine(1);
             }
         }
+
         $this->alert('Package Enrollments migration ended ');
     }
 

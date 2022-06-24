@@ -34,6 +34,19 @@ class MigrateLiveClassParticipantsData extends Command
         parent::__construct();
     }
 
+    public function displayMemoryUses( $title ){
+
+        $size = memory_get_usage(true);
+        $unit =array('b','kb','mb','gb','tb','pb');
+        $result =  @round($size/pow(1024,($i=floor(log($size,1024)))),2).' '.$unit[$i];
+        $this->info( 'Memory Uses: ' .$title .' : '.$result);
+    }
+
+    public function cleanUpMemory()
+    {
+        gc_collect_cycles();
+    }
+
     /**
      * Execute the console command.
      *
@@ -49,6 +62,7 @@ class MigrateLiveClassParticipantsData extends Command
 
     private function classParticipants1To50000Migrations(): void
     {
+        $this->displayMemoryUses( "Class Participant " );
         $this->alert('Class Participants Migrations Started ');
 
 
@@ -59,11 +73,14 @@ class MigrateLiveClassParticipantsData extends Command
             try {
                 $this->createParticipants($participant);
             } catch (QueryException $e) {
-                $this->error($e->getMessage());
+                //$this->error($e->getMessage());
                 Log::channel('live-data-migration')->info($e->getMessage());
-                $this->newLine(1);
+                //$this->newLine(1);
             }
+            unset($participant);
+            $this->displayMemoryUses( "In Loop" );
         }
+        $this->displayMemoryUses( "Class Participant end" );
         $this->alert('Class Participants1 To 50000 Migrations ended ');
     }
 
