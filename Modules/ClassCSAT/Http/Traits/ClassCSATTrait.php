@@ -98,7 +98,7 @@ trait ClassCSATTrait{
         $data = $this->ClassCSATFormRepository->graphSearch();
 
         // generating allData array
-        for ($i = 1; $i <= 10; $i++) {
+        for ($i = 1; $i <= 5; $i++) {
             for ($j = 0; $j < count($data); $j++) {
                 if ($data[$j]->rating == $i) {
                     $val = $val + 1;
