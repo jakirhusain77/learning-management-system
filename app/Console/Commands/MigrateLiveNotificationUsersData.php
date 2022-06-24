@@ -34,6 +34,18 @@ class MigrateLiveNotificationUsersData extends Command
         parent::__construct();
     }
 
+    public function displayMemoryUses( $title ){
+
+        $size = memory_get_usage(true);
+        $unit =array('b','kb','mb','gb','tb','pb');
+        $result =  @round($size/pow(1024,($i=floor(log($size,1024)))),2).' '.$unit[$i];
+        $this->info( 'Memory Uses: ' .$title .' : '.$result);
+    }
+
+    public function cleanUpMemory()
+    {
+        gc_collect_cycles();
+    }
     /**
      * Execute the console command.
      *
@@ -49,6 +61,7 @@ class MigrateLiveNotificationUsersData extends Command
     private function notificationUsersMappingMigrations(): void
     {
         $this->alert('Notifications Users Mapping migration Started ');
+        $this->displayMemoryUses( "Starting Migration" );
 
         foreach (
             DB::connection('staging')
@@ -67,12 +80,17 @@ class MigrateLiveNotificationUsersData extends Command
                     'created_at' => now(),
                     'updated_at' => now()
                 ]);
+                unset($user);
+                $this->displayMemoryUses( "In Loop" );
             } catch (QueryException $e) {
-                $this->error($e->getMessage());
-                Log::channel('live-data-migration')->info($e->getMessage());
-                $this->newLine(1);
+               // $this->error($e->getMessage());
+                //Log::channel('live-data-migration')->info($e->getMessage());
+                //$this->newLine(1);
             }
         }
+        
+
+        $this->displayMemoryUses( "Starting Migration" );
         $this->alert('Notifications Users Mapping migration ended ');
     }
 }
