@@ -190,20 +190,32 @@ trait EnrollmentTrait
      * @param StoreBatchRequest $request
      * @return JsonResponse
      */
-    public function addBatch(StoreBatchRequest $request): JsonResponse
+    public function addBatch(StoreBatchRequest $request): mixed
     {
+        $count_enrollment = count($request->enrollment_ids);
         foreach ($request->enrollment_ids as $enrollment) {
             $dbEnrollment = $this->enrollmentRepo->findById($enrollment);
 
             if ($dbEnrollment !== null) {
-                $this->enrollmentRepo->update($enrollment, [
-                    'batch_id' => $request['batch_id'],
-                    'enrollment_code' => $this->generateEnrollmentCodeForCourse(
-                        $enrollment,
-                        $dbEnrollment->course->id,
-                        $request['batch_id']
-                    )
-                ]);
+                // check if same course, batch exist
+                $enrollment_data = Enrollment::where('course_id', $dbEnrollment->course_id)->where('batch_id', $request['batch_id'])->where('student_id', $dbEnrollment->student_id)->first();
+                if($enrollment_data){
+                    if($count_enrollment == 1){
+                        return $this->apiResponse(
+                            [],
+                            'This Student Is Already Enrolled with same batch for this course, Please try with another batch'
+                        );
+                    }
+                } else{
+                    $this->enrollmentRepo->update($enrollment, [
+                        'batch_id' => $request['batch_id'],
+                        'enrollment_code' => $this->generateEnrollmentCodeForCourse(
+                            $enrollment,
+                            $dbEnrollment->course->id,
+                            $request['batch_id']
+                        )
+                    ]);
+                }
             }
         }
 
