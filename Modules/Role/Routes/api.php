@@ -25,4 +25,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'transferToOther'
         ])->name('roles.transfer-to-other');
         Route::apiResource('roles', 'RolesController');
+
+        Route::get('/search/specific-roles', [
+            RolesController::class,
+            'searchRolesWithArray'
+        ])->name('roles.specific.search');
     });

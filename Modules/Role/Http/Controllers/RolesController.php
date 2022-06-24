@@ -166,4 +166,12 @@ class RolesController extends Controller
         }
         return $this->apiResponse([], 'Nothing to update');
     }
+
+    /**
+     * @return JsonResponse
+     */
+    public function searchRolesWithArray(): JsonResponse
+    {
+        return apiResponse($this->roleRepository->searchRolesWithArray());
+    }
 }
