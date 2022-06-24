@@ -2,6 +2,7 @@
 
 namespace Modules\Student\Http\Traits;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
@@ -26,6 +27,7 @@ use Modules\Student\Http\Resources\StudentEnrollmentShowResource;
 use Modules\Student\Http\Resources\StudentResource;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Resources\StudentEnrollmentAssignmentResource;
+use Spatie\Activitylog\Contracts\Activity;
 
 trait StudentTrait
 {
@@ -680,6 +682,7 @@ trait StudentTrait
                 'message' => 'Invalid Login Credentials'
             ];
         } else {
+            $user = auth()->user()->id; // for the causer_id
 
             $forumAthenicate = vanilla_authenticate($student['email'],uniqid(), $student['full_name']);
 
@@ -688,6 +691,16 @@ trait StudentTrait
             } else {
                 $msg = 'Forum noy success login';
             }
+
+            // activity log
+        $std = new User();
+        $activity = activity()
+            ->causedBy($std)
+            ->performedOn($std)
+            ->tap(function(Activity $activity) use($user){
+                $activity->causer_id = $user;
+            })
+            ->log("logged_in_as_$student->id");
 
             $res = [
                 "message" => "User logged in successful",
