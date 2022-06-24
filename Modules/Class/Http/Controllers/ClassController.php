@@ -29,6 +29,7 @@ use Modules\Class\Http\Traits\ClassTrait;
 use Modules\Class\Jobs\ClassMailJob;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Student\Entities\Student;
+use PhpParser\Builder\Class_;
 
 class ClassController extends Controller
 {
@@ -725,8 +726,10 @@ class ClassController extends Controller
 
         if($classes){
 
-            $hrs =  'Hrs:' . intval($class->durations / 60);
-            $mins = 'Min:' . $class->durations % 60;
+            $new_class = Classes::find($class->id);
+
+            $hrs =  'Hrs:' . intval($new_class['duration'] / 60);
+            $mins = 'Min:' . $new_class['duration'] % 60;
 
             $expert_data = $host_data = $typeTopic_data = null;
             $experts = ClassExpert::query()
@@ -755,25 +758,25 @@ class ClassController extends Controller
             
 
             $startDate = $class->classOccurranceDate->first();
-            $title = "Updated class information :" . $class->class_name;
+            $title = "Updated class information :" . $new_class['class_name'];
             $mail_content = "
                 Hello All <br>
                 <p>
                     <b>Class Details:</b> <br>
-                    Class Name: {$class->class_name} <br>
+                    Class Name: {$new_class['class_name']} <br>
                     Expert Name: ".implode(',',$expert_data['name'])." <br>
                     Host Name: ".implode(',',$host_data['name'])." <br>
                     Start Time: " . date('d-m-Y, H:i:s', strtotime($startDate['class_start'])) . " <br>
                     Topic & Type: " .implode(',',$typeTopic_data).  " <br>
                     Durations: $hrs  $mins <br>
                     LinkedIn: ".implode(',', $expert_data['linkedin'])." <br>
-                    Reading: {$class->recommended_reading} <br>
+                    Reading: {$new_class['recommended_reading']} <br>
                 </p>
                 <p>
                 <b>ZOOM Details:</b> <br>
-                    Meeting Id: {$class->zoom_id} <br>
-                    Join Link: <a href='{$class->zoom_join_url}'>{$class->zoom_join_url}</a> <br>
-                    Join Password: {$class->zoom_password} <br>
+                    Meeting Id: {$new_class['zoom_id']} <br>
+                    Join Link: <a href='{$new_class['zoom_join_url']}'>{$new_class['zoom_join_url']}</a> <br>
+                    Join Password: {$new_class['zoom_password']} <br>
                 </p>
             ";
 

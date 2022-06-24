@@ -232,6 +232,7 @@ class ClassRepository extends BaseRepository implements
                 )
             )
             ->with($relations)
+            ->orderBy('class_start','DESC')
             ->latest();
     }
 
