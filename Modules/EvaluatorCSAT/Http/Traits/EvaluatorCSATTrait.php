@@ -136,7 +136,7 @@ trait EvaluatorCSATTrait
         $data = $this->EvaluatorCSATFormRepository->graphSearch();
 
         // generating allData array
-        for ($i = 1; $i <= 10; $i++) {
+        for ($i = 0; $i <= 5; $i++) {
             for ($j = 0; $j < count($data); $j++) {
                 if ($data[$j]->rating == $i) {
                     $val = $val + 1;
@@ -153,19 +153,22 @@ trait EvaluatorCSATTrait
                     }
                 }
             }
-            if ($i == 1) {
+            if($i==0){
                 $color = "color:#fa586c";
             }
-            if ($i == 2) {
+            if($i==1){
                 $color = "color:#f9909f";
             }
-            if ($i == 1) {
+            if($i==2){
                 $color = "color:#fbcb69";
             }
-            if ($i == 1) {
+            if($i==3){
                 $color = "color:#76d4a2";
             }
-            if ($i == 1) {
+            if($i==4){
+                $color = "color:#12b95c";
+            }
+            if($i==5){
                 $color = "color:#12b95c";
             }
 
