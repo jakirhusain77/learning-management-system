@@ -13,4 +13,12 @@ interface JobRoleRepositoryInterface
     public function searchJobRoles(
         array $columns = ['id', 'title']
     ): Collection;
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchJobRolesWithArray(
+        array $columns = ['id', 'title']
+    ): Collection;
 }
