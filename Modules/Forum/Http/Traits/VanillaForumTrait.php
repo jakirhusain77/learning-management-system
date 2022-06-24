@@ -42,10 +42,14 @@ trait VanillaForumTrait
         }
 
         if ($method === 'put') {
-            return Http::withToken($token)->put(
+            return Http::dd()->withToken($token)->put(
                 env('VANILLA_FORUM_URL') . $url,
                 $data
             );
+            // return Http::withToken($token)->put(
+            //     env('VANILLA_FORUM_URL') . $url,
+            //     $data
+            // );
         }
 
         if ($method === 'patch') {
@@ -585,7 +589,7 @@ trait VanillaForumTrait
 
     public function ResetDiscussionTag($token, $discussionId)
     {
-        return $this->request('/discussions/' . $discussionId . '/tags', 'PUT', $token)->json();
+        return $this->request('/discussions/' . $discussionId . '/tags?', 'PUT', $token)->json();
     }
 
     public function getTagByDiscussionId($token, $discussionId)

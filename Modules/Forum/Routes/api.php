@@ -166,4 +166,9 @@ Route::middleware(['auth:student', 'json.response'])
             ForumController::class,
             'discussions'
         ])->name('forum.discussions_by_tag');
+
+        Route::post('/forum/create-user/{username}/{pass}/{name}/{token}', [
+            ForumController::class,
+            'createUser'
+        ])->name('forum.createUser');
     });

@@ -40,6 +40,8 @@ if (!function_exists('vanilla_authenticate')) {
             $user = User::query()
                     ->where('email','admin@ipleaders.in')
                     ->first();
+
+            $forumToken = $user->forum_text; 
             if (isset($user->forum_text) &&  round((time() - strtotime($user->forum_token_time)) / (60 * 60 * 24)) > 28) {
                 $getToken = app(ForumController::class)->accessToken(env('VANILLA_ADMIN_USERNAME'),env('VANILLA_ADMIN_PASSWORD'));
                 if ($getToken) {
@@ -51,7 +53,6 @@ if (!function_exists('vanilla_authenticate')) {
                     $forumToken = $getToken['access_token'];
                 }
             }
-
             if ($student->forum_pass == '') {
                 $passIs = $password;                
                 $studentModel = Student::find($student->id);
@@ -60,12 +61,13 @@ if (!function_exists('vanilla_authenticate')) {
             } else {
                 $passIs = $student->forum_pass;
             }
-
-            // $checkUser = app(ForumController::class)->getUserByName($fullName,$forumToken);
+            
             $addStuIdToName = $fullName . $student->id;
             $createUser = app(ForumController::class)->createUser($userId, $passIs, $addStuIdToName, $forumToken);
 
-            if($createUser){
+            // return $createUser;
+
+            if(isset($createUser['userID'])){
                 $student_model = Student::find($student->id);
                 $student_model->forum_id = $createUser['userID'];
                 $student_model->save();
