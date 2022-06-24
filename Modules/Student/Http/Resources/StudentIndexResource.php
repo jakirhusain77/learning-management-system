@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use Modules\AssignmentTag\Http\Resources\TagResource;
+use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
 
 class StudentIndexResource extends JsonResource
 {
@@ -24,7 +25,7 @@ class StudentIndexResource extends JsonResource
                     'updated_by'
                 ])
             ),
-            'enrollment_form_filled' => 'N',
+            'enrollment_form_filled' => $this->enrollment_form_filled($this->id),
             'courses' => $this->courses($this->enrollments),
             'bootcamp' => $this->bootcamp($this->enrollments),
             'packages' => EnrollmentsForStudentResource::collection(
@@ -35,6 +36,16 @@ class StudentIndexResource extends JsonResource
             'creator' => $this->creator?->only('id', 'first_name', 'last_name'),
             'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];
+    }
+
+    protected function enrollment_form_filled($student_id){
+        $if_filled = EnrollmentQuestionAnswer::where('student_id', $student_id)->get();
+        if(count($if_filled) > 0){
+            $res = 'Y';
+        } else{
+            $res = 'N';
+        }
+        return $res;
     }
 
     protected function courses($list)
