@@ -13,7 +13,7 @@ use Modules\Enrollment\Entities\Enrollment;
 use Modules\Result\Entities\Result;
 use PhpOffice\PhpSpreadsheet\Calculation\Statistical\Distributions\F;
 
-class StudentEnrollmentAssignmentResource extends JsonResource
+class   StudentEnrollmentAssignmentResource extends JsonResource
 {
     /**
      * @param Request $request
@@ -42,9 +42,12 @@ class StudentEnrollmentAssignmentResource extends JsonResource
             'added_date' => $this->created_at,
             'updated_date' => $this->updated_at,
             'plagiarism_result' => $this->plagValue($this->results),
-            'oldPlagRecord' => $this->getOldPlagRecord($this->id,$this->enrollment->student_id) ?? [],
+            // 'oldPlagRecord' => $this->getOldPlagRecord($this->id,$this->enrollment->student_id) ?? [],
+            'oldPlagRecord' => $this->results ?? [],
             'reason' => $this->reason($this->results),
-            'result' => ResultResource::collection($this->results),
+            'submitted_date' => $this->submitted_date($this->results),
+            'resubmission_feedback' => $this->resubmission_feedback($this->results),
+            'result' => ResultResource::make($this->latest_result($this->results)),
             'assignment' => AssignmentResource::make($this->assignment),
         ];
     }
@@ -78,14 +81,41 @@ class StudentEnrollmentAssignmentResource extends JsonResource
     }
     return $data;
 }
+
+
    
    private function reason($result){
-    if(count($result)){
-        $lastKey = array_key_last($result->toArray());
-        return $result[$lastKey]['reason'];
+        if(count($result)){
+            $lastKey = array_key_last($result->toArray());
+            return $result[$lastKey]['reason'];
+        }
+        return null;
     }
-    return null;
-}
+
+    private function submitted_date($result){
+        if(count($result)){
+            $lastKey = array_key_last($result->toArray());
+            return $result[$lastKey]['submitted_date'];
+        }
+        return null;
+    }
+
+    private function resubmission_feedback($result){
+        if(count($result)){
+            $lastKey = array_key_last($result->toArray());
+            return $result[$lastKey]['resubmission_feedback'];
+        }
+        return null;
+    }
+
+    private function latest_result($result){
+        if(count($result)){
+            $lastKey = array_key_last($result->toArray());
+            return $result[$lastKey];
+        }
+        return null;
+    }
+
     /**
      * @param $status
      * @param $submitCounter
