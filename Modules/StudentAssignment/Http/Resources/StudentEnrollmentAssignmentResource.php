@@ -10,6 +10,7 @@ use Modules\Assignment\Http\Resources\AssignmentResource;
 use Modules\Result\Http\Resources\ResultResource;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\Result\Entities\Result;
 use PhpOffice\PhpSpreadsheet\Calculation\Statistical\Distributions\F;
 
 class StudentEnrollmentAssignmentResource extends JsonResource
@@ -41,6 +42,7 @@ class StudentEnrollmentAssignmentResource extends JsonResource
             'added_date' => $this->created_at,
             'updated_date' => $this->updated_at,
             'plagiarism_result' => $this->plagValue($this->results),
+            'oldPlagRecord' => $this->getOldPlagRecord($this->id,$this->enrollment->student_id) ?? [],
             'reason' => $this->reason($this->results),
             'result' => ResultResource::collection($this->results),
             'assignment' => AssignmentResource::make($this->assignment),
@@ -55,6 +57,27 @@ class StudentEnrollmentAssignmentResource extends JsonResource
     } 
     return null;
    }
+
+   private function getOldPlagRecord($student_assignment_id,$student_id){
+    $datas = Result::query()
+                ->where('assignment_id', $student_assignment_id)
+                ->where('student_id', $student_id)
+                ->where('status',Result::RESUBMIT)
+                ->get()
+                ->toArray();
+    $data = null;
+
+    foreach($datas as $key => $val){
+        // $data['added_by'] = 
+        $data[$key]['added_date'] = $val['created_at'];
+        $data[$key]['assign_code'] = $val['assignment_id'];
+        $data[$key]['assign_id'] = $val['assignment_id'];
+        $data[$key]['id'] = $val['id'];
+        $data[$key]['plag_ref_file'] = $val['plagiarism_result_file'];
+        $data[$key]['plag_score'] = $val['plagiarism_result'];
+    }
+    return $data;
+}
    
    private function reason($result){
     if(count($result)){
