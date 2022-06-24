@@ -28,6 +28,17 @@ class StudentResultsController extends Controller
             $this->studentResultRepo->allWithSearch(
                 $enrollment->id
             )
-        );
+        )->additional([
+            'meta' => [
+                'course' => [
+                    'id' => $enrollment->course->id,
+                    'course_name' => $enrollment->course->course_name,
+                ],
+                'batch' => [
+                    'id' => $enrollment->batch?->id,
+                    'batch_name' => $enrollment->batch?->batch_date,
+                ]
+            ]
+        ]);
     }
 }
