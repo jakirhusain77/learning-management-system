@@ -13,7 +13,7 @@ use Modules\Enrollment\Entities\Enrollment;
 use Modules\Result\Entities\Result;
 use PhpOffice\PhpSpreadsheet\Calculation\Statistical\Distributions\F;
 
-class StudentEnrollmentAssignmentResource extends JsonResource
+class   StudentEnrollmentAssignmentResource extends JsonResource
 {
     /**
      * @param Request $request
@@ -45,6 +45,7 @@ class StudentEnrollmentAssignmentResource extends JsonResource
             // 'oldPlagRecord' => $this->getOldPlagRecord($this->id,$this->enrollment->student_id) ?? [],
             'oldPlagRecord' => $this->results ?? [],
             'reason' => $this->reason($this->results),
+            'submitted_date' => $this->submitted_date($this->results),
             'resubmission_feedback' => $this->resubmission_feedback($this->results),
             'result' => ResultResource::make($this->latest_result($this->results)),
             'assignment' => AssignmentResource::make($this->assignment),
@@ -87,6 +88,14 @@ class StudentEnrollmentAssignmentResource extends JsonResource
         if(count($result)){
             $lastKey = array_key_last($result->toArray());
             return $result[$lastKey]['reason'];
+        }
+        return null;
+    }
+
+    private function submitted_date($result){
+        if(count($result)){
+            $lastKey = array_key_last($result->toArray());
+            return $result[$lastKey]['submitted_date'];
         }
         return null;
     }
