@@ -407,6 +407,7 @@ class EnrollmentRepository extends BaseRepository implements
                     request('search')
                 )
             )
+            ->where('enrollment_code', '!=', null)
             ->get($columns);
     }
 }
