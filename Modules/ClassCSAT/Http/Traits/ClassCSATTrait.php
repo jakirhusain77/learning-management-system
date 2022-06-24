@@ -121,13 +121,13 @@ trait ClassCSATTrait{
             if($i==2){
                 $color = "color:#f9909f";
             }
-            if($i==1){
+            if($i==3){
                 $color = "color:#fbcb69";
             }
-            if($i==1){
+            if($i==4){
                 $color = "color:#76d4a2";
             }
-            if($i==1){
+            if($i==5){
                 $color = "color:#12b95c";
             }
             
