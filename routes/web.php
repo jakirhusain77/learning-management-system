@@ -30,7 +30,8 @@ Route::get('/test-email', function () {
                 ->subject('Hello from Pepipost email')
                 ->cc(['umairparacha0033@gmail.com'])
                 ->bcc(['ayeshaameer7075@gmail.com'])
-                ->attach(asset('assets/import/demo/file/assignments-file.csv'));
+                ->attach(asset('assets/import/demo/file/assignments-file.csv'))
+                ->attach(asset('assets/import/demo/file/enrollments-file.csv'));
         }
     );
     return 'done';
