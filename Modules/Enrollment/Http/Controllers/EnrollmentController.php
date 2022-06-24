@@ -143,6 +143,12 @@ class EnrollmentController extends Controller
                 $request['email']
             )
         ) {
+            // check if same course, batch exist for same student
+            $check = Enrollment::where('course_id', $request->course_id)->where('batch_id', $request->batch_id)->where('student_id', $student->id)->first();
+            if($check){
+                return apiResponse('This Student Is Already Enrolled For Same Course, & Same Batch', 'warning');
+            }
+
             if(is_array($request->course_id)){ // if course id passed as array
                 foreach($request->course_id as $value){
                     $request->request->add(['course_id' => $value]);
