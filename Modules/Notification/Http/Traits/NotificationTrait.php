@@ -182,10 +182,10 @@ trait NotificationTrait{
     /**
      * @return AnonymousResourceCollection
      */
-    public function comments_get($notification_id)
+    public function comments_get($notification_id, $parent_id = null)
     {
         return CommentResource::collection(
-            Notification::where('id', $notification_id)->get()
+            $this->notificationRepo->comment_get($notification_id, $parent_id)
         );
         $notification = Notification::where('id', $notification_id)->get();
         // foreach($notification as $not){
@@ -193,6 +193,18 @@ trait NotificationTrait{
         //     // return $notification_child_comment;
         // }
         return $notification;
+    }
+
+    public function getSubComments($notification_id,$parent_id = null)
+    {
+        $data = CommentResource::collection($this->notificationRepo->comment_get($notification_id,$parent_id));
+
+        $res = $data;
+
+        if(count($data)<=0){
+            $res = [];
+        }
+        return $res;
     }
 
     public function comments_post($notification_id, Request $request)

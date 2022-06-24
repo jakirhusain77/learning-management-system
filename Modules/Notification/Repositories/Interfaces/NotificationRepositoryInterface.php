@@ -84,4 +84,9 @@ interface NotificationRepositoryInterface
         array $columns = ['id', 'title', 'colour']
     ): Collection;
 
+    public function comment_get($notification_id,
+    $parent_id = null,
+    array $columns = ['*'],
+    array $relations = []) : mixed;
+
 }
