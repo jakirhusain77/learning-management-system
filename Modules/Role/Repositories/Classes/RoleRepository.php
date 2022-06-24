@@ -116,4 +116,23 @@ class RoleRepository extends BaseRepository implements RoleRepositoryInterface
             ->where('status', 0)
             ->count();
     }
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchRolesWithArray(
+        array $columns = ['id', 'name']
+    ): Collection {
+        return $this->model
+            ::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->whereIn(
+                    'name',
+                    request('search')
+                )
+            )
+            ->get($columns);
+    }
 }
