@@ -29,9 +29,9 @@ class CreateNotificationForAll implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
 
-    public $result;
-    public $data;
-    public $user;
+    public $result; // data from notification table
+    public $data; // requested data
+    public $user; // logged in suer
 
     public function __construct($result, array $data, User $user)
     {
@@ -84,6 +84,10 @@ class CreateNotificationForAll implements ShouldQueue
                     $notification_user->notification_id = $notification_id;
                     $notification_user->user_id = $this->result[$i]->id;
                     $notification_user->save();
+                    $data['title'] = $this->data['title'];
+                    $data['content'] = $this->data['content'];
+                    $data['user_name'] = $this->result[$i]->full_name;
+                    Mail::to($this->result[$i]->email)->queue(new CreateNotificationMail(data: $data));
                 }
 
                 if(isset($this->data['course_id'])){
