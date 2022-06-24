@@ -152,10 +152,10 @@ trait StudentTrait
             'enrollments' => StudentEnrollmentShowResource::collection(
                 $this->studentSimpleEnrollment($student)
             ),
-            'packages' => [$this->studentPackageEnrollmentPackageNames($student)],
-            'bootcamps' => [$this->studentBootcampsEnrollmentBootcampNames(
+            'packages' => $this->studentPackageEnrollmentPackageNames($student),
+            'bootcamps' => $this->studentBootcampsEnrollmentBootcampNames(
                 $student
-            )]
+            )
         ]);
     }
 
@@ -175,12 +175,12 @@ trait StudentTrait
 
     /**
      * @param Student $student
-     * @return Collection|\Illuminate\Support\Collection
+     * @return mixed
      */
     protected function studentPackageEnrollmentPackageNames(
         Student $student
-    ): Collection|\Illuminate\Support\Collection {
-        return $student
+    ): mixed {
+        $fetch =  $student
             ->enrollments()
             ->whereNotNull('package_id')
             ->whereNull('bootcamp_id')
@@ -196,6 +196,15 @@ trait StudentTrait
                 ];
             })
             ->unique();
+        $i = 0;
+        foreach($fetch as $key => $val){
+            $data[$i]['package_name'] = $val['package_name'];
+            $data[$i]['package_id'] = $val['package_id'];
+            $data[$i]['package_img'] = $val['package_img'];
+            $data[$i]['package_assign_date'] = $val['package_assign_date'];
+            $i++;
+        }
+        return $data;
     }
 
     /**
