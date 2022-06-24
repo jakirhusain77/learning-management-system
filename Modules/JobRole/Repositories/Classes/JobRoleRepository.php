@@ -38,4 +38,23 @@ class JobRoleRepository extends BaseRepository implements
             ->limit(10)
             ->get($columns);
     }
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchJobRolesWithArray(
+        array $columns = ['id', 'title']
+    ): Collection {
+        return $this->model
+            ::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->whereIn(
+                    'title',
+                    request('search')
+                )
+            )
+            ->get($columns);
+    }
 }

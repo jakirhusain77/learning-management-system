@@ -24,4 +24,12 @@ class JobRoleController extends Controller
     {
         return $this->apiResponse($this->jobRoleRepo->searchJobRoles());
     }
+
+    /**
+     * @return JsonResponse
+     */
+    public function searchJobRolesWithArray(): JsonResponse
+    {
+        return apiResponse($this->jobRoleRepo->searchJobRolesWithArray());
+    }
 }

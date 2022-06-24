@@ -10,4 +10,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
             JobRoleController::class,
             'search'
         ])->name('job-roles.search');
+        Route::get('/search/specific-job-roles', [
+            JobRoleController::class,
+            'searchJobRolesWithArray'
+        ])->name('job-role.specific.search');
     });
