@@ -47,11 +47,12 @@ class PepipostTransport extends Transport
 
     /**
      * @inheritdoc
+     * @throws GuzzleException
      */
     public function send(
         Swift_Mime_SimpleMessage $message,
         &$failedRecipients = null
-    ) {
+    ): int|ResponseInterface {
         $data = [
             'from' => $this->getFrom($message),
             'subject' => $message->getSubject()
@@ -91,8 +92,9 @@ class PepipostTransport extends Transport
      * @param Swift_Mime_SimpleMessage $message
      * @return array
      */
-    private function getPersonalizations(Swift_Mime_SimpleMessage $message)
-    {
+    private function getPersonalizations(
+        Swift_Mime_SimpleMessage $message
+    ): array {
         $setter = function (array $addresses) {
             $recipients = [];
             foreach ($addresses as $email => $name) {
@@ -116,11 +118,11 @@ class PepipostTransport extends Transport
      * @param Swift_Mime_SimpleMessage $message
      * @return array
      */
-    private function getTo(Swift_Mime_SimpleMessage $message)
+    private function getTo(Swift_Mime_SimpleMessage $message): array
     {
         $this->numberOfRecipients = 0;
         if ($message->getTo()) {
-            $toarray = [];
+            $toArray = [];
             foreach ($message->getTo() as $email => $name) {
                 $recipient = [];
                 $recipient['recipient'] = $email;
@@ -130,12 +132,12 @@ class PepipostTransport extends Transport
                 if ($bcc = $message->getBcc()) {
                     $recipient['recipient_bcc'] = $this->getBCC($message);
                 }
-                $toarray[] = $recipient;
+                $toArray[] = $recipient;
                 $this->numberOfRecipients++;
             }
         }
 
-        return $toarray;
+        return $toArray;
     }
 
     /**
@@ -144,16 +146,16 @@ class PepipostTransport extends Transport
      * @param Swift_Mime_SimpleMessage $message
      * @return array
      */
-    private function getCC(Swift_Mime_SimpleMessage $message)
+    private function getCC(Swift_Mime_SimpleMessage $message): array
     {
-        $ccarray = [];
+        $ccArray = [];
         if ($message->getCc()) {
             foreach ($message->getCc() as $email => $name) {
-                $ccarray[] = $email;
+                $ccArray[] = $email;
             }
         }
 
-        return $ccarray;
+        return $ccArray;
     }
 
     /**
@@ -162,16 +164,16 @@ class PepipostTransport extends Transport
      * @param Swift_Mime_SimpleMessage $message
      * @return array
      */
-    private function getBCC(Swift_Mime_SimpleMessage $message)
+    private function getBCC(Swift_Mime_SimpleMessage $message): array
     {
-        $bccarray = [];
+        $bccArray = [];
         if ($message->getBcc()) {
             foreach ($message->getBcc() as $email => $name) {
-                $bccarray[] = $email;
+                $bccArray[] = $email;
             }
         }
 
-        return $bccarray;
+        return $bccArray;
     }
 
     /**
@@ -180,7 +182,7 @@ class PepipostTransport extends Transport
      * @param Swift_Mime_SimpleMessage $message
      * @return array
      */
-    private function getFrom(Swift_Mime_SimpleMessage $message)
+    private function getFrom(Swift_Mime_SimpleMessage $message): array
     {
         if ($message->getFrom()) {
             foreach ($message->getFrom() as $email => $name) {
@@ -212,9 +214,9 @@ class PepipostTransport extends Transport
      * Get contents.
      *
      * @param Swift_Mime_SimpleMessage $message
-     * @return array|string
+     * @return string
      */
-    private function getContents(Swift_Mime_SimpleMessage $message)
+    private function getContents(Swift_Mime_SimpleMessage $message): string
     {
         return $message->getBody();
     }
@@ -227,10 +229,9 @@ class PepipostTransport extends Transport
     {
         $attachments = [];
         foreach ($message->getChildren() as $attachment) {
-            $attachment = $message->getChildren();
             if (
-                (!$attachment instanceof Swift_Attachment &&
-                    !$attachment instanceof Swift_Image) ||
+                (! $attachment instanceof Swift_Attachment &&
+                    ! $attachment instanceof Swift_Image) ||
                 $attachment->getFilename() === self::SMTP_API_NAME ||
                 ($attachment->getBody() === '') > self::MAXIMUM_FILE_SIZE
             ) {
@@ -259,8 +260,8 @@ class PepipostTransport extends Transport
         $smtp_api = [];
         foreach ($message->getChildren() as $attachment) {
             if (
-                !$attachment instanceof Swift_Image ||
-                !in_array(self::SMTP_API_NAME, [
+                ! $attachment instanceof Swift_Image ||
+                ! in_array(self::SMTP_API_NAME, [
                     $attachment->getFilename(),
                     $attachment->getContentType()
                 ])
@@ -299,7 +300,7 @@ class PepipostTransport extends Transport
     {
         foreach ($personalizations as $index => $params) {
             if ($this->numberOfRecipients <= 0) {
-                Arr::set($data, 'personalizations' . '.' . $index, $params);
+                Arr::set($data, 'personalizations'.'.'.$index, $params);
                 continue;
             }
             $count = 0;
@@ -310,17 +311,17 @@ class PepipostTransport extends Transport
                         'x-apiheader',
                         'x-apiheader_cc'
                     ]) &&
-                    !in_array($params, ['recipient', 'recipient_cc'])
+                    ! in_array($params, ['recipient', 'recipient_cc'])
                 ) {
                     Arr::set(
                         $data,
-                        'personalizations.' . $count . '.' . $index,
+                        'personalizations.'.$count.'.'.$index,
                         $params
                     );
                 } else {
                     Arr::set(
                         $data,
-                        'personalizations.' . $count . '.' . $index,
+                        'personalizations.'.$count.'.'.$index,
                         $params
                     );
                 }
@@ -332,15 +333,16 @@ class PepipostTransport extends Transport
     private function setSettings(&$data, $settings)
     {
         foreach ($settings as $index => $params) {
-            Arr::set($data, 'settings.' . $index, $params);
+            Arr::set($data, 'settings.'.$index, $params);
         }
     }
 
     /**
      * @param $payload
+     * @return ResponseInterface
      * @throws GuzzleException
      */
-    private function post($payload)
+    private function post($payload): ResponseInterface
     {
         return $this->client->post($this->endpoint, $payload);
     }
