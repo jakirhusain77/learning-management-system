@@ -184,15 +184,30 @@ trait NotificationTrait{
      */
     public function comments_get($notification_id, $parent_id = null)
     {
-        return CommentResource::collection(
+        $comment = CommentResource::collection(
             $this->notificationRepo->comment_get($notification_id, $parent_id)
         );
-        $notification = Notification::where('id', $notification_id)->get();
+        $notification = Notification::where('id', $notification_id)->first();
+        $final_result = [];
+        if($notification){
+            array_push($final_result, [
+                'id' => $notification->id,
+                'title' => $notification->title,
+                'category_id' => $notification->category_id,
+                'scheduled_time' => $notification->scheduled_time,
+                'sent_at' => $notification->sent_at,
+                'new_comments' => $notification->new_comments,
+                'created_by' => $notification->created_by,
+                'updated_by' => $notification->updated_by,
+                'comments' => $comment
+            ]);
+        }
+        return $final_result;
         // foreach($notification as $not){
         //     $notification_child_comment = NotificationComment::where('notification_id', $notification_id)->where('parent_id', $not->id)->get();
         //     // return $notification_child_comment;
         // }
-        return $notification;
+        // return $notification;
     }
 
     public function getSubComments($notification_id,$parent_id = null)
