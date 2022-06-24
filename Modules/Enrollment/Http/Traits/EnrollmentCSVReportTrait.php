@@ -79,19 +79,28 @@ trait EnrollmentCSVReportTrait
         try {
             $import->import($request->file('file'));
 
+            
+            
             $user = auth()->user();
             $file = $request->file('file');
-            $name = $file->getClientOriginalName();
-            $ext = $file->getClientOriginalExtension();
-
+            $fileName = $user->first_name."_".rand(10000, 50000) . '_' . time() . '.' . $file->extension();
+            $type = $file->getClientMimeType();
+            $size = $file->getSize();
+            
+            $file->storeAs('uploads/enrollment_csv_report/', $fileName, 'public');
+            
+            $full_path = asset(
+                'storage/uploads/enrollment_csv_report/' . $fileName
+            );
+            
             $import = EnrollmentCSVReport::create([
                 'user_id' => $user->id,
-                'file_name' => $user->first_name."_".time().".".$ext
+                'file_name' => $full_path
             ]);
 
-            $file_import = $import->addMediaFromRequest('file')
-                    ->usingFileName($import['file_name'])
-                    ->toMediaCollection('enrollment_csv_report');
+            // $file_import = $import->addMediaFromRequest('file')
+            //         ->usingFileName($import['file_name'])
+            //         ->toMediaCollection('enrollment_csv_report');
         } catch (ValidationException $e) {
             return $e->failures();
         }

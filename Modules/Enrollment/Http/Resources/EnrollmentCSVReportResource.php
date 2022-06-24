@@ -23,8 +23,11 @@ class EnrollmentCSVReportResource extends JsonResource
                 Arr::except(parent::toArray($request), [
                     'created_at',
                     'updated_at',
+                    'file_name'
                 ])
             ),
+            'download_link' => $this->file_name,
+            'file_name' => substr($this->file_name, strrpos($this->file_name, '/') + 1),
             'user' => $this->user->only('id', 'full_name')
         ];
     }

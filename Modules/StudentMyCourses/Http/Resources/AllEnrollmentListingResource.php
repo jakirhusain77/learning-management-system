@@ -47,6 +47,7 @@ class AllEnrollmentListingResource extends JsonResource
             'certified' => $this->is_certified ? 'Y' : 'N',
             'complete' => ($this->completed == 0) ? 'N' : 'Y',
             'course_id' => $this->get_course_id($this->course),
+            'course_img' => $this->get_course_image_path($this->course),
             'course_name' => $this->get_course_name($this->course),
             'course_name_id' => $this->get_course_id($this->course),
             'marksheet' => null,
@@ -95,6 +96,10 @@ class AllEnrollmentListingResource extends JsonResource
 
     private function get_course_name($course){
         return $course->course_name;
+    }
+
+    private function get_course_image_path($course){
+        return $course->image_path ? $course->image_path : "http://lsap.lawsikho.in/assets/images/course-image.jpg";;
     }
 
     private function get_course_id($course){

@@ -30,6 +30,8 @@ class CertificateRequestMail extends Mailable
      */
     public function build()
     {
-        return $this->subject('Request For Certificate')->view('emails.request_certificate.request_certificate')->with('data', $this->data);;
+        return $this->subject('Request For Certificate')
+            ->view('emails.request_certificate.request_certificate')
+            ->with('data', $this->data);
     }
 }

@@ -17,12 +17,14 @@ use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Entities\EnrollmentQuestion;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
 use Modules\Package\Entities\Package;
+use Modules\Result\Entities\Result;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
 use Modules\Student\Exports\StudentExport;
 use Modules\Student\Http\Resources\StudentCustomSearchResource;
 use Modules\Student\Http\Resources\StudentEnrollmentShowResource;
 use Modules\Student\Http\Resources\StudentResource;
+use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Resources\StudentEnrollmentAssignmentResource;
 
 trait StudentTrait
@@ -189,6 +191,7 @@ trait StudentTrait
                 return [
                     'package_name' => $enrollment->package->name,
                     'package_id' => $enrollment->package->id,
+                    'package_img' => $enrollment->package->image_path ? $enrollment->package->image_path :'https://images.unsplash.com/photo-1452421822248-d4c2b47f0c81?crop=entropy&cs=tinysrgb&fm=jpg&ixlib=rb-1.2.1&q=80&raw_url=true&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1374',
                     'package_assign_date' => $enrollment->created_at
                 ];
             })
@@ -319,17 +322,176 @@ trait StudentTrait
 
     public function course_package_meta($enrollment)
     {
+        // check if batch null
+        if($enrollment->batch != null){
+            $batch = [
+                'id' => $enrollment->batch->id,
+                'name' => $enrollment->batch->batch_date
+            ];
+        } else{
+            $batch = null;
+        }
+        // check if package null
+        if($enrollment->package != null){
+            $package = [
+                'id' => $enrollment->package->id,
+                'name' => $enrollment->package->name
+            ];
+        } else{
+            $package = null;
+        }
+        // check if bootcamp null
+        if($enrollment->bootcamp_id != null && $enrollment->bootcamp_name != null){
+            $bootcamp = [
+                'bootcamp_id' => $enrollment->bootcamp_id,
+                'bootcamp_name' => $enrollment->bootcamp_name
+            ];
+        } else{
+            $bootcamp = null;
+        }
         $res = [
             'course' => [
                 'id' => $enrollment->course->id,
                 'name' => $enrollment->course->course_name
             ],
-            'package' => [
-                'id' => $enrollment->package->id ?? null,
-                'name' => $enrollment->package->name ?? null
-            ]
+            'package' => $package,
+            'batch' => $batch,
+            'bootcamp' => $bootcamp,
+            'total_assignments' => $this->showStudentEnrollmentAssignmentsCount($enrollment),
+            'total_submitted' => $this->total_submitted($enrollment),
+            'total_results' => $this->total_results($enrollment)
         ];
         return $res;
+    }
+
+    private function total_results($enrollment) : mixed
+    {
+        $ans = Result::query()
+                ->when(!is_null(request('search')), function (Builder $query) {
+                    $query->whereRelation('student_assignment',fn(Builder $query) => $query->where(
+                        fn(Builder $builder) => $builder
+                            ->whereRelation(
+                                'assignment',
+                                'assignment_code',
+                                'LIKE',
+                                '%' . request('search') . '%'
+                            )
+                            ->orWhereHas(
+                                'assignment',
+                                fn(Builder $builder) => $builder->whereRelation(
+                                    'topic',
+                                    'title',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                )
+                            )
+                        )
+                    );
+                })
+                ->whereRelation(
+                    'student_assignment', 
+                    fn(Builder $builder) => $builder
+                    ->whereRelation('enrollment', 
+                        fn(Builder $builder) => $builder
+                        ->where('id', $enrollment->id)
+                    )
+                )
+                ->get();
+        return count($ans);
+    }
+
+    private function total_submitted($enrollment) : mixed
+    {
+        $ans = Enrollment::query()
+                ->when(!is_null(request('search')), function (Builder $query) {
+                    $query->whereRelation('studentAssignments',fn(Builder $query) => $query->where(
+                        fn(Builder $builder) => $builder
+                            ->whereRelation(
+                                'assignment',
+                                'assignment_code',
+                                'LIKE',
+                                '%' . request('search') . '%'
+                            )
+                            ->orWhereHas(
+                                'assignment',
+                                fn(Builder $builder) => $builder->whereRelation(
+                                    'topic',
+                                    'title',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                )
+                            )
+                        )
+                    );
+                })
+                ->whereRelation(
+                    'studentAssignments', 
+                    fn(Builder $builder) => $builder
+                    ->where('status', StudentAssignment::STATUS_EVALUATED)
+                    ->orWhere('status', StudentAssignment::STATUS_SUBMITTED)
+                )
+                ->where('id', $enrollment->id)
+                ->get();
+        return count($ans);
+        // $ans = StudentEnrollmentAssignmentResource::collection(
+        //     $enrollment
+        //         ->studentAssignments()
+        //         ->when(!is_null(request('search')), function (Builder $query) {
+        //             $query->where(
+        //                 fn(Builder $builder) => $builder
+        //                     ->whereRelation(
+        //                         'assignment',
+        //                         'assignment_code',
+        //                         'LIKE',
+        //                         '%' . request('search') . '%'
+        //                     )
+        //                     ->orWhereHas(
+        //                         'assignment',
+        //                         fn(Builder $builder) => $builder->whereRelation(
+        //                             'topic',
+        //                             'title',
+        //                             'LIKE',
+        //                             '%' . request('search') . '%'
+        //                         )
+        //                     )
+        //             );
+        //         })
+        //         ->where('status', StudentAssignment::STATUS_SUBMITTED)
+        //         ->orWhere('status', StudentAssignment::STATUS_EVALUATED)
+        //         ->get()
+        // );
+        // return count($ans);
+    }
+
+    private function showStudentEnrollmentAssignmentsCount(
+        Enrollment $enrollment
+    ): mixed {
+        $ans = StudentEnrollmentAssignmentResource::collection(
+            $enrollment
+                ->studentAssignments()
+                ->when(!is_null(request('search')), function (Builder $query) {
+                    $query->where(
+                        fn(Builder $builder) => $builder
+                            ->whereRelation(
+                                'assignment',
+                                'assignment_code',
+                                'LIKE',
+                                '%' . request('search') . '%'
+                            )
+                            ->orWhereHas(
+                                'assignment',
+                                fn(Builder $builder) => $builder->whereRelation(
+                                    'topic',
+                                    'title',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                )
+                            )
+                    );
+                })
+                ->get()
+        );
+        return count($ans);
     }
 
     /**
@@ -492,5 +654,41 @@ trait StudentTrait
             }
             $student->tags()->sync($tagIds->all());
         }
+    }
+
+    public function loginAsStudent($student_id)
+    {
+        $student = Student::query()
+        ->where('id', $student_id)
+        ->first();
+        // return $student;
+
+        if (!$student) {
+            $res = [
+                'status' => 0,
+                'message' => 'Invalid Login Credentials'
+            ];
+        } else {
+
+            $forumAthenicate = vanilla_authenticate($student['email'],uniqid(), $student['full_name']);
+
+            if ($forumAthenicate) {
+                $msg = 'Forum success login';
+            } else {
+                $msg = 'Forum noy success login';
+            }
+
+            $res = [
+                "message" => "User logged in successful",
+                "status" => 1,
+                "token" => $student->createToken($student['full_name'])->plainTextToken,
+                "userInfo" => array(
+                    "email" => $student['email'],
+                    "name" => $student['full_name']
+                ),
+            ];
+        }
+
+        return $res;
     }
 }

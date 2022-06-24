@@ -210,4 +210,5 @@ class Student extends Authenticatable
     {
         return $this->hasMany(StudentResultVideoMapping::class, 'student_id');
     }
+
 }

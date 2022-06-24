@@ -246,6 +246,12 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $permission5->id
         ]);
+        Permission::create([
+            'name' => 'students.login',
+            'display_name' => 'Login As Student',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission5->id
+        ]);
         $enrollments = Permission::create([
             // enrollments
             'name' => 'enrollments',

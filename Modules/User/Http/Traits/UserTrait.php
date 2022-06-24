@@ -22,21 +22,26 @@ trait UserTrait
      */
     public function searchUsersWithArray(): JsonResponse
     {
-        return apiResponse($this->userRepository->searchUsersWithArray());
+        return apiResponse(
+            UserSearchResource::collection($this->userRepository->searchUsersWithArray())
+        );
+        // return apiResponse($this->userRepository->searchUsersWithArray());
     }
 
     /**
      * @param $id
      * @return JsonResponse
      */
-    public function activity($id): JsonResponse
+    public function activity($id): mixed
     {
         if (!$this->userRepository->findById($id)) {
             return apiResponse([], 'User Not Found', 'error', 404);
         }
-        return apiResponse(
-            $this->logListOfAuthUser(['id', 'description', 'causer_id'], $id)
-        );
+        return $this->logListOfUser(['id', 'description', 'causer_id', 'created_at'], $id);
+        // return $this->logListOfAuthUser(['id', 'description', 'causer_id'], $id); 
+        // return apiResponse(
+        //     $this->logListOfAuthUser(['id', 'description', 'causer_id'], $id)
+        // );
     }
 
     /**

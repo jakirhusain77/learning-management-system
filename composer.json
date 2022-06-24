@@ -31,7 +31,7 @@
         "spatie/laravel-tags": "^4.3",
         "tymon/jwt-auth": "*"
     },
-    
+
     "require-dev": {
         "barryvdh/laravel-ide-helper": "^2.12",
         "facade/ignition": "^2.5",
@@ -44,7 +44,7 @@
         "phpunit/phpunit": "^9.5.10"
     },
 
-    
+
 
     "autoload": {
         "exclude-from-classmap": [
@@ -54,7 +54,8 @@
             "App\\": "app/",
             "Modules\\": "Modules/",
             "Database\\Factories\\": "database/factories/",
-            "Database\\Seeders\\": "database/seeders/"
+            "Database\\Seeders\\": "database/seeders/",
+            "UmairParacha00\\LaravelPepipostMailer\\": "packages/laravel-pepipost-mailer/src"
         },
         "files": [
             "app/Helpers/functions.php",

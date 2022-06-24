@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
 use Modules\Auth\Http\Requests\LoginRequest;
+use Spatie\Activitylog\Contracts\Activity;
 
 class AuthController extends Controller
 {
@@ -28,6 +29,16 @@ class AuthController extends Controller
             ]);
         }
 
+        // activity log
+        $std = new User();
+        $activity = activity()
+            ->causedBy($std)
+            ->performedOn($std)
+            ->tap(function(Activity $activity) use($user){
+                $activity->causer_id = $user->id;
+            })
+            ->log('log in');
+
         return $this->apiResponse(
             data: [
                 'email' => $user->email,
@@ -46,6 +57,15 @@ class AuthController extends Controller
      */
     public function destroy(Request $request): JsonResponse
     {
+        // activity log
+        $std = new User();
+        $activity = activity()
+            ->causedBy($std)
+            ->performedOn($std)
+            ->tap(function(Activity $activity){
+                $activity->causer_id = auth()->user()->id;
+            })
+            ->log('log out');
         auth()
             ->user()
             ->tokens()

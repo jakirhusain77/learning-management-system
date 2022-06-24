@@ -255,7 +255,6 @@ class MigrateLiveEnrollmentsData extends Command
             ->where(function (\Illuminate\Database\Query\Builder $builder) {
                 $builder
                     ->whereNotNull('pkg_id')
-                    //->where('pkg_id', '=', 1)
                     ->where('course_type', '=', 'M');
             })
             ->cursor();
@@ -335,66 +334,6 @@ class MigrateLiveEnrollmentsData extends Command
                                     $newPackageEnrollment,
                                     $data
                                 );
-
-                                $results = DB::connection('staging')
-                                    ->table('tbl_results')
-                                    ->where(function (
-                                        \Illuminate\Database\Query\Builder $builder
-                                    ) use ($data, $newPackageEnrollment) {
-                                        $builder
-                                            ->whereNotNull('package_id')
-                                            ->where(
-                                                'student_id',
-                                                '=',
-                                                $newPackageEnrollment->student_id
-                                            )
-                                            ->where(
-                                                'assign_id',
-                                                '=',
-                                                $data->id
-                                            );
-                                    })
-                                    ->cursor();
-
-                                if ($results) {
-                                    foreach ($results as $result) {
-                                        $this->createResult(
-                                            $result,
-                                            $newPackageEnrollment
-                                        );
-
-                                        $resultScores = DB::connection(
-                                            'staging'
-                                        )
-                                            ->table(
-                                                'tbl_result_exercise_scores'
-                                            )
-                                            ->where('result_id', $result->id)
-                                            ->cursor();
-
-                                        if ($resultScores) {
-                                            foreach ($resultScores as $score) {
-                                                ResultExerciseScore::query()->create(
-                                                    [
-                                                        'id' => $score->id,
-                                                        'result_id' =>
-                                                            $score->result_id,
-                                                        'serial_number' =>
-                                                            $score->sl_no,
-                                                        'full_marks' =>
-                                                            $score->full_marks,
-                                                        'obtain_marks' =>
-                                                            $score->obtain_marks,
-                                                        'created_at' =>
-                                                            $score->created_at,
-                                                        'updated_at' =>
-                                                            $score->updated_at
-                                                    ]
-                                                );
-                                            }
-                                        }
-                                    }
-                                }
                             }
                         }
                     }

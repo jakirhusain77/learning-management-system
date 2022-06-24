@@ -100,18 +100,20 @@ class LiveDataMigrate extends Command
         parent::__construct();
     }
 
-    public function displayMemoryUses( $title ){
+    public function displayMemoryUses($title)
+    {
 
         $size = memory_get_usage(true);
-        $unit =array('b','kb','mb','gb','tb','pb');
-        $result =  @round($size/pow(1024,($i=floor(log($size,1024)))),2).' '.$unit[$i];
-        $this->info( 'Memory Uses: ' .$title .' : '.$result);
+        $unit = array('b', 'kb', 'mb', 'gb', 'tb', 'pb');
+        $result = @round($size / pow(1024, ($i = floor(log($size, 1024)))), 2) . ' ' . $unit[$i];
+        $this->info('Memory Uses: ' . $title . ' : ' . $result);
     }
 
     public function cleanUpMemory()
     {
         gc_collect_cycles();
     }
+
     /**
      * Execute the console command.
      *
@@ -119,8 +121,8 @@ class LiveDataMigrate extends Command
      */
     public function handle(): int
     {
-        $this->displayMemoryUses( "Starting Migration" );
-        
+        $this->displayMemoryUses("Starting Migration");
+
         // User Role
         $this->migrateUserRole();
 
@@ -162,19 +164,20 @@ class LiveDataMigrate extends Command
 
         // Course Faq Migrate
         $this->courseFaqMigrate();
-       
-        $this->displayMemoryUses( "Before Topic Migration" );
+
+        $this->displayMemoryUses("Before Topic Migration");
         //Migrate Topics
         //$this->topicsMigrations();
         $top = new \App\MigrationsHelpers\TopicMigration();
         $top->migrate();
-        $this->displayMemoryUses( "After Topic Migration" );
-        unset($top);
+        $this->displayMemoryUses("After Topic Migration");
         $this->cleanUpMemory();
-        $this->displayMemoryUses( "After Topic Cleanup" );
+        $this->displayMemoryUses("After Topic Cleanup");
 
         //Topics Doc Details Migrations
         $this->topicsDocDetailsMigrations();
+
+        $this->displayMemoryUses("After Topic Doc Details");
 
         // Migrate Students
         $this->knowAboutLawsikhoQuestionMigrations();
@@ -277,6 +280,10 @@ class LiveDataMigrate extends Command
 
         // Class Packages Migrations
         $this->classPackagesMigrations();
+
+        $this->displayMemoryUses("After Topic Migration");
+        $this->cleanUpMemory();
+        $this->displayMemoryUses("After Topic Cleanup");
 
         return 0;
     }
@@ -431,11 +438,11 @@ class LiveDataMigrate extends Command
             'id' => $user->id,
             'title' => '',
             'first_name' => count($userExplodedNames) > 1
-                    ? $userExplodedNames[0]
-                    : $user->full_name,
+                ? $userExplodedNames[0]
+                : $user->full_name,
             'last_name' => count($userExplodedNames) > 1
-                    ? str_replace($userExplodedNames[0], '', $user->full_name)
-                    : '',
+                ? str_replace($userExplodedNames[0], '', $user->full_name)
+                : '',
             'full_name' => $user->full_name,
             'email' => $user->email,
             'calendly_link' => $user->calendly_link == '' ? null : $user->calendly_link,
@@ -445,8 +452,8 @@ class LiveDataMigrate extends Command
             'kanboard_id' => $user->kanboard_id,
             'forum_text' => $user->forum_token,
             'forum_token_time' => $user->forum_token_insert == '0000-00-00'
-                    ? null
-                    : $user->forum_token_insert,
+                ? null
+                : $user->forum_token_insert,
             'password' => bcrypt($user->password)
         ]);
         $createdUser->assignRole($user->category_id);
@@ -580,7 +587,7 @@ class LiveDataMigrate extends Command
         foreach ($courses as $course) {
             try {
                 $this->createCourse($course);
-                if (! is_null($course->user_id)) {
+                if (!is_null($course->user_id)) {
                     $user_ids = explode(',', $course->user_id);
                     foreach ($user_ids as $id) {
                         $user = User::query()->find($id);
@@ -599,7 +606,7 @@ class LiveDataMigrate extends Command
                     }
                 }
 
-                if (! is_null($course->mentor)) {
+                if (!is_null($course->mentor)) {
                     $evaluators_ids = explode(',', $course->mentor);
                     foreach ($evaluators_ids as $id) {
                         $user = User::query()->find($id);
@@ -636,16 +643,16 @@ class LiveDataMigrate extends Command
             'course_type' => Course::SIMPLE_COURSE,
             'duration_days' => $course->duration_days ?? 10,
             'course_category_id' => $course->course_category_id === 0
-                    ? 1
-                    : $course->course_category_id,
+                ? 1
+                : $course->course_category_id,
             'default_evaluator_id' => 1,
             'default_written_evaluator_id' => 1,
             'student_coach_id' => $course->student_couch === 0
-                    ? null
-                    : $course->student_couch,
+                ? null
+                : $course->student_couch,
             'student_writing_coach_id' => $course->writing_coach === 0
-                    ? null
-                    : $course->writing_coach,
+                ? null
+                : $course->writing_coach,
             'freelance_id' => $this->checkCourseFreelancer(
                 $course->freelanc
             ),
@@ -786,7 +793,7 @@ class LiveDataMigrate extends Command
                 Log::channel('live-data-migration')->info($e->getMessage());
                 $this->newLine(1);
             }
-            $this->displayMemoryUses( "Topic Master" );
+            $this->displayMemoryUses("Topic Master");
         }
         $this->alert('Topics migration ended ');
     }
@@ -835,6 +842,7 @@ class LiveDataMigrate extends Command
                 $this->newLine(1);
             }
         }
+        $topics = null;
         $this->alert('Topics Doc Details Migrations ended ');
     }
 
@@ -937,7 +945,7 @@ class LiveDataMigrate extends Command
                     $userFormNewDataBase = User::query()->find(
                         1
                     );
-                    if (! $userFormNewDataBase) {
+                    if (!$userFormNewDataBase) {
                         $this->createUser($dbUser);
                     }
                 }
@@ -1224,7 +1232,7 @@ class LiveDataMigrate extends Command
                     ->where('enroll_entry_id', $answer->enrollmentform_id)
                     ->get();
 
-                if (! is_null($answer->know_abt_lawsikho)) {
+                if (!is_null($answer->know_abt_lawsikho)) {
                     try {
                         foreach (json_decode($answer->know_abt_lawsikho) as $id) {
                             try {
@@ -1251,7 +1259,7 @@ class LiveDataMigrate extends Command
                         $data->question
                     );
 
-                    if (! $questionId) {
+                    if (!$questionId) {
                         continue;
                     }
 
@@ -1292,8 +1300,8 @@ class LiveDataMigrate extends Command
                     'batch_id' => $log->batch_id,
                     'first_assignment_send_at' => $log->first_assignment_send_at,
                     'status' => $log->status === 'A'
-                            ? FirstAssignmentSendLog::status_1
-                            : FirstAssignmentSendLog::status_2,
+                        ? FirstAssignmentSendLog::status_1
+                        : FirstAssignmentSendLog::status_2,
                     'created_at' => $log->created_at,
                     'updated_at' => $log->created_at
                 ]);
@@ -1321,8 +1329,8 @@ class LiveDataMigrate extends Command
                     'id' => $project->id,
                     'name' => $project->name,
                     'status' => $project->status === 'A'
-                            ? Project::STATUS_ACTIVE
-                            : Project::STATUS_PENDING,
+                        ? Project::STATUS_ACTIVE
+                        : Project::STATUS_PENDING,
                     'course_id' => $project->courseId,
                     'batch_id' => $project->batchId,
                     'kan_project_id' => $project->kan_project_id,
@@ -1333,7 +1341,7 @@ class LiveDataMigrate extends Command
                     'updated_at' => $project->modified_date
                 ]);
 
-                if (! is_null($project->mentor)) {
+                if (!is_null($project->mentor)) {
                     $mentors_ids = explode(',', $project->mentor);
                     foreach ($mentors_ids as $id) {
                         $user = User::query()->find($id);
@@ -1371,8 +1379,8 @@ class LiveDataMigrate extends Command
                     'id' => $project->id,
                     'name' => $project->name,
                     'status' => $project->status === 'A'
-                            ? ProjectCategory::STATUS_ACTIVE
-                            : Project::STATUS_PENDING,
+                        ? ProjectCategory::STATUS_ACTIVE
+                        : Project::STATUS_PENDING,
                     'created_at' => $project->added_date,
                     'updated_at' => $project->added_date
                 ]);
@@ -1502,8 +1510,8 @@ class LiveDataMigrate extends Command
             'title' => $notification->title,
             'content' => $notification->content,
             'category_id' => $notification->category_id === 5
-                    ? 4
-                    : $notification->category_id,
+                ? 4
+                : $notification->category_id,
             'scheduled_time' => $notification->scheduled_time,
             'sent_at' => $notification->sent_at,
             'new_comments' => $notification->new_comments,
@@ -1708,7 +1716,7 @@ class LiveDataMigrate extends Command
                     $class->created_by
                 );
 
-                if (! $userFormNewDataBase) {
+                if (!$userFormNewDataBase) {
                     $this->createUser($dbUser[0]);
                 }
 
@@ -1792,7 +1800,7 @@ class LiveDataMigrate extends Command
                     ->table('tbl_classes')
                     ->where('id', '=', $expert->class_id)->first();
 
-                if (! $dbClass) {
+                if (!$dbClass) {
                     continue;
                 }
 
@@ -1800,7 +1808,7 @@ class LiveDataMigrate extends Command
                     $expert->class_id
                 );
 
-                if (! $classFormNewDataBase) {
+                if (!$classFormNewDataBase) {
                     $this->findClassOrCreate($dbClass);
                 }
 
@@ -1836,7 +1844,7 @@ class LiveDataMigrate extends Command
             $userFormNewDataBase = User::query()->find(
                 $class->created_by
             );
-            if (! $userFormNewDataBase) {
+            if (!$userFormNewDataBase) {
                 $this->createUser($dbUser);
             }
 
@@ -2336,7 +2344,7 @@ class LiveDataMigrate extends Command
             'id' => $result->id,
             'assignment_id' => $result->assign_id,
             'student_id' => $newPackageEnrollment->student
-                    ->id,
+                ->id,
             'evaluator_id' => $result->evaluator_id,
             'status' => $this->checkResultStatus(
                 $result->status
@@ -2557,7 +2565,7 @@ class LiveDataMigrate extends Command
                 $data->id
             );
 
-            if (! $topicFormNewDataBase) {
+            if (!$topicFormNewDataBase) {
                 $this->createAssignment($dbAssignment);
             }
         }
@@ -2591,7 +2599,7 @@ class LiveDataMigrate extends Command
                 $form->class_date_relation_id
             );
 
-            if (! $classOccurrenceDateFormNewDataBase) {
+            if (!$classOccurrenceDateFormNewDataBase) {
                 $this->createClassOccurrenceDate($dbClassOccurrenceDate);
             }
 
@@ -2605,7 +2613,7 @@ class LiveDataMigrate extends Command
                     $form->student_id
                 );
 
-                if (! $studentFormNewDataBase) {
+                if (!$studentFormNewDataBase) {
                     $this->createStudent($dbStudent);
                 }
             }
@@ -2639,7 +2647,7 @@ class LiveDataMigrate extends Command
                 $mapping->class_id
             );
 
-            if (! $classFromNewDataBase) {
+            if (!$classFromNewDataBase) {
                 $this->findClassOrCreate($dbClass);
             }
             $dbCourse = DB::connection('staging')
@@ -2652,7 +2660,7 @@ class LiveDataMigrate extends Command
                     $mapping->course_id
                 );
 
-                if (! $courseFromNewDataBase) {
+                if (!$courseFromNewDataBase) {
                     $this->createCourse($dbCourse);
                 }
 
