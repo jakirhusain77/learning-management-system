@@ -265,6 +265,7 @@ class EnrollmentRepository extends BaseRepository implements
                         );
                 })
             )
+            ->where('enrollment_code', '!=', null)
             ->limit(10)
             ->get($columns);
     }
@@ -406,6 +407,7 @@ class EnrollmentRepository extends BaseRepository implements
                     request('search')
                 )
             )
+            ->where('enrollment_code', '!=', null)
             ->get($columns);
     }
 }
