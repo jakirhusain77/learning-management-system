@@ -409,7 +409,7 @@ class ClassController extends Controller
                     Start Time: " . date('d-m-Y, H:i:s', strtotime($request->class_start)) . " <br>
                     Topic & Type: " .implode(',',$typeTopic_data).  " <br>
                     Durations: $hrs  $mins <br>
-                    LinkedIn: ".implode(',', $expert_data['linkedin'])."
+                    LinkedIn: ".implode(',', $expert_data['linkedin'])." <br>
                     Reading: {$class->recommended_reading} <br>
                 </p>
                 <p>
@@ -766,7 +766,7 @@ class ClassController extends Controller
                     Start Time: " . date('d-m-Y, H:i:s', strtotime($startDate['class_start'])) . " <br>
                     Topic & Type: " .implode(',',$typeTopic_data).  " <br>
                     Durations: $hrs  $mins <br>
-                    LinkedIn: ".implode(',', $expert_data['linkedin'])."
+                    LinkedIn: ".implode(',', $expert_data['linkedin'])." <br>
                     Reading: {$class->recommended_reading} <br>
                 </p>
                 <p>

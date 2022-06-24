@@ -30,6 +30,6 @@ class ClassCreateMail extends Mailable
      */
     public function build()
     {
-        return $this->view('emails.class.class_create')->with('data', $this->data);;
+        return $this->subject($this->data['title'])->view('emails.class.class_create')->with('data', $this->data);;
     }
 }
