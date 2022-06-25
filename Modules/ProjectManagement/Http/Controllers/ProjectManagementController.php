@@ -107,6 +107,7 @@ class ProjectManagementController extends Controller
             // Storing the Kanboard Project
             $project = $this->projectRepo->create([
                 'name' => $request->get('name'),
+                'status' => Project::STATUS_ACTIVE,
                 'course_id' => $request->get('course_id'),
                 'batch_id' => $request->get('batch_id'),
                 'kan_project_id' => $createProjectResponse->json('result'),
@@ -117,15 +118,22 @@ class ProjectManagementController extends Controller
             // Mentors Mapping
             $this->projectMentorsMapping($request, $project);
 
-            $this->dispatch(
-                new ProjectGroupStudentMappingJob(
-                    $request->get('course_id'),
-                    $request->get('batch_id'),
-                    $project->fresh(),
-                    $createGroupResponse->json('result'),
-                    $this->enrollmentRepo
-                )
-            );
+            // $this->dispatch(
+            //     new ProjectGroupStudentMappingJob(
+            //         $request->get('course_id'),
+            //         $request->get('batch_id'),
+            //         $project->fresh(),
+            //         $createGroupResponse->json('result'),
+            //         $this->enrollmentRepo
+            //     )
+            // );
+
+            ProjectGroupStudentMappingJob::dispatch(
+                $request->get('course_id'),
+                $request->get('batch_id'),
+                $project->fresh(),
+                $createGroupResponse->json('result'),
+                $this->enrollmentRepo);
 
             return $project;
         });
