@@ -74,6 +74,12 @@ trait NotificationTrait{
                 $notification_user->notification_id = $notification_id;
                 $notification_user->user_id = $result[$i];
                 $notification_user->save();
+
+                $data['title'] = $request->title;
+                $data['content'] = $request->content;
+                $username = Student::where('id', $result[$i])->first();
+                $data['user_name'] = $username->full_name;
+                Mail::to($username->email)->queue(new CreateNotificationMail(data: $data));
             }
 
             if(isset($request->course_id)){
@@ -125,7 +131,7 @@ trait NotificationTrait{
         $result = StudentNotificationResource::collection(
             $this->notificationRepo->allStudentWithSearch()
         );
-        
+
         
 
         // for ($i=0; $i<count($result); $i++) { 
