@@ -199,6 +199,7 @@ trait StudentTrait
             })
             ->unique();
         $i = 0;
+        $data = [];
         foreach($fetch as $key => $val){
             $data[$i]['package_name'] = $val['package_name'];
             $data[$i]['package_id'] = $val['package_id'];
