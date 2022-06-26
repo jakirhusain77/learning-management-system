@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
@@ -274,7 +275,9 @@ class StudentTasksController extends Controller
                 // $data['raw_name'] = $fileName;
                 $student_task_file_mapping = new StudentTaskFileMapping();
                 $student_task_file_mapping->student_id = auth('student')->user()->id;
-                $student_task_file_mapping->file_name = $fileName;
+                $student_task_file_mapping->file_name = asset(
+                    'storage/uploads/tasks/' . $fileName
+                );
                 $student_task_file_mapping->save();
             }
         }
