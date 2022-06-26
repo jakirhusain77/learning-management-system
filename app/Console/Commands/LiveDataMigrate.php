@@ -7,6 +7,7 @@ use Carbon\Carbon;
 use Database\Seeders\AssignmentCSATFormReasonsSeeder;
 use Database\Seeders\CountrySeeder;
 use Database\Seeders\DatabaseSeeder;
+use Database\Seeders\CoursePlanTypeSeeder;
 use Database\Seeders\EvaluatorCSATFormReasonSeeder;
 use Database\Seeders\PermissionSeederForLiveDataMigration;
 use Database\Seeders\RolesAndPermissionsSeeder;
@@ -146,6 +147,9 @@ class LiveDataMigrate extends Command
 
         // User table Migration
         $this->migrateUser();
+
+        //Course plan type table Migration
+        $this->coursePlanTypeMigration();
 
         //Migrate Course Category
         $this->courseCategoryMigrate();
@@ -354,6 +358,13 @@ class LiveDataMigrate extends Command
         $this->alert('Country migration ended ');
     }
 
+    private function coursePlanTypeMigration(): void
+    {
+        $this->alert('Course Plan Type migration started ');
+        app(DatabaseSeeder::class)->call(CoursePlanTypeSeeder::class);
+        $this->alert('Course Plan Type migration ended ');
+    }
+
     private function permissionsMigration(): void
     {
         $this->alert('Permissions Migration started ');
@@ -531,7 +542,6 @@ class LiveDataMigrate extends Command
         $this->alert('Batch migration Started ');
 
         $batches = DB::connection('staging')->table('tbl_batch')
-            ->where('status', '!=', 'D')
             ->orderBy('id')
             ->cursor();
 

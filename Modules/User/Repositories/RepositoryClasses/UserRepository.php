@@ -35,7 +35,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
         return $this->model
             ::query()
             ->with(['roles'])
-            ->where('status', '!=', User::USER_DISABLED)
+            // ->where('status', '!=', User::USER_DISABLED)
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function (

@@ -23,9 +23,7 @@ class CoursePlanTypeFactory extends Factory
     public function definition()
     {
         return [
-            'name' => $this->faker
-                ->unique()
-                ->randomElement(['Basic', 'Standard', 'Pro', 'Premium']),
+            'name' => $this->faker->unique()->firstNameMale(),
             'created_by' => User::factory()
         ];
     }
