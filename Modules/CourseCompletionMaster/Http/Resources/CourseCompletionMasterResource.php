@@ -85,8 +85,57 @@ class CourseCompletionMasterResource extends JsonResource
             ),
             'total_pass_percent' =>
                 $this->totalPassPercent($this->passing_criteria) ?? 0,
-            'class_details' => app(CourseCompletionMasterController::class)->getClassDetailsForListing($this->student_id,$this->course_id,$this->batch_id)
+            'class_details' => app(CourseCompletionMasterController::class)->getClassDetailsForListing($this->student_id,$this->course_id,$this->batch_id),
+            'more_info' => $this->moreTips( 
+                app(CourseCompletionMasterController::class)->getSubjectiDoneByStudent($this->student->id, $this->id),
+                $this->totalWittenExercisesCompleted($this->student_id, $this->id,$this->bootcamp_id),
+                $this->subjectiveOutOf($this->passing_criteria) ?? 0,
+                $this->writtenOutOf($this->passing_criteria) ?? 0,
+                $this->subjective_passing_percent,
+                $this->written_passing_percent,
+                $this->PassPercent($this->passing_criteria) ?? 0,
+                $this->writtenPassPercent($this->passing_criteria) ?? 0,
+                $this->totalGotPercent(
+                    $this->subjective_passing_percent,
+                    $this->written_passing_percent
+                ),
+                $this->totalPassPercent($this->passing_criteria) ?? 0
+            )
+            
         ];
+    }
+
+    private function moreTips(
+        $subjectiveDoneByStudent,
+        $writtenDoneByStudent,
+        $subjectiveOutOf,
+        $writtenOutOf,
+        $subjectivePassingPercent,
+        $writtenPassingPercent,
+        $subjectivePassingCriteria,
+        $writtenePassingCriteria,
+        $totalGotPercent,
+        $totalPassPercent
+        )
+    {
+        $data= '';
+
+        if($subjectiveOutOf > 0){
+            $data .= 'Subjective exercise completed '.$subjectiveDoneByStudent.'. Where as the passsing criteria need to submit '.$subjectiveOutOf.'<br>';
+            $data .= 'Current percentage of total score is '.$subjectivePassingPercent.'% where as the passing critera is '.$subjectivePassingCriteria.'%.<br>';
+        }
+
+        if($writtenOutOf > 0){
+            $data .= 'Written exercise completed '.$writtenDoneByStudent.'. Where as the passsing criteria need to submit '.$writtenOutOf.'<br>';
+            $data .= 'Current percentage of written score is '.$writtenPassingPercent.'% where as the passing critera is '.$writtenePassingCriteria.'%.<br>';
+        }
+
+        if($writtenOutOf > 0 || $subjectiveOutOf > 0){
+            $data .= 'Current percentage of total score is '.$totalGotPercent.'% where as the passing critera is '.$totalPassPercent.'%';
+        }
+
+        return $data;
+
     }
 
     private function totalWittenExercisesCompleted($student_id, $enrollment_id, $bootcamp_id)
@@ -118,6 +167,12 @@ class CourseCompletionMasterResource extends JsonResource
 
     private function totalGotPercent($subjective = 0, $written = 0)
     {
+        if($subjective > 0 && $written <= 0){
+            return $subjective;
+        }
+        if($subjective <= 0 && $written > 0){
+            return $written;
+        }
         return ($subjective + $written) / 2;
     }
 
