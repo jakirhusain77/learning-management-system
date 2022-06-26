@@ -64,7 +64,7 @@ class CreateEnrollmentsTable extends Migration
             $table->json('passing_criteria')->nullable();
             $table->boolean('is_passing_condition_added')->nullable();
             $table->boolean('request_for_certificate')->nullable();
-            $table->decimal('current_percent', 5, 2)->nullable();
+            $table->decimal('current_percent', 5, 2)->default(0.00);
             $table->decimal('subjective_passing_percent', 5, 2)->nullable();
             $table->decimal('written_passing_percent', 5, 2)->nullable();
             $table->boolean('completed')->nullable();

@@ -12,6 +12,9 @@ use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Excel;
 use Maatwebsite\Excel\Validators\ValidationException;
 use Modules\AssignmentTag\Entities\Tag;
+use Modules\Course\Entities\Course;
+use Modules\CourseCategoryCriteria\Entities\CourseCategoryCriteria;
+use Modules\CourseCriteria\Entities\CourseCriteria;
 use Modules\Enrollment\Emails\PackageEnrollmentCreated;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Exports\EnrollmentExport;
@@ -23,6 +26,69 @@ use Modules\Enrollment\Imports\EnrollmentImport;
 
 trait EnrollmentTrait
 {
+
+    public function make_passing_criteria($course_id)
+    {
+        $course= Course::find($course_id);
+        $data = null;
+
+        $courseCriteria = CourseCriteria::query()
+                        ->where('course_id', $course_id)
+                        ->first();
+    
+        if($courseCriteria){
+            $data = [
+                "id" => $courseCriteria['id'],
+                "course_id" => $courseCriteria['course_id'],
+                "totalExercise" => $courseCriteria['minimum_exercises'],
+                "perSubMarks" => $courseCriteria['each_exercises_marks'],
+                "subjectiveTotalMark" => ($courseCriteria['minimum_exercises']*$courseCriteria['each_exercises_marks']),
+                "minSubjectiveAssignment" => ceil($courseCriteria['minimum_exercises']*$courseCriteria['min_attempt_exercises_percent']/100),
+                "minSubjectiveAssignmentPercent" =>  $courseCriteria['min_attempt_exercises_percent'],
+                "totalWrittenAssignment" => $courseCriteria['no_writing_assignments'],
+                "perWriMarkrs" => $courseCriteria['writing_assignments_marks'],
+                "writtenTotalMarks" => ($courseCriteria['no_writing_assignments']*$courseCriteria['writing_assignments_marks']),
+                "lms_mcq" => $courseCriteria['lms_mcq'],
+                "minTotalPassPercent" => $courseCriteria['pass_marks_needed_percent'],
+                "wittenPassPercent" => $courseCriteria['pass_marks_needed_percent'],
+                "subjectivePassPercent" => $courseCriteria['pass_marks_needed_percent'],
+                "pass_marks_needed" => $courseCriteria['pass_marks_needed'],
+                "totalMarks" =>$courseCriteria['total_marks'],
+                "subTotalMarksForPass" => (($courseCriteria['minimum_exercises']*$courseCriteria['each_exercises_marks'])*$courseCriteria['min_attempt_exercises_percent']/100),
+                "added_date" => $courseCriteria['created_at'],
+                "modified_date" => $courseCriteria['updated_at']
+            ];
+        } elseif($course->course_category_id) {
+            $fetchCourseCategoryCriteria = CourseCategoryCriteria::query()
+                                ->where('category_id', $course->course_category_id)
+                                ->first();
+            $data = [
+                "id" => $fetchCourseCategoryCriteria['id'],
+                "course_id" => $fetchCourseCategoryCriteria['category_id'],
+                "totalExercise" => $fetchCourseCategoryCriteria['minimum_exercises'],
+                "perSubMarks" => $fetchCourseCategoryCriteria['each_exercises_marks'],
+                "subjectiveTotalMark" => ($fetchCourseCategoryCriteria['minimum_exercises']*$fetchCourseCategoryCriteria['each_exercises_marks']),
+                "minSubjectiveAssignment" => ceil($fetchCourseCategoryCriteria['minimum_exercises']*$fetchCourseCategoryCriteria['min_attempt_exercises_percent']/100),
+                "minSubjectiveAssignmentPercent" =>  $fetchCourseCategoryCriteria['min_attempt_exercises_percent'],
+                "totalWrittenAssignment" => $fetchCourseCategoryCriteria['no_writing_assignments'],
+                "perWriMarkrs" => $fetchCourseCategoryCriteria['writing_assignments_marks'],
+                "writtenTotalMarks" => ($fetchCourseCategoryCriteria['no_writing_assignments']*$fetchCourseCategoryCriteria['writing_assignments_marks']),
+                "lms_mcq" => $fetchCourseCategoryCriteria['lms_mcq'],
+                "minTotalPassPercent" => $fetchCourseCategoryCriteria['pass_marks_needed_percent'],
+                "wittenPassPercent" => $fetchCourseCategoryCriteria['pass_marks_needed_percent'],
+                "subjectivePassPercent" => $fetchCourseCategoryCriteria['pass_marks_needed_percent'],
+                "pass_marks_needed" => $fetchCourseCategoryCriteria['pass_marks_needed'],
+                "totalMarks" =>$fetchCourseCategoryCriteria['total_marks'],
+                "subTotalMarksForPass" => (($fetchCourseCategoryCriteria['minimum_exercises']*$fetchCourseCategoryCriteria['each_exercises_marks'])*$fetchCourseCategoryCriteria['min_attempt_exercises_percent']/100),
+                "added_date" => $fetchCourseCategoryCriteria['created_at'],
+                "modified_date" => $fetchCourseCategoryCriteria['updated_at']
+            ];
+            
+        }
+
+        return json_encode($data);
+    }
+
     /**
      * @param StoreEnrollmentRequest $request
      * @param $student
@@ -32,6 +98,8 @@ trait EnrollmentTrait
         StoreEnrollmentRequest $request,
         $student
     ): Model {
+        $pass_criteria = $this->make_passing_criteria($request['course_id']);
+
         if ($request->has('batch_id')) {
             $enrollment = $this->enrollmentRepo->create([
                 'course_id' => $request['course_id'],
@@ -40,6 +108,7 @@ trait EnrollmentTrait
                 'bootcamp_id' => $request['bootcamp_id'] ?? null,
                 'bootcamp_name' => $request['bootcamp_name'] ?? null,
                 'batch_id' => $request['batch_id'],
+                'passing_criteria' => $pass_criteria,
                 'student_id' => $student->id,
                 'status' => Enrollment::ACTIVE,
                 'is_certified' => Enrollment::NOT_CERTIFIED,
@@ -60,6 +129,7 @@ trait EnrollmentTrait
             'reference_package' => $request['reference_package'] ?? null,
             'bootcamp_id' => $request['bootcamp_id'] ?? null,
             'bootcamp_name' => $request['bootcamp_name'] ?? null,
+            'passing_criteria' => $pass_criteria,
             'student_id' => $student->id,
             'status' => Enrollment::ACTIVE,
             'is_certified' => Enrollment::NOT_CERTIFIED,
@@ -273,10 +343,13 @@ trait EnrollmentTrait
         $courseId,
         $packageId
     ): void {
+        $pass_criteria = $this->make_passing_criteria($courseId);
+
         $enrollment = $this->enrollmentRepo->create([
             'course_id' => $courseId,
             'package_id' => $packageId,
             'student_id' => $request['student_id'],
+            'passing_criteria' => $pass_criteria,
             'status' => Enrollment::ACTIVE,
             'is_certified' => Enrollment::NOT_CERTIFIED,
             'created_by' => $request['created_by']
