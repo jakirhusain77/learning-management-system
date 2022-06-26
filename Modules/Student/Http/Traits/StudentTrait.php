@@ -182,6 +182,8 @@ trait StudentTrait
     protected function studentPackageEnrollmentPackageNames(
         Student $student
     ): mixed {
+        $data = [];
+        $i = 0;
         $fetch =  $student
             ->enrollments()
             ->whereNotNull('package_id')
@@ -198,8 +200,7 @@ trait StudentTrait
                 ];
             })
             ->unique();
-        $i = 0;
-        $data = [];
+        
         foreach($fetch as $key => $val){
             $data[$i]['package_name'] = $val['package_name'];
             $data[$i]['package_id'] = $val['package_id'];
