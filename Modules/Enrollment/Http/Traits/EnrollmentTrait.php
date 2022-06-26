@@ -343,6 +343,8 @@ trait EnrollmentTrait
         $courseId,
         $packageId
     ): void {
+        $pass_criteria = $this->make_passing_criteria($courseId);
+
         $enrollment = $this->enrollmentRepo->create([
             'course_id' => $courseId,
             'package_id' => $packageId,
