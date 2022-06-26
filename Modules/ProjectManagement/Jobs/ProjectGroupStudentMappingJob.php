@@ -91,6 +91,11 @@ class ProjectGroupStudentMappingJob implements ShouldQueue
     {
         $this->addToGroup($this->groupId, $kanboardId);
 
+
+        $project_update = Project::find($this->project['id']); 
+        $project_update->status = Project::STATUS_ACTIVE;        
+        $project_update->save();
+
         // send Email to Student
         Mail::to($enrollment->student->email)->send(
             new ProjectCreated($this->project)

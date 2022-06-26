@@ -107,7 +107,6 @@ class ProjectManagementController extends Controller
             // Storing the Kanboard Project
             $project = $this->projectRepo->create([
                 'name' => $request->get('name'),
-                'status' => Project::STATUS_ACTIVE,
                 'course_id' => $request->get('course_id'),
                 'batch_id' => $request->get('batch_id'),
                 'kan_project_id' => $createProjectResponse->json('result'),
