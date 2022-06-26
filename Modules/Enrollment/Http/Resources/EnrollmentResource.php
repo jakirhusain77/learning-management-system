@@ -36,6 +36,7 @@ class EnrollmentResource extends JsonResource
                     'reference_package'
                 ])
             ),
+            'created_at' => date('Y-m-d H:i:s', strtotime($this->created_at)),
             'course' => $this->course->only('id', 'course_name'),
             'package' => $this->package?->only('id', 'name'),
             'type' => $this->package ? 'Package' : 'Standard',

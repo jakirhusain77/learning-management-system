@@ -11,18 +11,30 @@ use Modules\Student\Entities\Student;
 class CreateNotificationMail extends Mailable implements ShouldQueue
 {
     use Queueable, SerializesModels;
-    private $comment;
+    // private $comment;
+    private $data;
+
     
-    public function __construct($comment)
+    public function __construct($data)
     {
-        $this->comment = $comment;
+        $this->data = $data;
     }
 
     
+    // public function build()
+    // {
+    //     return $this->markdown('emails.notification.test', [
+    //         'comment' => $this->comment,
+    //     ]);
+    // }
+
+    /**
+     * Build the message.
+     *
+     * @return $this
+     */
     public function build()
     {
-        return $this->markdown('emails.notification.test', [
-            'comment' => $this->comment,
-        ]);
+        return $this->subject($this->data['title'])->view('emails.notification.test')->with('data', $this->data);;
     }
 }

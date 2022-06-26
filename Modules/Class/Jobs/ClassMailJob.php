@@ -62,23 +62,23 @@ class ClassMailJob implements ShouldQueue
                 Mail::to($val)->queue(new ClassCreateMail(data: $data));
             }
 
-            $student_details = Student::query()
-                            ->whereRelation('classParticipants',
-                                fn(Builder $builder) => $builder->whereRelation(
-                                        'classes',                            
-                                        'id',
-                                        $this->class_id
-                                    )
-                            )
-                            ->get(['id','full_name','email'])->toArray();
+            // $student_details = Student::query()
+            //                 ->whereRelation('classParticipants',
+            //                     fn(Builder $builder) => $builder->whereRelation(
+            //                             'classes',                            
+            //                             'id',
+            //                             $this->class_id
+            //                         )
+            //                 )
+            //                 ->get(['id','full_name','email'])->toArray();
 
             
-            foreach($student_details as $key => $val){
-                $data['title'] = $this->title;
-                $data['content'] = $this->mail_content;
-                $data['user_name'] = $val['full_name'];
-                Mail::to($val['email'])->queue(new ClassCreateMail(data: $data));
-            }   
+            // foreach($student_details as $key => $val){
+            //     $data['title'] = $this->title;
+            //     $data['content'] = $this->mail_content;
+            //     $data['user_name'] = $val['full_name'];
+            //     Mail::to($val['email'])->queue(new ClassCreateMail(data: $data));
+            // }   
 
             // Create Notification
             create_notification($this->title, $this->mail_content,$this->class_id, $this->user);

@@ -60,7 +60,7 @@ class MigrateLiveCSATForm extends Command
        // $this->assignmentCSATMigrations();
 
         //Migrate Class CSAT
-        $this->classCSATMigrations();
+        // $this->classCSATMigrations();
 
         return 0;
     }
@@ -131,7 +131,7 @@ class MigrateLiveCSATForm extends Command
 
                 $evaluatorCSATFormReasonMaping = DB::connection('staging')
                     ->table('tbl_evaluator_csat_form_reason_maping')
-                    ->where('nps_id', '=', $value->id)
+                    ->where('csat_id', '=', $value->id)
                     ->cursor();
 
                 if($evaluatorCSATFormReasonMaping){
@@ -184,14 +184,14 @@ class MigrateLiveCSATForm extends Command
 
                 $assignmentFormReasonMaping = DB::connection('staging')
                     ->table('tbl_csat_form_reason_maping')
-                    ->where('csat', '=', $value->id)
+                    ->where('csat_id', '=', $value->id)
                     ->cursor();
 
                 if($assignmentFormReasonMaping){
                     foreach($assignmentFormReasonMaping as $assignmentFormReasonMapingVal){
                         AssignmentCSATFormReasonsMapping::query()->create([
                             'id'            => $assignmentFormReasonMapingVal->id,
-                            'nps_id'        => $assignmentFormReasonMapingVal->csat_id,
+                            'csat_id'       => $assignmentFormReasonMapingVal->csat_id,
                             'reason_id'     => $assignmentFormReasonMapingVal->reason_id,
                             'created_at'    => now(),
                             'updated_at'    => now()
@@ -239,7 +239,7 @@ class MigrateLiveCSATForm extends Command
                 $newClassCSAT = $this->insertNewClassCSAT($value);
 
                 $classCSATFormReasonMaping = DB::connection('staging')
-                    ->table('tbl_evaluator_csat_form_reason_maping')
+                    ->table('tbl_class_csat_form_reason_maping')
                     ->where('csat_id', '=', $value->id)
                     ->cursor();
 

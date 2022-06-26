@@ -59,99 +59,166 @@ NotificationRepositoryInterface
             $columns
         );
     }
-    
+
     private function searchQueryStudent($relations)
     {
-        return $this->model
+        return Student
             ::query()
             ->when(
                 !is_null(request('student_id')),
-                fn(Builder $builder) => $builder->whereHas(
-                    'user_notification', function($query){
-                        $query->whereHas('student', function($query){
-                            $query->Where(
-                                'id',
-                                '=',
-                                request('student_id')
-                            );
-                        });
-                    }
+                fn(Builder $builder) => $builder->where(
+                    'id',
+                    request('student_id')
                 )
             )
             ->when(
                 !is_null(request('course_id')),
-                fn(Builder $builder) => $builder->whereHas(
-                    'course_notification',
-                    function ($query) {
-                        $query->where(
-                            'course_id',
-                            '=',
+                fn(Builder $builder) => $builder->whereRelation(
+                    'enrollments',
+                    fn(Builder $builder) => $builder->whereRelation(
+                        'course',
+                        fn(Builder $builder) => $builder->where(
+                            'id',
                             request('course_id')
-                        );
-                    }
-                   
-                )
-            )
-            ->when(
-                !is_null(request('package_id')),
-                fn(Builder $builder) => $builder->whereHas(
-                    'package_notification',
-                    function ($query) {
-                        $query->where(
-                            'package_id',
-                            '=',
-                            request('package_id')
-                        );
-                    }
-                   
+                        )
+                    )
                 )
             )
             ->when(
                 !is_null(request('batch_id')),
-                fn(Builder $builder) => $builder->whereHas(
-                    'batch_notification',
-                    function ($query) {
-                        $query->where(
-                            'batch_id',
-                            '=',
+                fn(Builder $builder) => $builder->whereRelation(
+                    'enrollments',
+                    fn(Builder $builder) => $builder->whereRelation(
+                        'batch',
+                        fn(Builder $builder) => $builder->where(
+                            'id',
                             request('batch_id')
-                        );
-                    }
-                   
+                        )
+                    )
                 )
             )
             ->when(
-                !is_null(request('search')),
-                fn(Builder $builder) => $builder->whereHas(
-                    'user_notification', function($query){
-                        $query->whereHas('student', function($query){
-                            $query->Where(
-                                'full_name',
-                                'LIKE',
-                                '%' . request('search') . '%'
-                            )
-                            ->OrWhere(
-                                'email',
-                                'LIKE',
-                                '%' . request('search') . '%'
-                            )
-                            ->OrWhere(
-                                'phone',
-                                'LIKE',
-                                '%' . request('search') . '%'
-                            )
-                            ->OrWhere(
-                                'reg_code',
-                                'LIKE',
-                                '%' . request('search') . '%'
-                            );
-                        });
-                    }
+                !is_null(request('package_id')),
+                fn(Builder $builder) => $builder->whereRelation(
+                    'enrollments',
+                    fn(Builder $builder) => $builder->whereRelation(
+                        'package',
+                        fn(Builder $builder) => $builder->where(
+                            'id',
+                            request('package_id')
+                        )
+                    )
                 )
+            )
+            
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder
+                ->where(function($query){
+                    return $query
+                            ->where('full_name', 'LIKE', '%' . request('search') . '%')
+                            ->orWhere('email', request('search'))
+                            ->orWhere('phone', request('search'))
+                            ->orWhere('reg_code', request('search'))
+                            ->get();
+                })
             )
             ->with($relations)
             ->latest();
     }
+    
+    // private function searchQueryStudent($relations)
+    // {
+    //     return $this->model
+    //         ::query()
+    //         ->when(
+    //             !is_null(request('student_id')),
+    //             fn(Builder $builder) => $builder->whereHas(
+    //                 'user_notification', function($query){
+    //                     $query->whereHas('student', function($query){
+    //                         $query->Where(
+    //                             'id',
+    //                             '=',
+    //                             request('student_id')
+    //                         );
+    //                     });
+    //                 }
+    //             )
+    //         )
+    //         ->when(
+    //             !is_null(request('course_id')),
+    //             fn(Builder $builder) => $builder->whereHas(
+    //                 'course_notification',
+    //                 function ($query) {
+    //                     $query->where(
+    //                         'course_id',
+    //                         '=',
+    //                         request('course_id')
+    //                     );
+    //                 }
+                   
+    //             )
+    //         )
+    //         ->when(
+    //             !is_null(request('package_id')),
+    //             fn(Builder $builder) => $builder->whereHas(
+    //                 'package_notification',
+    //                 function ($query) {
+    //                     $query->where(
+    //                         'package_id',
+    //                         '=',
+    //                         request('package_id')
+    //                     );
+    //                 }
+                   
+    //             )
+    //         )
+    //         ->when(
+    //             !is_null(request('batch_id')),
+    //             fn(Builder $builder) => $builder->whereHas(
+    //                 'batch_notification',
+    //                 function ($query) {
+    //                     $query->where(
+    //                         'batch_id',
+    //                         '=',
+    //                         request('batch_id')
+    //                     );
+    //                 }
+                   
+    //             )
+    //         )
+    //         ->when(
+    //             !is_null(request('search')),
+    //             fn(Builder $builder) => $builder->whereHas(
+    //                 'user_notification', function($query){
+    //                     $query->whereHas('student', function($query){
+    //                         $query->Where(
+    //                             'full_name',
+    //                             'LIKE',
+    //                             '%' . request('search') . '%'
+    //                         )
+    //                         ->OrWhere(
+    //                             'email',
+    //                             'LIKE',
+    //                             '%' . request('search') . '%'
+    //                         )
+    //                         ->OrWhere(
+    //                             'phone',
+    //                             'LIKE',
+    //                             '%' . request('search') . '%'
+    //                         )
+    //                         ->OrWhere(
+    //                             'reg_code',
+    //                             'LIKE',
+    //                             '%' . request('search') . '%'
+    //                         );
+    //                     });
+    //                 }
+    //             )
+    //         )
+    //         ->with($relations)
+    //         ->latest();
+    // }
 
     /**
      * @param array $columns

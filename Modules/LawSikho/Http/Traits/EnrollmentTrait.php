@@ -6,6 +6,7 @@ use DB;
 use Hash;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Log;
 use Mail;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
@@ -44,6 +45,8 @@ trait EnrollmentTrait
             $student->id_image = $request->hidUserImageIdProof ? asset('storage/uploads/student/id/'.$request->hidUserImageIdProof) : null;
             $student->image = $request->hidUserImage ? asset('storage/uploads/student/photo/'.$request->hidUserImage) : null;
             $student->save();
+            Log::info('from tarak bhai response:' . $request->hidUserImageIdProof);
+            Log::info('from tarak bhai response:' . $request->hidUserImage);
             $student_id = $student->id;
         } else{
             return [

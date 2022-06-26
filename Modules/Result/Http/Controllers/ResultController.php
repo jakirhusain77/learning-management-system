@@ -80,6 +80,7 @@ class ResultController extends Controller
         UpdateResultRequest $request,
         Result $result
     ): JsonResponse {
+        $path = null;
         if ($request->file('feedback_file')) {
             $file = $request->file('feedback_file');
 

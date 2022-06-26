@@ -21,7 +21,9 @@ class StudentNotificationResource extends JsonResource
         return [
             $this->merge(
                 Arr::only(parent::toArray($request), [
-                    'id'
+                    'id',
+                    'email',
+                    'full_name'
                 ])
             )
         ];

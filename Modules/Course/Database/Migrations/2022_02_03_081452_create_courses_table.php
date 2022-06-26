@@ -26,12 +26,12 @@ class CreateCoursesTable extends Migration
                 ->cascadeOnDelete();
             $table
                 ->foreignId('default_evaluator_id')
-                ->nullable()
+                ->default(1)
                 ->constrained('users', 'id')
                 ->cascadeOnDelete();
             $table
                 ->foreignId('default_written_evaluator_id')
-                ->nullable()
+                ->default(1)
                 ->constrained('users', 'id')
                 ->cascadeOnDelete();
             $table
