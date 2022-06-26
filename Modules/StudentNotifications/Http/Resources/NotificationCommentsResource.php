@@ -77,7 +77,7 @@ class NotificationCommentsResource extends JsonResource
 
     private function student_id($user_type, $parent_id){
         if($user_type == "admin"){
-            return $this->user?->id;
+            return null;
         } else{
             return $this->student?->id;
         }
@@ -85,7 +85,7 @@ class NotificationCommentsResource extends JsonResource
 
     private function student_name($user_type, $parent_id){
         if($user_type == "admin"){
-            return $this->user?->full_name;
+            return null;
         } else{
             return $this->student?->full_name;
         }
