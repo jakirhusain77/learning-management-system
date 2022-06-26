@@ -17,3 +17,5 @@ yarn-error.log
 access.log
 error.log
 .DS_Store
+.phpstorm.meta.php
+_ide_helper.php
