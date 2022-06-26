@@ -51,13 +51,13 @@ class MigrateLiveCSATForm extends Command
     public function handle()
     {
         //Migrate NPS Form
-        $this->npsMigrations();
+       // $this->npsMigrations();
 
         //Migrate Evaluator CSAT
-        $this->evaluatorCSATMigrations();
+       // $this->evaluatorCSATMigrations();
 
         //Migrate Assignment CSAT
-        $this->assignmentCSATMigrations();
+       // $this->assignmentCSATMigrations();
 
         //Migrate Class CSAT
         $this->classCSATMigrations();

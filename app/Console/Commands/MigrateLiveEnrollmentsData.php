@@ -74,7 +74,7 @@ class MigrateLiveEnrollmentsData extends Command
      */
     public function handle()
     {
-        //        $this->localDBClean();
+        // $this->localDBClean();
 
         DB::disableQueryLog();
         DB::connection('staging')->disableQueryLog();
@@ -83,10 +83,10 @@ class MigrateLiveEnrollmentsData extends Command
         $this->enrollmentsMigrations();
 
         // Migrate Package Enrollments
-        // $this->PackageEnrollmentsMigrations();
+        //$this->PackageEnrollmentsMigrations();
 
         // First Assignment Send Log Migrations
-        //        $this->firstAssignmentSendLogMigrations();
+        // $this->firstAssignmentSendLogMigrations();
 
         return 0;
     }
@@ -96,11 +96,17 @@ class MigrateLiveEnrollmentsData extends Command
         DB::statement('SET FOREIGN_KEY_CHECKS=0;');
 
         DB::table('enrollments')->truncate();
-        DB::table('assignments')->truncate();
+        // DB::table('assignments')->truncate();
         DB::table('results')->truncate();
         DB::table('result_exercise_scores')->truncate();
         DB::table('student_assignments')->truncate();
         DB::table('nps_form')->truncate();
+        DB::table('nps_form_reason_maping')->truncate();
+        DB::table('assignment_csat_form')->truncate();
+        DB::table('assignment_csat_form_reasons_mapping')->truncate();
+        DB::table('evaluator_csat_form')->truncate();
+        DB::table('evaluator_csat_form_reason_maping')->truncate();
+
 
         DB::statement('SET FOREIGN_KEY_CHECKS=1;');
         $this->info('Memory Uses After Trancate: ');
@@ -125,7 +131,7 @@ class MigrateLiveEnrollmentsData extends Command
                 ->whereNull('pkg_id')
                 ->where('id', '>', $lastEnrollmentId)
                 ->orderBy('id')
-                ->take(500)
+                ->take(1000)
                 ->cursor()
             as $enrollment
         ) {
@@ -402,6 +408,7 @@ class MigrateLiveEnrollmentsData extends Command
             ->cursor();
 
         foreach ($packageEnrollments as $enrollment) {
+            $this->displayMemoryUses('Memory Package: ');
             try {
                 $packageCourses = DB::connection('staging')
                     ->table('tbl_pkg_course_mapping')
@@ -449,8 +456,7 @@ class MigrateLiveEnrollmentsData extends Command
                                 $enrollment->subPassPercent,
                             'written_passing_percent' =>
                                 $enrollment->wriPassPercent,
-                            'completed' => $enrollment->complete,
-                            'completed_at' => $enrollment->complete_on,
+                            'completed' => $enrollment->complete === 'Y' ? Enrollment::COMPLETED : Enrollment::NOT_COMPLETED,                                'completed_at' => $enrollment->complete_on,
                             'created_by' => 1,
                             'updated_by' => 1,
                             'created_at' => $enrollment->added_date,
@@ -478,13 +484,20 @@ class MigrateLiveEnrollmentsData extends Command
                                 );
                             }
                         }
+
+                        unset($course);
+                        unset($newPackageEnrollment);
+                        unset($libraryAssignments);
                     }
                 }
+                unset($packageCourses);
             } catch (QueryException $e) {
-                $this->error($e->getMessage());
+                //$this->error($e->getMessage());
                 Log::channel('live-data-migration')->info($e->getMessage());
-                $this->newLine(1);
+               // $this->newLine(1);
             }
+            unset($enrollment);
+            $this->cleanUpMemory();
         }
 
         $this->alert('Package Enrollments migration ended ');
@@ -542,7 +555,7 @@ class MigrateLiveEnrollmentsData extends Command
             'id' => $enrollment->id,
             'course_id' => $enrollment->course_name_id,
             'enrollment_code' => $enrollment->enrollment_code,
-            'batch_id' => $enrollment->batch_name_id,
+            'batch_id' => $enrollment->batch_name_id == 0 ? NULL : $enrollment->batch_name_id,
             'status' => $this->checkEnrollmentStatus($enrollment->status),
             'bootcamp_id' => $enrollment->bootcamp_id,
             'bootcamp_name' => $enrollment->bootcamp_name,
@@ -572,7 +585,7 @@ class MigrateLiveEnrollmentsData extends Command
             'current_percent' => $enrollment->current_percent,
             'subjective_passing_percent' => $enrollment->subPassPercent,
             'written_passing_percent' => $enrollment->wriPassPercent,
-            'completed' => $enrollment->complete,
+            'completed' => $enrollment->complete === 'Y' ? Enrollment::COMPLETED : Enrollment::NOT_COMPLETED,
             'completed_at' => $enrollment->complete_on,
             'created_by' => 1,
             'updated_by' => 1,
