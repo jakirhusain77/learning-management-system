@@ -26,6 +26,7 @@ class EnrollmentCSVReportResource extends JsonResource
                     'file_name'
                 ])
             ),
+            'created_at' => date("Y-m-d H:i:s", strtotime($this->created_at)),
             'download_link' => $this->file_name,
             'file_name' => substr($this->file_name, strrpos($this->file_name, '/') + 1),
             'user' => $this->user->only('id', 'full_name')
