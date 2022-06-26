@@ -5,6 +5,7 @@ namespace Modules\StudentResults\Http\Controllers;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\Student\Http\Controllers\StudentController;
 use Modules\StudentResults\Http\Resources\StudentResultResource;
 use Modules\StudentResults\Repositories\Interfaces\StudentResultsRepositoryInterface;
 
@@ -37,7 +38,8 @@ class StudentResultsController extends Controller
                 'batch' => [
                     'id' => $enrollment->batch?->id,
                     'batch_name' => $enrollment->batch?->batch_date,
-                ]
+                ],
+                'assignment_meta' => app(StudentController::class)->course_package_meta($enrollment)
             ]
         ]);
     }
