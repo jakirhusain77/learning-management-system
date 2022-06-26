@@ -24,6 +24,7 @@ class NotificationCommentsResource extends JsonResource
             $this->merge(
                 Arr::except(parent::toArray($request), [
                     'updated_at',
+                    'created_at'
                 ])
             ),
             // 'course_name' => $this->course->course_name ,
@@ -33,7 +34,7 @@ class NotificationCommentsResource extends JsonResource
             // 'status' => 'A' , //Static Data, Need Discussion
             // 'count' => app(StudentMyCoursesController::class)->getCount($this->package->id,$this->course->id)
 
-
+            'created_at' => date("Y-m-d H:i:s", strtotime($this->created_at)),
             // 'admin_id' => $this->user?->id,
             'admin_id' => $this->admin_id($this->user_type),
             // 'admin_name' => $this->user?->full_name,
@@ -76,8 +77,7 @@ class NotificationCommentsResource extends JsonResource
 
     private function student_id($user_type, $parent_id){
         if($user_type == "admin"){
-            $parent = NotificationComment::where('id', $parent_id)->first();
-            
+            return $this->user?->id;
         } else{
             return $this->student?->id;
         }
@@ -85,8 +85,7 @@ class NotificationCommentsResource extends JsonResource
 
     private function student_name($user_type, $parent_id){
         if($user_type == "admin"){
-            $parent = NotificationComment::where('id', $parent_id)->first();
-            
+            return $this->user?->full_name;
         } else{
             return $this->student?->full_name;
         }
