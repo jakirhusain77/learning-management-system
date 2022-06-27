@@ -56,10 +56,13 @@ class StudentIndexResource extends JsonResource
         $tree = collect([]);
         // First filter the enrollments where bootcamp is not null
         $enrollments->map(function ($enrollment) use ($tree) {
-            $tree->push([
-                'course_name' => $enrollment->course->course_name,
-                'course_batch' => $enrollment?->batch?->batch_date
-            ]);
+            // check for courses only without packages
+            if(!$enrollment->package_id){
+                $tree->push([
+                    'course_name' => $enrollment->course->course_name,
+                    'course_batch' => $enrollment?->batch?->batch_date
+                ]);
+            }
         });
 
         return $tree->unique()->all();

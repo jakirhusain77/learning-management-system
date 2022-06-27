@@ -414,39 +414,44 @@ trait EnrollmentTrait
      */
     public function enrollmentsDashboardData(): JsonResponse
     {
+
+        $sevenDaysEnrollment = $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(7);
+        $sevenDaysStudent = $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(7);
+
+        $thirtyDaysEnrollment = $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(30);
+        $thirtyDaysStudent = $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(30);
+
+        $ninetyDaysEnrollment = $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(90);
+        $ninetyDaysStudent = $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(90);
+
+
         return apiResponse([
             'total' => $this->enrollmentRepo
                 ->allWithSearchWithOutPagination()
                 ->count(),
             'students' => $this->studentRepository->totalStudents(),
             'bar' => [
-                ['Days', 'Enrollment', 'Student'],
+                ['Days', 'Enrollment', '{role: "annotation"}' ,'Student', '{role: "annotation"}'],
                 [
                     '7 days',
-                    $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(
-                        7
-                    ),
-                    $this->studentRepository->totalStudentsForLastSpecificDays(
-                        7
-                    )
+                    $sevenDaysEnrollment,
+                    "$sevenDaysEnrollment",                    
+                    $sevenDaysStudent,
+                    "$sevenDaysStudent"
                 ],
                 [
                     '30 days',
-                    $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(
-                        30
-                    ),
-                    $this->studentRepository->totalStudentsForLastSpecificDays(
-                        30
-                    )
+                    $thirtyDaysEnrollment,
+                    "$thirtyDaysEnrollment",                    
+                    $thirtyDaysStudent,
+                    "$thirtyDaysStudent"
                 ],
                 [
                     '90 days',
-                    $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(
-                        90
-                    ),
-                    $this->studentRepository->totalStudentsForLastSpecificDays(
-                        90
-                    )
+                    $ninetyDaysEnrollment,
+                    "$ninetyDaysEnrollment",                    
+                    $ninetyDaysStudent,
+                    "$ninetyDaysStudent"
                 ]
             ]
         ]);
