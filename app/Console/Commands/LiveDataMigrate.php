@@ -828,7 +828,7 @@ class LiveDataMigrate extends Command
         $this->alert('Topics Doc Details Migrations Started ');
 
         $topics = DB::connection('staging')
-            ->table('tbl_vidio_note_link_assignmentlibrary')
+            ->table('tbl_vidio_note_link_normalassignment')
             ->orderBy('id')
             ->cursor();
 
