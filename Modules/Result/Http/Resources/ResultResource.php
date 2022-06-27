@@ -144,6 +144,10 @@ class ResultResource extends JsonResource
                         strtotime($submitted_date . '+7 days')
                     )
                 );
+            if(date('Y-m-d',strtotime($submitted_date . '+7 days')) == date('Y-m-d',strtotime($evaluation_date))){
+                return null;
+            }
+
             if($dueDate < $evaluation_date){
                 $diff =
                     (strtotime($evaluation_date) - $dueDate) /
