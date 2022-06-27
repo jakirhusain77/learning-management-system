@@ -7,15 +7,12 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Excel;
 use Maatwebsite\Excel\Validators\ValidationException;
 use Modules\Assignment\Entities\Assignment;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\Result\Entities\Result;
-use Modules\Result\Http\Controllers\ResultController;
 use Modules\StudentAssignment\Emails\StudentAssignmentCreated;
 use Modules\StudentAssignment\Emails\StudentAssignmentUpdated;
 use Modules\StudentAssignment\Entities\StudentAssignment;
@@ -90,6 +87,7 @@ trait StudentAssignmentTrait
         $this->studentAssignmentRepo->deleteMultipleWhereStatusIsNotSubmitted(
             $request->ids
         );
+
         return apiResponse([], 'Student Assignments deleted successfully');
     }
 
@@ -112,6 +110,7 @@ trait StudentAssignmentTrait
             DB::transaction(function () use ($topic, $request) {
                 $this->workingForUpdatingMultiple($request, $topic);
             });
+
             return apiResponse(
                 [],
                 'Student Assignments updated successfully',
@@ -127,6 +126,7 @@ trait StudentAssignmentTrait
             ]);
             $this->workingForUpdatingMultiple($request, $topic);
         });
+
         return apiResponse(
             [],
             'Student Assignments updated successfully',
@@ -246,6 +246,7 @@ trait StudentAssignmentTrait
         Mail::to($studentAssignment->enrollment->student->email)->queue(
             new StudentAssignmentCreated($studentAssignment)
         );
+
         return $studentAssignment;
     }
 
@@ -259,14 +260,18 @@ trait StudentAssignmentTrait
         SubmitStudentAssignmentRequest $request,
         StudentAssignment $studentAssignment
     ): JsonResponse {
-
-        $pragData = $studentAssignment->results()->latest()->first('plagiarism_result');
-        if(!$pragData){
+        $pragData = $studentAssignment
+            ->results()
+            ->latest()
+            ->first('plagiarism_result');
+        if (!$pragData) {
             $pragData['plagiarism_result'] = null;
         }
 
         if (
-            $studentAssignment->status === StudentAssignment::STATUS_SUBMITTED && $pragData['plagiarism_result'] < 40
+            $studentAssignment->status ===
+                StudentAssignment::STATUS_SUBMITTED &&
+            $pragData['plagiarism_result'] < 40
         ) {
             return apiResponse(
                 [],
@@ -276,9 +281,7 @@ trait StudentAssignmentTrait
             );
         }
 
-        if (
-            $studentAssignment->submit_counter <= 0
-        ) {
+        if ($studentAssignment->submit_counter <= 0) {
             return apiResponse(
                 [],
                 'Submission counter full. Assignment expired',
@@ -290,9 +293,7 @@ trait StudentAssignmentTrait
             $studentAssignment->enrollment->passing_criteria
         );
 
-
         if ($_FILES['file']['name'] != '') {
-
             // $studentAssignment
             //     ->addMediaFromRequest('file')
             //     ->toMediaCollection('student_assignments', 's3');
@@ -317,9 +318,7 @@ trait StudentAssignmentTrait
             $data['file_path'] = asset('storage/uploads/');
             $data['file_size'] = $file->getSize();
             $data['file_type'] = $file->getClientMimeType();
-            $data['full_path'] = asset(
-                'storage/uploads/' . $fileName
-            );
+            $data['full_path'] = asset('storage/uploads/' . $fileName);
             $data['orig_name'] = $file->getClientOriginalName();
 
             $data['raw_name'] = $fileName;
@@ -332,23 +331,33 @@ trait StudentAssignmentTrait
             ) {
                 if ($studentAssignment->assignment['plagiarism'] == 1) {
                     //Unicheck Related code will go here: Mayukh
-                    
-                    $uniCheckResult = app(StudentMyCoursesController::class)->checkPlagiarism($fileName, $data);
 
-                    if ( $uniCheckResult['responseCode'] == 1) {
+                    $uniCheckResult = app(
+                        StudentMyCoursesController::class
+                    )->checkPlagiarism($fileName, $data);
+
+                    if ($uniCheckResult['responseCode'] == 1) {
                         $pragPer = $uniCheckResult['pragPar'] ?? null;
-                        $pragReference = $uniCheckResult['pragref_file'] ?? null;
-                        $unicheck_details = $uniCheckResult['unicheck_details'] ?? null;
-                        $unicheck_file_details = $uniCheckResult['unicheck_file_details'] ?? null;
-                        $unicheck_check_details =$uniCheckResult['unicheck_check_details'] ?? null;
+                        $pragReference =
+                            $uniCheckResult['pragref_file'] ?? null;
+                        $unicheck_details =
+                            $uniCheckResult['unicheck_details'] ?? null;
+                        $unicheck_file_details =
+                            $uniCheckResult['unicheck_file_details'] ?? null;
+                        $unicheck_check_details =
+                            $uniCheckResult['unicheck_check_details'] ?? null;
 
                         Result::query()
-                            ->where('student_id',$studentAssignment->enrollment->student_id)
-                            ->where('assignment_id',$studentAssignment->id)
+                            ->where(
+                                'student_id',
+                                $studentAssignment->enrollment->student_id
+                            )
+                            ->where('assignment_id', $studentAssignment->id)
                             ->update(['latest' => Result::DEACTIVE]);
 
                         $postArr1 = [
-                            'student_id' => $studentAssignment->enrollment->student_id,
+                            'student_id' =>
+                                $studentAssignment->enrollment->student_id,
                             'assignment_id' => $studentAssignment->id,
                             'plagiarism_result' => $pragPer,
                             'plagiarism_result_file' => $pragReference,
@@ -370,7 +379,7 @@ trait StudentAssignmentTrait
                                 $studentAssignment->enrollment['bootcamp_id']
                         ];
 
-                        if($pragPer && $pragPer >= 40 ){
+                        if ($pragPer && $pragPer >= 40) {
                             $postArr1['status'] = Result::RESUBMIT;
                         } else {
                             $postArr1['status'] = Result::ACTIVE;
@@ -382,8 +391,7 @@ trait StudentAssignmentTrait
                             'status' => 1,
                             'msg' => 'success'
                         ];
-                    }
-                    elseif ($uniCheckResult['responseCode'] == 2) {
+                    } elseif ($uniCheckResult['responseCode'] == 2) {
                         $msg = $uniCheckResult['msg'];
                         $stuMsg = $uniCheckResult['msg'];
                         $fileNamewthExtnsn = $uniCheckResult['fileName'];
@@ -398,17 +406,22 @@ trait StudentAssignmentTrait
                         // $senEmailToAdmin = $this->sendEmailtToAdminAboutUnicheck($msg, $enrollment_no, $assignment_code, $fileNamewthExtnsn);
                         $res = [
                             'status' => 2,
-                            'msg' => 'some technical issue occured. Please try after some time!'
+                            'msg' =>
+                                'some technical issue occured. Please try after some time!'
                         ];
                     }
                 } else {
                     Result::query()
-                            ->where('student_id',$studentAssignment->enrollment->student_id)
-                            ->where('assignment_id',$studentAssignment->id)
-                            ->update(['latest' => Result::DEACTIVE]);
+                        ->where(
+                            'student_id',
+                            $studentAssignment->enrollment->student_id
+                        )
+                        ->where('assignment_id', $studentAssignment->id)
+                        ->update(['latest' => Result::DEACTIVE]);
 
                     $postArr1 = [
-                        'student_id' => $studentAssignment->enrollment->student_id,
+                        'student_id' =>
+                            $studentAssignment->enrollment->student_id,
                         'assignment_id' => $studentAssignment->id,
                         'submitted_date' => date('Y-m-d H:i:s', time()),
                         'submitted_file' => $fileName,
@@ -452,7 +465,7 @@ trait StudentAssignmentTrait
                                 );
                             }
                         }
-    
+
                         if (
                             $studentAssignment->assignment->assignment_type ==
                             Assignment::TYPE_WRITTEN
@@ -484,7 +497,9 @@ trait StudentAssignmentTrait
                                 'serial_number' => $i + 1,
                                 'full_marks' => 10
                             ];
-                            $this->resultExerciseRepo->create($resultScoreArray);
+                            $this->resultExerciseRepo->create(
+                                $resultScoreArray
+                            );
                         }
                     }
 
@@ -519,12 +534,7 @@ trait StudentAssignmentTrait
                 );
             }
 
-            return apiResponse(
-                [],
-                $response['msg'],
-                'error',
-                403
-            );
+            return apiResponse([], $response['msg'], 'error', 403);
         }
     }
 
@@ -586,11 +596,13 @@ trait StudentAssignmentTrait
                 'resubmission_feedback' => $request['feedback']
             ]);
 
-            $updateArr ['status'] = StudentAssignment::STATUS_ACTIVE;
+            $updateArr['status'] = StudentAssignment::STATUS_ACTIVE;
 
-            if($studentAssignment->submit_counter <= 3 ) {
-                $updateArr['submit_counter'] =  $studentAssignment->submit_counter + 1 ;
+            if ($studentAssignment->submit_counter <= 3) {
+                $updateArr['submit_counter'] =
+                    $studentAssignment->submit_counter + 1;
             }
+
             return $studentAssignment->update($updateArr);
         });
 
@@ -631,7 +643,7 @@ trait StudentAssignmentTrait
     {
         return apiResponse([
             'total' => $this->studentAssignmentRepo
-                ->allWithSearchWithOutPagination()
+                ->allWithOutPagination(['id'])
                 ->count(),
             'pending' => $this->studentAssignmentRepo->totalStudentAssignmentsWhereStatusIsPending(),
             'submitted' => $this->studentAssignmentRepo->totalStudentAssignmentsWhereStatusIsSubmitted(),

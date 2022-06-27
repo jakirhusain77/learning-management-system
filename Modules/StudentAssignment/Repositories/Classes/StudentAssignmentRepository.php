@@ -116,14 +116,8 @@ class StudentAssignmentRepository extends BaseRepository implements
             ->when(
                 !is_null(request('status')) && request('status') == 6,
                 fn(Builder $builder) => $builder
-                    ->where(
-                        'submission_last_date',
-                        '<',
-                        date('Y-m-d')
-                    )
-                    ->where(
-                        'submit_counter', 0
-                    )
+                    ->where('submission_last_date', '<', date('Y-m-d'))
+                    ->where('submit_counter', 0)
             )
             ->when(
                 request('search') && request('search') !== '',
@@ -265,7 +259,7 @@ class StudentAssignmentRepository extends BaseRepository implements
                 today()->subDays($days),
                 today()->addDays(1)
             ])
-            ->count();
+            ->count(['id']);
     }
 
     /**
@@ -299,7 +293,7 @@ class StudentAssignmentRepository extends BaseRepository implements
                 today()->subDays($days),
                 today()->addDays(1)
             ])
-            ->count();
+            ->count(['id']);
     }
 
     /**
@@ -316,7 +310,7 @@ class StudentAssignmentRepository extends BaseRepository implements
                 today()->subDays($days),
                 today()->addDays(1)
             ])
-            ->count();
+            ->count(['id']);
     }
 
     /**
@@ -333,7 +327,7 @@ class StudentAssignmentRepository extends BaseRepository implements
                 today()->subDays($days),
                 today()->addDays(1)
             ])
-            ->count();
+            ->count(['id']);
     }
 
     /**
@@ -344,7 +338,7 @@ class StudentAssignmentRepository extends BaseRepository implements
         return $this->model
             ::query()
             ->where('status', StudentAssignment::STATUS_ACTIVE)
-            ->count();
+            ->count(['id']);
     }
 
     /**
@@ -355,11 +349,11 @@ class StudentAssignmentRepository extends BaseRepository implements
         return $this->model
             ::query()
             ->where('status', StudentAssignment::STATUS_SUBMITTED)
-            ->count() +
+            ->count(['id']) +
             $this->model
                 ::query()
                 ->where('status', StudentAssignment::STATUS_EVALUATED)
-                ->count();
+                ->count(['id']);
     }
 
     /**
@@ -370,7 +364,7 @@ class StudentAssignmentRepository extends BaseRepository implements
         return $this->model
             ::query()
             ->where('status', StudentAssignment::STATUS_SUBMITTED)
-            ->count();
+            ->count(['id']);
     }
 
     /**
@@ -381,7 +375,7 @@ class StudentAssignmentRepository extends BaseRepository implements
         return $this->model
             ::query()
             ->where('status', StudentAssignment::STATUS_EVALUATED)
-            ->count();
+            ->count(['id']);
     }
 
     /**
