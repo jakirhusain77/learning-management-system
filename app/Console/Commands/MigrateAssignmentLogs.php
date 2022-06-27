@@ -6,8 +6,8 @@ use Illuminate\Console\Command;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Modules\Assignment\Entities\Assignment;
 use Illuminate\Support\Str;
+use Modules\Assignment\Entities\Assignment;
 use Modules\AssignmentSendingLog\Entities\AssignmentLog;
 use Modules\AssignmentSendingLog\Entities\AssignmentLogMapping;
 
@@ -44,7 +44,7 @@ class MigrateAssignmentLogs extends Command
      */
     public function handle()
     {
-            //    $this->localDBClean();
+        //    $this->localDBClean();
         $this->assignmentLogsMigration();
 
         return 0;
@@ -55,10 +55,10 @@ class MigrateAssignmentLogs extends Command
         $size = memory_get_usage(true);
         $unit = ['b', 'kb', 'mb', 'gb', 'tb', 'pb'];
         $result =
-            @round($size / 1024 ** ($i = floor(log($size, 1024))), 2) .
-            ' ' .
+            @round($size / 1024 ** ($i = floor(log($size, 1024))), 2).
+            ' '.
             $unit[$i];
-        $this->info('Memory Uses: ' . $title . ' : ' . $result);
+        $this->info('Memory Uses: '.$title.' : '.$result);
         unset($size, $unit, $result, $i, $title);
     }
 
