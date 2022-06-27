@@ -131,7 +131,7 @@ trait ClassCSATTrait{
                 $color = "color:#78e3a4";
             }
             
-            array_push($allData, [$i, $val,"$val",$color]); // main array generating from here
+            array_push($allData, [$i, $val,0,$color]); // main array generating from here
             $val = 0;
         }
 
