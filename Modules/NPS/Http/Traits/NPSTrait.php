@@ -256,8 +256,7 @@ trait NPSTrait
         $detractorPer = $no_of_response ? number_format(($detractor / $no_of_response) * 100, 2) : 0; // detractor percentage
         $passivePer = $no_of_response ? number_format(($passive / $no_of_response) * 100, 2) : 0; // passive percentage
         $nps = $promoterPer - $detractorPer; // total nps
-        $submittedPer = ($no_of_response / 50) * 100; // Submitted NPS percentage
-
+        
         // complete condition for totalEligible
         $con1 = $this->NPSFormRepository->completed_enrollment();
 
@@ -265,10 +264,14 @@ trait NPSTrait
 
         // $course = $this->NPSFormRepository->course_data();
         // return $course;
-
+        
         // $batch = $this->NPSFormRepository->batch_data();
-
+        
         $totalEligible = count($con1) + count($con2);
+
+        $submittedPer = ($no_of_response / $totalEligible) * 100; // Submitted NPS percentage
+
+        // ($totalSubmitted > 0) ? $totalSubmitted . " (".(number_format(($totalSubmitted * 100)/$totalEligible , 2))."%)" : 0;
 
         return $this->apiResponse([
             'allData'           => $allData,
