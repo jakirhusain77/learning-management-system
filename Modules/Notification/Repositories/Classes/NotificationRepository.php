@@ -249,6 +249,11 @@ NotificationRepositoryInterface
                             'colour',
                             'LIKE',
                             '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'title',
+                            'LIKE',
+                            '%' . request('search') . '%'
                         );
                 })
             )
