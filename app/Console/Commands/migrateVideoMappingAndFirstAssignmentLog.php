@@ -10,8 +10,7 @@ use Modules\Result\Entities\CourseFeaturedAssignmentMapping;
 use Modules\Result\Entities\StudentResultVideoMapping;
 use Modules\StudentAssignment\Entities\FirstAssignmentSendLog;
 use Modules\Topic\Entities\StudentAssignmentVideoMapping;
-
-
+use Modules\Topic\Entities\TopicDocDetail;
 
 class migrateVideoMappingAndFirstAssignmentLog extends Command
 {
@@ -53,7 +52,7 @@ class migrateVideoMappingAndFirstAssignmentLog extends Command
 
         // First Assignment Send Log Migrations
         //$this->firstAssignmentSendLogMigrations();
-        
+
         $this->studentResultVideoMigration();
         $this->featureAssignmentMigration();
 
@@ -90,10 +89,8 @@ class migrateVideoMappingAndFirstAssignmentLog extends Command
                     'assignment_id' => $log->assignment_id,
                     'course_id' => $log->course_id,
                     'batch_id' => $log->batch_id,
-                    'first_assignment_send_at' =>
-                        $log->first_assignment_send_at,
-                    'status' =>
-                        $log->status === 'A'
+                    'first_assignment_send_at' => $log->first_assignment_send_at,
+                    'status' => $log->status === 'A'
                             ? FirstAssignmentSendLog::status_1
                             : FirstAssignmentSendLog::status_2,
                     'created_at' => $log->created_at,
@@ -108,99 +105,116 @@ class migrateVideoMappingAndFirstAssignmentLog extends Command
         $this->alert('First Assignment Send Log Migrations ended ');
     }
 
-
     public function featureAssignmentMigration()
     {
-
         $this->alert('Feature Assignment Migrations Started ');
 
-        foreach (DB::connection('staging')
-            ->table('tbl_course_featured_assignment_mapping')
-            ->orderBy('id')
-            ->cursor() as $featureAssignment) {
-                try {
-                    CourseFeaturedAssignmentMapping::query()->insert([
-                        'id' => $featureAssignment->id,
-                        'course_id' => $featureAssignment->id_course,
-                        'result_id' => $featureAssignment->id_result,
-                        'assignment_id' => $featureAssignment->assignment_code,
-                        'topic_id' => $featureAssignment->topic_id,
-                        'status' =>
-                            $featureAssignment->status === 'A'
-                                ? CourseFeaturedAssignmentMapping::ACTIVE
-                                : CourseFeaturedAssignmentMapping::INACTIVE,
-                        'created_by' => $featureAssignment->id_added_by,
-                        'updated_by' => $featureAssignment->id_modified_by,
-                        'created_at' => $featureAssignment->added_date,
-                        'updated_at' => $featureAssignment->modifyed_date
-                    ]);
-                } catch (QueryException $e) {
-                    $this->error($e->getMessage());
-                    Log::channel('live-data-migration')->info($e->getMessage());
-                    $this->newLine(1);
-                }
-                
+        foreach (
+            DB::connection('staging')
+                ->table('tbl_course_featured_assignment_mapping')
+                ->orderBy('id')
+                ->cursor()
+            as $featureAssignment
+        ) {
+            try {
+                CourseFeaturedAssignmentMapping::query()->insert([
+                    'id' => $featureAssignment->id,
+                    'course_id' => $featureAssignment->id_course,
+                    'result_id' => $featureAssignment->id_result,
+                    'assignment_id' => $featureAssignment->assignment_code,
+                    'topic_id' => $featureAssignment->topic_id,
+                    'status' => $featureAssignment->status === 'A'
+                            ? CourseFeaturedAssignmentMapping::ACTIVE
+                            : CourseFeaturedAssignmentMapping::INACTIVE,
+                    'created_by' => $featureAssignment->id_added_by,
+                    'updated_by' => $featureAssignment->id_modified_by,
+                    'created_at' => $featureAssignment->added_date,
+                    'updated_at' => $featureAssignment->modifyed_date
+                ]);
+            } catch (QueryException $e) {
+                $this->error($e->getMessage());
+                Log::channel('live-data-migration')->info($e->getMessage());
+                $this->newLine(1);
+            }
         }
-
     }
 
     public function studentResultVideoMigration()
     {
-            $this->alert('Result Video Migrations Started ');
-            
-            foreach (DB::connection('staging')
+        $this->alert('Result Video Migrations Started ');
+
+        foreach (
+            DB::connection('staging')
                 ->table('tbl_student_vedio_mapping')
                 ->orderBy('id')
-                ->cursor() as $studentVideo) {
-                    try {
-                        StudentResultVideoMapping::query()->insert([
-                            'id' => $studentVideo->id,
-                            'student_id' => $studentVideo->student_id,
-                            'assignment_id' => $studentVideo->assign_id,
-                            'evaluator_id' => $studentVideo->evaluator_id,
-                            'course_id' => $studentVideo->course_id,
-                            'result_id' => $studentVideo->result_id,
-                            'rating_value' => $studentVideo->rating_value,
-                            'comment' => $studentVideo->comment,
-                            'created_at' => $studentVideo->added_date,
-                            'updated_at' => $studentVideo->modified_date
-                        ]);
-                    } catch (QueryException $e) {
-                        $this->error($e->getMessage());
-                        Log::channel('live-data-migration')->info($e->getMessage());
-                        $this->newLine(1);
-                    }
-                    
+                ->cursor()
+            as $studentVideo
+        ) {
+            try {
+                StudentResultVideoMapping::query()->insert([
+                    'id' => $studentVideo->id,
+                    'student_id' => $studentVideo->student_id,
+                    'assignment_id' => $studentVideo->assign_id,
+                    'evaluator_id' => $studentVideo->evaluator_id,
+                    'course_id' => $studentVideo->course_id,
+                    'result_id' => $studentVideo->result_id,
+                    'rating_value' => $studentVideo->rating_value,
+                    'comment' => $studentVideo->comment,
+                    'created_at' => $studentVideo->added_date,
+                    'updated_at' => $studentVideo->modified_date
+                ]);
+            } catch (QueryException $e) {
+                $this->error($e->getMessage());
+                Log::channel('live-data-migration')->info($e->getMessage());
+                $this->newLine(1);
             }
+        }
     }
 
     public function studentAssignmentVideoMigration()
     {
-            $this->alert('Student Assignment Video Migrations Started ');
-            
-            foreach (DB::connection('staging')
+        $this->alert('Student Assignment Video Migrations Started ');
+
+        foreach (
+            DB::connection('staging')
                 ->table('tbl_student_assignment_video_mapping')
                 ->orderBy('id')
-                ->cursor() as $studentVideo) {
-                    try {
-                        StudentAssignmentVideoMapping::query()->insert([
-                            'id' => $studentVideo->id,
-                            'student_id' => $studentVideo->student_id,
-                            'assignment_id' => $studentVideo->assign_id,
-                            'evaluator_id' => $studentVideo->evaluator_id,
-                            'course_id' => $studentVideo->course_id,
-                            'result_id' => $studentVideo->result_id,
-                            'rating_value' => $studentVideo->rating_value,
-                            'comment' => $studentVideo->comment,
-                            'created_at' => $studentVideo->added_date,
-                            'updated_at' => $studentVideo->modified_date
-                        ]);
-                    } catch (QueryException $e) {
-                        $this->error($e->getMessage());
-                        Log::channel('live-data-migration')->info($e->getMessage());
-                        $this->newLine(1);
-                    }
-                    
+                ->cursor()
+            as $studentAssignmentVideoRating
+        ) {
+            try {
+                $topicDocDetail = TopicDocDetail::query()
+                    ->where(
+                        'link',
+                        '=',
+                        $studentAssignmentVideoRating->video_url
+                    )
+                    ->where(
+                        'topic_id',
+                        '=',
+                        $studentAssignmentVideoRating->assignment_topic
+                    )
+                    ->first();
+
+                if ($topicDocDetail) {
+                    StudentAssignmentVideoMapping::query()->insert([
+                        'id' => $studentAssignmentVideoRating->id,
+                        'student_id' => $studentAssignmentVideoRating->student_id,
+                        'topic_doc_details_id' => $topicDocDetail->id,
+                        // we need to set student_assignment ids manually
+                        //                        'assignment_id' =>
+                        //                            $studentAssignmentVideoRating->course_id,
+                        'comment' => $studentAssignmentVideoRating->result_id,
+                        'rating' => $studentAssignmentVideoRating->rating_value,
+                        'created_at' => $studentAssignmentVideoRating->added_date,
+                        'updated_at' => $studentAssignmentVideoRating->modified_date
+                    ]);
+                }
+            } catch (QueryException $e) {
+                $this->error($e->getMessage());
+                Log::channel('live-data-migration')->info($e->getMessage());
+                $this->newLine(1);
             }
+        }
     }
 }
