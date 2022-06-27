@@ -31,17 +31,17 @@ class ProjectTaskController extends Controller
      */
     public function index(Project $project): JsonResponse
     {
-        $userId = !is_null(request('user_id')) ? request('user_id') : '';
-        $columnId = !is_null(request('column_id')) ? request('column_id') : '';
-        $categoryId = !is_null(request('category_id'))
+        $userId = ! is_null(request('user_id')) ? request('user_id') : '';
+        $columnId = ! is_null(request('column_id')) ? request('column_id') : '';
+        $categoryId = ! is_null(request('category_id'))
             ? request('category_id')
             : '';
         $query =
-            'assignee:' .
-            $userId .
-            ' column:' .
-            $columnId .
-            ' category:' .
+            'assignee:'.
+            $userId.
+            ' column:'.
+            $columnId.
+            ' category:'.
             $categoryId;
         try {
             $getAllTasksResponse = collect(
@@ -85,14 +85,21 @@ class ProjectTaskController extends Controller
                 ]
             ]);
         });
+
         return apiResponse([
             'tasks' => $tasks->all(),
             'meta' => [
                 'project' => ['id' => $project->id, 'name' => $project->name],
                 // 'course_name' => $project->course->course_name,
-                'course' => ['id' => $project->course->id, 'name' => $project->course->course_name],
+                'course' => [
+                    'id' => $project->course->id,
+                    'name' => $project->course->course_name
+                ],
                 // 'batch_name' => $project->batch->batch_date,
-                'batch' => ['id' => $project->batch->id, 'name' => $project->batch->batch_date]
+                'batch' => [
+                    'id' => $project->batch->id,
+                    'name' => $project->batch->batch_date
+                ]
             ]
         ]);
     }
@@ -117,10 +124,10 @@ class ProjectTaskController extends Controller
             $adminFiles
         ) {
             if (
-                !is_null(
+                ! is_null(
                     $this->projectTaskStudentFilesRepo->find(
-                        'file_id',
-                        $file['id']
+                        'file_name',
+                        $file['name']
                     )
                 )
             ) {
@@ -140,6 +147,7 @@ class ProjectTaskController extends Controller
             'student_attachments',
             $studentFiles->values()->all()
         );
+
         return apiResponse(['task' => $task]);
     }
 
@@ -155,12 +163,13 @@ class ProjectTaskController extends Controller
     ): JsonResponse {
         if (
             $request->has('student_ids') &&
-            !$request->has('all_students') &&
+            ! $request->has('all_students') &&
             count($request->get('student_ids')) > 0
         ) {
             if ($request->has('attachment')) {
                 $request->request->add([
-                    'fileName' => $request->file('attachment')
+                    'fileName' => $request
+                        ->file('attachment')
                         ?->getClientOriginalName(),
                     'fileContent' => base64_encode(
                         $request->file('attachment')?->getContent()
@@ -177,6 +186,7 @@ class ProjectTaskController extends Controller
                 $request->except(['attachment']),
                 $project
             );
+
             return apiResponse(
                 '',
                 'Task creation started successfully',
@@ -186,7 +196,8 @@ class ProjectTaskController extends Controller
         if ($request->has('all_students')) {
             if ($request->has('attachment')) {
                 $request->request->add([
-                    'fileName' => $request->file('attachment')
+                    'fileName' => $request
+                        ->file('attachment')
                         ?->getClientOriginalName(),
                     'fileContent' => base64_encode(
                         $request->file('attachment')?->getContent()
