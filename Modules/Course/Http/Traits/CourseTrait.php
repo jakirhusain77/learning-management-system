@@ -5,6 +5,7 @@ namespace Modules\Course\Http\Traits;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Modules\Course\Entities\Course;
 use Modules\Course\Http\Requests\TransferEnrollmentToNewCourseRequest;
@@ -220,20 +221,28 @@ trait CourseTrait
 
     public function courseStudentAssignmentsDashboardData(): JsonResponse
     {
-        return apiResponse([
-            'pie' => [
-                ['Section', 'Number'],
-                [
-                    'Pending',
-                    $this->studentAssignmentRepo->totalStudentAssignmentsWhereStatusIsPending()
-                ],
-                [
-                    'Submitted',
-                    $this->studentAssignmentRepo->totalStudentAssignmentsWhereStatusIsSubmittedAndEvaluated()
-                ]
-            ],
-            'courses' => $this->courseRepo->topCoursesWithAssignmentPending()
-        ]);
+        return Cache::remember(
+            'dashboard.course_assignment.data',
+            60 * 30,
+            function () {
+                return apiResponse([
+                    'pie' => [
+                        ['Section', 'Number'],
+                        [
+                            'Pending',
+                            $this->studentAssignmentRepo->totalStudentAssignmentsWhereStatusIsPending()
+                        ],
+                        [
+                            'Submitted',
+                            $this->studentAssignmentRepo->totalStudentAssignmentsWhereStatusIsSubmittedAndEvaluated()
+                        ]
+                    ],
+                    'courses' => $this->courseRepo->topCoursesWithAssignmentPending()
+                ]);
+            }
+        );
+
+    
     }
 
     /**
