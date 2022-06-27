@@ -127,7 +127,6 @@ class EnrollmentResource extends JsonResource
                 $data += $val['number_of_exercises'];
             }
         }       
-
         return $data;
     }
 
