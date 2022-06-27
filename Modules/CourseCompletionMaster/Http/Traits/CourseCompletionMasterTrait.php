@@ -411,14 +411,14 @@ trait CourseCompletionMasterTrait
         if($data['total']){
             $data['attended'] = $this->courseCompletionMasterRepo->getAttendedClassDetails($student_id,$course_id,$batch_id);
             if($data['attended']){
-                $data['attendence_persent'] = ($data['attended']/$data['total'])*100;
+                $data['attendence_persent'] = number_format(($data['attended']/$data['total'])*100, 2);
             } else {
                 $data['attendence_persent'] = "0.00";
             }
 
             $data['absent'] = $this->courseCompletionMasterRepo->getAbsentClassDetails($student_id,$course_id,$batch_id);
             if($data['absent']){
-                $data['absence_persent'] = ($data['absent']/$data['total'])*100;
+                $data['absence_persent'] = number_format(($data['absent']/$data['total'])*100, 2);
             } else {
                 $data['absence_persent'] = "0.00";
             }

@@ -22,9 +22,11 @@ class StudentIndexResource extends JsonResource
                     'created_at',
                     'updated_at',
                     'created_by',
-                    'updated_by'
+                    'updated_by',
+                    'last_login'
                 ])
             ),
+            'last_login' => date('Y-m-d H:i:s', strtotime($this->last_login)),
             'enrollment_form_filled' => $this->enrollment_form_filled($this->id),
             'courses' => $this->courses($this->enrollments),
             'bootcamp' => $this->bootcamp($this->enrollments),
