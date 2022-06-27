@@ -7,6 +7,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Modules\Assignment\Entities\Assignment;
+use Illuminate\Support\Str;
 use Modules\AssignmentSendingLog\Entities\AssignmentLog;
 use Modules\AssignmentSendingLog\Entities\AssignmentLogMapping;
 
@@ -43,7 +44,7 @@ class MigrateAssignmentLogs extends Command
      */
     public function handle()
     {
-        //        $this->localDBClean();
+            //    $this->localDBClean();
         $this->assignmentLogsMigration();
 
         return 0;
@@ -113,7 +114,7 @@ class MigrateAssignmentLogs extends Command
                             'enrollment_id' => $processLog->enrollment_id,
                             'student_name' => $processLog->studentName,
                             'student_email' => $processLog->studentEmailID,
-                            'student_id' => $processLog->student_id,
+                            'student_id' => Str::after($processLog->student_id, '/'),
                             'assignment_code' => $processLog->assignment_code,
                             'assignment_type' => ($processLog->assignment_type_id = 1
                                 ? Assignment::TYPE_WRITTEN
