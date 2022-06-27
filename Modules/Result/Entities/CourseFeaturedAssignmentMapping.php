@@ -13,7 +13,6 @@ class CourseFeaturedAssignmentMapping extends Model
 {
     use HasFactory;
 
-    protected $guarded = [];
     protected $table = 'course_featured_assignment_mapping';
 
     public const ACTIVE = 1;

@@ -173,4 +173,34 @@ class migrateVideoMappingAndFirstAssignmentLog extends Command
                     
             }
     }
+
+    public function studentAssignmentVideoMigration()
+    {
+            $this->alert('Student Assignment Video Migrations Started ');
+            
+            foreach (DB::connection('staging')
+                ->table('tbl_student_assignment_video_mapping')
+                ->orderBy('id')
+                ->cursor() as $studentVideo) {
+                    try {
+                        StudentAssignmentVideoMapping::query()->insert([
+                            'id' => $studentVideo->id,
+                            'student_id' => $studentVideo->student_id,
+                            'assignment_id' => $studentVideo->assign_id,
+                            'evaluator_id' => $studentVideo->evaluator_id,
+                            'course_id' => $studentVideo->course_id,
+                            'result_id' => $studentVideo->result_id,
+                            'rating_value' => $studentVideo->rating_value,
+                            'comment' => $studentVideo->comment,
+                            'created_at' => $studentVideo->added_date,
+                            'updated_at' => $studentVideo->modified_date
+                        ]);
+                    } catch (QueryException $e) {
+                        $this->error($e->getMessage());
+                        Log::channel('live-data-migration')->info($e->getMessage());
+                        $this->newLine(1);
+                    }
+                    
+            }
+    }
 }
