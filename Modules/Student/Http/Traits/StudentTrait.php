@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
@@ -605,20 +606,26 @@ trait StudentTrait
      */
     public function studentsDashboardData(): JsonResponse
     {
-        return apiResponse([
-            'pie' => [
-                ['Section', 'Number'],
-                [
-                    'Pending',
-                    $this->studentAssignmentRepo->totalStudentAssignmentsWhereStatusIsPending()
-                ],
-                [
-                    'Submitted',
-                    $this->studentAssignmentRepo->totalStudentAssignmentsWhereStatusIsSubmittedAndEvaluated()
-                ]
-            ],
-            'students' => $this->studentRepo->topStudentsWithAssignmentPending()
-        ]);
+        return Cache::remember(
+            'dashboard.student.data',
+            60 * 30,
+            function () {
+                return apiResponse([
+                    'pie' => [
+                        ['Section', 'Number'],
+                        [
+                            'Pending',
+                            $this->studentAssignmentRepo->totalStudentAssignmentsWhereStatusIsPending()
+                        ],
+                        [
+                            'Submitted',
+                            $this->studentAssignmentRepo->totalStudentAssignmentsWhereStatusIsSubmittedAndEvaluated()
+                        ]
+                    ],
+                    'students' => $this->studentRepo->topStudentsWithAssignmentPending()
+                ]);
+            }
+        );
     }
 
     /**
