@@ -416,13 +416,13 @@ trait EnrollmentTrait
     {
 
         $sevenDaysEnrollment = $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(7);
-        $sevenDaysStudent = $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(7);
+        $sevenDaysStudent = $this->studentRepository->totalStudentsForLastSpecificDays(7);
 
         $thirtyDaysEnrollment = $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(30);
-        $thirtyDaysStudent = $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(30);
+        $thirtyDaysStudent = $this->studentRepository->totalStudentsForLastSpecificDays(30);
 
         $ninetyDaysEnrollment = $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(90);
-        $ninetyDaysStudent = $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(90);
+        $ninetyDaysStudent = $this->studentRepository->totalStudentsForLastSpecificDays(90);
 
 
         return apiResponse([
@@ -435,23 +435,23 @@ trait EnrollmentTrait
                 [
                     '7 days',
                     $sevenDaysEnrollment,
-                    "$sevenDaysEnrollment",                    
+                    "'$sevenDaysEnrollment'",                    
                     $sevenDaysStudent,
-                    "$sevenDaysStudent"
+                    "'$sevenDaysStudent'"
                 ],
                 [
                     '30 days',
                     $thirtyDaysEnrollment,
-                    "$thirtyDaysEnrollment",                    
+                    "'$thirtyDaysEnrollment'",                    
                     $thirtyDaysStudent,
-                    "$thirtyDaysStudent"
+                    "'$thirtyDaysStudent'"
                 ],
                 [
                     '90 days',
                     $ninetyDaysEnrollment,
-                    "$ninetyDaysEnrollment",                    
+                    "'$ninetyDaysEnrollment'",                    
                     $ninetyDaysStudent,
-                    "$ninetyDaysStudent"
+                    "'$ninetyDaysStudent'"
                 ]
             ]
         ]);
