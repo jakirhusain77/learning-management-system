@@ -19,7 +19,7 @@ class CreateAssignmentLogMappingTable extends Migration
             $table
                 ->foreignId('assignment_log_id')
                 ->nullable()
-                ->constrained('assignment_log','id')
+                ->constrained('assignment_log', 'id')
                 ->cascadeOnDelete();
             $table
                 ->foreignId('assignment_id')
@@ -40,7 +40,7 @@ class CreateAssignmentLogMappingTable extends Migration
                 ->cascadeOnDelete();
             $table->string('assignment_code')->nullable();
             $table->tinyInteger('assignment_type')->nullable();
-            $table->string('sent_status')->nullable()->default(AssignmentLog::NOT_SENT);            
+            $table->string('sent_status')->default(AssignmentLog::NOT_SENT);
             $table->timestamps();
         });
     }
