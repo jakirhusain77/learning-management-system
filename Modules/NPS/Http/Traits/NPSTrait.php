@@ -185,7 +185,7 @@ trait NPSTrait
      */
     public function graph_index(): mixed
     {
-        $allData[] = ['number','Count','{role: "style"}'];
+        $allData[] = ['number','Count','{role: "annotation"}','{role: "style"}'];
         $val = 0;
 
         $promoter = 0;
@@ -246,7 +246,7 @@ trait NPSTrait
                 $color = "color:#78e3a4";
             }
 
-            array_push($allData, [$i, $val, $color]); // main array generating from here
+            array_push($allData, [$i, $val,"$val", $color]); // main array generating from here
             $val = 0;
         }
 
