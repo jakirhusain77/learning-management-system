@@ -5,6 +5,7 @@ namespace Modules\Enrollment\Http\Traits;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
@@ -414,47 +415,52 @@ trait EnrollmentTrait
      */
     public function enrollmentsDashboardData(): JsonResponse
     {
+        return Cache::remember(
+            'dashboard.student_assignments.data',
+            60 * 30,
+            function () {
+                $sevenDaysEnrollment = $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(7);
+                $sevenDaysStudent = $this->studentRepository->totalStudentsForLastSpecificDays(7);
 
-        $sevenDaysEnrollment = $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(7);
-        $sevenDaysStudent = $this->studentRepository->totalStudentsForLastSpecificDays(7);
+                $thirtyDaysEnrollment = $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(30);
+                $thirtyDaysStudent = $this->studentRepository->totalStudentsForLastSpecificDays(30);
 
-        $thirtyDaysEnrollment = $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(30);
-        $thirtyDaysStudent = $this->studentRepository->totalStudentsForLastSpecificDays(30);
-
-        $ninetyDaysEnrollment = $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(90);
-        $ninetyDaysStudent = $this->studentRepository->totalStudentsForLastSpecificDays(90);
+                $ninetyDaysEnrollment = $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(90);
+                $ninetyDaysStudent = $this->studentRepository->totalStudentsForLastSpecificDays(90);
 
 
-        return apiResponse([
-            'total' => $this->enrollmentRepo
-                ->allWithSearchWithOutPagination()
-                ->count(),
-            'students' => $this->studentRepository->totalStudents(),
-            'bar' => [
-                ['Days', 'Enrollment', '{role: "annotation"}' ,'Student', '{role: "annotation"}'],
-                [
-                    '7 days',
-                    $sevenDaysEnrollment,
-                    "'$sevenDaysEnrollment'",                    
-                    $sevenDaysStudent,
-                    "'$sevenDaysStudent'"
-                ],
-                [
-                    '30 days',
-                    $thirtyDaysEnrollment,
-                    "'$thirtyDaysEnrollment'",                    
-                    $thirtyDaysStudent,
-                    "'$thirtyDaysStudent'"
-                ],
-                [
-                    '90 days',
-                    $ninetyDaysEnrollment,
-                    "'$ninetyDaysEnrollment'",                    
-                    $ninetyDaysStudent,
-                    "'$ninetyDaysStudent'"
-                ]
-            ]
-        ]);
+                return apiResponse([
+                    'total' => $this->enrollmentRepo
+                        ->allWithSearchWithOutPagination()
+                        ->count(),
+                    'students' => $this->studentRepository->totalStudents(),
+                    'bar' => [
+                        ['Days', 'Enrollment', '{role: "annotation"}' ,'Student', '{role: "annotation"}'],
+                        [
+                            '7 days',
+                            $sevenDaysEnrollment,
+                            "'$sevenDaysEnrollment'",                    
+                            $sevenDaysStudent,
+                            "'$sevenDaysStudent'"
+                        ],
+                        [
+                            '30 days',
+                            $thirtyDaysEnrollment,
+                            "'$thirtyDaysEnrollment'",                    
+                            $thirtyDaysStudent,
+                            "'$thirtyDaysStudent'"
+                        ],
+                        [
+                            '90 days',
+                            $ninetyDaysEnrollment,
+                            "'$ninetyDaysEnrollment'",                    
+                            $ninetyDaysStudent,
+                            "'$ninetyDaysStudent'"
+                        ]
+                    ]
+                ]);
+            }
+        );
     }
 
     protected function attachTags($request, $student)
