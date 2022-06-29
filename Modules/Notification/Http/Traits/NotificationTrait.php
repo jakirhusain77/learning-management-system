@@ -24,6 +24,7 @@ use Modules\Notification\Mail\CreateNotificationMail;
 use Modules\Student\Entities\Student;
 use Modules\Notification\Http\Requests\StoreNotificationRequest;
 use Modules\Notification\Http\Resources\CommentResource;
+use Modules\Notification\Mail\CreateNotificationCommentMail;
 
 trait NotificationTrait{
     
@@ -241,7 +242,19 @@ trait NotificationTrait{
         $notification_comment->user_type = NotificationComment::USER_TYPE_1;
         $notification_comment->save();
 
-        Mail::to('example@lawsikho.in')->queue(new CreateNotificationMail($request->comment));
+        // send mail to the correspond users
+        $users = NotificationComment::where('notification_id', $notification_id)->where('user_type', NotificationComment::USER_TYPE_2)->groupBy('created_by')->get();
+        
+        if(count($users)>0){
+            foreach($users as $val){
+                $email = Student::where('id', $val->created_by)->first();
+                $data['title'] = "New Comment Added";
+                $data['content'] = $request->comment;
+                $data['user_name'] = auth()->user()->full_name;
+                Mail::to($email->email)->queue(new CreateNotificationCommentMail($data));
+            }
+        }
+
 
         return apiResponse([], 'Comment Created');
     }
