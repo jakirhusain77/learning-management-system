@@ -47,7 +47,10 @@ trait ClassTrait
 
         SyncClassParticipants::dispatch($classOccurrenceDate);
 
-
+        $editClassOccurrenceDate = ClassOccurranceDate::find($id);
+        $editClassOccurrenceDate->manual_sync = 1;
+        $editClassOccurrenceDate->save();
+        
         return apiResponse([], 'Class participants syncing started', 200);
     }
 
