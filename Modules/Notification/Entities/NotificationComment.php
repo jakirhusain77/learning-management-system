@@ -15,6 +15,9 @@ class NotificationComment extends Model
 
     protected $fillable = [];
 
+    public const USER_TYPE_1 = "admin";
+    public const USER_TYPE_2 = "student";
+
     protected $table = 'notification_comments';
     
     protected static function newFactory()

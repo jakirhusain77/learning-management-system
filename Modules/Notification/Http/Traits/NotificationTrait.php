@@ -238,6 +238,7 @@ trait NotificationTrait{
         $notification_comment->parent_id = $request->parent_id ? $request->parent_id : NULL;
         $notification_comment->comment = $request->comment;
         $notification_comment->created_by = auth()->user()->id;
+        $notification_comment->user_type = NotificationComment::USER_TYPE_1;
         $notification_comment->save();
 
         Mail::to('example@lawsikho.in')->queue(new CreateNotificationMail($request->comment));
