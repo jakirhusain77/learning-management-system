@@ -95,7 +95,8 @@ trait EnrollmentCSVReportTrait
             
             $import = EnrollmentCSVReport::create([
                 'user_id' => $user->id,
-                'file_name' => $full_path
+                'file_name' => $full_path,
+                'IP' => $_SERVER['REMOTE_ADDR']
             ]);
 
             // $file_import = $import->addMediaFromRequest('file')
