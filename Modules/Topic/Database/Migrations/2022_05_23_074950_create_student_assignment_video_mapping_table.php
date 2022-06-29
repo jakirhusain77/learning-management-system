@@ -13,7 +13,9 @@ class CreateStudentAssignmentVideoMappingTable extends Migration
      */
     public function up()
     {
-        Schema::create('student_assignment_video_mapping', function (Blueprint $table) {
+        Schema::create('student_assignment_video_mapping', function (
+            Blueprint $table
+        ) {
             $table->id();
             $table
                 ->foreignId('student_id')
@@ -25,6 +27,7 @@ class CreateStudentAssignmentVideoMappingTable extends Migration
                 ->cascadeOnDelete();
             $table
                 ->foreignId('assignment_id')
+                ->nullable()
                 ->constrained('student_assignments', 'id')
                 ->cascadeOnDelete();
             $table->text('comment');
