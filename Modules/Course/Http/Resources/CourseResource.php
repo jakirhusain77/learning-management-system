@@ -34,9 +34,11 @@ class CourseResource extends JsonResource
                     'freelance_id',
                     'placement_id',
                     'student_writing_coach_id',
-                    'created_by'
+                    'created_by',
+                    'created_at'
                 ])
             ),
+            'created_at' => $this->created_at ?? null,
             'no_of_assignments' => count($this->assignments),
             'enrollments_count' => $this->enrollments->count(),
             'evaluators' => CourseEvaluatorsMappingResource::collection(
