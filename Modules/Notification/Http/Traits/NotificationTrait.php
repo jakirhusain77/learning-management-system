@@ -234,8 +234,10 @@ trait NotificationTrait{
     public function comments_post($notification_id, Request $request)
     {
         $data = $request->all();
+        
+        $parent = $request->parent_id ? $request->parent_id : NULL;
 
-        CreateNotificationComment::dispatch($notification_id, $data, auth()->user());   
+        CreateNotificationComment::dispatch($notification_id, $data, $parent, auth()->user());   
 
         return apiResponse([], 'Comment Created');
     }
