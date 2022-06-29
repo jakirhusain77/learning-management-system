@@ -47,6 +47,7 @@ class MigrateAssignmentLogs extends Command
     {
         //    $this->localDBClean();
         $this->assignmentLogsMigration();
+        $this->assignmentLogsWithStudentIdContainsSpaceMigration();
 
         return 0;
     }
@@ -83,7 +84,7 @@ class MigrateAssignmentLogs extends Command
         //        if (!is_null($lastAssignmentLog)) {
         //            $lastAssignmentLogId = $lastAssignmentLog->id;
         //        }
-
+            $i=1;
         foreach (
             DB::connection('staging')
                 ->table('tbl_assignment_log')
@@ -93,6 +94,7 @@ class MigrateAssignmentLogs extends Command
                 ->cursor()
             as $log
         ) {
+            echo $i++ ."\n";
             try {
                 $assignmentLogId = AssignmentLog::query()->insertGetId([
                     'id' => $log->id,
@@ -106,6 +108,7 @@ class MigrateAssignmentLogs extends Command
                 $processLogs = DB::connection('staging')
                     ->table('tbl_assignment_log')
                     ->where('process_id', '=', $log->process_id)
+                    ->where('student_id', '!=', ' ')
                     ->orderBy('id')
                     ->cursor();
                 if ($processLogs->count() > 0) {
@@ -130,10 +133,14 @@ class MigrateAssignmentLogs extends Command
                     }
                 }
                 unset($log);
-                $this->displayMemoryUses('in loop');
+                unset($assignmentLogId);
+                unset($processLogs);
+                
             } catch (QueryException $e) {
                 Log::channel('live-data-migration')->info($e->getMessage());
             }
+
+            //$this->displayMemoryUses('in loop '. $i );
         }
         $this->alert('Assignment logs migration ended ');
     }
@@ -168,6 +175,7 @@ class MigrateAssignmentLogs extends Command
                 $processLogs = DB::connection('staging')
                     ->table('tbl_assignment_log')
                     ->where('process_id', '=', $log->process_id)
+                    ->where('student_id', '=', ' ')
                     ->orderBy('id')
                     ->cursor();
                 if ($processLogs->count() > 0) {
