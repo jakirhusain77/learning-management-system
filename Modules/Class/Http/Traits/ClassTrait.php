@@ -102,7 +102,7 @@ trait ClassTrait
         $response = [];
         foreach ($dates as $key => $val) {
             $response[$key]['key'] = $val['class_start'];
-            $response[$key]['value'] = date('m-d-Y', strtotime($val['class_start']));
+            $response[$key]['value'] = date('d-m-Y', strtotime($val['class_start']));
         }
 
         return $response;
