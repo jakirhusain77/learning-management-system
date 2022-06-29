@@ -3,6 +3,7 @@
 namespace Modules\Notification\Http\Traits;
 
 use Modules\Notification\Jobs\CreateNotificationForAll;
+use Modules\Notification\Jobs\CreateNotificationComment;
 use App\Mail\NotificationMail;
 use DB;
 use Illuminate\Http\JsonResponse;
@@ -24,6 +25,7 @@ use Modules\Notification\Mail\CreateNotificationMail;
 use Modules\Student\Entities\Student;
 use Modules\Notification\Http\Requests\StoreNotificationRequest;
 use Modules\Notification\Http\Resources\CommentResource;
+use Modules\Notification\Mail\CreateNotificationCommentMail;
 
 trait NotificationTrait{
     
@@ -231,17 +233,9 @@ trait NotificationTrait{
 
     public function comments_post($notification_id, Request $request)
     {
+        $data = $request->all();
 
-
-        $notification_comment = new NotificationComment();
-        $notification_comment->notification_id = $notification_id;
-        $notification_comment->parent_id = $request->parent_id ? $request->parent_id : NULL;
-        $notification_comment->comment = $request->comment;
-        $notification_comment->created_by = auth()->user()->id;
-        $notification_comment->user_type = NotificationComment::USER_TYPE_1;
-        $notification_comment->save();
-
-        Mail::to('example@lawsikho.in')->queue(new CreateNotificationMail($request->comment));
+        CreateNotificationComment::dispatch($notification_id, $data, auth()->user());   
 
         return apiResponse([], 'Comment Created');
     }
