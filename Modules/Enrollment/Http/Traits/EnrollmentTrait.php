@@ -439,23 +439,23 @@ trait EnrollmentTrait
                         [
                             '7 days',
                             $sevenDaysEnrollment,
-                            "'$sevenDaysEnrollment'",                    
+                            "$sevenDaysEnrollment",                    
                             $sevenDaysStudent,
-                            "'$sevenDaysStudent'"
+                            "$sevenDaysStudent"
                         ],
                         [
                             '30 days',
                             $thirtyDaysEnrollment,
-                            "'$thirtyDaysEnrollment'",                    
+                            "$thirtyDaysEnrollment",                    
                             $thirtyDaysStudent,
-                            "'$thirtyDaysStudent'"
+                            "$thirtyDaysStudent"
                         ],
                         [
                             '90 days',
                             $ninetyDaysEnrollment,
-                            "'$ninetyDaysEnrollment'",                    
+                            "$ninetyDaysEnrollment",                    
                             $ninetyDaysStudent,
-                            "'$ninetyDaysStudent'"
+                            "$ninetyDaysStudent"
                         ]
                     ]
                 ]);
