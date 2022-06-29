@@ -28,7 +28,6 @@ class Assignment extends Model
     public const PLAGIARISM_YES = 1;
     public const STATUS_ACTIVE = 1;
     public const STATUS_DEACTIVE = 0;
-    protected $guarded = [];
 
     public static function getTagClassName(): string
     {
@@ -73,7 +72,7 @@ class Assignment extends Model
     /**
      * @return HasMany
      */
-    public function assignmentLogMapping() : HasMany
+    public function assignmentLogMapping(): HasMany
     {
         return $this->hasMany(AssignmentLogMapping::class, 'assignment_id');
     }
@@ -123,6 +122,9 @@ class Assignment extends Model
      */
     public function studentAssignmentVideoMapping(): HasMany
     {
-        return $this->hasMany(StudentAssignmentVideoMapping::class,'assignment_id');
+        return $this->hasMany(
+            StudentAssignmentVideoMapping::class,
+            'assignment_id'
+        );
     }
 }
