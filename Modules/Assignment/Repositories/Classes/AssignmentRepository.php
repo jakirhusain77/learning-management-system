@@ -40,16 +40,9 @@ class AssignmentRepository extends BaseRepository implements
         return $this->model
             ::query()
             ->when(
-                !is_null(request('course_id')),
-                fn(Builder $builder) => $builder->where(
-                    'course_id',
-                    request('course_id')
-                )
-            )
-            ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder
-                    ->whereRelation(
+                fn(Builder $builder) => $builder->where(function ($query){
+                    $query->whereRelation(
                         'topic',
                         'title',
                         'LIKE',
@@ -59,8 +52,10 @@ class AssignmentRepository extends BaseRepository implements
                         'assignment_code',
                         'LIKE',
                         '%' . request('search') . '%'
-                    )
+                    );
+                })
             )
+            ->where('course_id', request('course_id'))
             ->latest();
     }
 

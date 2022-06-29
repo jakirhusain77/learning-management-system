@@ -18,6 +18,7 @@ use Modules\CourseCategoryCriteria\Entities\CourseCategoryCriteria;
 use Modules\CourseCriteria\Entities\CourseCriteria;
 use Modules\Enrollment\Emails\PackageEnrollmentCreated;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\Enrollment\Entities\EnrollmentCSVReport;
 use Modules\Enrollment\Exports\EnrollmentExport;
 use Modules\Enrollment\Http\Requests\EnrollmentCsvImportRequest;
 use Modules\Enrollment\Http\Requests\StoreBatchRequest;
@@ -186,6 +187,24 @@ trait EnrollmentTrait
         );
         try {
             $import->import($request->file('file'));
+
+            $user = auth()->user();
+            $file = $request->file('file');
+            $fileName = $user->first_name."_".rand(10000, 50000) . '_' . time() . '.' . $file->extension();
+            $type = $file->getClientMimeType();
+            $size = $file->getSize();
+            
+            $file->storeAs('uploads/enrollment_csv_report/', $fileName, 'public');
+            
+            $full_path = asset(
+                'storage/uploads/enrollment_csv_report/' . $fileName
+            );
+            
+            $import = EnrollmentCSVReport::create([
+                'user_id' => $user->id,
+                'file_name' => $full_path,
+                'IP' => $_SERVER['REMOTE_ADDR']
+            ]);
         } catch (ValidationException $e) {
             return $e->failures();
         }
