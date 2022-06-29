@@ -38,26 +38,28 @@ trait EnrollmentTrait
                         ->first();
     
         if($courseCriteria){
-            $data = [
-                "id" => $courseCriteria['id'],
-                "course_id" => $courseCriteria['course_id'],
-                "totalExercise" => $courseCriteria['minimum_exercises'],
-                "perSubMarks" => $courseCriteria['each_exercises_marks'],
-                "subjectiveTotalMark" => ($courseCriteria['minimum_exercises']*$courseCriteria['each_exercises_marks']),
-                "minSubjectiveAssignment" => ceil($courseCriteria['minimum_exercises']*$courseCriteria['min_attempt_exercises_percent']/100),
-                "minSubjectiveAssignmentPercent" =>  $courseCriteria['min_attempt_exercises_percent'],
-                "totalWrittenAssignment" => $courseCriteria['no_writing_assignments'],
-                "perWriMarkrs" => $courseCriteria['writing_assignments_marks'],
-                "writtenTotalMarks" => ($courseCriteria['no_writing_assignments']*$courseCriteria['writing_assignments_marks']),
-                "lms_mcq" => $courseCriteria['lms_mcq'],
-                "minTotalPassPercent" => $courseCriteria['pass_marks_needed_percent'],
-                "wittenPassPercent" => $courseCriteria['pass_marks_needed_percent'],
-                "subjectivePassPercent" => $courseCriteria['pass_marks_needed_percent'],
-                "pass_marks_needed" => $courseCriteria['pass_marks_needed'],
-                "totalMarks" =>$courseCriteria['total_marks'],
-                "subTotalMarksForPass" => (($courseCriteria['minimum_exercises']*$courseCriteria['each_exercises_marks'])*$courseCriteria['min_attempt_exercises_percent']/100),
-                "added_date" => $courseCriteria['created_at'],
-                "modified_date" => $courseCriteria['updated_at']
+            $data = [ 
+                [
+                    "id" => "". $courseCriteria['id']."",
+                    "course_id" => "". $courseCriteria['course_id']."",
+                    "totalExercise" => "". $courseCriteria['minimum_exercises']."",
+                    "perSubMarks" => "". $courseCriteria['each_exercises_marks']."",
+                    "subjectiveTotalMark" => "". ($courseCriteria['minimum_exercises']*$courseCriteria['each_exercises_marks'])."",
+                    "minSubjectiveAssignment" => "". ceil($courseCriteria['minimum_exercises']*$courseCriteria['min_attempt_exercises_percent']/100)."",
+                    "minSubjectiveAssignmentPercent" => "".  $courseCriteria['min_attempt_exercises_percent']."",
+                    "totalWrittenAssignment" => "". $courseCriteria['no_writing_assignments']."",
+                    "perWriMarkrs" => "". $courseCriteria['writing_assignments_marks']."",
+                    "writtenTotalMarks" => "". ($courseCriteria['no_writing_assignments']*$courseCriteria['writing_assignments_marks'])."",
+                    "lms_mcq" => "". $courseCriteria['lms_mcq']."",
+                    "minTotalPassPercent" => "". $courseCriteria['pass_marks_needed_percent']."",
+                    "wittenPassPercent" => "". $courseCriteria['pass_marks_needed_percent']."",
+                    "subjectivePassPercent" => "". $courseCriteria['pass_marks_needed_percent']."",
+                    "pass_marks_needed" => "". $courseCriteria['pass_marks_needed']."",
+                    "totalMarks" => "".$courseCriteria['total_marks']."",
+                    "subTotalMarksForPass" => "". (($courseCriteria['minimum_exercises']*$courseCriteria['each_exercises_marks'])*$courseCriteria['min_attempt_exercises_percent']/100)."",
+                    "added_date" => $courseCriteria['created_at'],
+                    "modified_date" => $courseCriteria['updated_at']
+                ]
             ];
         } elseif($course->course_category_id) {
             $fetchCourseCategoryCriteria = CourseCategoryCriteria::query()
@@ -65,25 +67,27 @@ trait EnrollmentTrait
                                 ->first();
             if($fetchCourseCategoryCriteria){
                 $data = [
-                    "id" => $fetchCourseCategoryCriteria['id'],
-                    "category_id" => $fetchCourseCategoryCriteria['category_id'],
-                    "totalExercise" => $fetchCourseCategoryCriteria['minimum_exercises'],
-                    "perSubMarks" => $fetchCourseCategoryCriteria['each_exercises_marks'],
-                    "subjectiveTotalMark" => ($fetchCourseCategoryCriteria['minimum_exercises']*$fetchCourseCategoryCriteria['each_exercises_marks']),
-                    "minSubjectiveAssignment" => ceil($fetchCourseCategoryCriteria['minimum_exercises']*$fetchCourseCategoryCriteria['min_attempt_exercises_percent']/100),
-                    "minSubjectiveAssignmentPercent" =>  $fetchCourseCategoryCriteria['min_attempt_exercises_percent'],
-                    "totalWrittenAssignment" => $fetchCourseCategoryCriteria['no_writing_assignments'],
-                    "perWriMarkrs" => $fetchCourseCategoryCriteria['writing_assignments_marks'],
-                    "writtenTotalMarks" => ($fetchCourseCategoryCriteria['no_writing_assignments']*$fetchCourseCategoryCriteria['writing_assignments_marks']),
-                    "lms_mcq" => $fetchCourseCategoryCriteria['lms_mcq'],
-                    "minTotalPassPercent" => $fetchCourseCategoryCriteria['pass_marks_needed_percent'],
-                    "wittenPassPercent" => $fetchCourseCategoryCriteria['pass_marks_needed_percent'],
-                    "subjectivePassPercent" => $fetchCourseCategoryCriteria['pass_marks_needed_percent'],
-                    "pass_marks_needed" => $fetchCourseCategoryCriteria['pass_marks_needed'],
-                    "totalMarks" =>$fetchCourseCategoryCriteria['total_marks'],
-                    "subTotalMarksForPass" => (($fetchCourseCategoryCriteria['minimum_exercises']*$fetchCourseCategoryCriteria['each_exercises_marks'])*$fetchCourseCategoryCriteria['min_attempt_exercises_percent']/100),
-                    "added_date" => $fetchCourseCategoryCriteria['created_at'],
-                    "modified_date" => $fetchCourseCategoryCriteria['updated_at']
+                    [
+                        "id" => "".$fetchCourseCategoryCriteria['id']."",
+                        "category_id" => "".$fetchCourseCategoryCriteria['category_id']."",
+                        "totalExercise" => "".$fetchCourseCategoryCriteria['minimum_exercises']."",
+                        "perSubMarks" => "".$fetchCourseCategoryCriteria['each_exercises_marks']."",
+                        "subjectiveTotalMark" => "".($fetchCourseCategoryCriteria['minimum_exercises']*$fetchCourseCategoryCriteria['each_exercises_marks'])."",
+                        "minSubjectiveAssignment" => "".ceil($fetchCourseCategoryCriteria['minimum_exercises']*$fetchCourseCategoryCriteria['min_attempt_exercises_percent']/100)."",
+                        "minSubjectiveAssignmentPercent" => "". $fetchCourseCategoryCriteria['min_attempt_exercises_percent']."",
+                        "totalWrittenAssignment" => "".$fetchCourseCategoryCriteria['no_writing_assignments']."",
+                        "perWriMarkrs" => "".$fetchCourseCategoryCriteria['writing_assignments_marks']."",
+                        "writtenTotalMarks" => "".($fetchCourseCategoryCriteria['no_writing_assignments']*$fetchCourseCategoryCriteria['writing_assignments_marks'])."",
+                        "lms_mcq" => "".$fetchCourseCategoryCriteria['lms_mcq']."",
+                        "minTotalPassPercent" => "".$fetchCourseCategoryCriteria['pass_marks_needed_percent']."",
+                        "wittenPassPercent" => "".$fetchCourseCategoryCriteria['pass_marks_needed_percent']."",
+                        "subjectivePassPercent" => "".$fetchCourseCategoryCriteria['pass_marks_needed_percent']."",
+                        "pass_marks_needed" => "".$fetchCourseCategoryCriteria['pass_marks_needed']."",
+                        "totalMarks" => "".$fetchCourseCategoryCriteria['total_marks']."",
+                        "subTotalMarksForPass" => "".(($fetchCourseCategoryCriteria['minimum_exercises']*$fetchCourseCategoryCriteria['each_exercises_marks'])*$fetchCourseCategoryCriteria['min_attempt_exercises_percent']/100)."",
+                        "added_date" => $fetchCourseCategoryCriteria['created_at'],
+                        "modified_date" => $fetchCourseCategoryCriteria['updated_at']
+                    ]
                 ];
             }
             
