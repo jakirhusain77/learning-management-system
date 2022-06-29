@@ -84,7 +84,7 @@ class MigrateAssignmentLogs extends Command
         //        if (!is_null($lastAssignmentLog)) {
         //            $lastAssignmentLogId = $lastAssignmentLog->id;
         //        }
-            $i=1;
+
         foreach (
             DB::connection('staging')
                 ->table('tbl_assignment_log')
@@ -94,7 +94,6 @@ class MigrateAssignmentLogs extends Command
                 ->cursor()
             as $log
         ) {
-            echo $i++ ."\n";
             try {
                 $assignmentLogId = AssignmentLog::query()->insertGetId([
                     'id' => $log->id,
