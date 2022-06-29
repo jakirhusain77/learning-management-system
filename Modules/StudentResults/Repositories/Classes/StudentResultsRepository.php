@@ -35,7 +35,8 @@ class StudentResultsRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): LengthAwarePaginator {
+    ): LengthAwarePaginator
+    {
         return $this->searchQuery(
             $relations,
             $enrollment_id
@@ -49,26 +50,25 @@ class StudentResultsRepository extends BaseRepository implements
             // ->where('status', Result::ACTIVE)
             // ->where('is_email_sent', Result::ACTIVE)
             // ->where('is_review_done', Result::ACTIVE)
-            ->where('latest',Result::ACTIVE)
-            ->where(function($query){
-                $query->where(function($query){
+            ->where('latest', Result::ACTIVE)
+            ->where(function ($query) {
+                $query->where(function ($query) {
                     $query->where('status', '!=', Result::RESUBMIT);
                     $query->where('status', '!=', Result::DEACTIVE);
                     $query->where('status', '!=', Result::PENDING);
-                    $query->where('is_email_sent', Result::ACTIVE);
-                    $query->where('is_review_done', Result::ACTIVE);
-                });                
-                $query->orWhere(function($query){
+                    $query->where('is_email_sent', Result::EMAIL_SENT);
+                    $query->where('is_review_done', Result::REVIEW_DONE);
+                });
+                $query->orWhere(function ($query) {
                     $query->where('status', '!=', Result::DEACTIVE);
                     $query->where('plagiarism_result', '>=', 40);
                 });
             })
-
             ->whereRelation(
-                'student_assignment', 
+                'student_assignment',
                 function ($query) use ($enrollment_id) {
                     $query->whereRelation(
-                        'enrollment', 
+                        'enrollment',
                         'id',
                         $enrollment_id
                     );
