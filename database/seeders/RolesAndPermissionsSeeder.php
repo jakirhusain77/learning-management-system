@@ -882,6 +882,18 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $notifications->id
         ]);
+        $admin_notification = Permission::create([
+            // admin notification
+            'name' => 'admin.notification',
+            'display_name' => 'Admin Notification',
+            'guard_name' => 'sanctum'
+        ]);
+        Permission::create([
+            'name' => 'admin.notification.list',
+            'display_name' => 'Admin Notification List',
+            'guard_name' => 'sanctum',
+            'parent_id' => $admin_notification->id
+        ]);
 
         // create roles and assign created permissions
 
