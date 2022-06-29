@@ -67,6 +67,10 @@ class SyncClassParticipants implements ShouldQueue
                 $this->updateClassParticipantsWithZoomData($meetingId, $classParticipants, $participant, $this->classOccurrenceDate);
             }
         }
+
+        $this->classOccurrenceDate->zoom_sync = "success";
+        $this->classOccurrenceDate->save();
+
     }
 
     /**

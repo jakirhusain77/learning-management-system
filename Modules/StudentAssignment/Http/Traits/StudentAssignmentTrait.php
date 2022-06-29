@@ -255,13 +255,19 @@ trait StudentAssignmentTrait
     /**
      * @param SubmitStudentAssignmentRequest $request
      * @param StudentAssignment $studentAssignment
-     * @return JsonResponse
+     * @return mixed
      * @throws Throwable
      */
     public function submit(
         SubmitStudentAssignmentRequest $request,
         StudentAssignment $studentAssignment
-    ): JsonResponse {
+    ): mixed {
+
+        $passign_criteria = json_decode(
+            $studentAssignment->enrollment->passing_criteria
+        );
+        return $passign_criteria->perSubMarks;
+
         $pragData = $studentAssignment
             ->results()
             ->latest()
