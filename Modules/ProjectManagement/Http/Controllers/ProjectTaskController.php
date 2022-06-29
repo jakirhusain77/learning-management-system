@@ -6,6 +6,9 @@ use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\Mail;
+use Modules\ProjectManagement\Emails\Tasks\TaskAddedMailToAdmin;
+use Modules\ProjectManagement\Emails\Tasks\TaskInQueueMailToAdmin;
 use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Http\Requests\Tasks\StoreProjectTaskRequest;
 use Modules\ProjectManagement\Http\Requests\Tasks\UpdateProjectTaskRequest;
@@ -223,6 +226,9 @@ class ProjectTaskController extends Controller
                 $request->except(['attachment']),
                 $project
             );
+
+        Mail::to('admin@ipleaders.in')->send(new TaskInQueueMailToAdmin($project));
+
 
             return apiResponse(
                 '',

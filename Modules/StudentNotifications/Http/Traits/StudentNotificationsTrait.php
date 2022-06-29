@@ -74,6 +74,7 @@ trait StudentNotificationsTrait
         $notificationComment->comment = $input['comment'];
         $notificationComment->user_type = 'student';
         $notificationComment->created_by = auth()->user()->id; 
+        $notificationComment->user_type = NotificationComment::USER_TYPE_2; 
         $notificationComment->save();
 
        $comment_count = Notification::query()

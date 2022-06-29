@@ -47,7 +47,10 @@ trait ClassTrait
 
         SyncClassParticipants::dispatch($classOccurrenceDate);
 
-
+        $editClassOccurrenceDate = ClassOccurranceDate::find($id);
+        $editClassOccurrenceDate->manual_sync = 1;
+        $editClassOccurrenceDate->save();
+        
         return apiResponse([], 'Class participants syncing started', 200);
     }
 
@@ -102,7 +105,7 @@ trait ClassTrait
         $response = [];
         foreach ($dates as $key => $val) {
             $response[$key]['key'] = $val['class_start'];
-            $response[$key]['value'] = date('Y-d-m', strtotime($val['class_start']));
+            $response[$key]['value'] = date('d-m-Y', strtotime($val['class_start']));
         }
 
         return $response;

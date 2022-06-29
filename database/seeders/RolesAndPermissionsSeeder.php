@@ -375,12 +375,12 @@ class RolesAndPermissionsSeeder extends Seeder
         $dashboard = Permission::create([
             // dashboard
             'name' => 'dashboard',
-            'display_name' => '',
+            'display_name' => 'Dashboard',
             'guard_name' => 'sanctum'
         ]);
         Permission::create([
             'name' => 'dashboard.index',
-            'display_name' => '',
+            'display_name' => 'Dashboard',
             'guard_name' => 'sanctum',
             'parent_id' => $dashboard->id
         ]);
