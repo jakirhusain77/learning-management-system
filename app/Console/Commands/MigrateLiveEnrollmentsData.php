@@ -72,16 +72,13 @@ class MigrateLiveEnrollmentsData extends Command
      */
     public function handle()
     {
-        //         $this->localDBClean();
+        //        $this->localDBClean();
 
-        DB::disableQueryLog();
-        DB::connection('staging')->disableQueryLog();
+        //        DB::disableQueryLog();
+        //        DB::connection('staging')->disableQueryLog();
 
         // Migrate Enrollments
         $this->enrollmentsMigrations();
-
-        // First Assignment Send Log Migrations
-        $this->firstAssignmentSendLogMigrations();
 
         return 0;
     }
@@ -340,23 +337,37 @@ class MigrateLiveEnrollmentsData extends Command
                                     ->cursor();
 
                                 if ($resultScores) {
+                                    $this->error('asdkjhads');
                                     foreach ($resultScores as $score) {
+                                        ResultExerciseScore::query()->insert([
+                                            'id' => $score->id,
+                                            'result_id' => $score->result_id,
+                                            'serial_number' => $score->sl_no,
+                                            'full_marks' => $score->full_marks,
+                                            'obtain_marks' =>
+                                                $score->obtain_marks,
+                                            'created_at' => $score->created_at,
+                                            'updated_at' => $score->updated_at
+                                        ]);
+                                        unset($score);
+                                    }
+                                } else {
+                                    $this->error('else');
+                                    for (
+                                        $x = 1;
+                                        $x <=
+                                        $studentAssignment->numberOfExcersise;
+                                        $x++
+                                    ) {
                                         try {
+                                            $this->info(
+                                                'logging from else of result scores'
+                                            );
                                             ResultExerciseScore::query()->insert(
                                                 [
-                                                    'id' => $score->id,
-                                                    'result_id' =>
-                                                        $score->result_id,
-                                                    'serial_number' =>
-                                                        $score->sl_no,
-                                                    'full_marks' =>
-                                                        $score->full_marks,
-                                                    'obtain_marks' =>
-                                                        $score->obtain_marks,
-                                                    'created_at' =>
-                                                        $score->created_at,
-                                                    'updated_at' =>
-                                                        $score->updated_at
+                                                    'result_id' => $result->id,
+                                                    'serial_number' => $x,
+                                                    'full_marks' => 10
                                                 ]
                                             );
                                         } catch (QueryException $e) {
@@ -366,13 +377,33 @@ class MigrateLiveEnrollmentsData extends Command
                                             )->info($e->getMessage());
                                             $this->newLine(1);
                                         }
-                                        unset($score);
                                     }
+                                    //                                    $x = 1;
+                                    //
+                                    //                                    do {
+                                    //                                        try {
+                                    //                                            ResultExerciseScore::query()->insert(
+                                    //                                                [
+                                    //                                                    'result_id' => $result->id,
+                                    //                                                    'serial_number' => $x,
+                                    //                                                    'full_marks' => 10
+                                    //                                                ]
+                                    //                                            );
+                                    //                                        } catch (QueryException $e) {
+                                    //                                            $this->error($e->getMessage());
+                                    //                                            Log::channel(
+                                    //                                                'live-data-migration'
+                                    //                                            )->info($e->getMessage());
+                                    //                                            $this->newLine(1);
+                                    //                                        }
+                                    //                                        $x++;
+                                    //                                    } while (
+                                    //                                        $x <=
+                                    //                                        $studentAssignment->numberOfExcersise
+                                    //                                    );
                                 }
-                                unset($resultScores, $result);
                             }
                         }
-                        unset($studentAssignment, $assignmentLibrary, $results);
                     }
                 }
                 unset($newEnrollment, $studentAssignments);
