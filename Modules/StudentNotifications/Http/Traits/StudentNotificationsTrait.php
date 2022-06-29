@@ -17,6 +17,8 @@ use Modules\Notification\Entities\NotificationTag;
 use Modules\Notification\Entities\NotificationTags;
 use Modules\Notification\Entities\NotificationUser;
 use Modules\Notification\Entities\PackageNotification;
+use Modules\Notification\Jobs\CreateNotificationComment;
+use Modules\Notification\Jobs\CreateNotificationCommentStudent;
 use Modules\Notification\Mail\CreateNotificationCommentMail;
 use Modules\Package\Entities\Package;
 use Modules\Student\Entities\Student;
@@ -94,17 +96,21 @@ trait StudentNotificationsTrait
                     ->update(['new_comments' => $comment_count['new_comments'], 'read_at' => null]);
 
         // send mail to the correspond users
-        $users = NotificationComment::where('notification_id', $input['notification_id'])->groupBy('created_by')->get();
+        // $users = NotificationComment::where('notification_id', $input['notification_id'])->groupBy('created_by')->get();
         
-        if(count($users)>0){
-            foreach($users as $val){
-                $email = Student::where('id', $val->created_by)->first();
-                $data['title'] = "New Comment Added";
-                $data['content'] = $input['comment'];
-                $data['user_name'] = auth()->user()->full_name;
-                Mail::to($email->email)->queue(new CreateNotificationCommentMail($data));
-            }
-        }
+        // if(count($users)>0){
+        //     foreach($users as $val){
+        //         $email = Student::where('id', $val->created_by)->first();
+        //         $data['title'] = "New Comment Added";
+        //         $data['content'] = $input['comment'];
+        //         $data['user_name'] = auth()->user()->full_name;
+        //         Mail::to($email->email)->queue(new CreateNotificationCommentMail($data));
+        //     }
+        // }
+
+        $data = $input;
+
+        CreateNotificationCommentStudent::dispatch($data['notification_id'], $data, auth()->user());   
 
         $commentResponse = [
             'data' => $notificationComment->id,

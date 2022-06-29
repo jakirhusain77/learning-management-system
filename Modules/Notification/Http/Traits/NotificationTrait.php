@@ -3,6 +3,7 @@
 namespace Modules\Notification\Http\Traits;
 
 use Modules\Notification\Jobs\CreateNotificationForAll;
+use Modules\Notification\Jobs\CreateNotificationComment;
 use App\Mail\NotificationMail;
 use DB;
 use Illuminate\Http\JsonResponse;
@@ -232,29 +233,9 @@ trait NotificationTrait{
 
     public function comments_post($notification_id, Request $request)
     {
+        $data = $request->all();
 
-
-        $notification_comment = new NotificationComment();
-        $notification_comment->notification_id = $notification_id;
-        $notification_comment->parent_id = $request->parent_id ? $request->parent_id : NULL;
-        $notification_comment->comment = $request->comment;
-        $notification_comment->created_by = auth()->user()->id;
-        $notification_comment->user_type = NotificationComment::USER_TYPE_1;
-        $notification_comment->save();
-
-        // send mail to the correspond users
-        $users = NotificationComment::where('notification_id', $notification_id)->where('user_type', NotificationComment::USER_TYPE_2)->groupBy('created_by')->get();
-        
-        if(count($users)>0){
-            foreach($users as $val){
-                $email = Student::where('id', $val->created_by)->first();
-                $data['title'] = "New Comment Added";
-                $data['content'] = $request->comment;
-                $data['user_name'] = auth()->user()->full_name;
-                Mail::to($email->email)->queue(new CreateNotificationCommentMail($data));
-            }
-        }
-
+        CreateNotificationComment::dispatch($notification_id, $data, auth()->user());   
 
         return apiResponse([], 'Comment Created');
     }
