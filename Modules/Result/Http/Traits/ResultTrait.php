@@ -36,16 +36,18 @@ trait ResultTrait
      */
     public function download(): JsonResponse
     {
-        auth()->user()?->notify(new ResultZipStarted());
+        auth()
+            ->user()
+            ?->notify(new ResultZipStarted());
         ResultZipDownloadJob::dispatch(auth()->user(), $this->resultRepo);
         return apiResponse([], 'Zipping started');
     }
 
     public function getDefaultEvaluatorDetails($id): ?array
     {
-        return $this->userRepo->findById(
-            $id
-        )?->only('id', 'first_name', 'last_name');
+        return $this->userRepo
+            ->findById($id)
+            ?->only('id', 'first_name', 'last_name');
     }
 
     public function createResult($request)
@@ -422,10 +424,12 @@ trait ResultTrait
         );
 
         $result->student->notify(new ResultEvaluated());
-        auth()->user()?->notify(new ResultEvaluated());
+        auth()
+            ->user()
+            ?->notify(new ResultEvaluated());
         $result->update([
-            'is_email_sent' => Result::ACTIVE,
-            'is_review_done' => Result::ACTIVE,
+            'is_email_sent' => Result::EMAIL_SENT,
+            'is_review_done' => Result::REVIEW_DONE,
             'status' => Result::EVALUATED,
             'mail_notification_sent_date' => date('Y-m-d', time())
         ]);

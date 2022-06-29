@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands;
 
+use App\MigrationsHelpers\TopicMigration;
 use App\Models\User;
 use Carbon\Carbon;
 use Database\Seeders\AssignmentCSATFormReasonsSeeder;
@@ -10,7 +11,6 @@ use Database\Seeders\CoursePlanTypeSeeder;
 use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\EvaluatorCSATFormReasonSeeder;
 use Database\Seeders\PermissionSeederForLiveDataMigration;
-use Database\Seeders\RolesAndPermissionsSeeder;
 use Database\Seeders\StateSeeder;
 use DB;
 use Illuminate\Console\Command;
@@ -27,7 +27,6 @@ use Modules\Class\Entities\ClassExpert;
 use Modules\Class\Entities\ClassHost;
 use Modules\Class\Entities\ClassOccurranceDate;
 use Modules\Class\Entities\ClassPackage;
-use Modules\Class\Entities\ClassParticipants;
 use Modules\Class\Entities\ClassTopicAndType;
 use Modules\ClassCSAT\Entities\ClassCSATForm;
 use Modules\ClassCSAT\Entities\ClassCSATFormReason;
@@ -56,7 +55,6 @@ use Modules\Notification\Entities\NotificationChannel;
 use Modules\Notification\Entities\NotificationComment;
 use Modules\Notification\Entities\NotificationTag;
 use Modules\Notification\Entities\NotificationTags;
-use Modules\Notification\Entities\NotificationUser;
 use Modules\Notification\Entities\PackageNotification;
 use Modules\NPS\Entities\NPSFormReason;
 use Modules\Package\Entities\Package;
@@ -99,19 +97,6 @@ class LiveDataMigrate extends Command
     public function __construct()
     {
         parent::__construct();
-    }
-
-    public function displayMemoryUses($title)
-    {
-        $size = memory_get_usage(true);
-        $unit = ['b', 'kb', 'mb', 'gb', 'tb', 'pb'];
-        $result = @round($size / pow(1024, ($i = floor(log($size, 1024)))), 2) . ' ' . $unit[$i];
-        $this->info('Memory Uses: ' . $title . ' : ' . $result);
-    }
-
-    public function cleanUpMemory()
-    {
-        gc_collect_cycles();
     }
 
     /**
@@ -168,14 +153,8 @@ class LiveDataMigrate extends Command
         // Course Faq Migrate
         $this->courseFaqMigrate();
 
-        $this->displayMemoryUses('Before Topic Migration');
-        //Migrate Topics
-        //$this->topicsMigrations();
-        $top = new \App\MigrationsHelpers\TopicMigration();
+        $top = new TopicMigration();
         $top->migrate();
-        $this->displayMemoryUses('After Topic Migration');
-        $this->cleanUpMemory();
-        $this->displayMemoryUses('After Topic Cleanup');
 
         //Topics Doc Details Migrations
         $this->topicsDocDetailsMigrations();
@@ -291,42 +270,12 @@ class LiveDataMigrate extends Command
         return 0;
     }
 
-    private function courseCategoryCriteriaMigrate(): void
+    public function displayMemoryUses($title)
     {
-        $this->alert('Course Category Criteria Migrate Started ');
-
-        $categoryCriteria = DB::connection('staging')
-            ->table('tbl_course_category_passing_criteria')
-            ->orderBy('id')
-            ->cursor();
-
-        foreach ($categoryCriteria as $criteria) {
-            try {
-                if ($criteria->totalMarks === 0) {
-                    continue;
-                }
-                CourseCategoryCriteria::query()->create([
-                    'id' => $criteria->id,
-                    'category_id' => $criteria->categoryId,
-                    'minimum_exercises' => $criteria->totalExercise,
-                    'each_exercises_marks' => $criteria->perSubMarks,
-                    'min_attempt_exercises_percent' => $criteria->minSubjectiveAssignmentPercent,
-                    'no_writing_assignments' => $criteria->totalWrittenAssignment,
-                    'writing_assignments_marks' => $criteria->writtenTotalMarks,
-                    'lms_mcq' => $criteria->lms_mcq,
-                    'pass_marks_needed_percent' => $criteria->minTotalPassPercent,
-                    'pass_marks_needed' => ($criteria->minTotalPassPercent * $criteria->totalMarks) / 100,
-                    'total_marks' => $criteria->totalMarks,
-                    'created_at' => $criteria->added_date,
-                    'updated_at' => $criteria->modified_date,
-                ]);
-            } catch (QueryException $e) {
-                $this->error($e->getMessage());
-                Log::channel('live-data-migration')->info($e->getMessage());
-                $this->newLine(1);
-            }
-        }
-        $this->alert('Course Category Criteria Migrate ended ');
+        $size = memory_get_usage(true);
+        $unit = ['b', 'kb', 'mb', 'gb', 'tb', 'pb'];
+        $result = @round($size / pow(1024, ($i = floor(log($size, 1024)))), 2) . ' ' . $unit[$i];
+        $this->info('Memory Uses: ' . $title . ' : ' . $result);
     }
 
     private function migrateUserRole(): void
@@ -355,13 +304,6 @@ class LiveDataMigrate extends Command
         $this->alert('Country migration started ');
         app(DatabaseSeeder::class)->call(CountrySeeder::class);
         $this->alert('Country migration ended ');
-    }
-
-    private function coursePlanTypeMigration(): void
-    {
-        $this->alert('Course Plan Type migration started ');
-        app(DatabaseSeeder::class)->call(CoursePlanTypeSeeder::class);
-        $this->alert('Course Plan Type migration ended ');
     }
 
     private function permissionsMigration(): void
@@ -485,6 +427,13 @@ class LiveDataMigrate extends Command
         return User::USER_DISABLED;
     }
 
+    private function coursePlanTypeMigration(): void
+    {
+        $this->alert('Course Plan Type migration started ');
+        app(DatabaseSeeder::class)->call(CoursePlanTypeSeeder::class);
+        $this->alert('Course Plan Type migration ended ');
+    }
+
     private function courseCategoryMigrate(): void
     {
         $this->alert('Course Category Started ');
@@ -534,6 +483,44 @@ class LiveDataMigrate extends Command
         }
 
         return 2;
+    }
+
+    private function courseCategoryCriteriaMigrate(): void
+    {
+        $this->alert('Course Category Criteria Migrate Started ');
+
+        $categoryCriteria = DB::connection('staging')
+            ->table('tbl_course_category_passing_criteria')
+            ->orderBy('id')
+            ->cursor();
+
+        foreach ($categoryCriteria as $criteria) {
+            try {
+                if ($criteria->totalMarks === 0) {
+                    continue;
+                }
+                CourseCategoryCriteria::query()->create([
+                    'id' => $criteria->id,
+                    'category_id' => $criteria->categoryId,
+                    'minimum_exercises' => $criteria->totalExercise,
+                    'each_exercises_marks' => $criteria->perSubMarks,
+                    'min_attempt_exercises_percent' => $criteria->minSubjectiveAssignmentPercent,
+                    'no_writing_assignments' => $criteria->totalWrittenAssignment,
+                    'writing_assignments_marks' => $criteria->writtenTotalMarks,
+                    'lms_mcq' => $criteria->lms_mcq,
+                    'pass_marks_needed_percent' => $criteria->minTotalPassPercent,
+                    'pass_marks_needed' => ($criteria->minTotalPassPercent * $criteria->totalMarks) / 100,
+                    'total_marks' => $criteria->totalMarks,
+                    'created_at' => $criteria->added_date,
+                    'updated_at' => $criteria->modified_date,
+                ]);
+            } catch (QueryException $e) {
+                $this->error($e->getMessage());
+                Log::channel('live-data-migration')->info($e->getMessage());
+                $this->newLine(1);
+            }
+        }
+        $this->alert('Course Category Criteria Migrate ended ');
     }
 
     private function batchMigrations(): void
@@ -706,41 +693,6 @@ class LiveDataMigrate extends Command
         return $user->id ?? null;
     }
 
-    private function courseCriteriaMigrate(): void
-    {
-        $this->alert('Course Criteria migration Started ');
-
-        $courseCriteria = DB::connection('staging')
-            ->table('tbl_course_passing_criteria')
-            ->orderBy('id')
-            ->cursor();
-
-        foreach ($courseCriteria as $criteria) {
-            try {
-                CourseCriteria::query()->insert([
-                    'id' => $criteria->id,
-                    'course_id' => $criteria->course_id,
-                    'minimum_exercises' => $criteria->totalExercise,
-                    'each_exercises_marks' => $criteria->perSubMarks,
-                    'min_attempt_exercises_percent' => $criteria->minSubjectiveAssignmentPercent,
-                    'no_writing_assignments' => $criteria->no_of_writting_ex,
-                    'writing_assignments_marks' => $criteria->writtenTotalMarks,
-                    'lms_mcq' => $criteria->lms_mcq,
-                    'pass_marks_needed_percent' => $criteria->minTotalPassPercent,
-                    'pass_marks_needed' => $criteria->passing_marks,
-                    'total_marks' => $criteria->total_marks,
-                    'created_at' => $criteria->added_date,
-                    'updated_at' => $criteria->modified_date,
-                ]);
-            } catch (QueryException $e) {
-                $this->error($e->getMessage());
-                Log::channel('live-data-migration')->info($e->getMessage());
-                $this->newLine(1);
-            }
-        }
-        $this->alert('Course Criteria migration ended ');
-    }
-
     private function courseFaqMigrate(): void
     {
         $this->alert('Course Faq migration Started ');
@@ -786,41 +738,6 @@ class LiveDataMigrate extends Command
         }
 
         return CourseFaq::STATUS_PENDING;
-    }
-
-    private function topicsMigrations(): void
-    {
-        $this->alert('Topics migration Started ');
-
-        //$topics = DB::connection('staging')->table('tbl_topic_master')->orderBy('id');
-
-        foreach (DB::connection('staging')->table('tbl_topic_master')->orderBy('id')->cursor() as $topic) {
-            try {
-                $this->createTopic($topic);
-            } catch (QueryException $e) {
-                $this->error($e->getMessage());
-                Log::channel('live-data-migration')->info($e->getMessage());
-                $this->newLine(1);
-            }
-            $this->displayMemoryUses('Topic Master');
-        }
-        $this->alert('Topics migration ended ');
-    }
-
-    /**
-     * @param mixed $topic
-     * @return void
-     */
-    private function createTopic(mixed $topic): void
-    {
-        Topic::query()->insert([
-            'id' => $topic->id,
-            'title' => $topic->topic_name,
-            'created_by' => 1,
-            'updated_by' => 1,
-            'created_at' => $topic->added_date,
-            'updated_at' => $topic->modified_date
-        ]);
     }
 
     private function topicsDocDetailsMigrations(): void
@@ -1004,7 +921,9 @@ class LiveDataMigrate extends Command
     {
         $this->alert('Assignment Library migration Started ');
 
-        $assignments = DB::connection('staging')->table('tbl_course_assignment_mapping')->orderBy('id')->cursor();
+        $assignments = DB::connection('staging')
+            ->table('tbl_course_assignment_mapping')
+            ->orderBy('id')->cursor();
 
         foreach ($assignments as $assignment) {
             try {
@@ -1030,7 +949,7 @@ class LiveDataMigrate extends Command
             'topic_id' => $assignment->assignment_topic,
             'assignment_code' => $assignment->assignment_code,
             'assignment_download_file' => $assignment->assignment_download_file,
-            'assignment_type' => $assignment->assignment_type,
+            'assignment_type' => $assignment->assignment_type = 2 ? Assignment::TYPE_SUBJECTIVE : Assignment::TYPE_WRITTEN,
             'number_of_exercises' => 2,
             'plagiarism' => $assignment->plagreq,
             'word_count' => $assignment->wordcount,
@@ -1367,6 +1286,32 @@ class LiveDataMigrate extends Command
             }
         }
         $this->alert('Project Categories migration ended ');
+    }
+
+    private function projectTaskStudentFilesMigrations(): void
+    {
+        $this->alert('Project Task Student Files migration Started ');
+
+        $files = DB::connection('staging')
+            ->table('tbl_student_task_file_mapping')
+            ->orderBy('id')
+            ->cursor();
+
+        foreach ($files as $file) {
+            try {
+                ProjectTaskStudentFiles::query()->create([
+                    'id' => $file->id,
+                    'student_id' => $file->stu_id,
+                    'file_name' => $file->file_name,
+                    'created_at' => $file->added_date
+                ]);
+            } catch (QueryException $e) {
+                $this->error($e->getMessage());
+                Log::channel('live-data-migration')->info($e->getMessage());
+                $this->newLine(1);
+            }
+        }
+        $this->alert('Project Task Student Files migration ended ');
     }
 
     private function notificationCategoriesMigrations(): void
@@ -2084,6 +2029,81 @@ class LiveDataMigrate extends Command
         $this->alert('Classes Package migration ended ');
     }
 
+    public function cleanUpMemory()
+    {
+        gc_collect_cycles();
+    }
+
+    private function courseCriteriaMigrate(): void
+    {
+        $this->alert('Course Criteria migration Started ');
+
+        $courseCriteria = DB::connection('staging')
+            ->table('tbl_course_passing_criteria')
+            ->orderBy('id')
+            ->cursor();
+
+        foreach ($courseCriteria as $criteria) {
+            try {
+                CourseCriteria::query()->insert([
+                    'id' => $criteria->id,
+                    'course_id' => $criteria->course_id,
+                    'minimum_exercises' => $criteria->totalExercise,
+                    'each_exercises_marks' => $criteria->perSubMarks,
+                    'min_attempt_exercises_percent' => $criteria->minSubjectiveAssignmentPercent,
+                    'no_writing_assignments' => $criteria->no_of_writting_ex,
+                    'writing_assignments_marks' => $criteria->writtenTotalMarks,
+                    'lms_mcq' => $criteria->lms_mcq,
+                    'pass_marks_needed_percent' => $criteria->minTotalPassPercent,
+                    'pass_marks_needed' => $criteria->passing_marks,
+                    'total_marks' => $criteria->total_marks,
+                    'created_at' => $criteria->added_date,
+                    'updated_at' => $criteria->modified_date,
+                ]);
+            } catch (QueryException $e) {
+                $this->error($e->getMessage());
+                Log::channel('live-data-migration')->info($e->getMessage());
+                $this->newLine(1);
+            }
+        }
+        $this->alert('Course Criteria migration ended ');
+    }
+
+    private function topicsMigrations(): void
+    {
+        $this->alert('Topics migration Started ');
+
+        //$topics = DB::connection('staging')->table('tbl_topic_master')->orderBy('id');
+
+        foreach (DB::connection('staging')->table('tbl_topic_master')->orderBy('id')->cursor() as $topic) {
+            try {
+                $this->createTopic($topic);
+            } catch (QueryException $e) {
+                $this->error($e->getMessage());
+                Log::channel('live-data-migration')->info($e->getMessage());
+                $this->newLine(1);
+            }
+            $this->displayMemoryUses('Topic Master');
+        }
+        $this->alert('Topics migration ended ');
+    }
+
+    /**
+     * @param mixed $topic
+     * @return void
+     */
+    private function createTopic(mixed $topic): void
+    {
+        Topic::query()->insert([
+            'id' => $topic->id,
+            'title' => $topic->topic_name,
+            'created_by' => 1,
+            'updated_by' => 1,
+            'created_at' => $topic->added_date,
+            'updated_at' => $topic->modified_date
+        ]);
+    }
+
     /**
      * @param $status
      * @return int
@@ -2649,31 +2669,5 @@ class LiveDataMigrate extends Command
                 ]);
             }
         }
-    }
-
-    private function projectTaskStudentFilesMigrations(): void
-    {
-        $this->alert('Project Task Student Files migration Started ');
-
-        $files = DB::connection('staging')
-            ->table('tbl_student_task_file_mapping')
-            ->orderBy('id')
-            ->cursor();
-
-        foreach ($files as $file) {
-            try {
-                ProjectTaskStudentFiles::query()->create([
-                    'id' => $file->id,
-                    'student_id' => $file->stu_id,
-                    'file_name' => $file->file_name,
-                    'created_at' => $file->added_date
-                ]);
-            } catch (QueryException $e) {
-                $this->error($e->getMessage());
-                Log::channel('live-data-migration')->info($e->getMessage());
-                $this->newLine(1);
-            }
-        }
-        $this->alert('Project Task Student Files migration ended ');
     }
 }

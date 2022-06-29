@@ -47,6 +47,7 @@ class MigrateAssignmentLogs extends Command
     {
         //    $this->localDBClean();
         $this->assignmentLogsMigration();
+        $this->assignmentLogsWithStudentIdContainsSpaceMigration();
 
         return 0;
     }
@@ -106,6 +107,7 @@ class MigrateAssignmentLogs extends Command
                 $processLogs = DB::connection('staging')
                     ->table('tbl_assignment_log')
                     ->where('process_id', '=', $log->process_id)
+                    ->where('student_id', '!=', ' ')
                     ->orderBy('id')
                     ->cursor();
                 if ($processLogs->count() > 0) {
@@ -130,10 +132,14 @@ class MigrateAssignmentLogs extends Command
                     }
                 }
                 unset($log);
-                $this->displayMemoryUses('in loop');
+                unset($assignmentLogId);
+                unset($processLogs);
+                
             } catch (QueryException $e) {
                 Log::channel('live-data-migration')->info($e->getMessage());
             }
+
+            //$this->displayMemoryUses('in loop '. $i );
         }
         $this->alert('Assignment logs migration ended ');
     }
@@ -168,6 +174,7 @@ class MigrateAssignmentLogs extends Command
                 $processLogs = DB::connection('staging')
                     ->table('tbl_assignment_log')
                     ->where('process_id', '=', $log->process_id)
+                    ->where('student_id', '=', ' ')
                     ->orderBy('id')
                     ->cursor();
                 if ($processLogs->count() > 0) {

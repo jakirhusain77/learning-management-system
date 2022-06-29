@@ -19,7 +19,6 @@ use Modules\NPS\Entities\NPSForm;
 use Modules\NPS\Entities\NPSFormReasonMaping;
 use Modules\Result\Entities\Result;
 use Modules\Result\Entities\ResultExerciseScore;
-use Modules\StudentAssignment\Entities\FirstAssignmentSendLog;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 
 class MigrateLiveEnrollmentsData extends Command
@@ -48,18 +47,6 @@ class MigrateLiveEnrollmentsData extends Command
         parent::__construct();
     }
 
-    public function displayMemoryUses($title): void
-    {
-        $size = memory_get_usage(true);
-        $unit = ['b', 'kb', 'mb', 'gb', 'tb', 'pb'];
-        $result =
-            @round($size / 1024 ** ($i = floor(log($size, 1024))), 2) .
-            ' ' .
-            $unit[$i];
-        $this->info('Memory Uses: ' . $title . ' : ' . $result);
-        unset($size, $unit, $result, $i, $title);
-    }
-
     public function cleanUpMemory(): void
     {
         gc_collect_cycles();
@@ -72,38 +59,13 @@ class MigrateLiveEnrollmentsData extends Command
      */
     public function handle()
     {
-        //         $this->localDBClean();
-
         DB::disableQueryLog();
         DB::connection('staging')->disableQueryLog();
 
-        // Migrate Enrollments
+        $this->localDBClean();
         $this->enrollmentsMigrations();
 
-        // First Assignment Send Log Migrations
-        $this->firstAssignmentSendLogMigrations();
-
         return 0;
-    }
-
-    public function localDBClean(): void
-    {
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-
-        DB::table('enrollments')->truncate();
-        // DB::table('assignments')->truncate();
-        DB::table('results')->truncate();
-        DB::table('result_exercise_scores')->truncate();
-        DB::table('student_assignments')->truncate();
-        DB::table('nps_form')->truncate();
-        DB::table('nps_form_reason_maping')->truncate();
-        DB::table('assignment_csat_form')->truncate();
-        DB::table('assignment_csat_form_reasons_mapping')->truncate();
-        DB::table('evaluator_csat_form')->truncate();
-        DB::table('evaluator_csat_form_reason_maping')->truncate();
-
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
-        $this->info('Memory Uses After Trancate: ');
     }
 
     private function enrollmentsMigrations(): void
@@ -337,26 +299,35 @@ class MigrateLiveEnrollmentsData extends Command
                                 $resultScores = DB::connection('staging')
                                     ->table('tbl_result_exercise_scores')
                                     ->where('result_id', '=', $result->id)
-                                    ->cursor();
+                                    ->get();
 
-                                if ($resultScores) {
+                                if ($resultScores->count() > 0) {
                                     foreach ($resultScores as $score) {
+                                        ResultExerciseScore::query()->insert([
+                                            'id' => $score->id,
+                                            'result_id' => $score->result_id,
+                                            'serial_number' => $score->sl_no,
+                                            'full_marks' => $score->full_marks,
+                                            'obtain_marks' =>
+                                                $score->obtain_marks,
+                                            'created_at' => $score->created_at,
+                                            'updated_at' => $score->updated_at
+                                        ]);
+                                        unset($score);
+                                    }
+                                } else {
+                                    for (
+                                        $x = 1;
+                                        $x <=
+                                        $studentAssignment->numberOfExcersise;
+                                        $x++
+                                    ) {
                                         try {
                                             ResultExerciseScore::query()->insert(
                                                 [
-                                                    'id' => $score->id,
-                                                    'result_id' =>
-                                                        $score->result_id,
-                                                    'serial_number' =>
-                                                        $score->sl_no,
-                                                    'full_marks' =>
-                                                        $score->full_marks,
-                                                    'obtain_marks' =>
-                                                        $score->obtain_marks,
-                                                    'created_at' =>
-                                                        $score->created_at,
-                                                    'updated_at' =>
-                                                        $score->updated_at
+                                                    'result_id' => $result->id,
+                                                    'serial_number' => $x,
+                                                    'full_marks' => 10
                                                 ]
                                             );
                                         } catch (QueryException $e) {
@@ -366,13 +337,10 @@ class MigrateLiveEnrollmentsData extends Command
                                             )->info($e->getMessage());
                                             $this->newLine(1);
                                         }
-                                        unset($score);
                                     }
                                 }
-                                unset($resultScores, $result);
                             }
                         }
-                        unset($studentAssignment, $assignmentLibrary, $results);
                     }
                 }
                 unset($newEnrollment, $studentAssignments);
@@ -388,46 +356,16 @@ class MigrateLiveEnrollmentsData extends Command
         $this->alert('Enrollments migration ended ');
     }
 
-    /**
-     * @param mixed $result
-     * @param Model|Builder $newPackageEnrollment
-     * @return void
-     */
-    private function createResult(
-        mixed $result,
-        Model|Builder $newPackageEnrollment
-    ): void {
-        Result::query()->insert([
-            'id' => $result->id,
-            'assignment_id' => $result->assign_id,
-            'student_id' => $newPackageEnrollment->student->id,
-            'evaluator_id' => $result->evaluator_id,
-            'status' => $this->checkResultStatus($result->status),
-            'plagiarism_result' => $result->pagreq_in_per,
-            'plagiarism_result_file' => $result->prag_ref_file,
-            'submitted_date' => $result->submitted_date,
-            'evaluation_date' => Carbon::make(
-                $result->submitted_date
-            )?->addDays(7),
-            'submitted_file' => $result->submitted_file,
-            'waive_marks' => $result->waive_marks,
-
-            'feedback_file' => $result->feedback_file_name,
-            'feedback_file_original_name' => $result->org_feedback_file_name,
-            'feedback_link' => $result->org_student_file,
-            'mail_notification_sent_date' => $result->mail_notification,
-            'is_email_sent' => $this->checkResultEmailStatus(
-                $result->is_email_sent
-            ),
-            'feedback_to_student' => $result->feedback_to_student,
-            'is_review_done' => $result->is_review_done,
-            'bootcamp_id' => $result->bootcamp_id,
-            'unicheck_details' => $result->unicheck_details,
-            'unicheck_file_details' => $result->unicheck_file_details,
-            'unicheck_check_details' => $result->unicheck_check_details,
-            'created_at' => $result->added_date,
-            'updated_at' => $result->modified_date
-        ]);
+    public function displayMemoryUses($title): void
+    {
+        $size = memory_get_usage(true);
+        $unit = ['b', 'kb', 'mb', 'gb', 'tb', 'pb'];
+        $result =
+            @round($size / 1024 ** ($i = floor(log($size, 1024))), 2) .
+            ' ' .
+            $unit[$i];
+        $this->info('Memory Uses: ' . $title . ' : ' . $result);
+        unset($size, $unit, $result, $i, $title);
     }
 
     /**
@@ -489,88 +427,6 @@ class MigrateLiveEnrollmentsData extends Command
      * @param $status
      * @return int
      */
-    private function checkAssignmentStatus($status): int
-    {
-        if ($status === 'A') {
-            return Assignment::STATUS_ACTIVE;
-        }
-
-        return Assignment::STATUS_DEACTIVE;
-    }
-
-    private function checkStudentAssignmentStatus(
-        $isEvaluated,
-        $isSubmitted,
-        $status
-    ): int {
-        if ($isEvaluated === 'Y') {
-            return StudentAssignment::STATUS_EVALUATED;
-        }
-
-        if ($isSubmitted === 'Y') {
-            return StudentAssignment::STATUS_SUBMITTED;
-        }
-
-        if ($status === 'A') {
-            return StudentAssignment::STATUS_ACTIVE;
-        }
-        if ($status === 'D') {
-            return StudentAssignment::STATUS_DEACTIVE;
-        }
-
-        return StudentAssignment::STATUS_PENDING;
-    }
-
-    /**
-     * @param $status
-     * @return bool
-     */
-    private function checkEnrollmentRequestForCertificateStatus($status): bool
-    {
-        if (isset($status)) {
-            return $status === 'Y';
-        }
-
-        return false;
-    }
-
-    /**
-     * @param $status
-     * @return int
-     */
-    private function checkResultStatus($status): int
-    {
-        if ($status === 'A') {
-            return Result::ACTIVE;
-        }
-        if ($status === 'P') {
-            return Result::PENDING;
-        }
-
-        return Result::DEACTIVE;
-    }
-
-    /**
-     * @param $status
-     * @return int
-     */
-    private function checkResultEmailStatus($status): int
-    {
-        if (isset($status)) {
-            if ($status === 'Sent') {
-                return Result::EMAIL_SENT;
-            }
-
-            return Result::EMAIL_NOT_SENT;
-        }
-
-        return Result::EMAIL_NOT_SENT;
-    }
-
-    /**
-     * @param $status
-     * @return int
-     */
     private function checkEnrollmentStatus($status): int
     {
         if ($status === 'A') {
@@ -612,5 +468,148 @@ class MigrateLiveEnrollmentsData extends Command
         }
 
         return Enrollment::MCQ_NOT_COMPLETED;
+    }
+
+    /**
+     * @param $status
+     * @return bool
+     */
+    private function checkEnrollmentRequestForCertificateStatus($status): bool
+    {
+        if (isset($status)) {
+            return $status === 'Y';
+        }
+
+        return false;
+    }
+
+    /**
+     * @param $status
+     * @return int
+     */
+    private function checkAssignmentStatus($status): int
+    {
+        if ($status === 'A') {
+            return Assignment::STATUS_ACTIVE;
+        }
+
+        return Assignment::STATUS_DEACTIVE;
+    }
+
+    private function checkStudentAssignmentStatus(
+        $isEvaluated,
+        $isSubmitted,
+        $status
+    ): int {
+        if ($isEvaluated === 'Y') {
+            return StudentAssignment::STATUS_EVALUATED;
+        }
+
+        if ($isSubmitted === 'Y') {
+            return StudentAssignment::STATUS_SUBMITTED;
+        }
+
+        if ($status === 'A') {
+            return StudentAssignment::STATUS_ACTIVE;
+        }
+        if ($status === 'D') {
+            return StudentAssignment::STATUS_DEACTIVE;
+        }
+
+        return StudentAssignment::STATUS_PENDING;
+    }
+
+    /**
+     * @param mixed $result
+     * @param Model|Builder $newPackageEnrollment
+     * @return void
+     */
+    private function createResult(
+        mixed $result,
+        Model|Builder $newPackageEnrollment
+    ): void {
+        Result::query()->insert([
+            'id' => $result->id,
+            'assignment_id' => $result->assign_id,
+            'student_id' => $newPackageEnrollment->student->id,
+            'evaluator_id' => $result->evaluator_id,
+            'status' => $this->checkResultStatus($result->is_review_done),
+            'plagiarism_result' => $result->pagreq_in_per,
+            'plagiarism_result_file' => $result->prag_ref_file,
+            'submitted_date' => $result->submitted_date,
+            'evaluation_date' => Carbon::make(
+                $result->submitted_date
+            )?->addDays(7),
+            'submitted_file' => $result->submitted_file,
+            'waive_marks' => $result->waive_marks,
+
+            'feedback_file' => $result->feedback_file_name,
+            'feedback_file_original_name' => $result->org_feedback_file_name,
+            'feedback_link' => $result->org_student_file,
+            'mail_notification_sent_date' => $result->mail_notification,
+            'is_email_sent' => $this->checkResultEmailStatus(
+                $result->is_email_sent
+            ),
+            'feedback_to_student' => $result->feedback_to_student,
+            'is_review_done' =>
+                $result->is_review_done == 'Y'
+                    ? Result::REVIEW_DONE
+                    : Result::REVIEW_NOT_DONE,
+            'bootcamp_id' => $result->bootcamp_id,
+            'unicheck_details' => $result->unicheck_details,
+            'unicheck_file_details' => $result->unicheck_file_details,
+            'unicheck_check_details' => $result->unicheck_check_details,
+            'created_at' => $result->added_date,
+            'updated_at' => $result->modified_date
+        ]);
+    }
+
+    /**
+     * @param $status
+     * @return int
+     */
+    private function checkResultStatus($status): int
+    {
+        if ($status === 'Y') {
+            return Result::EVALUATED;
+        }
+        return Result::ACTIVE;
+    }
+
+    /**
+     * @param $status
+     * @return int
+     */
+    private function checkResultEmailStatus($status): int
+    {
+        if (isset($status)) {
+            if ($status === 'Sent') {
+                return Result::EMAIL_SENT;
+            }
+
+            return Result::EMAIL_NOT_SENT;
+        }
+
+        return Result::EMAIL_NOT_SENT;
+    }
+
+    public function localDBClean(): void
+    {
+        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+
+        DB::table('enrollments')->truncate();
+        DB::table('assignments')->truncate();
+        DB::table('results')->truncate();
+        DB::table('result_exercise_scores')->truncate();
+        DB::table('student_assignments')->truncate();
+        DB::table('nps_form')->truncate();
+        DB::table('nps_form_reason_maping')->truncate();
+        DB::table('assignment_csat_form')->truncate();
+        DB::table('assignment_csat_form_reasons_mapping')->truncate();
+        DB::table('evaluator_csat_form')->truncate();
+        DB::table('evaluator_csat_form_reason_maping')->truncate();
+
+        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        $this->info('Memory Uses After Trancate: ');
     }
 }

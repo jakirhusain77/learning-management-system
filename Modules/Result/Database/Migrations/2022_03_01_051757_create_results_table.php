@@ -39,9 +39,9 @@ class CreateResultsTable extends Migration
             $table->string('feedback_link')->nullable();
             $table->timestamp('mail_notification_sent_date')->nullable();
             $table->datetime('evaluation_date')->nullable();
-            $table->integer('is_email_sent')->default(Result::EMAIL_SENT);
+            $table->integer('is_email_sent')->default(Result::EMAIL_NOT_SENT);
             $table->text('feedback_to_student')->nullable();
-            $table->boolean('is_review_done')->default(false);
+            $table->boolean('is_review_done')->default(Result::REVIEW_NOT_DONE);
             $table->integer('waive_marks')->nullable();
             $table->boolean('feature_assignment')->default(false);
             $table->string('reason')->nullable();
