@@ -26,6 +26,9 @@ class Result extends Model implements HasMedia
     public const EMAIL_SENT = 1;
     public const EMAIL_NOT_SENT = 0;
 
+    public const REVIEW_DONE = 1;
+    public const REVIEW_NOT_DONE = 0;
+
     public const REASON_ONE = 'Resubmission due to high plagiarism';
     public const REASON_TWO = 'Resubmission due to incorrect submission by student';
     public const REASON_THREE = 'Resubmission due to incomplete assignment';
@@ -89,7 +92,7 @@ class Result extends Model implements HasMedia
         return $this->hasMany(EvaluatorCSATForm::class);
     }
 
-     /**
+    /**
      * @return HasMany
      */
     public function studentResultVideoMapping(): HasMany
