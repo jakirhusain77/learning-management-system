@@ -24,11 +24,9 @@ class ClassDetailsResource extends JsonResource
                     "occurrence_id",
                     "uuid",
                     "zoom_sync",
-                    "job_id",
                     "manual_sync",
-
                 ])
-            ),            
+            ),
             "class_details" => StudentClassResource::make($this->classes)
         ];
     }

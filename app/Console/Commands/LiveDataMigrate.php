@@ -1828,7 +1828,6 @@ class LiveDataMigrate extends Command
             'uuid' => $occurrence->uuid,
             'csat_link' => $occurrence->csat_link,
             'zoom_sync' => $occurrence->zoom_sync,
-            'job_id' => $occurrence->job_id,
             'manual_sync' => $occurrence->manual_sync,
             'created_at' => $occurrence->createdOn,
             'updated_at' => $occurrence->createdOn,
