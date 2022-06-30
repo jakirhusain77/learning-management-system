@@ -98,6 +98,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             ProjectManagementController::class,
             'categoriesIndex'
         ])->name('projects.categories.index');
+        Route::get('/projects/{project}/search_categories_array', [
+            ProjectManagementController::class,
+            'categoriesArray'
+        ])->name('projects.categories.array');
 
         // Project Group students
         Route::get('/projects/{project}/group/students', [
