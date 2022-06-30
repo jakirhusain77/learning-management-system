@@ -31,6 +31,15 @@ class ProjectColumnsController extends Controller
         ]);
     }
 
+    public function columnsArray(Project $project)
+    {
+        $collection = collect($this->getColumns($project->kan_project_id)->json('result'))->whereIn('id', request('columns'));
+
+        return apiResponse([
+            'columns' => $collection
+        ]);
+    }
+
     /**
      * @param StoreProjectColumnRequest $request
      * @param Project $project
