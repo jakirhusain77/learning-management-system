@@ -2,12 +2,12 @@
 
 namespace Modules\ProjectManagement\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Mail;
-use Modules\ProjectManagement\Emails\Tasks\TaskAddedMailToAdmin;
 use Modules\ProjectManagement\Emails\Tasks\TaskInQueueMailToAdmin;
 use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Http\Requests\Tasks\StoreProjectTaskRequest;
@@ -15,6 +15,7 @@ use Modules\ProjectManagement\Http\Requests\Tasks\UpdateProjectTaskRequest;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\ProjectManagement\Http\Traits\ProjectTaskTrait;
 use Modules\ProjectManagement\Jobs\StudentTaskCreationJob;
+use Modules\ProjectManagement\Notifications\ProjectTaskCreationStarted;
 use Modules\ProjectManagement\Repositories\Interfaces\ProjectRepositoryInterface;
 use Modules\ProjectManagement\Repositories\Interfaces\ProjectTaskStudentFilesRepositoryInterface;
 
@@ -34,17 +35,17 @@ class ProjectTaskController extends Controller
      */
     public function index(Project $project): JsonResponse
     {
-        $userId = ! is_null(request('user_id')) ? request('user_id') : '';
-        $columnId = ! is_null(request('column_id')) ? request('column_id') : '';
-        $categoryId = ! is_null(request('category_id'))
+        $userId = !is_null(request('user_id')) ? request('user_id') : '';
+        $columnId = !is_null(request('column_id')) ? request('column_id') : '';
+        $categoryId = !is_null(request('category_id'))
             ? request('category_id')
             : '';
         $query =
-            'assignee:'.
-            $userId.
-            ' column:'.
-            $columnId.
-            ' category:'.
+            'assignee:' .
+            $userId .
+            ' column:' .
+            $columnId .
+            ' category:' .
             $categoryId;
         try {
             $getAllTasksResponse = collect(
@@ -127,7 +128,7 @@ class ProjectTaskController extends Controller
             $adminFiles
         ) {
             if (
-                ! is_null(
+                !is_null(
                     $this->projectTaskStudentFilesRepo->find(
                         'file_name',
                         $file['name']
@@ -166,7 +167,7 @@ class ProjectTaskController extends Controller
     ): JsonResponse {
         if (
             $request->has('student_ids') &&
-            ! $request->has('all_students') &&
+            !$request->has('all_students') &&
             count($request->get('student_ids')) > 0
         ) {
             if ($request->has('attachment')) {
@@ -184,6 +185,11 @@ class ProjectTaskController extends Controller
                 'creator_id' => auth()->user()->kanboard_id,
                 'project_id' => $project->kan_project_id
             ]);
+
+            // Notify admin that task creation is started
+            User::query()
+                ->first()
+                ?->notify(new ProjectTaskCreationStarted());
 
             StudentTaskCreationJob::dispatch(
                 $request->except(['attachment']),
@@ -222,13 +228,19 @@ class ProjectTaskController extends Controller
                 'project_id' => $project->kan_project_id
             ]);
 
+            // Notify admin user that task creation is started
+            auth()
+                ->user()
+                ?->notify(new ProjectTaskCreationStarted());
+
             StudentTaskCreationJob::dispatch(
                 $request->except(['attachment']),
                 $project
             );
 
-        Mail::to('admin@ipleaders.in')->send(new TaskInQueueMailToAdmin($project));
-
+            Mail::to('admin@ipleaders.in')->send(
+                new TaskInQueueMailToAdmin($project)
+            );
 
             return apiResponse(
                 '',

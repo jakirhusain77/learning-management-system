@@ -30,7 +30,6 @@ class ClassOccurranceDateFactory extends Factory
             'uuid' => $this->faker->text(),
             'csat_link' => $this->faker->unique()->url(),
             'zoom_sync' => $this->faker->randomElement(['success', 'pending', 'failed', 'running']),
-            'job_id' => $this->faker->numberBetween(100, 500),
             'manual_sync' => $this->faker->randomElement([1, 0]),
         ];
     }

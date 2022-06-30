@@ -42,7 +42,7 @@ class SyncClassParticipants implements ShouldQueue
             $classParticipants = $this->classOccurrenceDate->classes->classParticipants;
 
             // Zoom only returns 300 max participants, so we need to iterate over all records
-            if (! empty($zoomMeetingParticipants['next_page_token'])) {
+            if (!empty($zoomMeetingParticipants['next_page_token'])) {
                 $this->updateTheNextPageParticipants($meetingId, $classParticipants, $zoomMeetingParticipants['next_page_token']);
             }
 
@@ -59,7 +59,7 @@ class SyncClassParticipants implements ShouldQueue
             $classParticipants = $this->classOccurrenceDate->classes()->classParticipants()->where('classDate', $this->classOccurrenceDate->class_start);
 
             // Zoom only returns 300 max participants, so we need to iterate over all records
-            if (! empty($zoomMeetingParticipants['next_page_token'])) {
+            if (!empty($zoomMeetingParticipants['next_page_token'])) {
                 $this->updateTheNextPageParticipants($meetingId, $classParticipants, $zoomMeetingParticipants['next_page_token']);
             }
 
@@ -68,7 +68,7 @@ class SyncClassParticipants implements ShouldQueue
             }
         }
 
-        $this->classOccurrenceDate->zoom_sync = "success";
+        $this->classOccurrenceDate->zoom_sync = ClassOccurranceDate::SUCCESS;
         $this->classOccurrenceDate->save();
 
     }
@@ -97,7 +97,7 @@ class SyncClassParticipants implements ShouldQueue
             $this->updateClassParticipantsWithZoomData($meetingId, $classParticipants, $participant, $this->classOccurrenceDate);
         }
 
-        if (! empty($zoomMeetingParticipants['next_page_token'])) {
+        if (!empty($zoomMeetingParticipants['next_page_token'])) {
             $this->updateTheNextPageParticipants($meetingId, $classParticipants, $zoomMeetingParticipants['next_page_token']);
         }
     }
