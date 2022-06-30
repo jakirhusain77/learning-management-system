@@ -18,7 +18,7 @@ class CreateClassOccurranceDateTable extends Migration
             $table->id();
             $table
                 ->foreignId('class_id')
-                ->constrained('classes','id')
+                ->constrained('classes', 'id')
                 ->cascadeOnDelete();
             $table->string('occurrence_id')->nullable();
             $table->dateTime('class_start');
@@ -26,7 +26,6 @@ class CreateClassOccurranceDateTable extends Migration
             $table->string('uuid')->nullable();
             $table->text('csat_link')->nullable();
             $table->string('zoom_sync')->default(ClassOccurranceDate::PENDING);
-            $table->integer('job_id')->nullable();
             $table->char('manual_sync')->nullable();
             $table->timestamps();
         });

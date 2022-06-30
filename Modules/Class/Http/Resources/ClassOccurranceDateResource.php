@@ -26,7 +26,6 @@ class ClassOccurranceDateResource extends JsonResource
                     "occurrence_id",
                     "uuid",
                     "zoom_sync",
-                    "job_id",
                     "manual_sync",
 
                 ])

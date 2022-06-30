@@ -9,14 +9,14 @@ use Illuminate\Http\Client\RequestException;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Storage;
 use Modules\ProjectManagement\Emails\Tasks\TaskAddedMailToAdmin;
 use Modules\ProjectManagement\Emails\Tasks\TaskCreated;
 use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\ProjectManagement\Jobs\Tasks\SendEmailsToMentorsOnTaskCreation;
+use Modules\ProjectManagement\Notifications\ProjectTaskCreationCompleted;
 
-class  StudentTaskCreationJob implements ShouldQueue
+class StudentTaskCreationJob implements ShouldQueue
 {
     use Dispatchable,
         InteractsWithQueue,
@@ -56,12 +56,19 @@ class  StudentTaskCreationJob implements ShouldQueue
             }
         }
 
-        Mail::to('admin@ipleaders.in')->send(new TaskAddedMailToAdmin($this->data));
+        Mail::to('admin@ipleaders.in')->send(
+            new TaskAddedMailToAdmin($this->data)
+        );
 
         SendEmailsToMentorsOnTaskCreation::dispatchIf(
             $this->project->mentors()->count() > 0,
             $this->project,
             $this->data
         );
+
+        // Notify admin user that task creation is completed
+        auth()
+            ->user()
+            ?->notify(new ProjectTaskCreationCompleted());
     }
 }

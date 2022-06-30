@@ -5,9 +5,7 @@ namespace Modules\Class\Http\Traits;
 use DateTime;
 use DateTimeZone;
 use Exception;
-use Illuminate\Support\Facades\Http;
 use Maatwebsite\Excel\Excel;
-use MacsiDigital\API\Support\Authentication\JWT;
 use Modules\Class\Entities\Classes;
 use Modules\Class\Entities\ClassOccurranceDate;
 use Modules\Class\Entities\ZoomUsers;
@@ -44,13 +42,15 @@ trait ClassTrait
         if (!$classOccurrenceDate = ClassOccurranceDate::query()->find($id)) {
             return apiResponse([], 'Class Occurrence Date Not Found', 'error', 404);
         }
+        $classOccurrenceDate->zoom_sync = ClassOccurranceDate::RUNNING;
+        $classOccurrenceDate->save();
 
         SyncClassParticipants::dispatch($classOccurrenceDate);
 
-        $editClassOccurrenceDate = ClassOccurranceDate::find($id);
+        $editClassOccurrenceDate = ClassOccurranceDate::query()->find($id);
         $editClassOccurrenceDate->manual_sync = 1;
         $editClassOccurrenceDate->save();
-        
+
         return apiResponse([], 'Class participants syncing started', 200);
     }
 
@@ -74,13 +74,6 @@ trait ClassTrait
         }
 
         return apiResponse([], 'Zoom users Synced Successfully', 200);
-    }
-
-    public function testing()
-    {
-        $meeting = Zoom::meeting();
-        $data = $meeting->find(93047738257);
-        dd($data);
     }
 
     public function export()
