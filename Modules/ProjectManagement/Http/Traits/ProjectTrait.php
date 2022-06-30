@@ -61,6 +61,15 @@ trait ProjectTrait
         ]);
     }
 
+    public function categoriesArray(Project $project)
+    {
+        $collection = collect($this->getAllCategories($project->kan_project_id)->json('result'))->whereIn('id', request('category_id'));
+
+        return apiResponse([
+            'project_categories' => $collection
+        ]);
+    }
+
     /**
      * @param Project $project
      * @return JsonResponse
