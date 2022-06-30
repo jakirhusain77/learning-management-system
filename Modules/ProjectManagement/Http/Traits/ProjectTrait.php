@@ -85,7 +85,7 @@ trait ProjectTrait
 
     public function studentsArray(Project $project)
     {
-        $collection = collect($this->getGroupMembers($project->kan_project_id)->json('result'))->whereIn('id', request('student_id'));
+        $collection = collect($this->getGroupMembers($project->kan_group_id)->json('result'))->whereIn('user_id', request('student_id'));
 
         return apiResponse([
             'members' => $collection
