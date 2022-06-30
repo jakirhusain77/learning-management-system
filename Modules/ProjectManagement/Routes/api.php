@@ -70,6 +70,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             ProjectColumnsController::class,
             'index'
         ])->name('projects.columns.index');
+        Route::get('/projects/{project}/search_columns_array', [
+            ProjectColumnsController::class,
+            'columnsArray'
+        ])->name('projects.columns.array');
         Route::post('/projects/{project}/columns', [
             ProjectColumnsController::class,
             'store'
@@ -108,6 +112,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             ProjectManagementController::class,
             'groupStudentsIndex'
         ])->name('projects.group.students.index');
+        Route::get('/projects/{project}/search_students_array', [
+            ProjectManagementController::class,
+            'studentsArray'
+        ])->name('projects.group.students.array');
 
         Route::apiResource('projects', 'ProjectManagementController');
     });
