@@ -201,26 +201,28 @@ trait StudentDashboardTrait
 
         // return $assignment_created_at;
 
-        if (
-            $assignment_created_at->created_at &&
-            strtotime($assignment_created_at->created_at) <
-                strtotime('-30 days') &&
-            $npsCountOneMonth == 0
-        ) {
-
-            return   [
-                    'status' => 1,
-                    'survey_status' => NPSForm::SURVEY_TYPE_1,
-                    'name' => $surveyData->student->full_name,
-                    'Email' => $surveyData->student->email,
-                    'courseName' => $surveyData->course->course_name ?? '',
-                    'batchName' => $surveyData->batch->batch_date ?? '',
-                    'message'=> "",
-                    'course_id' => $surveyData->course->id ?? '',
-                    'batch_id' => $surveyData->batch->id ?? '',
-                    'enrollId' => $surveyData->id ?? '',
-                    'resones' => $allreasons,
-            ];
+        if($assignment_created_at){
+            if (
+                $assignment_created_at->created_at &&
+                strtotime($assignment_created_at->created_at) <
+                    strtotime('-30 days') &&
+                $npsCountOneMonth == 0
+            ) {
+    
+                return   [
+                        'status' => 1,
+                        'survey_status' => NPSForm::SURVEY_TYPE_1,
+                        'name' => $surveyData->student->full_name,
+                        'Email' => $surveyData->student->email,
+                        'courseName' => $surveyData->course->course_name ?? '',
+                        'batchName' => $surveyData->batch->batch_date ?? '',
+                        'message'=> "",
+                        'course_id' => $surveyData->course->id ?? '',
+                        'batch_id' => $surveyData->batch->id ?? '',
+                        'enrollId' => $surveyData->id ?? '',
+                        'resones' => $allreasons,
+                ];
+            }
         }
 
         if (
