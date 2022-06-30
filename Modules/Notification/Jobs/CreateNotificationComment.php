@@ -34,11 +34,13 @@ class CreateNotificationComment implements ShouldQueue
     public $result; // notification id
     public $data; // requested data
     public $user; // logged in suer
+    public $parent; // parent_id
 
-    public function __construct($result, array $data, User $user)
+    public function __construct($result, array $data, $parent, User $user)
     {
         $this->result = $result;
         $this->data = $data;
+        $this->parent = $parent;
         $this->user = $user;
     }
 
@@ -54,7 +56,7 @@ class CreateNotificationComment implements ShouldQueue
             DB::transaction(function () {
                 $notification_comment = new NotificationComment();
                 $notification_comment->notification_id = $this->result;
-                $notification_comment->parent_id = $this->data['parent_id'];
+                $notification_comment->parent_id = $this->parent;
                 $notification_comment->comment = $this->data['comment'];
                 $notification_comment->created_by = $this->user->id;
                 $notification_comment->user_type = NotificationComment::USER_TYPE_1;
