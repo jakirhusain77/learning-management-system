@@ -56,7 +56,7 @@ class GetCourseByIdResource extends JsonResource
                 ])
             ),
             'batch_id' => $this->batch_id,
-            'batch_name' => $this->batch->batch_date,
+            'batch_name' => $this->batch?->batch_date,
             'course_id' => $this->course_id,
             'course_name' => $this->course->course_name,
             'enrollment_code' => $this->enrollment_code,
