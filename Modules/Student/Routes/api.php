@@ -50,6 +50,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             StudentController::class,
             'export'
         ])->name('students.export');
+        Route::post('/students/export-with-enrollment-form', [
+            StudentController::class,
+            'export_with_enrollment_form'
+        ])->name('students.export-with-enrollment-form');
         Route::post('/students/activate', [
             StudentController::class,
             'activeStudent'

@@ -23,6 +23,7 @@ use Modules\Result\Entities\Result;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
 use Modules\Student\Exports\StudentExport;
+use Modules\Student\Exports\StudentExportWithEnrollmentForm;
 use Modules\Student\Http\Resources\StudentCustomSearchResource;
 use Modules\Student\Http\Resources\StudentEnrollmentShowResource;
 use Modules\Student\Http\Resources\StudentResource;
@@ -528,6 +529,29 @@ trait StudentTrait
 
         return $this->excel->download(
             new StudentExport($this->studentRepo, $request),
+            'Student.csv',
+            Excel::CSV
+        );
+    }
+
+    /**
+     * @param Request $request
+     */
+    public function export_with_enrollment_form(Request $request)
+    {
+        $data = Validator::make($request->all(), [
+            'data' => ['nullable', 'array'],
+            'data.*.question_id' => [
+                'required_with:data',
+                'exists:enrollment_questions,id'
+            ],
+            'data.*.question_operator' => ['required_with:data', 'in:and,or'],
+            'data.*.options' => ['required_with:data', 'array'],
+            'data.*.options.*' => ['required_with:data', 'string']
+        ])->validate();
+
+        return $this->excel->download(
+            new StudentExportWithEnrollmentForm($this->studentRepo, $request),
             'Student.csv',
             Excel::CSV
         );
