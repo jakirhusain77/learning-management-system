@@ -7,6 +7,6 @@
     <title>Document</title>
 </head>
 <body>
-    <p style="color: red">Enrollment Form Answer CSV: </p>
+    <p style="color: red">Enrollment Form Answer CSV: <?php echo $attachemntFile; ?></p>
 </body>
 </html>

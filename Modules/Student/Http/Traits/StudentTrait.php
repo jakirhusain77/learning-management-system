@@ -28,6 +28,7 @@ use Modules\Student\Exports\StudentExportWithEnrollmentForm;
 use Modules\Student\Http\Resources\StudentCustomSearchResource;
 use Modules\Student\Http\Resources\StudentEnrollmentShowResource;
 use Modules\Student\Http\Resources\StudentResource;
+use Modules\Student\Jobs\CreateEnrollmentFormDataCSV;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Resources\StudentEnrollmentAssignmentResource;
 use Spatie\Activitylog\Contracts\Activity;
@@ -558,6 +559,11 @@ trait StudentTrait
             'public'
         );
         $attachemntFile = asset('storage/uploads/enrollment-form-data/'.$filename);
+
+        CreateEnrollmentFormDataCSV::dispatch($attachemntFile, auth()->user());  
+        
+        return apiResponse([], 'Sending CSV File To Your Inbox');
+
         // return $attachemntFile;
 
         $data["email"] = "aatmaninfotech@gmail.com";
