@@ -68,6 +68,26 @@ class MigrateLiveEnrollmentsData extends Command
         return 0;
     }
 
+    public function localDBClean(): void
+    {
+        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+
+        DB::table('enrollments')->truncate();
+        DB::table('assignments')->truncate();
+        DB::table('results')->truncate();
+        DB::table('result_exercise_scores')->truncate();
+        DB::table('student_assignments')->truncate();
+        DB::table('nps_form')->truncate();
+        DB::table('nps_form_reason_maping')->truncate();
+        DB::table('assignment_csat_form')->truncate();
+        DB::table('assignment_csat_form_reasons_mapping')->truncate();
+        DB::table('evaluator_csat_form')->truncate();
+        DB::table('evaluator_csat_form_reason_maping')->truncate();
+
+        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        $this->info('Memory Uses After Trancate: ');
+    }
+
     private function enrollmentsMigrations(): void
     {
         $this->alert('Enrollments migration Started ');
@@ -144,8 +164,9 @@ class MigrateLiveEnrollmentsData extends Command
                                 $studentAssignment->assignment_code,
                             'assignment_download_file' =>
                                 $studentAssignment->assignment_downlod_file,
-                            'assignment_type' =>
-                                $studentAssignment->assignment_type,
+                            'assignment_type' => ($studentAssignment->assignment_type = 2
+                                ? Assignment::TYPE_SUBJECTIVE
+                                : Assignment::TYPE_WRITTEN),
                             'number_of_exercises' =>
                                 $studentAssignment->numberOfExcersise,
                             'plagiarism' => $studentAssignment->plagreq,
@@ -560,7 +581,8 @@ class MigrateLiveEnrollmentsData extends Command
             'unicheck_file_details' => $result->unicheck_file_details,
             'unicheck_check_details' => $result->unicheck_check_details,
             'created_at' => $result->added_date,
-            'updated_at' => $result->modified_date
+            'updated_at' => $result->modified_date,
+            'latest' => 1
         ]);
     }
 
@@ -591,25 +613,5 @@ class MigrateLiveEnrollmentsData extends Command
         }
 
         return Result::EMAIL_NOT_SENT;
-    }
-
-    public function localDBClean(): void
-    {
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-
-        DB::table('enrollments')->truncate();
-        DB::table('assignments')->truncate();
-        DB::table('results')->truncate();
-        DB::table('result_exercise_scores')->truncate();
-        DB::table('student_assignments')->truncate();
-        DB::table('nps_form')->truncate();
-        DB::table('nps_form_reason_maping')->truncate();
-        DB::table('assignment_csat_form')->truncate();
-        DB::table('assignment_csat_form_reasons_mapping')->truncate();
-        DB::table('evaluator_csat_form')->truncate();
-        DB::table('evaluator_csat_form_reason_maping')->truncate();
-
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
-        $this->info('Memory Uses After Trancate: ');
     }
 }

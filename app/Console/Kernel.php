@@ -3,6 +3,7 @@
 namespace App\Console;
 
 use App\Console\Commands\SyncClassParticipants;
+use App\Console\Commands\SyncDashboardApiData;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
@@ -20,6 +21,10 @@ class Kernel extends ConsoleKernel
             ->command(SyncClassParticipants::class)
             ->timezone(env('app_timezone'))
             ->dailyAt('23:30');
+
+        $schedule
+            ->command(SyncDashboardApiData::class)
+            ->timezone(env('app_timezone'))->everyTwoMinutes();
     }
 
     /**

@@ -3,6 +3,7 @@
 namespace Modules\Enrollment\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
+use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -41,8 +42,7 @@ class EnrollmentRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): mixed
-    {
+    ): mixed {
         return $this->searchQueryActive($relations);
     }
 
@@ -50,8 +50,7 @@ class EnrollmentRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): mixed
-    {
+    ): mixed {
         return $this->searchQueryDeactive($relations);
     }
 
@@ -78,6 +77,31 @@ class EnrollmentRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->whereIn(
                     'batch_id',
                     request('course_batch_id')
+                )
+            )
+            ->when(
+                request('date_from') && request('date_from') !== '',
+                function (Builder $builder) {
+                    $dateFrom = Carbon::make(request('date_from'));
+                    if (request('date_to') && request('date_to') !== '') {
+                        $dateTo = Carbon::make(request('date_to'));
+                        return $builder->whereBetween('created_at', [
+                            $dateFrom,
+                            $dateTo?->addDays()
+                        ]);
+                    }
+
+                    return $builder->where('created_at', '>', $dateFrom);
+                }
+            )
+            ->when(
+                request('date_to') &&
+                    request('date_to') !== '' &&
+                    !request('date_from'),
+                fn(Builder $builder) => $builder->where(
+                    'created_at',
+                    '<',
+                    Carbon::make(request('date_to'))?->addDays()
                 )
             )
             ->when(
@@ -109,28 +133,30 @@ class EnrollmentRepository extends BaseRepository implements
                 )
             )
             ->when(
-                !is_null(request('enrollment_type')) && request('enrollment_type') == Enrollment::NORMAL_ENROLLMENT,
+                !is_null(request('enrollment_type')) &&
+                    request('enrollment_type') == Enrollment::NORMAL_ENROLLMENT,
                 fn(Builder $builder) => $builder
                     ->where('package_id', null)
                     ->where('bootcamp_id', null)
                     ->where('bootcamp_name', null)
-
             )
             ->when(
-                !is_null(request('enrollment_type')) && request('enrollment_type') == Enrollment::PACKAGE_ENROLLMENT,
+                !is_null(request('enrollment_type')) &&
+                    request('enrollment_type') ==
+                        Enrollment::PACKAGE_ENROLLMENT,
                 fn(Builder $builder) => $builder
                     ->where('package_id', '!=', null)
                     ->where('bootcamp_id', null)
                     ->where('bootcamp_name', null)
-
             )
             ->when(
-                !is_null(request('enrollment_type')) && request('enrollment_type') == Enrollment::BOOTCAMP_ENROLLMENT,
+                !is_null(request('enrollment_type')) &&
+                    request('enrollment_type') ==
+                        Enrollment::BOOTCAMP_ENROLLMENT,
                 fn(Builder $builder) => $builder
                     ->where('package_id', null)
                     ->where('bootcamp_id', '!=', null)
                     ->where('bootcamp_name', '!=', null)
-
             )
             ->when(
                 !is_null(request('search')),
@@ -392,7 +418,6 @@ class EnrollmentRepository extends BaseRepository implements
             ->get($columns);
     }
 
-    
     /**
      * @param array $columns
      * @return Collection
@@ -420,7 +445,7 @@ class EnrollmentRepository extends BaseRepository implements
      * @return Collection
      */
     public function searchEnrollmentsWithArray(
-        array $columns = ['id', 'enrollment_code',]
+        array $columns = ['id', 'enrollment_code']
     ): Collection {
         return $this->model
             ::query()
