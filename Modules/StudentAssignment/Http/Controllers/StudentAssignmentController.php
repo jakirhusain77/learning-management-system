@@ -59,10 +59,10 @@ class StudentAssignmentController extends Controller
 
     /**
      * @param StoreRequest $request
-     * @return JsonResponse
+     * @return mixed
      * @throws Throwable
      */
-    public function store(StoreRequest $request): JsonResponse
+    public function store(StoreRequest $request): mixed
     {
         $request->request->add(['created_by' => auth()->user()->id]);
         // If we found a topic then
@@ -72,12 +72,22 @@ class StudentAssignmentController extends Controller
                 $request['assignment_topic']
             )
         ) {
+
+            
+
             $studentAssignment = DB::transaction(function () use (
                 $topic,
                 $request
             ) {
                 foreach ($request['enrollment_ids'] as $id) {
                     $enrollment = $this->enrollmentRepo->find('id', $id);
+                    /** checking If same topic assignment Already exists for specific enrollment */
+                    
+                    $checkEnrollmentTopic = $this->studentAssignmentRepo->checkEnrollmentTopic($enrollment->id,$topic->id);
+                    if($checkEnrollmentTopic){
+                        continue;
+                    }
+
                     // create assignment
                     $assignment = $this->createAssignment(
                         $request,

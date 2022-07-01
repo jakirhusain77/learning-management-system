@@ -30,6 +30,20 @@ interface StudentAssignmentRepositoryInterface
     ): Collection;
 
     /**
+     * @param $enrollment_id
+     * @param $topic_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function checkEnrollmentTopic(
+        $enrollment_id,
+        $topic_id,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
+
+    /**
      * @param array $ids
      * @return int
      */
