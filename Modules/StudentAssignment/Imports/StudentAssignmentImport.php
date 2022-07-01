@@ -96,6 +96,12 @@ class StudentAssignmentImport implements
 
             // If we found a topic then
             if ($topic = $this->topicRepo->find('title', $row['topic'])) {
+
+                $checkEnrollmentTopic = $this->studentAssignmentRepo->checkEnrollmentTopic($enrollment->id,$topic->id);
+                if($checkEnrollmentTopic){
+                    continue;
+                }
+
                 $this->process($enrollment, $topic, $row);
             }
 
