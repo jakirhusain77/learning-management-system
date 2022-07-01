@@ -20,6 +20,7 @@ use Modules\Enrollment\Entities\EnrollmentQuestion;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
 use Modules\Package\Entities\Package;
 use Modules\Result\Entities\Result;
+use Modules\Student\Emails\EnrollmentFormDataMail;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
 use Modules\Student\Exports\StudentExport;
@@ -550,11 +551,44 @@ trait StudentTrait
             'data.*.options.*' => ['required_with:data', 'string']
         ])->validate();
 
-        return $this->excel->download(
+        $filename = time().'Student.csv';
+        $file = $this->excel->store(
             new StudentExportWithEnrollmentForm($this->studentRepo, $request),
-            'Student.csv',
-            Excel::CSV
+            'uploads/enrollment-form-data/'.$filename,
+            'public'
         );
+        $attachemntFile = asset('storage/uploads/enrollment-form-data/'.$filename);
+        // return $attachemntFile;
+
+        $data["email"] = "aatmaninfotech@gmail.com";
+        $data["title"] = "From ItSolutionStuff.com";
+        $data["body"] = "This is Demo";
+
+        Mail::to('fahimsultan@gmail.com')->send(new EnrollmentFormDataMail($attachemntFile));
+        exit;
+
+        Mail::send(['text'=>'mail'], $data, function($message) {
+            $message->to('abc@gmail.com', 'Tutorials Point')->subject
+               ('Laravel Basic Testing Mail');
+            $message->from('xyz@gmail.com','Virat Gandhi');
+         });
+         return 1;
+
+        Mail::send('emails.students.enrollment_form_data', $data, function($message)use($attachemntFile, $data) {
+            $message->to($data["email"], $data["email"])
+                    ->subject($data["title"])
+                    ->attach($attachemntFile);
+ 
+        });
+        return 'ok';
+        // $file = $this->excel->store(
+        //     new StudentExportWithEnrollmentForm($this->studentRepo, $request),
+        //     $filename,
+        //     Excel::CSV
+        // );
+
+        $file->store('uploads/enrollment-form-data/', $filename, 'public');
+        return $file;
     }
 
     /**
