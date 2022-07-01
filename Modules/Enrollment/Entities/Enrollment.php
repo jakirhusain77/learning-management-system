@@ -32,6 +32,10 @@ class Enrollment extends Model
     public const COMPLETED = 1;
     public const NOT_COMPLETED = 0;
 
+    public const NORMAL_ENROLLMENT = 1;
+    public const PACKAGE_ENROLLMENT = 2;
+    public const BOOTCAMP_ENROLLMENT = 3;
+
     protected static function newFactory()
     {
         return EnrollmentFactory::new();
