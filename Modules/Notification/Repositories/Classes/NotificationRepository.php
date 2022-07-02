@@ -411,16 +411,16 @@ NotificationRepositoryInterface
             //         ) . ' 23:59:59'
             //     )
             // )
-            // ->when(
-            //     !is_null(request('current_date_range')),
-            //     fn(Builder $builder) => $builder->whereBetween('created_at', [
-            //         date(
-            //             'Y-m-d',
-            //             strtotime('-' . request('current_date_range') . ' day')
-            //         ),
-            //         date('Y-m-d')." 23:59:59"
-            //     ])
-            // )
+            ->when(
+                !is_null(request('current_date_range')) && !is_null(request('current_date_range')),
+                fn(Builder $builder) => $builder->whereBetween('created_at', [
+                    date(
+                        'Y-m-d',
+                        strtotime('-' . request('current_date_range') . ' day')
+                    ),
+                    date('Y-m-d')." 23:59:59"
+                ])
+            )
             ->with($relations)
             ->latest();
     }
