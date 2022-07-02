@@ -32,6 +32,6 @@ class EnrollmentFormDataMail extends Mailable
     {
         return $this->from('example@example.com', 'Example')
                 ->view('emails.students.enrollment_form_data')
-                ->attachData($this->attachemntFile, 'file.csv');
+                ->attach($this->attachemntFile);
     }
 }
