@@ -2,10 +2,12 @@
 
 namespace Modules\Course\Entities;
 
+use App\Models\Book;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
@@ -20,6 +22,7 @@ use Modules\CourseFaq\Entities\CourseFaq;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\NPS\Entities\NPSForm;
 use Modules\Result\Entities\CourseFeaturedAssignmentMapping;
+use Modules\Result\Entities\StudentResultVideoMapping;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 
 class Course extends Model
@@ -91,6 +94,15 @@ class Course extends Model
     public function studentCoach(): BelongsTo
     {
         return $this->belongsTo(User::class, 'student_coach_id');
+    }
+
+
+    /**
+     * @return BelongsToMany
+     */
+    public function books(): BelongsToMany
+    {
+        return $this->belongsToMany(Book::class, 'course_books');
     }
 
     /**

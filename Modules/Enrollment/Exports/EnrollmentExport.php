@@ -19,11 +19,9 @@ class EnrollmentExport implements
 {
     use Exportable;
 
-    private EnrollmentRepositoryInterface $enrollmentRepo;
-
-    public function __construct(EnrollmentRepositoryInterface $enrollmentRepo)
-    {
-        $this->enrollmentRepo = $enrollmentRepo;
+    public function __construct(
+        private EnrollmentRepositoryInterface $enrollmentRepo
+    ) {
     }
 
     /**
@@ -49,16 +47,16 @@ class EnrollmentExport implements
         ];
     }
 
-    public function map($enrollment): array
+    public function map($row): array
     {
         return [
-            $enrollment->enrollment_code,
-            $enrollment->student->full_name,
-            $enrollment->student->email,
-            $enrollment->student->phone,
-            $enrollment->course->course_name,
-            $enrollment->batch?->batch_date,
-            $enrollment->status === Enrollment::ACTIVE ? 'ACTIVE' : 'DEACTIVE'
+            $row->enrollment_code,
+            $row->student->full_name,
+            $row->student->email,
+            $row->student->phone,
+            $row->course->course_name,
+            $row->batch?->batch_date,
+            $row->status === Enrollment::ACTIVE ? 'ACTIVE' : 'DEACTIVE'
         ];
     }
 }

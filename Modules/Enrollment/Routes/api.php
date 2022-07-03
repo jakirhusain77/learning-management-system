@@ -55,6 +55,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             EnrollmentController::class,
             'export'
         ])->name('enrollment.export.csv');
+        Route::get('/enrollments/books/export/csv', [
+            EnrollmentController::class,
+            'exportBooksList'
+        ])->name('enrollments.books.export.csv');
         Route::post('/enrollments/make/active', [
             EnrollmentController::class,
             'activate'
