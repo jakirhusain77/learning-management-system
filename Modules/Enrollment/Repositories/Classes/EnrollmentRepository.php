@@ -210,6 +210,20 @@ class EnrollmentRepository extends BaseRepository implements
     }
 
     /**
+     * @param array $columns
+     * @param array $relations
+     * @return Collection
+     */
+    public function internationalEnrollmentsSearchWithOutPagination(
+        array $columns = ['*'],
+        array $relations = []
+    ): Collection {
+        return $this->searchQuery($relations)
+            ->whereRelation('student', 'country', '!=', 'india')
+            ->get($columns);
+    }
+
+    /**
      * @return int
      */
     public function total(): int

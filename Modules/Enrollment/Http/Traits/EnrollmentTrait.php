@@ -6,7 +6,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -19,79 +18,201 @@ use Modules\CourseCriteria\Entities\CourseCriteria;
 use Modules\Enrollment\Emails\PackageEnrollmentCreated;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Entities\EnrollmentCSVReport;
+use Modules\Enrollment\Exports\EnrollmentBooksExport;
 use Modules\Enrollment\Exports\EnrollmentExport;
+use Modules\Enrollment\Exports\InternationalEnrollmentBooksExport;
 use Modules\Enrollment\Http\Requests\EnrollmentCsvImportRequest;
 use Modules\Enrollment\Http\Requests\StoreBatchRequest;
 use Modules\Enrollment\Http\Requests\StoreEnrollmentRequest;
 use Modules\Enrollment\Http\Requests\StorePackageEnrollmentRequest;
 use Modules\Enrollment\Imports\EnrollmentImport;
+use Modules\Enrollment\Jobs\NotifyUserEnrollmentBooksCsvCompleted;
+use Modules\Enrollment\Notifications\EnrollmentBookCsvExportingCompleted;
+use Modules\Enrollment\Notifications\EnrollmentBookCsvExportingStarted;
 
 trait EnrollmentTrait
 {
-
     public function make_passing_criteria($course_id)
     {
-        $course= Course::find($course_id);
+        $course = Course::find($course_id);
         $data = null;
 
         $courseCriteria = CourseCriteria::query()
-                        ->where('course_id', $course_id)
-                        ->first();
-    
-        if($courseCriteria){
-            $data = [ 
+            ->where('course_id', $course_id)
+            ->first();
+
+        if ($courseCriteria) {
+            $data = [
                 [
-                    "id" => "". $courseCriteria['id']."",
-                    "course_id" => "". $courseCriteria['course_id']."",
-                    "totalExercise" => "". $courseCriteria['minimum_exercises']."",
-                    "perSubMarks" => "". $courseCriteria['each_exercises_marks']."",
-                    "subjectiveTotalMark" => "". ($courseCriteria['minimum_exercises']*$courseCriteria['each_exercises_marks'])."",
-                    "minSubjectiveAssignment" => "". ceil($courseCriteria['minimum_exercises']*$courseCriteria['min_attempt_exercises_percent']/100)."",
-                    "minSubjectiveAssignmentPercent" => "".  $courseCriteria['min_attempt_exercises_percent']."",
-                    "totalWrittenAssignment" => "". $courseCriteria['no_writing_assignments']."",
-                    "perWriMarkrs" => "". $courseCriteria['writing_assignments_marks']."",
-                    "writtenTotalMarks" => "". ($courseCriteria['no_writing_assignments']*$courseCriteria['writing_assignments_marks'])."",
-                    "lms_mcq" => "". $courseCriteria['lms_mcq']."",
-                    "minTotalPassPercent" => "". $courseCriteria['pass_marks_needed_percent']."",
-                    "wittenPassPercent" => "". $courseCriteria['pass_marks_needed_percent']."",
-                    "subjectivePassPercent" => "". $courseCriteria['pass_marks_needed_percent']."",
-                    "pass_marks_needed" => "". $courseCriteria['pass_marks_needed']."",
-                    "totalMarks" => "".$courseCriteria['total_marks']."",
-                    "subTotalMarksForPass" => "". (($courseCriteria['minimum_exercises']*$courseCriteria['each_exercises_marks'])*$courseCriteria['min_attempt_exercises_percent']/100)."",
-                    "added_date" => $courseCriteria['created_at'],
-                    "modified_date" => $courseCriteria['updated_at']
+                    'id' => '' . $courseCriteria['id'] . '',
+                    'course_id' => '' . $courseCriteria['course_id'] . '',
+                    'totalExercise' =>
+                        '' . $courseCriteria['minimum_exercises'] . '',
+                    'perSubMarks' =>
+                        '' . $courseCriteria['each_exercises_marks'] . '',
+                    'subjectiveTotalMark' =>
+                        '' .
+                        $courseCriteria['minimum_exercises'] *
+                            $courseCriteria['each_exercises_marks'] .
+                        '',
+                    'minSubjectiveAssignment' =>
+                        '' .
+                        ceil(
+                            ($courseCriteria['minimum_exercises'] *
+                                $courseCriteria[
+                                    'min_attempt_exercises_percent'
+                                ]) /
+                                100
+                        ) .
+                        '',
+                    'minSubjectiveAssignmentPercent' =>
+                        '' .
+                        $courseCriteria['min_attempt_exercises_percent'] .
+                        '',
+                    'totalWrittenAssignment' =>
+                        '' . $courseCriteria['no_writing_assignments'] . '',
+                    'perWriMarkrs' =>
+                        '' . $courseCriteria['writing_assignments_marks'] . '',
+                    'writtenTotalMarks' =>
+                        '' .
+                        $courseCriteria['no_writing_assignments'] *
+                            $courseCriteria['writing_assignments_marks'] .
+                        '',
+                    'lms_mcq' => '' . $courseCriteria['lms_mcq'] . '',
+                    'minTotalPassPercent' =>
+                        '' . $courseCriteria['pass_marks_needed_percent'] . '',
+                    'wittenPassPercent' =>
+                        '' . $courseCriteria['pass_marks_needed_percent'] . '',
+                    'subjectivePassPercent' =>
+                        '' . $courseCriteria['pass_marks_needed_percent'] . '',
+                    'pass_marks_needed' =>
+                        '' . $courseCriteria['pass_marks_needed'] . '',
+                    'totalMarks' => '' . $courseCriteria['total_marks'] . '',
+                    'subTotalMarksForPass' =>
+                        '' .
+                        ($courseCriteria['minimum_exercises'] *
+                            $courseCriteria['each_exercises_marks'] *
+                            $courseCriteria['min_attempt_exercises_percent']) /
+                            100 .
+                        '',
+                    'added_date' => $courseCriteria['created_at'],
+                    'modified_date' => $courseCriteria['updated_at']
                 ]
             ];
-        } elseif($course->course_category_id) {
+        } elseif ($course->course_category_id) {
             $fetchCourseCategoryCriteria = CourseCategoryCriteria::query()
-                                ->where('category_id', $course->course_category_id)
-                                ->first();
-            if($fetchCourseCategoryCriteria){
+                ->where('category_id', $course->course_category_id)
+                ->first();
+            if ($fetchCourseCategoryCriteria) {
                 $data = [
                     [
-                        "id" => "".$fetchCourseCategoryCriteria['id']."",
-                        "category_id" => "".$fetchCourseCategoryCriteria['category_id']."",
-                        "totalExercise" => "".$fetchCourseCategoryCriteria['minimum_exercises']."",
-                        "perSubMarks" => "".$fetchCourseCategoryCriteria['each_exercises_marks']."",
-                        "subjectiveTotalMark" => "".($fetchCourseCategoryCriteria['minimum_exercises']*$fetchCourseCategoryCriteria['each_exercises_marks'])."",
-                        "minSubjectiveAssignment" => "".ceil($fetchCourseCategoryCriteria['minimum_exercises']*$fetchCourseCategoryCriteria['min_attempt_exercises_percent']/100)."",
-                        "minSubjectiveAssignmentPercent" => "". $fetchCourseCategoryCriteria['min_attempt_exercises_percent']."",
-                        "totalWrittenAssignment" => "".$fetchCourseCategoryCriteria['no_writing_assignments']."",
-                        "perWriMarkrs" => "".$fetchCourseCategoryCriteria['writing_assignments_marks']."",
-                        "writtenTotalMarks" => "".($fetchCourseCategoryCriteria['no_writing_assignments']*$fetchCourseCategoryCriteria['writing_assignments_marks'])."",
-                        "lms_mcq" => "".$fetchCourseCategoryCriteria['lms_mcq']."",
-                        "minTotalPassPercent" => "".$fetchCourseCategoryCriteria['pass_marks_needed_percent']."",
-                        "wittenPassPercent" => "".$fetchCourseCategoryCriteria['pass_marks_needed_percent']."",
-                        "subjectivePassPercent" => "".$fetchCourseCategoryCriteria['pass_marks_needed_percent']."",
-                        "pass_marks_needed" => "".$fetchCourseCategoryCriteria['pass_marks_needed']."",
-                        "totalMarks" => "".$fetchCourseCategoryCriteria['total_marks']."",
-                        "subTotalMarksForPass" => "".(($fetchCourseCategoryCriteria['minimum_exercises']*$fetchCourseCategoryCriteria['each_exercises_marks'])*$fetchCourseCategoryCriteria['min_attempt_exercises_percent']/100)."",
-                        "added_date" => $fetchCourseCategoryCriteria['created_at'],
-                        "modified_date" => $fetchCourseCategoryCriteria['updated_at']
+                        'id' => '' . $fetchCourseCategoryCriteria['id'] . '',
+                        'category_id' =>
+                            '' .
+                            $fetchCourseCategoryCriteria['category_id'] .
+                            '',
+                        'totalExercise' =>
+                            '' .
+                            $fetchCourseCategoryCriteria['minimum_exercises'] .
+                            '',
+                        'perSubMarks' =>
+                            '' .
+                            $fetchCourseCategoryCriteria[
+                                'each_exercises_marks'
+                            ] .
+                            '',
+                        'subjectiveTotalMark' =>
+                            '' .
+                            $fetchCourseCategoryCriteria['minimum_exercises'] *
+                                $fetchCourseCategoryCriteria[
+                                    'each_exercises_marks'
+                                ] .
+                            '',
+                        'minSubjectiveAssignment' =>
+                            '' .
+                            ceil(
+                                ($fetchCourseCategoryCriteria[
+                                    'minimum_exercises'
+                                ] *
+                                    $fetchCourseCategoryCriteria[
+                                        'min_attempt_exercises_percent'
+                                    ]) /
+                                    100
+                            ) .
+                            '',
+                        'minSubjectiveAssignmentPercent' =>
+                            '' .
+                            $fetchCourseCategoryCriteria[
+                                'min_attempt_exercises_percent'
+                            ] .
+                            '',
+                        'totalWrittenAssignment' =>
+                            '' .
+                            $fetchCourseCategoryCriteria[
+                                'no_writing_assignments'
+                            ] .
+                            '',
+                        'perWriMarkrs' =>
+                            '' .
+                            $fetchCourseCategoryCriteria[
+                                'writing_assignments_marks'
+                            ] .
+                            '',
+                        'writtenTotalMarks' =>
+                            '' .
+                            $fetchCourseCategoryCriteria[
+                                'no_writing_assignments'
+                            ] *
+                                $fetchCourseCategoryCriteria[
+                                    'writing_assignments_marks'
+                                ] .
+                            '',
+                        'lms_mcq' =>
+                            '' . $fetchCourseCategoryCriteria['lms_mcq'] . '',
+                        'minTotalPassPercent' =>
+                            '' .
+                            $fetchCourseCategoryCriteria[
+                                'pass_marks_needed_percent'
+                            ] .
+                            '',
+                        'wittenPassPercent' =>
+                            '' .
+                            $fetchCourseCategoryCriteria[
+                                'pass_marks_needed_percent'
+                            ] .
+                            '',
+                        'subjectivePassPercent' =>
+                            '' .
+                            $fetchCourseCategoryCriteria[
+                                'pass_marks_needed_percent'
+                            ] .
+                            '',
+                        'pass_marks_needed' =>
+                            '' .
+                            $fetchCourseCategoryCriteria['pass_marks_needed'] .
+                            '',
+                        'totalMarks' =>
+                            '' .
+                            $fetchCourseCategoryCriteria['total_marks'] .
+                            '',
+                        'subTotalMarksForPass' =>
+                            '' .
+                            ($fetchCourseCategoryCriteria['minimum_exercises'] *
+                                $fetchCourseCategoryCriteria[
+                                    'each_exercises_marks'
+                                ] *
+                                $fetchCourseCategoryCriteria[
+                                    'min_attempt_exercises_percent'
+                                ]) /
+                                100 .
+                            '',
+                        'added_date' =>
+                            $fetchCourseCategoryCriteria['created_at'],
+                        'modified_date' =>
+                            $fetchCourseCategoryCriteria['updated_at']
                     ]
                 ];
             }
-            
         }
 
         return json_encode($data);
@@ -108,13 +229,12 @@ trait EnrollmentTrait
     ): Model {
         $pass_criteria = $this->make_passing_criteria($request['course_id']);
 
-        $is_passing_condition_added = ($pass_criteria !== "null") ? 1 : null;
+        $is_passing_condition_added = $pass_criteria !== 'null' ? 1 : null;
 
         if ($request->has('batch_id')) {
             $enrollment = $this->enrollmentRepo->create([
                 'course_id' => $request['course_id'],
-                'reference_package' =>
-                    $request['reference_package'] ?? null,
+                'reference_package' => $request['reference_package'] ?? null,
                 'bootcamp_id' => $request['bootcamp_id'] ?? null,
                 'bootcamp_name' => $request['bootcamp_name'] ?? null,
                 'batch_id' => $request['batch_id'],
@@ -172,6 +292,56 @@ trait EnrollmentTrait
         );
     }
 
+    public function exportBooksList()
+    {
+        $filename =
+            'enrollments-book-' . time() . request()?->user()->id . '.csv';
+
+        if (request()?->has('type') && request('type') === 'international') {
+            request()
+                ?->user()
+                ?->notify(new EnrollmentBookCsvExportingStarted());
+            $this->excel
+                ->queue(
+                    new InternationalEnrollmentBooksExport(
+                        $this->enrollmentRepo
+                    ),
+                    "exports/tmp/enrollment-books/{$filename}",
+                    'public'
+                )
+                ->chain([
+                    new NotifyUserEnrollmentBooksCsvCompleted(
+                        request()?->user(),
+                        asset(
+                            "storage/exports/tmp/enrollment-books/{$filename}"
+                        )
+                    )
+                ]);
+            return apiResponse(
+                '',
+                'Enrollment Books Csv file exporting started'
+            );
+        }
+
+        request()
+            ?->user()
+            ?->notify(new EnrollmentBookCsvExportingStarted());
+
+        $this->excel
+            ->queue(
+                new EnrollmentBooksExport($this->enrollmentRepo),
+                "exports/tmp/enrollment-books/{$filename}",
+                'public'
+            )
+            ->chain([
+                new NotifyUserEnrollmentBooksCsvCompleted(
+                    request()?->user(),
+                    asset("storage/exports/tmp/enrollment-books/{$filename}")
+                )
+            ]);
+        return apiResponse('', 'Enrollment Books Csv file exporting started');
+    }
+
     /**
      * @param EnrollmentCsvImportRequest $request
      * @return JsonResponse
@@ -190,16 +360,27 @@ trait EnrollmentTrait
 
             $user = auth()->user();
             $file = $request->file('file');
-            $fileName = $user->first_name."_".rand(10000, 50000) . '_' . time() . '.' . $file->extension();
+            $fileName =
+                $user->first_name .
+                '_' .
+                rand(10000, 50000) .
+                '_' .
+                time() .
+                '.' .
+                $file->extension();
             $type = $file->getClientMimeType();
             $size = $file->getSize();
-            
-            $file->storeAs('uploads/enrollment_csv_report/', $fileName, 'public');
-            
+
+            $file->storeAs(
+                'uploads/enrollment_csv_report/',
+                $fileName,
+                'public'
+            );
+
             $full_path = asset(
                 'storage/uploads/enrollment_csv_report/' . $fileName
             );
-            
+
             $import = EnrollmentCSVReport::create([
                 'user_id' => $user->id,
                 'file_name' => $full_path,
@@ -298,15 +479,21 @@ trait EnrollmentTrait
 
             if ($dbEnrollment !== null) {
                 // check if same course, batch exist
-                $enrollment_data = Enrollment::where('course_id', $dbEnrollment->course_id)->where('batch_id', $request['batch_id'])->where('student_id', $dbEnrollment->student_id)->first();
-                if($enrollment_data){
-                    if($count_enrollment == 1){
+                $enrollment_data = Enrollment::where(
+                    'course_id',
+                    $dbEnrollment->course_id
+                )
+                    ->where('batch_id', $request['batch_id'])
+                    ->where('student_id', $dbEnrollment->student_id)
+                    ->first();
+                if ($enrollment_data) {
+                    if ($count_enrollment == 1) {
                         return $this->apiResponse(
                             [],
                             'This Student Is Already Enrolled with same batch for this course, Please try with another batch'
                         );
                     }
-                } else{
+                } else {
                     $this->enrollmentRepo->update($enrollment, [
                         'batch_id' => $request['batch_id'],
                         'enrollment_code' => $this->generateEnrollmentCodeForCourse(
@@ -375,7 +562,7 @@ trait EnrollmentTrait
     ): void {
         $pass_criteria = $this->make_passing_criteria($courseId);
 
-        $is_passing_condition_added = ($pass_criteria !== "null") ? 1 : null;
+        $is_passing_condition_added = $pass_criteria !== 'null' ? 1 : null;
 
         $enrollment = $this->enrollmentRepo->create([
             'course_id' => $courseId,
@@ -442,15 +629,26 @@ trait EnrollmentTrait
             'dashboard.student_assignments.data',
             60 * 30,
             function () {
-                $sevenDaysEnrollment = $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(7);
-                $sevenDaysStudent = $this->studentRepository->totalStudentsForLastSpecificDays(7);
+                $sevenDaysEnrollment = $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(
+                    7
+                );
+                $sevenDaysStudent = $this->studentRepository->totalStudentsForLastSpecificDays(
+                    7
+                );
 
-                $thirtyDaysEnrollment = $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(30);
-                $thirtyDaysStudent = $this->studentRepository->totalStudentsForLastSpecificDays(30);
+                $thirtyDaysEnrollment = $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(
+                    30
+                );
+                $thirtyDaysStudent = $this->studentRepository->totalStudentsForLastSpecificDays(
+                    30
+                );
 
-                $ninetyDaysEnrollment = $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(90);
-                $ninetyDaysStudent = $this->studentRepository->totalStudentsForLastSpecificDays(90);
-
+                $ninetyDaysEnrollment = $this->enrollmentRepo->totalEnrollmentsForLastSpecificDays(
+                    90
+                );
+                $ninetyDaysStudent = $this->studentRepository->totalStudentsForLastSpecificDays(
+                    90
+                );
 
                 return apiResponse([
                     'total' => $this->enrollmentRepo
@@ -458,25 +656,31 @@ trait EnrollmentTrait
                         ->count(),
                     'students' => $this->studentRepository->totalStudents(),
                     'bar' => [
-                        ['Days', 'Enrollment', '{role: "annotation"}' ,'Student', '{role: "annotation"}'],
+                        [
+                            'Days',
+                            'Enrollment',
+                            '{role: "annotation"}',
+                            'Student',
+                            '{role: "annotation"}'
+                        ],
                         [
                             '7 days',
                             $sevenDaysEnrollment,
-                            "$sevenDaysEnrollment",                    
+                            "$sevenDaysEnrollment",
                             $sevenDaysStudent,
                             "$sevenDaysStudent"
                         ],
                         [
                             '30 days',
                             $thirtyDaysEnrollment,
-                            "$thirtyDaysEnrollment",                    
+                            "$thirtyDaysEnrollment",
                             $thirtyDaysStudent,
                             "$thirtyDaysStudent"
                         ],
                         [
                             '90 days',
                             $ninetyDaysEnrollment,
-                            "$ninetyDaysEnrollment",                    
+                            "$ninetyDaysEnrollment",
                             $ninetyDaysStudent,
                             "$ninetyDaysStudent"
                         ]
@@ -489,19 +693,30 @@ trait EnrollmentTrait
     protected function attachTags($request, $student)
     {
         if ($request->has('tags')) {
+            $tagIds = [];
             foreach ($request->tags as $item) {
                 if ($item['key'] == 0) {
-                    $newTag = $this->tagRepo->create([
-                        'type' => Tag::STUDENT_TAG,
-                        'name' => $item['value'],
-                        'status' => Tag::ACTIVE,
-                        'created_by' => auth()->user()->id
-                    ]);
-                    $student->tags()->attach($newTag->id, []);
+                    if (
+                        !is_null(
+                            Tag::query()
+                                ->where('name', '=', $item['value'])
+                                ->first()
+                        )
+                    ) {
+                        $newTag = $this->tagRepo->create([
+                            'type' => Tag::STUDENT_TAG,
+                            'name' => $item['value'],
+                            'status' => Tag::ACTIVE,
+                            'created_by' => auth()->user()->id
+                        ]);
+                        $tagIds[] = $newTag->id;
+                        //                        $student->tags()->attach($newTag->id, []);
+                    }
                 } elseif ($tag = $this->tagRepo->findById($item['key'])) {
-                    $student->tags()->attach($tag->id, []);
+                    $tagIds[] = $tag->id;
                 }
             }
+            $student->tags()->sync($tagIds);
         }
     }
 }

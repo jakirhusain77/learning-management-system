@@ -17,7 +17,7 @@ interface EnrollmentRepositoryInterface
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int $count = 15
+        int   $count = 15
     ): LengthAwarePaginator;
 
     /**
@@ -29,7 +29,7 @@ interface EnrollmentRepositoryInterface
     public function allWithActiveSearch(
         array $columns = ['*'],
         array $relations = [],
-        int $count = 15
+        int   $count = 15
     ): mixed;
 
     /**
@@ -41,7 +41,7 @@ interface EnrollmentRepositoryInterface
     public function allWithDeactiveSearch(
         array $columns = ['*'],
         array $relations = [],
-        int $count = 15
+        int   $count = 15
     ): mixed;
 
     /**
@@ -50,6 +50,16 @@ interface EnrollmentRepositoryInterface
      * @return Collection
      */
     public function allWithSearchWithOutPagination(
+        array $columns = ['*'],
+        array $relations = []
+    ): Collection;
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return Collection
+     */
+    public function internationalEnrollmentsSearchWithOutPagination(
         array $columns = ['*'],
         array $relations = []
     ): Collection;

@@ -3,6 +3,9 @@
 namespace App\Console\Commands;
 
 use App\MigrationsHelpers\TopicMigration;
+use App\Models\Book;
+use App\Models\BootcampBook;
+use App\Models\CourseBook;
 use App\Models\User;
 use Carbon\Carbon;
 use Database\Seeders\AssignmentCSATFormReasonsSeeder;
@@ -108,160 +111,83 @@ class LiveDataMigrate extends Command
     {
         $this->displayMemoryUses('Starting Migration');
 
-        // User Role
-        $this->migrateUserRole();
+//        // User Role
+//        $this->migrateUserRole();
+//
+//        //Country table Migration
+//        $this->countryMigration();
+//
+//        //Permissions table Migration
+//        $this->permissionsMigration();
+//
+//        //Assignment C S A T Form Reason Migration
+//        $this->assignmentCSATFormReasonMigration();
+//
+//        //Evaluator Csat Form Reason Migration
+//        $this->evaluatorCsatFormReasonMigration();
+//
+//        //Nps Form Reason Migration
+//        $this->npsFormReasonMigration();
+//
+//        // State table Migration
+//        $this->stateMigration();
+//
+//        // User table Migration
+//        $this->migrateUser();
+//
+//        //Course plan type table Migration
+//        $this->coursePlanTypeMigration();
+//
+//        //Migrate Course Category
+//        $this->courseCategoryMigrate();
+//
+//        // Course Category Criteria Migrate
+//        $this->courseCategoryCriteriaMigrate();
+//
+//        //Migrate Course Batches
+//        $this->batchMigrations();
+//
+//        //Migrate Courses
+//        $this->courseMigrations();
+//
+////        // Course Criteria Migrate
+////        $this->courseCriteriaMigrate();
+//
+//        // Course Faq Migrate
+//        $this->courseFaqMigrate();
+//
+//        $top = new TopicMigration();
+//        $top->migrate();
+//
+//        //Topics Doc Details Migrations
+//        $this->topicsDocDetailsMigrations();
+//
+//        $this->displayMemoryUses('After Topic Doc Details');
+//
+//        // Migrate Students
+//        $this->knowAboutLawsikhoQuestionMigrations();
+//
+//        // Migrate Students
+//        $this->enrollmentQuestionsMigrations();
+//
+//        // Enrollment Csv Log Migration
+//        $this->enrollmentCsvLogMigration();
+//
+//        //Migrate Packages
+//        $this->packageMigrations();
+//
+//        //Migrate Packages
+//        $this->packageCourseMappingMigrations();
 
-        //Country table Migration
-        $this->countryMigration();
 
-        //Permissions table Migration
-        $this->permissionsMigration();
+        //Books Migrations
+        $this->booksMigrations();
 
-        //Assignment C S A T Form Reason Migration
-        $this->assignmentCSATFormReasonMigration();
+        //Course Book Migrations
+        $this->courseBookMigrations();
 
-        //Evaluator Csat Form Reason Migration
-        $this->evaluatorCsatFormReasonMigration();
-
-        //Nps Form Reason Migration
-        $this->npsFormReasonMigration();
-
-        // State table Migration
-        $this->stateMigration();
-
-        // User table Migration
-        $this->migrateUser();
-
-        //Course plan type table Migration
-        $this->coursePlanTypeMigration();
-
-        //Migrate Course Category
-        $this->courseCategoryMigrate();
-
-        // Course Category Criteria Migrate
-        $this->courseCategoryCriteriaMigrate();
-
-        //Migrate Course Batches
-        $this->batchMigrations();
-
-        //Migrate Courses
-        $this->courseMigrations();
-
-//        // Course Criteria Migrate
-//        $this->courseCriteriaMigrate();
-
-        // Course Faq Migrate
-        $this->courseFaqMigrate();
-
-        $top = new TopicMigration();
-        $top->migrate();
-
-        //Topics Doc Details Migrations
-        $this->topicsDocDetailsMigrations();
-
-        $this->displayMemoryUses('After Topic Doc Details');
-
-        // Migrate Students
-        $this->knowAboutLawsikhoQuestionMigrations();
-
-        // Migrate Students
-        $this->enrollmentQuestionsMigrations();
-
-        // Enrollment Csv Log Migration
-        $this->enrollmentCsvLogMigration();
-
-        //Migrate Packages
-        $this->packageMigrations();
-
-        //Migrate Packages
-        $this->packageCourseMappingMigrations();
-
-        // Migrate Assignment Library
-        $this->assignmentLibraryMigrations();
-
-        // Migrate Students
-        $this->studentMigrations();
-
-        // Internal Notes History Migrations
-        $this->internalNotesHistoryMigrations();
-
-        // Student Internal Notes Migrations
-        $this->studentInternalNotesMigrations();
-
-        // Migrate Students
-        $this->enrollmentFormMigrations();
-
-        // Migrate Projects
-        $this->projectsMigrations();
-
-        // Migrate Projects Categories
-        $this->projectCategoriesMigrations();
-
-        // Migrate Projects Categories
-        $this->projectTaskStudentFilesMigrations();
-
-        // Migrate Notifications Categories
-        $this->notificationCategoriesMigrations();
-
-        // Migrate Notifications Channels
-        $this->notificationChannelsMigrations();
-
-        // Migrate Notifications Tags
-        $this->notificationTagsMigrations();
-
-        // Migrate Notifications
-        $this->notificationsMigrations();
-
-        // Migrate Notifications Tags Mapping
-        $this->notificationTagsMappingMigrations();
-
-        // Migrate Notifications Comments
-        $this->notificationCommentsMigrations();
-
-        // Migrate Notifications Channels
-        $this->notificationChannelsMappingMigrations();
-
-        // Notification Batch Migration
-        $this->notificationBatchMigration();
-
-        // Notification Package Migration
-        $this->notificationPackageMigration();
-
-        // Notification Package Migration
-        $this->notificationCourseMigration();
-
-        // Migrate Classes
-        $this->classesMigrations();
-
-        // Migrate Classes Hosts
-        $this->classHostsMigrations();
-
-        // Class Experts Migrations
-        $this->classExpertsMigrations();
-
-        // Class Occurrence Date Migrations
-        $this->classOccurrenceDateMigrations();
-
-        // Migrate Classes CSAT Form
-        $this->classCSATFormMigrations();
-
-        // Migrate Classes CSAT Form Reasons
-        $this->classCSATFormReasonMigrations();
-
-        // Migrate Classes CSAT Form Reasons Mapping
-        $this->classCsatFormReasonMappingMigrations();
-
-        // Migrate Classes Course Mapping
-        $this->classCourseMappingMigrations();
-
-        // Migrate Classes Batch Mapping
-        $this->classBatchMappingMigrations();
-
-        // Migrate Classes Topic Mapping
-        $this->classTopicAndTypeMappingMigrations();
-
-        // Class Packages Migrations
-        $this->classPackagesMigrations();
+        //Bootcamp Books Migrations
+        $this->bootcampBooksMigrations();
 
         $this->displayMemoryUses('After Topic Migration');
         $this->cleanUpMemory();
@@ -691,6 +617,93 @@ class LiveDataMigrate extends Command
         $user = User::query()->find($placement);
 
         return $user->id ?? null;
+    }
+
+    private function booksMigrations(): void
+    {
+        $this->alert('Books Migrations Started ');
+
+        $books = DB::connection('staging')
+            ->table('tbl_bookMaster')
+            ->where('book_name', '!=', ' ')
+            ->orderBy('id')
+            ->cursor();
+
+        foreach ($books as $book) {
+            try {
+                Book::query()->insert([
+                    'id' => $book->id,
+                    'name' => $book->book_name,
+                    'type' => $book->book_type,
+                    'sku' => $book->sku_code,
+                    'is_send_able' => $book->is_send == 'Y' ? Book::SEND_ABLE : Book::NOT_SEND_ABLE,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            } catch (QueryException $e) {
+                $this->error($e->getMessage());
+                Log::channel('live-data-migration')->info($e->getMessage());
+                $this->newLine(1);
+            }
+        }
+        $this->alert('Books Migrations ended ');
+    }
+
+    private function bootcampBooksMigrations(): void
+    {
+        $this->alert('Bootcamp Books Migrations Started ');
+
+        $books = DB::connection('staging')
+            ->table('tbl_book_bootcamp')
+            ->orderBy('id')
+            ->cursor();
+
+        foreach ($books as $book) {
+            try {
+                BootcampBook::query()->insert([
+                    'id' => $book->id,
+                    'bootcamp_name' => $book->bootcamp_name,
+                    'bootcamp_id' => $book->bootcamp_id,
+                    'book_name' => $book->book_name,
+                    'sku' => $book->sku,
+                    'is_send_able' => $book->is_send == 'Y' ? Book::SEND_ABLE : Book::NOT_SEND_ABLE,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            } catch (QueryException $e) {
+                $this->error($e->getMessage());
+                Log::channel('live-data-migration')->info($e->getMessage());
+                $this->newLine(1);
+            }
+        }
+        $this->alert('Bootcamp Books Migrations ended ');
+    }
+
+    private function courseBookMigrations(): void
+    {
+        $this->alert('Course Book Migrations Started ');
+
+        $mappings = DB::connection('staging')
+            ->table('tbl_book_course_mapping')
+            ->orderBy('id')
+            ->cursor();
+
+        foreach ($mappings as $mapping) {
+            try {
+                CourseBook::query()->insert([
+                    'id' => $mapping->id,
+                    'course_id' => $mapping->course_id,
+                    'book_id' => $mapping->book_id,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            } catch (QueryException $e) {
+                $this->error($e->getMessage());
+                Log::channel('live-data-migration')->info($e->getMessage());
+                $this->newLine(1);
+            }
+        }
+        $this->alert('Course Book Migrations ended ');
     }
 
     private function courseFaqMigrate(): void
