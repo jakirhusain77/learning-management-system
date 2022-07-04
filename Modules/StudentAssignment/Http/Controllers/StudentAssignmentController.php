@@ -98,6 +98,9 @@ class StudentAssignmentController extends Controller
                         $assignmentLogMapping = new AssignmentLogMapping();
                         $assignmentLogMapping->assignment_log_id = $assignmentLog->id;
                         $assignmentLogMapping->enrollment_id = $id;
+                        $assignmentLogMapping->student_name = $enrollment->student->full_name;
+                        $assignmentLogMapping->student_email = $enrollment->student->email;
+                        $assignmentLogMapping->student_id = $enrollment->student_id;
                         $assignmentLogMapping->sent_status = AssignmentLog::NOT_SENT;
                         $assignmentLogMapping->created_at =  date('Y-m-d H:i:s');
                         $assignmentLogMapping->save();                    
