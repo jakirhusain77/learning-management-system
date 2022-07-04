@@ -20,7 +20,8 @@ class courseIndexForAssignmentLibraryResource extends JsonResource
                     'id',
                     'course_name',
                     'duration_days',
-                    'assignments_count'
+                    'assignments_count',
+                    'status'
                 ])
             )
         ];

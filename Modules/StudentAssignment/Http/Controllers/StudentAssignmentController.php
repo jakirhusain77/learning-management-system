@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use Maatwebsite\Excel\Excel;
 use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
+use Modules\AssignmentSendingLog\Entities\AssignmentLog;
+use Modules\AssignmentSendingLog\Entities\AssignmentLogMapping;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
@@ -84,9 +86,35 @@ class StudentAssignmentController extends Controller
                     /** checking If same topic assignment Already exists for specific enrollment */
                     
                     $checkEnrollmentTopic = $this->studentAssignmentRepo->checkEnrollmentTopic($enrollment->id,$topic->id);
-                    if($checkEnrollmentTopic){
+                    if($checkEnrollmentTopic){                        
+                        $assignmentLog = new AssignmentLog();
+                        $assignmentLog->process_id = time();
+                        $assignmentLog->assignment_type = 'N';
+                        $assignmentLog->server_request = json_encode($_SERVER);
+                        $assignmentLog->created_by = auth()->user()->id;
+                        $assignmentLog->created_at = date('Y-m-d H:i:s');
+                        $assignmentLog->save();
+
+                        $assignmentLogMapping = new AssignmentLogMapping();
+                        $assignmentLogMapping->assignment_log_id = $assignmentLog->id;
+                        $assignmentLogMapping->enrollment_id = $id;
+                        $assignmentLogMapping->student_name = $enrollment->student->full_name;
+                        $assignmentLogMapping->student_email = $enrollment->student->email;
+                        $assignmentLogMapping->student_id = $enrollment->student_id;
+                        $assignmentLogMapping->sent_status = AssignmentLog::NOT_SENT;
+                        $assignmentLogMapping->created_at =  date('Y-m-d H:i:s');
+                        $assignmentLogMapping->save();                    
+
                         continue;
                     }
+
+                    $assignmentLog = new AssignmentLog();
+                    $assignmentLog->process_id = time();
+                    $assignmentLog->assignment_type = 'N';
+                    $assignmentLog->server_request = json_encode($_SERVER);
+                    $assignmentLog->created_by = auth()->user()->id;
+                    $assignmentLog->created_at = date('Y-m-d H:i:s');
+                    $assignmentLog->save();
 
                     // create assignment
                     $assignment = $this->createAssignment(
@@ -96,12 +124,30 @@ class StudentAssignmentController extends Controller
                     );
                     // Attach Tags to Assignment
                     $this->attachTags($request, $assignment);
+
+
+
                     // create student assignment
                     $student_assignment = $this->createStudentAssignment(
                         $request,
                         $id,
                         $assignment->id
                     );
+
+                    $assignmentLogMapping = new AssignmentLogMapping();
+                    $assignmentLogMapping->assignment_log_id = $assignmentLog->id;
+                    $assignmentLogMapping->enrollment_id = $id;
+                    $assignmentLogMapping->assignment_id = $assignment->id;
+                    $assignmentLogMapping->student_name = $enrollment->student->full_name;
+                    $assignmentLogMapping->student_email = $enrollment->student->email;
+                    $assignmentLogMapping->student_id = $enrollment->student_id;
+                    $assignmentLogMapping->assignment_code = $assignment->assignment_code;
+                    $assignmentLogMapping->assignment_type = $assignment->assignment_type;
+                    $assignmentLogMapping->sent_status = AssignmentLog::SENT;
+                    $assignmentLogMapping->created_at =  date('Y-m-d H:i:s');
+                    $assignmentLogMapping->save();
+
+
                     $check_if_enrollment_exist = StudentAssignment::where('enrollment_id', $id)->get();
                     if(count($check_if_enrollment_exist) == 1){
                         $course_batch = Enrollment::where('id', $id)->first();
@@ -132,6 +178,14 @@ class StudentAssignmentController extends Controller
             foreach ($request['enrollment_ids'] as $id) {
                 $enrollment = $this->enrollmentRepo->find('id', $id);
 
+                $assignmentLog = new AssignmentLog();
+                $assignmentLog->process_id = time();
+                $assignmentLog->assignment_type = 'N';
+                $assignmentLog->server_request = json_encode($_SERVER);
+                $assignmentLog->created_by = auth()->user()->id;
+                $assignmentLog->created_at = date('Y-m-d H:i:s');
+                $assignmentLog->save();
+
                 // create assignment
                 $assignment = $this->createAssignment(
                     $request,
@@ -145,6 +199,20 @@ class StudentAssignmentController extends Controller
                 // create student assignment
 
                 $student_assignment = $this->createStudentAssignment($request, $id, $assignment->id);
+
+                $assignmentLogMapping = new AssignmentLogMapping();
+                $assignmentLogMapping->assignment_log_id = $assignmentLog->id;
+                $assignmentLogMapping->enrollment_id = $id;
+                $assignmentLogMapping->assignment_id = $assignment->id;
+                $assignmentLogMapping->student_name = $enrollment->student->full_name;
+                $assignmentLogMapping->student_email = $enrollment->student->email;
+                $assignmentLogMapping->student_id = $enrollment->student_id;
+                $assignmentLogMapping->assignment_code = $assignment->assignment_code;
+                $assignmentLogMapping->assignment_type = $assignment->assignment_type;
+                $assignmentLogMapping->sent_status = AssignmentLog::SENT;
+                $assignmentLogMapping->created_at =  date('Y-m-d H:i:s');
+                $assignmentLogMapping->save();
+
 
                 $check_if_enrollment_exist = StudentAssignment::where('enrollment_id', $id)->get();
                 if(count($check_if_enrollment_exist) == 1){
