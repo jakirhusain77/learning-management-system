@@ -24,12 +24,12 @@ class AssignmentLogResources extends JsonResource
                     'updated_by',
                     'server_request',
                     'csv_file_location',
-                    'created_by',
+                    // 'created_by',
                     'updated_by',
                     'updated_at',
                 ])
             ),
-            'details' => AssignmentLogMappingResources::collection($this->assignmentLogMapping)->unique('course_name'),
+            'details' => AssignmentLogMappingResources::collection($this->assignmentLogMapping)->unique(),
 
         ];
     }
