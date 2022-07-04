@@ -29,7 +29,7 @@ class AssignmentLogResources extends JsonResource
                     'updated_at',
                 ])
             ),
-            'details' => AssignmentLogMappingResources::collection($this->assignmentLogMapping),
+            'details' => AssignmentLogMappingResources::collection($this->assignmentLogMapping)->unique('course_name'),
 
         ];
     }
