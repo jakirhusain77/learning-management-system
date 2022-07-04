@@ -119,12 +119,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
                 fn(Builder $builder) => $builder
                     ->where('id', 'LIKE', '%' . request('search') . '%')
                     ->orWhere(
-                        'last_name',
-                        'LIKE',
-                        '%' . request('search') . '%'
-                    )
-                    ->orWhere(
-                        'first_name',
+                        'full_name',
                         'LIKE',
                         '%' . request('search') . '%'
                     )
@@ -176,21 +171,9 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             ::query()
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder
-                ->where(
+                fn(Builder $builder) => $builder->whereIn(
                     'id',
-                    'LIKE',
-                    '%'.request('search').'%'
-                )
-                ->orWhere(
-                    'last_name',
-                    'LIKE',
-                    '%' . request('search') . '%'
-                )
-                ->orWhere(
-                    'first_name',
-                    'LIKE',
-                    '%' . request('search') . '%'
+                    request('search')
                 )
             )
             ->when(
