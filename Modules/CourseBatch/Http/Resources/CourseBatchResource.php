@@ -18,7 +18,6 @@ class CourseBatchResource extends JsonResource
         return [
             $this->merge(
                 Arr::except(parent::toArray($request), [
-                    'created_at',
                     'updated_at',
                     'deleted_at',
                     'added_by',
