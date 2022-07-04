@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Repositories\RepositoryClasses\BaseRepository;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Modules\Evaluator\Repositories\Interfaces\EvaluatorRepositoryInterface;
 use Modules\Result\Entities\Result;
@@ -107,15 +108,28 @@ class EvaluatorRepository extends BaseRepository implements
                 )
             )
             ->when(
-                !is_null(request('from_date')) && !is_null(request('to_date')),
-                fn(Builder $builder) => $builder->whereHas(
-                    'evaluator_results',
-                    function ($query) {
-                        $query->whereBetween('evaluation_date', [
-                            $this->formatDate(request('from_date')),
-                            $this->formatDate(request('to_date'))
+                request('date_from') && request('date_from') !== '',
+                function (Builder $builder) {
+                    $dateFrom = Carbon::make(request('date_from'));
+                    if (request('date_to') && request('date_to') !== '') {
+                        $dateTo = Carbon::make(request('date_to'));
+                        return $builder->whereBetween('created_at', [
+                            $dateFrom,
+                            $dateTo?->addDays()
                         ]);
                     }
+
+                    return $builder->where('created_at', '>', $dateFrom);
+                }
+            )
+            ->when(
+                request('date_to') &&
+                    request('date_to') !== '' &&
+                    !request('date_from'),
+                fn(Builder $builder) => $builder->where(
+                    'created_at',
+                    '<',
+                    Carbon::make(request('date_to'))?->addDays()
                 )
             )
             ->when(
