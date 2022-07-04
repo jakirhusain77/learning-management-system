@@ -49,7 +49,10 @@ class CourseRepository extends BaseRepository implements
         array $relations = [],
         int $count = 15
     ): LengthAwarePaginator {
-        return $this->searchQueryBootcamp($relations)->paginate($count, $columns);
+        return $this->searchQueryBootcamp($relations)->paginate(
+            $count,
+            $columns
+        );
     }
 
     private function searchQuery($relations)
@@ -91,6 +94,7 @@ class CourseRepository extends BaseRepository implements
                 )
             )
             ->where('course_type', Course::SIMPLE_COURSE)
+            ->withCount(['enrollments', 'assignments'])
             ->with($relations)
             ->latest();
     }
@@ -255,8 +259,7 @@ class CourseRepository extends BaseRepository implements
      */
     public function total_course(array $relations = []): mixed
     {
-        return $this->searchQuery($relations)
-            ->count();
+        return $this->searchQuery($relations)->count();
     }
 
     /**
@@ -265,8 +268,7 @@ class CourseRepository extends BaseRepository implements
      */
     public function total_course_bootcamp(array $relations = []): mixed
     {
-        return $this->searchQueryBootcamp($relations)
-            ->count();
+        return $this->searchQueryBootcamp($relations)->count();
     }
 
     /**
@@ -299,11 +301,10 @@ class CourseRepository extends BaseRepository implements
     {
         $result = $this->searchQuery($relations)->get();
         $res = 0;
-        foreach($result as $value){
+        foreach ($result as $value) {
             $assignments = Assignment::where('course_id', $value->id)->first();
-            if(!empty($assignments)){
-                $res ++;
-
+            if (!empty($assignments)) {
+                $res++;
             }
         }
         return $res;

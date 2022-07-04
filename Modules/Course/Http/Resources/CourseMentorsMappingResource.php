@@ -20,7 +20,8 @@ class CourseMentorsMappingResource extends JsonResource
                     'created_at',
                     'updated_at',
                     'mentor_id',
-                    'course_id'
+                    'course_id',
+                    'user'
                 ])
             ),
             'mentor' => $this->user->only('id', 'first_name', 'last_name')

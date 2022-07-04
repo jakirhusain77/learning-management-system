@@ -24,7 +24,6 @@ class CourseResource extends JsonResource
             $this->merge(
                 Arr::except(parent::toArray($request), [
                     'updated_at',
-                    'added_by',
                     'deleted_at',
                     'updated_by',
                     'course_category_id',
@@ -35,12 +34,24 @@ class CourseResource extends JsonResource
                     'placement_id',
                     'student_writing_coach_id',
                     'created_by',
-                    'created_at'
+                    'category',
+                    'default_evaluator',
+                    'default_writing_evaluator',
+                    'creator',
+                    'updater',
+                    'freelancer',
+                    'placement',
+                    'student_writing_coach',
+                    'student_coach',
+                    'criteria',
+                    'evaluators',
+                    'mentors',
+                    'assignments_count',
+                    'enrollments_count'
                 ])
             ),
-            'created_at' => $this->created_at ?? null,
-            'no_of_assignments' => count($this->assignments),
-            'enrollments_count' => $this->enrollments->count(),
+            'no_of_assignments' => $this->assignments_count,
+            'enrollments_count' => $this->enrollments_count,
             'evaluators' => CourseEvaluatorsMappingResource::collection(
                 $this->evaluators
             ),
@@ -53,8 +64,11 @@ class CourseResource extends JsonResource
                 'first_name',
                 'last_name'
             ),
-            'default_written_evaluator' => $this->defaultWritingEvaluator
-                ?->only('id', 'first_name', 'last_name'),
+            'default_written_evaluator' => $this->defaultWritingEvaluator?->only(
+                'id',
+                'first_name',
+                'last_name'
+            ),
             'created_by' => $this->creator?->only(
                 'id',
                 'first_name',

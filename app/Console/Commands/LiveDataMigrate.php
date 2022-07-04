@@ -582,7 +582,9 @@ class LiveDataMigrate extends Command
                 $course->placement
             ),
             'created_by' => 1,
-            'updated_by' => 1
+            'updated_by' => 1,
+            'created_at' => $this->added_date,
+            'updated_at' => $this->modified_date
         ]);
     }
 

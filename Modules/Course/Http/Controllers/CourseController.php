@@ -36,7 +36,23 @@ class CourseController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return CourseResource::collection(
-            $this->courseRepo->allWithSearch()
+            $this->courseRepo->allWithSearch(
+                ['*'],
+                [
+                    'evaluators.user',
+                    'mentors.user',
+                    'category',
+                    'defaultEvaluator',
+                    'defaultWritingEvaluator',
+                    'creator',
+                    'updater',
+                    'freelancer',
+                    'placement',
+                    'studentWritingCoach',
+                    'studentCoach',
+                    'criteria'
+                ]
+            )
         )->additional([
             'meta' => [
                 'total_course' => $this->courseRepo->total_course(),
