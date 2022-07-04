@@ -324,6 +324,10 @@ class ResultRepository extends BaseRepository implements
                                 'LIKE',
                                 '%' . request('search') . '%'
                             )
+                        )
+                        ->orWhere(
+                            'assignment_id',
+                            request('search')
                         );
                 })
             );
