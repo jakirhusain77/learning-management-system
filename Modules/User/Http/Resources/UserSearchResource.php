@@ -21,7 +21,7 @@ class UserSearchResource extends JsonResource
                     'last_name'
                 ])
             ),
-            'full_name' => $this->full_name
+            'full_name' => $this->first_name . '' . $this->last_name
         ];
     }
 }
