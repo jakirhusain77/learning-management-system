@@ -319,6 +319,15 @@ class ResultRepository extends BaseRepository implements
                         ->orWhereHas(
                             'student_assignment',
                             fn(Builder $builder) => $builder->whereRelation(
+                                'assignment',
+                                'assignment_code',
+                                'LIKE',
+                                '%' . request('search') . '%'
+                            )
+                        )
+                        ->orWhereHas(
+                            'student_assignment',
+                            fn(Builder $builder) => $builder->whereRelation(
                                 'enrollment',
                                 'enrollment_code',
                                 'LIKE',
