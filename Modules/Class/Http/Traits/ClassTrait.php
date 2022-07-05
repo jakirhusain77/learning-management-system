@@ -33,7 +33,17 @@ trait ClassTrait
 
     public function getZoomUser()
     {
-        return $this->classRepo->getZoomUsers();
+        $zoom_users = $this->classRepo->getZoomUsers();
+        $response_array = [];
+        foreach($zoom_users as $value){
+            array_push($response_array, [
+                'id' => $value->id,
+                'first_name' => $value->first_name . " (" . $value->email . ")", // email had to concate with the first_name key due to reduce complexity for the frontend team
+                'last_name' => $value->last_name,
+                'email' => $value->email
+            ]);
+        }
+        return $response_array;
     }
 
     /** this function needs to be done later after creating job */
