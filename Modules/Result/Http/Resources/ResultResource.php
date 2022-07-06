@@ -49,7 +49,7 @@ class ResultResource extends JsonResource
                 $this->submitted_date
             ),
             'evaluation_date_delayed' => $this->getIfEvaluatedDateDelay(
-                $this->evaluation_date,
+                $this->mail_notification_sent_date,
                 $this->submitted_date
             ),
             'is_email_sent' =>
@@ -134,23 +134,23 @@ class ResultResource extends JsonResource
     }
 
     private function getIfEvaluatedDateDelay(
-        $evaluation_date = null,
+        $mail_notification_sent_date = null,
         $submitted_date
     ) {
-        if ($evaluation_date !== null) {
+        if ($mail_notification_sent_date !== null) {
             $dueDate = strtotime(
                     date(
                         'Y-m-d',
                         strtotime($submitted_date . '+7 days')
                     )
                 );
-            if(date('Y-m-d',strtotime($submitted_date . '+7 days')) == date('Y-m-d',strtotime($evaluation_date))){
+            if(date('Y-m-d',strtotime($submitted_date . '+7 days')) == date('Y-m-d',strtotime($mail_notification_sent_date))){
                 return null;
             }
 
-            if($dueDate < $evaluation_date){
+            if($dueDate < $mail_notification_sent_date){
                 $diff =
-                    (strtotime($evaluation_date) - $dueDate) /
+                    (strtotime($mail_notification_sent_date) - $dueDate) /
                     86400;
                 return $diff;
             }
