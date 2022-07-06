@@ -246,9 +246,21 @@ class StudentAssignmentController extends Controller
         StudentAssignment $studentAssignment
     ): JsonResponse {
         $request->request->add(['updated_by' => auth()->user()->id]);
-        $topic = $this->topicRepo->findById(
-            $studentAssignment->assignment->topic_id
-        );
+        // $topic = $this->topicRepo->findById(
+        //     $studentAssignment->assignment->topic_id
+        // );
+        if($topic = $this->topicRepo->find(
+            'title',
+            $request['assignment_topic']
+        )){
+            $topic = $topic;
+        } else{
+            $topic = $this->topicRepo->create([
+                'title' => $request['assignment_topic'],
+                'created_by' => $request['updated_by']
+            ]);
+        }
+        $topic_id = $request->request->add(['topic_id' => $topic->id]);
         DB::transaction(function () use ($studentAssignment, $topic, $request) {
             $this->topicRepo->update(
                 $topic->id,
@@ -265,6 +277,7 @@ class StudentAssignmentController extends Controller
             $this->assignmentRepo->update(
                 $studentAssignment->assignment_id,
                 $request->only([
+                    'topic_id',
                     'assignment_download_file',
                     'assignment_type',
                     'plagiarism',
