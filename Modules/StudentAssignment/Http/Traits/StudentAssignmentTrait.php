@@ -14,6 +14,7 @@ use Maatwebsite\Excel\Excel;
 use Maatwebsite\Excel\Validators\ValidationException;
 use Modules\Assignment\Entities\Assignment;
 use Modules\AssignmentTag\Entities\Tag;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\Result\Entities\Result;
 use Modules\StudentAssignment\Emails\StudentAssignmentCreated;
 use Modules\StudentAssignment\Emails\StudentAssignmentUpdated;
@@ -142,14 +143,25 @@ trait StudentAssignmentTrait
         foreach ($request['ids'] as $id) {
             $studentAssignment = $this->studentAssignmentRepo->find('id', $id);
             if ($studentAssignment !== null) {
-                $this->studentAssignmentRepo->update(
-                    $studentAssignment->id,
-                    $request->only([
-                        'submission_last_date',
-                        'number_of_exercises',
-                        'updated_by'
-                    ])
-                );
+                $enrollment = Enrollment::where('id', $studentAssignment->enrollment_id)->first();
+                if($enrollment->package_id == null){
+                    $this->studentAssignmentRepo->update(
+                        $studentAssignment->id,
+                        $request->only([
+                            'submission_last_date',
+                            'number_of_exercises',
+                            'updated_by'
+                        ])
+                    );
+                } else{ // if package id exist, then we can neglect submission_last_date
+                    $this->studentAssignmentRepo->update(
+                        $studentAssignment->id,
+                        $request->only([
+                            'number_of_exercises',
+                            'updated_by'
+                        ])
+                    );
+                }
                 $this->assignmentRepo->update(
                     $studentAssignment?->assignment_id,
                     $request->only([

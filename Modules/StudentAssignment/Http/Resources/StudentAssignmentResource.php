@@ -52,9 +52,22 @@ class StudentAssignmentResource extends JsonResource
             'enrollment' => EnrollmentResource::make($this->enrollment),
             'assignment' => AssignmentResource::make($this->assignment),
 
+            'enrollment_type' => $this->get_enrollment_type($this->enrollment),
+
             'creator' => $this->creator->only('id', 'first_name', 'last_name'),
             'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];
+    }
+
+    private function get_enrollment_type($enrollment)
+    {
+        if($enrollment->bootcamp_id == null && $enrollment->bootcamp_name == null && $enrollment->package_id == null){
+            return 'Regular';
+        }
+        if($enrollment->bootcamp_id == null && $enrollment->bootcamp_name == null){
+            return 'Package';
+        }
+        return 'Bootcamp';
     }
 
     private function getReason($student_assignment_id,$student_id)

@@ -143,7 +143,7 @@ class ResultResource extends JsonResource
                 return null;
             }
 
-            if ($dueDate < $mail_notification_sent_date) {
+            if ($dueDate > $mail_notification_sent_date) {
                 $diff =
                     (strtotime($mail_notification_sent_date) - $dueDate) /
                     86400;

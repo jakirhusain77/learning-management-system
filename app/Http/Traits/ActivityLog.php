@@ -36,7 +36,7 @@ trait ActivityLog
         $date = request('historical_date') ?? date('Y-m-d');
         return ActivityResponse::collection(
             Activity::query()
-                ->where('causer_id', '=', $userId ?? auth()->user()->id)
+                ->where('causer_id', '=', $id)
                 ->whereDate('created_at', '=', $date)
                 ->paginate(15, $columns)
         );
