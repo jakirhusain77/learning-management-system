@@ -117,20 +117,15 @@ class ResultResource extends JsonResource
     ) {
         if ($mail_notification_sent_date === null) {
             $dueDate = strtotime(
-                date(
-                    'Y-m-d',
-                    strtotime($submitted_date . '+7 days')
-                )
+                date('Y-m-d', strtotime($submitted_date . '+7 days'))
             );
-            if (date('Y-m-d') > $submitted_date) {
-                $diff =
-                    (strtotime(date('Y-m-d')) -$dueDate) /
-                    86400;
+            if ($dueDate > date('Y-m-d')) {
+                $diff = ($dueDate - strtotime(date('Y-m-d'))) / 86400;
                 return $diff;
             }
         }
-        
-        return null;        
+
+        return null;
     }
 
     private function getIfEvaluatedDateDelay(
@@ -139,24 +134,24 @@ class ResultResource extends JsonResource
     ) {
         if ($mail_notification_sent_date !== null) {
             $dueDate = strtotime(
-                    date(
-                        'Y-m-d',
-                        strtotime($submitted_date . '+7 days')
-                    )
-                );
-            if(date('Y-m-d',strtotime($submitted_date . '+7 days')) == date('Y-m-d',strtotime($mail_notification_sent_date))){
+                date('Y-m-d', strtotime($submitted_date . '+7 days'))
+            );
+            if (
+                date('Y-m-d', strtotime($submitted_date . '+7 days')) ==
+                date('Y-m-d', strtotime($mail_notification_sent_date))
+            ) {
                 return null;
             }
 
-            if($dueDate < $mail_notification_sent_date){
+            if ($dueDate < $mail_notification_sent_date) {
                 $diff =
                     (strtotime($mail_notification_sent_date) - $dueDate) /
                     86400;
                 return $diff;
             }
-        }        
+        }
 
-        return null;        
+        return null;
     }
 
     private function checkTheStatus(mixed $status, $evaluation_date)
@@ -185,7 +180,7 @@ class ResultResource extends JsonResource
     ): float|int {
         $lastSubmissionDate = Carbon::make($lastSubmissionDate);
         $submittedDate = Carbon::make($submittedDate);
-        if(!is_null($lastSubmissionDate) && !is_null($submittedDate)){
+        if (!is_null($lastSubmissionDate) && !is_null($submittedDate)) {
             if ($submittedDate->gt($lastSubmissionDate)) {
                 if ($submittedDate->diffInDays($lastSubmissionDate) === 1) {
                     return 0.5;
