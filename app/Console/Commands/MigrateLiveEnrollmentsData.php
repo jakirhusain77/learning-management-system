@@ -62,7 +62,7 @@ class MigrateLiveEnrollmentsData extends Command
         DB::disableQueryLog();
         DB::connection('staging')->disableQueryLog();
 
-        $this->localDBClean();
+        //        $this->localDBClean();
         $this->enrollmentsMigrations();
 
         return 0;
@@ -554,7 +554,7 @@ class MigrateLiveEnrollmentsData extends Command
             'assignment_id' => $result->assign_id,
             'student_id' => $newPackageEnrollment->student->id,
             'evaluator_id' => $result->evaluator_id,
-            'status' => $this->checkResultStatus($result->is_review_done),
+            'status' => $this->checkResultStatus($result->mail_notification),
             'plagiarism_result' => $result->pagreq_in_per,
             'plagiarism_result_file' => $result->prag_ref_file,
             'submitted_date' => $result->submitted_date,
@@ -587,12 +587,12 @@ class MigrateLiveEnrollmentsData extends Command
     }
 
     /**
-     * @param $status
+     * @param $evaluation_date
      * @return int
      */
-    private function checkResultStatus($status): int
+    private function checkResultStatus($evaluation_date): int
     {
-        if ($status === 'Y') {
+        if (!is_null($evaluation_date)) {
             return Result::EVALUATED;
         }
         return Result::ACTIVE;
