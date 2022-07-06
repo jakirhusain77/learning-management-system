@@ -45,7 +45,7 @@ class ResultResource extends JsonResource
                 strtotime($this->submitted_date . '+7 days')
             ),
             'evaluation_due_date_backlog' => $this->getIfDuedateBackLog(
-                $this->evaluation_date,
+                $this->mail_notification_sent_date,
                 $this->submitted_date
             ),
             'evaluation_date_delayed' => $this->getIfEvaluatedDateDelay(
@@ -112,10 +112,10 @@ class ResultResource extends JsonResource
     }
 
     private function getIfDuedateBackLog(
-        $evaluation_date = null,
+        $mail_notification_sent_date = null,
         $submitted_date
     ) {
-        if ($evaluation_date === null) {
+        if ($mail_notification_sent_date === null) {
             $dueDate = strtotime(
                 date(
                     'Y-m-d',
@@ -185,26 +185,24 @@ class ResultResource extends JsonResource
     ): float|int {
         $lastSubmissionDate = Carbon::make($lastSubmissionDate);
         $submittedDate = Carbon::make($submittedDate);
-        if(!is_null($lastSubmissionDate) && !is_null($submittedDate)){
-            if ($submittedDate->gt($lastSubmissionDate)) {
-                if ($submittedDate->diffInDays($lastSubmissionDate) === 1) {
-                    return 0.5;
-                }
-                if ($submittedDate->diffInDays($lastSubmissionDate) === 2) {
-                    return 1;
-                }
-                if ($submittedDate->diffInDays($lastSubmissionDate) === 3) {
-                    return 1.5;
-                }
-                if ($submittedDate->diffInDays($lastSubmissionDate) === 4) {
-                    return 2;
-                }
-                if ($submittedDate->diffInDays($lastSubmissionDate) === 5) {
-                    return 2.5;
-                }
-                if ($submittedDate->diffInDays($lastSubmissionDate) > 5) {
-                    return 3;
-                }
+        if ($submittedDate->gt($lastSubmissionDate)) {
+            if ($submittedDate->diffInDays($lastSubmissionDate) === 1) {
+                return 0.5;
+            }
+            if ($submittedDate->diffInDays($lastSubmissionDate) === 2) {
+                return 1;
+            }
+            if ($submittedDate->diffInDays($lastSubmissionDate) === 3) {
+                return 1.5;
+            }
+            if ($submittedDate->diffInDays($lastSubmissionDate) === 4) {
+                return 2;
+            }
+            if ($submittedDate->diffInDays($lastSubmissionDate) === 5) {
+                return 2.5;
+            }
+            if ($submittedDate->diffInDays($lastSubmissionDate) > 5) {
+                return 3;
             }
         }
         return 0;
