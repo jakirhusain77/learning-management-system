@@ -133,11 +133,19 @@ class ResultController extends Controller
             }
 
             foreach ($request['scores'] as $score) {
-                $this->resultExerciseScoreRepo->updateScore(
-                    $result->id,
-                    $score['serial_number'],
-                    $score['obtain_marks']
-                );
+                if($score['obtain_marks'] == 101){
+                    $this->resultExerciseScoreRepo->updateScore(
+                        $result->id,
+                        $score['serial_number'],
+                        null
+                    );
+                } else{
+                    $this->resultExerciseScoreRepo->updateScore(
+                        $result->id,
+                        $score['serial_number'],
+                        $score['obtain_marks']
+                    );
+                }
             }
         }
         return apiResponse(
