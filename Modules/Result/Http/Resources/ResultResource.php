@@ -185,24 +185,26 @@ class ResultResource extends JsonResource
     ): float|int {
         $lastSubmissionDate = Carbon::make($lastSubmissionDate);
         $submittedDate = Carbon::make($submittedDate);
-        if ($submittedDate->gt($lastSubmissionDate)) {
-            if ($submittedDate->diffInDays($lastSubmissionDate) === 1) {
-                return 0.5;
-            }
-            if ($submittedDate->diffInDays($lastSubmissionDate) === 2) {
-                return 1;
-            }
-            if ($submittedDate->diffInDays($lastSubmissionDate) === 3) {
-                return 1.5;
-            }
-            if ($submittedDate->diffInDays($lastSubmissionDate) === 4) {
-                return 2;
-            }
-            if ($submittedDate->diffInDays($lastSubmissionDate) === 5) {
-                return 2.5;
-            }
-            if ($submittedDate->diffInDays($lastSubmissionDate) > 5) {
-                return 3;
+        if(!is_null($lastSubmissionDate) && !is_null($submittedDate)){
+            if ($submittedDate->gt($lastSubmissionDate)) {
+                if ($submittedDate->diffInDays($lastSubmissionDate) === 1) {
+                    return 0.5;
+                }
+                if ($submittedDate->diffInDays($lastSubmissionDate) === 2) {
+                    return 1;
+                }
+                if ($submittedDate->diffInDays($lastSubmissionDate) === 3) {
+                    return 1.5;
+                }
+                if ($submittedDate->diffInDays($lastSubmissionDate) === 4) {
+                    return 2;
+                }
+                if ($submittedDate->diffInDays($lastSubmissionDate) === 5) {
+                    return 2.5;
+                }
+                if ($submittedDate->diffInDays($lastSubmissionDate) > 5) {
+                    return 3;
+                }
             }
         }
         return 0;
