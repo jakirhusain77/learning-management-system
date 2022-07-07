@@ -111,73 +111,164 @@ class LiveDataMigrate extends Command
     {
         $this->displayMemoryUses('Starting Migration');
 
-//        // User Role
-//        $this->migrateUserRole();
-//
-//        //Country table Migration
-//        $this->countryMigration();
-//
-//        //Permissions table Migration
-//        $this->permissionsMigration();
-//
-//        //Assignment C S A T Form Reason Migration
-//        $this->assignmentCSATFormReasonMigration();
-//
-//        //Evaluator Csat Form Reason Migration
-//        $this->evaluatorCsatFormReasonMigration();
-//
-//        //Nps Form Reason Migration
-//        $this->npsFormReasonMigration();
-//
-//        // State table Migration
-//        $this->stateMigration();
-//
-//        // User table Migration
-//        $this->migrateUser();
-//
-//        //Course plan type table Migration
-//        $this->coursePlanTypeMigration();
-//
-//        //Migrate Course Category
-//        $this->courseCategoryMigrate();
-//
-//        // Course Category Criteria Migrate
-//        $this->courseCategoryCriteriaMigrate();
-//
-//        //Migrate Course Batches
-//        $this->batchMigrations();
-//
-//        //Migrate Courses
-//        $this->courseMigrations();
-//
-////        // Course Criteria Migrate
-////        $this->courseCriteriaMigrate();
-//
-//        // Course Faq Migrate
-//        $this->courseFaqMigrate();
-//
-//        $top = new TopicMigration();
-//        $top->migrate();
-//
-//        //Topics Doc Details Migrations
-//        $this->topicsDocDetailsMigrations();
-//
-//        $this->displayMemoryUses('After Topic Doc Details');
-//
-//        // Migrate Students
-//        $this->knowAboutLawsikhoQuestionMigrations();
-//
-//        // Migrate Students
-//        $this->enrollmentQuestionsMigrations();
-//
-//        // Enrollment Csv Log Migration
-//        $this->enrollmentCsvLogMigration();
-//
-//        //Migrate Packages
-//        $this->packageMigrations();
-//
-//        //Migrate Packages
-//        $this->packageCourseMappingMigrations();
+       // User Role
+       $this->migrateUserRole();
+
+       //Country table Migration
+       $this->countryMigration();
+
+       //Permissions table Migration
+       $this->permissionsMigration();
+
+       //Assignment C S A T Form Reason Migration
+       $this->assignmentCSATFormReasonMigration();
+
+       //Evaluator Csat Form Reason Migration
+       $this->evaluatorCsatFormReasonMigration();
+
+       //Nps Form Reason Migration
+       $this->npsFormReasonMigration();
+
+       // State table Migration
+       $this->stateMigration();
+
+       // User table Migration
+       $this->migrateUser();
+
+       //Course plan type table Migration
+       $this->coursePlanTypeMigration();
+
+       //Migrate Course Category
+       $this->courseCategoryMigrate();
+
+       // Course Category Criteria Migrate
+       $this->courseCategoryCriteriaMigrate();
+
+       //Migrate Course Batches
+       $this->batchMigrations();
+
+       //Migrate Courses
+       $this->courseMigrations();
+
+//        // Course Criteria Migrate
+//        $this->courseCriteriaMigrate();
+
+       // Course Faq Migrate
+       $this->courseFaqMigrate();
+
+       $top = new TopicMigration();
+       $top->migrate();
+
+       //Topics Doc Details Migrations
+       $this->topicsDocDetailsMigrations();
+
+       $this->displayMemoryUses('After Topic Doc Details');
+
+       // Migrate Students
+       $this->knowAboutLawsikhoQuestionMigrations();
+
+       // Migrate Students
+       $this->enrollmentQuestionsMigrations();
+
+       // Enrollment Csv Log Migration
+       $this->enrollmentCsvLogMigration();
+
+       //Migrate Packages
+       $this->packageMigrations();
+
+       //Migrate Packages
+       $this->packageCourseMappingMigrations();
+
+        // Migrate Assignment Library
+        $this->assignmentLibraryMigrations();
+
+        // Migrate Students
+        $this->studentMigrations();
+        //Books Migrations
+        $this->booksMigrations();
+
+        // Internal Notes History Migrations
+        $this->internalNotesHistoryMigrations();
+        //Course Book Migrations
+        $this->courseBookMigrations();
+
+        // Student Internal Notes Migrations
+        $this->studentInternalNotesMigrations();
+
+        // Migrate Students
+        $this->enrollmentFormMigrations();
+
+        // Migrate Projects
+        $this->projectsMigrations();
+
+        // Migrate Projects Categories
+        $this->projectCategoriesMigrations();
+
+        // Migrate Projects Categories
+        $this->projectTaskStudentFilesMigrations();
+
+        // Migrate Notifications Categories
+        $this->notificationCategoriesMigrations();
+
+        // Migrate Notifications Channels
+        $this->notificationChannelsMigrations();
+
+        // Migrate Notifications Tags
+        $this->notificationTagsMigrations();
+
+        // Migrate Notifications
+        $this->notificationsMigrations();
+
+        // Migrate Notifications Tags Mapping
+        $this->notificationTagsMappingMigrations();
+
+        // Migrate Notifications Comments
+        $this->notificationCommentsMigrations();
+
+        // Migrate Notifications Channels
+        $this->notificationChannelsMappingMigrations();
+
+        // Notification Batch Migration
+        $this->notificationBatchMigration();
+
+        // Notification Package Migration
+        $this->notificationPackageMigration();
+
+        // Notification Package Migration
+        $this->notificationCourseMigration();
+
+        // Migrate Classes
+        $this->classesMigrations();
+
+        // Migrate Classes Hosts
+        $this->classHostsMigrations();
+
+        // Class Experts Migrations
+        $this->classExpertsMigrations();
+
+        // Class Occurrence Date Migrations
+        $this->classOccurrenceDateMigrations();
+
+        // Migrate Classes CSAT Form
+        $this->classCSATFormMigrations();
+
+        // Migrate Classes CSAT Form Reasons
+        $this->classCSATFormReasonMigrations();
+
+        // Migrate Classes CSAT Form Reasons Mapping
+        $this->classCsatFormReasonMappingMigrations();
+
+        // Migrate Classes Course Mapping
+        $this->classCourseMappingMigrations();
+
+        // Migrate Classes Batch Mapping
+        $this->classBatchMappingMigrations();
+
+        // Migrate Classes Topic Mapping
+        $this->classTopicAndTypeMappingMigrations();
+
+        // Class Packages Migrations
+        $this->classPackagesMigrations();
 
 
         //Books Migrations
@@ -583,8 +674,8 @@ class LiveDataMigrate extends Command
             ),
             'created_by' => 1,
             'updated_by' => 1,
-            'created_at' => $this->added_date,
-            'updated_at' => $this->modified_date
+            'created_at' => $course->added_date,
+            'updated_at' => $course->modified_date
         ]);
     }
 
