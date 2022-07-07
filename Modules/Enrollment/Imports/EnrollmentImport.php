@@ -121,20 +121,20 @@ class EnrollmentImport implements
             ->where('course_id',$row['course'])
             ->where('batch_id',$row['batch'])
             ->first();
-
-        $createUserResponse = $this->createUser([
-            'username' => $enrollment->student->email,
-            'name' => $enrollment->student->full_name,
-            'email' => $enrollment->student->email,
-            'role' => 'app-user',
-            'password' => 'lsmentoradmin'
-        ]);
-        $kanboardId = $createUserResponse->json('result');
-        $enrollment->student->update([
-            'kanboard_id' => $kanboardId
-        ]);
-        $addUser=$this->addGroupMember($project->kan_group_id, $kanboardId);
-
+        if($project){
+            $createUserResponse = $this->createUser([
+                'username' => $enrollment->student->email,
+                'name' => $enrollment->student->full_name,
+                'email' => $enrollment->student->email,
+                'role' => 'app-user',
+                'password' => 'lsmentoradmin'
+            ]);
+            $kanboardId = $createUserResponse->json('result');
+            $enrollment->student->update([
+                'kanboard_id' => $kanboardId
+            ]);
+            $addUser=$this->addGroupMember($project->kan_group_id, $kanboardId);
+        }
         // sending the mail
         Mail::to($student->email)->queue(
             new EnrollmentCreated($enrollment->fresh())
