@@ -134,30 +134,29 @@ class EnrollmentRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('enrollment_type')) &&
-                    request('enrollment_type') ===
-                        Enrollment::NORMAL_ENROLLMENT,
+                    request('enrollment_type') == Enrollment::NORMAL_ENROLLMENT,
                 fn(Builder $builder) => $builder
                     ->whereNull('package_id')
                     ->whereNull('bootcamp_id')
-                    ->where('bootcamp_name', null)
+                    ->whereNull('bootcamp_name')
             )
             ->when(
                 !is_null(request('enrollment_type')) &&
-                    request('enrollment_type') ===
+                    request('enrollment_type') ==
                         Enrollment::PACKAGE_ENROLLMENT,
                 fn(Builder $builder) => $builder
-                    ->where('package_id', '!=', null)
-                    ->where('bootcamp_id', null)
-                    ->where('bootcamp_name', null)
+                    ->whereNotNull('package_id')
+                    ->whereNull('bootcamp_id')
+                    ->whereNull('bootcamp_name')
             )
             ->when(
                 !is_null(request('enrollment_type')) &&
                     request('enrollment_type') ==
                         Enrollment::BOOTCAMP_ENROLLMENT,
                 fn(Builder $builder) => $builder
-                    ->where('package_id', null)
-                    ->where('bootcamp_id', '!=', null)
-                    ->where('bootcamp_name', '!=', null)
+                    ->whereNull('package_id')
+                    ->whereNotNull('bootcamp_id')
+                    ->whereNotNull('bootcamp_name')
             )
             ->when(
                 !is_null(request('search')),

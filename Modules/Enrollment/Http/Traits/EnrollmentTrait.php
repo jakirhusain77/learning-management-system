@@ -5,6 +5,7 @@ namespace Modules\Enrollment\Http\Traits;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
@@ -235,6 +236,10 @@ trait EnrollmentTrait
 
         $is_passing_condition_added = $pass_criteria !== 'null' ? 1 : null;
 
+        // get course_expiry_date
+        $duration_days_count = Course::where('id', $request['course_id'])->first();
+        $expiry_date = Carbon::now()->addDays($duration_days_count->duration_days);
+
         if ($request->has('batch_id')) {
             $enrollment = $this->enrollmentRepo->create([
                 'course_id' => $request['course_id'],
@@ -247,6 +252,7 @@ trait EnrollmentTrait
                 'student_id' => $student->id,
                 'status' => Enrollment::ACTIVE,
                 'is_certified' => Enrollment::NOT_CERTIFIED,
+                'course_expiry_date' => $expiry_date,
                 'created_by' => $request['created_by'] ?? null
             ]);
             $this->enrollmentRepo->update($enrollment->id, [
@@ -289,6 +295,8 @@ trait EnrollmentTrait
             'student_id' => $student->id,
             'status' => Enrollment::ACTIVE,
             'is_certified' => Enrollment::NOT_CERTIFIED,
+            'course_expiry_date' => $expiry_date,
+
             'created_by' => $request['created_by'] ?? null
         ]);
     }

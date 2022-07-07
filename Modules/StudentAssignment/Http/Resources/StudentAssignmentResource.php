@@ -62,7 +62,7 @@ class StudentAssignmentResource extends JsonResource
     private function get_enrollment_type($enrollment)
     {
         if($enrollment->bootcamp_id == null && $enrollment->bootcamp_name == null && $enrollment->package_id == null){
-            return 'Regular';
+            return 'Standard';
         }
         if($enrollment->bootcamp_id == null && $enrollment->bootcamp_name == null){
             return 'Package';

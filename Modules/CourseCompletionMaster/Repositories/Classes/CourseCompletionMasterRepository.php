@@ -85,7 +85,7 @@ class CourseCompletionMasterRepository extends BaseRepository implements
             ->when(
                 !is_null(request('enrollment_code')),
                 fn(Builder $builder) => $builder->whereIn(
-                    'enrollment_code',
+                    'id',
                     request('enrollment_code')
                 )
             )

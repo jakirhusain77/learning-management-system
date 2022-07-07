@@ -22,13 +22,13 @@ class ResultExerciseScoreRepository extends BaseRepository implements
     /**
      * @param int $result_id
      * @param int $serial_number
-     * @param int $obtain_marks
+     * @param int|null $obtain_marks
      * @return int
      */
     public function updateScore(
         int $result_id,
         int $serial_number,
-        int $obtain_marks
+        int|null $obtain_marks
     ): int {
         return $this->model
             ->query()
