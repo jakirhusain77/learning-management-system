@@ -137,7 +137,7 @@ class ResultResource extends JsonResource
                 date('Y-m-d', strtotime($submitted_date . '+7 days'))
             );
 
-            if ($mail_notification_sent_date > $dueDate) {
+            if (strtotime($mail_notification_sent_date) > $dueDate) {
                 $diff =
                     (strtotime($mail_notification_sent_date) - $dueDate) /
                     86400;

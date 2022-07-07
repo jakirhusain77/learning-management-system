@@ -33,10 +33,12 @@ class EnrollmentResource extends JsonResource
                     'batch_id',
                     'package_id',
                     'created_by',
-                    'reference_package'
+                    'reference_package',
+                    'course_expiry_date'
                 ])
             ),
             'created_at' => date('Y-m-d H:i:s', strtotime($this->created_at)),
+            'course_expiry_date' => date('Y-m-d H:i:s', strtotime($this->course_expiry_date)),
             'course' => $this->course->only('id', 'course_name'),
             'package' => $this->package?->only('id', 'name'),
             'type' => $this->package ? 'Package' : 'Standard',
