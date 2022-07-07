@@ -103,14 +103,15 @@ class StudentAssignmentImport implements
                 }
 
                 $this->process($enrollment, $topic, $row);
+            } else{
+                // If we didn't find a topic then
+                $topic = $this->topicRepo->create([
+                    'title' => $row['topic'],
+                    'created_by' => $this->authId
+                ]);
+                $this->process($enrollment, $topic, $row);
             }
 
-            // If we didn't find a topic then
-            $topic = $this->topicRepo->create([
-                'title' => $row['topic'],
-                'created_by' => $this->authId
-            ]);
-            $this->process($enrollment, $topic, $row);
         }
     }
 
