@@ -19,6 +19,8 @@ use Modules\Enrollment\Emails\EnrollmentCreated;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Http\Traits\EnrollmentTrait;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
+use Modules\ProjectManagement\Entities\Project;
+use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\Student\Entities\Student;
 use Modules\Student\Http\Controllers\StudentController;
 use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
@@ -30,7 +32,7 @@ class EnrollmentImport implements
     SkipsOnError,
     SkipsOnFailure
 {
-    use Importable, SkipsErrors, SkipsFailures, EnrollmentTrait;
+    use Importable, SkipsErrors, SkipsFailures, EnrollmentTrait, kanboardTrait;
 
     private StudentRepositoryInterface $studentRepository;
     private EnrollmentRepositoryInterface $enrollmentRepo;
@@ -114,6 +116,25 @@ class EnrollmentImport implements
             )
         ]);
 
+        //Adding new enrolled student in project group
+        $project = Project::query()
+            ->where('course_id',$row['course'])
+            ->where('batch_id',$row['batch'])
+            ->first();
+        if($project){
+            $createUserResponse = $this->createUser([
+                'username' => $enrollment->student->email,
+                'name' => $enrollment->student->full_name,
+                'email' => $enrollment->student->email,
+                'role' => 'app-user',
+                'password' => 'lsmentoradmin'
+            ]);
+            $kanboardId = $createUserResponse->json('result');
+            $enrollment->student->update([
+                'kanboard_id' => $kanboardId
+            ]);
+            $addUser=$this->addGroupMember($project->kan_group_id, $kanboardId);
+        }
         // sending the mail
         Mail::to($student->email)->queue(
             new EnrollmentCreated($enrollment->fresh())
