@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use JsonSerializable;
+use Modules\Assignment\Entities\Assignment;
 use Modules\CourseCompletionMaster\Http\Controllers\CourseCompletionMasterController;
 
 class StudentEnrollmentShowResource extends JsonResource
@@ -52,27 +53,32 @@ class StudentEnrollmentShowResource extends JsonResource
             'creator' => $this->creator?->only('id', 'first_name', 'last_name'),
 
             'mcq_valid' => $this->mcqValid($this->passing_criteria) ?? 'N',
-            'total_exercise' =>
-                app(
-                    CourseCompletionMasterController::class
-                )->getWrittenDoneByStudent($this->student->id, $this->id) +
-                app(
-                    CourseCompletionMasterController::class
-                )->getSubjectiDoneByStudent($this->student->id, $this->id),
+            'total_exercise' => $this->totalExcercise($this->studentAssignments),
+                // app(
+                //     CourseCompletionMasterController::class
+                // )->getWrittenDoneByStudent($this->student->id, $this->id) +
+                // app(
+                //     CourseCompletionMasterController::class
+                // )->getSubjectiDoneByStudent($this->student->id, $this->id),
 
             // 'written_done_by_student' => app(
             //     CourseCompletionMasterController::class
             // )->getWrittenDoneByStudent($this->student->id, $this->id),
+
             'written_done_by_student' => $this->totalWittenExercisesCompleted($this->student_id, $this->id,$this->bootcamp_id),
             'subjective_done_by_student' => app(
                 CourseCompletionMasterController::class
             )->getSubjectiDoneByStudent($this->student->id, $this->id),
+            // 'written_out_of' =>
+            //     $this->writtenOutOf($this->passing_criteria) ?? 0,
             'written_out_of' =>
-                $this->writtenOutOf($this->passing_criteria) ?? 0,
+                $this->totalWrittenExcercise($this->studentAssignments) ?? 0,
             'written_pass_percent' =>
                 $this->PassPercent($this->passing_criteria) ?? 0,
+            // 'subjective_out_of' =>
+            //     $this->subjectiveOutOf($this->passing_criteria) ?? 0,
             'subjective_out_of' =>
-                $this->subjectiveOutOf($this->passing_criteria) ?? 0,
+                $this->totalSubjectiveExcercise($this->studentAssignments) ?? 0,
             'subjective_pass_percent' =>
                 $this->PassPercent($this->passing_criteria) ?? 0,
             'submission_percentage' => $this->submissionPercentage(
@@ -83,6 +89,47 @@ class StudentEnrollmentShowResource extends JsonResource
             'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];
     }
+
+    private function totalSubjectiveExcercise($studentAssignments)
+    {
+        $data = 0;
+        foreach($studentAssignments as $val){
+            $fetch = Assignment::query()
+                ->where('id',$val['assignment_id'])
+                ->where('assignment_type', Assignment::TYPE_SUBJECTIVE)
+                ->count();
+            if($fetch){
+                $data += $val['number_of_exercises'];
+            }
+        }       
+        return $data;
+    }
+
+    private function totalExcercise($studentAssignments)
+    {
+        $data = 0;
+        foreach($studentAssignments as $val){            
+                $data += $val['number_of_exercises'];
+        }      
+        return $data;
+    }
+
+    private function totalWrittenExcercise($studentAssignments)
+    {
+        $data = 0;
+        foreach($studentAssignments as $val){
+            $fetch = Assignment::query()
+                ->where('id',$val['assignment_id'])
+                ->where('assignment_type', Assignment::TYPE_WRITTEN)
+                ->count();
+            if($fetch){
+                $data += $val['number_of_exercises'];
+            }
+        }       
+
+        return $data;
+    }
+
 
     private function totalWittenExercisesCompleted($student_id, $enrollment_id, $bootcamp_id)
     {
