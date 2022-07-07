@@ -19,6 +19,8 @@ use Maatwebsite\Excel\Concerns\WithChunkReading;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
+use Modules\AssignmentSendingLog\Entities\AssignmentLog;
+use Modules\AssignmentSendingLog\Entities\AssignmentLogMapping;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\StudentAssignment\Emails\StudentAssignmentCreated;
@@ -96,28 +98,90 @@ class StudentAssignmentImport implements
 
             // If we found a topic then
             if ($topic = $this->topicRepo->find('title', $row['topic'])) {
+                /** checking If same topic assignment Already exists for specific enrollment */
 
                 $checkEnrollmentTopic = $this->studentAssignmentRepo->checkEnrollmentTopic($enrollment->id,$topic->id);
                 if($checkEnrollmentTopic){
+                    $assignmentLog = new AssignmentLog();
+                    $assignmentLog->process_id = time();
+                    $assignmentLog->assignment_type = 'N';
+                    $assignmentLog->server_request = json_encode($_SERVER);
+                    $assignmentLog->created_by = auth()->user()->id;
+                    $assignmentLog->created_at = date('Y-m-d H:i:s');
+                    $assignmentLog->save();
+
+                    $assignmentLogMapping = new AssignmentLogMapping();
+                    $assignmentLogMapping->assignment_log_id = $assignmentLog->id;
+                    $assignmentLogMapping->enrollment_id = $enrollment->id;
+                    $assignmentLogMapping->student_name = $enrollment->student->full_name;
+                    $assignmentLogMapping->student_email = $enrollment->student->email;
+                    $assignmentLogMapping->student_id = $enrollment->student_id;
+                    $assignmentLogMapping->sent_status = AssignmentLog::NOT_SENT;
+                    $assignmentLogMapping->created_at =  date('Y-m-d H:i:s');
+                    $assignmentLogMapping->save();    
+
                     continue;
                 }
 
-                $this->process($enrollment, $topic, $row);
+                $assignmentLog = new AssignmentLog();
+                $assignmentLog->process_id = time();
+                $assignmentLog->assignment_type = 'N';
+                $assignmentLog->server_request = json_encode($_SERVER);
+                $assignmentLog->created_by = auth()->user()->id;
+                $assignmentLog->created_at = date('Y-m-d H:i:s');
+                $assignmentLog->save();
+
+                $assignment = $this->process($enrollment, $topic, $row);
+
+                $assignmentLogMapping = new AssignmentLogMapping();
+                $assignmentLogMapping->assignment_log_id = $assignmentLog->id;
+                $assignmentLogMapping->enrollment_id = $enrollment->id;
+                $assignmentLogMapping->assignment_id = $assignment['assignment_id'];
+                $assignmentLogMapping->student_name = $enrollment->student->full_name;
+                $assignmentLogMapping->student_email = $enrollment->student->email;
+                $assignmentLogMapping->student_id = $enrollment->student_id;
+                $assignmentLogMapping->assignment_code = $assignment['assignment_code'];
+                $assignmentLogMapping->assignment_type = $assignment['assignment_type'];
+                $assignmentLogMapping->sent_status = AssignmentLog::SENT;
+                $assignmentLogMapping->created_at =  date('Y-m-d H:i:s');
+                $assignmentLogMapping->save();
             } else{
                 // If we didn't find a topic then
                 $topic = $this->topicRepo->create([
                     'title' => $row['topic'],
                     'created_by' => $this->authId
                 ]);
-                $this->process($enrollment, $topic, $row);
+
+                $assignmentLog = new AssignmentLog();
+                $assignmentLog->process_id = time();
+                $assignmentLog->assignment_type = 'N';
+                $assignmentLog->server_request = json_encode($_SERVER);
+                $assignmentLog->created_by = auth()->user()->id;
+                $assignmentLog->created_at = date('Y-m-d H:i:s');
+                $assignmentLog->save();
+
+                $assignment = $this->process($enrollment, $topic, $row);
+
+                $assignmentLogMapping = new AssignmentLogMapping();
+                $assignmentLogMapping->assignment_log_id = $assignmentLog->id;
+                $assignmentLogMapping->enrollment_id = $enrollment->id;
+                $assignmentLogMapping->assignment_id = $assignment['assignment_id'];
+                $assignmentLogMapping->student_name = $enrollment->student->full_name;
+                $assignmentLogMapping->student_email = $enrollment->student->email;
+                $assignmentLogMapping->student_id = $enrollment->student_id;
+                $assignmentLogMapping->assignment_code = $assignment['assignment_code'];
+                $assignmentLogMapping->assignment_type = $assignment['assignment_type'];
+                $assignmentLogMapping->sent_status = AssignmentLog::SENT;
+                $assignmentLogMapping->created_at =  date('Y-m-d H:i:s');
+                $assignmentLogMapping->save();
             }
 
         }
     }
 
-    private function process($enrollment, $topic, $row): void
+    private function process($enrollment, $topic, $row): array
     {
-        DB::transaction(function () use ($enrollment, $topic, $row) {
+        return DB::transaction(function () use ($enrollment, $topic, $row) {
             $assignment = $this->assignmentRepo->create([
                 'course_id' => $enrollment->course_id,
                 'assignment_code' => 'AL-' . $enrollment->course_id,
@@ -155,6 +219,13 @@ class StudentAssignmentImport implements
             Mail::to($studentAssignment->enrollment->student->email)->queue(
                 new StudentAssignmentCreated($studentAssignment)
             );
+
+            return [
+                'assignment_id' => $assignment->id,
+                'assignment_code' => 'AL-' . $enrollment->course_id,
+                'assignment_type' => $row['type'],
+            ];
+
         });
     }
 
