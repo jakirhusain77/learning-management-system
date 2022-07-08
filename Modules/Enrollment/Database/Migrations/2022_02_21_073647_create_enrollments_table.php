@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
+use Modules\Enrollment\Entities\Enrollment;
 
 class CreateEnrollmentsTable extends Migration
 {
@@ -29,6 +30,10 @@ class CreateEnrollmentsTable extends Migration
                 ->constrained('course_batches', 'id')
                 ->cascadeOnDelete();
             $table->integer('status');
+            $table
+                ->string('batch_assigning_eligibility')
+                ->default(Enrollment::ELIGIBLE);
+            $table->string('type')->nullable();
             $table->integer('bootcamp_id')->nullable();
             $table->string('bootcamp_name')->nullable();
             $table->boolean('course_activated')->nullable();
@@ -64,7 +69,7 @@ class CreateEnrollmentsTable extends Migration
             $table->json('passing_criteria')->nullable();
             $table->boolean('is_passing_condition_added')->nullable();
             $table->boolean('request_for_certificate')->nullable();
-            $table->decimal('current_percent', 5, 2)->default(0.00);
+            $table->decimal('current_percent', 5, 2)->default(0.0);
             $table->decimal('subjective_passing_percent', 5, 2)->nullable();
             $table->decimal('written_passing_percent', 5, 2)->nullable();
             $table->boolean('completed')->nullable();
