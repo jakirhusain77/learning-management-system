@@ -35,6 +35,8 @@ class Enrollment extends Model
     public const NORMAL_ENROLLMENT = 1;
     public const PACKAGE_ENROLLMENT = 2;
     public const BOOTCAMP_ENROLLMENT = 3;
+    public const ELIGIBLE = 'Eligible';
+    public const NOT_ELIGIBLE = 'Not Eligible';
 
     protected static function newFactory()
     {
