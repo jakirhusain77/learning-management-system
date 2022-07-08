@@ -220,7 +220,7 @@ class CourseRepository extends BaseRepository implements
             )
             ->with([
                 'assignments' => function ($query) {
-                    return $query->select(['id'])->groupBy('topic_id');
+                    return $query->groupBy('topic_id');
                 }
             ])
             ->paginate(15);
