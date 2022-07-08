@@ -30,9 +30,13 @@ use Modules\Enrollment\Imports\EnrollmentImport;
 use Modules\Enrollment\Jobs\NotifyUserEnrollmentBooksCsvCompleted;
 use Modules\Enrollment\Notifications\EnrollmentBookCsvExportingCompleted;
 use Modules\Enrollment\Notifications\EnrollmentBookCsvExportingStarted;
+use Modules\ProjectManagement\Entities\Project;
+use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 
 trait EnrollmentTrait
 {
+    use kanboardTrait;
+
     public function make_passing_criteria($course_id)
     {
         $course = Course::find($course_id);
@@ -259,6 +263,26 @@ trait EnrollmentTrait
                     $request['batch_id']
                 )
             ]);
+        //Adding new enrolled student in project group
+            $project = Project::query()
+                ->where('course_id',$request->course_id)
+                ->where('batch_id',$request->batch_id)
+                ->first();
+            if($project){
+                $createUserResponse = $this->createUser([
+                    'username' => $enrollment->student->email,
+                    'name' => $enrollment->student->full_name,
+                    'email' => $enrollment->student->email,
+                    'role' => 'app-user',
+                    'password' => 'lsmentoradmin'
+                ]);
+                $kanboardId = $createUserResponse->json('result');
+                $enrollment->student->update([
+                    'kanboard_id' => $kanboardId
+                ]);
+                $addUser=$this->addGroupMember($project->kan_group_id, $kanboardId);
+            }
+            
             return $enrollment;
         }
         return $this->enrollmentRepo->create([
