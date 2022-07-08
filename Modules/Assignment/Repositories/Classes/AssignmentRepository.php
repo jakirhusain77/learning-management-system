@@ -56,6 +56,7 @@ class AssignmentRepository extends BaseRepository implements
                 })
             )
             ->where('course_id', request('course_id'))
+            ->groupBy('topic_id')
             ->latest();
     }
 
