@@ -20,10 +20,10 @@ class courseIndexForAssignmentLibraryResource extends JsonResource
                     'id',
                     'course_name',
                     'duration_days',
-                    'assignments_count',
                     'status'
                 ])
-            )
+            ),
+            'assignments_count' => count($this->assignments)
         ];
     }
 }
