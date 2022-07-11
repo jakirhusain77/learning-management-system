@@ -270,18 +270,22 @@ trait EnrollmentTrait
                 ->where('batch_id',$request->batch_id)
                 ->first();
             if($project){
-                $createUserResponse = $this->createUser([
-                    'username' => $enrollment->student->email,
-                    'name' => $enrollment->student->full_name,
-                    'email' => $enrollment->student->email,
-                    'role' => 'app-user',
-                    'password' => 'lsmentoradmin'
-                ]);
-                $kanboardId = $createUserResponse->json('result');
-                $enrollment->student->update([
-                    'kanboard_id' => $kanboardId
-                ]);
-                $addUser=$this->addGroupMember($project->kan_group_id, $kanboardId);
+                if (is_null($enrollment->student->kanboard_id)) {
+                    $createUserResponse = $this->createUser([
+                        'username' => $enrollment->student->email,
+                        'name' => $enrollment->student->full_name,
+                        'email' => $enrollment->student->email,
+                        'role' => 'app-user',
+                        'password' => 'lsmentoradmin'
+                    ]);
+                    $kanboardId = $createUserResponse->json('result');
+                    $enrollment->student->update([
+                        'kanboard_id' => $kanboardId
+                    ]);
+                    $addUser=$this->addGroupMember($project->kan_group_id, $kanboardId);
+                } else {
+                    $this->addGroupMember($project->kan_group_id, $enrollment->student->kanboard_id);
+                }
             }
             
             return $enrollment;
