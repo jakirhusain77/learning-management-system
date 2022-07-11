@@ -252,7 +252,15 @@ trait StudentTrait
                 ->where('package_id', $package->id)
                 ->whereNull('bootcamp_id')
                 ->whereNull('bootcamp_name')
-                ->whereNull('batch_id')
+                ->when(
+                    !is_null(request('with_batch')) && request('with_batch') == 1,
+                    fn(Builder $builder) => $builder->whereNotNull('batch_id')
+                )
+                ->when(
+                    is_null(request('with_batch')) || request('with_batch') == 0,
+                    fn(Builder $builder) => $builder->whereNull('batch_id')
+                )
+                // ->whereNull('batch_id')
                 ->paginate(15)
         )->additional([
             'meta' => $this->package_meta($package)
