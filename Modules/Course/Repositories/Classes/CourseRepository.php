@@ -218,8 +218,14 @@ class CourseRepository extends BaseRepository implements
                     '%' . request('search') . '%'
                 )
             )
-            ->withCount(['assignments'])
-            ->paginate(15);
+            ->with([
+                'assignments' => function ($query) {
+                    return $query
+                        ->select('topic_id', 'course_id')
+                        ->groupBy('topic_id');
+                }
+            ])
+            ->paginate(15, ['id', 'status', 'course_name', 'duration_days']);
     }
 
     /**

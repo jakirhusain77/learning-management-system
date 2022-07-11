@@ -28,6 +28,7 @@ use Modules\Enrollment\Http\Requests\StoreEnrollmentRequest;
 use Modules\Enrollment\Http\Requests\StorePackageEnrollmentRequest;
 use Modules\Enrollment\Imports\EnrollmentImport;
 use Modules\Enrollment\Jobs\NotifyUserEnrollmentBooksCsvCompleted;
+use Modules\Enrollment\Jobs\PackageEnrollmentStudentAssignments;
 use Modules\Enrollment\Notifications\EnrollmentBookCsvExportingCompleted;
 use Modules\Enrollment\Notifications\EnrollmentBookCsvExportingStarted;
 use Modules\ProjectManagement\Entities\Project;
@@ -616,6 +617,8 @@ trait EnrollmentTrait
                 $enrollment->id
             )
         ]);
+
+        PackageEnrollmentStudentAssignments::dispatch($enrollment, auth()->user());
 
         Mail::to($enrollment->fresh()->student->email)->queue(
             new PackageEnrollmentCreated($enrollment->fresh())

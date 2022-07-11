@@ -62,7 +62,7 @@ class MigrateLiveEnrollmentsData extends Command
         DB::disableQueryLog();
         DB::connection('staging')->disableQueryLog();
 
-        //        $this->localDBClean();
+        $this->localDBClean();
         $this->enrollmentsMigrations();
 
         return 0;
@@ -557,7 +557,10 @@ class MigrateLiveEnrollmentsData extends Command
             'status' => $this->checkResultStatus($result->mail_notification),
             'plagiarism_result' => $result->pagreq_in_per,
             'plagiarism_result_file' => $result->prag_ref_file,
-            'submitted_date' => $result->submitted_date,
+            'submitted_date' => $this->checkResultSubmittedData(
+                $result->submitted_date,
+                $result->added_date
+            ),
             'evaluation_date' => Carbon::make(
                 $result->submitted_date
             )?->addDays(7),
@@ -613,5 +616,13 @@ class MigrateLiveEnrollmentsData extends Command
         }
 
         return Result::EMAIL_NOT_SENT;
+    }
+
+    private function checkResultSubmittedData($submitted_date, $added_date)
+    {
+        if (!is_null($submitted_date)) {
+            return $submitted_date;
+        }
+        return $added_date;
     }
 }
