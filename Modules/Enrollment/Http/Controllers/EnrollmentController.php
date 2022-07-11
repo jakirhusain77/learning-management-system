@@ -21,6 +21,7 @@ use Modules\Package\Repositories\Interfaces\PackageCourseMappingRepositoryInterf
 use Modules\Student\Entities\Student;
 use Modules\Student\Http\Controllers\StudentController;
 use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
+use PhpParser\Node\Stmt\Return_;
 use Throwable;
 
 class EnrollmentController extends Controller
@@ -38,10 +39,12 @@ class EnrollmentController extends Controller
     }
 
     /**
-     * @return AnonymousResourceCollection
+     * @return mixed
      */
-    public function index(): AnonymousResourceCollection
+    public function index(): mixed
     {
+        return 55;
+
         return EnrollmentResource::collection(
             $this->enrollmentRepo->allWithSearch()
         )->additional([
