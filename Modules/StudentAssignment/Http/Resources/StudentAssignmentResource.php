@@ -49,7 +49,7 @@ class StudentAssignmentResource extends JsonResource
             'plagreq' => ($this->assignment->plagiarism) ? 'Y' : 'N',
             'rating_id' => $this->getReason($this->id,$this->enrollment->student_id),
 
-            // 'enrollment' => EnrollmentResource::make($this->enrollment),
+            'enrollment' => EnrollmentResource::make($this->enrollment),
             // 'assignment' => AssignmentResource::make($this->assignment),
 
             'enrollment_type' => $this->get_enrollment_type($this->enrollment),
