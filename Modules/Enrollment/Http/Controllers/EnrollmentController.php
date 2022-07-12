@@ -38,10 +38,11 @@ class EnrollmentController extends Controller
     }
 
     /**
-     * @return AnonymousResourceCollection
+     * @return mixed
      */
-    public function index(): AnonymousResourceCollection
+    public function index(): mixed
     {
+        // return $this->enrollmentRepo->allWithSearch();
         return EnrollmentResource::collection(
             $this->enrollmentRepo->allWithSearch()
         )->additional([

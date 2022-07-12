@@ -52,35 +52,43 @@ class EnrollmentResource extends JsonResource
                 'email',
                 'phone'
             ),
-            // 'creator' => $this->creator->only('id', 'first_name', 'last_name'),
-            // 'total_exercises' => $this->course->assignments->count(),
+            // // 'creator' => $this->creator->only('id', 'first_name', 'last_name'),
+            // // 'total_exercises' => $this->course->assignments->count(),
 
-            'total_exercises' => $this->totalExcercise(
-                $this->studentAssignments
-            ),
+            /** static data */
+            'total_exercises' => 20,
+            'witten_exercises' =>10,
+            'subjective_exercises' =>10,
+            'witten_exercises_completed' =>5,
+            'subjective_exercises_completed' =>5,
+            /** static data */
 
-            'witten_exercises' => $this->writtenExcercise(
-                $this->studentAssignments
-            ),
-            'subjective_exercises' => $this->subjectiveExcercise(
-                $this->studentAssignments
-            ),
+            // 'total_exercises' => $this->totalExcercise(
+            //     $this->studentAssignments
+            // ),
 
-            // 'subjective_exercises' => $this->studentAssignments->assignments
-            //     ->where('assignment_type', '=', Assignment::TYPE_SUBJECTIVE)
-            //     ->count(),
-            // 'witten_exercises_completed' => 0,
-            // 'subjective_exercises_completed' => 0,
+            // 'witten_exercises' => $this->writtenExcercise(
+            //     $this->studentAssignments
+            // ),
+            // 'subjective_exercises' => $this->subjectiveExcercise(
+            //     $this->studentAssignments
+            // ),
 
-            'witten_exercises_completed' => $this->totalWittenExercisesCompleted(
-                $this->student_id,
-                $this->id,
-                $this->bootcamp_id
-            ),
+            // // 'subjective_exercises' => $this->studentAssignments->assignments
+            // //     ->where('assignment_type', '=', Assignment::TYPE_SUBJECTIVE)
+            // //     ->count(),
+            // // 'witten_exercises_completed' => 0,
+            // // 'subjective_exercises_completed' => 0,
 
-            'subjective_exercises_completed' => app(
-                CourseCompletionMasterController::class
-            )->getSubjectiDoneByStudent($this->student->id, $this->id),
+            // 'witten_exercises_completed' => $this->totalWittenExercisesCompleted(
+            //     $this->student_id,
+            //     $this->id,
+            //     $this->bootcamp_id
+            // ),
+
+            // 'subjective_exercises_completed' => app(
+            //     CourseCompletionMasterController::class
+            // )->getSubjectiDoneByStudent($this->student->id, $this->id),
             'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];
     }
