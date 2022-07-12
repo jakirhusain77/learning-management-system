@@ -53,32 +53,46 @@ class StudentEnrollmentShowResource extends JsonResource
             'creator' => $this->creator?->only('id', 'first_name', 'last_name'),
 
             'mcq_valid' => $this->mcqValid($this->passing_criteria) ?? 'N',
-            'total_exercise' => $this->totalExcercise($this->studentAssignments),
-                // app(
-                //     CourseCompletionMasterController::class
-                // )->getWrittenDoneByStudent($this->student->id, $this->id) +
-                // app(
-                //     CourseCompletionMasterController::class
-                // )->getSubjectiDoneByStudent($this->student->id, $this->id),
 
-            // 'written_done_by_student' => app(
+            // 'total_exercise' => $this->totalExcercise($this->studentAssignments),
+            // 'written_done_by_student' => $this->totalWittenExercisesCompleted($this->student_id, $this->id,$this->bootcamp_id),
+            // 'subjective_done_by_student' => app(
             //     CourseCompletionMasterController::class
-            // )->getWrittenDoneByStudent($this->student->id, $this->id),
-
-            'written_done_by_student' => $this->totalWittenExercisesCompleted($this->student_id, $this->id,$this->bootcamp_id),
-            'subjective_done_by_student' => app(
-                CourseCompletionMasterController::class
-            )->getSubjectiDoneByStudent($this->student->id, $this->id),
+            // )->getSubjectiDoneByStudent($this->student->id, $this->id),
             // 'written_out_of' =>
-            //     $this->writtenOutOf($this->passing_criteria) ?? 0,
-            'written_out_of' =>
-                $this->totalWrittenExcercise($this->studentAssignments) ?? 0,
+            //     $this->totalWrittenExcercise($this->studentAssignments) ?? 0,
+            // 'subjective_out_of' =>
+            //     $this->totalSubjectiveExcercise($this->studentAssignments) ?? 0,
+
+            /** Static Data */
+            'total_exercise' => 20,
+            'written_done_by_student' => 5,
+            'subjective_done_by_student' => 5,
+            'written_out_of' =>10,
+            'subjective_out_of' =>10,
+
+
+
+            // // app(
+            // //     CourseCompletionMasterController::class
+            // // )->getWrittenDoneByStudent($this->student->id, $this->id) +
+            // // app(
+            // //     CourseCompletionMasterController::class
+            // // )->getSubjectiDoneByStudent($this->student->id, $this->id),
+
+            // // 'written_done_by_student' => app(
+            // //     CourseCompletionMasterController::class
+            // // )->getWrittenDoneByStudent($this->student->id, $this->id),
+
+            
+            // // 'written_out_of' =>
+            // //     $this->writtenOutOf($this->passing_criteria) ?? 0,
+            
             'written_pass_percent' =>
                 $this->PassPercent($this->passing_criteria) ?? 0,
             // 'subjective_out_of' =>
             //     $this->subjectiveOutOf($this->passing_criteria) ?? 0,
-            'subjective_out_of' =>
-                $this->totalSubjectiveExcercise($this->studentAssignments) ?? 0,
+            
             'subjective_pass_percent' =>
                 $this->PassPercent($this->passing_criteria) ?? 0,
             'submission_percentage' => $this->submissionPercentage(
