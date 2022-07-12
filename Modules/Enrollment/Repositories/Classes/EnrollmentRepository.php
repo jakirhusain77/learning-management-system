@@ -487,4 +487,37 @@ class EnrollmentRepository extends BaseRepository implements
             ->where('enrollment_code', '!=', null)
             ->get($columns);
     }
+
+
+    /**
+     * @param $package_id
+     * @param $student_id
+     * @return mixed
+     */
+    public function withBatchPackageCount($package_id,$student_id): mixed{
+        return $this->model
+            ::query()
+            ->where('enrollments.package_id',$package_id)
+            ->where('enrollments.student_id',$student_id)
+            ->whereNull('enrollments.bootcamp_id')
+            ->whereNull('enrollments.bootcamp_name')
+            ->whereNotNull('enrollments.batch_id')
+            ->count();
+    }
+
+    /**
+     * @param $package_id
+     * @param $student_id
+     * @return mixed
+     */
+    public function withOutBatchPackageCount($package_id,$student_id): mixed{
+        return $this->model
+            ::query()
+            ->where('enrollments.package_id',$package_id)
+            ->where('enrollments.student_id',$student_id)
+            ->whereNull('enrollments.bootcamp_id')
+            ->whereNull('enrollments.bootcamp_name')
+            ->whereNull('enrollments.batch_id')
+            ->count();
+    }
 }

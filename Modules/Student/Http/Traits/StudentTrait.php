@@ -245,7 +245,7 @@ trait StudentTrait
     public function show_package_enrollments(
         Package $package,
         Student $student
-    ): AnonymousResourceCollection {
+    ): AnonymousResourceCollection {        
         return StudentEnrollmentShowResource::collection(
             $student
                 ->enrollments()
@@ -263,7 +263,14 @@ trait StudentTrait
                 // ->whereNull('batch_id')
                 ->paginate(15)
         )->additional([
-            'meta' => $this->package_meta($package)
+            'meta' =>  [
+                'package' => [
+                    'id' => $package->id ?? null,
+                    'name' => $package->name ?? null
+                ],
+                'with_batch' => $this->enrollmentRepo->withBatchPackageCount($package->id,$student->id),
+                'without_batch' => $this->enrollmentRepo->withOutBatchPackageCount($package->id,$student->id)    
+            ]
         ]);
     }
 
@@ -272,7 +279,8 @@ trait StudentTrait
             'package' => [
                 'id' => $package->id ?? null,
                 'name' => $package->name ?? null
-            ]
+            ],
+
         ];
         return $res;
     }
