@@ -37,7 +37,9 @@ class EnrollmentResource extends JsonResource
                 ])
             ),
             'created_at' => date('Y-m-d H:i:s', strtotime($this->created_at)),
-            'course_expiry_date' => $this->course_expiry_date ? date('Y-m-d H:i:s', strtotime($this->course_expiry_date)) : null,
+            'course_expiry_date' => $this->course_expiry_date
+                ? date('Y-m-d H:i:s', strtotime($this->course_expiry_date))
+                : null,
             'course' => $this->course->only('id', 'course_name'),
             'package' => $this->package?->only('id', 'name'),
             'type' => $this->checkType($this->package, $this->bootcamp_id),
@@ -53,39 +55,26 @@ class EnrollmentResource extends JsonResource
             // // 'total_exercises' => $this->course->assignments->count(),
 
             /** static data */
-            'total_exercises' => 20,
-            'witten_exercises' =>10,
-            'subjective_exercises' =>10,
-            'witten_exercises_completed' =>5,
-            'subjective_exercises_completed' =>5,
+            'total_exercises' => $this->studentAssignments->sum(
+                'number_of_exercises'
+            ),
+            'witten_exercises' => $this->written_assignments_exercise_count,
+            'subjective_exercises' =>
+                $this->subjective_assignments_exercise_count,
+            //            'witten_exercises_completed' => 5,
+            //            'subjective_exercises_completed' => 5,
             /** static data */
 
-            // 'total_exercises' => $this->totalExcercise(
-            //     $this->studentAssignments
-            // ),
+            'witten_exercises_completed' => $this->totalWittenExercisesCompleted(
+                $this->student_id,
+                $this->id,
+                $this->bootcamp_id
+            ),
 
-            // 'witten_exercises' => $this->writtenExcercise(
-            //     $this->studentAssignments
-            // ),
-            // 'subjective_exercises' => $this->subjectiveExcercise(
-            //     $this->studentAssignments
-            // ),
+            'subjective_exercises_completed' => app(
+                CourseCompletionMasterController::class
+            )->getSubjectiDoneByStudent($this->student->id, $this->id),
 
-            // // 'subjective_exercises' => $this->studentAssignments->assignments
-            // //     ->where('assignment_type', '=', Assignment::TYPE_SUBJECTIVE)
-            // //     ->count(),
-            // // 'witten_exercises_completed' => 0,
-            // // 'subjective_exercises_completed' => 0,
-
-            // 'witten_exercises_completed' => $this->totalWittenExercisesCompleted(
-            //     $this->student_id,
-            //     $this->id,
-            //     $this->bootcamp_id
-            // ),
-
-            // 'subjective_exercises_completed' => app(
-            //     CourseCompletionMasterController::class
-            // )->getSubjectiDoneByStudent($this->student->id, $this->id),
             'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];
     }
@@ -99,15 +88,6 @@ class EnrollmentResource extends JsonResource
             return 'Bootcamp';
         }
         return 'Standard';
-    }
-
-    private function totalExcercise($studentAssignments)
-    {
-        $data = 0;
-        foreach ($studentAssignments as $val) {
-            $data += $val['number_of_exercises'];
-        }
-        return $data;
     }
 
     private function writtenExcercise($studentAssignments)
@@ -145,7 +125,8 @@ class EnrollmentResource extends JsonResource
         $student_id,
         $enrollment_id,
         $bootcamp_id
-    ) {
+    )
+    {
         $data = 0;
         if ($bootcamp_id !== null) {
             $data = app(

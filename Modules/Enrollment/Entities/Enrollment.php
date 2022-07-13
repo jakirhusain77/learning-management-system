@@ -7,7 +7,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Modules\Assignment\Entities\Assignment;
 use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
 use Modules\AssignmentSendingLog\Entities\AssignmentLogMapping;
 use Modules\Course\Entities\Course;
@@ -90,6 +92,36 @@ class Enrollment extends Model
     public function studentAssignments(): HasMany
     {
         return $this->hasMany(StudentAssignment::class, 'enrollment_id');
+    }
+
+    /**
+     * @return int
+     */
+    public function getWrittenAssignmentsExerciseCountAttribute(): int
+    {
+        return $this->studentAssignments()
+            ->whereRelation(
+                'assignment',
+                'assignment_type',
+                '=',
+                Assignment::TYPE_WRITTEN
+            )
+            ->sum('number_of_exercises');
+    }
+
+    /**
+     * @return int
+     */
+    public function getSubjectiveAssignmentsExerciseCountAttribute(): int
+    {
+        return $this->studentAssignments()
+            ->whereRelation(
+                'assignment',
+                'assignment_type',
+                '=',
+                Assignment::TYPE_SUBJECTIVE
+            )
+            ->sum('number_of_exercises');
     }
 
     /**
