@@ -180,4 +180,18 @@ interface EnrollmentRepositoryInterface
      * @return mixed
      */
     public function withOutBatchPackageCount($package_id,$student_id): mixed;
+
+    /**
+     * @param $bootcamp_id
+     * @param $student_id
+     * @return mixed
+     */
+    public function completedBootcampEnrollmentCount($bootcamp_id,$student_id): mixed;
+
+    /**
+     * @param $bootcamp_id
+     * @param $student_id
+     * @return mixed
+     */
+    public function notCompletedBootcampEnrollmentCount($bootcamp_id,$student_id): mixed;
 }
