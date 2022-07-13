@@ -44,7 +44,9 @@ class EnrollmentController extends Controller
     {
         // return $this->enrollmentRepo->allWithSearch();
         return EnrollmentResource::collection(
-            $this->enrollmentRepo->allWithSearch()
+            $this->enrollmentRepo->allWithSearch(
+                relations: ['studentAssignments']
+            )
         )->additional([
             'meta' => [
                 'active' => $this->enrollmentRepo->allWithActiveSearch(),
