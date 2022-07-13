@@ -22,41 +22,27 @@ class EnrollmentResource extends JsonResource
     {
         return [
             $this->merge(
-                Arr::except(parent::toArray($request), [
-                    'created_at',
-                    'updated_at',
-                    'deleted_at',
-                    'updated_by',
-                    'student_id',
-                    'course',
-                    'package',
-                    'batch',
-                    'student',
-                    'updater',
-                    'course_id',
-                    'batch_id',
-                    'package_id',
-                    'created_by',
-                    'reference_package',
+                Arr::only(parent::toArray($request), [
+                    'status',
+                    'enrollment_code',
+                    'bootcamp_name',
                     'course_expiry_date',
-                    'student_assignments'
+                    'batch_assigning_eligibility',
+                    'total_exercises',
+                    'is_certified',
+                    'id'
                 ])
             ),
-            'created_at' => date('Y-m-d H:i:s', strtotime($this->created_at)),
+            'created_at' => $this->created_at->format('Y-m-d H:i:s'),
             'course_expiry_date' => $this->course_expiry_date
-                ? date('Y-m-d H:i:s', strtotime($this->course_expiry_date))
+                ? $this->course_expiry_date->format('Y-m-d H:i:s')
                 : null,
-            'course' => $this->course->only('id', 'course_name'),
-            'package' => $this->package?->only('id', 'name'),
+            'course' => $this->course?->only('course_name'),
+            'package' => $this->package?->only('name'),
             'type' => $this->checkType($this->package, $this->bootcamp_id),
             'reference_package' => $this->referencePackage?->only('name'),
-            'batch' => $this->batch?->only('id', 'batch_date'),
-            'student' => $this->student->only(
-                'id',
-                'full_name',
-                'email',
-                'phone'
-            ),
+            'batch' => $this->batch?->only('batch_date'),
+            'student' => $this->student->only('full_name', 'email', 'phone'),
             'witten_exercises' => $this->written_assignments_exercise_count,
             'subjective_exercises' =>
                 $this->subjective_assignments_exercise_count,

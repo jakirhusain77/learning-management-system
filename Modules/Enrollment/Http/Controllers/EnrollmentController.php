@@ -47,10 +47,10 @@ class EnrollmentController extends Controller
                 relations: [
                     'studentAssignments',
                     'course',
+                    'referencePackage',
                     'package',
                     'batch',
-                    'student',
-                    'updater'
+                    'student'
                 ]
             )
         )->additional([
