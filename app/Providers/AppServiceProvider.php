@@ -16,7 +16,10 @@ class AppServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        if ($this->app->environment('local')) {
+        if (
+            $this->app->environment('local') ||
+            $this->app->environment('staging')
+        ) {
             $this->app->register(
                 \Laravel\Telescope\TelescopeServiceProvider::class
             );
