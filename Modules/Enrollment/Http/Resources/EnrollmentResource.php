@@ -28,12 +28,18 @@ class EnrollmentResource extends JsonResource
                     'deleted_at',
                     'updated_by',
                     'student_id',
+                    'course',
+                    'package',
+                    'batch',
+                    'student',
+                    'updater',
                     'course_id',
                     'batch_id',
                     'package_id',
                     'created_by',
                     'reference_package',
-                    'course_expiry_date'
+                    'course_expiry_date',
+                    'student_assignments'
                 ])
             ),
             'created_at' => date('Y-m-d H:i:s', strtotime($this->created_at)),
@@ -51,31 +57,23 @@ class EnrollmentResource extends JsonResource
                 'email',
                 'phone'
             ),
-            // // 'creator' => $this->creator->only('id', 'first_name', 'last_name'),
-            // // 'total_exercises' => $this->course->assignments->count(),
-
-            /** static data */
-            'total_exercises' => $this->studentAssignments->sum(
-                'number_of_exercises'
-            ),
             'witten_exercises' => $this->written_assignments_exercise_count,
             'subjective_exercises' =>
                 $this->subjective_assignments_exercise_count,
-            //            'witten_exercises_completed' => 5,
-            //            'subjective_exercises_completed' => 5,
+            /** static data */
+            'witten_exercises_completed' => 5,
+            'subjective_exercises_completed' => 5
             /** static data */
 
-            'witten_exercises_completed' => $this->totalWittenExercisesCompleted(
-                $this->student_id,
-                $this->id,
-                $this->bootcamp_id
-            ),
-
-            'subjective_exercises_completed' => app(
-                CourseCompletionMasterController::class
-            )->getSubjectiDoneByStudent($this->student->id, $this->id),
-
-            'updater' => $this->updater?->only('id', 'first_name', 'last_name')
+            //            'witten_exercises_completed' => $this->totalWittenExercisesCompleted(
+            //                $this->student_id,
+            //                $this->id,
+            //                $this->bootcamp_id
+            //            ),
+            //
+            //            'subjective_exercises_completed' => app(
+            //                CourseCompletionMasterController::class
+            //            )->getSubjectiDoneByStudent($this->student->id, $this->id),
         ];
     }
 
@@ -125,8 +123,7 @@ class EnrollmentResource extends JsonResource
         $student_id,
         $enrollment_id,
         $bootcamp_id
-    )
-    {
+    ) {
         $data = 0;
         if ($bootcamp_id !== null) {
             $data = app(
