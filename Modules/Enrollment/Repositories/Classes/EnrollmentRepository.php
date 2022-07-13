@@ -525,4 +525,36 @@ class EnrollmentRepository extends BaseRepository implements
             ->whereNull('enrollments.batch_id')
             ->count();
     }
+
+    /**
+     * @param $bootcamp_id
+     * @param $student_id
+     * @return mixed
+     */
+    public function completedBootcampEnrollmentCount($bootcamp_id,$student_id): mixed{
+        return $this->model
+            ::query()
+            ->where('enrollments.student_id',$student_id)
+            ->whereNotNull('enrollments.bootcamp_id')
+            ->whereNull('enrollments.package_id')
+            ->where('enrollments.bootcamp_id', $bootcamp_id)
+            ->where('enrollments.completed', Enrollment::COMPLETED)
+            ->count();
+    }
+
+    /**
+     * @param $bootcamp_id
+     * @param $student_id
+     * @return mixed
+     */
+    public function notCompletedBootcampEnrollmentCount($bootcamp_id,$student_id): mixed{
+        return $this->model
+            ::query()
+            ->where('enrollments.student_id',$student_id)
+            ->whereNotNull('enrollments.bootcamp_id')
+            ->whereNull('enrollments.package_id')
+            ->where('enrollments.bootcamp_id', $bootcamp_id)
+            ->whereIn('enrollments.completed', [Enrollment::NOT_COMPLETED,null])
+            ->count();
+    }
 }
