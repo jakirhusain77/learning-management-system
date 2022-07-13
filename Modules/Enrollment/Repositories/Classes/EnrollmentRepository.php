@@ -33,27 +33,24 @@ class EnrollmentRepository extends BaseRepository implements
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int   $count = 15
-    ): LengthAwarePaginator
-    {
+        int $count = 15
+    ): LengthAwarePaginator {
         return $this->searchQuery($relations)->paginate($count, $columns);
     }
 
     public function allWithActiveSearch(
         array $columns = ['*'],
         array $relations = [],
-        int   $count = 15
-    ): mixed
-    {
+        int $count = 15
+    ): mixed {
         return $this->searchQueryActive($relations);
     }
 
     public function allWithDeactiveSearch(
         array $columns = ['*'],
         array $relations = [],
-        int   $count = 15
-    ): mixed
-    {
+        int $count = 15
+    ): mixed {
         return $this->searchQueryDeactive($relations);
     }
 
@@ -99,8 +96,8 @@ class EnrollmentRepository extends BaseRepository implements
             )
             ->when(
                 request('date_to') &&
-                request('date_to') !== '' &&
-                !request('date_from'),
+                    request('date_to') !== '' &&
+                    !request('date_from'),
                 fn(Builder $builder) => $builder->where(
                     'created_at',
                     '<',
@@ -108,13 +105,15 @@ class EnrollmentRepository extends BaseRepository implements
                 )
             )
             ->when(
-                !is_null(request('package_batch')) && request('package_batch') == 1,
+                !is_null(request('package_batch')) &&
+                    request('package_batch') == 1,
                 fn(Builder $builder) => $builder
                     ->where('package_id', '!=', null)
                     ->where('batch_id', '!=', null)
             )
             ->when(
-                !is_null(request('package_batch')) && request('package_batch') == 0,
+                !is_null(request('package_batch')) &&
+                    request('package_batch') == 0,
                 fn(Builder $builder) => $builder
                     ->where('package_id', '!=', null)
                     ->where('batch_id', null)
@@ -149,7 +148,7 @@ class EnrollmentRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('enrollment_type')) &&
-                request('enrollment_type') == Enrollment::NORMAL_ENROLLMENT,
+                    request('enrollment_type') == Enrollment::NORMAL_ENROLLMENT,
                 fn(Builder $builder) => $builder
                     ->whereNull('package_id')
                     ->whereNull('bootcamp_id')
@@ -157,8 +156,8 @@ class EnrollmentRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('enrollment_type')) &&
-                request('enrollment_type') ==
-                Enrollment::PACKAGE_ENROLLMENT,
+                    request('enrollment_type') ==
+                        Enrollment::PACKAGE_ENROLLMENT,
                 fn(Builder $builder) => $builder
                     ->whereNotNull('package_id')
                     ->whereNull('bootcamp_id')
@@ -166,8 +165,8 @@ class EnrollmentRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('enrollment_type')) &&
-                request('enrollment_type') ==
-                Enrollment::BOOTCAMP_ENROLLMENT,
+                    request('enrollment_type') ==
+                        Enrollment::BOOTCAMP_ENROLLMENT,
                 fn(Builder $builder) => $builder
                     ->whereNull('package_id')
                     ->whereNotNull('bootcamp_id')
@@ -208,7 +207,11 @@ class EnrollmentRepository extends BaseRepository implements
                         );
                 })
             )
-            ->with($relations)->withSum([''])
+            ->with($relations)
+            ->withSum(
+                'studentAssignments as total_exercises',
+                'number_of_exercises'
+            )
             ->latest();
     }
 
@@ -220,8 +223,7 @@ class EnrollmentRepository extends BaseRepository implements
     public function allWithSearchWithOutPagination(
         array $columns = ['*'],
         array $relations = []
-    ): Collection
-    {
+    ): Collection {
         return $this->searchQuery($relations)->get($columns);
     }
 
@@ -233,8 +235,7 @@ class EnrollmentRepository extends BaseRepository implements
     public function internationalEnrollmentsSearchWithOutPagination(
         array $columns = ['*'],
         array $relations = []
-    ): Collection
-    {
+    ): Collection {
         return $this->searchQuery($relations)
             ->whereRelation('student', 'country', '!=', 'india')
             ->get($columns);
@@ -331,8 +332,7 @@ class EnrollmentRepository extends BaseRepository implements
      */
     public function searchEnrollments(
         array $columns = ['id', 'enrollment_code']
-    ): \Illuminate\Support\Collection
-    {
+    ): \Illuminate\Support\Collection {
         return $this->model
             ::query()
             ->when(
@@ -386,8 +386,7 @@ class EnrollmentRepository extends BaseRepository implements
     public function enrollmentsWithASpecificCourseIdAndBatchId(
         int $courseId,
         int $batchId
-    ): Collection
-    {
+    ): Collection {
         return $this->model
             ::query()
             ->where('course_id', '=', $courseId)
@@ -429,8 +428,7 @@ class EnrollmentRepository extends BaseRepository implements
      */
     public function searchBootcamp(
         array $columns = ['id', 'bootcamp_id', 'bootcamp_name']
-    ): Collection
-    {
+    ): Collection {
         return $this->model
             ::query()
             ->when(
@@ -458,8 +456,7 @@ class EnrollmentRepository extends BaseRepository implements
      */
     public function searchBootcampWithArray(
         array $columns = ['id', 'bootcamp_id', 'bootcamp_name']
-    ): Collection
-    {
+    ): Collection {
         return $this->model
             ::query()
             ->when(
@@ -481,8 +478,7 @@ class EnrollmentRepository extends BaseRepository implements
      */
     public function searchEnrollmentsWithArray(
         array $columns = ['id', 'enrollment_code']
-    ): Collection
-    {
+    ): Collection {
         return $this->model
             ::query()
             ->when(
@@ -495,7 +491,6 @@ class EnrollmentRepository extends BaseRepository implements
             ->where('enrollment_code', '!=', null)
             ->get($columns);
     }
-
 
     /**
      * @param $package_id
