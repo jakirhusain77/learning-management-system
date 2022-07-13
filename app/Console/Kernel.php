@@ -24,7 +24,10 @@ class Kernel extends ConsoleKernel
 
         $schedule
             ->command(SyncDashboardApiData::class)
-            ->timezone(env('app_timezone'))->everyTwoMinutes();
+            ->timezone(env('app_timezone'))
+            ->everyTwoMinutes();
+
+        $schedule->command('telescope:prune')->daily();
     }
 
     /**

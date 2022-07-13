@@ -161,7 +161,12 @@ trait StudentTrait
             'packages' => $this->studentPackageEnrollmentPackageNames($student),
             'bootcamps' => $this->studentBootcampsEnrollmentBootcampNames(
                 $student
-            )
+            ),
+            'student' => [
+                'id' => $student->id,
+                'name' => $student->full_name,
+                'email' => $student->email,
+            ]
         ]);
     }
 
@@ -217,24 +222,31 @@ trait StudentTrait
 
     /**
      * @param Student $student
-     * @return \Illuminate\Support\Collection
+     * @return mixed
      */
     protected function studentBootcampsEnrollmentBootcampNames(
         Student $student
-    ): \Illuminate\Support\Collection {
-        return $student
-            ->enrollments()
-            ->whereNotNull('bootcamp_id')
-            ->whereNull('package_id')
-            ->get(['bootcamp_id', 'bootcamp_name', 'created_at'])
-            ->map(function ($enrollment) {
-                return [
-                    'bootcamp_id' => $enrollment->bootcamp_id,
-                    'bootcamp_name' => $enrollment->bootcamp_name,
-                    'bootcamp_assign_date' => $enrollment->created_at
-                ];
-            })
-            ->unique('bootcamp_id');
+    ): mixed {
+        
+        $data = $student
+        ->enrollments()
+        ->whereNotNull('bootcamp_id')
+        ->whereNull('package_id')
+        ->get(['bootcamp_id', 'bootcamp_name', 'created_at'])
+        ->map(function ($enrollment) {
+            return [
+                'bootcamp_id' => $enrollment->bootcamp_id,
+                'bootcamp_name' => $enrollment->bootcamp_name,
+                'bootcamp_assign_date' => $enrollment->created_at
+            ];
+        })
+        ->unique('bootcamp_id');
+        
+        foreach($data as $val){
+            $response[] = $val;
+        }
+
+        return $response;
     }
 
     /**
@@ -267,6 +279,11 @@ trait StudentTrait
                 'package' => [
                     'id' => $package->id ?? null,
                     'name' => $package->name ?? null
+                ],
+                'student' => [
+                    'id' => $student->id,
+                    'name' => $student->full_name,
+                    'email' => $student->email,
                 ],
                 'with_batch' => $this->enrollmentRepo->withBatchPackageCount($package->id,$student->id),
                 'without_batch' => $this->enrollmentRepo->withOutBatchPackageCount($package->id,$student->id)    
@@ -302,17 +319,24 @@ trait StudentTrait
                 ->whereNull('package_id')
                 ->paginate(15)
         )->additional([
-            'meta' => $this->bootcamp_meta($bootcamp)
+            'meta' => $this->bootcamp_meta($bootcamp,$student)
         ]);
     }
 
-    private function bootcamp_meta($bootcamp){
+    private function bootcamp_meta($bootcamp,$student){
         $enrollment = Enrollment::where('bootcamp_id', $bootcamp)->first();
         $res = [
             'bootcamp' => [
                 'id' => $bootcamp,
                 'name' => $enrollment->bootcamp_name ?? null
-            ]
+            ],
+            'student' => [
+                'id' => $student->id,
+                'name' => $student->full_name,
+                'email' => $student->email,
+            ],
+            'completed' => $this->enrollmentRepo->completedBootcampEnrollmentCount($bootcamp,$student->id),
+            'not completed' => $this->enrollmentRepo->notCompletedBootcampEnrollmentCount($bootcamp,$student->id)
         ];
         return $res;
     }

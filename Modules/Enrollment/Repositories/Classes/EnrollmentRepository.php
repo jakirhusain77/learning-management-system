@@ -105,19 +105,19 @@ class EnrollmentRepository extends BaseRepository implements
                 )
             )
             ->when(
-                !is_null(request('package_batch')) && request('package_batch') == 1,
+                !is_null(request('package_batch')) &&
+                    request('package_batch') == 1,
                 fn(Builder $builder) => $builder
                     ->where('package_id', '!=', null)
-                    ->where('batch_id', '!=' , null)
+                    ->where('batch_id', '!=', null)
             )
-                    
             ->when(
-                !is_null(request('package_batch')) && request('package_batch') == 0,
+                !is_null(request('package_batch')) &&
+                    request('package_batch') == 0,
                 fn(Builder $builder) => $builder
                     ->where('package_id', '!=', null)
                     ->where('batch_id', null)
             )
-
             ->when(
                 !is_null(request('course_id')),
                 fn(Builder $builder) => $builder->whereIn(
@@ -208,6 +208,10 @@ class EnrollmentRepository extends BaseRepository implements
                 })
             )
             ->with($relations)
+            ->withSum(
+                'studentAssignments as total_exercises',
+                'number_of_exercises'
+            )
             ->latest();
     }
 
@@ -488,17 +492,17 @@ class EnrollmentRepository extends BaseRepository implements
             ->get($columns);
     }
 
-
     /**
      * @param $package_id
      * @param $student_id
      * @return mixed
      */
-    public function withBatchPackageCount($package_id,$student_id): mixed{
+    public function withBatchPackageCount($package_id, $student_id): mixed
+    {
         return $this->model
             ::query()
-            ->where('enrollments.package_id',$package_id)
-            ->where('enrollments.student_id',$student_id)
+            ->where('enrollments.package_id', $package_id)
+            ->where('enrollments.student_id', $student_id)
             ->whereNull('enrollments.bootcamp_id')
             ->whereNull('enrollments.bootcamp_name')
             ->whereNotNull('enrollments.batch_id')
@@ -510,14 +514,47 @@ class EnrollmentRepository extends BaseRepository implements
      * @param $student_id
      * @return mixed
      */
-    public function withOutBatchPackageCount($package_id,$student_id): mixed{
+    public function withOutBatchPackageCount($package_id, $student_id): mixed
+    {
         return $this->model
             ::query()
-            ->where('enrollments.package_id',$package_id)
-            ->where('enrollments.student_id',$student_id)
+            ->where('enrollments.package_id', $package_id)
+            ->where('enrollments.student_id', $student_id)
             ->whereNull('enrollments.bootcamp_id')
             ->whereNull('enrollments.bootcamp_name')
             ->whereNull('enrollments.batch_id')
+            ->count();
+    }
+
+    /**
+     * @param $bootcamp_id
+     * @param $student_id
+     * @return mixed
+     */
+    public function completedBootcampEnrollmentCount($bootcamp_id,$student_id): mixed{
+        return $this->model
+            ::query()
+            ->where('enrollments.student_id',$student_id)
+            ->whereNotNull('enrollments.bootcamp_id')
+            ->whereNull('enrollments.package_id')
+            ->where('enrollments.bootcamp_id', $bootcamp_id)
+            ->where('enrollments.completed', Enrollment::COMPLETED)
+            ->count();
+    }
+
+    /**
+     * @param $bootcamp_id
+     * @param $student_id
+     * @return mixed
+     */
+    public function notCompletedBootcampEnrollmentCount($bootcamp_id,$student_id): mixed{
+        return $this->model
+            ::query()
+            ->where('enrollments.student_id',$student_id)
+            ->whereNotNull('enrollments.bootcamp_id')
+            ->whereNull('enrollments.package_id')
+            ->where('enrollments.bootcamp_id', $bootcamp_id)
+            ->whereIn('enrollments.completed', [Enrollment::NOT_COMPLETED,null])
             ->count();
     }
 }
