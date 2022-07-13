@@ -28,12 +28,18 @@ class EnrollmentResource extends JsonResource
                     'deleted_at',
                     'updated_by',
                     'student_id',
+                    'course',
+                    'package',
+                    'batch',
+                    'student',
+                    'updater',
                     'course_id',
                     'batch_id',
                     'package_id',
                     'created_by',
                     'reference_package',
-                    'course_expiry_date'
+                    'course_expiry_date',
+                    'student_assignments'
                 ])
             ),
             'created_at' => date('Y-m-d H:i:s', strtotime($this->created_at)),

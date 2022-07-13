@@ -42,10 +42,16 @@ class EnrollmentController extends Controller
      */
     public function index(): mixed
     {
-        // return $this->enrollmentRepo->allWithSearch();
         return EnrollmentResource::collection(
             $this->enrollmentRepo->allWithSearch(
-                relations: ['studentAssignments']
+                relations: [
+                    'studentAssignments',
+                    'course',
+                    'package',
+                    'batch',
+                    'student',
+                    'updater'
+                ]
             )
         )->additional([
             'meta' => [
