@@ -35,9 +35,9 @@ class EnrollmentResource extends JsonResource
                 ])
             ),
             'created_at' => $this->created_at->format('Y-m-d H:i:s'),
-            'course_expiry_date' => $this->course_expiry_date
-                ? $this->course_expiry_date->format('Y-m-d H:i:s')
-                : null,
+            // 'course_expiry_date' => $this->course_expiry_date
+            //     ? $this->course_expiry_date->format('Y-m-d H:i:s')
+            //     : null,
             'course' => $this->course?->only('course_name'),
             'package' => $this->package?->only('name'),
             'type' => $this->checkType($this->type, $this->package, $this->bootcamp_id),

@@ -8,6 +8,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Assignment\Http\Resources\AssignmentResource;
+use Modules\CourseCompletionMaster\Http\Controllers\CourseCompletionMasterController;
 use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Result\Entities\Result;
 use Modules\Result\Http\Controllers\ResultController;
@@ -64,10 +65,7 @@ class ResultResource extends JsonResource
                 $this->student_assignment->submission_last_date,
                 $this->submitted_date
             ),
-            'evaluator' => $this->evaluator?->only(
-                'first_name',
-                'last_name'
-            ),
+            'evaluator' => $this->evaluator?->only('first_name', 'last_name'),
             // 'defult_evaluator' => app(
             //     ResultController::class
             // )->getDefaultEvaluatorDetails(
@@ -93,8 +91,12 @@ class ResultResource extends JsonResource
                 'submission_last_date',
                 'id'
             ),
-            'enrollment' => $this->getEnrollmentInfo($this->student_assignment->enrollment),
-            'assignments' => $this->getAssignmentInfo($this->student_assignment->assignment),
+            'enrollment' => $this->getEnrollmentInfo(
+                $this->student_assignment->enrollment
+            ),
+            'assignments' => $this->getAssignmentInfo(
+                $this->student_assignment->assignment
+            ),
             'student' => $this->student->only('full_name', 'email', 'phone'),
             'result_scores' => ResultExerciseScoresResource::collection(
                 $this->resultExerciseScores
@@ -102,30 +104,43 @@ class ResultResource extends JsonResource
         ];
     }
 
-    private function getAssignmentInfo($assignment){
+    private function getAssignmentInfo($assignment)
+    {
         return [
-            'topic'                 => $assignment->topic->only('title'),
-            'assignment_code'       => $assignment->assignment_code,
-            'assignment_type'       => $assignment->assignment_type === Assignment::TYPE_WRITTEN ? 'Written' : 'Subjective',
-            'number_of_exercises'   => $assignment->number_of_exercises,
+            'topic' => $assignment->topic->only('title'),
+            'assignment_code' => $assignment->assignment_code,
+            'assignment_type' =>
+                $assignment->assignment_type === Assignment::TYPE_WRITTEN
+                    ? 'Written'
+                    : 'Subjective',
+            'number_of_exercises' => $assignment->number_of_exercises
         ];
     }
 
-    private function getEnrollmentInfo($enrollment){
-        if($enrollment->batch){
+    private function getEnrollmentInfo($enrollment)
+    {
+        if ($enrollment->batch) {
             $batch_date = [
                 'batch_date' => $enrollment->batch->batch_date
             ];
-        } else{
+        } else {
             $batch_date = null;
         }
         return [
             'enrollment_code' => $enrollment->enrollment_code,
             'total_exercises' => $enrollment->total_exercises,
-            'witten_exercises_completed' => 5,
-            'witten_exercises' => $enrollment->written_assignments_exercise_count,
-            'subjective_exercises_completed' => 5,
-            'subjective_exercises' => $enrollment->subjective_assignments_exercise_count,
+            'witten_exercises_completed' => $this->totalWittenExercisesCompleted(
+                $enrollment->student_id,
+                $enrollment->id,
+                $enrollment->bootcamp_id
+            ),
+            'witten_exercises' =>
+                $enrollment->written_assignments_exercise_count,
+            'subjective_exercises_completed' => app(
+                CourseCompletionMasterController::class
+            )->getSubjectiDoneByStudent($this->student->id, $this->id),
+            'subjective_exercises' =>
+                $enrollment->subjective_assignments_exercise_count,
             'course' => $enrollment->course->only('id', 'course_name'),
             'batch' => $batch_date
         ];
@@ -181,6 +196,31 @@ class ResultResource extends JsonResource
         }
 
         return 'Submitted';
+    }
+
+    private function totalWittenExercisesCompleted(
+        $student_id,
+        $enrollment_id,
+        $bootcamp_id
+    ) {
+        $data = 0;
+        if ($bootcamp_id !== null) {
+            $data = app(
+                CourseCompletionMasterController::class
+            )->getWrittenDoneByStudent(
+                $student_id,
+                $enrollment_id,
+                $bootcamp_id
+            );
+
+            return $data;
+        }
+
+        $data = app(
+            CourseCompletionMasterController::class
+        )->getWrittenDoneByStudent($student_id, $enrollment_id);
+
+        return $data;
     }
 
     /**

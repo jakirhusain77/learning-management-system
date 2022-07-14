@@ -190,11 +190,8 @@ trait StudentTrait
      */
     protected function studentPackageEnrollmentPackageNames(
         Student $student
-    ): mixed
-    {
-        $data = [];
-        $i = 0;
-        $fetch = $student
+    ): mixed {
+        return $student
             ->enrollments()
             ->whereNotNull('package_id')
             ->whereNull('bootcamp_id')
@@ -209,16 +206,9 @@ trait StudentTrait
                     'package_assign_date' => $enrollment->created_at
                 ];
             })
-            ->unique();
-
-        foreach ($fetch as $key => $val) {
-            $data[$i]['package_name'] = $val['package_name'];
-            $data[$i]['package_id'] = $val['package_id'];
-            $data[$i]['package_img'] = $val['package_img'];
-            $data[$i]['package_assign_date'] = $val['package_assign_date'];
-            $i++;
-        }
-        return $data;
+            ->unique('package_name')
+            ->values()
+            ->all();
     }
 
     /**
@@ -227,28 +217,23 @@ trait StudentTrait
      */
     protected function studentBootcampsEnrollmentBootcampNames(
         Student $student
-    ): mixed
-    {
-        $data = $student
-            ->enrollments()
-            ->whereNotNull('bootcamp_id')
-            ->whereNull('package_id')
-            ->get(['bootcamp_id', 'bootcamp_name', 'created_at'])
-            ->map(function ($enrollment) {
-                return [
-                    'bootcamp_id' => $enrollment->bootcamp_id,
-                    'bootcamp_name' => $enrollment->bootcamp_name,
-                    'bootcamp_assign_date' => $enrollment->created_at
-                ];
-            })
-            ->unique('bootcamp_id');
-
-        $response = [];
-        foreach ($data as $val) {
-            $response[] = $val;
-        }
-
-        return $response;
+    ): mixed {
+        
+     return $student
+        ->enrollments()
+        ->whereNotNull('bootcamp_id')
+        ->whereNull('package_id')
+        ->get(['bootcamp_id', 'bootcamp_name', 'created_at'])
+        ->map(function ($enrollment) {
+            return [
+                'bootcamp_id' => $enrollment->bootcamp_id,
+                'bootcamp_name' => $enrollment->bootcamp_name,
+                'bootcamp_assign_date' => $enrollment->created_at
+            ];
+        })
+        ->unique('bootcamp_id')
+        ->values()
+        ->all();
     }
 
     /**
