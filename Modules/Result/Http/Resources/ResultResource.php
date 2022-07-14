@@ -89,30 +89,13 @@ class ResultResource extends JsonResource
             //         ];
             //     }
             // ),
-            // 'student_assignment' => $this->student_assignment->only(
-            //     'id',
-            //     'enrollment_id',
-            //     'assignment_id',
-            //     'submission_last_date',
-            //     'submit_counter',
-            //     'status',
-            //     'number_of_exercises',
-            //     'mandatory'
-            // ),
             'student_assignment' => $this->student_assignment->only(
                 'submission_last_date',
                 'id'
             ),
-            // 'enrollment' => EnrollmentResource::make(
-            //     $this->student_assignment->enrollment
-            // ),
             'enrollment' => $this->getEnrollmentInfo($this->student_assignment->enrollment),
-            // 'assignment' => AssignmentResource::make(
-            //     $this->student_assignment->assignment
-            // ),
             'assignments' => $this->getAssignmentInfo($this->student_assignment->assignment),
             'student' => $this->student->only('full_name', 'email', 'phone'),
-            // 'student' => StudentResource::make($this->student),
             'result_scores' => ResultExerciseScoresResource::collection(
                 $this->resultExerciseScores
             )
