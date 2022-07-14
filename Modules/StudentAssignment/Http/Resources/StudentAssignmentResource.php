@@ -22,15 +22,12 @@ class StudentAssignmentResource extends JsonResource
     {
         return [
             $this->merge(
-                Arr::except(parent::toArray($request), [
-                    'created_at',
-                    'updated_at',
-                    'updated_by',
-                    'enrollment_id',
-                    'assignment_id',
-                    'status',
-                    'package_id',
-                    'created_by'
+                Arr::only(parent::toArray($request), [
+                    'id',
+                    'submission_last_date',
+                    "submit_counter",
+                    'number_of_exercises',
+                    'mandatory'
                 ])
             ),
             'status' => $this->checkTheStatus(
@@ -49,8 +46,8 @@ class StudentAssignmentResource extends JsonResource
             'plagreq' => ($this->assignment->plagiarism) ? 'Y' : 'N',
             'rating_id' => $this->getReason($this->id,$this->enrollment->student_id),
 
-            'enrollment' => EnrollmentResource::make($this->enrollment),
-            // 'assignment' => AssignmentResource::make($this->assignment),
+            'enrollment' => StudentAssignmentEnrollmentResource::make($this->enrollment),
+            'assignment' => StudentAssignmentAssignmentResource ::make($this->assignment),
 
             'enrollment_type' => $this->get_enrollment_type($this->enrollment),
 

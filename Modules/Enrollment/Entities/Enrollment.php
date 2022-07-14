@@ -46,15 +46,6 @@ class Enrollment extends Model
     }
 
     /**
-     * The attributes that should be cast.
-     *
-     * @var array<string, string>
-     */
-    protected $casts = [
-        'course_expiry_date' => 'datetime'
-    ];
-
-    /**
      * @return BelongsTo
      */
     public function course(): BelongsTo

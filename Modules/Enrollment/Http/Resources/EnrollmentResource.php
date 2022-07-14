@@ -47,19 +47,19 @@ class EnrollmentResource extends JsonResource
             'subjective_exercises' =>
                 $this->subjective_assignments_exercise_count,
             /** static data */
-            'witten_exercises_completed' => 5,
-            'subjective_exercises_completed' => 5
+            // 'witten_exercises_completed' => 5,
+            // 'subjective_exercises_completed' => $this->subjective_assignments_exercise_done_count,
             /** static data */
 
-            //            'witten_exercises_completed' => $this->totalWittenExercisesCompleted(
-            //                $this->student_id,
-            //                $this->id,
-            //                $this->bootcamp_id
-            //            ),
-            //
-            //            'subjective_exercises_completed' => app(
-            //                CourseCompletionMasterController::class
-            //            )->getSubjectiDoneByStudent($this->student->id, $this->id),
+            'witten_exercises_completed' => $this->totalWittenExercisesCompleted(
+                $this->student_id,
+                $this->id,
+                $this->bootcamp_id
+            ),
+
+            'subjective_exercises_completed' => app(
+                CourseCompletionMasterController::class
+            )->getSubjectiDoneByStudent($this->student->id, $this->id),
         ];
     }
 
