@@ -38,8 +38,8 @@ class StudentAssignmentResource extends JsonResource
                 $this->submit_counter,
                 $this->submission_last_date
             ),
-            'added_date' => $this->created_at,
-            'updated_date' => $this->updated_at,
+            'added_date' => $this->created_at->format('Y-m-d H:i:s'),
+            'updated_date' => $this->updated_at->format('Y-m-d H:i:s'),
             // 'results' => $this->results,
                         
             'oldPlagRecord' => $this->getOldPlagRecord($this->id,$this->enrollment->student_id) , //Not Found in new database (Plag_history_table)
