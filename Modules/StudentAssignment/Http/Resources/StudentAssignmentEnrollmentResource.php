@@ -25,6 +25,7 @@ class StudentAssignmentEnrollmentResource extends JsonResource
                 Arr::only(parent::toArray($request), [
                     'enrollment_code',
                     'bootcamp_name',
+                    'total_exercises'
                 ])
             ),
             'course' => $this->course?->only('course_name'),

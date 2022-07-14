@@ -9,6 +9,7 @@ use Illuminate\Support\Arr;
 use JsonSerializable;
 use Modules\Assignment\Entities\Assignment;
 use Modules\CourseCompletionMaster\Http\Controllers\CourseCompletionMasterController;
+use Modules\Enrollment\Entities\Enrollment;
 
 class EnrollmentResource extends JsonResource
 {
@@ -34,22 +35,18 @@ class EnrollmentResource extends JsonResource
                 ])
             ),
             'created_at' => $this->created_at->format('Y-m-d H:i:s'),
-            'course_expiry_date' => $this->course_expiry_date
-                ? $this->course_expiry_date->format('Y-m-d H:i:s')
-                : null,
+            // 'course_expiry_date' => $this->course_expiry_date
+            //     ? $this->course_expiry_date->format('Y-m-d H:i:s')
+            //     : null,
             'course' => $this->course?->only('course_name'),
             'package' => $this->package?->only('name'),
-            'type' => $this->checkType($this->package, $this->bootcamp_id),
+            'type' => $this->checkType($this->type, $this->package, $this->bootcamp_id),
             'reference_package' => $this->referencePackage?->only('name'),
             'batch' => $this->batch?->only('batch_date'),
             'student' => $this->student->only('full_name', 'email', 'phone'),
             'witten_exercises' => $this->written_assignments_exercise_count,
             'subjective_exercises' =>
                 $this->subjective_assignments_exercise_count,
-            /** static data */
-            // 'witten_exercises_completed' => 5,
-            // 'subjective_exercises_completed' => $this->subjective_assignments_exercise_done_count,
-            /** static data */
 
             'witten_exercises_completed' => $this->totalWittenExercisesCompleted(
                 $this->student_id,
@@ -59,12 +56,15 @@ class EnrollmentResource extends JsonResource
 
             'subjective_exercises_completed' => app(
                 CourseCompletionMasterController::class
-            )->getSubjectiDoneByStudent($this->student->id, $this->id),
+            )->getSubjectiDoneByStudent($this->student->id, $this->id)
         ];
     }
 
-    private function checkType($package, $bootcampId)
+    private function checkType($type, $package, $bootcampId)
     {
+        if($type == Enrollment::PACKAGE_BATCH_ENROLLMENT){
+            return 'Package With Batch';
+        }
         if ($package) {
             return 'Package';
         }
@@ -72,37 +72,6 @@ class EnrollmentResource extends JsonResource
             return 'Bootcamp';
         }
         return 'Standard';
-    }
-
-    private function writtenExcercise($studentAssignments)
-    {
-        $data = 0;
-        foreach ($studentAssignments as $val) {
-            $fetch = Assignment::query()
-                ->where('id', $val['assignment_id'])
-                ->where('assignment_type', Assignment::TYPE_WRITTEN)
-                ->count();
-            if ($fetch) {
-                $data += $val['number_of_exercises'];
-            }
-        }
-
-        return $data;
-    }
-
-    private function subjectiveExcercise($studentAssignments)
-    {
-        $data = 0;
-        foreach ($studentAssignments as $val) {
-            $fetch = Assignment::query()
-                ->where('id', $val['assignment_id'])
-                ->where('assignment_type', Assignment::TYPE_SUBJECTIVE)
-                ->count();
-            if ($fetch) {
-                $data += $val['number_of_exercises'];
-            }
-        }
-        return $data;
     }
 
     private function totalWittenExercisesCompleted(

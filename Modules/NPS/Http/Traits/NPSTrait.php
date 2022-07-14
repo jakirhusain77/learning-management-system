@@ -269,7 +269,7 @@ trait NPSTrait
         
         $totalEligible = count($con1) + count($con2);
 
-        $submittedPer = ($no_of_response / $totalEligible) * 100; // Submitted NPS percentage
+        $submittedPer = ($totalEligible != 0) ? (($no_of_response / $totalEligible) * 100) : 0; // Submitted NPS percentage
 
         // ($totalSubmitted > 0) ? $totalSubmitted . " (".(number_format(($totalSubmitted * 100)/$totalEligible , 2))."%)" : 0;
 
@@ -278,7 +278,7 @@ trait NPSTrait
             'countDetractor'    => $detractor."(".number_format($detractorPer,2)."%)",
             'countPassive'      => $passive."(".number_format($passivePer,2)."%)",
             'countPro'          => $promoter."(".number_format($promoterPer,2)."%)",
-            'nps'               => number_format($nps,2),
+            'nps'               => floor($nps),
             'responseCode'      => 1,
             'totalEligible'     => $totalEligible ? $totalEligible : 0,
             'totalSubmitted'    => $no_of_response."(".number_format($submittedPer,2)."%)"

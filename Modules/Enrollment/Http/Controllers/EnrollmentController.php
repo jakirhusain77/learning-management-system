@@ -45,7 +45,6 @@ class EnrollmentController extends Controller
         return EnrollmentResource::collection(
             $this->enrollmentRepo->allWithSearch(
                 relations: [
-                    'studentAssignments',
                     'course',
                     'referencePackage',
                     'package',

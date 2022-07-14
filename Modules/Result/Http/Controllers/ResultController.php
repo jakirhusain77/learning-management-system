@@ -43,7 +43,18 @@ class ResultController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return ResultResource::collection(
-            $this->resultRepo->allWithSearch()
+            $this->resultRepo->allWithSearch(
+                relations: [
+                    'student_assignment.assignment.topic',
+                    // 'student_assignment.enrollment.batch',
+                    'student_assignment.enrollment' => function($query){
+                        $query->with(['batch'])->withSum(
+                            'studentAssignments as total_exercises',
+                            'number_of_exercises'
+                        );
+                    }
+                ]
+            )
         )->additional([
             'meta' => [
                 'all_assignments' => $this->resultRepo->getPendinAssignmentcount(),

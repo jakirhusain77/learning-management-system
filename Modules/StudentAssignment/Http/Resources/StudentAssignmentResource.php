@@ -6,7 +6,10 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
+use Modules\Assignment\Entities\Assignment;
 use Modules\Assignment\Http\Resources\AssignmentResource;
+use Modules\AssignmentTag\Http\Resources\TagResource;
+use Modules\CourseCompletionMaster\Http\Controllers\CourseCompletionMasterController;
 use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Result\Entities\Result;
 use Modules\Result\Http\Resources\ResultResource;
@@ -46,13 +49,64 @@ class StudentAssignmentResource extends JsonResource
             'plagreq' => ($this->assignment->plagiarism) ? 'Y' : 'N',
             'rating_id' => $this->getReason($this->id,$this->enrollment->student_id),
 
-            'enrollment' => StudentAssignmentEnrollmentResource::make($this->enrollment),
-            'assignment' => StudentAssignmentAssignmentResource ::make($this->assignment),
+            // 'enrollment' => StudentAssignmentEnrollmentResource::make($this->enrollment),
+            // 'assignment' => StudentAssignmentAssignmentResource ::make($this->assignment),
+
+            'enrollment' => $this->getEnrollmentInfo($this->enrollment),
+            'assignment' => $this->getAssignmentInfo($this->assignment),
 
             'enrollment_type' => $this->get_enrollment_type($this->enrollment),
 
             'creator' => $this->creator->only('id', 'first_name', 'last_name'),
             'updater' => $this->updater?->only('id', 'first_name', 'last_name')
+        ];
+    }
+
+    private function getAssignmentInfo($assignment)
+    {
+        return [
+            'topic' => $assignment->topic->only('title'),
+            'assignment_code' => $assignment->assignment_code,
+            'word_count' => $assignment->word_count,
+            'assignment_download_file' => $assignment->assignment_download_file,
+            'plagiarism' =>
+                $assignment->plagiarism === Assignment::PLAGIARISM_YES ? 'Yes' : 'No',
+            'assignment_type' =>
+                $assignment->assignment_type === Assignment::TYPE_WRITTEN
+                    ? 'Written'
+                    : 'Subjective',
+            'number_of_exercises' => $assignment->number_of_exercises,
+            'tags' => TagResource::collection($assignment->tags),
+        ];
+    }
+
+    private function getEnrollmentInfo($enrollment)
+    {
+        if ($enrollment->batch) {
+            $batch_date = [
+                'batch_date' => $enrollment->batch->batch_date
+            ];
+        } else {
+            $batch_date = null;
+        }
+        return [
+            'student' => $enrollment->student->only('full_name', 'email', 'phone'),
+            'enrollment_code' => $enrollment->enrollment_code,
+            'total_exercises' => $enrollment->total_exercises,
+            'witten_exercises_completed' => $this->totalWittenExercisesCompleted(
+                $enrollment->student_id,
+                $enrollment->id,
+                $enrollment->bootcamp_id
+            ),
+            'witten_exercises' =>
+                $enrollment->written_assignments_exercise_count,
+            'subjective_exercises_completed' => app(
+                CourseCompletionMasterController::class
+            )->getSubjectiDoneByStudent($enrollment->student->id, $enrollment->id),
+            'subjective_exercises' =>
+                $enrollment->subjective_assignments_exercise_count,
+            'course' => $enrollment->course->only('id', 'course_name'),
+            'batch' => $batch_date
         ];
     }
 
@@ -188,5 +242,30 @@ class StudentAssignmentResource extends JsonResource
         }
 
         return 'Pending';
+    }
+
+    private function totalWittenExercisesCompleted(
+        $student_id,
+        $enrollment_id,
+        $bootcamp_id
+    ) {
+        $data = 0;
+        if ($bootcamp_id !== null) {
+            $data = app(
+                CourseCompletionMasterController::class
+            )->getWrittenDoneByStudent(
+                $student_id,
+                $enrollment_id,
+                $bootcamp_id
+            );
+
+            return $data;
+        }
+
+        $data = app(
+            CourseCompletionMasterController::class
+        )->getWrittenDoneByStudent($student_id, $enrollment_id);
+
+        return $data;
     }
 }
