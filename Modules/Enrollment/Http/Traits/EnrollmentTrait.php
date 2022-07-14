@@ -544,6 +544,7 @@ trait EnrollmentTrait
                             'batch_id' => $request->batch_id,
                             'package_id' => $dbEnrollment->package_id,
                             'student_id' => $dbEnrollment->student_id,
+                            'type' => Enrollment::PACKAGE_BATCH_ENROLLMENT,
                             'batch_assigning_eligibility' => Enrollment::NOT_ELIGIBLE,
                             'passing_criteria' => $dbEnrollment->passing_criteria,
                             'is_passing_condition_added' => $dbEnrollment->is_passing_condition_added,
