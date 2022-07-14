@@ -166,4 +166,32 @@ interface EnrollmentRepositoryInterface
     public function searchEnrollmentsWithArray(
         array $columns = ['id', 'enrollment_code']
     ): Collection;
+
+     /**
+     * @param $package_id
+     * @param $student_id
+     * @return mixed
+     */
+    public function withBatchPackageCount($package_id,$student_id): mixed;
+
+    /**
+     * @param $package_id
+     * @param $student_id
+     * @return mixed
+     */
+    public function withOutBatchPackageCount($package_id,$student_id): mixed;
+
+    /**
+     * @param $bootcamp_id
+     * @param $student_id
+     * @return mixed
+     */
+    public function completedBootcampEnrollmentCount($bootcamp_id,$student_id): mixed;
+
+    /**
+     * @param $bootcamp_id
+     * @param $student_id
+     * @return mixed
+     */
+    public function notCompletedBootcampEnrollmentCount($bootcamp_id,$student_id): mixed;
 }

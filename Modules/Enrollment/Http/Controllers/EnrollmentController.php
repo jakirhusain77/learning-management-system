@@ -38,18 +38,25 @@ class EnrollmentController extends Controller
     }
 
     /**
-     * @return AnonymousResourceCollection
+     * @return mixed
      */
-    public function index(): AnonymousResourceCollection
+    public function index(): mixed
     {
         return EnrollmentResource::collection(
-            $this->enrollmentRepo->allWithSearch()
+            $this->enrollmentRepo->allWithSearch(
+                relations: [
+                    'studentAssignments',
+                    'course',
+                    'referencePackage',
+                    'package',
+                    'batch',
+                    'student'
+                ]
+            )
         )->additional([
             'meta' => [
                 'active' => $this->enrollmentRepo->allWithActiveSearch(),
-                'deactive' => count(
-                    $this->enrollmentRepo->allWithDeactiveSearch()
-                )
+                'deactive' => $this->enrollmentRepo->allWithDeactiveSearch()
             ]
         ]);
     }

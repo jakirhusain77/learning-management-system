@@ -7,6 +7,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
@@ -26,6 +27,7 @@ use Modules\Enrollment\Http\Requests\EnrollmentCsvImportRequest;
 use Modules\Enrollment\Http\Requests\StoreBatchRequest;
 use Modules\Enrollment\Http\Requests\StoreEnrollmentRequest;
 use Modules\Enrollment\Http\Requests\StorePackageEnrollmentRequest;
+use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Enrollment\Imports\EnrollmentImport;
 use Modules\Enrollment\Jobs\NotifyUserEnrollmentBooksCsvCompleted;
 use Modules\Enrollment\Jobs\PackageEnrollmentStudentAssignments;
@@ -270,18 +272,22 @@ trait EnrollmentTrait
                 ->where('batch_id',$request->batch_id)
                 ->first();
             if($project){
-                $createUserResponse = $this->createUser([
-                    'username' => $enrollment->student->email,
-                    'name' => $enrollment->student->full_name,
-                    'email' => $enrollment->student->email,
-                    'role' => 'app-user',
-                    'password' => 'lsmentoradmin'
-                ]);
-                $kanboardId = $createUserResponse->json('result');
-                $enrollment->student->update([
-                    'kanboard_id' => $kanboardId
-                ]);
-                $addUser=$this->addGroupMember($project->kan_group_id, $kanboardId);
+                if (is_null($enrollment->student->kanboard_id)) {
+                    $createUserResponse = $this->createUser([
+                        'username' => $enrollment->student->email,
+                        'name' => $enrollment->student->full_name,
+                        'email' => $enrollment->student->email,
+                        'role' => 'app-user',
+                        'password' => 'lsmentoradmin'
+                    ]);
+                    $kanboardId = $createUserResponse->json('result');
+                    $enrollment->student->update([
+                        'kanboard_id' => $kanboardId
+                    ]);
+                    $addUser=$this->addGroupMember($project->kan_group_id, $kanboardId);
+                } else {
+                    $this->addGroupMember($project->kan_group_id, $enrollment->student->kanboard_id);
+                }
             }
             
             return $enrollment;
@@ -509,33 +515,112 @@ trait EnrollmentTrait
         $count_enrollment = count($request->enrollment_ids);
         foreach ($request->enrollment_ids as $enrollment) {
             $dbEnrollment = $this->enrollmentRepo->findById($enrollment);
-
             if ($dbEnrollment !== null) {
-                // check if same course, batch exist
-                $enrollment_data = Enrollment::where(
-                    'course_id',
-                    $dbEnrollment->course_id
-                )
-                    ->where('batch_id', $request['batch_id'])
-                    ->where('student_id', $dbEnrollment->student_id)
-                    ->first();
-                if ($enrollment_data) {
-                    if ($count_enrollment == 1) {
-                        return $this->apiResponse(
-                            [],
+                if($dbEnrollment->package_id){
+
+                     //check if Package is eligable for adding batch
+                    if ($dbEnrollment->batch_assigning_eligibility != Enrollment::ELIGIBLE) {
+                        return apiResponse(
+                            '',
+                            'This Enrollment is not Eligible for adding Batch'
+                        );
+                    }
+
+                    // check if same course, batch exist for same student
+                    $check = Enrollment::where('course_id', $dbEnrollment->course_id)
+                        ->where('batch_id', $request->batch_id)
+                        ->where('student_id', $dbEnrollment->student_id)
+                        ->first();
+                    if ($check) {
+                        return apiResponse(
+                            '',
                             'This Student Is Already Enrolled with same batch for this course, Please try with another batch'
                         );
                     }
+                    
+                    $packageBatchEnrollment = DB::transaction(function () use ($request,$dbEnrollment) {
+                        $newEnrollment = $this->enrollmentRepo->create([
+                            'course_id' => $dbEnrollment->course_id,
+                            'batch_id' => $request->batch_id,
+                            'package_id' => $dbEnrollment->package_id,
+                            'student_id' => $dbEnrollment->student_id,
+                            'batch_assigning_eligibility' => Enrollment::NOT_ELIGIBLE,
+                            'passing_criteria' => $dbEnrollment->passing_criteria,
+                            'is_passing_condition_added' => $dbEnrollment->is_passing_condition_added,
+                            'status' => Enrollment::ACTIVE,
+                            'is_certified' => Enrollment::NOT_CERTIFIED,
+                            'created_by' => auth()->user()->id,
+                        ]);
+
+                    //updating New enrollment's enrollment_code
+                        $this->enrollmentRepo->update($newEnrollment->id, [
+                            'enrollment_code' => $this->generateEnrollmentCodeForPackageBatch(
+                                $newEnrollment->id,
+                                $newEnrollment->course_id,
+                                $newEnrollment->batch_id
+                            )
+                        ]);
+
+                    //updating Original package enrollment's batch_assigning_eligibility
+                        $this->enrollmentRepo->update($dbEnrollment->id, [
+                            'batch_assigning_eligibility' => Enrollment::NOT_ELIGIBLE
+                        ]);
+
+                    //Adding new enrolled student in project group
+                        $project = Project::query()
+                            ->where('course_id',$newEnrollment->course_id)
+                            ->where('batch_id',$request->batch_id)
+                            ->first();
+                        if($project){
+                            if (is_null($newEnrollment->student->kanboard_id)) {
+                                $createUserResponse = $this->createUser([
+                                    'username' => $newEnrollment->student->email,
+                                    'name' => $newEnrollment->student->full_name,
+                                    'email' => $newEnrollment->student->email,
+                                    'role' => 'app-user',
+                                    'password' => 'lsmentoradmin'
+                                ]);
+                                $kanboardId = $createUserResponse->json('result');
+                                $newEnrollment->student->update([
+                                    'kanboard_id' => $kanboardId
+                                ]);
+                                $addUser=$this->addGroupMember($project->kan_group_id, $kanboardId);
+                            } else {
+                                $this->addGroupMember($project->kan_group_id, $newEnrollment->student->kanboard_id);
+                            }
+                        }
+                        
+                        return $newEnrollment;
+                    });
+
                 } else {
-                    $this->enrollmentRepo->update($enrollment, [
-                        'batch_id' => $request['batch_id'],
-                        'enrollment_code' => $this->generateEnrollmentCodeForCourse(
-                            $enrollment,
-                            $dbEnrollment->course->id,
-                            $request['batch_id']
-                        )
-                    ]);
+                    // check if same course, batch exist
+                    $enrollment_data = Enrollment::where(
+                        'course_id',
+                        $dbEnrollment->course_id
+                    )
+                        ->where('batch_id', $request['batch_id'])
+                        ->where('student_id', $dbEnrollment->student_id)
+                        ->first();
+                    if ($enrollment_data) {
+                        if ($count_enrollment == 1) {
+                            return $this->apiResponse(
+                                [],
+                                'This Student Is Already Enrolled with same batch for this course, Please try with another batch'
+                            );
+                        }
+                    } else {
+                        $this->enrollmentRepo->update($enrollment, [
+                            'batch_id' => $request['batch_id'],
+                            'enrollment_code' => $this->generateEnrollmentCodeForCourse(
+                                $enrollment,
+                                $dbEnrollment->course->id,
+                                $request['batch_id']
+                            )
+                        ]);
+                    }
                 }
+                
             }
         }
 
@@ -628,6 +713,20 @@ trait EnrollmentTrait
     public function generateEnrollmentCodeForPackage(int $enrollmentId): string
     {
         return 'LS/BWAP/' . $enrollmentId;
+    }
+
+    /**
+        * @param int $enrollmentId
+        * @param int $courseId
+        * @param int $batchId
+        * @return string
+        */
+    protected function generateEnrollmentCodeForPackageBatch(
+        int $enrollmentId,
+        int $courseId,
+        int $batchId
+    ): string {
+        return 'LS/BWAP/' . $courseId . '/' . $batchId . '/' . $enrollmentId;
     }
 
     /**
@@ -754,4 +853,6 @@ trait EnrollmentTrait
             $student->tags()->sync($tagIds);
         }
     }
+
+
 }

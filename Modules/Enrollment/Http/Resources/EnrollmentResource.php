@@ -22,66 +22,44 @@ class EnrollmentResource extends JsonResource
     {
         return [
             $this->merge(
-                Arr::except(parent::toArray($request), [
-                    'created_at',
-                    'updated_at',
-                    'deleted_at',
-                    'updated_by',
-                    'student_id',
-                    'course_id',
-                    'batch_id',
-                    'package_id',
-                    'created_by',
-                    'reference_package',
-                    'course_expiry_date'
+                Arr::only(parent::toArray($request), [
+                    'status',
+                    'enrollment_code',
+                    'bootcamp_name',
+                    'course_expiry_date',
+                    'batch_assigning_eligibility',
+                    'total_exercises',
+                    'is_certified',
+                    'id'
                 ])
             ),
-            'created_at' => date('Y-m-d H:i:s', strtotime($this->created_at)),
-            'course_expiry_date' => date(
-                'Y-m-d H:i:s',
-                strtotime($this->course_expiry_date)
-            ),
-            'course' => $this->course->only('id', 'course_name'),
-            'package' => $this->package?->only('id', 'name'),
+            'created_at' => $this->created_at->format('Y-m-d H:i:s'),
+            'course_expiry_date' => $this->course_expiry_date
+                ? $this->course_expiry_date->format('Y-m-d H:i:s')
+                : null,
+            'course' => $this->course?->only('course_name'),
+            'package' => $this->package?->only('name'),
             'type' => $this->checkType($this->package, $this->bootcamp_id),
             'reference_package' => $this->referencePackage?->only('name'),
-            'batch' => $this->batch?->only('id', 'batch_date'),
-            'student' => $this->student->only(
-                'id',
-                'full_name',
-                'email',
-                'phone'
-            ),
-            // 'creator' => $this->creator->only('id', 'first_name', 'last_name'),
-            // 'total_exercises' => $this->course->assignments->count(),
+            'batch' => $this->batch?->only('batch_date'),
+            'student' => $this->student->only('full_name', 'email', 'phone'),
+            'witten_exercises' => $this->written_assignments_exercise_count,
+            'subjective_exercises' =>
+                $this->subjective_assignments_exercise_count,
+            /** static data */
+            'witten_exercises_completed' => 5,
+            'subjective_exercises_completed' => 5
+            /** static data */
 
-            'total_exercises' => $this->totalExcercise(
-                $this->studentAssignments
-            ),
-
-            'witten_exercises' => $this->writtenExcercise(
-                $this->studentAssignments
-            ),
-            'subjective_exercises' => $this->subjectiveExcercise(
-                $this->studentAssignments
-            ),
-
-            // 'subjective_exercises' => $this->studentAssignments->assignments
-            //     ->where('assignment_type', '=', Assignment::TYPE_SUBJECTIVE)
-            //     ->count(),
-            // 'witten_exercises_completed' => 0,
-            // 'subjective_exercises_completed' => 0,
-
-            'witten_exercises_completed' => $this->totalWittenExercisesCompleted(
-                $this->student_id,
-                $this->id,
-                $this->bootcamp_id
-            ),
-
-            'subjective_exercises_completed' => app(
-                CourseCompletionMasterController::class
-            )->getSubjectiDoneByStudent($this->student->id, $this->id),
-            'updater' => $this->updater?->only('id', 'first_name', 'last_name')
+            //            'witten_exercises_completed' => $this->totalWittenExercisesCompleted(
+            //                $this->student_id,
+            //                $this->id,
+            //                $this->bootcamp_id
+            //            ),
+            //
+            //            'subjective_exercises_completed' => app(
+            //                CourseCompletionMasterController::class
+            //            )->getSubjectiDoneByStudent($this->student->id, $this->id),
         ];
     }
 
@@ -94,15 +72,6 @@ class EnrollmentResource extends JsonResource
             return 'Bootcamp';
         }
         return 'Standard';
-    }
-
-    private function totalExcercise($studentAssignments)
-    {
-        $data = 0;
-        foreach ($studentAssignments as $val) {
-            $data += $val['number_of_exercises'];
-        }
-        return $data;
     }
 
     private function writtenExcercise($studentAssignments)
