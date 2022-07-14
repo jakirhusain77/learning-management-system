@@ -191,9 +191,7 @@ trait StudentTrait
     protected function studentPackageEnrollmentPackageNames(
         Student $student
     ): mixed {
-        $data = [];
-        $i = 0;
-        $fetch =  $student
+        return $student
             ->enrollments()
             ->whereNotNull('package_id')
             ->whereNull('bootcamp_id')
@@ -208,16 +206,9 @@ trait StudentTrait
                     'package_assign_date' => $enrollment->created_at
                 ];
             })
-            ->unique();
-        
-        foreach($fetch as $key => $val){
-            $data[$i]['package_name'] = $val['package_name'];
-            $data[$i]['package_id'] = $val['package_id'];
-            $data[$i]['package_img'] = $val['package_img'];
-            $data[$i]['package_assign_date'] = $val['package_assign_date'];
-            $i++;
-        }
-        return $data;
+            ->unique('package_name')
+            ->values()
+            ->all();
     }
 
     /**
@@ -228,7 +219,7 @@ trait StudentTrait
         Student $student
     ): mixed {
         
-        $data = $student
+     return $student
         ->enrollments()
         ->whereNotNull('bootcamp_id')
         ->whereNull('package_id')
@@ -240,13 +231,9 @@ trait StudentTrait
                 'bootcamp_assign_date' => $enrollment->created_at
             ];
         })
-        ->unique('bootcamp_id');
-        
-        foreach($data as $val){
-            $response[] = $val;
-        }
-
-        return $response;
+        ->unique('bootcamp_id')
+        ->values()
+        ->all();
     }
 
     /**
