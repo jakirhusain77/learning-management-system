@@ -39,7 +39,7 @@ class PackageEnrollmentStudentAssignments implements ShouldQueue
      */
     public function handle()
     {
-        $get_assignment = Assignment::where('course_id', $this->enrollment->course_id)->get();
+        $get_assignment = Assignment::where('course_id', $this->enrollment->course_id)->groupBy('topic_id')->orderBy('id', 'ASC')->get();
         
         if(count($get_assignment) > 0){
             foreach($get_assignment as $value){
