@@ -62,7 +62,7 @@ class MigrateLiveEnrollmentsData extends Command
         DB::disableQueryLog();
         DB::connection('staging')->disableQueryLog();
 
-        $this->localDBClean();
+        // $this->localDBClean();
         $this->enrollmentsMigrations();
 
         return 0;
