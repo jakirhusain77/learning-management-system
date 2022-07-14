@@ -9,6 +9,7 @@ use Illuminate\Support\Arr;
 use JsonSerializable;
 use Modules\Assignment\Entities\Assignment;
 use Modules\CourseCompletionMaster\Http\Controllers\CourseCompletionMasterController;
+use Modules\Enrollment\Entities\Enrollment;
 
 class EnrollmentResource extends JsonResource
 {
@@ -39,7 +40,7 @@ class EnrollmentResource extends JsonResource
                 : null,
             'course' => $this->course?->only('course_name'),
             'package' => $this->package?->only('name'),
-            'type' => $this->checkType($this->package, $this->bootcamp_id),
+            'type' => $this->checkType($this->type, $this->package, $this->bootcamp_id),
             'reference_package' => $this->referencePackage?->only('name'),
             'batch' => $this->batch?->only('batch_date'),
             'student' => $this->student->only('full_name', 'email', 'phone'),
@@ -63,8 +64,11 @@ class EnrollmentResource extends JsonResource
         ];
     }
 
-    private function checkType($package, $bootcampId)
+    private function checkType($type, $package, $bootcampId)
     {
+        if($type == Enrollment::PACKAGE_BATCH_ENROLLMENT){
+            return 'Package With Batch';
+        }
         if ($package) {
             return 'Package';
         }

@@ -105,20 +105,6 @@ class EnrollmentRepository extends BaseRepository implements
                 )
             )
             ->when(
-                !is_null(request('package_batch')) &&
-                    request('package_batch') == 1,
-                fn(Builder $builder) => $builder
-                    ->where('package_id', '!=', null)
-                    ->where('batch_id', '!=', null)
-            )
-            ->when(
-                !is_null(request('package_batch')) &&
-                    request('package_batch') == 0,
-                fn(Builder $builder) => $builder
-                    ->where('package_id', '!=', null)
-                    ->where('batch_id', null)
-            )
-            ->when(
                 !is_null(request('course_id')),
                 fn(Builder $builder) => $builder->whereIn(
                     'course_id',
@@ -160,6 +146,17 @@ class EnrollmentRepository extends BaseRepository implements
                         Enrollment::PACKAGE_ENROLLMENT,
                 fn(Builder $builder) => $builder
                     ->whereNotNull('package_id')
+                    ->whereNull('batch_id')
+                    ->whereNull('bootcamp_id')
+                    ->whereNull('bootcamp_name')
+            )
+            ->when(
+                !is_null(request('enrollment_type')) && 
+                    request('enrollment_type') == 
+                        Enrollment::PACKAGE_BATCH_ENROLLMENT,
+                fn(Builder $builder) => $builder
+                    ->whereNotNull('package_id')
+                    ->whereNotNull('batch_id')
                     ->whereNull('bootcamp_id')
                     ->whereNull('bootcamp_name')
             )
