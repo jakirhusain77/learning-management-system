@@ -6,6 +6,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
+use Modules\Assignment\Entities\Assignment;
 use Modules\Assignment\Http\Resources\AssignmentResource;
 use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Result\Entities\Result;
@@ -25,15 +26,16 @@ class ResultResource extends JsonResource
     {
         return [
             $this->merge(
-                Arr::except(parent::toArray($request), [
-                    'created_at',
-                    'updated_at',
-                    'evaluator_id',
-                    'assignment_id',
-                    'status',
+                Arr::only(parent::toArray($request), [
+                    'id',
+                    'waive_marks',
+                    'mail_notification_sent_date',
+                    'feedback_file',
+                    'submitted_file',
+                    'feature_assignment',
                     'is_email_sent',
-                    'student_id',
-                    'submitted_date'
+                    'plagiarism_result',
+                    'plagiarism_result_file'
                 ])
             ),
             'submitted_date' => date(
@@ -63,51 +65,86 @@ class ResultResource extends JsonResource
                 $this->submitted_date
             ),
             'evaluator' => $this->evaluator?->only(
-                'id',
                 'first_name',
                 'last_name'
             ),
-            'defult_evaluator' => app(
-                ResultController::class
-            )->getDefaultEvaluatorDetails(
-                $this->student_assignment->enrollment->course
-                    ->default_evaluator_id
-            ),
-            'default_written_evaluator' => app(
-                ResultController::class
-            )->getDefaultEvaluatorDetails(
-                $this->student_assignment->enrollment->course
-                    ->default_written_evaluator_id
-            ),
-            'course_evaluators' => $this->student_assignment->enrollment->course->evaluators->map(
-                function ($evaluator) {
-                    return [
-                        'id' => $evaluator->user->id,
-                        'first_name' => $evaluator->user->first_name,
-                        'last_name' => $evaluator->user->last_name
-                    ];
-                }
-            ),
+            // 'defult_evaluator' => app(
+            //     ResultController::class
+            // )->getDefaultEvaluatorDetails(
+            //     $this->student_assignment->enrollment->course
+            //         ->default_evaluator_id
+            // ),
+            // 'default_written_evaluator' => app(
+            //     ResultController::class
+            // )->getDefaultEvaluatorDetails(
+            //     $this->student_assignment->enrollment->course
+            //         ->default_written_evaluator_id
+            // ),
+            // 'course_evaluators' => $this->student_assignment->enrollment->course->evaluators->map(
+            //     function ($evaluator) {
+            //         return [
+            //             'id' => $evaluator->user->id,
+            //             'first_name' => $evaluator->user->first_name,
+            //             'last_name' => $evaluator->user->last_name
+            //         ];
+            //     }
+            // ),
+            // 'student_assignment' => $this->student_assignment->only(
+            //     'id',
+            //     'enrollment_id',
+            //     'assignment_id',
+            //     'submission_last_date',
+            //     'submit_counter',
+            //     'status',
+            //     'number_of_exercises',
+            //     'mandatory'
+            // ),
             'student_assignment' => $this->student_assignment->only(
-                'id',
-                'enrollment_id',
-                'assignment_id',
                 'submission_last_date',
-                'submit_counter',
-                'status',
-                'number_of_exercises',
-                'mandatory'
+                'id'
             ),
-            'enrollment' => EnrollmentResource::make(
-                $this->student_assignment->enrollment
-            ),
-            'assignment' => AssignmentResource::make(
-                $this->student_assignment->assignment
-            ),
-            'student' => StudentResource::make($this->student),
+            // 'enrollment' => EnrollmentResource::make(
+            //     $this->student_assignment->enrollment
+            // ),
+            'enrollment' => $this->getEnrollmentInfo($this->student_assignment->enrollment),
+            // 'assignment' => AssignmentResource::make(
+            //     $this->student_assignment->assignment
+            // ),
+            'assignments' => $this->getAssignmentInfo($this->student_assignment->assignment),
+            'student' => $this->student->only('full_name', 'email', 'phone'),
+            // 'student' => StudentResource::make($this->student),
             'result_scores' => ResultExerciseScoresResource::collection(
                 $this->resultExerciseScores
             )
+        ];
+    }
+
+    private function getAssignmentInfo($assignment){
+        return [
+            'topic'                 => $assignment->topic->only('title'),
+            'assignment_code'       => $assignment->assignment_code,
+            'assignment_type'       => $assignment->assignment_type === Assignment::TYPE_WRITTEN ? 'Written' : 'Subjective',
+            'number_of_exercises'   => $assignment->number_of_exercises,
+        ];
+    }
+
+    private function getEnrollmentInfo($enrollment){
+        if($enrollment->batch){
+            $batch_date = [
+                'batch_date' => $enrollment->batch->batch_date
+            ];
+        } else{
+            $batch_date = null;
+        }
+        return [
+            'enrollment_code' => $enrollment->enrollment_code,
+            'total_exercises' => $enrollment->total_exercises,
+            'witten_exercises_completed' => 5,
+            'witten_exercises' => $enrollment->written_assignments_exercise_count,
+            'subjective_exercises_completed' => 5,
+            'subjective_exercises' => $enrollment->subjective_assignments_exercise_count,
+            'course' => $enrollment->course->only('id', 'course_name'),
+            'batch' => $batch_date
         ];
     }
 
