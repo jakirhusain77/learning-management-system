@@ -46,20 +46,16 @@ class EnrollmentResource extends JsonResource
             'witten_exercises' => $this->written_assignments_exercise_count,
             'subjective_exercises' =>
                 $this->subjective_assignments_exercise_count,
-            /** static data */
-            'witten_exercises_completed' => 5,
-            'subjective_exercises_completed' => 5
-            /** static data */
 
-            //            'witten_exercises_completed' => $this->totalWittenExercisesCompleted(
-            //                $this->student_id,
-            //                $this->id,
-            //                $this->bootcamp_id
-            //            ),
-            //
-            //            'subjective_exercises_completed' => app(
-            //                CourseCompletionMasterController::class
-            //            )->getSubjectiDoneByStudent($this->student->id, $this->id),
+            'witten_exercises_completed' => $this->totalWittenExercisesCompleted(
+                $this->student_id,
+                $this->id,
+                $this->bootcamp_id
+            ),
+
+            'subjective_exercises_completed' => app(
+                CourseCompletionMasterController::class
+            )->getSubjectiDoneByStudent($this->student->id, $this->id)
         ];
     }
 
@@ -72,37 +68,6 @@ class EnrollmentResource extends JsonResource
             return 'Bootcamp';
         }
         return 'Standard';
-    }
-
-    private function writtenExcercise($studentAssignments)
-    {
-        $data = 0;
-        foreach ($studentAssignments as $val) {
-            $fetch = Assignment::query()
-                ->where('id', $val['assignment_id'])
-                ->where('assignment_type', Assignment::TYPE_WRITTEN)
-                ->count();
-            if ($fetch) {
-                $data += $val['number_of_exercises'];
-            }
-        }
-
-        return $data;
-    }
-
-    private function subjectiveExcercise($studentAssignments)
-    {
-        $data = 0;
-        foreach ($studentAssignments as $val) {
-            $fetch = Assignment::query()
-                ->where('id', $val['assignment_id'])
-                ->where('assignment_type', Assignment::TYPE_SUBJECTIVE)
-                ->count();
-            if ($fetch) {
-                $data += $val['number_of_exercises'];
-            }
-        }
-        return $data;
     }
 
     private function totalWittenExercisesCompleted(

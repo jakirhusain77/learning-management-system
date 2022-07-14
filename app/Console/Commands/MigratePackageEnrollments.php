@@ -8,8 +8,10 @@ use Illuminate\Database\Query\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Modules\Assignment\Entities\Assignment;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Http\Controllers\EnrollmentController;
+use Modules\Package\Entities\PackageCourseMapping;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 
 class MigratePackageEnrollments extends Command
@@ -63,14 +65,17 @@ class MigratePackageEnrollments extends Command
                     ->where('course_type', '=', 'M');
             })
             ->cursor();
-
         foreach ($packageEnrollments as $enrollment) {
             $this->displayMemoryUses('Memory Package: ');
             try {
-                $packageCourses = DB::connection('staging')
-                    ->table('tbl_pkg_course_mapping')
-                    ->where('pkg_id', '=', $enrollment->pkg_id)
-                    ->get();
+                //                $packageCourses = DB::connection('staging')
+                //                    ->table('tbl_pkg_course_mapping')
+                //                    ->where('pkg_id', '=', $enrollment->pkg_id)
+                //                    ->get();
+
+                $packageCourses = PackageCourseMapping::query()
+                    ->where('package_id', $enrollment->pkg_id)
+                    ->cursor();
                 if ($packageCourses) {
                     foreach ($packageCourses as $course) {
                         $newPackageEnrollment = Enrollment::query()->create([
@@ -88,6 +93,7 @@ class MigratePackageEnrollments extends Command
                                 $enrollment->course_expiry_date,
                             'student_id' => $enrollment->student_id,
                             'package_id' => $enrollment->pkg_id,
+                            'type' => Enrollment::PACKAGE_ENROLLMENT,
                             'is_certified' => $this->checkEnrollmentCertifiedStatus(
                                 $enrollment->certified
                             ),
@@ -95,9 +101,6 @@ class MigratePackageEnrollments extends Command
                                 $enrollment->course_plan_type_id,
                             'reference_package' => $enrollment->packageRef,
                             'passing_criteria' => $enrollment->passCriteria,
-                            'mcq_completed' => $this->checkMcqCompletedStatus(
-                                $enrollment->mcq_complete
-                            ),
                             'mcq_score' => $enrollment->mcq_score,
                             'certified_by' => $enrollment->certified_by,
                             'certified_datetime' =>
@@ -105,18 +108,11 @@ class MigratePackageEnrollments extends Command
                             'certificate_file' => $enrollment->certificatFile,
                             'is_passing_condition_added' =>
                                 $enrollment->passCondAddedInCat === 'Y',
-                            'request_for_certificate' => $this->checkEnrollmentRequestForCertificateStatus(
-                                $enrollment->reqForCertificate
-                            ),
                             'current_percent' => $enrollment->current_percent,
                             'subjective_passing_percent' =>
                                 $enrollment->subPassPercent,
                             'written_passing_percent' =>
                                 $enrollment->wriPassPercent,
-                            'completed' =>
-                                $enrollment->complete === 'Y'
-                                    ? Enrollment::COMPLETED
-                                    : Enrollment::NOT_COMPLETED,
                             'completed_at' => $enrollment->complete_on,
                             'created_by' => 1,
                             'updated_by' => 1,
@@ -132,32 +128,23 @@ class MigratePackageEnrollments extends Command
                             )
                         ]);
 
-                        $libraryAssignments = DB::connection('staging')
-                            ->table('tbl_course_assignment_mapping')
-                            ->where('course_id', '=', $course->course_id)
-                            ->get();
+                        $libraryAssignments = Assignment::query()
+                            ->where('course_id', $course->course_id)
+                            ->groupBy('topic_id')
+                            ->orderBy('id')
+                            ->cursor();
 
-                        if ($libraryAssignments) {
-                            foreach ($libraryAssignments as $data) {
-                                $this->createStudentAssignment(
-                                    $newPackageEnrollment,
-                                    $data
-                                );
-                            }
+                        foreach ($libraryAssignments as $data) {
+                            $this->createStudentAssignment(
+                                $newPackageEnrollment,
+                                $data
+                            );
                         }
-
-                        unset($course);
-                        unset($newPackageEnrollment);
-                        unset($libraryAssignments);
                     }
                 }
-                unset($packageCourses);
             } catch (QueryException $e) {
-                //$this->error($e->getMessage());
                 Log::channel('live-data-migration')->info($e->getMessage());
-                // $this->newLine(1);
             }
-            unset($enrollment);
         }
 
         $this->alert('Package Enrollments migration ended ');
