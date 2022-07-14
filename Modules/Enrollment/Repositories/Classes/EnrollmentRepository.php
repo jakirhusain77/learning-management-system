@@ -104,20 +104,20 @@ class EnrollmentRepository extends BaseRepository implements
                     Carbon::make(request('date_to'))?->addDays()
                 )
             )
-            ->when(
-                !is_null(request('package_batch')) &&
-                    request('package_batch') == 1,
-                fn(Builder $builder) => $builder
-                    ->where('package_id', '!=', null)
-                    ->where('batch_id', '!=', null)
-            )
-            ->when(
-                !is_null(request('package_batch')) &&
-                    request('package_batch') == 0,
-                fn(Builder $builder) => $builder
-                    ->where('package_id', '!=', null)
-                    ->where('batch_id', null)
-            )
+            // ->when(
+            //     !is_null(request('package_batch')) &&
+            //         request('package_batch') == 1,
+            //     fn(Builder $builder) => $builder
+            //         ->where('package_id', '!=', null)
+            //         ->where('batch_id', '!=', null)
+            // )
+            // ->when(
+            //     !is_null(request('package_batch')) &&
+            //         request('package_batch') == 0,
+            //     fn(Builder $builder) => $builder
+            //         ->where('package_id', '!=', null)
+            //         ->where('batch_id', null)
+            // )
             ->when(
                 !is_null(request('course_id')),
                 fn(Builder $builder) => $builder->whereIn(
