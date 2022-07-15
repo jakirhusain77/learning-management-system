@@ -21,18 +21,15 @@ class CourseCategoryResponse extends JsonResource
     {
         return [
             $this->merge(
-                Arr::except(parent::toArray($request), [
-                    'created_at',
-                    'updated_at',
-                    'deleted_at',
-                    'created_by',
-                    'updated_by'
+                Arr::only(parent::toArray($request), [
+                    'status',
+                    'id',
+                    'category_name',
+                    'parent_id'
                 ])
             ),
             'criteria' => CourseCategoryCriteriaResourse::make($this->criteria),
             'total_courses' => $this->courses()?->count(),
-            'creator' => $this->creator->only('id', 'first_name', 'last_name'),
-            'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];
     }
 }

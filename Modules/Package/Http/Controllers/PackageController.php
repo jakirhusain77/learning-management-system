@@ -33,7 +33,12 @@ class PackageController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return PackageResource::collection(
-            $this->packageRepo->allWithSearch()
+            $this->packageRepo->allWithSearch(
+                relations: [
+                    'courses',
+                    'enrollments'
+                ]
+            )
         )->additional([
             'meta' => [
                 'total_package' => $this->packageRepo->total_package()

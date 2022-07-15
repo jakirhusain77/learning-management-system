@@ -19,16 +19,12 @@ class AssignmentResource extends JsonResource
     {
         return [
             $this->merge(
-                Arr::except(parent::toArray($request), [
-                    'created_at',
-                    'updated_at',
-                    'created_by',
-                    'updated_by',
-                    'package_id',
-                    'course_id',
-                    'topic_id',
-                    'plagiarism',
-                    'assignment_type'
+                Arr::only(parent::toArray($request), [
+                    'id',
+                    'status',
+                    'word_count',
+                    'assignment_download_file',
+                    'number_of_exercises'
                 ])
             ),
             'created_at' => date(
@@ -41,12 +37,8 @@ class AssignmentResource extends JsonResource
                 $this->assignment_type === Assignment::TYPE_WRITTEN
                     ? 'Written'
                     : 'Subjective',
-            'course' => $this->course->only('id', 'course_name'),
             'topic' => TopicResource::make($this->topic),
             'tags' => TagResource::collection($this->tags),
-            'package' => $this->package?->only('id', 'name'),
-            'creator' => $this->creator->only('id', 'first_name', 'last_name'),
-            'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];
     }
 }

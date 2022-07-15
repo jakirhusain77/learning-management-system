@@ -17,16 +17,17 @@ class CourseBatchResource extends JsonResource
     {
         return [
             $this->merge(
-                Arr::except(parent::toArray($request), [
-                    'updated_at',
-                    'deleted_at',
-                    'added_by',
-                    'updated_by'
+                Arr::only(parent::toArray($request), [
+                    'id',
+                    'batch_date',
+                    'start_date',
+                    'date_of_compilation',
+                    'status'
                 ])
             ),
             'total_enrollment' => $this->enrollments()?->count(),
-            'creator' => $this->creator->only('id', 'first_name', 'last_name'),
-            'updater' => $this->updater?->only('id', 'first_name', 'last_name')
+            // 'creator' => $this->creator->only('id', 'first_name', 'last_name'),
+            // 'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];
     }
 }

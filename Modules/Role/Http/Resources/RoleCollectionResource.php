@@ -29,8 +29,12 @@ class RoleCollectionResource extends JsonResource
                 ])
             ),
             'users_count' => $this->users?->count(),
-            'creator' => $this->creator?->only('id', 'first_name', 'last_name'),
-            'updater' => $this->updater?->only('id', 'first_name', 'last_name')
+            'permissions' => PermissionsForRoleResource::customCollection(
+                Permission::query()
+                    ->whereNull('parent_id')
+                    ->get(),
+                $this->permissions->pluck('id')
+            ),
         ];
     }
 }

@@ -684,6 +684,30 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $course_completion_master->id
         ]);
+        Permission::create([
+            'name' => 'course-completion-master.sendMail',
+            'display_name' => 'Send Mail',
+            'guard_name' => 'sanctum',
+            'parent_id' => $course_completion_master->id
+        ]);
+        Permission::create([
+            'name' => 'course-completion-master.checkmcq',
+            'display_name' => 'Check Mcq',
+            'guard_name' => 'sanctum',
+            'parent_id' => $course_completion_master->id
+        ]);
+        Permission::create([
+            'name' => 'course-completion-master.getCertificate',
+            'display_name' => 'Get Certificate',
+            'guard_name' => 'sanctum',
+            'parent_id' => $course_completion_master->id
+        ]);
+        Permission::create([
+            'name' => 'course-completion-master.addTask',
+            'display_name' => 'Add Task',
+            'guard_name' => 'sanctum',
+            'parent_id' => $course_completion_master->id
+        ]);
         $nps = Permission::create([
             // nps
             'name' => 'nps',
