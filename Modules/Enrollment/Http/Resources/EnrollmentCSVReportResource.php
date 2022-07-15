@@ -20,10 +20,8 @@ class EnrollmentCSVReportResource extends JsonResource
     {
         return [
             $this->merge(
-                Arr::except(parent::toArray($request), [
-                    'created_at',
-                    'updated_at',
-                    'file_name'
+                Arr::only(parent::toArray($request), [
+                    'id'
                 ])
             ),
             'created_at' => date("Y-m-d H:i:s", strtotime($this->created_at)),
