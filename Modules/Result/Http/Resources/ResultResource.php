@@ -138,7 +138,7 @@ class ResultResource extends JsonResource
                 $enrollment->written_assignments_exercise_count,
             'subjective_exercises_completed' => app(
                 CourseCompletionMasterController::class
-            )->getSubjectiDoneByStudent($this->student->id, $this->id),
+            )->getSubjectiDoneByStudent($enrollment->student->id, $enrollment->id),
             'subjective_exercises' =>
                 $enrollment->subjective_assignments_exercise_count,
             'course' => $enrollment->course->only('id', 'course_name'),
