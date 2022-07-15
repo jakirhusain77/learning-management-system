@@ -168,8 +168,8 @@ class NPSFormRepository extends BaseRepository implements
                 !is_null(request('has_reason')),
                 fn(Builder $builder) => $builder->where(
                     'reason',
-                    '!=',
-                    null
+                    '=',
+                    'Y'
                     // request('reasons')
                 )
             )

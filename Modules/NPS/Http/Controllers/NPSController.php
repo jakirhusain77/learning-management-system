@@ -20,7 +20,15 @@ class NPSController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return NPSFormResource::collection(
-            $this->NPSFormRepository->allWithSearch()
+            $this->NPSFormRepository->allWithSearch(
+                relations:[
+                    'student',
+                    'enrollment',
+                    'course',
+                    'batch',
+                    'NPSFormReasonsMapping'
+                ]
+            )
         );
     }
 

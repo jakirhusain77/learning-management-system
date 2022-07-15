@@ -25,14 +25,13 @@ class NPSFormResource extends JsonResource
                     'suggestions',
                     'survey_type',
                     'rating',
-                    'reason',
                     'created_at'
                 ])
             ),
             'student'       => $this->student->only('id', 'full_name', 'email', 'phone'),
             'enrollment'    => $this->enrollment->only('id', 'enrollment_code'),
             'course'        => $this->course->only('id', 'course_name'),
-            'batch'         => $this->batch->only('id', 'batch_data'),
+            'batch'         => $this->batch->only('id', 'batch_date'),
             'reasons'       => NPSFormReasonMapingResource::collection($this->NPSFormReasonsMapping),
             'submitted_date' => date('Y-m-d H:i:s', strtotime($this->created_at)),
             // 'submitted_date' => $this->getDate($this->enrollment)

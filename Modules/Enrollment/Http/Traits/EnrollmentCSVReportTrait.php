@@ -51,7 +51,9 @@ trait EnrollmentCSVReportTrait
     public function enrollment_csv_report(): AnonymousResourceCollection
     {
         return EnrollmentCSVReportResource::collection(
-            $this->enrollmentRepo->allWithSearch()
+            $this->enrollmentRepo->allWithSearch(
+                relations: ['user']
+            )
         )->additional([
             'meta' => [
                 'total_completed' => 0,// $this->courseRepo->total_course(),
