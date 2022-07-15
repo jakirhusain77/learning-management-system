@@ -22,28 +22,16 @@ class CourseCompletionMasterResource extends JsonResource
     {
         return [
             $this->merge(
-                Arr::except(parent::toArray($request), [
-                    'updated_at',
-                    'deleted_at',
-                    'created_by',
-                    'updated_by',
-                    'course_id',
-                    'batch_id',
-                    'status',
-                    'bootcamp_id',
-                    'course_activated',
-                    'enrollment_code_created_at',
-                    'course_expiry_date',
-                    'course_plan_type_id',
-                    'student_id',
-                    'package_id',
+                Arr::only(parent::toArray($request), [
+                    'id',
+                    'current_percent',
                     'is_certified',
-                    'certified_by',
-                    'reference_package',
-                    'certified_datetime',
-                    'certificate_file',
-                    'passing_criteria',
-                    'is_passing_condition_added'
+                    'bootcamp_name',
+                    'mcq_completed',
+                    'mcq_score',
+                    
+                    
+
                 ])
             ),
             'student' => $this->student->only(
@@ -51,7 +39,6 @@ class CourseCompletionMasterResource extends JsonResource
                 'full_name',
                 'email',
                 'phone',
-                'what_are_you_doing_currently'
             ),
             'course' => $this->course->only(['id', 'course_name']),
             'batch' => $this->batch?->only(['id', 'batch_date']),
@@ -62,29 +49,30 @@ class CourseCompletionMasterResource extends JsonResource
                 $this->batch_id
             )?->id,
             'mcq_valid' => $this->mcqValid($this->passing_criteria) ?? 'N',
+            'completed' => $this->completed ? 'Y' : 'N',
             // 'written_done_by_student' => app(
             //     CourseCompletionMasterController::class
             // )->getWrittenDoneByStudent($this->student->id, $this->id),
             
-            'written_done_by_student' => $this->totalWittenExercisesCompleted($this->student_id, $this->id,$this->bootcamp_id),
+            // 'written_done_by_student' => $this->totalWittenExercisesCompleted($this->student_id, $this->id,$this->bootcamp_id),
 
-            'subjective_done_by_student' => app(
-                CourseCompletionMasterController::class
-            )->getSubjectiDoneByStudent($this->student->id, $this->id),
-            'written_out_of' =>
-                $this->writtenOutOf($this->passing_criteria) ?? 0,
-            'written_pass_percent' =>
-                $this->writtenPassPercent($this->passing_criteria) ?? 0,
-            'subjective_out_of' =>
-                $this->subjectiveOutOf($this->passing_criteria) ?? 0,
-            'subjective_pass_percent' =>
-                $this->PassPercent($this->passing_criteria) ?? 0,
-            'total_percent_got' => $this->totalGotPercent(
-                $this->subjective_passing_percent,
-                $this->written_passing_percent
-            ),
-            'total_pass_percent' =>
-                $this->totalPassPercent($this->passing_criteria) ?? 0,
+            // 'subjective_done_by_student' => app(
+            //     CourseCompletionMasterController::class
+            // )->getSubjectiDoneByStudent($this->student->id, $this->id),
+            // 'written_out_of' =>
+            //     $this->writtenOutOf($this->passing_criteria) ?? 0,
+            // 'written_pass_percent' =>
+            //     $this->writtenPassPercent($this->passing_criteria) ?? 0,
+            // 'subjective_out_of' =>
+            //     $this->subjectiveOutOf($this->passing_criteria) ?? 0,
+            // 'subjective_pass_percent' =>
+            //     $this->PassPercent($this->passing_criteria) ?? 0,
+            // 'total_percent_got' => $this->totalGotPercent(
+            //     $this->subjective_passing_percent,
+            //     $this->written_passing_percent
+            // ),
+            // 'total_pass_percent' =>
+            //     $this->totalPassPercent($this->passing_criteria) ?? 0,
             'class_details' => app(CourseCompletionMasterController::class)->getClassDetailsForListing($this->student_id,$this->course_id,$this->batch_id),
             'more_info' => $this->moreTips( 
                 app(CourseCompletionMasterController::class)->getSubjectiDoneByStudent($this->student->id, $this->id),
