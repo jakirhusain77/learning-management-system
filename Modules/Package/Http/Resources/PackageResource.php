@@ -20,12 +20,10 @@ class PackageResource extends JsonResource
     {
         return [
             $this->merge(
-                Arr::except(parent::toArray($request), [
-                    'created_at',
-                    'updated_at',
-                    'deleted_at',
-                    'created_by',
-                    'updated_by'
+                Arr::only(parent::toArray($request), [
+                    'id',
+                    'name',
+                    'duration_days'
                 ])
             ),
             'courses' => PackageCourseMappingResource::collection(
@@ -33,8 +31,8 @@ class PackageResource extends JsonResource
             ),
             'courses_count' => $this->courses->count(),
             'enrollments_count' => $this->enrollments->count(),
-            'creator' => $this->creator->only('id', 'first_name', 'last_name'),
-            'updater' => $this->updater?->only('id', 'first_name', 'last_name')
+            // 'creator' => $this->creator->only('id', 'first_name', 'last_name'),
+            // 'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];
     }
 }
