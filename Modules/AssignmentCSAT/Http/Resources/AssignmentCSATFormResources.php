@@ -23,16 +23,17 @@ class AssignmentCSATFormResources extends JsonResource
     {
         return [
             $this->merge(
-                Arr::except(parent::toArray($request), [
-                    'created_at',
-                    'updated_at',
+                Arr::only(parent::toArray($request), [
+                    'rating',
+                    'other',
+                    'comment'
                 ])
             ),
-            'student'       => $this->student?->only('id', 'full_name', 'email'),
-            'enrollment'    => $this->enrollment ? $this->enrollment->only('id', 'enrollment_code') : null,
-            'course'        => $this->course->only('id', 'course_name'),
-            'batch'         => $this->batch?->only('id', 'batch_date'),
-            'package'       => $this->package ? $this->package->only('id','name') : null,
+            'student'       => $this->student?->only('full_name'),
+            // 'enrollment'    => $this->enrollment ? $this->enrollment->only('id', 'enrollment_code') : null,
+            'course'        => $this->course->only('course_name'),
+            'batch'         => $this->batch?->only('batch_date'),
+            'package'       => $this->package ? $this->package->only('name') : null,
             'question'      => app(AssignmentCSATController::class)->getCSATQuestionsAccordingToRating($this->rating),
             'reasons'       => AssignmentCSATFormReasonsMappingResources::collection($this->assignmentCSATFormReasonsMapping),
             'submitted_date' => date('Y-m-d H:i:s', strtotime($this->created_at)),
