@@ -9,6 +9,7 @@ use Illuminate\Support\Arr;
 use JsonSerializable;
 use Modules\AssignmentCSAT\Http\Controllers\AssignmentCSATController;
 use Modules\Assignment\Entities\Assignment;
+use Modules\AssignmentCSAT\Entities\AssignmentCSATFormReasons;
 use Modules\Topic\Entities\Topic;
 
 class AssignmentCSATFormResources extends JsonResource
@@ -35,11 +36,24 @@ class AssignmentCSATFormResources extends JsonResource
             'batch'         => $this->batch?->only('batch_date'),
             'package'       => $this->package ? $this->package->only('name') : null,
             'question'      => app(AssignmentCSATController::class)->getCSATQuestionsAccordingToRating($this->rating),
-            'reasons'       => AssignmentCSATFormReasonsMappingResources::collection($this->assignmentCSATFormReasonsMapping),
+            // 'reasons'       => AssignmentCSATFormReasonsMappingResources::collection($this->assignmentCSATFormReasonsMapping),
+            'reasons' => $this->getReason($this->assignmentCSATFormReasonsMapping),
             'submitted_date' => date('Y-m-d H:i:s', strtotime($this->created_at)),
             // 'submitted_date' => $this->getDate($this->student_assignment),
             'assignment_topic' => $this->getAssignment($this->student_assignment)
         ];
+    }
+
+    private function getReason($assignmentCSATFormReasonsMapping){
+        $final_result = [];
+        foreach($assignmentCSATFormReasonsMapping as $value){
+            $reasons = AssignmentCSATFormReasons::where('id', $value->reason_id)->first();
+            array_push($final_result, [
+                'id' => $reasons->id,
+                'question' => $reasons->question
+            ]);
+        }
+        return $final_result;
     }
 
     // get submitted date
