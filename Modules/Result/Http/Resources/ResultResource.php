@@ -34,7 +34,6 @@ class ResultResource extends JsonResource
                     'feedback_file',
                     'submitted_file',
                     'feature_assignment',
-                    'is_email_sent',
                     'plagiarism_result',
                     'plagiarism_result_file'
                 ])
