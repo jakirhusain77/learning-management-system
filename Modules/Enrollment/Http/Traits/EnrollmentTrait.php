@@ -520,10 +520,7 @@ trait EnrollmentTrait
 
                      //check if Package is eligable for adding batch
                     if ($dbEnrollment->batch_assigning_eligibility != Enrollment::ELIGIBLE) {
-                        return apiResponse(
-                            '',
-                            'This Enrollment is not Eligible for adding Batch'
-                        );
+                        continue;
                     }
 
                     // check if same course, batch exist for same student
@@ -532,10 +529,7 @@ trait EnrollmentTrait
                         ->where('student_id', $dbEnrollment->student_id)
                         ->first();
                     if ($check) {
-                        return apiResponse(
-                            '',
-                            'This Student Is Already Enrolled with same batch for this course, Please try with another batch'
-                        );
+                        continue;
                     }
                     
                     $packageBatchEnrollment = DB::transaction(function () use ($request,$dbEnrollment) {
