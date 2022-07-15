@@ -47,11 +47,18 @@ class CourseResource extends JsonResource
                     'evaluators',
                     'mentors',
                     'assignments_count',
-                    'enrollments_count'
+                    'enrollments_count',
+                    'image_path',
+                    'course_type',
+                    'created_at'
                 ])
             ),
-            'no_of_assignments' => $this->assignments_count,
-            'enrollments_count' => $this->enrollments_count,
+            'created_at' => date(
+                'Y-m-d h:i:s', 
+                strtotime($this->created_at)
+            ),
+            // 'no_of_assignments' => $this->assignments_count,
+            // 'enrollments_count' => $this->enrollments_count,
             'evaluators' => CourseEvaluatorsMappingResource::collection(
                 $this->evaluators
             ),
@@ -69,16 +76,16 @@ class CourseResource extends JsonResource
                 'first_name',
                 'last_name'
             ),
-            'created_by' => $this->creator?->only(
-                'id',
-                'first_name',
-                'last_name'
-            ),
-            'updated_by' => $this->updater?->only(
-                'id',
-                'first_name',
-                'last_name'
-            ),
+            // 'created_by' => $this->creator?->only(
+            //     'id',
+            //     'first_name',
+            //     'last_name'
+            // ),
+            // 'updated_by' => $this->updater?->only(
+            //     'id',
+            //     'first_name',
+            //     'last_name'
+            // ),
             'freelancer' => $this->freelancer?->only(
                 'id',
                 'first_name',
