@@ -26,11 +26,12 @@ class CourseCompletionMasterRepository extends BaseRepository implements
      * @param ResultExerciseScore $resultExerciseScore
      */
     public function __construct(
-        Enrollment $enrollment,
-        Result $result,
+        Enrollment          $enrollment,
+        Result              $result,
         ResultExerciseScore $resultExerciseScore,
-        ClassParticipants $classParticipants
-    ) {
+        ClassParticipants   $classParticipants
+    )
+    {
         $this->enrollment = $enrollment;
         $this->result = $result;
         $this->classParticipants = $classParticipants;
@@ -46,8 +47,9 @@ class CourseCompletionMasterRepository extends BaseRepository implements
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int $count = 15
-    ): LengthAwarePaginator {
+        int   $count = 15
+    ): LengthAwarePaginator
+    {
         return $this->searchQuery($relations)->paginate($count, $columns);
     }
 
@@ -59,7 +61,8 @@ class CourseCompletionMasterRepository extends BaseRepository implements
     public function allWithoutPaginationWithSearch(
         array $columns = ['*'],
         array $relations = []
-    ): mixed {
+    ): mixed
+    {
         return $this->searchQuery($relations)->get($columns);
     }
 
@@ -85,7 +88,7 @@ class CourseCompletionMasterRepository extends BaseRepository implements
             ->when(
                 !is_null(request('enrollment_code')),
                 fn(Builder $builder) => $builder->whereIn(
-                    'id',
+                    'enrollment_code',
                     request('enrollment_code')
                 )
             )
@@ -100,19 +103,18 @@ class CourseCompletionMasterRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('max_percent')) &&
-                    !is_null(request('min_percent')),
+                !is_null(request('min_percent')),
                 fn(Builder $builder) => $builder->whereBetween(
                     'current_percent',
                     [request('min_percent'), request('max_percent')]
                 )
             )
-
             ->when(
                 !is_null(request('start_date')) &&
-                    !is_null(request('end_date')),
+                !is_null(request('end_date')),
                 fn(Builder $builder) => $builder->whereBetween(
                     'created_at',
-                    [request('start_date')." 00:00:00", request('end_date').' 23:59:59']
+                    [request('start_date') . " 00:00:00", request('end_date') . ' 23:59:59']
                 )
             )
             ->when(
@@ -175,7 +177,8 @@ class CourseCompletionMasterRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): mixed {
+    ): mixed
+    {
         return $this->resultExerciseScore
             ::query()
             ->whereRelation('result', 'student_id', '=', $student_id)
@@ -205,8 +208,8 @@ class CourseCompletionMasterRepository extends BaseRepository implements
             })
             ->whereHas('result', function ($query) use ($enrollment_id) {
                 $query->whereHas('student_assignment', function ($query) {
-                    $query->whereHas('enrollment', function ($query){
-                        $query->whereHas('course', function ($query){
+                    $query->whereHas('enrollment', function ($query) {
+                        $query->whereHas('course', function ($query) {
                             $query->where('course_type', Course::BOOTCAMP_COURSE);
                         });
                     });
@@ -228,7 +231,8 @@ class CourseCompletionMasterRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): mixed {
+    ): mixed
+    {
         return $this->resultExerciseScore
             ::query()
             ->whereRelation('result', 'student_id', $student_id)
@@ -271,7 +275,8 @@ class CourseCompletionMasterRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): mixed {
+    ): mixed
+    {
         return $this->resultExerciseScore
             ::query()
             ->whereRelation('result', 'student_id', $student_id)
@@ -312,7 +317,8 @@ class CourseCompletionMasterRepository extends BaseRepository implements
         array $assignment_ids,
         array $columns = ['*'],
         array $relations = []
-    ): mixed {
+    ): mixed
+    {
         return $this->resultExerciseScore
             ::query()
             ->select('obtain_marks')
@@ -351,7 +357,8 @@ class CourseCompletionMasterRepository extends BaseRepository implements
         array $assignment_ids,
         array $columns = ['*'],
         array $relations = []
-    ): mixed {
+    ): mixed
+    {
         return $this->resultExerciseScore
             ::query()
             ->select('obtain_marks')
@@ -390,7 +397,8 @@ class CourseCompletionMasterRepository extends BaseRepository implements
         array $assignment_ids,
         array $columns = ['*'],
         array $relations = []
-    ): mixed {
+    ): mixed
+    {
         return $this->resultExerciseScore
             ::query()
             ->select('obtain_marks')
@@ -431,35 +439,36 @@ class CourseCompletionMasterRepository extends BaseRepository implements
         $batch_id,
         array $columns = ['*'],
         array $relations = []
-    ): mixed{
+    ): mixed
+    {
         return $this->classParticipants::query()
-        ->where('student_id',$student_id)
-        ->where('is_attended','!=','P')
-        ->whereRelation(
-            'classes',
-            'status',
-            Classes::ONN
-        )
-        ->whereRelation(
-            'classes',
-            fn(Builder $builder) => $builder->whereRelation(
-                'classCourse',
-                'course_id',
-                $course_id
+            ->where('student_id', $student_id)
+            ->where('is_attended', '!=', 'P')
+            ->whereRelation(
+                'classes',
+                'status',
+                Classes::ONN
             )
-        )
-        ->whereRelation(
-            'classes',
-            fn(Builder $builder) => $builder->whereRelation(
-                'classCourse',
+            ->whereRelation(
+                'classes',
                 fn(Builder $builder) => $builder->whereRelation(
-                    'classCourseBatch',
-                    'batch_id',
-                    $batch_id
+                    'classCourse',
+                    'course_id',
+                    $course_id
                 )
             )
-        )
-        ->count();
+            ->whereRelation(
+                'classes',
+                fn(Builder $builder) => $builder->whereRelation(
+                    'classCourse',
+                    fn(Builder $builder) => $builder->whereRelation(
+                        'classCourseBatch',
+                        'batch_id',
+                        $batch_id
+                    )
+                )
+            )
+            ->count();
     }
 
     /**
@@ -475,54 +484,11 @@ class CourseCompletionMasterRepository extends BaseRepository implements
         $course_id,
         $batch_id,
         array $relations = []
-    ): mixed{
+    ): mixed
+    {
         return $this->classParticipants::query()
-            ->where('student_id',$student_id)
-            ->where('is_attended','Y')
-            ->whereRelation(
-                'classes',
-                'status',
-                Classes::ONN
-            )
-            ->whereRelation(
-                'classes',
-                fn(Builder $builder) => $builder->whereRelation(
-                    'classCourse',
-                    'course_id',
-                    $course_id
-                )
-            )
-            ->whereRelation(
-                'classes',
-                fn(Builder $builder) => $builder->whereRelation(
-                    'classCourse',
-                    fn(Builder $builder) => $builder->whereRelation(
-                        'classCourseBatch',
-                        'batch_id',
-                        $batch_id
-                    )
-                )
-            )
-            ->count();
-    }   
-
-    /**
-     * @param $course_id
-     * @param $batch_id
-     * @param $student_id
-     * @param array|string[] $columns
-     * @param array $relations
-     * @return mixed
-     */
-    public function getAbsentClassDetails(
-        $student_id,
-        $course_id,
-        $batch_id,
-        array $relations = []
-    ): mixed{
-       return $this->classParticipants::query()
-            ->where('student_id',$student_id)
-            ->where('is_attended','N')
+            ->where('student_id', $student_id)
+            ->where('is_attended', 'Y')
             ->whereRelation(
                 'classes',
                 'status',
@@ -550,6 +516,50 @@ class CourseCompletionMasterRepository extends BaseRepository implements
             ->count();
     }
 
+    /**
+     * @param $course_id
+     * @param $batch_id
+     * @param $student_id
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getAbsentClassDetails(
+        $student_id,
+        $course_id,
+        $batch_id,
+        array $relations = []
+    ): mixed
+    {
+        return $this->classParticipants::query()
+            ->where('student_id', $student_id)
+            ->where('is_attended', 'N')
+            ->whereRelation(
+                'classes',
+                'status',
+                Classes::ONN
+            )
+            ->whereRelation(
+                'classes',
+                fn(Builder $builder) => $builder->whereRelation(
+                    'classCourse',
+                    'course_id',
+                    $course_id
+                )
+            )
+            ->whereRelation(
+                'classes',
+                fn(Builder $builder) => $builder->whereRelation(
+                    'classCourse',
+                    fn(Builder $builder) => $builder->whereRelation(
+                        'classCourseBatch',
+                        'batch_id',
+                        $batch_id
+                    )
+                )
+            )
+            ->count();
+    }
 
 
 }

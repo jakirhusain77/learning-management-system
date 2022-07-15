@@ -34,7 +34,6 @@ class ResultResource extends JsonResource
                     'feedback_file',
                     'submitted_file',
                     'feature_assignment',
-                    'is_email_sent',
                     'plagiarism_result',
                     'plagiarism_result_file'
                 ])
@@ -94,7 +93,7 @@ class ResultResource extends JsonResource
             'enrollment' => $this->getEnrollmentInfo(
                 $this->student_assignment->enrollment
             ),
-            'assignments' => $this->getAssignmentInfo(
+            'assignment' => $this->getAssignmentInfo(
                 $this->student_assignment->assignment
             ),
             'student' => $this->student->only('full_name', 'email', 'phone'),
