@@ -17,18 +17,15 @@ class TopicResource extends JsonResource
     {
         return [
             $this->merge(
-                Arr::except(parent::toArray($request), [
-                    'created_at',
-                    'updated_at',
-                    'created_by',
-                    'updated_by'
+                Arr::only(parent::toArray($request), [
+                    'title'
                 ])
             ),
             'doc_details' => TopicDocDetailsResource::collection(
                 $this->docDetail
             ),
-            'creator' => $this->creator->only('id', 'first_name', 'last_name'),
-            'updater' => $this->updater?->only('id', 'first_name', 'last_name')
+            // 'creator' => $this->creator->only('id', 'first_name', 'last_name'),
+            // 'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];
     }
 }
