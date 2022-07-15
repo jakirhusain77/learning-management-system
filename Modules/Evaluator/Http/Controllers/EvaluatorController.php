@@ -27,7 +27,11 @@ class EvaluatorController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return EvaluatorResource::collection(
-            $this->EvaluatorRepository->allWithSearch()
+            $this->EvaluatorRepository->allWithSearch(
+                relations:[
+                    'evaluator_results'
+                ]
+            )
         )->additional([
             'meta' => [
                 'total_evaluator' => $this->EvaluatorRepository->total_evaluator(),

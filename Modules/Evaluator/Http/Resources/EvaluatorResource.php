@@ -22,7 +22,6 @@ class EvaluatorResource extends JsonResource
             $this->merge(
                 Arr::only(parent::toArray($request), ['id', 'full_name'])
             ),
-            // 'course'            => $this->evaluator_list->student_assignment->enrollment->course->only('course_name'),
             'total_assignments' => count($this->evaluator_results),
             'pending_assignments' => count(
                 $this->evaluator_results
@@ -41,16 +40,6 @@ class EvaluatorResource extends JsonResource
                     )
                     ->where('is_email_sent', '=', 0)
             )
-            // 'backlog_assignments_percentage' => number_format((count($this->evaluator_results->where(
-            //     'submitted_date',
-            //     '<=',
-            //     date(
-            //         'Y-m-d',
-            //         strtotime(
-            //             '-' . 7 . ' day'
-            //         )
-            //     ) . ' 23:59:59'
-            // )->where('is_email_sent', '=', 0)) / count($this->evaluator_results)) * 100, 2) . "%"
         ];
     }
 }

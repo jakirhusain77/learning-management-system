@@ -18,17 +18,6 @@ class NPSFormReasonMapingResource extends JsonResource
      */
     public function toArray($request)
     {
-        return [
-            $this->merge(
-                Arr::except(parent::toArray($request), [
-                    'id',
-                    'nps_id',
-                    'reason_id',
-                    'created_at',
-                    'updated_at'
-                ])
-            ),
-            'question' => $this->NPSFormReason->only('id','question')
-        ];
+        return  $this->NPSFormReason->only('id','question');
     }
 }
