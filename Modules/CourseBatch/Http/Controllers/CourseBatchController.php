@@ -27,7 +27,11 @@ class CourseBatchController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return CourseBatchResource::collection(
-            $this->courseBatchesRepo->allWithSearch()
+            $this->courseBatchesRepo->allWithSearch(
+                relations: [
+                    'enrollments'
+                ]
+            )
         )->additional([
             'meta' => [
                 'total_batch' => $this->courseBatchesRepo->total_course_batch(),
