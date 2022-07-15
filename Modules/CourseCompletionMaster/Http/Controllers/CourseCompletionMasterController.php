@@ -16,7 +16,14 @@ class CourseCompletionMasterController extends Controller
     public function index(): mixed
     {
         return CourseCompletionMasterResource::collection(
-            $this->courseCompletionMasterRepo->allWithSearch()
+            $this->courseCompletionMasterRepo->allWithSearch(
+                relations: [
+                    'student',
+                    'course',
+                    'batch',
+                    
+                ]
+            )
         );
     }
 }
