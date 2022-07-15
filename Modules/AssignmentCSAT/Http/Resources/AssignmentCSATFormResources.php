@@ -9,6 +9,7 @@ use Illuminate\Support\Arr;
 use JsonSerializable;
 use Modules\AssignmentCSAT\Http\Controllers\AssignmentCSATController;
 use Modules\Assignment\Entities\Assignment;
+use Modules\AssignmentCSAT\Entities\AssignmentCSATFormReasons;
 use Modules\Topic\Entities\Topic;
 
 class AssignmentCSATFormResources extends JsonResource
@@ -23,22 +24,36 @@ class AssignmentCSATFormResources extends JsonResource
     {
         return [
             $this->merge(
-                Arr::except(parent::toArray($request), [
-                    'created_at',
-                    'updated_at',
+                Arr::only(parent::toArray($request), [
+                    'rating',
+                    'other',
+                    'comment'
                 ])
             ),
-            'student'       => $this->student?->only('id', 'full_name', 'email'),
-            'enrollment'    => $this->enrollment ? $this->enrollment->only('id', 'enrollment_code') : null,
-            'course'        => $this->course->only('id', 'course_name'),
-            'batch'         => $this->batch?->only('id', 'batch_date'),
-            'package'       => $this->package ? $this->package->only('id','name') : null,
+            'student'       => $this->student?->only('full_name'),
+            // 'enrollment'    => $this->enrollment ? $this->enrollment->only('id', 'enrollment_code') : null,
+            'course'        => $this->course->only('course_name'),
+            'batch'         => $this->batch?->only('batch_date'),
+            'package'       => $this->package ? $this->package->only('name') : null,
             'question'      => app(AssignmentCSATController::class)->getCSATQuestionsAccordingToRating($this->rating),
-            'reasons'       => AssignmentCSATFormReasonsMappingResources::collection($this->assignmentCSATFormReasonsMapping),
+            // 'reasons'       => AssignmentCSATFormReasonsMappingResources::collection($this->assignmentCSATFormReasonsMapping),
+            'reasons' => $this->getReason($this->assignmentCSATFormReasonsMapping),
             'submitted_date' => date('Y-m-d H:i:s', strtotime($this->created_at)),
             // 'submitted_date' => $this->getDate($this->student_assignment),
             'assignment_topic' => $this->getAssignment($this->student_assignment)
         ];
+    }
+
+    private function getReason($assignmentCSATFormReasonsMapping){
+        $final_result = [];
+        foreach($assignmentCSATFormReasonsMapping as $value){
+            $reasons = AssignmentCSATFormReasons::where('id', $value->reason_id)->first();
+            array_push($final_result, [
+                'id' => $reasons->id,
+                'question' => $reasons->question
+            ]);
+        }
+        return $final_result;
     }
 
     // get submitted date
