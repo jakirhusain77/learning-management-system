@@ -34,7 +34,11 @@ class CourseCategoryController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return CourseCategoryResponse::collection(
-            $this->courseCategoryRepo->allWithSearch()
+            $this->courseCategoryRepo->allWithSearch(
+                relations: [
+                    'courses'
+                ]
+            )
         )->additional([
             'meta' => [
                 'total_course_category' => $this->courseCategoryRepo->total_course_category(),

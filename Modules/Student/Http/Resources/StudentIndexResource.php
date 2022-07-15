@@ -18,12 +18,12 @@ class StudentIndexResource extends JsonResource
     {
         return [
             $this->merge(
-                Arr::except(parent::toArray($request), [
-                    'created_at',
-                    'updated_at',
-                    'created_by',
-                    'updated_by',
-                    'last_login'
+                Arr::only(parent::toArray($request), [
+                    'full_name',
+                    'status',
+                    'email',
+                    'phone',
+                    'id'
                 ])
             ),
             'last_login' => date('Y-m-d H:i:s', strtotime($this->last_login)),
@@ -34,9 +34,7 @@ class StudentIndexResource extends JsonResource
                 $this->customizeEnrollments($this->enrollments)
             ),
             'batches' => $this->batch($this->enrollments),
-            'tags' => TagResource::collection($this->tags),
-            'creator' => $this->creator?->only('id', 'first_name', 'last_name'),
-            'updater' => $this->updater?->only('id', 'first_name', 'last_name')
+            'tags' => TagResource::collection($this->tags)
         ];
     }
 
