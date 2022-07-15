@@ -22,21 +22,20 @@ class UserResource extends JsonResource
     {
         return [
             $this->merge(
-                Arr::except(parent::toArray($request), [
-                    'email_verified_at',
-                    'created_at',
-                    'updated_at',
-                    'deleted_at',
-                    'country_id',
-                    'created_by',
-                    'updated_by'
+                Arr::only(parent::toArray($request), [
+                    'status',
+                    'title',
+                    'first_name',
+                    'last_name',
+                    'email',
+                    'phone',
+                    'calendly_link',
+                    'id'
                 ])
             ),
             'roles' => RoleResource::collection($this->roles),
             'job_roles' => JobRoleMappingResource::collection($this->job_roles),
-            'creator' => $this->creator?->only('id', 'first_name', 'last_name'),
             'country' => $this->country->only('id', 'short', 'name'),
-            'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];
     }
 }
