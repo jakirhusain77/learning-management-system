@@ -14,14 +14,14 @@ use Modules\Enrollment\Http\Controllers\EnrollmentController;
 use Modules\Package\Entities\PackageCourseMapping;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 
-class MigratePackageEnrollments extends Command
+class MigratePackageEnrollmentsFromTwoHundredToTwoFifty extends Command
 {
     /**
      * The name and signature of the console command.
      *
      * @var string
      */
-    protected $signature = 'data:migrate-package-enrollments';
+    protected $signature = 'data:migrate-package-enrollments-from-200-to-250';
 
     /**
      * The console command description.
@@ -61,7 +61,7 @@ class MigratePackageEnrollments extends Command
         $this->alert('Package Enrollments migration Started ');
         foreach (
             DB::connection('staging')->select(
-                "select * from tbl_student_course_batch where pkg_id is not null and course_type = 'M'"
+                "select * from tbl_student_course_batch where pkg_id is not null and course_type = 'M' LIMIT 50 OFFSET 200"
             )
             as $enrollment
         ) {
