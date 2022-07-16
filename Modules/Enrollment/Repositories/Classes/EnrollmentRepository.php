@@ -128,7 +128,7 @@ class EnrollmentRepository extends BaseRepository implements
             ->when(
                 !is_null(request('bootcamp_name')),
                 fn(Builder $builder) => $builder->whereIn(
-                    'bootcamp_name',
+                    'bootcamp_id',
                     request('bootcamp_name')
                 )
             )
@@ -151,8 +151,8 @@ class EnrollmentRepository extends BaseRepository implements
                     ->whereNull('bootcamp_name')
             )
             ->when(
-                !is_null(request('enrollment_type')) && 
-                    request('enrollment_type') == 
+                !is_null(request('enrollment_type')) &&
+                    request('enrollment_type') ==
                         Enrollment::PACKAGE_BATCH_ENROLLMENT,
                 fn(Builder $builder) => $builder
                     ->whereNotNull('package_id')
@@ -528,10 +528,13 @@ class EnrollmentRepository extends BaseRepository implements
      * @param $student_id
      * @return mixed
      */
-    public function completedBootcampEnrollmentCount($bootcamp_id,$student_id): mixed{
+    public function completedBootcampEnrollmentCount(
+        $bootcamp_id,
+        $student_id
+    ): mixed {
         return $this->model
             ::query()
-            ->where('enrollments.student_id',$student_id)
+            ->where('enrollments.student_id', $student_id)
             ->whereNotNull('enrollments.bootcamp_id')
             ->whereNull('enrollments.package_id')
             ->where('enrollments.bootcamp_id', $bootcamp_id)
@@ -544,14 +547,20 @@ class EnrollmentRepository extends BaseRepository implements
      * @param $student_id
      * @return mixed
      */
-    public function notCompletedBootcampEnrollmentCount($bootcamp_id,$student_id): mixed{
+    public function notCompletedBootcampEnrollmentCount(
+        $bootcamp_id,
+        $student_id
+    ): mixed {
         return $this->model
             ::query()
-            ->where('enrollments.student_id',$student_id)
+            ->where('enrollments.student_id', $student_id)
             ->whereNotNull('enrollments.bootcamp_id')
             ->whereNull('enrollments.package_id')
             ->where('enrollments.bootcamp_id', $bootcamp_id)
-            ->whereIn('enrollments.completed', [Enrollment::NOT_COMPLETED,null])
+            ->whereIn('enrollments.completed', [
+                Enrollment::NOT_COMPLETED,
+                null
+            ])
             ->count();
     }
 }
