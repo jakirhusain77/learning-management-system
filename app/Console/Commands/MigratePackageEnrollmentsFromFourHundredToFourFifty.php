@@ -14,7 +14,7 @@ use Modules\Enrollment\Http\Controllers\EnrollmentController;
 use Modules\Package\Entities\PackageCourseMapping;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 
-class MigratePackageEnrollmentsFromThreeFiftyToFourHundred extends Command
+class MigratePackageEnrollmentsFromFourHundredToFourFifty extends Command
 {
     /**
      * The name and signature of the console command.
