@@ -23,10 +23,10 @@ class ClassCSATFormResource extends JsonResource
     {
         return [
             $this->merge(
-                Arr::except(parent::toArray($request), [
-                    'updated_at',
-                    'student_id',
-                    'class_date_relation_id',
+                Arr::only(parent::toArray($request), [
+                    'rating',
+                    'other_opinion',
+                    'comment',
 
                 ])
             ),

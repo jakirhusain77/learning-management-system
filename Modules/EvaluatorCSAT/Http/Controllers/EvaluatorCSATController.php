@@ -22,7 +22,15 @@ class EvaluatorCSATController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return EvaluatorCSATFormResource::collection(
-            $this->EvaluatorCSATFormRepository->allWithSearch()
+            $this->EvaluatorCSATFormRepository->allWithSearch(
+                relations: [
+                    'result.student_assignment.enrollment.batch',
+                    'result.student_assignment.enrollment.course',
+                    'result.student_assignment.enrollment.package',
+                    'student',
+                    'evaluator'
+                ]
+            )
         );
     }
 

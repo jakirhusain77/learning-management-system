@@ -22,7 +22,13 @@ class ClassCSATController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return ClassCSATFormResource::collection(
-            $this->ClassCSATFormRepository->allWithSearch()
+            $this->ClassCSATFormRepository->allWithSearch(
+                relations: [
+                    'class_occurance_date.classes.classCourse',
+                    'class_occurance_date.classes.classPackage.package',
+                    'student'
+                ]
+            )
         );
     }
 
