@@ -71,6 +71,7 @@ class CourseCompletionMasterRepository extends BaseRepository implements
         return $this->enrollment
             ::query()
             ->where('status', Enrollment::ACTIVE)
+            ->whereNotNull('batch_id')
             ->when(
                 !is_null(request('course_batch_id')),
                 fn(Builder $builder) => $builder->whereIn(

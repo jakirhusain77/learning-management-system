@@ -181,6 +181,11 @@ trait StudentTrait
             ->whereNull('package_id')
             ->whereNull('bootcamp_id')
             ->whereNull('bootcamp_name')
+            ->with(['course','batch','student','package','referencePackage','creator','updater'])
+            ->withSum(
+                'studentAssignments as total_exercises',
+                'number_of_exercises'
+            )
             ->get();
     }
 
@@ -363,6 +368,7 @@ trait StudentTrait
                             )
                     );
                 })
+                ->with(['results','assignment'])
                 ->paginate(15)
         )->additional([
             'meta' => $this->course_package_meta($enrollment)
