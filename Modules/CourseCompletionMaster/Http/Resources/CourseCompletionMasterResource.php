@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Arr;
 use Modules\Class\Entities\ClassParticipants;
 use Modules\CourseCompletionMaster\Http\Controllers\CourseCompletionMasterController;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\ProjectManagement\Repositories\Classes\ProjectRepository;
 use Modules\Result\Http\Resources\ResultResource;
 use Modules\StudentAssignment\Http\Resources\StudentAssignmentResource;
@@ -34,6 +35,7 @@ class CourseCompletionMasterResource extends JsonResource
 
                 ])
             ),
+            'enrollment_type' => $this->get_enrollment_type($this),
             'student' => $this->student->only(
                 'id',
                 'full_name',
@@ -91,6 +93,20 @@ class CourseCompletionMasterResource extends JsonResource
             )
             
         ];
+    }
+
+    private function get_enrollment_type($enrollment)
+    {
+        if($enrollment->type == Enrollment::PACKAGE_BATCH_ENROLLMENT){
+            return 'Package With Batch';
+        }
+        if($enrollment->bootcamp_id == null && $enrollment->bootcamp_name == null && $enrollment->package_id == null){
+            return 'Standard';
+        }
+        if($enrollment->bootcamp_id == null && $enrollment->bootcamp_name == null){
+            return 'Package';
+        }
+        return 'Bootcamp';
     }
 
     private function moreTips(

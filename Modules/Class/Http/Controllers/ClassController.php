@@ -40,7 +40,11 @@ class ClassController extends Controller
     */
     public function index(): mixed
     {
-        return ClassOccurranceDateResource::collection($this->classRepo->allWithSearch())
+        return ClassOccurranceDateResource::collection($this->classRepo->allWithSearch(
+            relations: [
+                'classes'
+            ]
+        ))
             ->additional([
                     'meta' => [
                         'cancel_class' => $this->classRepo->getCancelledClass(),
