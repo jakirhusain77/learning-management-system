@@ -658,7 +658,7 @@ trait EnrollmentTrait
         }
 
         if(count($packageCourses) > 0){
-            // get student email
+            // get enrollment data
             $enrollment = Enrollment::where('student_id', $request->student_id)
                                 ->whereNotNull('package_id')
                                 ->whereNull('batch_id')
@@ -711,10 +711,6 @@ trait EnrollmentTrait
         ]);
 
         PackageEnrollmentStudentAssignments::dispatch($enrollment, auth()->user());
-
-        // Mail::to($enrollment->fresh()->student->email)->queue(
-        //     new PackageEnrollmentCreated($enrollment->fresh())
-        // );
     }
 
     /**
