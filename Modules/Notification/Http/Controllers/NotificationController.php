@@ -19,7 +19,11 @@ class NotificationController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return NotificationResource::collection(
-            $this->notificationRepo->allWithSearch()
+            $this->notificationRepo->allWithSearch(
+                relations: [
+                    'category'
+                ]
+            )
         )->additional([
             'meta' => [
                 'total_notification' => $this->notificationRepo->total_notification(),

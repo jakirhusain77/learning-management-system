@@ -15,14 +15,16 @@ class ClassParticipantsResource extends JsonResource
     {
         return [
             $this->merge(
-                Arr::except(parent::toArray($request), [
-                    'student_id',
-                    'created_at',
-                    'updated_at',
-                   
+                Arr::only(parent::toArray($request), [
+                    'join_time',
+                    'is_attended',
+                    'duration',
+                    'filled_up_csat',
+                    'classDate'
                 ])
             ),
-            'student' => $this->student->only(['id','full_name','email'])
+            'student' => $this->student->only(['id','full_name','email']),
+            'class_status' => $this->classes->status == 0 ? 'Cancelled' : (($this->ClassOccurrenceDate?->class_end) < date('Y-m-d H:i:s') ? 'Completed' : 'Active'),
         ];
     }
 }

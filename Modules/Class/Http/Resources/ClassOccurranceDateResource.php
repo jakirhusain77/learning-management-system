@@ -19,14 +19,11 @@ class ClassOccurranceDateResource extends JsonResource
         date_default_timezone_set('Asia/Kolkata');
         return [
             $this->merge(
-                Arr::except(parent::toArray($request), [
-                    'created_at',
-                    'updated_at',
-                    "class_id",
-                    "occurrence_id",
-                    "uuid",
-                    "zoom_sync",
-                    "manual_sync",
+                Arr::only(parent::toArray($request), [
+                    'id',
+                    'class_start',
+                    'class_end',
+                    'csat_link'
 
                 ])
             ),
