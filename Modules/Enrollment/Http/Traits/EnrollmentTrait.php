@@ -35,6 +35,7 @@ use Modules\Enrollment\Notifications\EnrollmentBookCsvExportingCompleted;
 use Modules\Enrollment\Notifications\EnrollmentBookCsvExportingStarted;
 use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
+use Modules\Student\Entities\Student;
 
 trait EnrollmentTrait
 {
@@ -656,6 +657,21 @@ trait EnrollmentTrait
             );
         }
 
+        if(count($packageCourses) > 0){
+            // get student email
+            $enrollment = Enrollment::where('student_id', $request->student_id)
+                                ->whereNotNull('package_id')
+                                ->whereNull('batch_id')
+                                ->whereNull('bootcamp_id')
+                                ->whereNull('bootcamp_name')
+                                ->orderBy('id', 'DESC')
+                                ->first();
+    
+            Mail::to($enrollment->fresh()->student->email)->queue(
+                new PackageEnrollmentCreated($enrollment->fresh())
+            );
+        }
+
         return $this->apiResponse(
             [],
             'Enrollments created successfully',
@@ -696,9 +712,9 @@ trait EnrollmentTrait
 
         PackageEnrollmentStudentAssignments::dispatch($enrollment, auth()->user());
 
-        Mail::to($enrollment->fresh()->student->email)->queue(
-            new PackageEnrollmentCreated($enrollment->fresh())
-        );
+        // Mail::to($enrollment->fresh()->student->email)->queue(
+        //     new PackageEnrollmentCreated($enrollment->fresh())
+        // );
     }
 
     /**
