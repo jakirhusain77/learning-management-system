@@ -20,10 +20,13 @@ class NotificationResource extends JsonResource
     {
         return [
             $this->merge(
-                Arr::except(parent::toArray($request), [
-                    'updated_at',
-                    'created_at',
-                    'sent_at'
+                Arr::only(parent::toArray($request), [
+                    'id',
+                    'content',
+                    'title',
+                    'scheduled_time',
+                    'new_comments',
+                    'category_id',
                 ])
             ),
             'sent_at' => date(
