@@ -10,6 +10,7 @@ use Modules\Assignment\Entities\Assignment;
 use Modules\Assignment\Http\Resources\AssignmentResource;
 use Modules\AssignmentTag\Http\Resources\TagResource;
 use Modules\CourseCompletionMaster\Http\Controllers\CourseCompletionMasterController;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Result\Entities\Result;
 use Modules\Result\Http\Resources\ResultResource;
@@ -112,6 +113,9 @@ class StudentAssignmentResource extends JsonResource
 
     private function get_enrollment_type($enrollment)
     {
+        if($enrollment->type == Enrollment::PACKAGE_BATCH_ENROLLMENT){
+            return 'Package With Batch';
+        }
         if($enrollment->bootcamp_id == null && $enrollment->bootcamp_name == null && $enrollment->package_id == null){
             return 'Standard';
         }
