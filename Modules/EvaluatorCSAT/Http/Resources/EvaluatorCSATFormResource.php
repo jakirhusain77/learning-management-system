@@ -22,7 +22,7 @@ class EvaluatorCSATFormResource extends JsonResource
     {
         return [
             $this->merge(
-                Arr::except(parent::toArray($request), ['updated_at'])
+                Arr::only(parent::toArray($request), ['rating', 'other_option', 'comment', 'status'])
             ),
             'batch' => $this->result->student_assignment->enrollment->batch
                 ?->only('id', 'batch_date'),
