@@ -6,11 +6,13 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
+use Modules\Assignment\Entities\Assignment;
 use Modules\Assignment\Http\Resources\AssignmentResource;
 use Modules\Result\Http\Resources\ResultResource;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Result\Entities\Result;
+use Modules\Topic\Http\Resources\TopicResource;
 use PhpOffice\PhpSpreadsheet\Calculation\Statistical\Distributions\F;
 
 class   StudentEnrollmentAssignmentResource extends JsonResource
@@ -23,15 +25,10 @@ class   StudentEnrollmentAssignmentResource extends JsonResource
     {
         return [
             $this->merge(
-                Arr::except(parent::toArray($request), [
-                    'created_at',
-                    'updated_at',
-                    'updated_by',
-                    'enrollment_id',
-                    'assignment_id',
-                    'status',
-                    'package_id',
-                    'created_by'
+                Arr::only(parent::toArray($request), [
+                   'id',
+                   'submission_last_date',
+                   'submit_counter'
                 ])
             ),
             'status' => $this->checkTheStatus(
@@ -47,8 +44,33 @@ class   StudentEnrollmentAssignmentResource extends JsonResource
             'reason' => $this->reason($this->results),
             'submitted_date' => $this->submitted_date($this->results),
             'resubmission_feedback' => $this->resubmission_feedback($this->results),
-            'result' => ResultResource::make($this->latest_result($this->results)),
-            'assignment' => AssignmentResource::make($this->assignment),
+            // 'result' => ResultResource::make($this->latest_result($this->results)),
+            'result' => $this->getLatestResultData($this->latest_result($this->results)),
+            'assignment' => $this->getAssignmentData($this->assignment),
+            // 'assignment' => AssignmentResource::make($this->assignment),
+        ];
+    }
+
+    private function getLatestResultData($result) 
+    {
+        return [
+            'plagiarism_result_file' => $result->plagiarism_result_file,
+            'submitted_date' => $result->submitted_date
+        ];
+    }
+
+    private function getAssignmentData($assignment) 
+    {
+        return [
+            'assignment_code' => $assignment->assignment_code,
+            'assignment_type' =>
+            $assignment->assignment_type === Assignment::TYPE_WRITTEN
+                ? 'Written'
+                : 'Subjective',
+            'topic' => TopicResource::make($assignment->topic),
+            'plagiarism' =>
+                $assignment->plagiarism === Assignment::PLAGIARISM_YES ? 'Yes' : 'No',
+            'assignment_download_file' => $assignment->assignment_download_file
         ];
     }
 
