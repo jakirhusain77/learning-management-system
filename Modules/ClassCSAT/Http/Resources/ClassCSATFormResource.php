@@ -9,6 +9,7 @@ use Illuminate\Support\Arr;
 use JsonSerializable;
 use Modules\ClassCSAT\Http\Resources\ClassCSATCourseResource;
 use Modules\ClassCSAT\Http\Controllers\ClassCSATController;
+use Modules\ClassCSAT\Entities\ClassCSATFormReason;
 
 class ClassCSATFormResource extends JsonResource
 {
@@ -22,10 +23,10 @@ class ClassCSATFormResource extends JsonResource
     {
         return [
             $this->merge(
-                Arr::except(parent::toArray($request), [
-                    'updated_at',
-                    'student_id',
-                    'class_date_relation_id',
+                Arr::only(parent::toArray($request), [
+                    'rating',
+                    'other_opinion',
+                    'comment',
 
                 ])
             ),
@@ -42,11 +43,24 @@ class ClassCSATFormResource extends JsonResource
             'package'       => $this->class_occurance_date->classes->classPackage->map(function($cp){
                 return $cp->package->only('id', 'name');
             }),
-            'class'         => $this->class_occurance_date->classes->only('id', 'class_name'),
-            'student'       => $this->student->only('id', 'full_name'),
+            'class'         => $this->class_occurance_date->classes->only('class_name'),
+            'student'       => $this->student->only('full_name'),
             'question'      => app(ClassCSATController::class)->getCSATQuestionsAccordingToRating($this->rating),
-            'reasons'       => ClassCSATFormReasonMapingReasource::collection($this->classCSATFormReasonMaping),
+            // 'reasons'       => ClassCSATFormReasonMapingReasource::collection($this->classCSATFormReasonMaping),
+            'reasons'       => $this->getReason($this->classCSATFormReasonMaping),
             'submitted_date' => date('Y-m-d H:i:s', strtotime($this->created_at))
         ];
+    }
+
+    private function getReason($classCSATFormReasonMaping){
+        $final_result = [];
+        foreach($classCSATFormReasonMaping as $value){
+            $reasons = ClassCSATFormReason::where('id', $value->reason_id)->first();
+            array_push($final_result, [
+                'id' => $reasons->id,
+                'question' => $reasons->question
+            ]);
+        }
+        return $final_result;
     }
 }
