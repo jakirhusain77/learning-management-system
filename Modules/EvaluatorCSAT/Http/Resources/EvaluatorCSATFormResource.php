@@ -8,6 +8,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use JsonSerializable;
 use Modules\EvaluatorCSAT\Http\Controllers\EvaluatorCSATController;
+use Modules\EvaluatorCSAT\Entities\EvaluatorCSATFormReason;
 
 class EvaluatorCSATFormResource extends JsonResource
 {
@@ -29,14 +30,17 @@ class EvaluatorCSATFormResource extends JsonResource
                 ?->only('id', 'course_name'),
             'package' => $this->result->student_assignment->enrollment->package
                 ?->only('id', 'name'),
-            'assignment' => $this->result->student_assignment->assignment
-                ?->only('id', 'assignment_code'),
-            'student' => $this->student?->only('id', 'full_name', 'email'),
+            // 'assignment' => $this->result->student_assignment->assignment
+            //     ?->only('id', 'assignment_code'),
+            'student' => $this->student?->only('full_name', 'email'),
             'evaluator' => $this->evaluator?->only('id', 'full_name'),
             'question' => app(
                 EvaluatorCSATController::class
             )->getCSATQuestionsAccordingToRating($this->rating),
-            'reasons' => EvaluatorCSATFormReasonMapingReasource::collection(
+            // 'reasons' => EvaluatorCSATFormReasonMapingReasource::collection(
+            //     $this->evaluatorCSATFormReasonMaping
+            // ),
+            'reasons' => $this->getReason(
                 $this->evaluatorCSATFormReasonMaping
             ),
             'assignment_id' => $this->getAssignment($this->result),
@@ -53,5 +57,17 @@ class EvaluatorCSATFormResource extends JsonResource
     // get assignment id
     private function getAssignment($result){
         return $result->assignment_id;
+    }
+
+    private function getReason($evaluatorCSATFormReasonMaping){
+        $final_result = [];
+        foreach($evaluatorCSATFormReasonMaping as $value){
+            $reasons = EvaluatorCSATFormReason::where('id', $value->reason_id)->first();
+            array_push($final_result, [
+                'id' => $reasons->id,
+                'question' => $reasons->question
+            ]);
+        }
+        return $final_result;
     }
 }
