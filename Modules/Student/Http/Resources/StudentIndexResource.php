@@ -28,7 +28,8 @@ class StudentIndexResource extends JsonResource
                 ])
             ),
             'last_login' => date('Y-m-d H:i:s', strtotime($this->last_login)),
-            'enrollment_form_filled' => $this->enrollment_form_filled($this->id),
+            // 'enrollment_form_filled' => $this->enrollment_form_filled($this->id),
+            'enrollment_form_filled' => $this->enrollment_form_filled($this->enrollment_form_filled_at),
             'courses' => $this->courses($this->enrollments),
             'bootcamp' => $this->bootcamp($this->enrollments),
             'packages' => EnrollmentsForStudentResource::collection(
@@ -39,9 +40,10 @@ class StudentIndexResource extends JsonResource
         ];
     }
 
-    protected function enrollment_form_filled($student_id){
-        $if_filled = EnrollmentQuestionAnswer::where('student_id', $student_id)->get();
-        if(count($if_filled) > 0){
+    protected function enrollment_form_filled($enrollment_form_filled){
+        // $if_filled = EnrollmentQuestionAnswer::where('student_id', $student_id)->get();
+        // if(count($if_filled) > 0){
+        if(!is_null($enrollment_form_filled)){
             $res = 'Y';
         } else{
             $res = 'N';
