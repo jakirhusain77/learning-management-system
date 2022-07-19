@@ -47,6 +47,9 @@ class CourseBatchesRepository extends BaseRepository implements
                         'batch_date',
                         'like',
                         '%' . request('search') . '%'
+                    )->orWhere(
+                        'id',
+                        request('search')
                     );
                 })
             )
