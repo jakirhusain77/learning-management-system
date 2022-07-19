@@ -415,6 +415,18 @@ class StudentRepository extends BaseRepository implements
                 });
             })
             ->when(
+                !is_null(request('country')),
+                fn(Builder $builder) => $builder->where(function($query){
+                    $query->whereIn('country', request('country'));
+                })
+            )
+            ->when(
+                !is_null(request('state')),
+                fn(Builder $builder) => $builder->where(function($query){
+                    $query->whereIn('state', request('state'));
+                })
+            )
+            ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
@@ -447,6 +459,15 @@ class StudentRepository extends BaseRepository implements
             )
             ->with($relations)
             ->latest();
+    }
+
+    private function whereWithAndCountry(Builder $query, $countries)
+    {
+        // dump($countries);
+        $query->whereNotNull('id');
+        foreach ($countries as $item) {
+            $query->where('students.country', 'LIKE', '%' . $item . '%');
+        }
     }
 
     /**
