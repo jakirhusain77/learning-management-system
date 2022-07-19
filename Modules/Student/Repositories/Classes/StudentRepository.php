@@ -461,15 +461,6 @@ class StudentRepository extends BaseRepository implements
             ->latest();
     }
 
-    private function whereWithAndCountry(Builder $query, $countries)
-    {
-        // dump($countries);
-        $query->whereNotNull('id');
-        foreach ($countries as $item) {
-            $query->where('students.country', 'LIKE', '%' . $item . '%');
-        }
-    }
-
     /**
      * @param $data
      * @return bool
