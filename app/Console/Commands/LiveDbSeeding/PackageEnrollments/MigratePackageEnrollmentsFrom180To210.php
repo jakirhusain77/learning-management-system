@@ -1,27 +1,22 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Console\Commands\LiveDbSeeding\PackageEnrollments;
 
 use Illuminate\Console\Command;
-use Illuminate\Database\Eloquent\Model;
-use Illuminate\Database\Query\Builder;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Modules\Assignment\Entities\Assignment;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Http\Controllers\EnrollmentController;
-use Modules\Package\Entities\PackageCourseMapping;
-use Modules\StudentAssignment\Entities\StudentAssignment;
 
-class MigratePackageEnrollmentsFromHundredToOneFifty extends Command
+class MigratePackageEnrollmentsFrom180To210 extends Command
 {
     /**
      * The name and signature of the console command.
      *
      * @var string
      */
-    protected $signature = 'data:migrate-package-enrollments-from-100-to-150';
+    protected $signature = 'data:migrate-package-enrollments-from-180-to-210';
 
     /**
      * The console command description.
@@ -61,7 +56,7 @@ class MigratePackageEnrollmentsFromHundredToOneFifty extends Command
         $this->alert('Package Enrollments migration Started ');
         foreach (
             DB::connection('staging')->select(
-                "select * from tbl_student_course_batch where pkg_id is not null and course_type = 'M' LIMIT 50 OFFSET 100"
+                "select * from tbl_student_course_batch where pkg_id is not null and course_type = 'M' LIMIT 30 OFFSET 180"
             )
             as $enrollment
         ) {

@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Console\Commands\LiveDbSeeding;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\QueryException;
@@ -57,10 +57,10 @@ class MigrateAssignmentLogs extends Command
         $size = memory_get_usage(true);
         $unit = ['b', 'kb', 'mb', 'gb', 'tb', 'pb'];
         $result =
-            @round($size / 1024 ** ($i = floor(log($size, 1024))), 2).
-            ' '.
+            @round($size / 1024 ** ($i = floor(log($size, 1024))), 2) .
+            ' ' .
             $unit[$i];
-        $this->info('Memory Uses: '.$title.' : '.$result);
+        $this->info('Memory Uses: ' . $title . ' : ' . $result);
         unset($size, $unit, $result, $i, $title);
     }
 
@@ -134,7 +134,7 @@ class MigrateAssignmentLogs extends Command
                 unset($log);
                 unset($assignmentLogId);
                 unset($processLogs);
-                
+
             } catch (QueryException $e) {
                 Log::channel('live-data-migration')->info($e->getMessage());
             }

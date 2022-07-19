@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Console\Commands\LiveDbSeeding;
 
 use App\MigrationsHelpers\TopicMigration;
 use App\Models\Book;
@@ -111,73 +111,73 @@ class LiveDataMigrate extends Command
     {
         $this->displayMemoryUses('Starting Migration');
 
-       // User Role
-       $this->migrateUserRole();
+        // User Role
+        $this->migrateUserRole();
 
-       //Country table Migration
-       $this->countryMigration();
+        //Country table Migration
+        $this->countryMigration();
 
-       //Permissions table Migration
-       $this->permissionsMigration();
+        //Permissions table Migration
+        $this->permissionsMigration();
 
-       //Assignment C S A T Form Reason Migration
-       $this->assignmentCSATFormReasonMigration();
+        //Assignment C S A T Form Reason Migration
+        $this->assignmentCSATFormReasonMigration();
 
-       //Evaluator Csat Form Reason Migration
-       $this->evaluatorCsatFormReasonMigration();
+        //Evaluator Csat Form Reason Migration
+        $this->evaluatorCsatFormReasonMigration();
 
-       //Nps Form Reason Migration
-       $this->npsFormReasonMigration();
+        //Nps Form Reason Migration
+        $this->npsFormReasonMigration();
 
-       // State table Migration
-       $this->stateMigration();
+        // State table Migration
+        $this->stateMigration();
 
-       // User table Migration
-       $this->migrateUser();
+        // User table Migration
+        $this->migrateUser();
 
-       //Course plan type table Migration
-       $this->coursePlanTypeMigration();
+        //Course plan type table Migration
+        $this->coursePlanTypeMigration();
 
-       //Migrate Course Category
-       $this->courseCategoryMigrate();
+        //Migrate Course Category
+        $this->courseCategoryMigrate();
 
-       // Course Category Criteria Migrate
-       $this->courseCategoryCriteriaMigrate();
+        // Course Category Criteria Migrate
+        $this->courseCategoryCriteriaMigrate();
 
-       //Migrate Course Batches
-       $this->batchMigrations();
+        //Migrate Course Batches
+        $this->batchMigrations();
 
-       //Migrate Courses
-       $this->courseMigrations();
+        //Migrate Courses
+        $this->courseMigrations();
 
 //        // Course Criteria Migrate
 //        $this->courseCriteriaMigrate();
 
-       // Course Faq Migrate
-       $this->courseFaqMigrate();
+        // Course Faq Migrate
+        $this->courseFaqMigrate();
 
-       $top = new TopicMigration();
-       $top->migrate();
+        $top = new TopicMigration();
+        $top->migrate();
 
-       //Topics Doc Details Migrations
-       $this->topicsDocDetailsMigrations();
+        //Topics Doc Details Migrations
+        $this->topicsDocDetailsMigrations();
 
-       $this->displayMemoryUses('After Topic Doc Details');
+        $this->displayMemoryUses('After Topic Doc Details');
 
-       // Migrate Students
-       $this->knowAboutLawsikhoQuestionMigrations();
+        // Migrate Students
+        $this->knowAboutLawsikhoQuestionMigrations();
 
-       // Migrate Students
-       $this->enrollmentQuestionsMigrations();
+        // Migrate Students
+        $this->enrollmentQuestionsMigrations();
 
-       // Enrollment Csv Log Migration
-       $this->enrollmentCsvLogMigration();
+        // Enrollment Csv Log Migration
+        $this->enrollmentCsvLogMigration();
 
-       //Migrate Packages
-       $this->packageMigrations();
+        //Migrate Packages
+        $this->packageMigrations();
 
-       //Migrate Packages
-       $this->packageCourseMappingMigrations();
+        //Migrate Packages
+        $this->packageCourseMappingMigrations();
 
         // Migrate Assignment Library
         $this->assignmentLibraryMigrations();

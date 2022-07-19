@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Console\Commands\LiveDbSeeding;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\QueryException;
@@ -89,8 +89,10 @@ class migrateVideoMappingAndFirstAssignmentLog extends Command
                     'assignment_id' => $log->assignment_id,
                     'course_id' => $log->course_id,
                     'batch_id' => $log->batch_id,
-                    'first_assignment_send_at' => $log->first_assignment_send_at,
-                    'status' => $log->status === 'A'
+                    'first_assignment_send_at' =>
+                        $log->first_assignment_send_at,
+                    'status' =>
+                        $log->status === 'A'
                             ? FirstAssignmentSendLog::status_1
                             : FirstAssignmentSendLog::status_2,
                     'created_at' => $log->created_at,
@@ -123,7 +125,8 @@ class migrateVideoMappingAndFirstAssignmentLog extends Command
                     'result_id' => $featureAssignment->id_result,
                     'assignment_id' => $featureAssignment->assignment_code,
                     'topic_id' => $featureAssignment->topic_id,
-                    'status' => $featureAssignment->status === 'A'
+                    'status' =>
+                        $featureAssignment->status === 'A'
                             ? CourseFeaturedAssignmentMapping::ACTIVE
                             : CourseFeaturedAssignmentMapping::INACTIVE,
                     'created_by' => $featureAssignment->id_added_by,
@@ -199,15 +202,18 @@ class migrateVideoMappingAndFirstAssignmentLog extends Command
                 if ($topicDocDetail) {
                     StudentAssignmentVideoMapping::query()->insert([
                         'id' => $studentAssignmentVideoRating->id,
-                        'student_id' => $studentAssignmentVideoRating->student_id,
+                        'student_id' =>
+                            $studentAssignmentVideoRating->student_id,
                         'topic_doc_details_id' => $topicDocDetail->id,
                         // we need to set student_assignment ids manually
                         //                        'assignment_id' =>
                         //                            $studentAssignmentVideoRating->course_id,
                         'comment' => $studentAssignmentVideoRating->result_id,
                         'rating' => $studentAssignmentVideoRating->rating_value,
-                        'created_at' => $studentAssignmentVideoRating->added_date,
-                        'updated_at' => $studentAssignmentVideoRating->modified_date
+                        'created_at' =>
+                            $studentAssignmentVideoRating->added_date,
+                        'updated_at' =>
+                            $studentAssignmentVideoRating->modified_date
                     ]);
                 }
             } catch (QueryException $e) {

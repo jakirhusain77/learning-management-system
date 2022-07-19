@@ -1,6 +1,6 @@
 <?php
 
-namespace App\Console\Commands;
+namespace App\Console\Commands\LiveDbSeeding;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\QueryException;
@@ -34,12 +34,13 @@ class MigrateLiveClassParticipantsData extends Command
         parent::__construct();
     }
 
-    public function displayMemoryUses( $title ){
+    public function displayMemoryUses($title)
+    {
 
         $size = memory_get_usage(true);
-        $unit =array('b','kb','mb','gb','tb','pb');
-        $result =  @round($size/pow(1024,($i=floor(log($size,1024)))),2).' '.$unit[$i];
-        $this->info( 'Memory Uses: ' .$title .' : '.$result);
+        $unit = array('b', 'kb', 'mb', 'gb', 'tb', 'pb');
+        $result = @round($size / pow(1024, ($i = floor(log($size, 1024)))), 2) . ' ' . $unit[$i];
+        $this->info('Memory Uses: ' . $title . ' : ' . $result);
     }
 
     public function cleanUpMemory()
@@ -62,7 +63,7 @@ class MigrateLiveClassParticipantsData extends Command
 
     private function classParticipants1To50000Migrations(): void
     {
-        $this->displayMemoryUses( "Class Participant " );
+        $this->displayMemoryUses("Class Participant ");
         $this->alert('Class Participants Migrations Started ');
 
 
@@ -78,9 +79,9 @@ class MigrateLiveClassParticipantsData extends Command
                 //$this->newLine(1);
             }
             unset($participant);
-            $this->displayMemoryUses( "In Loop" );
+            $this->displayMemoryUses("In Loop");
         }
-        $this->displayMemoryUses( "Class Participant end" );
+        $this->displayMemoryUses("Class Participant end");
         $this->alert('Class Participants1 To 50000 Migrations ended ');
     }
 
