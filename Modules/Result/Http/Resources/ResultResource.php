@@ -35,7 +35,8 @@ class ResultResource extends JsonResource
                     'submitted_file',
                     'feature_assignment',
                     'plagiarism_result',
-                    'plagiarism_result_file'
+                    'plagiarism_result_file',
+                    'evaluation_date'
                 ])
             ),
             'submitted_date' => date(

@@ -23,7 +23,8 @@ class StudentIndexResource extends JsonResource
                     'status',
                     'email',
                     'phone',
-                    'id'
+                    'id',
+                    'reg_code'
                 ])
             ),
             'last_login' => date('Y-m-d H:i:s', strtotime($this->last_login)),
