@@ -15,7 +15,7 @@ use Modules\Result\Entities\Result;
 use Modules\Topic\Http\Resources\TopicResource;
 use PhpOffice\PhpSpreadsheet\Calculation\Statistical\Distributions\F;
 
-class   StudentEnrollmentAssignmentResource extends JsonResource
+class StudentEnrollmentAssignmentResource extends JsonResource
 {
     /**
      * @param Request $request
@@ -38,15 +38,17 @@ class   StudentEnrollmentAssignmentResource extends JsonResource
             ),
             'added_date' => $this->created_at,
             'updated_date' => $this->updated_at,
-//            'plagiarism_result' => $this->plagValue($this->results),
+            'plagiarism_result' => $this->plagValue($this->results),
             // 'oldPlagRecord' => $this->getOldPlagRecord($this->id,$this->enrollment->student_id) ?? [],
             'oldPlagRecord' => $this->results ?? [],
             'reason' => $this->reason($this->results),
             'submitted_date' => $this->submitted_date($this->results),
-            'resubmission_feedback' => $this->resubmission_feedback($this->results),
+            'resubmission_feedback' => $this->resubmission_feedback(
+                $this->results
+            ),
             // 'result' => ResultResource::make($this->latest_result($this->results)),
-            'result' => $this->getLatestResultData($this->latest_result($this->results)),
-            'assignment' => $this->getAssignmentData($this->assignment),
+            //            'result' => $this->getLatestResultData($this->latest_result($this->results)),
+            'assignment' => $this->getAssignmentData($this->assignment)
             // 'assignment' => AssignmentResource::make($this->assignment),
         ];
     }
@@ -69,7 +71,9 @@ class   StudentEnrollmentAssignmentResource extends JsonResource
                     : 'Subjective',
             'topic' => TopicResource::make($assignment->topic),
             'plagiarism' =>
-                $assignment->plagiarism === Assignment::PLAGIARISM_YES ? 'Yes' : 'No',
+                $assignment->plagiarism === Assignment::PLAGIARISM_YES
+                    ? 'Yes'
+                    : 'No',
             'assignment_download_file' => $assignment->assignment_download_file
         ];
     }
@@ -105,7 +109,6 @@ class   StudentEnrollmentAssignmentResource extends JsonResource
         }
         return $data;
     }
-
 
     private function reason($result)
     {
@@ -153,8 +156,7 @@ class   StudentEnrollmentAssignmentResource extends JsonResource
         $status,
         $submitCounter,
         $submission_last_date
-    ): string
-    {
+    ): string {
         if ($status === StudentAssignment::STATUS_SUBMITTED) {
             return 'Submitted';
         }
