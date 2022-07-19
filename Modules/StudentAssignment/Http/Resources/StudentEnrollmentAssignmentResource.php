@@ -47,7 +47,9 @@ class StudentEnrollmentAssignmentResource extends JsonResource
                 $this->results
             ),
             // 'result' => ResultResource::make($this->latest_result($this->results)),
-            //            'result' => $this->getLatestResultData($this->latest_result($this->results)),
+            'result' => $this->getLatestResultData(
+                $this->latest_result($this->results)
+            ),
             'assignment' => $this->getAssignmentData($this->assignment)
             // 'assignment' => AssignmentResource::make($this->assignment),
         ];
@@ -55,10 +57,14 @@ class StudentEnrollmentAssignmentResource extends JsonResource
 
     private function getLatestResultData($result)
     {
-        return [
-            'plagiarism_result_file' => $result->plagiarism_result_file,
-            'submitted_date' => $result->submitted_date
-        ];
+        if (!is_null($result)) {
+            return [
+                'plagiarism_result_file' => $result->plagiarism_result_file,
+                'submitted_date' => $result->submitted_date
+            ];
+        }
+
+        return null;
     }
 
     private function getAssignmentData($assignment)
@@ -156,7 +162,8 @@ class StudentEnrollmentAssignmentResource extends JsonResource
         $status,
         $submitCounter,
         $submission_last_date
-    ): string {
+    ): string
+    {
         if ($status === StudentAssignment::STATUS_SUBMITTED) {
             return 'Submitted';
         }
