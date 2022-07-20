@@ -137,6 +137,6 @@ class StudentIndexResource extends JsonResource
     protected function customizeEnrollments($enrollments): array
     {
         $collection = collect($enrollments);
-        return $collection->unique('package_id')->all();
+        return $collection->whereNotNull('package_id')->unique('package_id')->all();
     }
 }
