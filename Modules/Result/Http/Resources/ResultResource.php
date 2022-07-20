@@ -117,6 +117,8 @@ class ResultResource extends JsonResource
                 'last_name' => $evaluator->last_name,
                 'pending_count' => $total_pending
             ];
+        } else{
+            return null;
         }
     }
 
