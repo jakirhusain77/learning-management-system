@@ -1232,12 +1232,14 @@ class LiveDataMigrate extends Command
         $this->alert('Enrollment Form Started ');
 
         $answers = DB::connection('staging')
-            ->table('tbl_enrollment_form')->where('is_old_rec', '=', 'N')
+            ->table('tbl_enrollment_form')
+            ->where('is_old_rec', '=', 'N')
             ->orderBy('enrollmentform_id')
             ->cursor();
 
         $questions = DB::connection('staging')
             ->table('tbl_enroll_form_questions')->select(['id', 'question'])
+            ->groupBy('question')
             ->orderBy('id')
             ->get();
 
