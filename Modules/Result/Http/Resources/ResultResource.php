@@ -66,7 +66,7 @@ class ResultResource extends JsonResource
                 $this->student_assignment->submission_last_date,
                 $this->submitted_date
             ),
-            'evaluator' => $this->evaluator?->only('first_name', 'last_name'),
+            'evaluator' => $this->getEvaluator($this->evaluator),
             'defult_evaluator' => app(
                 ResultController::class
             )->getDefaultEvaluatorDetails(
@@ -104,6 +104,16 @@ class ResultResource extends JsonResource
                 $this->resultExerciseScores
             )
         ];
+    }
+
+    private function getEvaluator($evaluator){
+        if(!is_null($evaluator)){
+            return [
+                'first_name' => $evaluator->first_name,
+                'last_name' => $evaluator->last_name,
+                'pending_count' => 0
+            ];
+        }
     }
 
     private function get_enrollment_type($enrollment){
