@@ -66,19 +66,19 @@ class ResultResource extends JsonResource
                 $this->student_assignment->submission_last_date,
                 $this->submitted_date
             ),
-            'evaluator' => $this->evaluator?->only('first_name', 'last_name'),
-            // 'defult_evaluator' => app(
-            //     ResultController::class
-            // )->getDefaultEvaluatorDetails(
-            //     $this->student_assignment->enrollment->course
-            //         ->default_evaluator_id
-            // ),
-            // 'default_written_evaluator' => app(
-            //     ResultController::class
-            // )->getDefaultEvaluatorDetails(
-            //     $this->student_assignment->enrollment->course
-            //         ->default_written_evaluator_id
-            // ),
+            'evaluator' => $this->getEvaluator($this->evaluator),
+            'defult_evaluator' => app(
+                ResultController::class
+            )->getDefaultEvaluatorDetails(
+                $this->student_assignment->enrollment->course
+                    ->default_evaluator_id
+            ),
+            'default_written_evaluator' => app(
+                ResultController::class
+            )->getDefaultEvaluatorDetails(
+                $this->student_assignment->enrollment->course
+                    ->default_written_evaluator_id
+            ),
             // 'course_evaluators' => $this->student_assignment->enrollment->course->evaluators->map(
             //     function ($evaluator) {
             //         return [
@@ -104,6 +104,16 @@ class ResultResource extends JsonResource
                 $this->resultExerciseScores
             )
         ];
+    }
+
+    private function getEvaluator($evaluator){
+        if(!is_null($evaluator)){
+            return [
+                'first_name' => $evaluator->first_name,
+                'last_name' => $evaluator->last_name,
+                'pending_count' => 0
+            ];
+        }
     }
 
     private function get_enrollment_type($enrollment){
