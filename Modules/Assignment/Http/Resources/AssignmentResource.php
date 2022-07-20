@@ -24,7 +24,8 @@ class AssignmentResource extends JsonResource
                     'status',
                     'word_count',
                     'assignment_download_file',
-                    'number_of_exercises'
+                    'number_of_exercises',
+                    'assignment_code'
                 ])
             ),
             'created_at' => date(
