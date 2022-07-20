@@ -1241,8 +1241,6 @@ class LiveDataMigrate extends Command
         $questions = DB::connection('staging')
             ->table('tbl_enroll_form_questions')
             ->select(['id', 'question'])
-            ->groupBy('question')
-            ->orderBy('id')
             ->get();
 
         $questions = collect($questions);
