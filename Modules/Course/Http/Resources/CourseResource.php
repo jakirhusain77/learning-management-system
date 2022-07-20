@@ -57,7 +57,7 @@ class CourseResource extends JsonResource
                 'Y-m-d h:i:s', 
                 strtotime($this->created_at)
             ),
-            // 'no_of_assignments' => $this->assignments_count,
+            'no_of_assignments' => $this->assignments_count,
             'enrollments_count' => $this->enrollments_count,
             'evaluators' => CourseEvaluatorsMappingResource::collection(
                 $this->evaluators
