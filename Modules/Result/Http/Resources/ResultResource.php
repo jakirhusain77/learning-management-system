@@ -9,6 +9,7 @@ use Illuminate\Support\Arr;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Assignment\Http\Resources\AssignmentResource;
 use Modules\CourseCompletionMaster\Http\Controllers\CourseCompletionMasterController;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Result\Entities\Result;
 use Modules\Result\Http\Controllers\ResultController;
@@ -91,6 +92,7 @@ class ResultResource extends JsonResource
                 'submission_last_date',
                 'id'
             ),
+            'enrollment_type' => $this->get_enrollment_type($this->student_assignment->enrollment),
             'enrollment' => $this->getEnrollmentInfo(
                 $this->student_assignment->enrollment
             ),
@@ -102,6 +104,19 @@ class ResultResource extends JsonResource
                 $this->resultExerciseScores
             )
         ];
+    }
+
+    private function get_enrollment_type($enrollment){
+        if($enrollment->type == Enrollment::PACKAGE_BATCH_ENROLLMENT){
+            return 'Package With Batch';
+        }
+        if($enrollment->bootcamp_id == null && $enrollment->bootcamp_name == null && $enrollment->package_id == null){
+            return 'Standard';
+        }
+        if($enrollment->bootcamp_id == null && $enrollment->bootcamp_name == null){
+            return 'Package';
+        }
+        return 'Bootcamp';
     }
 
     private function getAssignmentInfo($assignment)
