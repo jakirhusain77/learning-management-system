@@ -108,10 +108,14 @@ class ResultResource extends JsonResource
 
     private function getEvaluator($evaluator){
         if(!is_null($evaluator)){
+            $data = app(ResultController::class)->getEvaluatorPendingDetails($this->evaluator->id);
+            $pending = $data['pending_assignment'] ?? 0;
+            $backlog = $data['backlog_assignment'] ?? 0;
+            $total_pending = $pending + $backlog; // assignment those are not evaluated for this evaluator
             return [
                 'first_name' => $evaluator->first_name,
                 'last_name' => $evaluator->last_name,
-                'pending_count' => 0
+                'pending_count' => $total_pending
             ];
         }
     }
