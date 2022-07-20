@@ -138,6 +138,7 @@ class CourseRepository extends BaseRepository implements
                 )
             )
             ->where('course_type', Course::BOOTCAMP_COURSE)
+            ->withCount(['enrollments', 'assignments'])
             ->with($relations)
             ->latest();
     }
