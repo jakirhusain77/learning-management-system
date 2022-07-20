@@ -33,7 +33,7 @@ class AssignmentLogMappingListResources extends JsonResource
                 ])
             ),
             'course' => $this->enrollment->course->only('course_name'),
-            'batch' => $this->enrollment->batch->only('batch_date'),
+            'batch' => $this->enrollment->batch?->only('batch_date'),
             'topic' => $this->assignment?->topic?->only('title')
 
         ];

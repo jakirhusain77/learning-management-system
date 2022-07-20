@@ -53,7 +53,12 @@ class StudentAssignmentController extends Controller
         return StudentAssignmentResource::collection(
             $this->studentAssignmentRepo->allWithSearch(
                 relations: [
-                    'enrollment',
+                    'enrollment'=>function($query){
+                        $query->withSum(
+                            'studentAssignments as total_exercises',
+                            'number_of_exercises'
+                        );
+                    },
                     'assignment',
                     'creator',
                     'updater'
