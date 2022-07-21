@@ -259,7 +259,7 @@ trait NPSTrait
         
         // complete condition for totalEligible
         $con1 = $this->NPSFormRepository->completed_enrollment();
-
+        
         $con2 = $this->NPSFormRepository->historical_date_range();
 
         // $course = $this->NPSFormRepository->course_data();
@@ -267,7 +267,7 @@ trait NPSTrait
         
         // $batch = $this->NPSFormRepository->batch_data();
         
-        $totalEligible = count($con1) + count($con2);
+        $totalEligible = $con1 + $con2;
 
         $submittedPer = ($totalEligible != 0) ? (($no_of_response / $totalEligible) * 100) : 0; // Submitted NPS percentage
 
