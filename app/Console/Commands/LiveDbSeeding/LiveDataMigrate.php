@@ -1294,7 +1294,7 @@ class LiveDataMigrate extends Command
                         'user_type' => EnrollmentQuestionAnswer::TYPE_STUDENT,
                         'student_id' => $answer->student_id,
                         'question_id' => $questionId->id,
-                        'answer' => is_array($data->users_response) ? $data->users_response : json_encode($data->users_response),
+                        'answer' => $this->checkArrayOrNot($data),
                         'created_at' => now(),
                         'updated_at' => now()
                     ]);
@@ -2767,5 +2767,10 @@ class LiveDataMigrate extends Command
                 ]);
             }
         }
+    }
+
+    private function checkArrayOrNot($data)
+    {
+        return \Illuminate\Support\Str::contains($data->users_response, '[') ? $data->users_response : [$data->users_response];
     }
 }
