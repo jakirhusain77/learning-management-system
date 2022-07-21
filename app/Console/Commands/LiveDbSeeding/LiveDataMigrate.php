@@ -1289,8 +1289,8 @@ class LiveDataMigrate extends Command
 
                 foreach ($questionsAnswers as $data) {
                     $questionId = $questions->firstWhere(
-                        'question', 'LIKE',
-                        '%' . $data->question . '%'
+                        'question', '=',
+                        $data->question
                     );
 
                     if (!$questionId) {
