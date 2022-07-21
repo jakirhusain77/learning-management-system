@@ -612,7 +612,7 @@ class StudentRepository extends BaseRepository implements
                         );
                 })
             )
-            // ->limit(10)
+            ->limit(10)
             ->get($columns);
     }
 
