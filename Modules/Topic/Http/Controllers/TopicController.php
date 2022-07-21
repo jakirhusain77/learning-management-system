@@ -40,4 +40,12 @@ class TopicController extends Controller
     {
         return $this->apiResponse($this->topicRepo->searchTopics());
     }
+
+    /**
+     * @return JsonResponse
+     */
+    public function searchTopicsWithArray(): JsonResponse
+    {
+        return apiResponse($this->topicRepo->searchTopicsWithArray());
+    }
 }

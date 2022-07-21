@@ -66,6 +66,25 @@ class TopicRepository extends BaseRepository implements TopicRepositoryInterface
     }
 
     /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchTopicsWithArray(
+        array $columns = ['id', 'title']
+    ): Collection {
+        return $this->model
+            ::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->whereIn(
+                    'id',
+                    request('search')
+                )
+            )
+            ->get($columns);
+    }
+
+    /**
      * @param array $relations
      * @return mixed
      */
