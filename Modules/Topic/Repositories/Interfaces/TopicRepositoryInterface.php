@@ -26,6 +26,14 @@ interface TopicRepositoryInterface
     public function searchTopics(array $columns = ['id', 'title']): Collection;
 
     /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchTopicsWithArray(
+        array $columns = ['id', 'title']
+    ): Collection;
+
+    /**
      * @param array $relations
      * @return mixed
      */
