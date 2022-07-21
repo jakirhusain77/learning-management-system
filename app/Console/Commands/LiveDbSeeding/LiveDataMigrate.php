@@ -270,13 +270,6 @@ class LiveDataMigrate extends Command
         // Class Packages Migrations
         $this->classPackagesMigrations();
 
-
-        //Books Migrations
-        $this->booksMigrations();
-
-        //Course Book Migrations
-        $this->courseBookMigrations();
-
         //Bootcamp Books Migrations
         $this->bootcampBooksMigrations();
 
