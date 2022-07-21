@@ -270,13 +270,6 @@ class LiveDataMigrate extends Command
         // Class Packages Migrations
         $this->classPackagesMigrations();
 
-
-        //Books Migrations
-        $this->booksMigrations();
-
-        //Course Book Migrations
-        $this->courseBookMigrations();
-
         //Bootcamp Books Migrations
         $this->bootcampBooksMigrations();
 
@@ -1238,10 +1231,8 @@ class LiveDataMigrate extends Command
             ->orderBy('enrollmentform_id')
             ->cursor();
 
-        $questions = DB::connection('staging')
-            ->table('tbl_enroll_form_questions')
-            ->select(['id', 'question'])
-            ->get();
+        $questions = EnrollmentQuestion::query()
+            ->get(['id', 'question']);
 
         $questions = collect($questions);
 
@@ -1303,7 +1294,7 @@ class LiveDataMigrate extends Command
                         'user_type' => EnrollmentQuestionAnswer::TYPE_STUDENT,
                         'student_id' => $answer->student_id,
                         'question_id' => $questionId->id,
-                        'answer' => $data->users_response,
+                        'answer' => is_array($data->users_response) ? $data->users_response : json_encode($data->users_response),
                         'created_at' => now(),
                         'updated_at' => now()
                     ]);
