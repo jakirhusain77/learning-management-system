@@ -29,10 +29,12 @@ use Modules\Enrollment\Http\Requests\StoreEnrollmentRequest;
 use Modules\Enrollment\Http\Requests\StorePackageEnrollmentRequest;
 use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Enrollment\Imports\EnrollmentImport;
+use Modules\Enrollment\Jobs\EnrollmentCsvDownload;
 use Modules\Enrollment\Jobs\NotifyUserEnrollmentBooksCsvCompleted;
 use Modules\Enrollment\Jobs\PackageEnrollmentStudentAssignments;
 use Modules\Enrollment\Notifications\EnrollmentBookCsvExportingCompleted;
 use Modules\Enrollment\Notifications\EnrollmentBookCsvExportingStarted;
+use Modules\Enrollment\Notifications\EnrollmentCsvExportStarted;
 use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\Student\Entities\Student;
@@ -325,11 +327,33 @@ trait EnrollmentTrait
 
     public function export()
     {
-        return $this->excel->download(
-            new EnrollmentExport($this->enrollmentRepo),
-            'enrollments.csv',
-            Excel::CSV
-        );
+        $filename =
+            'enrollments-' . time() . request()?->user()->id . '.csv';
+
+        request()
+            ?->user()
+            ?->notify(new EnrollmentCsvExportStarted());
+        $this->excel
+            ->queue(
+                new EnrollmentExport($this->enrollmentRepo),
+                "exports/tmp/enrollments/{$filename}",  
+                'public'
+            )
+            ->chain([
+                new EnrollmentCsvDownload(
+                    request()?->user(),
+                    asset("storage/exports/tmp/enrollments/{$filename}")
+                )
+            ]);
+        return apiResponse('', 'Enrollment Csv file exporting started');
+
+
+
+        // return $this->excel->download(
+        //     new EnrollmentExport($this->enrollmentRepo),
+        //     'enrollments.csv',
+        //     Excel::CSV
+        // );
     }
 
     public function exportBooksList()

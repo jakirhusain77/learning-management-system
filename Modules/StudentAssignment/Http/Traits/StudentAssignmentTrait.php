@@ -25,6 +25,8 @@ use Modules\StudentAssignment\Http\Requests\SubmitStudentAssignmentRequest;
 use Modules\StudentAssignment\Http\Requests\UpdateMultipleRequest;
 use Modules\StudentAssignment\Http\Resources\StudentAssignmentResubmissionResource;
 use Modules\StudentAssignment\Imports\StudentAssignmentImport;
+use Modules\StudentAssignment\Jobs\AssignmentCSVDownload;
+use Modules\StudentAssignment\Notifications\AssignmentCSVExportStarted;
 use Modules\StudentMyCourses\Http\Controllers\StudentMyCoursesController;
 use Throwable;
 
@@ -73,11 +75,32 @@ trait StudentAssignmentTrait
 
     public function export()
     {
-        return $this->excel->download(
-            new AssignmentExport($this->studentAssignmentRepo),
-            'assignments.csv',
-            Excel::CSV
-        );
+
+        $filename =
+            'assignments-' . time() . request()?->user()->id . '.csv';
+
+        request()
+            ?->user()
+            ?->notify(new AssignmentCSVExportStarted());
+        $this->excel
+            ->queue(
+                new AssignmentExport(),
+                "exports/tmp/assignments/{$filename}",  
+                'public'
+            )
+            ->chain([
+                new AssignmentCSVDownload(
+                    request()?->user(),
+                    asset("storage/exports/tmp/assignments/{$filename}")
+                )
+            ]);
+        return apiResponse('', 'Assignment Csv file exporting started');
+
+        // return $this->excel->download(
+        //     new AssignmentExport($this->studentAssignmentRepo),
+        //     'assignments.csv',
+        //     Excel::CSV
+        // );
     }
 
     /**

@@ -22,7 +22,7 @@ class EnrollmentExport implements
     use Exportable;
 
     public function __construct(
-        private EnrollmentRepositoryInterface $enrollmentRepo
+        // private EnrollmentRepositoryInterface $enrollmentRepo
     ) {
     }
 

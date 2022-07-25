@@ -22,12 +22,12 @@ class AssignmentExport implements
 {
     use Exportable;
 
-    private StudentAssignmentRepositoryInterface $studentAssignmentRepo;
+    // private StudentAssignmentRepositoryInterface $studentAssignmentRepo;
 
     public function __construct(
-        StudentAssignmentRepositoryInterface $studentAssignmentRepo
+        // StudentAssignmentRepositoryInterface $studentAssignmentRepo
     ) {
-        $this->studentAssignmentRepo = $studentAssignmentRepo;
+        // $this->studentAssignmentRepo = $studentAssignmentRepo;
     }
 
     /**
