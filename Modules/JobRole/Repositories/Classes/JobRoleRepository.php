@@ -27,6 +27,8 @@ class JobRoleRepository extends BaseRepository implements
      */
     public function searchJobRoles(array $columns = ['id', 'title']): Collection
     {
+        $offset = request('offset') ?? 0;
+        $limit = request('limit') ?? 10;
         return $this->model
             ->query()
             ->when(
@@ -35,8 +37,26 @@ class JobRoleRepository extends BaseRepository implements
                     ->where('id', 'LIKE', '%' . request('search') . '%')
                     ->orWhere('title', 'LIKE', '%' . request('search') . '%')
             )
-            ->limit(10)
+            ->offset($offset)
+            ->limit($limit)
             ->get($columns);
+    }
+
+    /**
+     * @param array $columns
+     * @return int
+     */
+    public function searchJobRoleCount(array $columns = []): int
+    {
+        return $this->model
+            ->query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder
+                    ->where('id', 'LIKE', '%' . request('search') . '%')
+                    ->orWhere('title', 'LIKE', '%' . request('search') . '%')
+            )
+            ->count();
     }
 
     /**

@@ -6,6 +6,8 @@ use App\Http\Controllers\Controller;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\JobRole\Http\Resources\SearchJobRoleResource;
 use Modules\JobRole\Repositories\Interfaces\JobRoleRepositoryInterface;
 
 class JobRoleController extends Controller
@@ -18,11 +20,17 @@ class JobRoleController extends Controller
     }
 
     /**
-     * @return JsonResponse
+     * @return AnonymousResourceCollection
      */
-    public function search(): JsonResponse
+    public function search(): AnonymousResourceCollection
     {
-        return $this->apiResponse($this->jobRoleRepo->searchJobRoles());
+        return SearchJobRoleResource::collection(
+            $this->jobRoleRepo->searchJobRoles()
+        )->additional([
+            'meta' => [
+                'total' => $this->jobRoleRepo->searchJobRoleCount(),
+            ]
+        ]);
     }
 
     /**
