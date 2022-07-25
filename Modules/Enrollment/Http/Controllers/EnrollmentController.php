@@ -70,16 +70,6 @@ class EnrollmentController extends Controller
                 'total' => count($this->enrollmentRepo->searchBootcampCount()),
             ]
         ]);
-        // $data = $this->enrollmentRepo->searchBootcamp();
-        // if (!is_null(request('except'))) {
-        //     $rejected = $data->reject(function ($item) {
-        //         return $item['id'] == request('except');
-        //     });
-
-        //     return apiResponse($rejected->values()->all());
-        // }
-
-        // return apiResponse($data);
     }
 
     /**
