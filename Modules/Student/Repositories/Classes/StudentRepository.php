@@ -596,6 +596,8 @@ class StudentRepository extends BaseRepository implements
     public function searchStudents(
         array $columns = ['id', 'full_name']
     ): Collection {
+        $offset = request('offset') ?? 0;
+        $limit = request('limit') ?? 10;
         return $this->model
             ::query()
             ->when(
@@ -612,8 +614,35 @@ class StudentRepository extends BaseRepository implements
                         );
                 })
             )
-            ->limit(10)
+            ->offset($offset)
+            ->limit($limit)
             ->get($columns);
+    }
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchStudentsCount(
+        array $columns = []
+    ): int {
+        return $this->model
+            ::query()
+            ->when(
+                request('search') && request('search') !== '',
+                fn(Builder $builder) => $builder->where(function (
+                    Builder $query
+                ) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'full_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->count();
     }
 
     /**

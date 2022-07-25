@@ -73,6 +73,14 @@ interface StudentRepositoryInterface
      * @param array $columns
      * @return Collection
      */
+    public function searchStudentsCount(
+        array $columns = []
+    ): int;
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
     public function searchStudentsWithArray(
         array $columns = ['id', 'full_name']
     ): Collection;

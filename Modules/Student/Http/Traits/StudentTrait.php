@@ -25,6 +25,7 @@ use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
 use Modules\Student\Exports\StudentExport;
 use Modules\Student\Exports\StudentExportWithEnrollmentForm;
+use Modules\Student\Http\Resources\SearchStudentResource;
 use Modules\Student\Http\Resources\StudentCustomSearchResource;
 use Modules\Student\Http\Resources\StudentEnrollmentShowResource;
 use Modules\Student\Http\Resources\StudentResource;
@@ -36,11 +37,17 @@ use Spatie\Activitylog\Contracts\Activity;
 trait StudentTrait
 {
     /**
-     * @return JsonResponse
+     * @return AnonymousResourceCollection
      */
-    public function search(): JsonResponse
+    public function search(): AnonymousResourceCollection
     {
-        return apiResponse($this->studentRepo->searchStudents());
+        return SearchStudentResource::collection(
+            $this->studentRepo->searchStudents()
+        )->additional([
+            'meta' => [
+                'total' => $this->studentRepo->searchStudentsCount(),
+            ]
+        ]);
     }
 
     /**
