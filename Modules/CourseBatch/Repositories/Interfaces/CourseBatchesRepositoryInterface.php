@@ -31,6 +31,14 @@ interface CourseBatchesRepositoryInterface
      * @param array $columns
      * @return Collection
      */
+    public function searchCourseBatchCount(
+        array $columns = []
+    ): mixed;
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
     public function searchBatchesWithArray(
         array $columns = ['id', 'batch_date']
     ): Collection;

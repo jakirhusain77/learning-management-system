@@ -9,6 +9,7 @@ use Illuminate\Http\Response;
 use Modules\CourseBatch\Http\Requests\StoreRequest;
 use Modules\CourseBatch\Http\Requests\UpdateRequest;
 use Modules\CourseBatch\Http\Resources\CourseBatchResource;
+use Modules\CourseBatch\Http\Resources\SearchCourseBatchResource;
 use Modules\CourseBatch\Repositories\Interfaces\CourseBatchesRepositoryInterface;
 
 class CourseBatchController extends Controller
@@ -128,10 +129,17 @@ class CourseBatchController extends Controller
     }
 
     /**
-     * @return JsonResponse
+     * @return AnonymousResourceCollection
      */
-    public function search(): JsonResponse
+    public function search(): AnonymousResourceCollection
     {
+        return SearchCourseBatchResource::collection(
+            $this->courseBatchesRepo->searchBatches()
+        )->additional([
+            'meta' => [
+                'total' => $this->courseBatchesRepo->searchCourseBatchCount(),
+            ]
+        ]);
         return $this->apiResponse($this->courseBatchesRepo->searchBatches());
     }
 

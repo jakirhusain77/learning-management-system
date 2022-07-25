@@ -71,6 +71,8 @@ class CourseBatchesRepository extends BaseRepository implements
     public function searchBatches(
         array $columns = ['id', 'batch_date']
     ): Collection {
+        $offset = request('offset') ?? 0;
+        $limit = request('limit') ?? 10;
         return $this->model
             ->query()
             ->when(
@@ -85,8 +87,33 @@ class CourseBatchesRepository extends BaseRepository implements
                         );
                 })
             )
-            ->limit(10)
+            ->offset($offset)
+            ->limit($limit)
             ->get($columns);
+    }
+
+    /**
+     * @param array $columns
+     * @return mixed
+     */
+    public function searchCourseBatchCount(
+        array $columns = []
+    ): mixed {
+        return $this->model
+            ->query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'batch_date',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->count();
     }
 
     /**
