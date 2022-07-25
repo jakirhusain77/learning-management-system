@@ -21,6 +21,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
 use JsonException;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Class\Entities\ClassCourseBatch;
@@ -1289,15 +1290,23 @@ class LiveDataMigrate extends Command
                     if (!$questionId) {
                         continue;
                     }
-
-                    EnrollmentQuestionAnswer::query()->insert([
-                        'user_type' => EnrollmentQuestionAnswer::TYPE_STUDENT,
-                        'student_id' => $answer->student_id,
-                        'question_id' => $questionId->id,
-                        'answer' => is_array($data->users_response) ? $data->users_response : json_encode($data->users_response),
-                        'created_at' => now(),
-                        'updated_at' => now()
-                    ]);
+                    if (Str::contains($data->users_response, '[')) {
+                        EnrollmentQuestionAnswer::query()->insert([
+                            'user_type' => EnrollmentQuestionAnswer::TYPE_STUDENT,
+                            'student_id' => $answer->student_id,
+                            'question_id' => $questionId->id,
+                            'answer' => $data->users_response,
+                            'created_at' => now(),
+                            'updated_at' => now()
+                        ]);
+                    } else {
+                        EnrollmentQuestionAnswer::create([
+                            'user_type' => EnrollmentQuestionAnswer::TYPE_STUDENT,
+                            'student_id' => $answer->student_id,
+                            'question_id' => $questionId->id,
+                            'answer' => $data->users_response
+                        ]);
+                    }
                 }
             } catch (QueryException $e) {
                 $this->error($e->getMessage());
