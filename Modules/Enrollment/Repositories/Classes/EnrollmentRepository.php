@@ -330,6 +330,8 @@ class EnrollmentRepository extends BaseRepository implements
     public function searchEnrollments(
         array $columns = ['id', 'enrollment_code']
     ): \Illuminate\Support\Collection {
+        $offset = request('offset') ?? 0;
+        $limit = request('limit') ?? 10;
         return $this->model
             ::query()
             ->when(
@@ -345,8 +347,34 @@ class EnrollmentRepository extends BaseRepository implements
                 })
             )
             ->where('enrollment_code', '!=', null)
-            ->limit(10)
+            ->offset($offset)
+            ->limit($limit)
             ->get($columns);
+    }
+
+    /**
+     * @param array $columns
+     * @return int
+     */
+    public function searchEnrollmentsCount(
+        array $columns = []
+    ): int {
+        return $this->model
+            ::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'enrollment_code',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->where('enrollment_code', '!=', null)
+            ->count();
     }
 
     /**

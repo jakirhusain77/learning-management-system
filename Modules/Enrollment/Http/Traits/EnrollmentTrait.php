@@ -5,6 +5,7 @@ namespace Modules\Enrollment\Http\Traits;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -28,6 +29,7 @@ use Modules\Enrollment\Http\Requests\StoreBatchRequest;
 use Modules\Enrollment\Http\Requests\StoreEnrollmentRequest;
 use Modules\Enrollment\Http\Requests\StorePackageEnrollmentRequest;
 use Modules\Enrollment\Http\Resources\EnrollmentResource;
+use Modules\Enrollment\Http\Resources\SearchEnrollmentResource;
 use Modules\Enrollment\Imports\EnrollmentImport;
 use Modules\Enrollment\Jobs\EnrollmentCsvDownload;
 use Modules\Enrollment\Jobs\NotifyUserEnrollmentBooksCsvCompleted;
@@ -651,10 +653,17 @@ trait EnrollmentTrait
     }
 
     /**
-     * @return JsonResponse
+     * @return AnonymousResourceCollection
      */
-    public function search(): JsonResponse
+    public function search(): AnonymousResourceCollection
     {
+        return SearchEnrollmentResource::collection(
+            $this->enrollmentRepo->searchEnrollments()
+        )->additional([
+            'meta' => [
+                'total' => $this->enrollmentRepo->searchEnrollmentsCount(),
+            ]
+        ]);
         return $this->apiResponse($this->enrollmentRepo->searchEnrollments());
     }
 
