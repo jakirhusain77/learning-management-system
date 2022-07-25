@@ -152,6 +152,12 @@ interface EnrollmentRepositoryInterface
     ): Collection;
 
     /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function searchBootcampCount(array $relations = []): mixed;
+
+    /**
      * @param array $columns
      * @return Collection
      */

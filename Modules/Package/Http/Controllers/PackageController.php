@@ -10,6 +10,7 @@ use Modules\Package\Http\Requests\Store;
 use Modules\Package\Http\Requests\Update;
 use Modules\Package\Http\Resources\PackageResource;
 use Modules\Package\Http\Resources\PackageShowResource;
+use Modules\Package\Http\Resources\SearchPackageResource;
 use Modules\Package\Repositories\Interfaces\PackageCourseMappingRepositoryInterface;
 use Modules\Package\Repositories\Interfaces\PackageRepositoryInterface;
 use Throwable;
@@ -146,11 +147,18 @@ class PackageController extends Controller
     }
 
     /**
-     * @return JsonResponse
+     * @return AnonymousResourceCollection
      */
-    public function search(): JsonResponse
+    public function search(): AnonymousResourceCollection
     {
-        return $this->apiResponse($this->packageRepo->searchPackages());
+        // return $this->apiResponse($this->packageRepo->searchPackages());
+        return SearchPackageResource::collection(
+            $this->packageRepo->searchPackages()
+        )->additional([
+            'meta' => [
+                'total' => $this->packageRepo->searchPackagesCount(),
+            ]
+        ]);
     }
 
     /**
