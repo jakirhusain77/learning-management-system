@@ -7,7 +7,7 @@ use Illuminate\Notifications\Notification;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 
-class AssignmentCsvExportStarted extends Notification
+class AssignmentCSVExportStarted extends Notification implements ShouldQueue
 {
     use Queueable;
 
@@ -41,9 +41,9 @@ class AssignmentCsvExportStarted extends Notification
     public function toMail($notifiable)
     {
         return (new MailMessage)
-                    ->line('The introduction to the notification.')
-                    ->action('Notification Action', 'https://laravel.com')
-                    ->line('Thank you for using our application!');
+                    ->subject('Assignment Csv file Export Started')
+                    ->line('Csv export is started. Please check your inbox after sometime for CSV file')
+                    ->line('Thank you for your patience');
     }
 
     /**

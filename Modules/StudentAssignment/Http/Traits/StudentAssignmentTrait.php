@@ -75,17 +75,16 @@ trait StudentAssignmentTrait
 
     public function export()
     {
-
-        $filename =
-            'assignments-' . time() . request()?->user()->id . '.csv';
+        $filename = 'assignments-' . time() . request()?->user()->id . '.csv';
 
         request()
             ?->user()
             ?->notify(new AssignmentCSVExportStarted());
+
         $this->excel
             ->queue(
                 new AssignmentExport(),
-                "exports/tmp/assignments/{$filename}",  
+                "exports/tmp/assignments/{$filename}",
                 'public'
             )
             ->chain([
@@ -166,8 +165,11 @@ trait StudentAssignmentTrait
         foreach ($request['ids'] as $id) {
             $studentAssignment = $this->studentAssignmentRepo->find('id', $id);
             if ($studentAssignment !== null) {
-                $enrollment = Enrollment::where('id', $studentAssignment->enrollment_id)->first();
-                if($enrollment->package_id == null){
+                $enrollment = Enrollment::where(
+                    'id',
+                    $studentAssignment->enrollment_id
+                )->first();
+                if ($enrollment->package_id == null) {
                     $this->studentAssignmentRepo->update(
                         $studentAssignment->id,
                         $request->only([
@@ -176,13 +178,11 @@ trait StudentAssignmentTrait
                             'updated_by'
                         ])
                     );
-                } else{ // if package id exist, then we can neglect submission_last_date
+                } else {
+                    // if package id exist, then we can neglect submission_last_date
                     $this->studentAssignmentRepo->update(
                         $studentAssignment->id,
-                        $request->only([
-                            'number_of_exercises',
-                            'updated_by'
-                        ])
+                        $request->only(['number_of_exercises', 'updated_by'])
                     );
                 }
                 $this->assignmentRepo->update(
