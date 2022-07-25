@@ -1304,7 +1304,7 @@ class LiveDataMigrate extends Command
                             'user_type' => EnrollmentQuestionAnswer::TYPE_STUDENT,
                             'student_id' => $answer->student_id,
                             'question_id' => $questionId->id,
-                            'answer' => $data->users_response
+                            'answer' => [$data->users_response]
                         ]);
                     }
                 }
