@@ -40,6 +40,12 @@ interface CourseRepositoryInterface
     ): Collection;
 
     /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function searchCoursesCount(array $relations = []): mixed;
+
+    /**
      * @param array $columns
      * @return Collection
      */

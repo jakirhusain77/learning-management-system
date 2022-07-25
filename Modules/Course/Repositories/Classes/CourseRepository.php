@@ -150,6 +150,8 @@ class CourseRepository extends BaseRepository implements
     public function searchCourses(
         array $columns = ['id', 'course_name']
     ): Collection {
+        $offset = request('offset') ?? 0;
+        $limit = request('limit') ?? 10;
         return $this->model
             ::query()
             ->when(
@@ -164,8 +166,32 @@ class CourseRepository extends BaseRepository implements
                         );
                 })
             )
-            ->limit(10)
+            ->offset($offset)
+            ->limit($limit)
             ->get($columns);
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function searchCoursesCount(array $relations = []): mixed
+    {
+        return $this->model
+            ::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'course_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->count();
     }
 
     /**
