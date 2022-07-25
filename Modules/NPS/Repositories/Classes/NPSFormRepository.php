@@ -237,7 +237,7 @@ class NPSFormRepository extends BaseRepository implements
 
     public function completed_enrollment(): mixed
     {
-        $lms = '\"lms_mcq\": \"Y\"';
+        $lms = '"lms_mcq":"Y"';
         return Enrollment::query()
                 ->when(
                     !is_null(request('course_id')),
@@ -255,9 +255,9 @@ class NPSFormRepository extends BaseRepository implements
                 )
                 ->where('package_id', '=', null)
                 ->where('completed', 1)
-                ->where('passing_criteria', 'like', '%' . $lms . '%')
+                ->where('passing_criteria', 'LIKE', '%' . $lms . '%')
                 ->where('mcq_completed', 1)
-                ->get();
+                ->count();
     }
 
     public function historical_date_range(): mixed
@@ -307,6 +307,6 @@ class NPSFormRepository extends BaseRepository implements
                         request('course_batch_id')
                     )
                 )
-                ->get();
+                ->count();
     }
 }

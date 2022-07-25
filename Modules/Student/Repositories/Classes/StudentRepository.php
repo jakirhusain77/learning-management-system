@@ -114,8 +114,9 @@ class StudentRepository extends BaseRepository implements
                             Carbon::make(
                                 request('enrollment_created_date_from')
                             )?->subDay(),
-                            Carbon::make(request('enrollment_created_date_to'))
-                                ?->addDay()
+                            Carbon::make(
+                                request('enrollment_created_date_to')
+                            )?->addDay()
                         ]);
                     }
                 )
@@ -137,11 +138,26 @@ class StudentRepository extends BaseRepository implements
                         Carbon::make(
                             request('enrollment_form_filled_date_from')
                         )?->subDay(),
-                        Carbon::make(request('enrollment_form_filled_date_to'))
-                            ?->addDay()
+                        Carbon::make(
+                            request('enrollment_form_filled_date_to')
+                        )?->addDay()
                     ]
                 )
             )
+            ->when($this->checkQuestion(98, $data, false) === 1, function (
+                Builder $builder
+            ) use ($data) {
+                $builder->whereHas('enrollmentQuestionAnswers', function (
+                    Builder $query
+                ) use ($data) {
+                    $question = $this->checkQuestion(98, $data, true);
+                    if ($question['question_operator'] === 'or') {
+                        $this->whereWithOr($query, 98, $question['options']);
+                    } else {
+                        $this->whereWithAnd($query, 98, $question['options']);
+                    }
+                });
+            })
             ->when($this->checkQuestion(1, $data, false) === 1, function (
                 Builder $builder
             ) use ($data) {
@@ -150,43 +166,51 @@ class StudentRepository extends BaseRepository implements
                 ) use ($data) {
                     $question = $this->checkQuestion(1, $data, true);
                     if ($question['question_operator'] === 'or') {
-                        $query
-                            ->where('question_id', 1)
-                            ->whereIn('answer', $question['options']);
+                        $this->whereWithOr($query, 1, $question['options']);
                     } else {
                         $this->whereWithAnd($query, 1, $question['options']);
                     }
                 });
             })
-            ->when($this->checkQuestion(2, $data, false) === 1, function (
+            ->when($this->checkQuestion(88, $data, false) === 1, function (
                 Builder $builder
             ) use ($data) {
                 $builder->whereHas('enrollmentQuestionAnswers', function (
                     Builder $query
                 ) use ($data) {
-                    $question = $this->checkQuestion(2, $data, true);
+                    $question = $this->checkQuestion(88, $data, true);
                     if ($question['question_operator'] === 'or') {
-                        $query
-                            ->where('question_id', 2)
-                            ->whereIn('answer', $question['options']);
+                        $this->whereWithOr($query, 88, $question['options']);
                     } else {
-                        $this->whereWithAnd($query, 2, $question['options']);
+                        $this->whereWithAnd($query, 88, $question['options']);
                     }
                 });
             })
-            ->when($this->checkQuestion(3, $data, false) === 1, function (
+            ->when($this->checkQuestion(83, $data, false) === 1, function (
                 Builder $builder
             ) use ($data) {
                 $builder->whereHas('enrollmentQuestionAnswers', function (
                     Builder $query
                 ) use ($data) {
-                    $question = $this->checkQuestion(3, $data, true);
+                    $question = $this->checkQuestion(83, $data, true);
                     if ($question['question_operator'] === 'or') {
-                        $query
-                            ->where('question_id', 3)
-                            ->whereIn('answer', $question['options']);
+                        $this->whereWithOr($query, 83, $question['options']);
                     } else {
-                        $this->whereWithAnd($query, 3, $question['options']);
+                        $this->whereWithAnd($query, 83, $question['options']);
+                    }
+                });
+            })
+            ->when($this->checkQuestion(82, $data, false) === 1, function (
+                Builder $builder
+            ) use ($data) {
+                $builder->whereHas('enrollmentQuestionAnswers', function (
+                    Builder $query
+                ) use ($data) {
+                    $question = $this->checkQuestion(82, $data, true);
+                    if ($question['question_operator'] === 'or') {
+                        $this->whereWithOr($query, 82, $question['options']);
+                    } else {
+                        $this->whereWithAnd($query, 82, $question['options']);
                     }
                 });
             })
@@ -198,43 +222,23 @@ class StudentRepository extends BaseRepository implements
                 ) use ($data) {
                     $question = $this->checkQuestion(4, $data, true);
                     if ($question['question_operator'] === 'or') {
-                        $query
-                            ->where('question_id', 4)
-                            ->whereIn('answer', $question['options']);
+                        $this->whereWithOr($query, 4, $question['options']);
                     } else {
                         $this->whereWithAnd($query, 4, $question['options']);
                     }
                 });
             })
-            ->when($this->checkQuestion(5, $data, false) === 1, function (
+            ->when($this->checkQuestion(92, $data, false) === 1, function (
                 Builder $builder
             ) use ($data) {
                 $builder->whereHas('enrollmentQuestionAnswers', function (
                     Builder $query
                 ) use ($data) {
-                    $question = $this->checkQuestion(5, $data, true);
+                    $question = $this->checkQuestion(92, $data, true);
                     if ($question['question_operator'] === 'or') {
-                        $query
-                            ->where('question_id', 5)
-                            ->whereIn('answer', $question['options']);
+                        $this->whereWithOr($query, 92, $question['options']);
                     } else {
-                        $this->whereWithAnd($query, 5, $question['options']);
-                    }
-                });
-            })
-            ->when($this->checkQuestion(6, $data, false) === 1, function (
-                Builder $builder
-            ) use ($data) {
-                $builder->whereHas('enrollmentQuestionAnswers', function (
-                    Builder $query
-                ) use ($data) {
-                    $question = $this->checkQuestion(6, $data, true);
-                    if ($question['question_operator'] === 'or') {
-                        $query
-                            ->where('question_id', 6)
-                            ->whereIn('answer', $question['options']);
-                    } else {
-                        $this->whereWithAnd($query, 6, $question['options']);
+                        $this->whereWithAnd($query, 92, $question['options']);
                     }
                 });
             })
@@ -246,123 +250,93 @@ class StudentRepository extends BaseRepository implements
                 ) use ($data) {
                     $question = $this->checkQuestion(7, $data, true);
                     if ($question['question_operator'] === 'or') {
-                        $query
-                            ->where('question_id', 7)
-                            ->whereIn('answer', $question['options']);
+                        $this->whereWithOr($query, 7, $question['options']);
                     } else {
                         $this->whereWithAnd($query, 7, $question['options']);
                     }
                 });
             })
-            ->when($this->checkQuestion(8, $data, false) === 1, function (
+            ->when($this->checkQuestion(79, $data, false) === 1, function (
                 Builder $builder
             ) use ($data) {
                 $builder->whereHas('enrollmentQuestionAnswers', function (
                     Builder $query
                 ) use ($data) {
-                    $question = $this->checkQuestion(8, $data, true);
+                    $question = $this->checkQuestion(79, $data, true);
                     if ($question['question_operator'] === 'or') {
-                        $query
-                            ->where('question_id', 8)
-                            ->whereIn('answer', $question['options']);
+                        $this->whereWithOr($query, 79, $question['options']);
                     } else {
-                        $this->whereWithAnd($query, 8, $question['options']);
+                        $this->whereWithAnd($query, 79, $question['options']);
                     }
                 });
             })
-            ->when($this->checkQuestion(9, $data, false) === 1, function (
+            ->when($this->checkQuestion(81, $data, false) === 1, function (
                 Builder $builder
             ) use ($data) {
                 $builder->whereHas('enrollmentQuestionAnswers', function (
                     Builder $query
                 ) use ($data) {
-                    $question = $this->checkQuestion(9, $data, true);
+                    $question = $this->checkQuestion(81, $data, true);
                     if ($question['question_operator'] === 'or') {
-                        $query
-                            ->where('question_id', 9)
-                            ->whereIn('answer', $question['options']);
+                        $this->whereWithOr($query, 81, $question['options']);
                     } else {
-                        $this->whereWithAnd($query, 9, $question['options']);
+                        $this->whereWithAnd($query, 81, $question['options']);
                     }
                 });
             })
-            ->when($this->checkQuestion(10, $data, false) === 1, function (
+            ->when($this->checkQuestion(87, $data, false) === 1, function (
                 Builder $builder
             ) use ($data) {
                 $builder->whereHas('enrollmentQuestionAnswers', function (
                     Builder $query
                 ) use ($data) {
-                    $question = $this->checkQuestion(10, $data, true);
+                    $question = $this->checkQuestion(87, $data, true);
                     if ($question['question_operator'] === 'or') {
-                        $query
-                            ->where('question_id', 10)
-                            ->whereIn('answer', $question['options']);
+                        $this->whereWithOr($query, 87, $question['options']);
                     } else {
-                        $this->whereWithAnd($query, 10, $question['options']);
+                        $this->whereWithAnd($query, 87, $question['options']);
                     }
                 });
             })
-            ->when($this->checkQuestion(11, $data, false) === 1, function (
+            ->when($this->checkQuestion(95, $data, false) === 1, function (
                 Builder $builder
             ) use ($data) {
                 $builder->whereHas('enrollmentQuestionAnswers', function (
                     Builder $query
                 ) use ($data) {
-                    $question = $this->checkQuestion(11, $data, true);
+                    $question = $this->checkQuestion(95, $data, true);
                     if ($question['question_operator'] === 'or') {
-                        $query
-                            ->where('question_id', 11)
-                            ->whereIn('answer', $question['options']);
+                        $this->whereWithOr($query, 95, $question['options']);
                     } else {
-                        $this->whereWithAnd($query, 11, $question['options']);
+                        $this->whereWithAnd($query, 95, $question['options']);
                     }
                 });
             })
-            ->when($this->checkQuestion(12, $data, false) === 1, function (
+            ->when($this->checkQuestion(64, $data, false) === 1, function (
                 Builder $builder
             ) use ($data) {
                 $builder->whereHas('enrollmentQuestionAnswers', function (
                     Builder $query
                 ) use ($data) {
-                    $question = $this->checkQuestion(12, $data, true);
+                    $question = $this->checkQuestion(64, $data, true);
                     if ($question['question_operator'] === 'or') {
-                        $query
-                            ->where('question_id', 12)
-                            ->whereIn('answer', $question['options']);
+                        $this->whereWithOr($query, 64, $question['options']);
                     } else {
-                        $this->whereWithAnd($query, 12, $question['options']);
+                        $this->whereWithAnd($query, 64, $question['options']);
                     }
                 });
             })
-            ->when($this->checkQuestion(13, $data, false) === 1, function (
+            ->when($this->checkQuestion(78, $data, false) === 1, function (
                 Builder $builder
             ) use ($data) {
                 $builder->whereHas('enrollmentQuestionAnswers', function (
                     Builder $query
                 ) use ($data) {
-                    $question = $this->checkQuestion(13, $data, true);
+                    $question = $this->checkQuestion(78, $data, true);
                     if ($question['question_operator'] === 'or') {
-                        $query
-                            ->where('question_id', 13)
-                            ->whereIn('answer', $question['options']);
+                        $this->whereWithOr($query, 78, $question['options']);
                     } else {
-                        $this->whereWithAnd($query, 13, $question['options']);
-                    }
-                });
-            })
-            ->when($this->checkQuestion(14, $data, false) === 1, function (
-                Builder $builder
-            ) use ($data) {
-                $builder->whereHas('enrollmentQuestionAnswers', function (
-                    Builder $query
-                ) use ($data) {
-                    $question = $this->checkQuestion(14, $data, true);
-                    if ($question['question_operator'] === 'or') {
-                        $query
-                            ->where('question_id', 14)
-                            ->whereIn('answer', $question['options']);
-                    } else {
-                        $this->whereWithAnd($query, 14, $question['options']);
+                        $this->whereWithAnd($query, 78, $question['options']);
                     }
                 });
             })
@@ -374,9 +348,7 @@ class StudentRepository extends BaseRepository implements
                 ) use ($data) {
                     $question = $this->checkQuestion(15, $data, true);
                     if ($question['question_operator'] === 'or') {
-                        $query
-                            ->where('question_id', 15)
-                            ->whereIn('answer', $question['options']);
+                        $this->whereWithOr($query, 15, $question['options']);
                     } else {
                         $this->whereWithAnd($query, 15, $question['options']);
                     }
@@ -390,9 +362,7 @@ class StudentRepository extends BaseRepository implements
                 ) use ($data) {
                     $question = $this->checkQuestion(16, $data, true);
                     if ($question['question_operator'] === 'or') {
-                        $query
-                            ->where('question_id', 16)
-                            ->whereIn('answer', $question['options']);
+                        $this->whereWithOr($query, 16, $question['options']);
                     } else {
                         $this->whereWithAnd($query, 16, $question['options']);
                     }
@@ -406,9 +376,7 @@ class StudentRepository extends BaseRepository implements
                 ) use ($data) {
                     $question = $this->checkQuestion(17, $data, true);
                     if ($question['question_operator'] === 'or') {
-                        $query
-                            ->where('question_id', 17)
-                            ->whereIn('answer', $question['options']);
+                        $this->whereWithOr($query, 17, $question['options']);
                     } else {
                         $this->whereWithAnd($query, 17, $question['options']);
                     }
@@ -416,13 +384,13 @@ class StudentRepository extends BaseRepository implements
             })
             ->when(
                 !is_null(request('country')),
-                fn(Builder $builder) => $builder->where(function($query){
+                fn(Builder $builder) => $builder->where(function ($query) {
                     $query->whereIn('country', request('country'));
                 })
             )
             ->when(
                 !is_null(request('state')),
-                fn(Builder $builder) => $builder->where(function($query){
+                fn(Builder $builder) => $builder->where(function ($query) {
                     $query->whereIn('state', request('state'));
                 })
             )
@@ -545,7 +513,7 @@ class StudentRepository extends BaseRepository implements
     {
         $query->where('question_id', '=', $questionId);
         foreach ($options as $item) {
-            $query->where('answer', 'LIKE', $item . '%');
+            $query->whereJsonContains('answer', $item);
         }
     }
 
@@ -743,5 +711,21 @@ class StudentRepository extends BaseRepository implements
     public function totalStudents(): int
     {
         return $this->model::all()->count();
+    }
+
+    /**
+     * @param Builder $query
+     * @param $questionId
+     * @param $options
+     * @return void
+     */
+    function whereWithOr(Builder $query, $questionId, $options): void
+    {
+        $query
+            ->where('question_id', $questionId)
+            ->whereJsonContains('answer', $options[0]);
+        foreach ($options as $item) {
+            $query->orWhereJsonContains('answer', $item);
+        }
     }
 }

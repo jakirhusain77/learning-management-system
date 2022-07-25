@@ -11,5 +11,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('/search/topics', [TopicController::class, 'search'])->name(
             'topics.search'
         );
+        Route::get('/search/specific-topics', [
+            TopicController::class,
+            'searchTopicsWithArray'
+        ])->name('topic.specific.search');
         Route::apiResource('topic-doc-details', 'TopicDocDetailsController');
     });

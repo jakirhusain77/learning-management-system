@@ -26,7 +26,7 @@ class CreateEnrollmentQuestionAnswersTable extends Migration
                 ->foreignId('question_id')
                 ->constrained('enrollment_questions', 'id')
                 ->cascadeOnDelete();
-            $table->longText('answer');
+            $table->json('answer');
             $table->string('is_other')->nullable();
             $table->timestamps();
         });

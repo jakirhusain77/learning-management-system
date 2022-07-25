@@ -51,7 +51,7 @@ class migrateVideoMappingAndFirstAssignmentLog extends Command
         DB::connection('staging')->disableQueryLog();
 
         // First Assignment Send Log Migrations
-        //$this->firstAssignmentSendLogMigrations();
+        $this->firstAssignmentSendLogMigrations();
 
         $this->studentResultVideoMigration();
         $this->featureAssignmentMigration();

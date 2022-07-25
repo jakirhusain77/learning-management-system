@@ -15,6 +15,10 @@ class EnrollmentQuestionAnswer extends Model
     public const TYPE_STUDENT = 'student';
     protected $guarded = [];
 
+    protected $casts = [
+        'answer' => 'array'
+    ];
+
     protected static function newFactory()
     {
         return EnrollmentQuestionAnswerFactory::new();
