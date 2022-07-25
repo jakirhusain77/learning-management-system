@@ -12,6 +12,7 @@ use Modules\Course\Http\Requests\TransferEnrollmentToNewCourseRequest;
 use Modules\Course\Http\Resources\CourseBatchesResource;
 use Modules\Course\Http\Resources\courseIndexForAssignmentLibraryResource;
 use Modules\Course\Http\Resources\CourseMentorsMappingResource;
+use Modules\Course\Http\Resources\SearchCourseResource;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\CourseFaq\Http\Resources\CourseFaqResource;
 use Modules\StudentAssignment\Entities\StudentAssignment;
@@ -20,20 +21,17 @@ use Throwable;
 trait CourseTrait
 {
     /**
-     * @return JsonResponse
+     * @return AnonymousResourceCollection
      */
-    public function search(): JsonResponse
+    public function search(): AnonymousResourceCollection
     {
-        $data = $this->courseRepo->searchCourses();
-        if (!is_null(request('except'))) {
-            $rejected = $data->reject(function ($item) {
-                return $item['id'] == request('except');
-            });
-
-            return apiResponse($rejected->values()->all());
-        }
-
-        return apiResponse($data);
+        return SearchCourseResource::collection(
+            $this->courseRepo->searchCourses()
+        )->additional([
+            'meta' => [
+                'total' => $this->courseRepo->searchCoursesCount(),
+            ]
+        ]);
     }
 
     /**
