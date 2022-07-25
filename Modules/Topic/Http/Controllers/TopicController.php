@@ -7,6 +7,7 @@ use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\Topic\Http\Resources\SearchTopicResource;
 use Modules\Topic\Http\Resources\TopicResource;
 use Modules\Topic\Repositories\Interfaces\TopicRepositoryInterface;
 
@@ -36,9 +37,15 @@ class TopicController extends Controller
     /**
      * @return JsonResponse
      */
-    public function search(): JsonResponse
+    public function search(): AnonymousResourceCollection
     {
-        return $this->apiResponse($this->topicRepo->searchTopics());
+        return SearchTopicResource::collection(
+            $this->topicRepo->searchTopics()
+        )->additional([
+            'meta' => [
+                'total' => $this->topicRepo->searchTopicsCount(),
+            ]
+        ]);
     }
 
     /**
