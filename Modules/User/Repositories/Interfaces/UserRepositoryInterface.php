@@ -37,6 +37,14 @@ interface UserRepositoryInterface
      * @param array $columns
      * @return Collection
      */
+    public function searchUsersCount(
+        array $columns = []
+    ): int;
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
     public function searchUsersWithArray(
         array $columns = ['id', 'first_name', 'last_name']
     ): Collection;

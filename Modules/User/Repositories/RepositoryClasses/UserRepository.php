@@ -112,6 +112,8 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
     public function searchUsers(
         array $columns = ['id', 'last_name', 'first_name']
     ): Collection {
+        $offset = request('offset') ?? 0;
+        $limit = request('limit') ?? 10;
         return $this->model
             ::query()
             ->when(
@@ -156,8 +158,63 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
                     request('type') === 'freelancing-team',
                 fn(Builder $builder) => $builder->role('freelancing team')
             )
-            ->limit(10)
+            ->offset($offset)
+            ->limit($limit)
             ->get($columns);
+    }
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchUsersCount(
+        array $columns = []
+    ): int {
+        return $this->model
+            ::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder
+                    ->where('id', 'LIKE', '%' . request('search') . '%')
+                    ->orWhere(
+                        'full_name',
+                        'LIKE',
+                        '%' . request('search') . '%'
+                    )
+            )
+            ->when(
+                !is_null(request('type')) && request('type') === 'evaluator',
+                fn(Builder $builder) => $builder->role('evaluator')
+            )
+            ->when(
+                !is_null(request('type')) &&
+                    request('type') === 'student-coach',
+                fn(Builder $builder) => $builder->role('student coach')
+            )
+            ->when(
+                !is_null(request('type')) &&
+                    request('type') === 'writing-coach',
+                fn(Builder $builder) => $builder->role('writing coach')
+            )
+            ->when(
+                !is_null(request('type')) && request('type') === 'career-guide',
+                fn(Builder $builder) => $builder->role('Career Guide/ Mentor')
+            )
+            ->when(
+                !is_null(request('type')) && request('type') === 'mentor',
+                fn(Builder $builder) => $builder->role('mentor')
+            )
+            ->when(
+                !is_null(request('type')) &&
+                    request('type') === 'placements-team',
+                fn(Builder $builder) => $builder->role('placements team')
+            )
+            ->when(
+                !is_null(request('type')) &&
+                    request('type') === 'freelancing-team',
+                fn(Builder $builder) => $builder->role('freelancing team')
+            )
+            ->count();
     }
 
     /**
