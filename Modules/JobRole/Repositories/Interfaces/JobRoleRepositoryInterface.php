@@ -16,6 +16,14 @@ interface JobRoleRepositoryInterface
 
     /**
      * @param array $columns
+     * @return int
+     */
+    public function searchJobRoleCount(
+        array $columns = []
+    ): int;
+
+    /**
+     * @param array $columns
      * @return Collection
      */
     public function searchJobRolesWithArray(

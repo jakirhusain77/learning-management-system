@@ -3,18 +3,26 @@
 namespace Modules\User\Http\Traits;
 
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\User\Http\Resources\UserSearchResource;
 
 trait UserTrait
 {
     /**
-     * @return JsonResponse
+     * @return AnonymousResourceCollection
      */
-    public function search(): JsonResponse
+    public function search(): AnonymousResourceCollection
     {
-        return apiResponse(
-            UserSearchResource::collection($this->userRepository->searchUsers())
-        );
+        return UserSearchResource::collection(
+            $this->userRepository->searchUsers()
+        )->additional([
+            'meta' => [
+                'total' => $this->userRepository->searchUsersCount(),
+            ]
+        ]);
+        // return apiResponse(
+        //     UserSearchResource::collection($this->userRepository->searchUsers())
+        // );
     }
 
     /**

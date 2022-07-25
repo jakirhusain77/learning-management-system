@@ -15,6 +15,7 @@ use Modules\CourseCategory\Http\Requests\UpdateRequest;
 use Modules\CourseCategory\Http\Resources\CategoriesCoursesResource;
 use Modules\CourseCategory\Http\Resources\CourseCategoriesForPackageCreationResource;
 use Modules\CourseCategory\Http\Resources\CourseCategoryResponse;
+use Modules\CourseCategory\Http\Resources\SearchCategoryResource;
 use Modules\CourseCategory\Repositories\Interfaces\CourseCategoryRepositoryInterface;
 use Modules\CourseCategoryCriteria\Repositories\Interfaces\CourseCategoryCriteriaRepositoryInterface;
 use Modules\StudentAssignment\Entities\StudentAssignment;
@@ -191,20 +192,17 @@ class CourseCategoryController extends Controller
     }
 
     /**
-     * @return JsonResponse
+     * @return AnonymousResourceCollection
      */
-    public function search(): JsonResponse
+    public function search(): AnonymousResourceCollection
     {
-        $data = $this->courseCategoryRepo->searchCourseCategories();
-        if (!is_null(request('except'))) {
-            $rejected = $data->reject(function ($item) {
-                return $item['id'] == request('except');
-            });
-
-            return $this->apiResponse($rejected->values()->all());
-        }
-
-        return $this->apiResponse($data);
+        return SearchCategoryResource::collection(
+            $this->courseCategoryRepo->searchCourseCategories()
+        )->additional([
+            'meta' => [
+                'total' => $this->courseCategoryRepo->searchCourseCategoryCount(),
+            ]
+        ]);
     }
 
     /**

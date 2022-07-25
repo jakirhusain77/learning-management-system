@@ -113,6 +113,14 @@ interface EnrollmentRepositoryInterface
     ): Collection;
 
     /**
+     * @param array $columns
+     * @return int
+     */
+    public function searchEnrollmentsCount(
+        array $columns = []
+    ): int;
+
+    /**
      * @param int $currentId
      * @param int $newId
      * @return int
