@@ -31,6 +31,14 @@ interface CourseCategoryRepositoryInterface
      * @param array $columns
      * @return Collection
      */
+    public function searchCourseCategoryCount(
+        array $columns = []
+    ): int;
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
     public function searchCourseCategoriesWithArray(
         array $columns = ['id', 'category_name']
     ): Collection;
