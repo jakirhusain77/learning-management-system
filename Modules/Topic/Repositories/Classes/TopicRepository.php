@@ -53,6 +53,8 @@ class TopicRepository extends BaseRepository implements TopicRepositoryInterface
      */
     public function searchTopics(array $columns = ['id', 'title']): Collection
     {
+        $offset = request('offset') ?? 0;
+        $limit = request('limit') ?? 10;
         return $this->model
             ->query()
             ->when(
@@ -61,8 +63,26 @@ class TopicRepository extends BaseRepository implements TopicRepositoryInterface
                     ->where('id', 'LIKE', '%' . request('search') . '%')
                     ->orWhere('title', 'LIKE', '%' . request('search') . '%')
             )
-            ->limit(10)
+            ->offset($offset)
+            ->limit($limit)
             ->get($columns);
+    }
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchTopicsCount(array $columns = []): int
+    {
+        return $this->model
+            ->query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder
+                    ->where('id', 'LIKE', '%' . request('search') . '%')
+                    ->orWhere('title', 'LIKE', '%' . request('search') . '%')
+            )
+            ->count();
     }
 
     /**

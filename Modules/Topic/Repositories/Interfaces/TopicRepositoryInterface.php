@@ -29,6 +29,12 @@ interface TopicRepositoryInterface
      * @param array $columns
      * @return Collection
      */
+    public function searchTopicsCount(array $columns = []): int;
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
     public function searchTopicsWithArray(
         array $columns = ['id', 'title']
     ): Collection;
