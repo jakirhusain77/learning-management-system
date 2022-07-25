@@ -14,6 +14,7 @@ use Modules\Enrollment\Emails\EnrollmentUpdated;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Http\Requests\StoreEnrollmentRequest;
 use Modules\Enrollment\Http\Requests\UpdateEnrollmentRequest;
+use Modules\Enrollment\Http\Resources\BootcampResource;
 use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Enrollment\Http\Traits\EnrollmentTrait;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
@@ -62,16 +63,23 @@ class EnrollmentController extends Controller
 
     public function search_bootcamp()
     {
-        $data = $this->enrollmentRepo->searchBootcamp();
-        if (!is_null(request('except'))) {
-            $rejected = $data->reject(function ($item) {
-                return $item['id'] == request('except');
-            });
+        return BootcampResource::collection(
+            $this->enrollmentRepo->searchBootcamp()
+        )->additional([
+            'meta' => [
+                'total' => count($this->enrollmentRepo->searchBootcampCount()),
+            ]
+        ]);
+        // $data = $this->enrollmentRepo->searchBootcamp();
+        // if (!is_null(request('except'))) {
+        //     $rejected = $data->reject(function ($item) {
+        //         return $item['id'] == request('except');
+        //     });
 
-            return apiResponse($rejected->values()->all());
-        }
+        //     return apiResponse($rejected->values()->all());
+        // }
 
-        return apiResponse($data);
+        // return apiResponse($data);
     }
 
     /**

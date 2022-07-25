@@ -62,6 +62,8 @@ class PackageRepository extends BaseRepository implements
      */
     public function searchPackages(array $columns = ['id', 'name']): Collection
     {
+        $offset = request('offset') ?? 0;
+        $limit = request('limit') ?? 10;
         return $this->model
             ::query()
             ->when(
@@ -76,8 +78,32 @@ class PackageRepository extends BaseRepository implements
                         );
                 })
             )
-            ->limit(10)
+            ->offset($offset)
+            ->limit($limit)
             ->get($columns);
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function searchPackagesCount(array $relations = []): mixed
+    {
+        return $this->model
+            ::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->count();
     }
 
     /**

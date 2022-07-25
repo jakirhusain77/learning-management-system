@@ -26,6 +26,12 @@ interface PackageRepositoryInterface
     public function searchPackages(array $columns = ['id', 'name']): Collection;
 
     /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function searchPackagesCount(array $relations = []): mixed;
+
+    /**
      * @param array $columns
      * @return Collection
      */

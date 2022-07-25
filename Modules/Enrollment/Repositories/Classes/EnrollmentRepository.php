@@ -426,6 +426,8 @@ class EnrollmentRepository extends BaseRepository implements
     public function searchBootcamp(
         array $columns = ['id', 'bootcamp_id', 'bootcamp_name']
     ): Collection {
+        $offset = request('offset') ?? 0;
+        $limit = request('limit') ?? 10;
         return $this->model
             ::query()
             ->when(
@@ -443,8 +445,35 @@ class EnrollmentRepository extends BaseRepository implements
             ->where('bootcamp_id', '!=', null)
             ->where('bootcamp_name', '!=', null)
             ->groupBy('bootcamp_id')
-            ->limit(10)
+            ->offset($offset)
+            ->limit($limit)
             ->get($columns);
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function searchBootcampCount(array $relations = []): mixed
+    {
+        return $this->model
+            ::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'bootcamp_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->where('bootcamp_id', '!=', null)
+            ->where('bootcamp_name', '!=', null)
+            ->groupBy('bootcamp_id')
+            ->get();
     }
 
     /**
