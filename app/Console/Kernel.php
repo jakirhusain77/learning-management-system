@@ -2,6 +2,7 @@
 
 namespace App\Console;
 
+use App\Console\Commands\PruneExpiredTokens;
 use App\Console\Commands\SyncClassParticipants;
 use App\Console\Commands\SyncDashboardApiData;
 use Illuminate\Console\Scheduling\Schedule;
@@ -26,6 +27,10 @@ class Kernel extends ConsoleKernel
             ->command(SyncDashboardApiData::class)
             ->timezone(env('app_timezone'))
             ->everyTwoMinutes();
+
+        $schedule
+            ->command(PruneExpiredTokens::class)
+            ->everyMinute();
 
         $schedule->command('telescope:prune')->daily();
     }
