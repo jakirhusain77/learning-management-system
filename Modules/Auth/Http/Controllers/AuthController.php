@@ -34,7 +34,7 @@ class AuthController extends Controller
         $activity = activity()
             ->causedBy($std)
             ->performedOn($std)
-            ->tap(function(Activity $activity) use($user){
+            ->tap(function (Activity $activity) use ($user) {
                 $activity->causer_id = $user->id;
             })
             ->log('log in');
@@ -45,7 +45,10 @@ class AuthController extends Controller
                 'title' => $user->title,
                 'first_name' => $user->first_name,
                 'last_name' => $user->last_name,
-                'token' => $user->createToken($user->first_name)->plainTextToken
+                'token' => $user->createToken(
+                    $user->first_name,
+                    rememberMe: $request->remember_me
+                )->plainTextToken
             ],
             message: 'User logged in successful'
         );
@@ -62,7 +65,7 @@ class AuthController extends Controller
         $activity = activity()
             ->causedBy($std)
             ->performedOn($std)
-            ->tap(function(Activity $activity){
+            ->tap(function (Activity $activity) {
                 $activity->causer_id = auth()->user()->id;
             })
             ->log('log out');
