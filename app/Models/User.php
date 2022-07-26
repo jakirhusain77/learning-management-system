@@ -9,7 +9,9 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Str;
 use Laravel\Sanctum\HasApiTokens;
+use Laravel\Sanctum\NewAccessToken;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\Country\Entities\Country;
 use Modules\Course\Entities\Course;
@@ -22,6 +24,7 @@ use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
 use Modules\Notification\Entities\NotificationComment;
 use Modules\Package\Entities\Package;
 use Modules\Result\Entities\Result;
+use Modules\Result\Entities\StudentResultVideoMapping;
 use Modules\Topic\Entities\Topic;
 use Modules\User\Entities\UserJobRoleMapping;
 use Spatie\Permission\Traits\HasRoles;
@@ -30,7 +33,12 @@ use Spatie\Activitylog\LogOptions;
 
 class User extends Authenticatable
 {
-    use HasApiTokens, HasFactory, Notifiable, HasRoles, SoftDeletes, LogsActivity;
+    use HasApiTokens,
+        HasFactory,
+        Notifiable,
+        HasRoles,
+        SoftDeletes,
+        LogsActivity;
 
     public const USER_BLOCKED = 2;
     public const USER_PENDING = 3;
@@ -55,6 +63,35 @@ class User extends Authenticatable
         'status' => 'integer',
         'email_verified_at' => 'datetime'
     ];
+
+    /**
+     * Create a new personal access token for the user.
+     *
+     * @param string $name
+     * @param bool|null $rememberMe
+     * @param array $abilities
+     * @return NewAccessToken
+     */
+    public function createToken(
+        string $name,
+        array $abilities = ['*'],
+        bool|null $rememberMe = false
+    ): NewAccessToken {
+        $token = $this->tokens()->create([
+            'name' => $name,
+            'token' => hash('sha256', $plainTextToken = Str::random(40)),
+            'abilities' => $abilities,
+            'expires_at' =>
+                $rememberMe == true
+                    ? null
+                    : now()->addHours(env('TOKEN_EXPIRY_HOURS', 6))
+        ]);
+
+        return new NewAccessToken(
+            $token,
+            $token->getKey() . '|' . $plainTextToken
+        );
+    }
 
     /**
      * @return HasMany
@@ -210,8 +247,8 @@ class User extends Authenticatable
     // customizing the log name
     protected static $logName = 'user';
 
-    public function getDescriptionForEvent(string $eventName) : string
+    public function getDescriptionForEvent(string $eventName): string
     {
-        return "Logged In Successfully";
+        return 'Logged In Successfully';
     }
 }
