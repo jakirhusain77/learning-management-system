@@ -55,7 +55,6 @@ trait NPSTrait
                 'total' => $this->NPSFormReasonRepository->NPSReasonCount(),
             ]
         ]);
-        return $this->NPSFormReasonRepository->getNPSReasonListing();
     }
 
     /**
