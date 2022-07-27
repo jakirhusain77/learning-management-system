@@ -12,6 +12,7 @@ use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\NPS\Entities\NPSForm;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\NPS\Exports\NPSExport;
+use Modules\NPS\Http\Resources\ListingNPSFormReasonResource;
 use Modules\NPS\Http\Resources\NPSFormReasonResource;
 use Modules\NPS\Http\Resources\NPSFormResource;
 use Modules\NPS\Http\Resources\NPSSurveyResource;
@@ -47,7 +48,14 @@ trait NPSTrait
      */
     public function getNPSFormReason(): mixed
     {
-        return $this->NPSFormReasonRepository->allWithOutPagination();
+        return ListingNPSFormReasonResource::collection(
+            $this->NPSFormReasonRepository->getNPSReasonListing()
+        )->additional([
+            'meta' => [
+                'total' => $this->NPSFormReasonRepository->NPSReasonCount(),
+            ]
+        ]);
+        return $this->NPSFormReasonRepository->getNPSReasonListing();
     }
 
     /**

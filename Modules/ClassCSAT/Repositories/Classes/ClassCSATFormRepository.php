@@ -262,6 +262,8 @@ ClassCSATFormRepositoryInterface
     public function searchClass(
         array $columns = ['id', 'class_name']
     ): Collection {
+        $offset = request('offset') ?? 0;
+        $limit = request('limit') ?? 10;
         return Classes::query()
             ->when(
                 !is_null(request('search')),
@@ -275,8 +277,32 @@ ClassCSATFormRepositoryInterface
                         );
                 })
             )
-            ->limit(10)
+            ->offset($offset)
+            ->limit($limit)
             ->get($columns);
+    }
+
+    /**
+     * @param array $columns
+     * @return int
+     */
+    public function searchClassCount(
+        array $columns = []
+    ): int {
+        return Classes::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'class_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->count();
     }
 
 }

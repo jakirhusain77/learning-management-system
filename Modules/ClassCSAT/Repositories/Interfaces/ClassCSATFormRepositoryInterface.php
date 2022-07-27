@@ -45,5 +45,11 @@ interface ClassCSATFormRepositoryInterface
      */
     public function checkIfDuplicate($student_id,$class_date_relation_id): mixed;
 
+    /**
+     * @param array $relations
+     * @return int
+     */
+    public function searchClassCount(array $relations = []): int;
+
 
 }

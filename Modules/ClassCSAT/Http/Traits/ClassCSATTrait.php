@@ -4,11 +4,13 @@ namespace Modules\ClassCSAT\Http\Traits;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Excel;
 use Modules\Class\Entities\ClassCourseBatch;
 use Modules\ClassCSAT\Exports\ClassCSATExport;
 use Modules\ClassCSAT\Http\Resources\ClassCSATFormReasonResource;
+use Modules\ClassCSAT\Http\Resources\ClassListResource;
 use Modules\ClassCSAT\Repositories\Interfaces\ClassCSATFormReasonRepositoryInterface;
 use Modules\ClassCSAT\Repositories\Interfaces\ClassCSATFormRepositoryInterface;
 use Modules\Course\Entities\Course;
@@ -190,18 +192,17 @@ trait ClassCSATTrait{
     }
 
     /**
-     * @return JsonResponse
+     * @return AnonymousResourceCollection
      */
-    public function class_list(): JsonResponse
+    public function class_list(): AnonymousResourceCollection
     {
-        $data = $this->ClassCSATFormRepository->searchClass();
-        if (!is_null(request('except'))) {
-            $rejected = $data->reject(function ($item) {
-                return $item['id'] == request('except');
-            });
-            return apiResponse($rejected->values()->all());
-        }
-        return apiResponse($data);
+        return ClassListResource::collection(
+            $this->ClassCSATFormRepository->searchClass()
+        )->additional([
+            'meta' => [
+                'total' => $this->ClassCSATFormRepository->searchClassCount(),
+            ]
+        ]);
     }
 
 }
