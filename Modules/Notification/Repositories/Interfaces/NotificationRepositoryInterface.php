@@ -28,6 +28,12 @@ interface NotificationRepositoryInterface
     ): Collection;
 
     /**
+     * @param array $relations
+     * @return int
+     */
+    public function searchCategoriesCount(array $relations = []): int;
+
+    /**
      * @param array $columns
      * @return Collection
      */

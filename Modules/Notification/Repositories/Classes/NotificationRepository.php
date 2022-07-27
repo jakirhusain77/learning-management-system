@@ -239,6 +239,8 @@ NotificationRepositoryInterface
     public function searchCategories(
         array $columns = ['id', 'title', 'colour']
     ): Collection {
+        $offset = request('offset') ?? 0;
+        $limit = request('limit') ?? 10;
         return NotificationCategory::query()
             ->when(
                 !is_null(request('search')),
@@ -257,8 +259,37 @@ NotificationRepositoryInterface
                         );
                 })
             )
-            ->limit(10)
+            ->offset($offset)
+            ->limit($limit)
             ->get($columns);
+    }
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchCategoriesCount(
+        array $relations = []
+    ): int {
+        return NotificationCategory::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'colour',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'title',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->count();
     }
 
     /**

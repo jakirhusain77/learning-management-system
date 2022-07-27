@@ -24,6 +24,7 @@ use Modules\Notification\Http\Resources\StudentNotificationResource;
 use Modules\Notification\Mail\CreateNotificationMail;
 use Modules\Student\Entities\Student;
 use Modules\Notification\Http\Requests\StoreNotificationRequest;
+use Modules\Notification\Http\Resources\CategoryResource;
 use Modules\Notification\Http\Resources\CommentResource;
 use Modules\Notification\Mail\CreateNotificationCommentMail;
 
@@ -257,18 +258,17 @@ trait NotificationTrait{
     }
 
     /**
-     * @return JsonResponse
+     * @return AnonymousResourceCollection
      */
-    public function search_category(): JsonResponse
+    public function search_category(): AnonymousResourceCollection
     {
-        $data = $this->notificationRepo->searchCategories();
-        if (!is_null(request('except'))) {
-            $rejected = $data->reject(function ($item) {
-                return $item['id'] == request('except');
-            });
-            return apiResponse($rejected->values()->all());
-        }
-        return apiResponse($data);
+        return CategoryResource::collection(
+            $this->notificationRepo->searchCategories()
+        )->additional([
+            'meta' => [
+                'total' => $this->notificationRepo->searchCategoriesCount(),
+            ]
+        ]);
     }
 
     /**
