@@ -347,7 +347,7 @@ trait EnrollmentTrait
                     asset("storage/exports/tmp/enrollments/{$filename}")
                 )
             ]);
-        return apiResponse('', 'Enrollment Csv file exporting started');
+        return apiResponse('', 'Enrollment Csv file exporting started', 'success');
 
 
 
