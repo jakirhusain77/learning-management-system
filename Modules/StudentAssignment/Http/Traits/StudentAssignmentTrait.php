@@ -93,7 +93,7 @@ trait StudentAssignmentTrait
                     asset("storage/exports/tmp/assignments/{$filename}")
                 )
             ]);
-        return apiResponse('', 'Assignment Csv file exporting started');
+        return apiResponse('', 'Assignment Csv file exporting started','success');
 
         // return $this->excel->download(
         //     new AssignmentExport($this->studentAssignmentRepo),
