@@ -20,7 +20,9 @@ class ListingNPSFormReasonResource extends JsonResource
     {
         return [
             $this->merge(
-                Arr::except(parent::toArray($request), [
+                Arr::only(parent::toArray($request), [
+                    'id',
+                    'question',
                     'created_at',
                     'updated_at'
                 ])
