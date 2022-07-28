@@ -40,6 +40,14 @@ class LawSikhoRepository extends BaseRepository implements
     {
         return $this->model
             ::query()
+            ->when(
+                !is_null(request('batch_id')),
+                fn(Builder $builder) => $builder->where(
+                    'id',
+                    '=',
+                    request('batch_id')
+                )
+            )
             ->where('status', CourseBatch::STATUS_ACTIVE)
             ->get();
     }

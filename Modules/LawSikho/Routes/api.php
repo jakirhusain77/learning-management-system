@@ -32,9 +32,9 @@ Route::middleware(['json.response'])
             LawSikhoController::class,
             'course_batches'
         ])->name('lawsikho.course_batches');
-        Route::get('course_batch/{batch_id}', [
+        Route::get('course_batch', [
             LawSikhoController::class,
-            'course_batch_info'
+            'course_batches'
         ])->name('lawsikho.course_batch');
 
          /** Course Category */

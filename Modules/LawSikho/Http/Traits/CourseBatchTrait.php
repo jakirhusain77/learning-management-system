@@ -17,9 +17,4 @@ trait CourseBatchTrait
             ]
         ]);
     }
-
-    public function course_batch_info(CourseBatch $batch_id)
-    {
-        return $batch_id;
-    }
 }
