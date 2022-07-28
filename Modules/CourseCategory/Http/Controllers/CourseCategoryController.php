@@ -35,11 +35,7 @@ class CourseCategoryController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return CourseCategoryResponse::collection(
-            $this->courseCategoryRepo->allWithSearch(
-                relations: [
-                    'courses'
-                ]
-            )
+            $this->courseCategoryRepo->allWithSearch(relations: ['courses'])
         )->additional([
             'meta' => [
                 'total_course_category' => $this->courseCategoryRepo->total_course_category(),
@@ -200,7 +196,7 @@ class CourseCategoryController extends Controller
             $this->courseCategoryRepo->searchCourseCategories()
         )->additional([
             'meta' => [
-                'total' => $this->courseCategoryRepo->searchCourseCategoryCount(),
+                'total' => $this->courseCategoryRepo->searchCourseCategoryCount()
             ]
         ]);
     }
@@ -210,7 +206,9 @@ class CourseCategoryController extends Controller
      */
     public function searchCourseCategoriesWithArray(): JsonResponse
     {
-        return apiResponse($this->courseCategoryRepo->searchCourseCategoriesWithArray());
+        return apiResponse(
+            $this->courseCategoryRepo->searchCourseCategoriesWithArray()
+        );
     }
 
     public function transferToOther(
@@ -264,6 +262,7 @@ class CourseCategoryController extends Controller
         return CategoriesCoursesResource::collection(
             $category
                 ->courses()
+                ->select(['id', 'course_name'])
                 ->when(
                     !is_null(request('search')),
                     fn(Builder $builder) => $builder->where(
@@ -273,6 +272,34 @@ class CourseCategoryController extends Controller
                     )
                 )
                 ->with(['student_assignments', 'enrollments'])
+                ->withCount([
+                    'enrollments',
+                    'student_assignments',
+                    'student_assignments as submitted_student_assignments' => function (
+                        Builder $query
+                    ) {
+                        $query->where(
+                            'student_assignments.status',
+                            '=',
+                            StudentAssignment::STATUS_SUBMITTED
+                        );
+                    },
+                    'enrollments as number_of_students_submitted_assignments' => function (
+                        Builder $query
+                    ) {
+                        $query->whereRelation(
+                            'studentAssignments',
+                            'status',
+                            '=',
+                            StudentAssignment::STATUS_SUBMITTED
+                        );
+                    },
+                    'enrollments as number_of_students_who_have_student_assignments' => function (
+                        Builder $query
+                    ) {
+                        $query->whereHas('studentAssignments');
+                    }
+                ])
                 ->paginate(
                     !is_null(request('rows')) ? (int) request('rows') : 10,
                     ['id', 'course_name']

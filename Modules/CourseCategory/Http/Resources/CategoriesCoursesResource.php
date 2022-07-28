@@ -17,48 +17,20 @@ class CategoriesCoursesResource extends JsonResource
     {
         return [
             $this->merge(
-                Arr::except(parent::toArray($request), [
-                    'student_assignments',
-                    'enrollments',
-                    'created_at',
-                    'updated_at',
-                    'deleted_at',
-                    'created_by',
-                    'updated_by'
-                ])
+                Arr::only(parent::toArray($request), ['id', 'course_name'])
             ),
-            'number_of_students' => ($studentCount = $this->enrollments->count()),
+            'number_of_students' => $this->enrollments_count,
 
             'submitted_assignments_percentage' => $this->calculateThePercentage(
-                $this->student_assignments->count(),
-                $this->student_assignments
-                    ->where('status', '=', StudentAssignment::STATUS_SUBMITTED)
-                    ->count()
+                $this->student_assignments_count,
+                $this->submitted_student_assignments
             ),
 
-            'number_of_students_submitted_assignments' => $this->enrollments()
-                ->select('id')
-                ->whereRelation(
-                    'studentAssignments',
-                    'status',
-                    '=',
-                    StudentAssignment::STATUS_SUBMITTED
-                )
-                ->count(),
+            'number_of_students_submitted_assignments' =>
+                $this->number_of_students_submitted_assignments,
             'students_submitted_assignments_percentage' => $this->calculateThePercentage(
-                $this->enrollments()
-                    ->select('id')
-                    ->whereHas('studentAssignments')
-                    ->count(),
-                $this->enrollments()
-                    ->select('id')
-                    ->whereRelation(
-                        'studentAssignments',
-                        'status',
-                        '=',
-                        StudentAssignment::STATUS_SUBMITTED
-                    )
-                    ->count()
+                $this->number_of_students_who_have_student_assignments,
+                $this->number_of_students_submitted_assignments
             ),
             'number_of_students_where_submitted_assignments_is_40_or_above' => $this->calculateTheNumberOfStudentsWith40PercentOrMoreSubmission(
                 $this->enrollments()
@@ -67,7 +39,7 @@ class CategoriesCoursesResource extends JsonResource
                     ->get()
             ),
             'percentage_of_where_students_submitted_assignments_is_40_or_above' => $this->calculateThePercentage(
-                $studentCount,
+                $this->enrollments_count,
                 $this->calculateTheNumberOfStudentsWith40PercentOrMoreSubmission(
                     $this->enrollments()
                         ->select('id')
@@ -76,13 +48,13 @@ class CategoriesCoursesResource extends JsonResource
                 )
             ),
             'number_of_students_submitted_assignments_is_zero' => $this->calculateTheNumberOfStudentsWithZeroSubmission(
-                $this->enrollments()
+                $this->enrollments
                     ->select('id')
                     ->withCount(['studentAssignments'])
                     ->get()
             ),
             'percentage_of_where_students_submitted_assignments_is_zero' => $this->calculateThePercentage(
-                $studentCount,
+                $this->enrollments_count,
                 $this->calculateTheNumberOfStudentsWithZeroSubmission(
                     $this->enrollments()
                         ->select('id')
