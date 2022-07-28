@@ -27,6 +27,16 @@ Route::middleware(['json.response'])
             'update_course'
          ])->name('lawsikho.update_course');
 
+        /** Course Batch */
+        Route::get('course_batches', [
+            LawSikhoController::class,
+            'course_batches'
+        ])->name('lawsikho.course_batches');
+        Route::get('course_batch/{batch_id}', [
+            LawSikhoController::class,
+            'course_batch_info'
+        ])->name('lawsikho.course_batch');
+
          /** Course Category */
          Route::get('course-category', [
              LawSikhoController::class,
