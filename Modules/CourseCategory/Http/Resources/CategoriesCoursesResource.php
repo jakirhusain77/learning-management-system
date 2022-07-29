@@ -34,20 +34,24 @@ class CategoriesCoursesResource extends JsonResource
             ),
             'number_of_students_where_submitted_assignments_is_40_or_above' => $this->enrollments
                 ->filter(function ($value, $key) {
-                    return ($value['submitted_assignments_count'] /
-                        $value['student_assignments_count']) *
-                        100 >
-                        40;
+                    if ($value['student_assignments_count'] !== 0) {
+                        return ($value['submitted_assignments_count'] /
+                            $value['student_assignments_count']) *
+                            100 >
+                            40;
+                    }
                 })
                 ->count(),
             'percentage_of_where_students_submitted_assignments_is_40_or_above' => $this->calculateThePercentage(
                 $this->enrollments_count,
                 $this->enrollments
                     ->filter(function ($value, $key) {
-                        return ($value['submitted_assignments_count'] /
-                            $value['student_assignments_count']) *
-                            100 >
-                            40;
+                        if ($value['student_assignments_count'] !== 0) {
+                            return ($value['submitted_assignments_count'] /
+                                $value['student_assignments_count']) *
+                                100 >
+                                40;
+                        }
                     })
                     ->count()
             ),
