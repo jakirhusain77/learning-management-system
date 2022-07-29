@@ -12,6 +12,7 @@ use Modules\AssignmentTag\Entities\Tag;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 use Modules\Enrollment\Entities\EnrollmentQuestion;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
+use Modules\LawSikho\Http\Requests\EnrollmentCodeRequest;
 use Modules\LawSikho\Http\Requests\StoreStudentRequest;
 use Modules\LawSikho\Http\Resources\StudentResource;
 use Modules\LawSikho\Repositories\Interfaces\StudentRepositoryInterface;
@@ -153,6 +154,11 @@ trait EnrollmentTrait
             'error' => null,
             'data' => 'Data Submitted'
         ];
+    }
+
+    public function generate_enrollment_code(EnrollmentCodeRequest $request)
+    {
+        return 'LS/' . $request->course_id .'/'. $request->batch_id .'/'. $request->ls_order_id;
     }
 
 }

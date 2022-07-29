@@ -27,6 +27,16 @@ Route::middleware(['json.response'])
             'update_course'
          ])->name('lawsikho.update_course');
 
+        /** Course Batch */
+        Route::get('course_batches', [
+            LawSikhoController::class,
+            'course_batches'
+        ])->name('lawsikho.course_batches');
+        Route::get('course_batch', [
+            LawSikhoController::class,
+            'course_batches'
+        ])->name('lawsikho.course_batch');
+
          /** Course Category */
          Route::get('course-category', [
              LawSikhoController::class,
@@ -54,10 +64,8 @@ Route::middleware(['json.response'])
         //     LawSikhoController::class,
         //     'bootcamp_course_enrollment'
         // ])->name('lawsikho.bootcamp_course_enrollment');
-        Route::post('store-enrollment-form', [
-            LawSikhoController::class,
-            'store_enrollment_form'
-        ])->name('lawsikho.store_enrollment_form');
+        
+        /** Store Files */
         Route::post('store-photo', [
             LawSikhoController::class,
             'store_photo'
@@ -70,4 +78,16 @@ Route::middleware(['json.response'])
             LawSikhoController::class,
             'store_cv'
         ])->name('lawsikho.store_cv');
+
+        /** Store Enrollment Form Data */
+        Route::post('store-enrollment-form', [
+            LawSikhoController::class,
+            'store_enrollment_form'
+        ])->name('lawsikho.store_enrollment_form');
+
+        /** Generate Enrollment Code */
+        Route::get('generate-enrollment-code', [
+            LawSikhoController::class,
+            'generate_enrollment_code'
+        ])->name('lawsikho.generate_enrollment_code');
     });
