@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Excel;
 use Modules\Evaluator\Exports\EvaluatorExport;
 use Modules\Evaluator\Jobs\EvaluatorCsvDownload;
-use Modules\Evaluator\Notifications\EvaluatorCsvExportStarted;
+use Modules\Evaluator\Jobs\EvaluatorCSVExportStarted;
 
 trait EvaluatorTrait
 {
@@ -16,9 +16,15 @@ trait EvaluatorTrait
         $filename =
             'evaluator-' . time() . request()?->user()->id . '.csv';
 
-        request()
-            ?->user()
-            ?->notify(new EvaluatorCsvExportStarted());
+        $data['user_name'] = auth()->user()->full_name;
+        $data['csv_from_listing'] = 'Evaluator';
+        $data['subject1'] = 'Evaluator CSV Export Started';
+        $data['subject2'] = 'Evaluator CSV Export file Download';
+        $data['file_name'] = $filename;
+        $data['path'] = Storage::disk('s3')->url("exports/tmp/evaluators/{$filename}");
+
+        EvaluatorCSVExportStarted::dispatch($data,auth()->user());
+
         $this->excel
             ->queue(
                 new EvaluatorExport($this->EvaluatorRepository),
@@ -28,7 +34,7 @@ trait EvaluatorTrait
             ->chain([
                 new EvaluatorCsvDownload(
                     request()?->user(),
-                    Storage::disk('s3')->url("exports/tmp/evaluators/{$filename}")
+                    $data
                 )
             ]);
         return apiResponse('', 'Evaluator Csv file exporting started', 'success');
