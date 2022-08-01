@@ -18,7 +18,8 @@ class TopicResource extends JsonResource
         return [
             $this->merge(
                 Arr::only(parent::toArray($request), [
-                    'title'
+                    'title',
+                    'id'
                 ])
             ),
             'doc_details' => TopicDocDetailsResource::collection(
