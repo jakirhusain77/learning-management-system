@@ -1,13 +1,13 @@
 <?php
 
-namespace Modules\Enrollment\Notifications;
+namespace Modules\Student\Notifications;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 
-class EnrollmentCsvExportStarted extends Notification implements ShouldQueue
+class StudentCsvExportStarted extends Notification implements ShouldQueue
 {
     use Queueable;
 

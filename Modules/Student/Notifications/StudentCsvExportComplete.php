@@ -1,12 +1,13 @@
 <?php
 
-namespace Modules\Enrollment\Notifications;
+namespace Modules\Student\Notifications;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Notification;
+use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
 
-class EnrollmentCsvExportComplete extends Notification
+class StudentCsvExportComplete extends Notification
 {
     use Queueable;
 
@@ -39,16 +40,10 @@ class EnrollmentCsvExportComplete extends Notification
      */
     public function toMail($notifiable)
     {
-
         return (new MailMessage())
-            ->subject('Enrollment Csv file')
+            ->subject('Student Csv file')
             ->line('Please find the attachment')
             ->attach($this->fileUrl);
-
-        // return (new MailMessage)
-        //             ->line('The introduction to the notification.')
-        //             ->action('Notification Action', 'https://laravel.com')
-        //             ->line('Thank you for using our application!');
     }
 
     /**
@@ -60,7 +55,7 @@ class EnrollmentCsvExportComplete extends Notification
     public function toArray($notifiable)
     {
         return [
-            'title' => 'Enrollment csv export completed'
+            'title' => 'Student csv export completed'
         ];
     }
 }
