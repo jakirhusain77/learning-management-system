@@ -76,6 +76,7 @@ class CreateEnrollmentsTable extends Migration
             $table->timestamp('completed_at')->nullable();
             $table->boolean('mcq_completed')->nullable();
             $table->decimal('mcq_score', 5, 2)->nullable();
+            $table->integer('ls_order_id')->nullable();
             $table
                 ->foreignId('created_by')
                 ->nullable()

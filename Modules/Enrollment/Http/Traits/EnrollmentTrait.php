@@ -263,6 +263,7 @@ trait EnrollmentTrait
                 'status' => Enrollment::ACTIVE,
                 'is_certified' => Enrollment::NOT_CERTIFIED,
                 'course_expiry_date' => $expiry_date,
+                'ls_order_id' => $request['ls_order_id'] ?? NULL,
                 'created_by' => $request['created_by'] ?? null
             ]);
             $this->enrollmentRepo->update($enrollment->id, [
@@ -310,9 +311,19 @@ trait EnrollmentTrait
             'status' => Enrollment::ACTIVE,
             'is_certified' => Enrollment::NOT_CERTIFIED,
             'course_expiry_date' => $expiry_date,
-
+            'ls_order_id' => $request['ls_order_id'] ?? NULL,
             'created_by' => $request['created_by'] ?? null
         ]);
+    }
+
+    public function updateStudentCourseEnrollment($enrollment_with_order_id, $student, $request)
+    {
+        $enrollment = $this->enrollmentRepo->update($enrollment_with_order_id->id, [
+            'student_id' => $student->id,
+            'batch_id' => $request->batch_id
+        ]);
+        $enrollment = Enrollment::find($enrollment_with_order_id->id);
+        return $enrollment;
     }
 
     /**

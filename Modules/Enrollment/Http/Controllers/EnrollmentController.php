@@ -160,6 +160,37 @@ class EnrollmentController extends Controller
                     $student,
                     $request
                 ) {
+                    if(isset($request->ls_order_id) && $request->ls_order_id != ''){
+                        $enrollment_with_order_id = Enrollment::where('ls_order_id', $request->ls_order_id)->first();
+                        if($enrollment_with_order_id){
+                            // update student id
+                            $courseEnrollment = $this->updateStudentCourseEnrollment(
+                                $enrollment_with_order_id,
+                                $student,
+                                $request
+                            );
+
+                            // sending the mail
+                            Mail::to($student->email)->queue(
+                                new EnrollmentCreated($courseEnrollment)
+                            );
+                            return $courseEnrollment;
+                        } else{
+                            // Attach Tags to Student model
+                            $this->attachTags($request, $student);
+
+                            $courseEnrollment = $this->createCourseEnrollment(
+                                $request,
+                                $student
+                            );
+
+                            // sending the mail
+                            Mail::to($student->email)->queue(
+                                new EnrollmentCreated($courseEnrollment)
+                            );
+                            return $courseEnrollment;
+                        }
+                    }
                     // Attach Tags to Student model
                     $this->attachTags($request, $student);
 
@@ -266,6 +297,38 @@ class EnrollmentController extends Controller
                     'status' => Student::ACTIVE,
                     'created_by' => $request['created_by']
                 ]);
+
+                if(isset($request->ls_order_id) && $request->ls_order_id != ''){
+                    $enrollment_with_order_id = Enrollment::where('ls_order_id', $request->ls_order_id)->first();
+                    if($enrollment_with_order_id){
+                        // update student id
+                        $courseEnrollment = $this->updateStudentCourseEnrollment(
+                            $enrollment_with_order_id,
+                            $student,
+                            $request
+                        );
+
+                        // sending the mail
+                        Mail::to($student->email)->queue(
+                            new EnrollmentCreated($courseEnrollment)
+                        );
+                        return $courseEnrollment;
+                    } else{
+                        // Attach Tags to Student model
+                        $this->attachTags($request, $student);
+
+                        $courseEnrollment = $this->createCourseEnrollment(
+                            $request,
+                            $student
+                        );
+
+                        // sending the mail
+                        Mail::to($student->email)->queue(
+                            new EnrollmentCreated($courseEnrollment)
+                        );
+                        return $courseEnrollment;
+                    }
+                }
 
                 // Attach Tags to Student model
                 $this->attachTags($request, $student);
