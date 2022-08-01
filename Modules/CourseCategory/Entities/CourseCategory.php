@@ -7,11 +7,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Course\Entities\Course;
 use Modules\CourseCategory\Database\factories\CourseCategoryFactory;
 use Modules\CourseCategoryCriteria\Entities\CourseCategoryCriteria;
+use Modules\Enrollment\Entities\Enrollment;
 
 class CourseCategory extends Model
 {
@@ -55,5 +57,18 @@ class CourseCategory extends Model
     public function courses(): HasMany
     {
         return $this->hasMany(Course::class, 'course_category_id');
+    }
+
+    /**
+     * @return HasManyThrough
+     */
+    public function enrollments(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            Enrollment::class,
+            Course::class,
+            'course_category_id',
+            'course_id'
+        );
     }
 }
