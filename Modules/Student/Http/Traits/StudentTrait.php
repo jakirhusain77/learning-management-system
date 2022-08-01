@@ -30,6 +30,8 @@ use Modules\Student\Http\Resources\StudentCustomSearchResource;
 use Modules\Student\Http\Resources\StudentEnrollmentShowResource;
 use Modules\Student\Http\Resources\StudentResource;
 use Modules\Student\Jobs\CreateEnrollmentFormDataCSV;
+use Modules\Student\Jobs\StudentCsvDownload;
+use Modules\Student\Notifications\StudentCsvExportStarted;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Resources\StudentEnrollmentAssignmentResource;
 use Spatie\Activitylog\Contracts\Activity;
@@ -575,11 +577,35 @@ trait StudentTrait
             'data.*.options.*' => ['required_with:data', 'string']
         ])->validate();
 
-        return $this->excel->download(
-            new StudentExport($this->studentRepo, $request),
-            'Student.csv',
-            Excel::CSV
-        );
+        $filename =
+            'Student-' . time() . request()?->user()->id . '.csv';
+
+        request()
+            ?->user()
+            ?->notify(new StudentCsvExportStarted());
+
+        $this->excel
+            ->queue(
+                new StudentExport($data),
+                "exports/tmp/students/{$filename}",  
+                'public'
+            )
+            ->chain([
+                new StudentCsvDownload(
+                    request()?->user(),
+                    asset("storage/exports/tmp/students/{$filename}")
+                )
+            ]);
+        return apiResponse('', 'Student Csv file exporting started', 'success');
+
+
+
+
+        // return $this->excel->download(
+        //     new StudentExport($request),
+        //     'Student.csv',
+        //     Excel::CSV
+        // );
     }
 
     /**

@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Redis;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Excel;
 use Maatwebsite\Excel\Validators\ValidationException;
@@ -26,6 +27,7 @@ use Modules\StudentAssignment\Http\Requests\UpdateMultipleRequest;
 use Modules\StudentAssignment\Http\Resources\StudentAssignmentResubmissionResource;
 use Modules\StudentAssignment\Imports\StudentAssignmentImport;
 use Modules\StudentAssignment\Jobs\AssignmentCSVDownload;
+use Modules\StudentAssignment\Jobs\StudentAssignmentCSVExportStartedJob;
 use Modules\StudentAssignment\Notifications\AssignmentCSVExportStarted;
 use Modules\StudentMyCourses\Http\Controllers\StudentMyCoursesController;
 use Throwable;
@@ -77,29 +79,30 @@ trait StudentAssignmentTrait
     {
         $filename = 'assignments-' . time() . request()?->user()->id . '.csv';
 
-        request()
-            ?->user()
-            ?->notify(new AssignmentCSVExportStarted());
+        $data['user_name'] = auth()->user()->full_name;
+        $data['csv_from_listing'] = 'Student Assignment';
+        $data['subject1'] = 'Student Assignment CSV Export Started';
+        $data['subject2'] = 'Student Assignment CSV Export file Download';
+        $data['file_name'] = $filename;
+        $data['path'] = Storage::disk('s3')->url("exports/tmp/assignments/{$filename}");
+
+
+        StudentAssignmentCSVExportStartedJob::dispatch($data,auth()->user());
+
 
         $this->excel
             ->queue(
                 new AssignmentExport(),
                 "exports/tmp/assignments/{$filename}",
-                'public'
+                's3'
             )
             ->chain([
                 new AssignmentCSVDownload(
                     request()?->user(),
-                    asset("storage/exports/tmp/assignments/{$filename}")
+                    $data
                 )
             ]);
         return apiResponse('', 'Assignment Csv file exporting started','success');
-
-        // return $this->excel->download(
-        //     new AssignmentExport($this->studentAssignmentRepo),
-        //     'assignments.csv',
-        //     Excel::CSV
-        // );
     }
 
     /**
