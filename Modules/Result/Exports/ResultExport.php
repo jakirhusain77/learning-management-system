@@ -24,11 +24,9 @@ class ResultExport implements
 {
     use Exportable;
 
-    private ResultRepositoryInterface $resultRepo;
-
-    public function __construct(ResultRepositoryInterface $resultRepo)
+    public function __construct()
     {
-        $this->resultRepo = $resultRepo;
+        
     }
 
     /**

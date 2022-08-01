@@ -27,7 +27,7 @@ trait EvaluatorTrait
 
         $this->excel
             ->queue(
-                new EvaluatorExport($this->EvaluatorRepository),
+                new EvaluatorExport(),
                 "exports/tmp/evaluators/{$filename}",  
                 's3'
             )

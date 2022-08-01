@@ -41,7 +41,7 @@ trait ResultTrait
 
         $this->excel
             ->queue(
-                new ResultExport($this->resultRepo),
+                new ResultExport(),
                 "exports/tmp/results/{$filename}",  
                 's3'
             )

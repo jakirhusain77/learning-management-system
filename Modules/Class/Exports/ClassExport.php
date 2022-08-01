@@ -20,11 +20,9 @@ class ClassExport implements
 {
     use Exportable;
 
-    private ClassRepositoryInterface $classRepo;
-
-    public function __construct(ClassRepositoryInterface $classRepo)
+    public function __construct()
     {
-        $this->classRepo = $classRepo;
+        
     }
 
     /**

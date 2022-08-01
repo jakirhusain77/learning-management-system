@@ -105,7 +105,7 @@ trait ClassTrait
 
         $this->excel
             ->queue(
-                new ClassExport($this->classRepo),
+                new ClassExport(),
                 "exports/tmp/classes/{$filename}",  
                 's3'
             )

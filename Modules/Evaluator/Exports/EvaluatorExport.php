@@ -21,11 +21,9 @@ class EvaluatorExport implements
 {
     use Exportable;
 
-    private EvaluatorRepositoryInterface $evaluatorRepo;
-
-    public function __construct(EvaluatorRepositoryInterface $evaluatorRepo)
+    public function __construct()
     {
-        $this->evaluatorRepo = $evaluatorRepo;
+        
     }
 
     /**
