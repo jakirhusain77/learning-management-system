@@ -18,10 +18,10 @@ class SearchCourseBatchResource extends JsonResource
         return [
             $this->merge(
                 Arr::only(parent::toArray($request), [
-                    'id'
+                    'id',
+                    'batch_date'
                 ])
-            ),
-            'batch_name' => $this->batch_date
+            )
         ];
     }
 }
