@@ -10,6 +10,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Maatwebsite\Excel\Excel;
@@ -31,6 +32,7 @@ use Modules\Enrollment\Http\Requests\StorePackageEnrollmentRequest;
 use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Enrollment\Http\Resources\SearchEnrollmentResource;
 use Modules\Enrollment\Imports\EnrollmentImport;
+use Modules\Enrollment\Jobs\CSVExportStarted;
 use Modules\Enrollment\Jobs\EnrollmentCsvDownload;
 use Modules\Enrollment\Jobs\NotifyUserEnrollmentBooksCsvCompleted;
 use Modules\Enrollment\Jobs\PackageEnrollmentStudentAssignments;
@@ -331,31 +333,29 @@ trait EnrollmentTrait
     {
         $filename =
             'enrollments-' . time() . request()?->user()->id . '.csv';
+        
+        $data['user_name'] = auth()->user()->full_name;
+        $data['csv_from_listing'] = 'Enrollment';
+        $data['subject1'] = 'Enrollment CSV Export Started';
+        $data['subject2'] = 'Enrollment CSV Export file Download';
+        $data['file_name'] = $filename;
+        $data['path'] = Storage::disk('s3')->url("exports/tmp/enrollments/{$filename}");
 
-        request()
-            ?->user()
-            ?->notify(new EnrollmentCsvExportStarted());
+        CSVExportStarted::dispatch($data,auth()->user());
+
         $this->excel
             ->queue(
                 new EnrollmentExport($this->enrollmentRepo),
                 "exports/tmp/enrollments/{$filename}",  
-                'public'
+                's3'
             )
             ->chain([
                 new EnrollmentCsvDownload(
                     request()?->user(),
-                    asset("storage/exports/tmp/enrollments/{$filename}")
+                    $data
                 )
             ]);
         return apiResponse('', 'Enrollment Csv file exporting started', 'success');
-
-
-
-        // return $this->excel->download(
-        //     new EnrollmentExport($this->enrollmentRepo),
-        //     'enrollments.csv',
-        //     Excel::CSV
-        // );
     }
 
     public function exportBooksList()

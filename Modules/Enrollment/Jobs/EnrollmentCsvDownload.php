@@ -8,6 +8,8 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Support\Facades\Mail;
+use Modules\Enrollment\Emails\EnrollmentCSVCompletedMail;
 use Modules\Enrollment\Notifications\EnrollmentCsvExportComplete;
 
 class EnrollmentCsvDownload implements ShouldQueue
@@ -19,7 +21,7 @@ class EnrollmentCsvDownload implements ShouldQueue
      *
      * @return void
      */
-    public function __construct(protected User $user, protected $fileUrl)
+    public function __construct(protected User $user, protected $data)
     {
         //
     }
@@ -31,8 +33,6 @@ class EnrollmentCsvDownload implements ShouldQueue
      */
     public function handle()
     {
-        $this->user->notify(
-            new EnrollmentCsvExportComplete($this->fileUrl)
-        );
+        Mail::to($this->user->email)->queue(new EnrollmentCSVCompletedMail(data: $this->data));
     }
 }
