@@ -21,4 +21,12 @@ interface StateRepositoryInterface
      * @return Collection
      */
     public function getAllState(): Collection;
+
+    /**
+     * @param array $columns
+     * @return int
+     */
+    public function searchStatesCount(
+        array $columns = []
+    ): int;
 }

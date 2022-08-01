@@ -20,7 +20,7 @@ class EvaluatorResource extends JsonResource
     {
         return [
             $this->merge(
-                Arr::only(parent::toArray($request), ['id', 'full_name'])
+                Arr::only(parent::toArray($request), ['id', 'full_name', 'status'])
             ),
             'total_assignments' => count($this->evaluator_results),
             'pending_assignments' => count(

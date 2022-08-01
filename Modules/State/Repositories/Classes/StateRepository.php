@@ -23,6 +23,8 @@ class StateRepository extends BaseRepository implements
     public function searchStates(
         array $columns = ['id', 'name','country_id']
     ): Collection {
+        $offset = request('offset') ?? 0;
+        $limit = request('limit') ?? 10;
         return $this->model
             ->query()
             ->when(
@@ -32,10 +34,8 @@ class StateRepository extends BaseRepository implements
                         ->where('name', 'LIKE', '%' . request('search') . '%');
                 })
             )
-            ->when(
-                !is_null(request('count')),
-                fn(Builder $builder) => $builder->limit(request('count'))
-            )
+            ->offset($offset)
+            ->limit($limit)
             ->get($columns);
     }
 
@@ -45,5 +45,24 @@ class StateRepository extends BaseRepository implements
     public function getAllState(): Collection
     {
         return $this->model->all();
+    }
+
+    /**
+     * @param array $columns
+     * @return int
+     */
+    public function searchStatesCount(
+        array $columns = []
+    ): int {
+        return $this->model
+            ->query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('name', 'LIKE', '%' . request('search') . '%');
+                })
+            )
+            ->count();
     }
 }

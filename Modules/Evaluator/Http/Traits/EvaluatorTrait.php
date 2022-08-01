@@ -3,18 +3,47 @@
 namespace Modules\Evaluator\Http\Traits;
 
 use Illuminate\Support\Facades\Cache;
+use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Excel;
 use Modules\Evaluator\Exports\EvaluatorExport;
+use Modules\Evaluator\Jobs\EvaluatorCsvDownload;
+use Modules\Evaluator\Jobs\EvaluatorCSVExportStarted;
 
 trait EvaluatorTrait
 {
     public function export()
     {
-        return $this->excel->download(
-            new EvaluatorExport($this->EvaluatorRepository),
-            'evaluator_csat.csv',
-            Excel::CSV
-        );
+        $filename =
+            'evaluator-' . time() . request()?->user()->id . '.csv';
+
+        $data['user_name'] = auth()->user()->full_name;
+        $data['csv_from_listing'] = 'Evaluator';
+        $data['subject1'] = 'Evaluator CSV Export Started';
+        $data['subject2'] = 'Evaluator CSV Export file Download';
+        $data['file_name'] = $filename;
+        $data['path'] = Storage::disk('s3')->url("exports/tmp/evaluators/{$filename}");
+
+        EvaluatorCSVExportStarted::dispatch($data,auth()->user());
+
+        $this->excel
+            ->queue(
+                new EvaluatorExport(),
+                "exports/tmp/evaluators/{$filename}",  
+                's3'
+            )
+            ->chain([
+                new EvaluatorCsvDownload(
+                    request()?->user(),
+                    $data
+                )
+            ]);
+        return apiResponse('', 'Evaluator Csv file exporting started', 'success');
+
+        // return $this->excel->download(
+        //     new EvaluatorExport($this->EvaluatorRepository),
+        //     'evaluator_csat.csv',
+        //     Excel::CSV
+        // );
     }
 
     public function evaluatorsResultsDashboardData()

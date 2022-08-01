@@ -19,4 +19,12 @@ interface CountryRepositoryInterface
      */
     public function getAllCountry(): Collection;
 
+    /**
+     * @param array $columns
+     * @return int
+     */
+    public function countryCount(
+        array $columns = []
+    ): int;
+
 }
