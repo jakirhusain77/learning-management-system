@@ -4,6 +4,8 @@ namespace Modules\Country\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\Country\Http\Resources\CountryResource;
 use Modules\Country\Repositories\Interfaces\CountryRepositoryInterface;
 
 class CountryController extends Controller
@@ -27,9 +29,9 @@ class CountryController extends Controller
     }
 
     /**
-     * @return JsonResponse
+     * @return AnonymousResourceCollection
      */
-    public function search(): JsonResponse
+    public function search(): AnonymousResourceCollection
     {
         $collection = $this->countryRepo->searchCountries();
         $collection->filter(function ($item) {
@@ -41,6 +43,13 @@ class CountryController extends Controller
             'name' => 'INDIA',
             'common_name' => 'India',
             'phone_code' => 91
+        ]);
+        return CountryResource::collection(
+            $collection->values()->all()
+        )->additional([
+            'meta' => [
+                'total' => $this->countryRepo->countryCount(),
+            ]
         ]);
         return $this->apiResponse($collection->values()->all());
     }
