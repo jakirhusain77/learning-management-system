@@ -33,7 +33,7 @@ class CourseBatchesResource extends JsonResource
             'number_of_students_submitted_assignments' =>
                 $this->number_of_students_submitted_assignments,
             'students_submitted_assignments_percentage' => calculateThePercentage(
-                $this->number_of_students_who_have_student_assignments,
+                $this->enrollments_count,
                 $this->number_of_students_submitted_assignments
             ),
             'number_of_students_where_submitted_assignments_is_40_or_above' => $this->enrollments
