@@ -7,11 +7,14 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\CourseCategoryCriteria\Repositories\Interfaces\CourseCategoryCriteriaRepositoryInterface;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Excel;
 use Modules\Course\Entities\Course;
 use Modules\CourseCompletionMaster\Emails\CourseCompletionEmail;
 use Modules\CourseCompletionMaster\Exports\CourseCompletionMasterExport;
 use Modules\CourseCompletionMaster\Http\Requests\SendEmailRequest;
+use Modules\CourseCompletionMaster\Jobs\CourseCompletionMasterCSVDownload;
+use Modules\CourseCompletionMaster\Jobs\CourseCompletionMasterCSVExportStartedJob;
 use Modules\CourseCompletionMaster\Repositories\Interfaces\CourseCompletionMasterRepositoryInterface;
 use Modules\CourseCriteria\Repositories\Interfaces\CourseCriteriaRepositoryInterface;
 use Modules\Enrollment\Entities\Enrollment;
@@ -75,11 +78,32 @@ trait CourseCompletionMasterTrait
 
     public function export()
     {
-        return $this->excel->download(
-            new CourseCompletionMasterExport($this->courseCompletionMasterRepo),
-            'Course Completion.csv',
-            Excel::CSV
-        );
+        $filename = 'course-completion-master-' . time() . request()?->user()->id . '.csv';
+
+        $data['user_name'] = auth()->user()->full_name;
+        $data['csv_from_listing'] = 'Course Completion Master';
+        $data['subject1'] = 'Course Completion Master CSV Export Started';
+        $data['subject2'] = 'Course Completion Master CSV Export file Download';
+        $data['file_name'] = $filename;
+        $data['path'] = Storage::disk('s3')->url("exports/tmp/course-completion-master/{$filename}");
+
+
+        CourseCompletionMasterCSVExportStartedJob::dispatch($data,auth()->user());
+
+
+        $this->excel
+            ->queue(
+                new CourseCompletionMasterExport(),
+                "exports/tmp/course-completion-master/{$filename}",
+                's3'
+            )
+            ->chain([
+                new CourseCompletionMasterCSVDownload(
+                    request()?->user(),
+                    $data
+                )
+            ]);
+        return apiResponse('', 'Course Completion Master Csv file exporting started','success');
     }
 
     /**
