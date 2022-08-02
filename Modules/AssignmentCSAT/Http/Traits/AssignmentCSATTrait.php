@@ -4,10 +4,13 @@ namespace Modules\AssignmentCSAT\Http\Traits;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Excel;
 use Modules\AssignmentCSAT\Exports\AssignmentCSATExport;
 use Modules\AssignmentCSAT\Http\Requests\CheckEligibleForCSATRequest;
 use Modules\AssignmentCSAT\Http\Resources\AssignmentCSATFormReasonsResources;
+use Modules\AssignmentCSAT\Jobs\AssignmentCSATCSVDownload;
+use Modules\AssignmentCSAT\Jobs\AssignmentCSATCSVExportStartedJob;
 use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormReasonsMappingRepositoryInterface;
 use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormReasonsRepositoryInterface;
 use Modules\AssignmentCSAT\Repositories\Interfaces\AssignmentCSATFormRepositoryInterface;
@@ -164,12 +167,33 @@ trait AssignmentCSATTrait
 
     
     public function export()
-    {        
-        return $this->excel->download(
-            new AssignmentCSATExport($this->assignmentCSATFormRepo),
-            'Assignment_CSAT.csv',
-            Excel::CSV
-          );
+    {
+        $filename = 'assignment-csat' . time() . request()?->user()->id . '.csv';
+
+        $data['user_name'] = auth()->user()->full_name;
+        $data['csv_from_listing'] = 'Assignment CSAT';
+        $data['subject1'] = 'Assignment CSAT CSV Export Started';
+        $data['subject2'] = 'Assignment CSAT CSV Export file Download';
+        $data['file_name'] = $filename;
+        $data['path'] = Storage::disk('s3')->url("exports/tmp/assignments/{$filename}");
+
+
+        AssignmentCSATCSVExportStartedJob::dispatch($data,auth()->user());
+
+
+        $this->excel
+            ->queue(
+                new AssignmentCSATExport(),
+                "exports/tmp/assignments/{$filename}",
+                's3'
+            )
+            ->chain([
+                new AssignmentCSATCSVDownload(
+                    request()?->user(),
+                    $data
+                )
+            ]);
+        return apiResponse('', 'Assignment CSAT Csv file exporting started','success');
     }
 
      /**
