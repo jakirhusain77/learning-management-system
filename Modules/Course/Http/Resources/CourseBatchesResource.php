@@ -21,76 +21,58 @@ class CourseBatchesResource extends JsonResource
     {
         return [
             $this->merge(
-                Arr::except(parent::toArray($request), [
-                    'student_assignments',
-                    'enrollments',
-                    'created_at',
-                    'updated_at',
-                    'deleted_at',
-                    'created_by',
-                    'updated_by'
-                ])
+                Arr::only(parent::toArray($request), ['id', 'batch_date'])
             ),
-            'number_of_students' => ($studentCount = $this->enrollments->count()),
+            'number_of_students' => $this->enrollments_count,
 
             'submitted_assignments_percentage' => calculateThePercentage(
-                $this->student_assignments->count(),
-                $this->student_assignments
-                    ->where('status', '=', StudentAssignment::STATUS_SUBMITTED)
-                    ->count()
+                $this->student_assignments_count,
+                $this->submitted_student_assignments
             ),
 
-            'number_of_students_submitted_assignments' => $this->enrollments()
-                ->select('id')
-                ->whereRelation(
-                    'studentAssignments',
-                    'status',
-                    '=',
-                    StudentAssignment::STATUS_SUBMITTED
-                )
-                ->count(),
+            'number_of_students_submitted_assignments' =>
+                $this->number_of_students_submitted_assignments,
             'students_submitted_assignments_percentage' => calculateThePercentage(
-                $this->enrollments()
-                    ->whereHas('studentAssignments')
-                    ->count(),
-                $this->enrollments()
-                    ->whereRelation(
-                        'studentAssignments',
-                        'status',
-                        '=',
-                        StudentAssignment::STATUS_SUBMITTED
-                    )
+                $this->enrollments_count,
+                $this->number_of_students_submitted_assignments
+            ),
+            'number_of_students_where_submitted_assignments_is_40_or_above' => $this->enrollments
+                ->filter(function ($value, $key) {
+                    if ($value['student_assignments_count'] !== 0) {
+                        return ($value['submitted_assignments_count'] /
+                            $value['student_assignments_count']) *
+                            100 >
+                            40;
+                    }
+                })
+                ->count(),
+            'percentage_of_where_students_submitted_assignments_is_40_or_above' => calculateThePercentage(
+                $this->enrollments_count,
+                $this->enrollments
+                    ->filter(function ($value, $key) {
+                        if ($value['student_assignments_count'] !== 0) {
+                            return ($value['submitted_assignments_count'] /
+                                $value['student_assignments_count']) *
+                                100 >
+                                40;
+                        }
+                    })
                     ->count()
             ),
-            'number_of_students_where_submitted_assignments_is_40_or_above' => $this->calculateTheNumberOfStudentsWith40PercentOrMoreSubmission(
-                $this->enrollments()
-                    ->select('id')
-                    ->withCount(['studentAssignments'])
-                    ->get()
-            ),
-            'percentage_of_where_students_submitted_assignments_is_40_or_above' => calculateThePercentage(
-                $studentCount,
-                $this->calculateTheNumberOfStudentsWith40PercentOrMoreSubmission(
-                    $this->enrollments()
-                        ->select('id')
-                        ->withCount(['studentAssignments'])
-                        ->get()
-                )
-            ),
-            'number_of_students_submitted_assignments_is_zero' => $this->calculateTheNumberOfStudentsWithZeroSubmission(
-                $this->enrollments()
-                    ->select('id')
-                    ->withCount(['studentAssignments'])
-                    ->get()
-            ),
+            'number_of_students_submitted_assignments_is_zero' => $this->enrollments
+                ->filter(function ($value, $key) {
+                    return $value['student_assignments_count'] ===
+                        $value['un_submitted_assignments_count'];
+                })
+                ->count(),
             'percentage_of_where_students_submitted_assignments_is_zero' => calculateThePercentage(
-                $studentCount,
-                $this->calculateTheNumberOfStudentsWithZeroSubmission(
-                    $this->enrollments()
-                        ->select('id')
-                        ->withCount(['studentAssignments'])
-                        ->get()
-                )
+                $this->enrollments_count,
+                $this->enrollments
+                    ->filter(function ($value, $key) {
+                        return $value['student_assignments_count'] ===
+                            $value['un_submitted_assignments_count'];
+                    })
+                    ->count()
             )
         ];
     }
