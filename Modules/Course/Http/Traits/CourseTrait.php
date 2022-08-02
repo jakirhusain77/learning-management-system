@@ -14,6 +14,7 @@ use Modules\Course\Http\Resources\courseIndexForAssignmentLibraryResource;
 use Modules\Course\Http\Resources\CourseMentorsMappingResource;
 use Modules\Course\Http\Resources\SearchCourseResource;
 use Modules\CourseBatch\Entities\CourseBatch;
+use Modules\CourseCategory\Http\Controllers\CourseCategoryController;
 use Modules\CourseFaq\Http\Resources\CourseFaqResource;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Throwable;
@@ -28,9 +29,7 @@ trait CourseTrait
         return SearchCourseResource::collection(
             $this->courseRepo->searchCourses()
         )->additional([
-            'meta' => [
-                'total' => $this->courseRepo->searchCoursesCount(),
-            ]
+            'meta' => ['total' => $this->courseRepo->searchCoursesCount()]
         ]);
     }
 
@@ -239,8 +238,6 @@ trait CourseTrait
                 ]);
             }
         );
-
-    
     }
 
     /**
@@ -257,7 +254,7 @@ trait CourseTrait
 
         return CourseBatchesResource::collection(
             CourseBatch::query()
-                ->with(['student_assignments', 'enrollments'])
+                ->select(['id', 'batch_date'])
                 ->whereIn('id', $batchIds)
                 ->when(
                     !is_null(request('search')),
@@ -267,9 +264,80 @@ trait CourseTrait
                         request('search') . '%'
                     )
                 )
+                ->with([
+                    'enrollments' => function ($query) {
+                        $query->select(['batch_id'])->withCount([
+                            'studentAssignments',
+                            'studentAssignments as submitted_assignments_count' => function (
+                                $query
+                            ) {
+                                $query
+                                    ->where(
+                                        'student_assignments.status',
+                                        '=',
+                                        StudentAssignment::STATUS_SUBMITTED
+                                    )
+                                    ->orWhere(
+                                        'student_assignments.status',
+                                        '=',
+                                        StudentAssignment::STATUS_EVALUATED
+                                    );
+                            },
+                            'studentAssignments as un_submitted_assignments_count' => function (
+                                $query
+                            ) {
+                                $query->where(
+                                    'student_assignments.status',
+                                    '=',
+                                    StudentAssignment::STATUS_ACTIVE
+                                );
+                            }
+                        ]);
+                    }
+                ])
+                ->withCount([
+                    'enrollments',
+                    'student_assignments',
+                    'student_assignments as submitted_student_assignments' => function (
+                        Builder $query
+                    ) {
+                        $query
+                            ->where(
+                                'student_assignments.status',
+                                '=',
+                                StudentAssignment::STATUS_SUBMITTED
+                            )
+                            ->orWhere(
+                                'student_assignments.status',
+                                '=',
+                                StudentAssignment::STATUS_EVALUATED
+                            );
+                    },
+                    'enrollments as number_of_students_submitted_assignments' => function (
+                        Builder $query
+                    ) {
+                        $query
+                            ->whereRelation(
+                                'studentAssignments',
+                                'status',
+                                '=',
+                                StudentAssignment::STATUS_SUBMITTED
+                            )
+                            ->orWhereRelation(
+                                'studentAssignments',
+                                'status',
+                                '=',
+                                StudentAssignment::STATUS_EVALUATED
+                            );
+                    },
+                    'enrollments as number_of_students_who_have_student_assignments' => function (
+                        Builder $query
+                    ) {
+                        $query->whereHas('studentAssignments');
+                    }
+                ])
                 ->paginate(
-                    !is_null(request('rows')) ? (int) request('rows') : 10,
-                    ['id', 'batch_date']
+                    !is_null(request('rows')) ? (int) request('rows') : 10
                 )
         );
     }
@@ -282,8 +350,7 @@ trait CourseTrait
         Course $course
     ): JsonResponse|AnonymousResourceCollection {
         $batches = CourseBatch::query()
-            ->withCount(['enrollments', 'student_assignments'])
-            ->with(['student_assignments', 'enrollments'])
+            ->select(['id', 'batch_date'])
             ->whereIn(
                 'id',
                 $course
@@ -299,207 +366,106 @@ trait CourseTrait
                     request('search') . '%'
                 )
             )
-            ->get(['id', 'batch_date']);
+            ->withCount([
+                'enrollments',
+                'enrollments as number_of_students_submitted_assignments' => function (
+                    Builder $query
+                ) {
+                    $query
+                        ->whereRelation(
+                            'studentAssignments',
+                            'status',
+                            '=',
+                            StudentAssignment::STATUS_SUBMITTED
+                        )
+                        ->orWhereRelation(
+                            'studentAssignments',
+                            'status',
+                            '=',
+                            StudentAssignment::STATUS_EVALUATED
+                        );
+                },
+                'student_assignments',
+                'student_assignments as submitted_student_assignments_count' => function (
+                    $query
+                ) {
+                    $query->where(
+                        'student_assignments.status',
+                        '=',
+                        StudentAssignment::STATUS_SUBMITTED
+                    );
+                }
+            ])
+            ->with([
+                'enrollments' => function ($query) {
+                    $query
+                        ->select(['package_id', 'batch_id', 'course_id'])
+                        ->withCount([
+                            'studentAssignments',
+                            'studentAssignments as submitted_assignments_count' => function (
+                                $query
+                            ) {
+                                $query
+                                    ->where(
+                                        'student_assignments.status',
+                                        '=',
+                                        StudentAssignment::STATUS_SUBMITTED
+                                    )
+                                    ->orWhere(
+                                        'student_assignments.status',
+                                        '=',
+                                        StudentAssignment::STATUS_EVALUATED
+                                    );
+                            },
+                            'studentAssignments as un_submitted_assignments_count' => function (
+                                $query
+                            ) {
+                                $query->where(
+                                    'student_assignments.status',
+                                    '=',
+                                    StudentAssignment::STATUS_ACTIVE
+                                );
+                            }
+                        ]);
+                }
+            ])
+            ->get();
 
         return apiResponse([
             'total_number_of_students' => $batches->sum('enrollments_count'),
-            'submitted_assignments_percentage' => $this->calculateTotalSubmittedAssignmentsPercentage(
-                $batches
+            'submitted_assignments_percentage' => calculateThePercentage(
+                $batches->sum('student_assignments_count'),
+                $batches->sum('submitted_student_assignments_count')
             ),
-            'total_number_of_students_who_submitted_the_assignments' => $this->calculateTotalStudentsWhoSubmittedAssignments(
-                $batches
+            'total_number_of_students_who_submitted_the_assignments' => $batches->sum(
+                'number_of_students_submitted_assignments'
             ),
-            'total_number_of_students_who_submitted_the_assignments_percentage' => $this->calculateTotalStudentsWhoSubmittedAssignmentsPercentage(
-                $batches
+            'total_number_of_students_who_submitted_the_assignments_percentage' => calculateThePercentage(
+                $batches->sum('enrollments_count'),
+                $batches->sum('number_of_students_submitted_assignments')
             ),
-            'total_number_of_students_where_submitted_assignments_is_40_or_above' => $this->calculateTotalStudentsWhoSubmittedAssignmentsPercentageIs40OrAbove(
+            'total_number_of_students_where_submitted_assignments_is_40_or_above' => app(
+                CourseCategoryController::class
+            )->calculateTotalStudentsWhoSubmittedAssignmentsPercentageIs40OrAbove(
                 $batches
             ),
             'total_percentage_of_students_where_submitted_assignments_is_40_or_above' => calculateThePercentage(
                 $batches->sum('enrollments_count'),
-                $this->calculateTotalStudentsWhoSubmittedAssignmentsPercentageIs40OrAbove(
+                app(
+                    CourseCategoryController::class
+                )->calculateTotalStudentsWhoSubmittedAssignmentsPercentageIs40OrAbove(
                     $batches
                 )
             ),
-            'total_number_of_students_submitted_assignments_is_zero' => $this->calculateTotalStudentsWhoSubmittedAssignmentsIsZero(
-                $batches
-            ),
+            'total_number_of_students_submitted_assignments_is_zero' => app(
+                CourseCategoryController::class
+            )->calculateTotalStudentsWhoSubmittedAssignmentsIsZero($batches),
             'total_percentage_of_students_submitted_assignments_is_zero' => calculateThePercentage(
                 $batches->sum('enrollments_count'),
-                $this->calculateTotalStudentsWhoSubmittedAssignmentsIsZero(
-                    $batches
-                )
+                app(
+                    CourseCategoryController::class
+                )->calculateTotalStudentsWhoSubmittedAssignmentsIsZero($batches)
             )
         ]);
-    }
-
-    /**
-     * @param $batches
-     * @return float|int
-     */
-    public function calculateTotalSubmittedAssignmentsPercentage(
-        $batches
-    ): float|int {
-        $totalStudentAssignments = $batches->sum('student_assignments_count');
-        $totalSubmittedStudentAssignments = 0;
-        foreach ($batches as $batch) {
-            $totalSubmittedStudentAssignments += $batch->student_assignments
-                ->where('status', '=', StudentAssignment::STATUS_SUBMITTED)
-                ->count();
-        }
-
-        return calculateThePercentage(
-            $totalStudentAssignments,
-            $totalSubmittedStudentAssignments
-        );
-    }
-
-    /**
-     * @param $batches
-     * @return float|int
-     */
-    public function calculateTotalStudentsWhoSubmittedAssignmentsPercentage(
-        $batches
-    ): float|int {
-        $totalStudentWithAssignments = 0;
-        foreach ($batches as $batch) {
-            $totalStudentWithAssignments += $batch
-                ->enrollments()
-                ->whereHas('studentAssignments')
-                ->count();
-        }
-        $totalStudentWhoSubmittedAssignments = 0;
-        foreach ($batches as $batch) {
-            $totalStudentWhoSubmittedAssignments += $batch
-                ->enrollments()
-                ->whereRelation(
-                    'studentAssignments',
-                    'status',
-                    '=',
-                    StudentAssignment::STATUS_SUBMITTED
-                )
-                ->count();
-        }
-
-        return calculateThePercentage(
-            $totalStudentWithAssignments,
-            $totalStudentWhoSubmittedAssignments
-        );
-    }
-
-    public function calculateTotalStudentsWhoSubmittedAssignmentsPercentageIs40OrAbove(
-        $batches
-    ): int {
-        $totalStudentWhoSubmittedAssignmentsPercentage40OrAbove = 0;
-        foreach ($batches as $batch) {
-            $totalStudentWhoSubmittedAssignmentsPercentage40OrAbove += $this->calculateTheNumberOfStudentsWith40PercentOrMoreSubmission(
-                $batch
-                    ->enrollments()
-                    ->select('id')
-                    ->withCount(['studentAssignments'])
-                    ->get()
-            );
-        }
-
-        return $totalStudentWhoSubmittedAssignmentsPercentage40OrAbove;
-    }
-
-    public function calculateTotalStudentsWhoSubmittedAssignments($batches): int
-    {
-        $totalStudentsWhoSubmittedAssignments = 0;
-        foreach ($batches as $batch) {
-            $totalStudentsWhoSubmittedAssignments += $batch
-                ->enrollments()
-                ->whereRelation(
-                    'studentAssignments',
-                    'status',
-                    '=',
-                    StudentAssignment::STATUS_SUBMITTED
-                )
-                ->count();
-        }
-
-        return $totalStudentsWhoSubmittedAssignments;
-    }
-
-    /**
-     * @param $enrollments
-     * @return int
-     */
-    public function calculateTheNumberOfStudentsWith40PercentOrMoreSubmission(
-        $enrollments
-    ): int {
-        $studentCountWith40PercentOrMoreSubmissions = 0;
-        foreach ($enrollments as $enrollment) {
-            if ($enrollment->student_assignments_count <= 0) {
-                continue;
-            }
-
-            $studentSubmittedAssignmentsCount = $enrollment
-                ->studentAssignments()
-                ->select('id')
-                ->where('status', '=', StudentAssignment::STATUS_SUBMITTED)
-                ->count();
-            if ($studentSubmittedAssignmentsCount > 0) {
-                $percentageOfSubmittedAssignments = calculateThePercentage(
-                    $enrollment->student_assignments_count,
-                    $studentSubmittedAssignmentsCount
-                );
-                if ($percentageOfSubmittedAssignments >= 40) {
-                    $studentCountWith40PercentOrMoreSubmissions++;
-                }
-            }
-        }
-
-        return $studentCountWith40PercentOrMoreSubmissions;
-    }
-
-    /**
-     * @param $courses
-     * @return int
-     */
-    private function calculateTotalStudentsWhoSubmittedAssignmentsIsZero(
-        $courses
-    ): int {
-        $totalStudentWhoSubmittedAssignmentsIsZero = 0;
-        foreach ($courses as $course) {
-            $totalStudentWhoSubmittedAssignmentsIsZero += $this->calculateTheNumberOfStudentsWithZeroSubmission(
-                $course
-                    ->enrollments()
-                    ->select('id')
-                    ->withCount(['studentAssignments'])
-                    ->get()
-            );
-        }
-
-        return $totalStudentWhoSubmittedAssignmentsIsZero;
-    }
-
-    /**
-     * @param $enrollments
-     * @return int
-     */
-    private function calculateTheNumberOfStudentsWithZeroSubmission(
-        $enrollments
-    ): int {
-        $studentCountWithZeroSubmission = 0;
-        foreach ($enrollments as $enrollment) {
-            if ($enrollment->student_assignments_count = 0) {
-                continue;
-            }
-
-            $studentActiveAssignmentsCount = $enrollment
-                ->studentAssignments()
-                ->select('id')
-                ->where('status', '=', StudentAssignment::STATUS_ACTIVE)
-                ->count();
-            if (
-                $enrollment->student_assignments_count = $studentActiveAssignmentsCount
-            ) {
-                $studentCountWithZeroSubmission++;
-            }
-        }
-
-        return $studentCountWithZeroSubmission;
     }
 }
