@@ -251,6 +251,12 @@ class PermissionSeederForLiveDataMigration extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $permission5->id
         ]);
+        Permission::create([
+            'name' => 'students.login',
+            'display_name' => 'Login As Student',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission5->id
+        ]);
         $enrollments = Permission::create([
             // enrollments
             'name' => 'enrollments',
@@ -374,12 +380,12 @@ class PermissionSeederForLiveDataMigration extends Seeder
         $dashboard = Permission::create([
             // dashboard
             'name' => 'dashboard',
-            'display_name' => '',
+            'display_name' => 'Dashboard',
             'guard_name' => 'sanctum'
         ]);
         Permission::create([
             'name' => 'dashboard.index',
-            'display_name' => '',
+            'display_name' => 'Dashboard',
             'guard_name' => 'sanctum',
             'parent_id' => $dashboard->id
         ]);
@@ -683,6 +689,30 @@ class PermissionSeederForLiveDataMigration extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $course_completion_master->id
         ]);
+        Permission::create([
+            'name' => 'course-completion-master.sendMail',
+            'display_name' => 'Send Mail',
+            'guard_name' => 'sanctum',
+            'parent_id' => $course_completion_master->id
+        ]);
+        Permission::create([
+            'name' => 'course-completion-master.checkmcq',
+            'display_name' => 'Check Mcq',
+            'guard_name' => 'sanctum',
+            'parent_id' => $course_completion_master->id
+        ]);
+        Permission::create([
+            'name' => 'course-completion-master.getCertificate',
+            'display_name' => 'Get Certificate',
+            'guard_name' => 'sanctum',
+            'parent_id' => $course_completion_master->id
+        ]);
+        Permission::create([
+            'name' => 'course-completion-master.addTask',
+            'display_name' => 'Add Task',
+            'guard_name' => 'sanctum',
+            'parent_id' => $course_completion_master->id
+        ]);
         $nps = Permission::create([
             // nps
             'name' => 'nps',
@@ -880,6 +910,18 @@ class PermissionSeederForLiveDataMigration extends Seeder
             'display_name' => 'Delete Comment',
             'guard_name' => 'sanctum',
             'parent_id' => $notifications->id
+        ]);
+        $admin_notification = Permission::create([
+            // admin notification
+            'name' => 'admin.notification',
+            'display_name' => 'Admin Notification',
+            'guard_name' => 'sanctum'
+        ]);
+        Permission::create([
+            'name' => 'admin.notification.list',
+            'display_name' => 'Admin Notification List',
+            'guard_name' => 'sanctum',
+            'parent_id' => $admin_notification->id
         ]);
 
         // create roles and assign created permissions
