@@ -449,14 +449,22 @@ trait EnrollmentTrait
             $size = $file->getSize();
 
             $file->storeAs(
-                'uploads/enrollment_csv_report/',
+                'imports/enrollments',
                 $fileName,
-                'public'
+                's3'
             );
 
-            $full_path = asset(
-                'storage/uploads/enrollment_csv_report/' . $fileName
-            );
+            $full_path = Storage::disk('s3')->url("imports/enrollments/{$fileName}");
+
+            // $file->storeAs(
+            //     'uploads/enrollment_csv_report/',
+            //     $fileName,
+            //     'public'
+            // );
+
+            // $full_path = asset(
+            //     'storage/uploads/enrollment_csv_report/' . $fileName
+            // );
 
             $import = EnrollmentCSVReport::create([
                 'user_id' => $user->id,

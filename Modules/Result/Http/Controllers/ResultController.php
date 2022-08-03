@@ -5,6 +5,7 @@ namespace Modules\Result\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Excel;
 use Modules\Course\Repositories\Interfaces\CourseEvaluatorMappingRepositoryInterface;
 use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
@@ -105,13 +106,18 @@ class ResultController extends Controller
 
             // Save the file
             $originalFileName = $file->getClientOriginalName();
-            $path = $file->storeAs('result/feedback/files', $fileName);
+
+            $file->storeAs(
+                'uploads/result/feedback',
+                $fileName,
+                's3'
+            );
+
+            $path = Storage::disk('s3')->url("uploads/result/feedback/{$fileName}");
         }
 
         $this->resultRepo->update($result->id, [
-            'feedback_file' => $path ? asset(
-                $path
-                ) : null,
+            'feedback_file' => $path ?? null,
             'feedback_file_original_name' => $originalFileName ?? null,
             'waive_marks' => $request['waive_marks'] ? 3 : null,
             'feedback_link' => $request['feedback_link'] ?? null

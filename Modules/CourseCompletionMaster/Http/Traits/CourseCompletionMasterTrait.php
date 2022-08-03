@@ -461,8 +461,13 @@ trait CourseCompletionMasterTrait
             'student_image' => ''
         ];
 
+        $fileName = $enrollment->student->id . '_' . time().'.pdf';
+
         $pdf = \PDF::loadView('certificate', $data);
-        return $pdf->stream('document.pdf');
+
+        Storage::disk('s3')->put('uploads/enrollments/certificates/'.$fileName, $pdf->output());
+
+        return $pdf->stream($fileName);
     }
 
     public function getClassDetailsForListing(

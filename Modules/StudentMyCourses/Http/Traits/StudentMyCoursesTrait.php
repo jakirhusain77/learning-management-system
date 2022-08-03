@@ -501,7 +501,7 @@ trait StudentMyCoursesTrait
     {
         $file_id = $check_id = null;
         $upload_response = unicheck_file_upload(
-            Storage::disk('public')->path('uploads/') . $saved_file_name,
+            $data['full_path'],
             $data['file_ext'],
             $data['orig_name']
         );
@@ -674,17 +674,21 @@ trait StudentMyCoursesTrait
             $type = $file->getClientMimeType();
             $size = $file->getSize();
             // return $type;
-            $file->storeAs('uploads', $fileName, 'public');
+            // $file->storeAs('uploads', $fileName, 'public');
+
+            $file->storeAs(
+                'uploads/assignments/submitted',
+                $fileName,
+                's3'
+            );
 
             $data['client_name'] = $file->getClientOriginalName();
             $data['file_ext'] = $file->getClientOriginalExtension();
             $data['file_name'] = $fileName;
-            $data['file_path'] = asset('storage/uploads/');
+            $data['file_path'] =  Storage::disk('s3')->url("uploads/assignments/submitted/");
             $data['file_size'] = $file->getSize();
             $data['file_type'] = $file->getClientMimeType();
-            $data['full_path'] = asset(
-                'storage/uploads/' . $fileName
-            );
+            $data['full_path'] = Storage::disk('s3')->url("uploads/assignments/submitted/{$fileName}");
             $data['orig_name'] = $file->getClientOriginalName();
 
             $data['raw_name'] = $fileName;
