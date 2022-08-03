@@ -245,12 +245,12 @@ class CourseCategoryController extends Controller
     }
 
     /**
-     * @param int $id
+     * @param $id
      * @return JsonResponse|AnonymousResourceCollection
      */
-    public function coursesPerformance(int $id)
+    public function coursesPerformance($id)
     {
-        if (!($category = $this->courseCategoryRepo->findById($id))) {
+        if (!($category = $this->courseCategoryRepo->findById((int) $id))) {
             return $this->apiResponse(
                 [],
                 'Course Category Not Found',
