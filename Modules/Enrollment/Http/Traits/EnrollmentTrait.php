@@ -33,6 +33,8 @@ use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Enrollment\Http\Resources\SearchEnrollmentResource;
 use Modules\Enrollment\Imports\EnrollmentImport;
 use Modules\Enrollment\Jobs\CSVExportStarted;
+use Modules\Enrollment\Jobs\EnrollmentBookCSVDownload;
+use Modules\Enrollment\Jobs\EnrollmentBookCSVExportStartedJob;
 use Modules\Enrollment\Jobs\EnrollmentCsvDownload;
 use Modules\Enrollment\Jobs\NotifyUserEnrollmentBooksCsvCompleted;
 use Modules\Enrollment\Jobs\PackageEnrollmentStudentAssignments;
@@ -371,52 +373,109 @@ trait EnrollmentTrait
 
     public function exportBooksList()
     {
-        $filename =
-            'enrollments-book-' . time() . request()?->user()->id . '.csv';
+        $filename = 'enrollments-book-' . time() . request()?->user()->id . '.csv';
+
+        $data['user_name'] = auth()->user()->full_name;
+        $data['csv_from_listing'] = 'Enrollments Book';
+        $data['subject1'] = 'Enrollments Book CSV Export Started';
+        $data['subject2'] = 'Enrollments Book CSV Export file Download';
+        $data['file_name'] = $filename;
+        $data['path'] = Storage::disk('s3')->url("exports/tmp/enrollments-book/{$filename}");
+
+
+        EnrollmentBookCSVExportStartedJob::dispatch($data,auth()->user());
 
         if (request()?->has('type') && request('type') === 'international') {
-            request()
-                ?->user()
-                ?->notify(new EnrollmentBookCsvExportingStarted());
             $this->excel
-                ->queue(
-                    new InternationalEnrollmentBooksExport(
-                        $this->enrollmentRepo
-                    ),
-                    "exports/tmp/enrollment-books/{$filename}",
-                    'public'
+            ->queue(
+                new InternationalEnrollmentBooksExport(),
+                "exports/tmp/enrollments-book/{$filename}",
+                's3'
+            )
+            ->chain([
+                new EnrollmentBookCSVDownload(
+                    request()?->user(),
+                    $data
                 )
-                ->chain([
-                    new NotifyUserEnrollmentBooksCsvCompleted(
-                        request()?->user(),
-                        asset(
-                            "storage/exports/tmp/enrollment-books/{$filename}"
-                        )
-                    )
-                ]);
-            return apiResponse(
-                '',
-                'Enrollment Books Csv file exporting started'
-            );
+            ]);
+            return apiResponse('', 'Assignment Csv file exporting started','success');
         }
-
-        request()
-            ?->user()
-            ?->notify(new EnrollmentBookCsvExportingStarted());
 
         $this->excel
             ->queue(
-                new EnrollmentBooksExport($this->enrollmentRepo),
-                "exports/tmp/enrollment-books/{$filename}",
-                'public'
+                new EnrollmentBooksExport(),
+                "exports/tmp/enrollments-book/{$filename}",
+                's3'
             )
             ->chain([
-                new NotifyUserEnrollmentBooksCsvCompleted(
+                new EnrollmentBookCSVDownload(
                     request()?->user(),
-                    asset("storage/exports/tmp/enrollment-books/{$filename}")
+                    $data
                 )
             ]);
-        return apiResponse('', 'Enrollment Books Csv file exporting started');
+        return apiResponse('', 'Assignment Csv file exporting started','success');
+
+        
+        // $this->excel
+        //     ->queue(
+        //         new AssignmentExport(),
+        //         "exports/tmp/enrollments-book/{$filename}",
+        //         's3'
+        //     )
+        //     ->chain([
+        //         new AssignmentCSVDownload(
+        //             request()?->user(),
+        //             $data
+        //         )
+        //     ]);
+        // return apiResponse('', 'Assignment Csv file exporting started','success');
+
+        // $filename =
+        //     'enrollments-book-' . time() . request()?->user()->id . '.csv';
+
+        // if (request()?->has('type') && request('type') === 'international') {
+        //     request()
+        //         ?->user()
+        //         ?->notify(new EnrollmentBookCsvExportingStarted());
+        //     $this->excel
+        //         ->queue(
+        //             new InternationalEnrollmentBooksExport(
+        //                 $this->enrollmentRepo
+        //             ),
+        //             "exports/tmp/enrollment-books/{$filename}",
+        //             'public'
+        //         )
+        //         ->chain([
+        //             new NotifyUserEnrollmentBooksCsvCompleted(
+        //                 request()?->user(),
+        //                 asset(
+        //                     "storage/exports/tmp/enrollment-books/{$filename}"
+        //                 )
+        //             )
+        //         ]);
+        //     return apiResponse(
+        //         '',
+        //         'Enrollment Books Csv file exporting started'
+        //     );
+        // }
+
+        // request()
+        //     ?->user()
+        //     ?->notify(new EnrollmentBookCsvExportingStarted());
+
+        // $this->excel
+        //     ->queue(
+        //         new EnrollmentBooksExport($this->enrollmentRepo),
+        //         "exports/tmp/enrollment-books/{$filename}",
+        //         'public'
+        //     )
+        //     ->chain([
+        //         new NotifyUserEnrollmentBooksCsvCompleted(
+        //             request()?->user(),
+        //             asset("storage/exports/tmp/enrollment-books/{$filename}")
+        //         )
+        //     ]);
+        // return apiResponse('', 'Enrollment Books Csv file exporting started');
     }
 
     /**
