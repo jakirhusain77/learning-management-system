@@ -9,6 +9,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\Course\Entities\Course;
 use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
 use Modules\CourseBatch\Entities\CourseBatch;
+use Modules\CourseCategory\Entities\CourseCategory;
 use Modules\CourseCategory\Http\Requests\Store;
 use Modules\CourseCategory\Http\Requests\TransferToNewCategoryRequest;
 use Modules\CourseCategory\Http\Requests\UpdateRequest;
@@ -245,20 +246,11 @@ class CourseCategoryController extends Controller
     }
 
     /**
-     * @param $id
+     * @param CourseCategory $category
      * @return JsonResponse|AnonymousResourceCollection
      */
-    public function coursesPerformance($id)
+    public function coursesPerformance(CourseCategory $category)
     {
-        if (!($category = $this->courseCategoryRepo->findById((int) $id))) {
-            return $this->apiResponse(
-                [],
-                'Course Category Not Found',
-                'error',
-                404
-            );
-        }
-
         return CategoriesCoursesResource::collection(
             $category
                 ->courses()
