@@ -29,10 +29,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'coursesPerformance'
         ])->name('course-categories.courses.performance');
 
-        Route::get('/course-categories/{courseCategory}/courses/performance/total', [
-            CourseCategoryController::class,
-            'coursesPerformanceTotal'
-        ])->name('course-categories.courses.performance.total');
+        Route::get(
+            '/course-categories/{courseCategory}/courses/performance/total',
+            [CourseCategoryController::class, 'coursesPerformanceTotal']
+        )->name('course-categories.courses.performance.total');
 
         Route::apiResource('course-categories', 'CourseCategoryController');
     });
