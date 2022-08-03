@@ -4,12 +4,15 @@ namespace Modules\EvaluatorCSAT\Http\Traits;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Modules\EvaluatorCSAT\Exports\EvaluatorCSATExport;
 use Maatwebsite\Excel\Excel;
 use Maatwebsite\Excel\Validators\ValidationException;
 use Modules\AssignmentCSAT\Http\Requests\StoreAssignmentCSATRequest;
 use Modules\EvaluatorCSAT\Http\Requests\CheckCSATEligibilityRequest;
 use Modules\EvaluatorCSAT\Http\Resources\EvaluatorCSATFormReasonResource;
+use Modules\EvaluatorCSAT\Jobs\EvaluatorCSATCSVDownload;
+use Modules\EvaluatorCSAT\Jobs\EvaluatorCSATCSVExportStartedJob;
 use Modules\EvaluatorCSAT\Repositories\Interfaces\EvaluatorCSATFormReasonMapingRepositoryInterface;
 use Modules\EvaluatorCSAT\Repositories\Interfaces\EvaluatorCSATFormReasonRepositoryInterface;
 use Modules\EvaluatorCSAT\Repositories\Interfaces\EvaluatorCSATFormRepositoryInterface;
@@ -61,12 +64,32 @@ trait EvaluatorCSATTrait
 
     public function export()
     {
+        $filename = 'evaluator-csat-' . time() . request()?->user()->id . '.csv';
 
-        return $this->excel->download(
-            new EvaluatorCSATExport($this->EvaluatorCSATFormRepository),
-            "evaluator_csat.csv",
-            Excel::CSV
-        );
+        $data['user_name'] = auth()->user()->full_name;
+        $data['csv_from_listing'] = 'Evaluator CSAT';
+        $data['subject1'] = 'Evaluator CSAT CSV Export Started';
+        $data['subject2'] = 'Evaluator CSAT CSV Export file Download';
+        $data['file_name'] = $filename;
+        $data['path'] = Storage::disk('s3')->url("exports/tmp/evaluator-csat/{$filename}");
+
+
+        EvaluatorCSATCSVExportStartedJob::dispatch($data,auth()->user());
+
+
+        $this->excel
+            ->queue(
+                new EvaluatorCSATExport(),
+                "exports/tmp/evaluator-csat/{$filename}",
+                's3'
+            )
+            ->chain([
+                new EvaluatorCSATCSVDownload(
+                    request()?->user(),
+                    $data
+                )
+            ]);
+        return apiResponse('', 'Evaluator CSAT Csv file exporting started','success');
     }
 
     /**

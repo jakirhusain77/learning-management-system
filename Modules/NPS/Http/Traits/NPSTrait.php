@@ -5,6 +5,7 @@ namespace Modules\NPS\Http\Traits;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Excel;
 use Modules\Enrollment\Entities\Enrollment;
@@ -16,6 +17,8 @@ use Modules\NPS\Http\Resources\ListingNPSFormReasonResource;
 use Modules\NPS\Http\Resources\NPSFormReasonResource;
 use Modules\NPS\Http\Resources\NPSFormResource;
 use Modules\NPS\Http\Resources\NPSSurveyResource;
+use Modules\NPS\Jobs\NPSCSVDownload;
+use Modules\NPS\Jobs\NPSCSVExportStartedJob;
 use Modules\NPS\Repositories\Interfaces\NPSFormReasonMapinRepositoryInterface;
 use Modules\NPS\Repositories\Interfaces\NPSFormReasonRepositoryInterface;
 use Modules\NPS\Repositories\Interfaces\NPSFormRepositoryInterface;
@@ -297,7 +300,33 @@ trait NPSTrait
      * @param Request $request
      */
     public function export(Request $request)
-    {        
+    {
+        $filename = 'nps-' . time() . request()?->user()->id . '.csv';
+
+        $data['user_name'] = auth()->user()->full_name;
+        $data['csv_from_listing'] = 'NPS';
+        $data['subject1'] = 'NPS CSV Export Started';
+        $data['subject2'] = 'NPS CSV Export file Download';
+        $data['file_name'] = $filename;
+        $data['path'] = Storage::disk('s3')->url("exports/tmp/nps/{$filename}");
+
+
+        NPSCSVExportStartedJob::dispatch($data,auth()->user());
+
+
+        $this->excel
+            ->queue(
+                new NPSExport(),
+                "exports/tmp/nps/{$filename}",
+                's3'
+            )
+            ->chain([
+                new NPSCSVDownload(
+                    request()?->user(),
+                    $data
+                )
+            ]);
+        return apiResponse('', 'NPS Csv file exporting started','success');
         return $this->excel->download(
             new NPSExport($this->NPSFormRepository),
             'NPS.csv',

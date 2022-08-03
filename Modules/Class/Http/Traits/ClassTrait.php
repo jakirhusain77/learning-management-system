@@ -124,8 +124,12 @@ trait ClassTrait
      */
     public function getOccurrenceDate(Classes $class): array
     {
+        $offset = request('offset') ?? 0;
+        $limit = request('limit') ?? 10;
         $dates = ClassOccurranceDate::query()
             ->where('class_id', $class->id)
+            ->offset($offset)
+            ->limit($limit)
             ->get('class_start')
             ->toArray();
         $response = [];
@@ -134,7 +138,16 @@ trait ClassTrait
             $response[$key]['value'] = date('d-m-Y', strtotime($val['class_start']));
         }
 
-        return $response;
+        $occurance_count = ClassOccurranceDate::query()
+            ->where('class_id', $class->id)
+            ->count();
+
+        return [
+            'data' => $response,
+            'meta' => [
+                'total' => $occurance_count
+            ]
+        ];
     }
 
     /**

@@ -5,12 +5,15 @@ namespace Modules\ClassCSAT\Http\Traits;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Excel;
 use Modules\Class\Entities\ClassCourseBatch;
 use Modules\ClassCSAT\Exports\ClassCSATExport;
 use Modules\ClassCSAT\Http\Resources\ClassCSATFormReasonResource;
 use Modules\ClassCSAT\Http\Resources\ClassListResource;
+use Modules\ClassCSAT\Jobs\ClassCSATCSVDownload;
+use Modules\ClassCSAT\Jobs\ClassCSATCSVExportStartedJob;
 use Modules\ClassCSAT\Repositories\Interfaces\ClassCSATFormReasonRepositoryInterface;
 use Modules\ClassCSAT\Repositories\Interfaces\ClassCSATFormRepositoryInterface;
 use Modules\Course\Entities\Course;
@@ -183,12 +186,33 @@ trait ClassCSATTrait{
     }
 
     public function export()
-    {        
-        return $this->excel->download(
-            new ClassCSATExport($this->ClassCSATFormRepository),
-            'Class_CSAT.csv',
-            Excel::CSV
-          );
+    {
+        $filename = 'class-csat-' . time() . request()?->user()->id . '.csv';
+
+        $data['user_name'] = auth()->user()->full_name;
+        $data['csv_from_listing'] = 'Class CSAT';
+        $data['subject1'] = 'Class CSAT CSV Export Started';
+        $data['subject2'] = 'Class CSAT CSV Export file Download';
+        $data['file_name'] = $filename;
+        $data['path'] = Storage::disk('s3')->url("exports/tmp/class-csat/{$filename}");
+
+
+        ClassCSATCSVExportStartedJob::dispatch($data,auth()->user());
+
+
+        $this->excel
+            ->queue(
+                new ClassCSATExport(),
+                "exports/tmp/class-csat/{$filename}",
+                's3'
+            )
+            ->chain([
+                new ClassCSATCSVDownload(
+                    request()?->user(),
+                    $data
+                )
+            ]);
+        return apiResponse('', 'Class CSAT Csv file exporting started','success');  
     }
 
     /**

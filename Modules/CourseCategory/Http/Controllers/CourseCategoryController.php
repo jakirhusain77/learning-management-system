@@ -505,7 +505,7 @@ class CourseCategoryController extends Controller
      * @param $courses
      * @return int
      */
-    private function calculateTotalStudentsWhoSubmittedAssignmentsIsZero(
+    public function calculateTotalStudentsWhoSubmittedAssignmentsIsZero(
         $courses
     ): int {
         $totalStudentWhoSubmittedAssignmentsIsZero = 0;
