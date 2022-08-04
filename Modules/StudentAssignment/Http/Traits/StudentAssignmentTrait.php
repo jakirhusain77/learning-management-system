@@ -57,18 +57,7 @@ trait StudentAssignmentTrait
                 'extension' => 'required|in:csv,xlsx'
             ]
         );
-        $import = new StudentAssignmentImport(
-            auth()->user()->id,
-            $request->file->getClientOriginalExtension(),
-            $this->topicRepo,
-            $this->enrollmentRepo,
-            $this->assignmentRepo,
-            $this->studentAssignmentRepo,
-            $this->tagRepo
-        );
         try {
-            $import->import($request->file('file'));
-
             $user = auth()->user();
             $file = $request->file('file');
             $fileName =
@@ -92,6 +81,23 @@ trait StudentAssignmentTrait
         } catch (ValidationException $e) {
             return $e->failures();
         }
+        $import = new StudentAssignmentImport(
+            auth()->user()->id,
+            $request->file->getClientOriginalExtension(),
+            $this->topicRepo,
+            $this->enrollmentRepo,
+            $this->assignmentRepo,
+            $this->studentAssignmentRepo,
+            $this->tagRepo,
+            $full_path
+        );
+
+        try{
+            $import->import($request->file('file'));
+        } catch (ValidationException $e) {
+            return $e->failures();
+        }
+        
 
         return apiResponse('', 'Assignments created by import file');
     }

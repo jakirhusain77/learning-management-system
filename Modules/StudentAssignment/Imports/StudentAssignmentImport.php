@@ -45,6 +45,7 @@ class StudentAssignmentImport implements
     private StudentAssignmentRepositoryInterface $studentAssignmentRepo;
     private TagRepositoryInterface $tagRepo;
     private string $fileExtension;
+    private string $full_path;
 
     public function __construct(
         int $authId,
@@ -53,7 +54,8 @@ class StudentAssignmentImport implements
         EnrollmentRepositoryInterface $enrollmentRepo,
         AssignmentRepositoryInterface $assignmentRepo,
         StudentAssignmentRepositoryInterface $studentAssignmentRepo,
-        TagRepositoryInterface $tagRepo
+        TagRepositoryInterface $tagRepo,
+        string $full_path
     ) {
         $this->authId = $authId;
         $this->topicRepo = $topicRepo;
@@ -62,6 +64,7 @@ class StudentAssignmentImport implements
         $this->studentAssignmentRepo = $studentAssignmentRepo;
         $this->tagRepo = $tagRepo;
         $this->fileExtension = $fileExtension;
+        $this->full_path = $full_path;
     }
 
     /**
@@ -114,6 +117,7 @@ class StudentAssignmentImport implements
                     $assignmentLog->process_id = time();
                     $assignmentLog->assignment_type = 'N';
                     $assignmentLog->server_request = json_encode($_SERVER);
+                    $assignmentLog->csv_file_location = $this->full_path;
                     $assignmentLog->created_by = auth()->user()->id;
                     $assignmentLog->created_at = date('Y-m-d H:i:s');
                     $assignmentLog->save();
@@ -135,6 +139,7 @@ class StudentAssignmentImport implements
                 $assignmentLog->process_id = time();
                 $assignmentLog->assignment_type = 'N';
                 $assignmentLog->server_request = json_encode($_SERVER);
+                $assignmentLog->csv_file_location = $this->full_path;
                 $assignmentLog->created_by = auth()->user()->id;
                 $assignmentLog->created_at = date('Y-m-d H:i:s');
                 $assignmentLog->save();
@@ -164,6 +169,7 @@ class StudentAssignmentImport implements
                 $assignmentLog->process_id = time();
                 $assignmentLog->assignment_type = 'N';
                 $assignmentLog->server_request = json_encode($_SERVER);
+                $assignmentLog->csv_file_location = $this->full_path;
                 $assignmentLog->created_by = auth()->user()->id;
                 $assignmentLog->created_at = date('Y-m-d H:i:s');
                 $assignmentLog->save();
