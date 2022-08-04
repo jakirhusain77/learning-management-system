@@ -18,7 +18,8 @@ class AppServiceProvider extends ServiceProvider
     {
         if (
             $this->app->environment('local') ||
-            $this->app->environment('staging')
+            $this->app->environment('staging') ||
+            $this->app->environment('uat')
         ) {
             $this->app->register(
                 \Laravel\Telescope\TelescopeServiceProvider::class
@@ -34,7 +35,7 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot()
     {
-        Schema::defaultStringLength(191);
+        Schema::defaultStringLength(255);
         JsonResource::withoutWrapping();
         Model::unguard();
     }
