@@ -29,7 +29,10 @@ class CourseSeeder extends Seeder
             ->hasFaqs(10)
             ->hasCategory()
             ->has(
-                Enrollment::factory(['package_id' => null])
+                Enrollment::factory([
+                    'package_id' => null,
+                    'type' => Enrollment::BOOTCAMP_ENROLLMENT
+                ])
                     ->for(CourseBatch::factory(), 'batch')
                     ->has(StudentAssignment::factory())
                     ->count(5)

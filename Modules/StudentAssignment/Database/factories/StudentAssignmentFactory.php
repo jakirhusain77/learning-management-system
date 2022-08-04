@@ -27,7 +27,7 @@ class StudentAssignmentFactory extends Factory
         return [
             'enrollment_id' => Enrollment::factory(),
             'assignment_id' => Assignment::factory(),
-            'submission_last_date' => $this->faker->date(),
+            'submission_last_date' => $this->faker->dateTimeThisYear('+1 year'),
             'submit_counter' => $this->faker->numberBetween(0, 10),
             'status' => $this->faker->randomElement([
                 StudentAssignment::STATUS_ACTIVE,
