@@ -381,6 +381,375 @@ class EnrollmentController extends Controller
     }
 
     /**
+     * @param StoreEnrollmentRequest $request
+     * @return JsonResponse
+     * @throws Throwable
+     */
+    public function store_from_lawsikho(StoreEnrollmentRequest $request): mixed
+    {
+        if (auth()->user()) {
+            $request->request->add(['created_by' => auth()->user()->id]);
+        } else {
+            $request->request->add(['created_by' => null]);
+        }
+
+        // checking if the email exists in students table
+        if (
+            $student = $this->studentRepository->find(
+                'email',
+                $request['email']
+            )
+        ) {
+            // check if same course, batch exist for same student
+            $check = Enrollment::where('course_id', $request->course_id)
+                ->where('batch_id', $request->batch_id)
+                ->where('student_id', $student->id)
+                ->first();
+            if ($check) {
+                return apiResponse(
+                    '',
+                    'This Student Is Already Enrolled with same batch for this course, Please try with another batch'
+                );
+            }
+
+            if (is_array($request->course_id)) { // bootcamp course enrollment
+                if(isset($request->ls_order_id) && $request->ls_order_id != ''){
+                    $enrollment_with_order_id = Enrollment::where('ls_order_id', $request->ls_order_id)->first();
+                    if($enrollment_with_order_id){
+                        // update student id
+                        $courseEnrollment = $this->updateStudentCourseEnrollment(
+                            $enrollment_with_order_id,
+                            $student,
+                            $request
+                        );
+
+                        // sending the mail
+                        Mail::to($student->email)->queue(
+                            new EnrollmentCreated($courseEnrollment)
+                        );
+                        return $courseEnrollment;
+                    } else{
+                        foreach ($request->course_id as $value) {
+                            $request->request->add(['course_id' => $value]);
+                            $enrollment = DB::transaction(function () use (
+                                $student,
+                                $request
+                            ) {
+                                // Attach Tags to Student model
+                                $this->attachTags($request, $student);
+        
+                                $courseEnrollment = $this->createCourseEnrollment(
+                                    $request,
+                                    $student
+                                );
+        
+                                // sending the mail
+                                Mail::to($student->email)->queue(
+                                    new EnrollmentCreated($courseEnrollment)
+                                );
+                                return $courseEnrollment;
+                            });
+                        }
+                        // check for offer from old server
+                        if (
+                            isset($request->writtenassignment_id) &&
+                            $request->writtenassignment_id != ''
+                        ) {
+                            $request->request->add([
+                                'course_id' => $request->writtenassignment_id
+                            ]);
+                            $enrollment = DB::transaction(function () use (
+                                $student,
+                                $request
+                            ) {
+                                // Attach Tags to Student model
+                                $this->attachTags($request, $student);
+
+                                $courseEnrollment = $this->createCourseEnrollment(
+                                    $request,
+                                    $student
+                                );
+
+                                // sending the mail
+                                Mail::to($student->email)->queue(
+                                    new EnrollmentCreated($courseEnrollment)
+                                );
+                                return $courseEnrollment;
+                            });
+                        }
+                    }
+                } else{
+                    
+                    foreach ($request->course_id as $value) {
+                        $request->request->add(['course_id' => $value]);
+                        $enrollment = DB::transaction(function () use (
+                            $student,
+                            $request
+                        ) {
+                            // Attach Tags to Student model
+                            $this->attachTags($request, $student);
+    
+                            $courseEnrollment = $this->createCourseEnrollment(
+                                $request,
+                                $student
+                            );
+    
+                            // sending the mail
+                            Mail::to($student->email)->queue(
+                                new EnrollmentCreated($courseEnrollment)
+                            );
+                            return $courseEnrollment;
+                        });
+                    }
+
+                    // check for offer from old server
+                    if (
+                        isset($request->writtenassignment_id) &&
+                        $request->writtenassignment_id != ''
+                    ) {
+                        $request->request->add([
+                            'course_id' => $request->writtenassignment_id
+                        ]);
+                        $enrollment = DB::transaction(function () use (
+                            $student,
+                            $request
+                        ) {
+                            // Attach Tags to Student model
+                            $this->attachTags($request, $student);
+
+                            $courseEnrollment = $this->createCourseEnrollment(
+                                $request,
+                                $student
+                            );
+
+                            // sending the mail
+                            Mail::to($student->email)->queue(
+                                new EnrollmentCreated($courseEnrollment)
+                            );
+                            return $courseEnrollment;
+                        });
+                    }
+                }
+            } else {
+                // single course id
+                $enrollment = DB::transaction(function () use (
+                    $student,
+                    $request
+                ) {
+                    if(isset($request->ls_order_id) && $request->ls_order_id != ''){
+                        $enrollment_with_order_id = Enrollment::where('ls_order_id', $request->ls_order_id)->first();
+                        if($enrollment_with_order_id){
+                            // update student id
+                            $courseEnrollment = $this->updateStudentCourseEnrollment(
+                                $enrollment_with_order_id,
+                                $student,
+                                $request
+                            );
+
+                            // sending the mail
+                            Mail::to($student->email)->queue(
+                                new EnrollmentCreated($courseEnrollment)
+                            );
+                            return $courseEnrollment;
+                        } else{
+                            // Attach Tags to Student model
+                            $this->attachTags($request, $student);
+
+                            $courseEnrollment = $this->createCourseEnrollment(
+                                $request,
+                                $student
+                            );
+
+                            // sending the mail
+                            Mail::to($student->email)->queue(
+                                new EnrollmentCreated($courseEnrollment)
+                            );
+                            return $courseEnrollment;
+                        }
+                    }
+                    // Attach Tags to Student model
+                    $this->attachTags($request, $student);
+
+                    $courseEnrollment = $this->createCourseEnrollment(
+                        $request,
+                        $student
+                    );
+
+                    // sending the mail
+                    Mail::to($student->email)->queue(
+                        new EnrollmentCreated($courseEnrollment)
+                    );
+                    return $courseEnrollment;
+                });
+            }
+
+            
+
+            return $this->apiResponse(
+                [
+                    'enrollment' => EnrollmentResource::make(
+                        $enrollment->fresh()
+                    )
+                ],
+                'Enrollment created successfully',
+                statusCode: 201
+            );
+        }
+
+        // create new student, & create enrollment
+        if (is_array($request->course_id)) {
+            // if course id passed as array
+            $student = $this->studentRepository->create([
+                'full_name' => $request['name'],
+                'reg_code' => $this->studentController->generateRegistrationCode(),
+                'email' => $request['email'],
+                'phone' => $request['phone'],
+                'password' => $this->studentController->generatePassword(
+                    $request
+                ),
+                'status' => Student::ACTIVE,
+                'created_by' => $request['created_by']
+            ]);
+            if ($student) {
+                if(isset($request->ls_order_id) && $request->ls_order_id != ''){
+                    $enrollment_with_order_id = Enrollment::where('ls_order_id', $request->ls_order_id)->first();
+                    if($enrollment_with_order_id){
+                        // update student id
+                        $courseEnrollment = $this->updateStudentCourseEnrollment(
+                            $enrollment_with_order_id,
+                            $student,
+                            $request
+                        );
+
+                        // sending the mail
+                        Mail::to($student->email)->queue(
+                            new EnrollmentCreated($courseEnrollment)
+                        );
+                        return $courseEnrollment;
+                    } else{
+                        foreach ($request->course_id as $value) {
+                            $request->request->add(['course_id' => $value]);
+                            $enrollment = DB::transaction(function () use (
+                                $student,
+                                $request
+                            ) {
+                                // Attach Tags to Student model
+                                $this->attachTags($request, $student);
+        
+                                $courseEnrollment = $this->createCourseEnrollment(
+                                    $request,
+                                    $student
+                                );
+        
+                                // sending the mail
+                                Mail::to($student->email)->queue(
+                                    new EnrollmentCreated($courseEnrollment)
+                                );
+                                return $courseEnrollment;
+                            });
+                        }
+                        // check for offer from old server
+                        if (
+                            isset($request->writtenassignment_id) &&
+                            $request->writtenassignment_id != ''
+                        ) {
+                            $request->request->add([
+                                'course_id' => $request->writtenassignment_id
+                            ]);
+                            $enrollment = DB::transaction(function () use ($student, $request) {
+                                // Attach Tags to Student model
+                                $this->attachTags($request, $student);
+
+                                $courseEnrollment = $this->createCourseEnrollment(
+                                    $request,
+                                    $student
+                                );
+
+                                // sending the mail
+                                Mail::to($student->email)->queue(
+                                    new EnrollmentCreated($courseEnrollment)
+                                );
+                                return $courseEnrollment;
+                            });
+                        }
+                    }
+                }
+            }
+        } else {
+            // if single course id
+            $enrollment = DB::transaction(function () use ($student, $request) {
+                $student = $this->studentRepository->create([
+                    'full_name' => $request['name'],
+                    'reg_code' => $this->studentController->generateRegistrationCode(),
+                    'email' => $request['email'],
+                    'phone' => $request['phone'],
+                    'password' => $this->studentController->generatePassword(
+                        $request
+                    ),
+                    'status' => Student::ACTIVE,
+                    'created_by' => $request['created_by']
+                ]);
+
+                if(isset($request->ls_order_id) && $request->ls_order_id != ''){
+                    $enrollment_with_order_id = Enrollment::where('ls_order_id', $request->ls_order_id)->first();
+                    if($enrollment_with_order_id){
+                        // update student id
+                        $courseEnrollment = $this->updateStudentCourseEnrollment(
+                            $enrollment_with_order_id,
+                            $student,
+                            $request
+                        );
+
+                        // sending the mail
+                        Mail::to($student->email)->queue(
+                            new EnrollmentCreated($courseEnrollment)
+                        );
+                        return $courseEnrollment;
+                    } else{
+                        // Attach Tags to Student model
+                        $this->attachTags($request, $student);
+
+                        $courseEnrollment = $this->createCourseEnrollment(
+                            $request,
+                            $student
+                        );
+
+                        // sending the mail
+                        Mail::to($student->email)->queue(
+                            new EnrollmentCreated($courseEnrollment)
+                        );
+                        return $courseEnrollment;
+                    }
+                }
+
+                // Attach Tags to Student model
+                $this->attachTags($request, $student);
+
+                $courseEnrollment = $this->createCourseEnrollment(
+                    $request,
+                    $student
+                );
+
+                // sending the mail
+                Mail::to($student->email)->queue(
+                    new EnrollmentCreated($courseEnrollment)
+                );
+                return $courseEnrollment;
+            });
+        }
+
+        
+
+        return $this->apiResponse(
+            [
+                'enrollment' => EnrollmentResource::make($enrollment->fresh())
+            ],
+            'Enrollment created successfully',
+            statusCode: 201
+        );
+    }
+
+    /**
      * @param UpdateEnrollmentRequest $request
      * @param Enrollment $enrollment
      * @return JsonResponse

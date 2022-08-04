@@ -27,7 +27,7 @@ class StudentIndexResource extends JsonResource
                     'reg_code'
                 ])
             ),
-            'last_login' => date('Y-m-d H:i:s', strtotime($this->last_login)),
+            'last_login' => $this->getLastLogin($this->last_login),
             // 'enrollment_form_filled' => $this->enrollment_form_filled($this->id),
             'enrollment_form_filled' => $this->enrollment_form_filled($this->enrollment_form_filled_at),
             'courses' => $this->courses($this->enrollments),
@@ -38,6 +38,14 @@ class StudentIndexResource extends JsonResource
             'batches' => $this->batch($this->enrollments),
             'tags' => TagResource::collection($this->tags)
         ];
+    }
+
+    private function getLastLogin($last_login){
+        if(!is_null($last_login)){
+            return date('Y-m-d H:i:s', strtotime($last_login));
+        } else{
+            return NULL;
+        }
     }
 
     protected function enrollment_form_filled($enrollment_form_filled){

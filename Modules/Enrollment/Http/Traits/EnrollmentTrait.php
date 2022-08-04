@@ -320,7 +320,7 @@ trait EnrollmentTrait
 
     public function updateStudentCourseEnrollment($enrollment_with_order_id, $student, $request)
     {
-        $enrollment = $this->enrollmentRepo->update($enrollment_with_order_id->id, [
+        $enrollment = Enrollment::where('ls_order_id', $enrollment_with_order_id->ls_order_id)->update([
             'student_id' => $student->id,
             'batch_id' => $request->batch_id
         ]);
