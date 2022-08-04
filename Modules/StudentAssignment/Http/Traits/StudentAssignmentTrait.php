@@ -68,6 +68,27 @@ trait StudentAssignmentTrait
         );
         try {
             $import->import($request->file('file'));
+
+            $user = auth()->user();
+            $file = $request->file('file');
+            $fileName =
+                $user->first_name .
+                '_' .
+                rand(10000, 50000) .
+                '_' .
+                time() .
+                '.' .
+                $file->extension();
+            $type = $file->getClientMimeType();
+            $size = $file->getSize();
+
+            $file->storeAs(
+                'imports/assignments',
+                $fileName,
+                's3'
+            );
+
+            $full_path = Storage::disk('s3')->url("imports/assignments/{$fileName}");
         } catch (ValidationException $e) {
             return $e->failures();
         }
