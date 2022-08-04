@@ -492,7 +492,6 @@ trait EnrollmentTrait
             $this->studentController
         );
         try {
-            $import->import($request->file('file'));
 
             $user = auth()->user();
             $file = $request->file('file');
@@ -515,21 +514,14 @@ trait EnrollmentTrait
 
             $full_path = Storage::disk('s3')->url("imports/enrollments/{$fileName}");
 
-            // $file->storeAs(
-            //     'uploads/enrollment_csv_report/',
-            //     $fileName,
-            //     'public'
-            // );
-
-            // $full_path = asset(
-            //     'storage/uploads/enrollment_csv_report/' . $fileName
-            // );
-
             $import = EnrollmentCSVReport::create([
                 'user_id' => $user->id,
                 'file_name' => $full_path,
                 'IP' => $_SERVER['REMOTE_ADDR']
             ]);
+            // call the import function from EnrollmentImport
+            $import->import($request->file('file'));
+
         } catch (ValidationException $e) {
             return $e->failures();
         }
