@@ -629,7 +629,10 @@ trait EnrollmentTrait
                         continue;
                     }
                     
-                    $packageBatchEnrollment = DB::transaction(function () use ($request,$dbEnrollment) {
+                    // get course_expiry_date
+                    $duration_days_count = Course::where('id', $dbEnrollment->course_id)->first();
+                    $expiry_date = Carbon::now()->addDays($duration_days_count->duration_days);
+                    $packageBatchEnrollment = DB::transaction(function () use ($request,$dbEnrollment, $expiry_date) {
                         $newEnrollment = $this->enrollmentRepo->create([
                             'course_id' => $dbEnrollment->course_id,
                             'batch_id' => $request->batch_id,
@@ -641,6 +644,7 @@ trait EnrollmentTrait
                             'is_passing_condition_added' => $dbEnrollment->is_passing_condition_added,
                             'status' => Enrollment::ACTIVE,
                             'is_certified' => Enrollment::NOT_CERTIFIED,
+                            'course_expiry_date' => $expiry_date,
                             'created_by' => auth()->user()->id,
                         ]);
 
