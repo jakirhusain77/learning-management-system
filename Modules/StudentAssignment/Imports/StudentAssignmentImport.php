@@ -23,6 +23,7 @@ use Modules\AssignmentSendingLog\Entities\AssignmentLog;
 use Modules\AssignmentSendingLog\Entities\AssignmentLogMapping;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
+use Modules\Student\Entities\Student;
 use Modules\StudentAssignment\Emails\StudentAssignmentCreated;
 use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
 use Modules\Topic\Repositories\Interfaces\TopicRepositoryInterface;
@@ -95,6 +96,13 @@ class StudentAssignmentImport implements
                 'enrollment_code',
                 $row['enrollment_code']
             );
+
+            // check for deactive student
+            $student_status = $this->check_for_deactive_student($enrollment->student_id);
+            if($student_status == 0){
+                continue;
+            }
+
 
             // If we found a topic then
             if ($topic = $this->topicRepo->find('title', $row['topic'])) {
@@ -177,6 +185,11 @@ class StudentAssignmentImport implements
             }
 
         }
+    }
+
+    private function check_for_deactive_student($student_id){
+        $student = Student::find($student_id);
+        return $student->status;
     }
 
     private function process($enrollment, $topic, $row): array
