@@ -40,7 +40,7 @@ class StudentAssignmentResource extends JsonResource
                 $this->submission_last_date
             ),
             'added_date' => $this->created_at?->format('Y-m-d H:i:s'),
-            'updated_date' => $this->updated_at->format('Y-m-d H:i:s'),
+            'updated_date' => $this->updated_at?->format('Y-m-d H:i:s'),
             'oldPlagRecord' => $this->getOldPlagRecord(
                 $this->id,
                 $this->enrollment->student_id
