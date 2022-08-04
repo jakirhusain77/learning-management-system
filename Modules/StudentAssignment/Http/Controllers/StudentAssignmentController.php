@@ -49,19 +49,60 @@ class StudentAssignmentController extends Controller
      */
     public function index(): mixed
     {
-        // return $this->studentAssignmentRepo->allWithSearch();
         return StudentAssignmentResource::collection(
             $this->studentAssignmentRepo->allWithSearch(
                 relations: [
-                    'enrollment'=>function($query){
-                        $query->withSum(
-                            'studentAssignments as total_exercises',
-                            'number_of_exercises'
-                        );
+                    'enrollment' => function ($query) {
+                        $query
+                            ->select([
+                                'id',
+                                'batch_id',
+                                'student_id',
+                                'course_id',
+                                'enrollment_code',
+                                'type',
+                                'bootcamp_id',
+                                'bootcamp_name'
+                            ])
+                            ->withSum(
+                                'studentAssignments as total_exercises',
+                                'number_of_exercises'
+                            );
                     },
-                    'assignment',
-                    'creator',
-                    'updater'
+                    'enrollment.batch' => function ($query) {
+                        $query->select(['id', 'batch_date']);
+                    },
+                    'enrollment.student' => function ($query) {
+                        $query->select(['id', 'full_name', 'email', 'phone']);
+                    },
+                    'enrollment.course' => function ($query) {
+                        $query->select(['id', 'course_name']);
+                    },
+                    'assignment' => function ($query) {
+                        $query->select([
+                            'id',
+                            'topic_id',
+                            'assignment_code',
+                            'word_count',
+                            'assignment_download_file',
+                            'plagiarism',
+                            'assignment_type',
+                            'number_of_exercises'
+                        ]);
+                    },
+                    'assignment.topic' => function ($query) {
+                        $query->select(['id', 'title']);
+                    },
+                    'assignment.tags',
+                    'results' => function ($query) {
+                        $query->latest();
+                    },
+                    'creator' => function ($query) {
+                        $query->select(['id', 'first_name', 'last_name']);
+                    },
+                    'updater' => function ($query) {
+                        $query->select(['id', 'first_name', 'last_name']);
+                    }
                 ]
             )
         )->additional([

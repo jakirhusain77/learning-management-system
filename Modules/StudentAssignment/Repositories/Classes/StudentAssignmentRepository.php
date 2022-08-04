@@ -36,6 +36,7 @@ class StudentAssignmentRepository extends BaseRepository implements
         int $count = 15
     ): LengthAwarePaginator {
         return $this->searchQuery()
+            ->select($columns)
             ->with($relations)
             ->latest()
             ->paginate($count, $columns);
@@ -167,21 +168,19 @@ class StudentAssignmentRepository extends BaseRepository implements
         $topic_id,
         array $columns = ['*'],
         array $relations = []
-    ): mixed{
+    ): mixed {
         return $this->model
             ::query()
             ->where('enrollment_id', $enrollment_id)
-            ->whereHas(
-                'assignment',
-                function (Builder $query) use($topic_id) {
-                    $query->whereHas('topic', function (Builder $query) use($topic_id) {
-                        $query->where('id', $topic_id);
-                    });
-                }
-            )
+            ->whereHas('assignment', function (Builder $query) use ($topic_id) {
+                $query->whereHas('topic', function (Builder $query) use (
+                    $topic_id
+                ) {
+                    $query->where('id', $topic_id);
+                });
+            })
             ->count();
     }
-
 
     private function checkCourseBatchIds($data): bool
     {
