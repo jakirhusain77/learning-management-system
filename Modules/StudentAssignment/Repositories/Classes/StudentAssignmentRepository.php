@@ -108,11 +108,21 @@ class StudentAssignmentRepository extends BaseRepository implements
                 )
             )
             ->when(
-                !is_null(request('status')) && request('status') != 6,
+                !is_null(request('status')) && request('status') != 6 && request('status') != 2,
                 fn(Builder $builder) => $builder->where(
                     'status',
                     request('status')
                 )
+            )
+            ->when(
+                !is_null(request('status')) && request('status') == 2,
+                fn(Builder $builder) => $builder
+                    ->where('status', '!=', 5)
+                    ->where('status', '!=', 3)
+                    ->where(function($query){
+                        return $query->where('submit_counter', '!=', 0)
+                                    ->where('submission_last_date', '>', date('Y-m-d'));
+                    })
             )
             ->when(
                 !is_null(request('status')) && request('status') == 6,
