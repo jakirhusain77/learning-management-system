@@ -2,6 +2,8 @@
 
 namespace Modules\Student\Exports;
 
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromCollection;
@@ -9,7 +11,6 @@ use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
 use Modules\Enrollment\Entities\EnrollmentQuestion;
-use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
 use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 
 class StudentExportWithEnrollmentForm implements
@@ -23,10 +24,9 @@ class StudentExportWithEnrollmentForm implements
     private StudentRepositoryInterface $studentRepo;
     protected $data;
 
-    public function __construct(StudentRepositoryInterface $studentRepo, $data)
+    public function __construct(StudentRepositoryInterface $studentRepo)
     {
         $this->studentRepo = $studentRepo;
-        $this->data = $data;
     }
 
     /**
