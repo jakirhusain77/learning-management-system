@@ -41,7 +41,7 @@ class ResultController extends Controller
     /**
      * @return AnonymousResourceCollection
      */
-    public function index(): AnonymousResourceCollection
+    public function index(): mixed
     {
         return ResultResource::collection(
             $this->resultRepo->allWithSearch(

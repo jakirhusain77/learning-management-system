@@ -11,9 +11,11 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use Maatwebsite\Excel\Excel;
+use Maatwebsite\Excel\Validators\ValidationException;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Entities\EnrollmentQuestion;
@@ -30,6 +32,8 @@ use Modules\Student\Http\Resources\StudentCustomSearchResource;
 use Modules\Student\Http\Resources\StudentEnrollmentShowResource;
 use Modules\Student\Http\Resources\StudentResource;
 use Modules\Student\Jobs\CreateEnrollmentFormDataCSV;
+use Modules\Student\Jobs\EnrollmentFormCSVDownload;
+use Modules\Student\Jobs\EnrollmentFormCSVExportStarted;
 use Modules\Student\Jobs\StudentCsvDownload;
 use Modules\Student\Notifications\StudentCsvExportStarted;
 use Modules\StudentAssignment\Entities\StudentAssignment;
@@ -623,6 +627,32 @@ trait StudentTrait
             'data.*.options' => ['required_with:data', 'array'],
             'data.*.options.*' => ['required_with:data', 'string']
         ])->validate();
+
+        $filename =
+            'enrollment-form-' . time() . request()?->user()->id . '.csv';
+        
+        $data['user_name'] = auth()->user()->full_name;
+        $data['csv_from_listing'] = 'Enrollment Form';
+        $data['subject1'] = 'Enrollment Form CSV Export Started';
+        $data['subject2'] = 'Enrollment Form CSV Export file Download';
+        $data['file_name'] = $filename;
+        $data['path'] = Storage::disk('s3')->url("exports/tmp/enrollments-form/{$filename}");
+
+        EnrollmentFormCSVExportStarted::dispatch($data,auth()->user());
+
+        $this->excel
+            ->queue(
+                new StudentExportWithEnrollmentForm($this->studentRepo),
+                "exports/tmp/enrollments-form/{$filename}",  
+                's3'
+            )
+            ->chain([
+                new EnrollmentFormCSVDownload(
+                    request()?->user(),
+                    $data
+                )
+            ]);
+        return apiResponse('', 'Enrollment Form Csv file exporting started', 'success');
 
         $filename = time() . 'Student.csv';
         $file = $this->excel->store(
