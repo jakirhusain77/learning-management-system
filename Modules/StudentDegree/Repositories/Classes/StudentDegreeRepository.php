@@ -61,7 +61,7 @@ StudentDegreeRepositoryInterface
     {
         return $this->model
             ::query()
-            ->select('answer as Degree')
+            ->select('answer')
             ->distinct()->WhereRelation(
                 'question',
                 'question',

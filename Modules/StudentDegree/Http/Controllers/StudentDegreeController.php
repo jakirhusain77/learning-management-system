@@ -5,6 +5,7 @@ namespace Modules\StudentDegree\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Modules\StudentDegree\Repositories\Interfaces\StudentDegreeRepositoryInterface;
+use Str;
 
 class StudentDegreeController extends Controller
 {
@@ -21,7 +22,21 @@ class StudentDegreeController extends Controller
      */
     public function index():JsonResponse
     {
-        return $this->apiResponse($this->studentDegreeRepo->getAllStudentDegree());
+        return apiResponse(
+            $this->studentDegreeRepo
+                ->getAllStudentDegree()
+                ->pluck('answer')
+                ->flatten()
+                ->map(function ($answer) {
+                    $newAnswers = Str::replace(', ', ',', $answer);
+                    $array = explode(',', $newAnswers);
+                    foreach ($array as $data) {
+                        return ['Degree' => Str::title(trim($data))];
+                    }
+                })
+                ->unique('Degree')
+                ->values()
+        );
     }
 
      /**
