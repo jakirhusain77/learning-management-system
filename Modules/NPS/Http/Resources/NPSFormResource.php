@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use JsonSerializable;
+use Modules\Enrollment\Entities\Enrollment;
 
 class NPSFormResource extends JsonResource
 {
@@ -34,11 +35,21 @@ class NPSFormResource extends JsonResource
             'batch'         => $this->batch->only('id', 'batch_date'),
             'reasons'       => NPSFormReasonMapingResource::collection($this->NPSFormReasonsMapping),
             'submitted_date' => date('Y-m-d H:i:s', strtotime($this->created_at)),
+            'bootcamp'      => $this->getBootcamp($this->enrollment),
             // 'submitted_date' => $this->getDate($this->enrollment)
         ];
     }
 
     private function getDate($enrollment){
         return $this->studentAssignments?->only('id');
+    }
+
+    private function getBootcamp($enrollment){
+        $data = Enrollment::where('id', $enrollment->id)->select(['bootcamp_id', 'bootcamp_name'])->first();
+        if($data->bootcamp_id != 0 || $data->bootcamp_id != null){
+            return $data;
+        } else{
+            return null;
+        }
     }
 }

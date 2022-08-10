@@ -10,6 +10,7 @@ use JsonSerializable;
 use Modules\AssignmentCSAT\Http\Controllers\AssignmentCSATController;
 use Modules\Assignment\Entities\Assignment;
 use Modules\AssignmentCSAT\Entities\AssignmentCSATFormReasons;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\Topic\Entities\Topic;
 
 class AssignmentCSATFormResources extends JsonResource
@@ -40,8 +41,18 @@ class AssignmentCSATFormResources extends JsonResource
             'reasons' => $this->getReason($this->assignmentCSATFormReasonsMapping),
             'submitted_date' => date('Y-m-d H:i:s', strtotime($this->created_at)),
             // 'submitted_date' => $this->getDate($this->student_assignment),
-            'assignment_topic' => $this->getAssignment($this->student_assignment)
+            'assignment_topic' => $this->getAssignment($this->student_assignment),
+            'bootcamp' => $this->getBootcamp($this->enrollment),
         ];
+    }
+
+    private function getBootcamp($enrollment){
+        $data = Enrollment::where('id', $enrollment->id)->select(['bootcamp_id', 'bootcamp_name'])->first();
+        if($data->bootcamp_id != 0 || $data->bootcamp_id != null){
+            return $data;
+        } else{
+            return null;
+        }
     }
 
     private function getReason($assignmentCSATFormReasonsMapping){
