@@ -501,6 +501,7 @@ class EnrollmentRepository extends BaseRepository implements
             )
             ->where('bootcamp_id', '!=', null)
             ->where('bootcamp_name', '!=', null)
+            ->where('bootcamp_id', '!=', 0)
             ->groupBy('bootcamp_id')
             ->get();
     }
