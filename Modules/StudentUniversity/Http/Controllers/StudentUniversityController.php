@@ -22,19 +22,21 @@ class StudentUniversityController extends Controller
      */
     public function index(): JsonResponse
     {
-        return apiResponse([
-            'universities' => $this->studentUniversityRepo
+        return apiResponse(
+            $this->studentUniversityRepo
                 ->getAllStudentUniversity()
                 ->pluck('answer')
                 ->flatten()
                 ->map(function ($answer) {
                     $newAnswers = Str::replace(', ', ',', $answer);
-                    return explode(',', $newAnswers);
+                    $array = explode(',', $newAnswers);
+                    foreach ($array as $data) {
+                        return ['university' => Str::title(trim($data))];
+                    }
                 })
-                ->flatten()
-                ->unique()
+                ->unique('university')
                 ->values()
-        ]);
+        );
     }
 
     /**
