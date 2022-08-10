@@ -9,7 +9,7 @@ use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
 use Modules\StudentUniversity\Repositories\Interfaces\StudentUniversityRepositoryInterface;
 
 class StudentUniversityRepository extends BaseRepository implements
-StudentUniversityRepositoryInterface    
+    StudentUniversityRepositoryInterface
 {
     /**
      * UserRepository constructor.
@@ -26,10 +26,17 @@ StudentUniversityRepositoryInterface
      * @return Collection
      */
     public function searchStudentUniversity(
-        array $columns = ['id', 'user_type', 'student_id', 'question_id', 'answer','is_other']
+        array $columns = [
+            'id',
+            'user_type',
+            'student_id',
+            'question_id',
+            'answer',
+            'is_other'
+        ]
     ): Collection {
         return $this->model
-            ->query()
+            ::query()
             ->WhereRelation(
                 'question',
                 'question',
@@ -39,12 +46,11 @@ StudentUniversityRepositoryInterface
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->where(
-                            'answer',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
+                    $query->where(
+                        'answer',
+                        'LIKE',
+                        '%' . request('search') . '%'
+                    );
                 })
             )
             ->when(
@@ -61,7 +67,7 @@ StudentUniversityRepositoryInterface
     {
         return $this->model
             ::query()
-            ->select('answer as university')
+            ->select('answer')
             ->distinct('answer')
             ->WhereRelation(
                 'question',
