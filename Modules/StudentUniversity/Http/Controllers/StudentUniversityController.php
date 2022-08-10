@@ -7,30 +7,43 @@ use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\StudentUniversity\Repositories\Interfaces\StudentUniversityRepositoryInterface;
+use Str;
 
 class StudentUniversityController extends Controller
 {
-    private StudentUniversityRepositoryInterface $studentUniversityRepo;
-    public function __construct (StudentUniversityRepositoryInterface $studentUniversityRepo)
-    {
-        $this->studentUniversityRepo =$studentUniversityRepo;
+    public function __construct(
+        private StudentUniversityRepositoryInterface $studentUniversityRepo
+    ) {
     }
 
     /**
-     * 
+     *
      * @return JsonResponse
      */
-    public function index():JsonResponse
+    public function index(): JsonResponse
     {
-        return $this->apiResponse($this->studentUniversityRepo->getAllStudentUniversity());
+        return apiResponse([
+            'universities' => $this->studentUniversityRepo
+                ->getAllStudentUniversity()
+                ->pluck('answer')
+                ->flatten()
+                ->map(function ($answer) {
+                    $newAnswers = Str::replace(', ', ',', $answer);
+                    return explode(',', $newAnswers);
+                })
+                ->flatten()
+                ->unique()
+                ->values()
+        ]);
     }
 
-     /**
+    /**
      * @return JsonResponse
      */
     public function search(): JsonResponse
     {
-        return $this->apiResponse($this->studentUniversityRepo->searchStudentUniversity());
+        return $this->apiResponse(
+            $this->studentUniversityRepo->searchStudentUniversity()
+        );
     }
-    
 }
