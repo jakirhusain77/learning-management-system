@@ -19,4 +19,10 @@ interface StudentDegreeRepositoryInterface
      */
     public function getAllStudentDegree(): Collection;
 
+    /**
+     * @param array $relations
+     * @return int
+     */
+    public function searchDegreeCount(array $relations = []): int;
+
 }
