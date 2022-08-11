@@ -51,7 +51,8 @@ class CourseController extends Controller
                     'studentWritingCoach',
                     'studentCoach',
                     'criteria'
-                ]
+                ],
+                request()?->has('rows') ? request('rows') : 15
             )
         )->additional([
             'meta' => [

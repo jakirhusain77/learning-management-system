@@ -2,6 +2,7 @@
 
 namespace Modules\Course\Repositories\Interfaces;
 
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
@@ -11,13 +12,13 @@ interface CourseRepositoryInterface
      * @param array $columns
      * @param array $relations
      * @param int $count
-     * @return LengthAwarePaginator
+     * @return CursorPaginator
      */
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): LengthAwarePaginator;
+    ): CursorPaginator;
 
     /**
      * @param array $columns
@@ -105,5 +106,4 @@ interface CourseRepositoryInterface
      * @return mixed
      */
     public function total_course_bootcamp(array $relations = []): mixed;
-
 }
