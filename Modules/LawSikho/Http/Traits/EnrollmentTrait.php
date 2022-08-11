@@ -91,7 +91,7 @@ trait EnrollmentTrait
                         $eqa->user_type = "student";
                         $eqa->student_id = $student_id;
                         $eqa->question_id = $question_number;
-                        $eqa->answer = json_encode($value);
+                        $eqa->answer = $value;
                         $eqa->is_other = $other_answer_string;
                         $eqa->save();
                     }
@@ -140,7 +140,7 @@ trait EnrollmentTrait
                         $eqa->user_type = "student";
                         $eqa->student_id = $student_id;
                         $eqa->question_id = $question_number;
-                        $eqa->answer = $value;
+                        $eqa->answer = explode(",",$value);
                         $eqa->is_other = $other_answer_string;
                         $eqa->save();
                     }
