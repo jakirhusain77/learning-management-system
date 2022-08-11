@@ -4,6 +4,7 @@ namespace Modules\StudentDegree\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\StudentDegree\Repositories\Interfaces\StudentDegreeRepositoryInterface;
 use Str;
 
@@ -18,12 +19,11 @@ class StudentDegreeController extends Controller
 
    /**
      * 
-     * @return JsonResponse
+     * @return mixed
      */
-    public function index():JsonResponse
+    public function index(): mixed
     {
-        return apiResponse(
-            $this->studentDegreeRepo
+        $data['data'] = $this->studentDegreeRepo
                 ->getAllStudentDegree()
                 ->pluck('answer')
                 ->flatten()
@@ -35,8 +35,11 @@ class StudentDegreeController extends Controller
                     }
                 })
                 ->unique('Degree')
-                ->values()
-        );
+                ->values();
+        $data['meta'] = [
+            'total' => $this->studentDegreeRepo->searchDegreeCount()
+        ];
+        return response($data);
     }
 
      /**

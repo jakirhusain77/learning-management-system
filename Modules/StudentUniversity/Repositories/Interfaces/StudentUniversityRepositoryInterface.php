@@ -19,4 +19,10 @@ interface StudentUniversityRepositoryInterface
      */
     public function getAllStudentUniversity(): Collection;
 
+    /**
+     * @param array $relations
+     * @return int
+     */
+    public function searchUniversityCount(array $relations = []): int;
+
 }

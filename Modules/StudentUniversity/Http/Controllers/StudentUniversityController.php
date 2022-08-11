@@ -20,23 +20,25 @@ class StudentUniversityController extends Controller
      *
      * @return JsonResponse
      */
-    public function index(): JsonResponse
+    public function index(): mixed
     {
-        return apiResponse(
-            $this->studentUniversityRepo
-                ->getAllStudentUniversity()
-                ->pluck('answer')
-                ->flatten()
-                ->map(function ($answer) {
-                    $newAnswers = Str::replace(', ', ',', $answer);
-                    $array = explode(',', $newAnswers);
-                    foreach ($array as $data) {
-                        return ['university' => Str::title(trim($data))];
-                    }
-                })
-                ->unique('university')
-                ->values()
-        );
+        $data['data'] = $this->studentUniversityRepo
+            ->getAllStudentUniversity()
+            ->pluck('answer')
+            ->flatten()
+            ->map(function ($answer) {
+                $newAnswers = Str::replace(', ', ',', $answer);
+                $array = explode(',', $newAnswers);
+                foreach ($array as $data) {
+                    return ['university' => Str::title(trim($data))];
+                }
+            })
+            ->unique('university')
+            ->values();
+        $data['meta'] = [
+            'total' => $this->studentUniversityRepo->searchUniversityCount()
+        ];
+        return response($data);
     }
 
     /**
