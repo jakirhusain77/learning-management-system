@@ -3,6 +3,7 @@
 namespace Modules\Course\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -28,14 +29,14 @@ class CourseRepository extends BaseRepository implements
      * @param array $columns
      * @param array $relations
      * @param int $count
-     * @return LengthAwarePaginator
+     * @return CursorPaginator
      */
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): LengthAwarePaginator {
-        return $this->searchQuery($relations)->paginate($count, $columns);
+    ): CursorPaginator {
+        return $this->searchQuery($relations)->cursorPaginate($count, $columns);
     }
 
     /**
@@ -96,7 +97,7 @@ class CourseRepository extends BaseRepository implements
             ->where('course_type', Course::SIMPLE_COURSE)
             ->withCount(['enrollments', 'assignments'])
             ->with($relations)
-            ->latest();
+            ->latest('id');
     }
 
     private function searchQueryBootcamp($relations)
