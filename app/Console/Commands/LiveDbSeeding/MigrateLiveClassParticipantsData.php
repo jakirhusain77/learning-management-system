@@ -56,12 +56,12 @@ class MigrateLiveClassParticipantsData extends Command
     public function handle()
     {
         // Class Participants Migrations
-        $this->classParticipants1To50000Migrations();
+        $this->classParticipantsMigrations();
 
         return 0;
     }
 
-    private function classParticipants1To50000Migrations(): void
+    private function classParticipantsMigrations(): void
     {
         $this->displayMemoryUses("Class Participant ");
         $this->alert('Class Participants Migrations Started ');

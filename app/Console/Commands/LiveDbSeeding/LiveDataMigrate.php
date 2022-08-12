@@ -409,7 +409,7 @@ class LiveDataMigrate extends Command
             'full_name' => $user->full_name,
             'email' => $user->email,
             'calendly_link' => $user->calendly_link == '' ? null : $user->calendly_link,
-            'country_id' => '91',
+            'country_id' => 91,
             'phone' => $user->phone,
             'status' => $this->checkUserStatus($user->status),
             'kanboard_id' => $user->kanboard_id,
@@ -963,19 +963,6 @@ class LiveDataMigrate extends Command
 
         foreach ($packages as $package) {
             try {
-                $dbUser = DB::connection('staging')
-                    ->table('tbl_users')
-                    ->where('id', '=', 1)
-                    ->first();
-
-                if ($dbUser) {
-                    $userFormNewDataBase = User::query()->find(
-                        1
-                    );
-                    if (!$userFormNewDataBase) {
-                        $this->createUser($dbUser);
-                    }
-                }
                 Package::query()->create([
                     'id' => $package->id,
                     'name' => $package->pkg_name,
@@ -1733,23 +1720,7 @@ class LiveDataMigrate extends Command
 
         foreach ($classes as $class) {
             try {
-                $dbUser = DB::connection('staging')->select(
-                    "select * from tbl_users where id = {$class->created_by} LIMIT 1"
-                );
-
-                if (count($dbUser) === 0) {
-                    continue;
-                }
-
-                $userFormNewDataBase = User::query()->find(
-                    $class->created_by
-                );
-
-                if (!$userFormNewDataBase) {
-                    $this->createUser($dbUser[0]);
-                }
-
-                Classes::query()->create([
+                Classes::query()->insert([
                     'id' => $class->id,
                     'class_name' => $class->className,
                     'duration' => $class->durations,
@@ -1825,23 +1796,7 @@ class LiveDataMigrate extends Command
 
         foreach ($experts as $expert) {
             try {
-                $dbClass = DB::connection('staging')
-                    ->table('tbl_classes')
-                    ->where('id', '=', $expert->class_id)->first();
-
-                if (!$dbClass) {
-                    continue;
-                }
-
-                $classFormNewDataBase = Classes::query()->find(
-                    $expert->class_id
-                );
-
-                if (!$classFormNewDataBase) {
-                    $this->findClassOrCreate($dbClass);
-                }
-
-                ClassExpert::query()->create([
+                ClassExpert::query()->insert([
                     'id' => $expert->id,
                     'class_id' => $expert->class_id,
                     'expert_name' => $expert->expert_name,
@@ -1984,7 +1939,7 @@ class LiveDataMigrate extends Command
 
         foreach ($reasons as $reason) {
             try {
-                ClassCSATFormReason::query()->create([
+                ClassCSATFormReason::query()->insert([
                     'id' => $reason->id,
                     'question' => $reason->question,
                     'parent_id' => $reason->parent_id,
