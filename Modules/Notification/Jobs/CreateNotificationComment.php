@@ -63,11 +63,12 @@ class CreateNotificationComment implements ShouldQueue
                 $notification_comment->save();
 
                 // send mail to the correspond users
-                $users = NotificationComment::where('notification_id', $this->result)->where('user_type', NotificationComment::USER_TYPE_2)->groupBy('created_by')->get();
+                // $users = NotificationComment::where('notification_id', $this->result)->where('user_type', NotificationComment::USER_TYPE_2)->groupBy('created_by')->get();
+                $users = NotificationUser::where('notification_id', $this->result)->get();
                 
                 if(count($users)>0){
                     foreach($users as $val){
-                        $email = Student::where('id', $val->created_by)->first();
+                        $email = Student::where('id', $val->user_id)->first();
                         $data['title'] = "New Comment Added";
                         $data['content'] = $this->data['comment'];
                         $data['user_name'] = $this->user->full_name;
