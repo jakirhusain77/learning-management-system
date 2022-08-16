@@ -45,7 +45,8 @@ class ResultController extends Controller
     {
         return ResultResource::collection(
             $this->resultRepo->allWithSearch(
-                relations: [
+                ['*'],
+                [
                     'student_assignment.assignment.topic',
                     // 'student_assignment.enrollment.batch',
                     'student_assignment.enrollment' => function($query){
@@ -54,10 +55,12 @@ class ResultController extends Controller
                             'number_of_exercises'
                         );
                     }
-                ]
+                ],
+                request()?->has('rows') ? request('rows') : 15
             )
         )->additional([
             'meta' => [
+                'total' => $this->resultRepo->allWithTotalSearch(),
                 'all_assignments' => $this->resultRepo->getPendinAssignmentcount(),
                 'submitted' => $this->resultRepo->allWithSearchSubmittedCount(),
                 'evaluated' => $this->resultRepo->allWithSearchEvaluatedCount(),

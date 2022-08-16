@@ -51,7 +51,8 @@ class StudentAssignmentController extends Controller
     {
         return StudentAssignmentResource::collection(
             $this->studentAssignmentRepo->allWithSearch(
-                relations: [
+                ['*'],
+                [
                     'enrollment' => function ($query) {
                         $query
                             ->select([
@@ -103,10 +104,12 @@ class StudentAssignmentController extends Controller
                     'updater' => function ($query) {
                         $query->select(['id', 'first_name', 'last_name']);
                     }
-                ]
+                ],
+                request()?->has('rows') ? request('rows') : 15
             )
         )->additional([
             'meta' => [
+                'total' => $this->studentAssignmentRepo->allWithSearchTotalCount(),
                 'submitted_assignment' => $this->studentAssignmentRepo->allWithSearchSubmittedCount(),
                 'created_assignment' => $this->studentAssignmentRepo->allWithSearchCreatedCount()
             ]
