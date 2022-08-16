@@ -219,7 +219,7 @@ class EnrollmentRepository extends BaseRepository implements
                 'studentAssignments as total_exercises',
                 'number_of_exercises'
             )
-            ->latest();
+            ->latest('id');
     }
 
     /**

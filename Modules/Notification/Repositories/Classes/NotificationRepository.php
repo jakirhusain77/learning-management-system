@@ -454,7 +454,7 @@ NotificationRepositoryInterface
                 ])
             )
             ->with($relations)
-            ->latest();
+            ->latest('id');
     }
 
     /**
