@@ -58,7 +58,12 @@ class StudentController extends Controller
         ])->validate();
 
         return StudentIndexResource::collection(
-            $this->studentRepo->allWithSearch($data['data'] ?? [])
+            $this->studentRepo->allWithSearch(
+                $data['data'] ?? [],
+                ['*'],
+                [],
+                request()?->has('rows') ? request('rows') : 15
+            )
         )->additional([
             'meta' => [
                 'active_student' => $this->studentRepo->allWithSearchActiveCount(
