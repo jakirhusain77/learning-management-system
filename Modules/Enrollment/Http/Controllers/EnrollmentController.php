@@ -45,16 +45,19 @@ class EnrollmentController extends Controller
     {
         return EnrollmentResource::collection(
             $this->enrollmentRepo->allWithSearch(
-                relations: [
+                ['*'],
+                [
                     'course',
                     'referencePackage',
                     'package',
                     'batch',
                     'student'
-                ]
+                ],
+                request()?->has('rows') ? request('rows') : 15
             )
         )->additional([
             'meta' => [
+                'total' => $this->enrollmentRepo->allWithTotalSearch(),
                 'active' => $this->enrollmentRepo->allWithActiveSearch(),
                 'deactive' => $this->enrollmentRepo->allWithDeactiveSearch()
             ]

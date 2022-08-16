@@ -4,6 +4,7 @@ namespace Modules\Enrollment\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
 use Carbon\Carbon;
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -28,14 +29,23 @@ class EnrollmentRepository extends BaseRepository implements
      * @param array|string[] $columns
      * @param array $relations
      * @param int $count
-     * @return LengthAwarePaginator
+     * @return CursorPaginator
      */
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): LengthAwarePaginator {
-        return $this->searchQuery($relations)->paginate($count, $columns);
+    ): CursorPaginator {
+        return $this->searchQuery($relations)->cursorPaginate($count, $columns);
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithTotalSearch(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)->count();
     }
 
     public function allWithActiveSearch(
