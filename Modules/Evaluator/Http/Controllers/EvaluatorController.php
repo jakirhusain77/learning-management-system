@@ -28,9 +28,11 @@ class EvaluatorController extends Controller
     {
         return EvaluatorResource::collection(
             $this->EvaluatorRepository->allWithSearch(
-                relations:[
+                ['*'],
+                [
                     'evaluator_results'
-                ]
+                ],
+                request()?->has('rows') ? request('rows') : 15
             )
         )->additional([
             'meta' => [
