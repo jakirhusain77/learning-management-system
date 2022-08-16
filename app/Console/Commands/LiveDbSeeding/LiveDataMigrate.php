@@ -712,7 +712,6 @@ class LiveDataMigrate extends Command
 
         $books = DB::connection('staging')
             ->table('tbl_bookMaster')
-            ->where('book_name', '!=', ' ')
             ->orderBy('id')
             ->cursor();
 
