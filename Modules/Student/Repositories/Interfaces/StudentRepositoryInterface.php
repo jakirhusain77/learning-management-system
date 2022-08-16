@@ -39,6 +39,16 @@ interface StudentRepositoryInterface
      * @param $data
      * @return mixed
      */
+    public function allWithSearchTotal(
+        $data,
+        array $relations = []
+    ): mixed;
+
+    /**
+     * @param array $relations
+     * @param $data
+     * @return mixed
+     */
     public function allWithSearchActiveCount(
         $data,
         array $relations = []

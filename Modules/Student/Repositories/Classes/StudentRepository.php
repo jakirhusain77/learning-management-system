@@ -537,6 +537,19 @@ class StudentRepository extends BaseRepository implements
      * @param $data
      * @return mixed
      */
+    public function allWithSearchTotal(
+        $data,
+        array $relations = []
+    ): mixed {
+        return $this->searchQuery($data, $relations)
+            ->count();
+    }
+
+    /**
+     * @param array $relations
+     * @param $data
+     * @return mixed
+     */
     public function allWithSearchActiveCount(
         $data,
         array $relations = []
