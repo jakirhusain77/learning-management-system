@@ -44,27 +44,6 @@ class EvaluatorRepository extends BaseRepository implements
         return $this->model
             ::query()
             ->when(
-                !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->Where(
-                            'full_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->OrWhere(
-                            'first_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->Where(
-                            'last_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
-                })
-            )
-            ->when(
                 !is_null(request('evaluator_id')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query->Where('id', request('evaluator_id'));
@@ -140,11 +119,32 @@ class EvaluatorRepository extends BaseRepository implements
                     request('status')
                 )
             )
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->Where(
+                            'full_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->OrWhere(
+                            'first_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->Where(
+                            'last_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
             ->with('roles')
             ->whereHas('roles', function ($q) {
                 $q->where('name', 'evaluator');
             })
-            ->latest();
+            ->latest('id');
     }
 
     private function formatDate($date)

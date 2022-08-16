@@ -2,6 +2,7 @@
 
 namespace Modules\Notification\Repositories\Interfaces;
 
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
@@ -11,13 +12,13 @@ interface NotificationRepositoryInterface
      * @param array|string[] $columns
      * @param array $relations
      * @param int $count
-     * @return LengthAwarePaginator
+     * @return CursorPaginator
      */
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): LengthAwarePaginator;
+    ): CursorPaginator;
 
     /**
      * @param array $columns

@@ -20,9 +20,11 @@ class NotificationController extends Controller
     {
         return NotificationResource::collection(
             $this->notificationRepo->allWithSearch(
-                relations: [
+                ['*'],
+                [
                     'category'
-                ]
+                ],
+                request()?->has('rows') ? request('rows') : 15
             )
         )->additional([
             'meta' => [

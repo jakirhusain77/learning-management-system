@@ -427,7 +427,7 @@ class StudentRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->where('status', 1)
             )
             ->with($relations)
-            ->latest();
+            ->latest('id');
     }
 
     /**
