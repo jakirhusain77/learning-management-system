@@ -2,6 +2,7 @@
 
 namespace Modules\ProjectManagement\Repositories\Interfaces;
 
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
 
@@ -11,13 +12,19 @@ interface ProjectRepositoryInterface
      * @param array $columns
      * @param array $relations
      * @param int $count
-     * @return LengthAwarePaginator
+     * @return CursorPaginator
      */
     public function allWithFilters(
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): LengthAwarePaginator;
+    ): CursorPaginator;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithFiltersTotal(array $relations = []): mixed;
 
     /**
      * @param $courseId

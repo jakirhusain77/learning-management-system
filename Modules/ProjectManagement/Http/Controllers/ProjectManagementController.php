@@ -43,9 +43,14 @@ class ProjectManagementController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return ProjectResource::collection(
-            $this->projectRepo->allWithFilters()
+            $this->projectRepo->allWithFilters(
+                ['*'],
+                [],
+                request()?->has('rows') ? request('rows') : 15
+            )
         )->additional([
             'meta' => [
+                'total' => $this->projectRepo->allWithFiltersTotal(),
                 'total_project' => $this->projectRepo->total_project(),
                 'total_associated_mentor' => $this->projectRepo->total_associated_mentor(),
                 'total_associated_enrollments' => $this->projectRepo->total_associated_enrollments()

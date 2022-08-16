@@ -3,6 +3,7 @@
 namespace Modules\ProjectManagement\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -29,14 +30,23 @@ class ProjectRepository extends BaseRepository implements
      * @param array $columns
      * @param array $relations
      * @param int $count
-     * @return LengthAwarePaginator
+     * @return CursorPaginator
      */
     public function allWithFilters(
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): LengthAwarePaginator {
-        return $this->searchQuery($relations)->paginate($count, $columns);
+    ): CursorPaginator {
+        return $this->searchQuery($relations)->cursorPaginate($count, $columns);
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithFiltersTotal(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)->count();
     }
 
     private function searchQuery($relations)
@@ -67,7 +77,7 @@ class ProjectRepository extends BaseRepository implements
             )
             ->where('status', Project::STATUS_ACTIVE)
             ->with($relations)
-            ->latest();
+            ->latest('id');
     }
 
     /**
