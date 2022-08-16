@@ -66,6 +66,9 @@ class StudentController extends Controller
             )
         )->additional([
             'meta' => [
+                'total' => count($this->studentRepo->allWithSearch(
+                    $data['data'] ?? []
+                )),
                 'active_student' => $this->studentRepo->allWithSearchActiveCount(
                     $data['data'] ?? []
                 ),
