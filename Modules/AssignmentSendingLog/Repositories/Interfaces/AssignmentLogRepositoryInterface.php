@@ -2,6 +2,7 @@
 
 namespace Modules\AssignmentSendingLog\Repositories\Interfaces;
 
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 interface AssignmentLogRepositoryInterface
@@ -10,13 +11,13 @@ interface AssignmentLogRepositoryInterface
      * @param array|string[] $columns
      * @param array $relations
      * @param int $count
-     * @return LengthAwarePaginator
+     * @return CursorPaginator
      */
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): LengthAwarePaginator;
+    ): CursorPaginator;
 
     /**
      * @param array $relations

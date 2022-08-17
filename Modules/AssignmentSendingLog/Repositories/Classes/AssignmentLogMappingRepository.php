@@ -3,6 +3,7 @@
 namespace Modules\AssignmentSendingLog\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\AssignmentSendingLog\Entities\AssignmentLogMapping;
@@ -25,16 +26,26 @@ AssignmentLogMappingRepositoryInterface
      * @param array $relations
      * @param int $count
      * @param int $assignment_log_id
-     * @return LengthAwarePaginator
+     * @return CursorPaginator
      */
     public function getStudentList(
         $assignment_log_id,
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): LengthAwarePaginator {
-        return $this->searchQueryNew($relations,$assignment_log_id)->paginate($count, $columns);
+    ): CursorPaginator {
+        return $this->searchQueryNew($relations,$assignment_log_id)->cursorPaginate($count, $columns);
 
+    }
+
+    /**
+     * @param int $assignment_log_id
+     * @param array $relations
+     * @return mixed
+     */
+    public function getStudentListTotal($assignment_log_id, array $relations = []): mixed
+    {
+        return $this->searchQueryNew($relations,$assignment_log_id)->count();
     }
 
 

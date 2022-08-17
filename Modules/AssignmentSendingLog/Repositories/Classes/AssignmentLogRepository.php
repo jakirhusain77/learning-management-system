@@ -4,6 +4,7 @@ namespace Modules\AssignmentSendingLog\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\AssignmentSendingLog\Entities\AssignmentLog;
 use Modules\AssignmentSendingLog\Repositories\Interfaces\AssignmentLogRepositoryInterface;
@@ -25,14 +26,14 @@ AssignmentLogRepositoryInterface
      * @param array|string[] $columns
      * @param array $relations
      * @param int $count
-     * @return LengthAwarePaginator
+     * @return CursorPaginator
      */
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): LengthAwarePaginator {
-        return $this->searchQuery($relations)->paginate($count, $columns);
+    ): CursorPaginator {
+        return $this->searchQuery($relations)->cursorPaginate($count, $columns);
     }
 
     
@@ -56,7 +57,7 @@ AssignmentLogRepositoryInterface
                 })
             )
             ->with($relations)
-            ->latest();
+            ->latest('id');
     }
 
     /**
