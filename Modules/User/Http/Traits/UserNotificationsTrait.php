@@ -3,21 +3,23 @@
 namespace Modules\User\Http\Traits;
 
 use App\Models\User;
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
 
 trait UserNotificationsTrait
 {
     /**
-     * @return LengthAwarePaginator
+     * @return CursorPaginator
      */
-    public function notifications(): LengthAwarePaginator
+    public function notifications(): CursorPaginator
     {
+        $rows = request()?->has('rows') ? request('rows') : 15;
         return auth()->user()?->notifications()
             ->when(!is_null(request('search')), function ($query) {
                 $query->where('data', 'LIKE', '%' . request('search') . '%');
             })
-            ->paginate(15);
+            ->cursorPaginate($rows);
     }
 
     /**
