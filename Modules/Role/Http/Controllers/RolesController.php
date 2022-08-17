@@ -37,9 +37,14 @@ class RolesController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return RoleCollectionResource::collection(
-            $this->roleRepository->allWithSearch()
+            $this->roleRepository->allWithSearch(
+                ['*'],
+                [],
+                request()?->has('rows') ? request('rows') : 15
+            )
         )->additional([
             'meta' => [
+                'total' => $this->roleRepository->allWithSearchTotal(),
                 'active_role' => $this->roleRepository->activeRole(),
                 'deactive_role' => $this->roleRepository->deactiveRole()
             ]
