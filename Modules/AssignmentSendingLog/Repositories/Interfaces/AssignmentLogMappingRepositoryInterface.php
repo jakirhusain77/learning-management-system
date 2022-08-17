@@ -2,6 +2,7 @@
 
 namespace Modules\AssignmentSendingLog\Repositories\Interfaces;
 
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 interface AssignmentLogMappingRepositoryInterface
@@ -11,14 +12,21 @@ interface AssignmentLogMappingRepositoryInterface
      * @param array $relations
      * @param int $count
      * @param int $assignment_log_id
-     * @return LengthAwarePaginator
+     * @return CursorPaginator
      */
     public function getStudentList(
         $assignment_log_id,
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): LengthAwarePaginator;
+    ): CursorPaginator;
+
+    /**
+     * @param int $assignment_log_id
+     * @param array $relations
+     * @return mixed
+     */
+    public function getStudentListTotal($assignment_log_id, array $relations = []): mixed;
 
      /** 
      * @param array|string[] $columns
