@@ -325,7 +325,6 @@ class MigrateLiveEnrollmentsData extends Command
                                 if ($resultScores->count() > 0) {
                                     foreach ($resultScores as $score) {
                                         ResultExerciseScore::query()->insert([
-                                            'id' => $score->id,
                                             'result_id' => $score->result_id,
                                             'serial_number' => $score->sl_no,
                                             'full_marks' => $score->full_marks,
@@ -348,7 +347,9 @@ class MigrateLiveEnrollmentsData extends Command
                                                 [
                                                     'result_id' => $result->id,
                                                     'serial_number' => $x,
-                                                    'full_marks' => 10
+                                                    'full_marks' => 10,
+                                                    'created_at' => now(),
+                                                    'updated_at' => now()
                                                 ]
                                             );
                                         } catch (QueryException $e) {
