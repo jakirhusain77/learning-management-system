@@ -2,6 +2,7 @@
 
 namespace Modules\Class\Repositories\Interfaces;
 
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Collection;
@@ -13,13 +14,27 @@ interface ClassRepositoryInterface
      * @param array|string[] $columns
      * @param array $relations
      * @param int $count
-     * @return LengthAwarePaginator
+     * @return CursorPaginator
      */
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): LengthAwarePaginator;
+    ): CursorPaginator;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchTotal(array $relations = []): mixed;
+
+    /**
+     * @param $class_id
+     * @param $date
+     * @param array $relations
+     * @return mixed
+     */
+    public function allClassDetailsWithSearchTotal($class_id, $date, array $relations = []): mixed;
 
     
     /**
@@ -38,7 +53,7 @@ interface ClassRepositoryInterface
      * @param array|string[] $columns
      * @param array $relations
      * @param int $count
-     * @return LengthAwarePaginator
+     * @return CursorPaginator
      */
     public function allClassDetailsWithSearch(
         $class_id,
@@ -46,7 +61,7 @@ interface ClassRepositoryInterface
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): LengthAwarePaginator;
+    ): CursorPaginator;
 
     /**
     * @param $class_id 

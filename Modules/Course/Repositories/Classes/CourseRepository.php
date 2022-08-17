@@ -36,7 +36,7 @@ class CourseRepository extends BaseRepository implements
         array $relations = [],
         int $count = 15
     ): CursorPaginator {
-        return $this->searchQuery($relations)->cursorPaginate($count, $columns); 
+        return $this->searchQuery($relations)->cursorPaginate($count, $columns);
     }
 
     /**

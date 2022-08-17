@@ -28,6 +28,15 @@ trait AssignmentSendingLogTrait
      */
     public function getStudentList($id): AnonymousResourceCollection
     {
-        return AssignmentLogMappingListResources::collection($this->assignmentLogMappingRepo->getStudentList($id));
+        return AssignmentLogMappingListResources::collection($this->assignmentLogMappingRepo->getStudentList(
+            $id,
+            ['*'],
+            [],
+            request()?->has('rows') ? request('rows') : 15
+        ))->additional([
+            'meta' => [
+                'total' => $this->assignmentLogMappingRepo->getStudentListTotal($id)
+            ]
+        ]);
     }
 }
