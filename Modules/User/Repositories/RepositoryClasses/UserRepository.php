@@ -4,6 +4,7 @@ namespace Modules\User\Repositories\RepositoryClasses;
 
 use App\Models\User;
 use App\Repositories\RepositoryClasses\BaseRepository;
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -25,13 +26,13 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
      * @param array|string[] $columns
      * @param array $relations
      * @param int $count
-     * @return LengthAwarePaginator
+     * @return CursorPaginator
      */
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): LengthAwarePaginator {
+    ): CursorPaginator {
         return $this->model
             ::query()
             ->with(['roles'])
@@ -90,8 +91,75 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
                     )
                 )
             )
-            ->latest()
-            ->paginate($count, $columns);
+            ->latest('id')
+            ->cursorPaginate($count, $columns);
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchTotal(array $relations = []): mixed
+    {
+        return $this->model
+            ::query()
+            ->with(['roles'])
+            // ->where('status', '!=', User::USER_DISABLED)
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function (
+                    Builder $query
+                ) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'email',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'title',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'first_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'last_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'full_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->when(
+                !is_null(request('status')),
+                fn(Builder $builder) => $builder->where(
+                    'status',
+                    request('status')
+                )
+            )
+            ->when(
+                !is_null(request('job_role')),
+                fn(Builder $builder) => $builder->whereRelation(
+                    'job_roles',
+                    fn(Builder $builder) => $builder->whereRelation(
+                        'job_role',
+                        fn(Builder $builder) => $builder->whereIn(
+                            'title',
+                            request('job_role')
+                        )
+                    )
+                )
+            )
+            ->count();
     }
 
     /**
