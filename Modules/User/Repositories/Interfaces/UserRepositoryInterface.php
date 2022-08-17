@@ -21,6 +21,12 @@ interface UserRepositoryInterface
     ): CursorPaginator;
 
     /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchTotal(array $relations = []): mixed;
+
+    /**
      * @param $id
      * @return int|bool
      */
