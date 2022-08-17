@@ -52,10 +52,13 @@ trait EnrollmentCSVReportTrait
     {
         return EnrollmentCSVReportResource::collection(
             $this->enrollmentRepo->allWithSearch(
-                relations: ['user']
+                ['*'],
+                ['user'],
+                request()?->has('rows') ? request('rows') : 15
             )
         )->additional([
             'meta' => [
+                'total' => $this->enrollmentRepo->allWithTotalSearch(),
                 'total_completed' => 0,// $this->courseRepo->total_course(),
                 'total_mcq_confirmation' => 0,// $this->courseRepo->total_active(),
                 'total_certified' => 0,// $this->courseRepo->total_deactive(),
