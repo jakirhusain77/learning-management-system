@@ -252,7 +252,7 @@ class ClassRepository extends BaseRepository implements
      * @param array|string[] $columns
      * @param array $relations
      * @param int $count
-     * @return LengthAwarePaginator
+     * @return CursorPaginator
      */
     public function allClassDetailsWithSearch(
         $class_id,
@@ -260,9 +260,20 @@ class ClassRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): LengthAwarePaginator
+    ): CursorPaginator
     {
-        return $this->searchQueryClassdetails($relations, $class_id, $date)->paginate($count, $columns);
+        return $this->searchQueryClassdetails($relations, $class_id, $date)->cursorPaginate($count, $columns);
+    }
+
+    /**
+     * @param $class_id
+     * @param $date
+     * @param array $relations
+     * @return mixed
+     */
+    public function allClassDetailsWithSearchTotal($class_id, $date, array $relations = []): mixed
+    {
+        return $this->searchQueryClassdetails($relations, $class_id, $date)->count();
     }
 
     /**

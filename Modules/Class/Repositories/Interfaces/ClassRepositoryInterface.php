@@ -28,6 +28,14 @@ interface ClassRepositoryInterface
      */
     public function allWithSearchTotal(array $relations = []): mixed;
 
+    /**
+     * @param $class_id
+     * @param $date
+     * @param array $relations
+     * @return mixed
+     */
+    public function allClassDetailsWithSearchTotal($class_id, $date, array $relations = []): mixed;
+
     
     /**
     * @param array|string[] $columns
@@ -45,7 +53,7 @@ interface ClassRepositoryInterface
      * @param array|string[] $columns
      * @param array $relations
      * @param int $count
-     * @return LengthAwarePaginator
+     * @return CursorPaginator
      */
     public function allClassDetailsWithSearch(
         $class_id,
@@ -53,7 +61,7 @@ interface ClassRepositoryInterface
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): LengthAwarePaginator;
+    ): CursorPaginator;
 
     /**
     * @param $class_id 

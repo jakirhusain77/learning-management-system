@@ -864,8 +864,15 @@ class ClassController extends Controller
         $occurrenceData = $class->classOccurranceDate()->get()->toArray();
 
 
-        return ClassParticipantsResource::collection($this->classRepo->allClassDetailsWithSearch($class->id,$occurrenceData[0]['class_start']))->additional([
+        return ClassParticipantsResource::collection($this->classRepo->allClassDetailsWithSearch(
+            $class->id,
+            $occurrenceData[0]['class_start'],
+            ['*'],
+            [],
+            request()?->has('rows') ? request('rows') : 15
+        ))->additional([
             "meta" => [
+                'total' => $this->classRepo->allClassDetailsWithSearchTotal($class->id, $occurrenceData[0]['class_start']),
                 'class_details' => ClassResource::make($class),
                 'attended' => ClassParticipants::query()
                             ->where('class_id',$class->id)
