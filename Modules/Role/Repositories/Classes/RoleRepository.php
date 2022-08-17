@@ -77,7 +77,7 @@ class RoleRepository extends BaseRepository implements RoleRepositoryInterface
                 )
             )
             ->with($relations)
-            ->latest();
+            ->latest('id');
     }
 
     /**

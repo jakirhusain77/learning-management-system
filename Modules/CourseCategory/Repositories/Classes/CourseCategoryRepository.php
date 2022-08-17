@@ -59,7 +59,7 @@ class CourseCategoryRepository extends BaseRepository implements
                 )
             )
             ->with($relations)
-            ->latest();
+            ->latest('id');
     }
 
     /**
