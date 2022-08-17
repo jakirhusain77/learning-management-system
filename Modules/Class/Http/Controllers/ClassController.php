@@ -41,12 +41,15 @@ class ClassController extends Controller
     public function index(): mixed
     {
         return ClassOccurranceDateResource::collection($this->classRepo->allWithSearch(
-            relations: [
+            ['*'],
+            [
                 'classes'
-            ]
+            ],
+            request()?->has('rows') ? request('rows') : 15
         ))
             ->additional([
                     'meta' => [
+                        'total' => $this->classRepo->allWithSearchTotal(),
                         'cancel_class' => $this->classRepo->getCancelledClass(),
                         'upcoming_class' => $this->classRepo->getUpcomingClass(),
                         'completed_class' => $this->classRepo->getCompletedClass(),
