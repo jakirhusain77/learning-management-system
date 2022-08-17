@@ -3,6 +3,7 @@
 namespace Modules\Class\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -64,15 +65,24 @@ class ClassRepository extends BaseRepository implements
      * @param array|string[] $columns
      * @param array $relations
      * @param int $count
-     * @return LengthAwarePaginator
+     * @return CursorPaginator
      */
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
         int   $count = 15
-    ): LengthAwarePaginator
+    ): CursorPaginator
     {
-        return $this->searchQuery($relations)->paginate($count, $columns);
+        return $this->searchQuery($relations)->cursorPaginate($count, $columns);
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchTotal(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)->count();
     }
 
     /**
@@ -242,7 +252,7 @@ class ClassRepository extends BaseRepository implements
      * @param array|string[] $columns
      * @param array $relations
      * @param int $count
-     * @return LengthAwarePaginator
+     * @return CursorPaginator
      */
     public function allClassDetailsWithSearch(
         $class_id,
@@ -250,9 +260,20 @@ class ClassRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): LengthAwarePaginator
+    ): CursorPaginator
     {
-        return $this->searchQueryClassdetails($relations, $class_id, $date)->paginate($count, $columns);
+        return $this->searchQueryClassdetails($relations, $class_id, $date)->cursorPaginate($count, $columns);
+    }
+
+    /**
+     * @param $class_id
+     * @param $date
+     * @param array $relations
+     * @return mixed
+     */
+    public function allClassDetailsWithSearchTotal($class_id, $date, array $relations = []): mixed
+    {
+        return $this->searchQueryClassdetails($relations, $class_id, $date)->count();
     }
 
     /**
