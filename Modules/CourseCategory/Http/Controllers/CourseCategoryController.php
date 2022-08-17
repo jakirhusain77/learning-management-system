@@ -36,9 +36,14 @@ class CourseCategoryController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return CourseCategoryResponse::collection(
-            $this->courseCategoryRepo->allWithSearch(relations: ['courses'])
+            $this->courseCategoryRepo->allWithSearch(
+                ['*'],
+                ['courses'],
+                request()?->has('rows') ? request('rows') : 15
+            )
         )->additional([
             'meta' => [
+                'total' => $this->courseCategoryRepo->total_course_category(),
                 'total_course_category' => $this->courseCategoryRepo->total_course_category(),
                 'total_active_course_category' => $this->courseCategoryRepo->total_active_course_category(),
                 'total_deactive_course_category' => $this->courseCategoryRepo->total_deactive_course_category()
