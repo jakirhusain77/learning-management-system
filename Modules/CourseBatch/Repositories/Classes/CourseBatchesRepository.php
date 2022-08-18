@@ -3,6 +3,7 @@
 namespace Modules\CourseBatch\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -26,14 +27,14 @@ class CourseBatchesRepository extends BaseRepository implements
      * @param array|string[] $columns
      * @param array $relations
      * @param int $count
-     * @return LengthAwarePaginator
+     * @return CursorPaginator
      */
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): LengthAwarePaginator {
-        return $this->searchQuery($relations)->paginate($count, $columns);
+    ): CursorPaginator {
+        return $this->searchQuery($relations)->cursorPaginate($count, $columns);
     }
 
     private function searchQuery($relations)
@@ -61,7 +62,7 @@ class CourseBatchesRepository extends BaseRepository implements
                 )
             )
             ->with($relations)
-            ->latest();
+            ->latest('id');
     }
 
     /**

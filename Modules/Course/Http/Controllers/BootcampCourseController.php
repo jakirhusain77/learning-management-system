@@ -35,7 +35,8 @@ class BootcampCourseController extends Controller
             $this->courseRepo->bootcampCourse()
         )->additional([
             'meta' => [
-                'total_assignment' => $this->courseRepo->total_course_bootcamp(),
+                'total'             => $this->courseRepo->total_course_bootcamp(),
+                'total_assignment'  => $this->courseRepo->total_course_bootcamp(),
             ]
         ]);
     }

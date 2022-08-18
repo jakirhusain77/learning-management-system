@@ -23,15 +23,21 @@ class EvaluatorCSATController extends Controller
     {
         return EvaluatorCSATFormResource::collection(
             $this->EvaluatorCSATFormRepository->allWithSearch(
-                relations: [
+                ['*'],
+                [
                     'result.student_assignment.enrollment.batch',
                     'result.student_assignment.enrollment.course',
                     'result.student_assignment.enrollment.package',
                     'student',
                     'evaluator'
-                ]
+                ],
+                request()?->has('rows') ? request('rows') : 15
             )
-        );
+        )->additional([
+            'meta' => [
+                'total' => $this->EvaluatorCSATFormRepository->allWithSearchTotal()
+            ]
+        ]);
     }
 
      /**
