@@ -35,13 +35,16 @@ class PackageController extends Controller
     {
         return PackageResource::collection(
             $this->packageRepo->allWithSearch(
+                columns: ['*'],
                 relations: [
                     'courses',
                     'enrollments'
-                ]
+                ],
+                count: request()?->has('rows') ? request('rows') : 15
             )
         )->additional([
             'meta' => [
+                'total' => $this->packageRepo->total_package(),
                 'total_package' => $this->packageRepo->total_package()
             ]
         ]);

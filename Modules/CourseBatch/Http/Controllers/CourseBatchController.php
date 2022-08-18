@@ -29,12 +29,15 @@ class CourseBatchController extends Controller
     {
         return CourseBatchResource::collection(
             $this->courseBatchesRepo->allWithSearch(
+                columns: ['*'],
                 relations: [
                     'enrollments'
-                ]
+                ],
+                count: request()?->has('rows') ? request('rows') : 15
             )
         )->additional([
             'meta' => [
+                'total' => $this->courseBatchesRepo->total_course_batch(),
                 'total_batch' => $this->courseBatchesRepo->total_course_batch(),
                 'total_active_batch' => $this->courseBatchesRepo->total_active_course_batch(),
                 'total_deactive_batch' => $this->courseBatchesRepo->total_deactive_course_batch()
