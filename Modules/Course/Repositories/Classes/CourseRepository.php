@@ -43,14 +43,14 @@ class CourseRepository extends BaseRepository implements
      * @param array $columns
      * @param array $relations
      * @param int $count
-     * @return LengthAwarePaginator
+     * @return CursorPaginator
      */
     public function bootcampCourse(
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): LengthAwarePaginator {
-        return $this->searchQueryBootcamp($relations)->paginate(
+    ): CursorPaginator {
+        return $this->searchQueryBootcamp($relations)->cursorPaginate(
             $count,
             $columns
         );
@@ -141,7 +141,7 @@ class CourseRepository extends BaseRepository implements
             ->where('course_type', Course::BOOTCAMP_COURSE)
             ->withCount(['enrollments', 'assignments'])
             ->with($relations)
-            ->latest();
+            ->latest('id');
     }
 
     /**
