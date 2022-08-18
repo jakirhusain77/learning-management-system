@@ -42,7 +42,7 @@ class StudentExportWithEnrollmentForm implements
 
     public function headings(): array
     {
-        $questions = EnrollmentQuestion::orderBy('id')->get();
+        $questions = EnrollmentQuestion::all();
         $headingsArray = [
             'Student Id',
             'Name',
@@ -79,6 +79,8 @@ class StudentExportWithEnrollmentForm implements
         }
         $Batches = implode(',', $batchArr);
 
+        $enrollment_form_filled = $student->enrollmentQuestionAnswers;
+
         $answerArray = [
             $student->id,
             $student->full_name,
@@ -89,21 +91,22 @@ class StudentExportWithEnrollmentForm implements
             // $student->status,
             $Courses,
             $Batches,
-            'Y'
+            count($enrollment_form_filled) > 0 ? 'Y' : 'N'
         ];
-        // $answerArray = [];
 
         $questions = EnrollmentQuestion::all();
         $enrollment_form_data = $student->enrollmentQuestionAnswers;
         foreach($questions as $value){
+            // array_push($answerArray, $enrollment_form_data[0]->answer);
+            $answer = [];
             foreach($enrollment_form_data as $enrollment_value){
-                if($value->id == $enrollment_value->question_id){
-                    array_push($answerArray, implode(",", $enrollment_value->answer));
+                if($value->id === $enrollment_value->question_id){
+                    $answer = implode(",", $enrollment_value->answer);
                 }
             }
+            array_push($answerArray, $answer);
         }
 
         return $answerArray;
-        // return [];
     }
 }
