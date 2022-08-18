@@ -89,21 +89,21 @@ class StudentExportWithEnrollmentForm implements
             // $student->status,
             $Courses,
             $Batches,
-            // 'N'
+            'Y'
         ];
+        // $answerArray = [];
 
-        $questions = EnrollmentQuestion::orderBy('id')->get();
+        $questions = EnrollmentQuestion::all();
         $enrollment_form_data = $student->enrollmentQuestionAnswers;
         foreach($questions as $value){
             foreach($enrollment_form_data as $enrollment_value){
                 if($value->id == $enrollment_value->question_id){
-                    array_push($answerArray, $enrollment_value->answer);
-                } else{
-                    array_push($answerArray, null);
+                    array_push($answerArray, implode(",", $enrollment_value->answer));
                 }
             }
         }
 
         return $answerArray;
+        // return [];
     }
 }

@@ -627,7 +627,11 @@ trait StudentTrait
             'data.*.options' => ['required_with:data', 'array'],
             'data.*.options.*' => ['required_with:data', 'string']
         ])->validate();
-
+        // return $this->excel->download(
+        //     new StudentExportWithEnrollmentForm($this->studentRepo, $request),
+        //     'Student.csv',
+        //     Excel::CSV
+        // );
         $filename =
             'enrollment-form-' . time() . request()?->user()->id . '.csv';
         
