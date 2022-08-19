@@ -343,7 +343,7 @@ class CourseCategoryController extends Controller
                     }
                 ])
                 ->paginate(
-                    !is_null(request('rows')) ? (int) request('rows') : 10,
+                    !is_null(request('rows')) ? (int) request('rows') : 15,
                     ['id', 'course_name']
                 )
         );
