@@ -34,9 +34,57 @@ class CourseRepository extends BaseRepository implements
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int $count = 15
-    ): CursorPaginator {
+        int   $count = 15
+    ): CursorPaginator
+    {
         return $this->searchQuery($relations)->cursorPaginate($count, $columns);
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQuery($relations)->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQuery($relations)
+            ->where('id', '>=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQuery($relations)
+            ->where('id', '<=', $id)
+            ->count($columns);
     }
 
     /**
@@ -48,8 +96,9 @@ class CourseRepository extends BaseRepository implements
     public function bootcampCourse(
         array $columns = ['*'],
         array $relations = [],
-        int $count = 15
-    ): CursorPaginator {
+        int   $count = 15
+    ): CursorPaginator
+    {
         return $this->searchQueryBootcamp($relations)->cursorPaginate(
             $count,
             $columns
@@ -150,7 +199,8 @@ class CourseRepository extends BaseRepository implements
      */
     public function searchCourses(
         array $columns = ['id', 'course_name']
-    ): Collection {
+    ): Collection
+    {
         $offset = request('offset') ?? 0;
         $limit = request('limit') ?? 10;
         return $this->model
@@ -201,7 +251,8 @@ class CourseRepository extends BaseRepository implements
      */
     public function searchCoursesWithArray(
         array $columns = ['id', 'course_name']
-    ): Collection {
+    ): Collection
+    {
         return $this->model
             ::query()
             ->when(
@@ -222,7 +273,8 @@ class CourseRepository extends BaseRepository implements
     public function updateTheCourseCategoriesToNew(
         int $currentId,
         int $newId
-    ): int {
+    ): int
+    {
         return $this->model
             ::query()
             ->where('course_category_id', $currentId)
@@ -235,7 +287,8 @@ class CourseRepository extends BaseRepository implements
      */
     public function coursesWithAssignmentCount(
         int $count = 15
-    ): LengthAwarePaginator {
+    ): LengthAwarePaginator
+    {
         return $this->model
             ::query()
             ->when(
