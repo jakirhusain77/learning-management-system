@@ -4,6 +4,7 @@ namespace Modules\Assignment\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
@@ -26,13 +27,22 @@ class AssignmentRepository extends BaseRepository implements
     /**
      * @param array $columns
      * @param int $count
-     * @return LengthAwarePaginator
+     * @return CursorPaginator
      */
     public function allWithSearch(
         array $columns = ['*'],
         int $count = 15
-    ): LengthAwarePaginator {
-        return $this->searchQuery()->paginate($count, $columns);
+    ): CursorPaginator {
+        return $this->searchQuery()->cursorPaginate($count, $columns);
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchTotal(array $relations = []): mixed
+    {
+        return $this->searchQuery()->count();
     }
 
     private function searchQuery()
@@ -57,7 +67,7 @@ class AssignmentRepository extends BaseRepository implements
             )
             ->where('course_id', request('course_id'))
             ->groupBy('topic_id')
-            ->latest();
+            ->latest('id');
     }
 
     /**

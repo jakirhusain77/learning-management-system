@@ -2,6 +2,7 @@
 
 namespace Modules\CourseFaq\Repositories\Interfaces;
 
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 interface CourseFaqRepositoryInterface
@@ -22,11 +23,17 @@ interface CourseFaqRepositoryInterface
      * @param array $columns
      * @param int $count
      * @param int $courseId
-     * @return LengthAwarePaginator
+     * @return CursorPaginator
      */
     public function searchSpecificCourseFaqs(
         int $courseId,
         array $columns = ['*'],
         int $count = 15
-    ): LengthAwarePaginator;
+    ): CursorPaginator;
+
+    /**
+     * @param int $courseId
+     * @return mixed
+     */
+    public function searchSpecificCourseFaqsTotal(int $courseId): mixed;
 }

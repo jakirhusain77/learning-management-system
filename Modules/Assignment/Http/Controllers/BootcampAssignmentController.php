@@ -21,9 +21,20 @@ class BootcampAssignmentController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
         return AssignmentResource::collection(
-            $this->assignmentRepo->allWithSearch()
-        );
+            $this->assignmentRepo->allWithSearch(
+                ['*'],
+                $rows
+            )
+        )->additional([
+            'meta' => [
+                'total' => $this->assignmentRepo->allWithSearchTotal()
+            ]
+        ]);
     }
 
     /**

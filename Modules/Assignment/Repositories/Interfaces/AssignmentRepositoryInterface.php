@@ -2,6 +2,7 @@
 
 namespace Modules\Assignment\Repositories\Interfaces;
 
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 interface AssignmentRepositoryInterface
@@ -9,12 +10,18 @@ interface AssignmentRepositoryInterface
     /**
      * @param array $columns
      * @param int $count
-     * @return LengthAwarePaginator
+     * @return CursorPaginator
      */
     public function allWithSearch(
         array $columns = ['*'],
         int $count = 15
-    ): LengthAwarePaginator;
+    ): CursorPaginator;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchTotal(array $relations = []): mixed;
 
     /**
      * @param array $ids
