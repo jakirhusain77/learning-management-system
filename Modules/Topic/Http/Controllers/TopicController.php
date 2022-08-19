@@ -25,10 +25,19 @@ class TopicController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
         return TopicResource::collection(
-            $this->topicRepo->allWithSearch()
+            $this->topicRepo->allWithSearch(
+                columns: ['*'],
+                relations: [],
+                count: $rows
+            )
         )->additional([
             'meta' => [
+                'total' => $this->topicRepo->total_topic(),
                 'total_topic' => $this->topicRepo->total_topic()
             ]
         ]);

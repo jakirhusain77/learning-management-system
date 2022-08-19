@@ -256,6 +256,92 @@ class CourseCategoryController extends Controller
      */
     public function coursesPerformance(CourseCategory $category)
     {
+        $total = $category
+                ->courses()
+                ->select(['id', 'course_name'])
+                ->when(
+                    !is_null(request('search')),
+                    fn(Builder $builder) => $builder->where(
+                        'course_name',
+                        'LIKE',
+                        request('search') . '%'
+                    )
+                )
+                ->with([
+                    'enrollments' => function ($query) {
+                        $query
+                            ->select(['package_id', 'batch_id', 'course_id'])
+                            ->withCount([
+                                'studentAssignments',
+                                'studentAssignments as submitted_assignments_count' => function (
+                                    $query
+                                ) {
+                                    $query
+                                        ->where(
+                                            'student_assignments.status',
+                                            '=',
+                                            StudentAssignment::STATUS_SUBMITTED
+                                        )
+                                        ->orWhere(
+                                            'student_assignments.status',
+                                            '=',
+                                            StudentAssignment::STATUS_EVALUATED
+                                        );
+                                },
+                                'studentAssignments as un_submitted_assignments_count' => function (
+                                    $query
+                                ) {
+                                    $query->where(
+                                        'student_assignments.status',
+                                        '=',
+                                        StudentAssignment::STATUS_ACTIVE
+                                    );
+                                }
+                            ]);
+                    }
+                ])
+                ->withCount([
+                    'enrollments',
+                    'student_assignments',
+                    'student_assignments as submitted_student_assignments' => function (
+                        Builder $query
+                    ) {
+                        $query
+                            ->where(
+                                'student_assignments.status',
+                                '=',
+                                StudentAssignment::STATUS_SUBMITTED
+                            )
+                            ->orWhere(
+                                'student_assignments.status',
+                                '=',
+                                StudentAssignment::STATUS_EVALUATED
+                            );
+                    },
+                    'enrollments as number_of_students_submitted_assignments' => function (
+                        Builder $query
+                    ) {
+                        $query
+                            ->whereRelation(
+                                'studentAssignments',
+                                'status',
+                                '=',
+                                StudentAssignment::STATUS_SUBMITTED
+                            )
+                            ->orWhereRelation(
+                                'studentAssignments',
+                                'status',
+                                '=',
+                                StudentAssignment::STATUS_EVALUATED
+                            );
+                    },
+                    'enrollments as number_of_students_who_have_student_assignments' => function (
+                        Builder $query
+                    ) {
+                        $query->whereHas('studentAssignments');
+                    }
+                ])
+                ->count();
         return CategoriesCoursesResource::collection(
             $category
                 ->courses()
@@ -342,11 +428,15 @@ class CourseCategoryController extends Controller
                         $query->whereHas('studentAssignments');
                     }
                 ])
-                ->paginate(
-                    !is_null(request('rows')) ? (int) request('rows') : 10,
+                ->cursorPaginate(
+                    !is_null(request('rows')) ? (int) request('rows') : 15,
                     ['id', 'course_name']
                 )
-        );
+        )->additional([
+            'meta' => [
+                'total' => $total
+            ]
+        ]);
     }
 
     /**
