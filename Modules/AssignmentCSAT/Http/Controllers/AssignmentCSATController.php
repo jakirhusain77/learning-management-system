@@ -20,7 +20,21 @@ class AssignmentCSATController extends Controller
      */
     public function index():AnonymousResourceCollection
     {
-        return AssignmentCSATFormResources::collection($this->assignmentCSATFormRepo->allWithSearch());
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+        return AssignmentCSATFormResources::collection(
+            $this->assignmentCSATFormRepo->allWithSearch(
+                columns: ['*'],
+                relations: [],
+                count: $rows
+            )
+        )->additional([
+            'meta' => [
+                'total' => $this->assignmentCSATFormRepo->allWithSearchTotal()
+            ]
+        ]);
     }
 
 

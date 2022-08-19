@@ -3,6 +3,7 @@
 namespace Modules\Topic\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
@@ -25,13 +26,13 @@ class TopicRepository extends BaseRepository implements TopicRepositoryInterface
      * @param array $columns
      * @param array $relations
      * @param int $count
-     * @return LengthAwarePaginator
+     * @return CursorPaginator
      */
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): LengthAwarePaginator {
+    ): CursorPaginator {
         return $this->model
             ->query()
             ->when(
@@ -43,8 +44,8 @@ class TopicRepository extends BaseRepository implements TopicRepositoryInterface
                 )
             )
             ->with($relations)
-            ->latest()
-            ->paginate($count, $columns);
+            ->latest('id')
+            ->cursorPaginate($count, $columns);
     }
 
     /**
