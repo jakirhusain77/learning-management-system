@@ -79,9 +79,19 @@ trait CourseTrait
      */
     public function courseIndexForAssignmentLibrary(): AnonymousResourceCollection
     {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
         return courseIndexForAssignmentLibraryResource::collection(
-            $this->courseRepo->coursesWithAssignmentCount()
-        );
+            $this->courseRepo->coursesWithAssignmentCount(
+                $rows
+            )
+        )->additional([
+            'meta' => [
+                'total' => $this->courseRepo->coursesWithAssignmentCountTotal()
+            ]
+        ]);
     }
 
     /**

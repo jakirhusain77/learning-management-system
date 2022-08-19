@@ -100,11 +100,17 @@ interface CourseRepositoryInterface
 
     /**
      * @param int $count
-     * @return LengthAwarePaginator
+     * @return CursorPaginator
      */
     public function coursesWithAssignmentCount(
         int $count = 15
-    ): LengthAwarePaginator;
+    ): CursorPaginator;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function coursesWithAssignmentCountTotal(array $relations = []): mixed;
 
     /**
      * @return Collection
