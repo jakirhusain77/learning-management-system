@@ -3,6 +3,7 @@
 namespace Modules\CourseFaq\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\CourseFaq\Entities\CourseFaq;
@@ -64,17 +65,26 @@ class CourseFaqRepository extends BaseRepository implements
      * @param array $columns
      * @param int $count
      * @param int $courseId
-     * @return LengthAwarePaginator
+     * @return CursorPaginator
      */
     public function searchSpecificCourseFaqs(
         int $courseId,
         array $columns = ['*'],
         int $count = 15
-    ): LengthAwarePaginator {
-        return $this->searchQueryForSpecificCourse($courseId)->paginate(
+    ): CursorPaginator {
+        return $this->searchQueryForSpecificCourse($courseId)->cursorPaginate(
             $count,
             $columns
         );
+    }
+
+    /**
+     * @param int $courseId
+     * @return mixed
+     */
+    public function searchSpecificCourseFaqsTotal(int $courseId): mixed
+    {
+        return $this->searchQueryForSpecificCourse($courseId)->count();
     }
 
     private function searchQueryForSpecificCourse($courseId)
@@ -99,6 +109,6 @@ class CourseFaqRepository extends BaseRepository implements
                         );
                 })
             )
-            ->latest();
+            ->latest('id');
     }
 }

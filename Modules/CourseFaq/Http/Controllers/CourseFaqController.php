@@ -85,12 +85,22 @@ class CourseFaqController extends Controller
      */
     public function searchSpecificCourseFaqs()
     {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
         if (!is_null(request('course_id'))) {
             return CourseFaqResource::collection(
                 $this->courseFaqRepo->searchSpecificCourseFaqs(
-                    request('course_id')
+                    request('course_id'),
+                    ['*'],
+                    $rows
                 )
-            );
+            )->additional([
+                'meta' => [
+                    'total' => $this->courseFaqRepo->searchSpecificCourseFaqsTotal(request('course_id'))
+                ]
+            ]);
         }
         return $this->apiResponse(
             [],
