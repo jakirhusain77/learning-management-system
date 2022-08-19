@@ -283,11 +283,11 @@ class CourseRepository extends BaseRepository implements
 
     /**
      * @param int $count
-     * @return LengthAwarePaginator
+     * @return CursorPaginator
      */
     public function coursesWithAssignmentCount(
         int $count = 15
-    ): LengthAwarePaginator
+    ): CursorPaginator
     {
         return $this->model
             ::query()
@@ -306,7 +306,33 @@ class CourseRepository extends BaseRepository implements
                         ->groupBy('topic_id');
                 }
             ])
-            ->paginate(15, ['id', 'status', 'course_name', 'duration_days']);
+            ->cursorPaginate($count, ['id', 'status', 'course_name', 'duration_days']);
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function coursesWithAssignmentCountTotal(array $relations = []): mixed
+    {
+        return $this->model
+            ::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(
+                    'course_name',
+                    'LIKE',
+                    '%' . request('search') . '%'
+                )
+            )
+            ->with([
+                'assignments' => function ($query) {
+                    return $query
+                        ->select('topic_id', 'course_id')
+                        ->groupBy('topic_id');
+                }
+            ])
+            ->count();
     }
 
     /**
