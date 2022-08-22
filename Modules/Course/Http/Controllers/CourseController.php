@@ -69,44 +69,6 @@ class CourseController extends Controller
     }
 
     /**
-     * @param $rows
-     * @return array
-     */
-    public function calculateRangeForCursor($rows): array
-    {
-        $totalRecordsCount = $this->courseRepo->allWithSearchWithOutPaginationCount();
-        if (request()?->has('cursor')) {
-            $cursor = json_decode(base64_decode(request('cursor')));
-            if ($cursor->_pointsToNextItems === true) {
-                $totalBeforeCursor = $this->courseRepo->allWithSearchCountWithNextPageCursor(
-                    $cursor->id,
-                    ['*']
-                );
-                return [
-                    'from' => $totalBeforeCursor + 1,
-                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
-                    'total' => $totalRecordsCount
-                ];
-            }
-
-            $totalAfterCursor = $this->courseRepo->allWithSearchCountWithPreviousPageCursor(
-                $cursor->id,
-                ['*']
-            );
-            return [
-                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
-                'to' => $totalRecordsCount - $totalAfterCursor,
-                'total' => $totalRecordsCount
-            ];
-        }
-        return [
-            'from' => 1,
-            'to' => min($totalRecordsCount, $rows),
-            'total' => $totalRecordsCount
-        ];
-    }
-
-    /**
      * @param Store $request
      * @return JsonResponse
      * @throws Throwable

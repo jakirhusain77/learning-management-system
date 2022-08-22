@@ -43,6 +43,49 @@ use Spatie\Activitylog\Contracts\Activity;
 trait StudentTrait
 {
     /**
+     * @param $data
+     * @param $rows
+     * @return array
+     */
+    public function calculateRangeForCursor($data, $rows): array
+    {
+        $totalRecordsCount = $this->studentRepo->allWithSearchWithOutPaginationCount(
+            $data
+        );
+        if (request()?->has('cursor')) {
+            $cursor = json_decode(base64_decode(request('cursor')));
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = $this->studentRepo->allWithSearchCountWithNextPageCursor(
+                    $data,
+                    $cursor->id,
+                    ['*']
+                );
+                return [
+                    'from' => $totalBeforeCursor + 1,
+                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
+                    'total' => $totalRecordsCount
+                ];
+            }
+
+            $totalAfterCursor = $this->studentRepo->allWithSearchCountWithPreviousPageCursor(
+                $data,
+                $cursor->id,
+                ['*']
+            );
+            return [
+                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
+                'to' => $totalRecordsCount - $totalAfterCursor,
+                'total' => $totalRecordsCount
+            ];
+        }
+        return [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
+    }
+
+    /**
      * @return AnonymousResourceCollection
      */
     public function search(): AnonymousResourceCollection
@@ -50,9 +93,7 @@ trait StudentTrait
         return SearchStudentResource::collection(
             $this->studentRepo->searchStudents()
         )->additional([
-            'meta' => [
-                'total' => $this->studentRepo->searchStudentsCount(),
-            ]
+            'meta' => ['total' => $this->studentRepo->searchStudentsCount()]
         ]);
     }
 
@@ -109,9 +150,7 @@ trait StudentTrait
      */
     public function show_profile(Student $student): JsonResponse
     {
-        return apiResponse([
-            'profile' => StudentResource::make($student)
-        ]);
+        return apiResponse(['profile' => StudentResource::make($student)]);
     }
 
     /**
@@ -120,13 +159,19 @@ trait StudentTrait
      */
     public function show_enrollment_form_data(Student $student): JsonResponse
     {
-        $data = EnrollmentQuestionAnswer::where('student_id', $student->id)->get();
+        $data = EnrollmentQuestionAnswer::where(
+            'student_id',
+            $student->id
+        )->get();
 
         $question_answer = [];
         // check if logged in user has data
         if (count($data) > 0) {
             foreach ($data as $value) {
-                $question = EnrollmentQuestion::where('id', $value->question_id)->first();
+                $question = EnrollmentQuestion::where(
+                    'id',
+                    $value->question_id
+                )->first();
 
                 $qstn = [
                     'question' => $question->question,
@@ -140,9 +185,7 @@ trait StudentTrait
                 array_push($question_answer, $qstn);
             }
         }
-        return apiResponse(([
-            'enrollment_form_data' => $question_answer
-        ]));
+        return apiResponse(['enrollment_form_data' => $question_answer]);
 
         // $questions = $this->enrollmentQuestionRepo->allWithOutPagination();
         // return apiResponse([
@@ -178,7 +221,7 @@ trait StudentTrait
             'student' => [
                 'id' => $student->id,
                 'name' => $student->full_name,
-                'email' => $student->email,
+                'email' => $student->email
             ]
         ]);
     }
@@ -194,7 +237,15 @@ trait StudentTrait
             ->whereNull('package_id')
             ->whereNull('bootcamp_id')
             ->whereNull('bootcamp_name')
-            ->with(['course','batch','student','package','referencePackage','creator','updater'])
+            ->with([
+                'course',
+                'batch',
+                'student',
+                'package',
+                'referencePackage',
+                'creator',
+                'updater'
+            ])
             ->withSum(
                 'studentAssignments as total_exercises',
                 'number_of_exercises'
@@ -220,7 +271,9 @@ trait StudentTrait
                 return [
                     'package_name' => $enrollment->package->name,
                     'package_id' => $enrollment->package->id,
-                    'package_img' => $enrollment->package->image_path ? $enrollment->package->image_path : 'https://images.unsplash.com/photo-1452421822248-d4c2b47f0c81?crop=entropy&cs=tinysrgb&fm=jpg&ixlib=rb-1.2.1&q=80&raw_url=true&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1374',
+                    'package_img' => $enrollment->package->image_path
+                        ? $enrollment->package->image_path
+                        : 'https://images.unsplash.com/photo-1452421822248-d4c2b47f0c81?crop=entropy&cs=tinysrgb&fm=jpg&ixlib=rb-1.2.1&q=80&raw_url=true&ixid=MnwxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8&auto=format&fit=crop&w=1374',
                     'package_assign_date' => $enrollment->created_at
                 ];
             })
@@ -236,22 +289,21 @@ trait StudentTrait
     protected function studentBootcampsEnrollmentBootcampNames(
         Student $student
     ): mixed {
-        
-     return $student
-        ->enrollments()
-        ->whereNotNull('bootcamp_id')
-        ->whereNull('package_id')
-        ->get(['bootcamp_id', 'bootcamp_name', 'created_at'])
-        ->map(function ($enrollment) {
-            return [
-                'bootcamp_id' => $enrollment->bootcamp_id,
-                'bootcamp_name' => $enrollment->bootcamp_name,
-                'bootcamp_assign_date' => $enrollment->created_at
-            ];
-        })
-        ->unique('bootcamp_id')
-        ->values()
-        ->all();
+        return $student
+            ->enrollments()
+            ->whereNotNull('bootcamp_id')
+            ->whereNull('package_id')
+            ->get(['bootcamp_id', 'bootcamp_name', 'created_at'])
+            ->map(function ($enrollment) {
+                return [
+                    'bootcamp_id' => $enrollment->bootcamp_id,
+                    'bootcamp_name' => $enrollment->bootcamp_name,
+                    'bootcamp_assign_date' => $enrollment->created_at
+                ];
+            })
+            ->unique('bootcamp_id')
+            ->values()
+            ->all();
     }
 
     /**
@@ -262,8 +314,7 @@ trait StudentTrait
     public function show_package_enrollments(
         Package $package,
         Student $student
-    ): AnonymousResourceCollection
-    {
+    ): AnonymousResourceCollection {
         return StudentEnrollmentShowResource::collection(
             $student
                 ->enrollments()
@@ -271,11 +322,13 @@ trait StudentTrait
                 ->whereNull('bootcamp_id')
                 ->whereNull('bootcamp_name')
                 ->when(
-                    !is_null(request('with_batch')) && request('with_batch') == 1,
+                    !is_null(request('with_batch')) &&
+                        request('with_batch') == 1,
                     fn(Builder $builder) => $builder->whereNotNull('batch_id')
                 )
                 ->when(
-                    is_null(request('with_batch')) || request('with_batch') == 0,
+                    is_null(request('with_batch')) ||
+                        request('with_batch') == 0,
                     fn(Builder $builder) => $builder->whereNull('batch_id')
                 )
                 // ->whereNull('batch_id')
@@ -289,10 +342,16 @@ trait StudentTrait
                 'student' => [
                     'id' => $student->id,
                     'name' => $student->full_name,
-                    'email' => $student->email,
+                    'email' => $student->email
                 ],
-                'with_batch' => $this->enrollmentRepo->withBatchPackageCount($package->id, $student->id),
-                'without_batch' => $this->enrollmentRepo->withOutBatchPackageCount($package->id, $student->id)
+                'with_batch' => $this->enrollmentRepo->withBatchPackageCount(
+                    $package->id,
+                    $student->id
+                ),
+                'without_batch' => $this->enrollmentRepo->withOutBatchPackageCount(
+                    $package->id,
+                    $student->id
+                )
             ]
         ]);
     }
@@ -303,8 +362,7 @@ trait StudentTrait
             'package' => [
                 'id' => $package->id ?? null,
                 'name' => $package->name ?? null
-            ],
-
+            ]
         ];
         return $res;
     }
@@ -315,10 +373,9 @@ trait StudentTrait
      * @return AnonymousResourceCollection
      */
     public function show_bootcamp_enrollments(
-        int     $bootcamp,
+        int $bootcamp,
         Student $student
-    ): AnonymousResourceCollection
-    {
+    ): AnonymousResourceCollection {
         return StudentEnrollmentShowResource::collection(
             $student
                 ->enrollments()
@@ -326,9 +383,7 @@ trait StudentTrait
                 ->where('bootcamp_id', $bootcamp)
                 ->whereNull('package_id')
                 ->paginate(15)
-        )->additional([
-            'meta' => $this->bootcamp_meta($bootcamp, $student)
-        ]);
+        )->additional(['meta' => $this->bootcamp_meta($bootcamp, $student)]);
     }
 
     private function bootcamp_meta($bootcamp, $student)
@@ -342,10 +397,16 @@ trait StudentTrait
             'student' => [
                 'id' => $student->id,
                 'name' => $student->full_name,
-                'email' => $student->email,
+                'email' => $student->email
             ],
-            'completed' => $this->enrollmentRepo->completedBootcampEnrollmentCount($bootcamp, $student->id),
-            'not completed' => $this->enrollmentRepo->notCompletedBootcampEnrollmentCount($bootcamp, $student->id)
+            'completed' => $this->enrollmentRepo->completedBootcampEnrollmentCount(
+                $bootcamp,
+                $student->id
+            ),
+            'not completed' => $this->enrollmentRepo->notCompletedBootcampEnrollmentCount(
+                $bootcamp,
+                $student->id
+            )
         ];
         return $res;
     }
@@ -356,8 +417,7 @@ trait StudentTrait
      */
     public function showStudentEnrollmentAssignments(
         Enrollment $enrollment
-    ): AnonymousResourceCollection
-    {
+    ): AnonymousResourceCollection {
         return StudentEnrollmentAssignmentResource::collection(
             $enrollment
                 ->studentAssignments()
@@ -381,11 +441,9 @@ trait StudentTrait
                             )
                     );
                 })
-                ->with(['results','assignment'])
+                ->with(['results', 'assignment'])
                 ->paginate(15)
-        )->additional([
-            'meta' => $this->course_package_meta($enrollment)
-        ]);
+        )->additional(['meta' => $this->course_package_meta($enrollment)]);
     }
 
     public function course_package_meta($enrollment)
@@ -409,7 +467,10 @@ trait StudentTrait
             $package = null;
         }
         // check if bootcamp null
-        if ($enrollment->bootcamp_id != null && $enrollment->bootcamp_name != null) {
+        if (
+            $enrollment->bootcamp_id != null &&
+            $enrollment->bootcamp_name != null
+        ) {
             $bootcamp = [
                 'bootcamp_id' => $enrollment->bootcamp_id,
                 'bootcamp_name' => $enrollment->bootcamp_name
@@ -425,7 +486,9 @@ trait StudentTrait
             'package' => $package,
             'batch' => $batch,
             'bootcamp' => $bootcamp,
-            'total_assignments' => $this->showStudentEnrollmentAssignmentsCount($enrollment),
+            'total_assignments' => $this->showStudentEnrollmentAssignmentsCount(
+                $enrollment
+            ),
             'total_submitted' => $this->total_submitted($enrollment),
             'total_results' => $this->total_results($enrollment)
         ];
@@ -438,33 +501,37 @@ trait StudentTrait
             ->where('latest', Result::ACTIVE)
             ->where('is_review_done', Result::ACTIVE)
             ->when(!is_null(request('search')), function (Builder $query) {
-                $query->whereRelation('student_assignment', fn(Builder $query) => $query->where(
-                    fn(Builder $builder) => $builder
-                        ->whereRelation(
-                            'assignment',
-                            'assignment_code',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereHas(
-                            'assignment',
-                            fn(Builder $builder) => $builder->whereRelation(
-                                'topic',
-                                'title',
+                $query->whereRelation(
+                    'student_assignment',
+                    fn(Builder $query) => $query->where(
+                        fn(Builder $builder) => $builder
+                            ->whereRelation(
+                                'assignment',
+                                'assignment_code',
                                 'LIKE',
                                 '%' . request('search') . '%'
                             )
-                        )
-                )
+                            ->orWhereHas(
+                                'assignment',
+                                fn(Builder $builder) => $builder->whereRelation(
+                                    'topic',
+                                    'title',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                )
+                            )
+                    )
                 );
             })
             ->whereRelation(
                 'student_assignment',
-                fn(Builder $builder) => $builder
-                    ->whereRelation('enrollment',
-                        fn(Builder $builder) => $builder
-                            ->where('id', $enrollment->id)
+                fn(Builder $builder) => $builder->whereRelation(
+                    'enrollment',
+                    fn(Builder $builder) => $builder->where(
+                        'id',
+                        $enrollment->id
                     )
+                )
             )
             ->get();
         return count($ans);
@@ -474,24 +541,26 @@ trait StudentTrait
     {
         $ans = Enrollment::query()
             ->when(!is_null(request('search')), function (Builder $query) {
-                $query->whereRelation('studentAssignments', fn(Builder $query) => $query->where(
-                    fn(Builder $builder) => $builder
-                        ->whereRelation(
-                            'assignment',
-                            'assignment_code',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereHas(
-                            'assignment',
-                            fn(Builder $builder) => $builder->whereRelation(
-                                'topic',
-                                'title',
+                $query->whereRelation(
+                    'studentAssignments',
+                    fn(Builder $query) => $query->where(
+                        fn(Builder $builder) => $builder
+                            ->whereRelation(
+                                'assignment',
+                                'assignment_code',
                                 'LIKE',
                                 '%' . request('search') . '%'
                             )
-                        )
-                )
+                            ->orWhereHas(
+                                'assignment',
+                                fn(Builder $builder) => $builder->whereRelation(
+                                    'topic',
+                                    'title',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                )
+                            )
+                    )
                 );
             })
             ->whereRelation(
@@ -535,8 +604,7 @@ trait StudentTrait
 
     private function showStudentEnrollmentAssignmentsCount(
         Enrollment $enrollment
-    ): mixed
-    {
+    ): mixed {
         $ans = StudentEnrollmentAssignmentResource::collection(
             $enrollment
                 ->studentAssignments()
@@ -581,8 +649,7 @@ trait StudentTrait
             'data.*.options.*' => ['required_with:data', 'string']
         ])->validate();
 
-        $filename =
-            'Student-' . time() . request()?->user()->id . '.csv';
+        $filename = 'Student-' . time() . request()?->user()->id . '.csv';
 
         request()
             ?->user()
@@ -591,7 +658,7 @@ trait StudentTrait
         $this->excel
             ->queue(
                 new StudentExport($data),
-                "exports/tmp/students/{$filename}",  
+                "exports/tmp/students/{$filename}",
                 'public'
             )
             ->chain([
@@ -601,9 +668,6 @@ trait StudentTrait
                 )
             ]);
         return apiResponse('', 'Student Csv file exporting started', 'success');
-
-
-
 
         // return $this->excel->download(
         //     new StudentExport($request),
@@ -627,32 +691,33 @@ trait StudentTrait
             'data.*.options' => ['required_with:data', 'array'],
             'data.*.options.*' => ['required_with:data', 'string']
         ])->validate();
-        
+
         $filename =
             'enrollment-form-' . time() . request()?->user()->id . '.csv';
-        
+
         $data['user_name'] = auth()->user()->full_name;
         $data['csv_from_listing'] = 'Enrollment Form';
         $data['subject1'] = 'Enrollment Form CSV Export Started';
         $data['subject2'] = 'Enrollment Form CSV Export file Download';
         $data['file_name'] = $filename;
-        $data['path'] = Storage::disk('s3')->url("exports/tmp/enrollments-form/{$filename}");
+        $data['path'] = Storage::disk('s3')->url(
+            "exports/tmp/enrollments-form/{$filename}"
+        );
 
-        EnrollmentFormCSVExportStarted::dispatch($data,auth()->user());
+        EnrollmentFormCSVExportStarted::dispatch($data, auth()->user());
 
         $this->excel
             ->queue(
                 new StudentExportWithEnrollmentForm($this->studentRepo),
-                "exports/tmp/enrollments-form/{$filename}",  
+                "exports/tmp/enrollments-form/{$filename}",
                 's3'
             )
-            ->chain([
-                new EnrollmentFormCSVDownload(
-                    request()?->user(),
-                    $data
-                )
-            ]);
-        return apiResponse('', 'Enrollment Form Csv file exporting started', 'success');
+            ->chain([new EnrollmentFormCSVDownload(request()?->user(), $data)]);
+        return apiResponse(
+            '',
+            'Enrollment Form Csv file exporting started',
+            'success'
+        );
 
         $filename = time() . 'Student.csv';
         $file = $this->excel->store(
@@ -660,7 +725,9 @@ trait StudentTrait
             'uploads/enrollment-form-data/' . $filename,
             'public'
         );
-        $attachemntFile = asset('storage/uploads/enrollment-form-data/' . $filename);
+        $attachemntFile = asset(
+            'storage/uploads/enrollment-form-data/' . $filename
+        );
 
         CreateEnrollmentFormDataCSV::dispatch($attachemntFile, auth()->user());
 
@@ -772,26 +839,22 @@ trait StudentTrait
      */
     public function studentsDashboardData(): JsonResponse
     {
-        return Cache::remember(
-            'dashboard.student.data',
-            60 * 30,
-            function () {
-                return apiResponse([
-                    'pie' => [
-                        ['Section', 'Number'],
-                        [
-                            'Pending',
-                            $this->studentAssignmentRepo->totalStudentAssignmentsWhereStatusIsPending()
-                        ],
-                        [
-                            'Submitted',
-                            $this->studentAssignmentRepo->totalStudentAssignmentsWhereStatusIsSubmittedAndEvaluated()
-                        ]
+        return Cache::remember('dashboard.student.data', 60 * 30, function () {
+            return apiResponse([
+                'pie' => [
+                    ['Section', 'Number'],
+                    [
+                        'Pending',
+                        $this->studentAssignmentRepo->totalStudentAssignmentsWhereStatusIsPending()
                     ],
-                    'students' => $this->studentRepo->topStudentsWithAssignmentPending()
-                ]);
-            }
-        );
+                    [
+                        'Submitted',
+                        $this->studentAssignmentRepo->totalStudentAssignmentsWhereStatusIsSubmittedAndEvaluated()
+                    ]
+                ],
+                'students' => $this->studentRepo->topStudentsWithAssignmentPending()
+            ]);
+        });
     }
 
     /**
@@ -852,14 +915,15 @@ trait StudentTrait
         // return $student;
 
         if (!$student) {
-            $res = [
-                'status' => 0,
-                'message' => 'Invalid Login Credentials'
-            ];
+            $res = ['status' => 0, 'message' => 'Invalid Login Credentials'];
         } else {
             $user = auth()->user()->id; // for the causer_id
 
-            $forumAthenicate = vanilla_authenticate($student['email'], uniqid(), $student['full_name']);
+            $forumAthenicate = vanilla_authenticate(
+                $student['email'],
+                uniqid(),
+                $student['full_name']
+            );
 
             if ($forumAthenicate) {
                 $msg = 'Forum success login';
@@ -878,13 +942,14 @@ trait StudentTrait
                 ->log("logged_in_as_$student->id");
 
             $res = [
-                "message" => "User logged in successful",
-                "status" => 1,
-                "token" => $student->createToken($student['full_name'])->plainTextToken,
-                "userInfo" => array(
-                    "email" => $student['email'],
-                    "name" => $student['full_name']
-                ),
+                'message' => 'User logged in successful',
+                'status' => 1,
+                'token' => $student->createToken($student['full_name'])
+                    ->plainTextToken,
+                'userInfo' => [
+                    'email' => $student['email'],
+                    'name' => $student['full_name']
+                ]
             ];
         }
 

@@ -33,15 +33,16 @@ class StudentAssignmentController extends Controller
     use StudentAssignmentTrait;
 
     public function __construct(
-        private StudentAssignmentRepositoryInterface $studentAssignmentRepo,
-        private TopicRepositoryInterface $topicRepo,
-        private AssignmentRepositoryInterface $assignmentRepo,
-        private Excel $excel,
-        private EnrollmentRepositoryInterface $enrollmentRepo,
-        private TagRepositoryInterface $tagRepo,
-        private ResultRepositoryInterface $resultRepo,
+        private StudentAssignmentRepositoryInterface   $studentAssignmentRepo,
+        private TopicRepositoryInterface               $topicRepo,
+        private AssignmentRepositoryInterface          $assignmentRepo,
+        private Excel                                  $excel,
+        private EnrollmentRepositoryInterface          $enrollmentRepo,
+        private TagRepositoryInterface                 $tagRepo,
+        private ResultRepositoryInterface              $resultRepo,
         private ResultExerciseScoreRepositoryInterface $resultExerciseRepo
-    ) {
+    )
+    {
     }
 
     /**
@@ -49,6 +50,11 @@ class StudentAssignmentController extends Controller
      */
     public function index(): mixed
     {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int)request('rows');
+        }
+
         return StudentAssignmentResource::collection(
             $this->studentAssignmentRepo->allWithSearch(
                 ['*'],
@@ -111,7 +117,8 @@ class StudentAssignmentController extends Controller
             'meta' => [
                 'total' => $this->studentAssignmentRepo->allWithSearchTotalCount(),
                 'submitted_assignment' => $this->studentAssignmentRepo->allWithSearchSubmittedCount(),
-                'created_assignment' => $this->studentAssignmentRepo->allWithSearchCreatedCount()
+                'created_assignment' => $this->studentAssignmentRepo->allWithSearchCreatedCount(),
+                'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
     }
@@ -325,9 +332,10 @@ class StudentAssignmentController extends Controller
      * @throws Throwable
      */
     public function update(
-        UpdateRequest $request,
+        UpdateRequest     $request,
         StudentAssignment $studentAssignment
-    ): JsonResponse {
+    ): JsonResponse
+    {
         $request->request->add(['updated_by' => auth()->user()->id]);
         // $topic = $this->topicRepo->findById(
         //     $studentAssignment->assignment->topic_id

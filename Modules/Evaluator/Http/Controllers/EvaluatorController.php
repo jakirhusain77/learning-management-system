@@ -26,19 +26,22 @@ class EvaluatorController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
         return EvaluatorResource::collection(
             $this->EvaluatorRepository->allWithSearch(
                 ['*'],
-                [
-                    'evaluator_results'
-                ],
-                request()?->has('rows') ? request('rows') : 15
+                ['evaluator_results'],
+                $rows
             )
         )->additional([
             'meta' => [
                 'total_evaluator' => $this->EvaluatorRepository->total_evaluator(),
                 'total_active_evaluator' => $this->EvaluatorRepository->total_active_evaluator(),
-                'total_deactive_evaluator' => $this->EvaluatorRepository->total_deactive_evaluator()
+                'total_deactive_evaluator' => $this->EvaluatorRepository->total_deactive_evaluator(),
+                'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
     }

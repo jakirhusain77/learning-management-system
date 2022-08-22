@@ -81,6 +81,50 @@ class ProjectRepository extends BaseRepository implements
     }
 
     /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithFiltersWithOutPaginationCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithFiltersCountWithNextPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->where('id', '>=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithFiltersCountWithPreviousPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->where('id', '<=', $id)
+            ->count($columns);
+    }
+
+    /**
      * @param $courseId
      * @param $batchId
      * @return Model|null
@@ -100,9 +144,8 @@ class ProjectRepository extends BaseRepository implements
      * @param $projectName
      * @return mixed
      */
-    public function checkDuplicateProjectName(
-        $projectName
-    ): mixed{
+    public function checkDuplicateProjectName($projectName): mixed
+    {
         return $this->model
             ::query()
             ->where('name', $projectName)
@@ -117,11 +160,11 @@ class ProjectRepository extends BaseRepository implements
     public function checkDuplicateProjectNameEdit(
         $projectId,
         $projectName
-    ): mixed{
+    ): mixed {
         return $this->model
             ::query()
             ->where('name', $projectName)
-            ->where('id','!=', $projectId)
+            ->where('id', '!=', $projectId)
             ->count();
     }
 
@@ -131,8 +174,7 @@ class ProjectRepository extends BaseRepository implements
      */
     public function total_project(array $relations = []): mixed
     {
-        return $this->searchQuery($relations)
-            ->count();
+        return $this->searchQuery($relations)->count();
     }
 
     /**
@@ -142,9 +184,9 @@ class ProjectRepository extends BaseRepository implements
     public function total_associated_mentor(array $relations = []): mixed
     {
         $projects = $this->searchQuery($relations)->get();
-        if(count($projects) > 0){
+        if (count($projects) > 0) {
             $res = 0;
-            foreach($projects as $val){
+            foreach ($projects as $val) {
                 $count = ProjectMentor::where('project_id', $val->id)->count();
                 $res += $count;
             }
@@ -159,11 +201,13 @@ class ProjectRepository extends BaseRepository implements
      */
     public function total_associated_enrollments(array $relations = []): mixed
     {
-        $enrollments =  $this->searchQuery($relations)->get();
-        if(count($enrollments)){
+        $enrollments = $this->searchQuery($relations)->get();
+        if (count($enrollments)) {
             $res = 0;
-            foreach($enrollments as $value){
-                $count = Enrollment::where('course_id', $value->course_id)->where('batch_id', $value->batch_id)->count();
+            foreach ($enrollments as $value) {
+                $count = Enrollment::where('course_id', $value->course_id)
+                    ->where('batch_id', $value->batch_id)
+                    ->count();
                 $res += $count;
             }
             return $res;

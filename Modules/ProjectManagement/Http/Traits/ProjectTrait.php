@@ -14,6 +14,44 @@ trait ProjectTrait
     use kanboardTrait;
 
     /**
+     * @param $rows
+     * @return array
+     */
+    public function calculateRangeForCursor($rows): array
+    {
+        $totalRecordsCount = $this->projectRepo->allWithFiltersWithOutPaginationCount();
+        if (request()?->has('cursor')) {
+            $cursor = json_decode(base64_decode(request('cursor')));
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = $this->projectRepo->allWithFiltersCountWithNextPageCursor(
+                    $cursor->id,
+                    ['*']
+                );
+                return [
+                    'from' => $totalBeforeCursor + 1,
+                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
+                    'total' => $totalRecordsCount
+                ];
+            }
+
+            $totalAfterCursor = $this->projectRepo->allWithFiltersCountWithPreviousPageCursor(
+                $cursor->id,
+                ['*']
+            );
+            return [
+                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
+                'to' => $totalRecordsCount - $totalAfterCursor,
+                'total' => $totalRecordsCount
+            ];
+        }
+        return [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
+    }
+
+    /**
      * @param $request
      * @param $project
      * @return void
@@ -63,7 +101,9 @@ trait ProjectTrait
 
     public function categoriesArray(Project $project)
     {
-        $collection = collect($this->getAllCategories($project->kan_project_id)->json('result'))->whereIn('id', request('category_id'));
+        $collection = collect(
+            $this->getAllCategories($project->kan_project_id)->json('result')
+        )->whereIn('id', request('category_id'));
 
         return apiResponse([
             'project_categories' => $collection
@@ -85,7 +125,9 @@ trait ProjectTrait
 
     public function studentsArray(Project $project)
     {
-        $collection = collect($this->getGroupMembers($project->kan_group_id)->json('result'))->whereIn('user_id', request('student_id'));
+        $collection = collect(
+            $this->getGroupMembers($project->kan_group_id)->json('result')
+        )->whereIn('user_id', request('student_id'));
 
         return apiResponse([
             'members' => $collection

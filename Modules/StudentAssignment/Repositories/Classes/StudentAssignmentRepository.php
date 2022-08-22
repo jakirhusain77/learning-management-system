@@ -36,10 +36,8 @@ class StudentAssignmentRepository extends BaseRepository implements
         array $relations = [],
         int $count = 15
     ): CursorPaginator {
-        return $this->searchQuery()
+        return $this->searchQuery($relations)
             ->select($columns)
-            ->with($relations)
-            ->latest('id')
             ->cursorPaginate($count, $columns);
     }
 
@@ -52,7 +50,7 @@ class StudentAssignmentRepository extends BaseRepository implements
         return $this->searchQuery($relations)->count();
     }
 
-    protected function searchQuery()
+    protected function searchQuery($relations)
     {
         return $this->model
             ::query()
@@ -118,7 +116,9 @@ class StudentAssignmentRepository extends BaseRepository implements
                 )
             )
             ->when(
-                !is_null(request('status')) && request('status') != 6 && request('status') != 2,
+                !is_null(request('status')) &&
+                    request('status') != 6 &&
+                    request('status') != 2,
                 fn(Builder $builder) => $builder->where(
                     'status',
                     request('status')
@@ -129,9 +129,10 @@ class StudentAssignmentRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder
                     ->where('status', '!=', 5)
                     ->where('status', '!=', 3)
-                    ->where(function($query){
-                        return $query->where('submit_counter', '!=', 0)
-                                    ->where('submission_last_date', '>', date('Y-m-d'));
+                    ->where(function ($query) {
+                        return $query
+                            ->where('submit_counter', '!=', 0)
+                            ->where('submission_last_date', '>', date('Y-m-d'));
                     })
             )
             ->when(
@@ -173,7 +174,53 @@ class StudentAssignmentRepository extends BaseRepository implements
                             '%' . request('search') . '%'
                         );
                     })
-            );
+            )
+            ->with($relations)
+            ->latest('id');
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->where('id', '>=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->where('id', '<=', $id)
+            ->count($columns);
     }
 
     /**
@@ -253,10 +300,7 @@ class StudentAssignmentRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = []
     ): Collection {
-        return $this->searchQuery()
-            ->with($relations)
-            ->latest()
-            ->get($columns);
+        return $this->searchQuery($relations)->get($columns);
     }
 
     /**
@@ -278,7 +322,7 @@ class StudentAssignmentRepository extends BaseRepository implements
      */
     public function allWithSearchSubmittedCount(array $relations = []): mixed
     {
-        return $this->searchQuery()
+        return $this->searchQuery($relations)
             ->where('status', StudentAssignment::STATUS_SUBMITTED)
             ->count();
     }
@@ -289,7 +333,7 @@ class StudentAssignmentRepository extends BaseRepository implements
      */
     public function allWithSearchCreatedCount(array $relations = []): mixed
     {
-        return $this->searchQuery()
+        return $this->searchQuery($relations)
             ->where('status', '!=', StudentAssignment::STATUS_DEACTIVE)
             ->count();
     }

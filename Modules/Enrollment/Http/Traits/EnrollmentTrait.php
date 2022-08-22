@@ -40,7 +40,6 @@ use Modules\Enrollment\Jobs\NotifyUserEnrollmentBooksCsvCompleted;
 use Modules\Enrollment\Jobs\PackageEnrollmentStudentAssignments;
 use Modules\Enrollment\Notifications\EnrollmentBookCsvExportingCompleted;
 use Modules\Enrollment\Notifications\EnrollmentBookCsvExportingStarted;
-use Modules\Enrollment\Notifications\EnrollmentCsvExportStarted;
 use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\Student\Entities\Student;
@@ -48,6 +47,44 @@ use Modules\Student\Entities\Student;
 trait EnrollmentTrait
 {
     use kanboardTrait;
+
+    /**
+     * @param $rows
+     * @return array
+     */
+    public function calculateRangeForCursor($rows): array
+    {
+        $totalRecordsCount = $this->enrollmentRepo->allWithSearchWithOutPaginationCount();
+        if (request()?->has('cursor')) {
+            $cursor = json_decode(base64_decode(request('cursor')));
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = $this->enrollmentRepo->allWithSearchCountWithNextPageCursor(
+                    $cursor->id,
+                    ['*']
+                );
+                return [
+                    'from' => $totalBeforeCursor + 1,
+                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
+                    'total' => $totalRecordsCount
+                ];
+            }
+
+            $totalAfterCursor = $this->enrollmentRepo->allWithSearchCountWithPreviousPageCursor(
+                $cursor->id,
+                ['*']
+            );
+            return [
+                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
+                'to' => $totalRecordsCount - $totalAfterCursor,
+                'total' => $totalRecordsCount
+            ];
+        }
+        return [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
+    }
 
     public function make_passing_criteria($course_id)
     {
@@ -249,8 +286,13 @@ trait EnrollmentTrait
         $is_passing_condition_added = $pass_criteria !== 'null' ? 1 : null;
 
         // get course_expiry_date
-        $duration_days_count = Course::where('id', $request['course_id'])->first();
-        $expiry_date = Carbon::now()->addDays($duration_days_count->duration_days);
+        $duration_days_count = Course::where(
+            'id',
+            $request['course_id']
+        )->first();
+        $expiry_date = Carbon::now()->addDays(
+            $duration_days_count->duration_days
+        );
 
         if ($request->has('batch_id')) {
             $enrollment = $this->enrollmentRepo->create([
@@ -265,7 +307,7 @@ trait EnrollmentTrait
                 'status' => Enrollment::ACTIVE,
                 'is_certified' => Enrollment::NOT_CERTIFIED,
                 'course_expiry_date' => $expiry_date,
-                'ls_order_id' => $request['ls_order_id'] ?? NULL,
+                'ls_order_id' => $request['ls_order_id'] ?? null,
                 'created_by' => $request['created_by'] ?? null
             ]);
             $this->enrollmentRepo->update($enrollment->id, [
@@ -276,12 +318,12 @@ trait EnrollmentTrait
                     $request['batch_id']
                 )
             ]);
-        //Adding new enrolled student in project group
+            //Adding new enrolled student in project group
             $project = Project::query()
-                ->where('course_id',$request->course_id)
-                ->where('batch_id',$request->batch_id)
+                ->where('course_id', $request->course_id)
+                ->where('batch_id', $request->batch_id)
                 ->first();
-            if($project){
+            if ($project) {
                 if (is_null($enrollment->student->kanboard_id)) {
                     $createUserResponse = $this->createUser([
                         'username' => $enrollment->student->email,
@@ -294,12 +336,18 @@ trait EnrollmentTrait
                     $enrollment->student->update([
                         'kanboard_id' => $kanboardId
                     ]);
-                    $addUser=$this->addGroupMember($project->kan_group_id, $kanboardId);
+                    $addUser = $this->addGroupMember(
+                        $project->kan_group_id,
+                        $kanboardId
+                    );
                 } else {
-                    $this->addGroupMember($project->kan_group_id, $enrollment->student->kanboard_id);
+                    $this->addGroupMember(
+                        $project->kan_group_id,
+                        $enrollment->student->kanboard_id
+                    );
                 }
             }
-            
+
             return $enrollment;
         }
         return $this->enrollmentRepo->create([
@@ -313,14 +361,20 @@ trait EnrollmentTrait
             'status' => Enrollment::ACTIVE,
             'is_certified' => Enrollment::NOT_CERTIFIED,
             'course_expiry_date' => $expiry_date,
-            'ls_order_id' => $request['ls_order_id'] ?? NULL,
+            'ls_order_id' => $request['ls_order_id'] ?? null,
             'created_by' => $request['created_by'] ?? null
         ]);
     }
 
-    public function updateStudentCourseEnrollment($enrollment_with_order_id, $student, $request)
-    {
-        $enrollment = Enrollment::where('ls_order_id', $enrollment_with_order_id->ls_order_id)->update([
+    public function updateStudentCourseEnrollment(
+        $enrollment_with_order_id,
+        $student,
+        $request
+    ) {
+        $enrollment = Enrollment::where(
+            'ls_order_id',
+            $enrollment_with_order_id->ls_order_id
+        )->update([
             'student_id' => $student->id,
             'batch_id' => $request->batch_id
         ]);
@@ -344,61 +398,64 @@ trait EnrollmentTrait
 
     public function export()
     {
-        $filename =
-            'enrollments-' . time() . request()?->user()->id . '.csv';
-        
+        $filename = 'enrollments-' . time() . request()?->user()->id . '.csv';
+
         $data['user_name'] = auth()->user()->full_name;
         $data['csv_from_listing'] = 'Enrollment';
         $data['subject1'] = 'Enrollment CSV Export Started';
         $data['subject2'] = 'Enrollment CSV Export file Download';
         $data['file_name'] = $filename;
-        $data['path'] = Storage::disk('s3')->url("exports/tmp/enrollments/{$filename}");
+        $data['path'] = Storage::disk('s3')->url(
+            "exports/tmp/enrollments/{$filename}"
+        );
 
-        CSVExportStarted::dispatch($data,auth()->user());
+        CSVExportStarted::dispatch($data, auth()->user());
 
         $this->excel
             ->queue(
                 new EnrollmentExport($this->enrollmentRepo),
-                "exports/tmp/enrollments/{$filename}",  
+                "exports/tmp/enrollments/{$filename}",
                 's3'
             )
-            ->chain([
-                new EnrollmentCsvDownload(
-                    request()?->user(),
-                    $data
-                )
-            ]);
-        return apiResponse('', 'Enrollment Csv file exporting started', 'success');
+            ->chain([new EnrollmentCsvDownload(request()?->user(), $data)]);
+        return apiResponse(
+            '',
+            'Enrollment Csv file exporting started',
+            'success'
+        );
     }
 
     public function exportBooksList()
     {
-        $filename = 'enrollments-book-' . time() . request()?->user()->id . '.csv';
+        $filename =
+            'enrollments-book-' . time() . request()?->user()->id . '.csv';
 
         $data['user_name'] = auth()->user()->full_name;
         $data['csv_from_listing'] = 'Enrollments Book';
         $data['subject1'] = 'Enrollments Book CSV Export Started';
         $data['subject2'] = 'Enrollments Book CSV Export file Download';
         $data['file_name'] = $filename;
-        $data['path'] = Storage::disk('s3')->url("exports/tmp/enrollments-book/{$filename}");
+        $data['path'] = Storage::disk('s3')->url(
+            "exports/tmp/enrollments-book/{$filename}"
+        );
 
-
-        EnrollmentBookCSVExportStartedJob::dispatch($data,auth()->user());
+        EnrollmentBookCSVExportStartedJob::dispatch($data, auth()->user());
 
         if (request()?->has('type') && request('type') === 'international') {
             $this->excel
-            ->queue(
-                new InternationalEnrollmentBooksExport(),
-                "exports/tmp/enrollments-book/{$filename}",
-                's3'
-            )
-            ->chain([
-                new EnrollmentBookCSVDownload(
-                    request()?->user(),
-                    $data
+                ->queue(
+                    new InternationalEnrollmentBooksExport(),
+                    "exports/tmp/enrollments-book/{$filename}",
+                    's3'
                 )
-            ]);
-            return apiResponse('', 'Assignment Csv file exporting started','success');
+                ->chain([
+                    new EnrollmentBookCSVDownload(request()?->user(), $data)
+                ]);
+            return apiResponse(
+                '',
+                'Assignment Csv file exporting started',
+                'success'
+            );
         }
 
         $this->excel
@@ -407,15 +464,13 @@ trait EnrollmentTrait
                 "exports/tmp/enrollments-book/{$filename}",
                 's3'
             )
-            ->chain([
-                new EnrollmentBookCSVDownload(
-                    request()?->user(),
-                    $data
-                )
-            ]);
-        return apiResponse('', 'Assignment Csv file exporting started','success');
+            ->chain([new EnrollmentBookCSVDownload(request()?->user(), $data)]);
+        return apiResponse(
+            '',
+            'Assignment Csv file exporting started',
+            'success'
+        );
 
-        
         // $this->excel
         //     ->queue(
         //         new AssignmentExport(),
@@ -492,7 +547,6 @@ trait EnrollmentTrait
             $this->studentController
         );
         try {
-
             $user = auth()->user();
             $file = $request->file('file');
             $fileName =
@@ -506,13 +560,11 @@ trait EnrollmentTrait
             $type = $file->getClientMimeType();
             $size = $file->getSize();
 
-            $file->storeAs(
-                'imports/enrollments',
-                $fileName,
-                's3'
-            );
+            $file->storeAs('imports/enrollments', $fileName, 's3');
 
-            $full_path = Storage::disk('s3')->url("imports/enrollments/{$fileName}");
+            $full_path = Storage::disk('s3')->url(
+                "imports/enrollments/{$fileName}"
+            );
 
             $import = EnrollmentCSVReport::create([
                 'user_id' => $user->id,
@@ -521,7 +573,6 @@ trait EnrollmentTrait
             ]);
             // call the import function from EnrollmentImport
             $import->import($request->file('file'));
-
         } catch (ValidationException $e) {
             return $e->failures();
         }
@@ -613,42 +664,59 @@ trait EnrollmentTrait
         foreach ($request->enrollment_ids as $enrollment) {
             $dbEnrollment = $this->enrollmentRepo->findById($enrollment);
             if ($dbEnrollment !== null) {
-                if($dbEnrollment->package_id){
-
-                     //check if Package is eligable for adding batch
-                    if ($dbEnrollment->batch_assigning_eligibility != Enrollment::ELIGIBLE) {
+                if ($dbEnrollment->package_id) {
+                    //check if Package is eligable for adding batch
+                    if (
+                        $dbEnrollment->batch_assigning_eligibility !=
+                        Enrollment::ELIGIBLE
+                    ) {
                         continue;
                     }
 
                     // check if same course, batch exist for same student
-                    $check = Enrollment::where('course_id', $dbEnrollment->course_id)
+                    $check = Enrollment::where(
+                        'course_id',
+                        $dbEnrollment->course_id
+                    )
                         ->where('batch_id', $request->batch_id)
                         ->where('student_id', $dbEnrollment->student_id)
                         ->first();
                     if ($check) {
                         continue;
                     }
-                    
+
                     // get course_expiry_date
-                    $duration_days_count = Course::where('id', $dbEnrollment->course_id)->first();
-                    $expiry_date = Carbon::now()->addDays($duration_days_count->duration_days);
-                    $packageBatchEnrollment = DB::transaction(function () use ($request,$dbEnrollment, $expiry_date) {
+                    $duration_days_count = Course::where(
+                        'id',
+                        $dbEnrollment->course_id
+                    )->first();
+                    $expiry_date = Carbon::now()->addDays(
+                        $duration_days_count->duration_days
+                    );
+                    $packageBatchEnrollment = DB::transaction(function () use (
+                        $request,
+                        $dbEnrollment,
+                        $expiry_date
+                    ) {
                         $newEnrollment = $this->enrollmentRepo->create([
                             'course_id' => $dbEnrollment->course_id,
                             'batch_id' => $request->batch_id,
                             'package_id' => $dbEnrollment->package_id,
                             'student_id' => $dbEnrollment->student_id,
                             'type' => Enrollment::PACKAGE_BATCH_ENROLLMENT,
-                            'batch_assigning_eligibility' => Enrollment::NOT_ELIGIBLE,
-                            'passing_criteria' => $dbEnrollment->passing_criteria,
-                            'is_passing_condition_added' => $dbEnrollment->is_passing_condition_added,
+                            'batch_assigning_eligibility' =>
+                                Enrollment::NOT_ELIGIBLE,
+                            'passing_criteria' =>
+                                $dbEnrollment->passing_criteria,
+                            'is_passing_condition_added' =>
+                                $dbEnrollment->is_passing_condition_added,
                             'status' => Enrollment::ACTIVE,
                             'is_certified' => Enrollment::NOT_CERTIFIED,
                             'course_expiry_date' => $expiry_date,
-                            'created_by' => auth()->user()->id,
+                            'created_by' => auth()->user()->id
                         ]);
 
-                    //updating New enrollment's enrollment_code
+                        //updating New enrollment's enrollment_code
                         $this->enrollmentRepo->update($newEnrollment->id, [
                             'enrollment_code' => $this->generateEnrollmentCodeForPackageBatch(
                                 $newEnrollment->id,
@@ -657,38 +725,48 @@ trait EnrollmentTrait
                             )
                         ]);
 
-                    //updating Original package enrollment's batch_assigning_eligibility
+                        //updating Original package enrollment's batch_assigning_eligibility
                         $this->enrollmentRepo->update($dbEnrollment->id, [
-                            'batch_assigning_eligibility' => Enrollment::NOT_ELIGIBLE
+                            'batch_assigning_eligibility' =>
+                                Enrollment::NOT_ELIGIBLE
                         ]);
 
-                    //Adding new enrolled student in project group
+                        //Adding new enrolled student in project group
                         $project = Project::query()
-                            ->where('course_id',$newEnrollment->course_id)
-                            ->where('batch_id',$request->batch_id)
+                            ->where('course_id', $newEnrollment->course_id)
+                            ->where('batch_id', $request->batch_id)
                             ->first();
-                        if($project){
+                        if ($project) {
                             if (is_null($newEnrollment->student->kanboard_id)) {
                                 $createUserResponse = $this->createUser([
-                                    'username' => $newEnrollment->student->email,
-                                    'name' => $newEnrollment->student->full_name,
+                                    'username' =>
+                                        $newEnrollment->student->email,
+                                    'name' =>
+                                        $newEnrollment->student->full_name,
                                     'email' => $newEnrollment->student->email,
                                     'role' => 'app-user',
                                     'password' => 'lsmentoradmin'
                                 ]);
-                                $kanboardId = $createUserResponse->json('result');
+                                $kanboardId = $createUserResponse->json(
+                                    'result'
+                                );
                                 $newEnrollment->student->update([
                                     'kanboard_id' => $kanboardId
                                 ]);
-                                $addUser=$this->addGroupMember($project->kan_group_id, $kanboardId);
+                                $addUser = $this->addGroupMember(
+                                    $project->kan_group_id,
+                                    $kanboardId
+                                );
                             } else {
-                                $this->addGroupMember($project->kan_group_id, $newEnrollment->student->kanboard_id);
+                                $this->addGroupMember(
+                                    $project->kan_group_id,
+                                    $newEnrollment->student->kanboard_id
+                                );
                             }
                         }
-                        
+
                         return $newEnrollment;
                     });
-
                 } else {
                     // check if same course, batch exist
                     $enrollment_data = Enrollment::where(
@@ -716,7 +794,6 @@ trait EnrollmentTrait
                         ]);
                     }
                 }
-                
             }
         }
 
@@ -735,7 +812,7 @@ trait EnrollmentTrait
             $this->enrollmentRepo->searchEnrollments()
         )->additional([
             'meta' => [
-                'total' => $this->enrollmentRepo->searchEnrollmentsCount(),
+                'total' => $this->enrollmentRepo->searchEnrollmentsCount()
             ]
         ]);
         return $this->apiResponse($this->enrollmentRepo->searchEnrollments());
@@ -764,16 +841,16 @@ trait EnrollmentTrait
             );
         }
 
-        if(count($packageCourses) > 0){
+        if (count($packageCourses) > 0) {
             // get enrollment data
             $enrollment = Enrollment::where('student_id', $request->student_id)
-                                ->whereNotNull('package_id')
-                                ->whereNull('batch_id')
-                                ->whereNull('bootcamp_id')
-                                ->whereNull('bootcamp_name')
-                                ->orderBy('id', 'DESC')
-                                ->first();
-    
+                ->whereNotNull('package_id')
+                ->whereNull('batch_id')
+                ->whereNull('bootcamp_id')
+                ->whereNull('bootcamp_name')
+                ->orderBy('id', 'DESC')
+                ->first();
+
             Mail::to($enrollment->fresh()->student->email)->queue(
                 new PackageEnrollmentCreated($enrollment->fresh())
             );
@@ -817,7 +894,10 @@ trait EnrollmentTrait
             )
         ]);
 
-        PackageEnrollmentStudentAssignments::dispatch($enrollment, auth()->user());
+        PackageEnrollmentStudentAssignments::dispatch(
+            $enrollment,
+            auth()->user()
+        );
     }
 
     /**
@@ -830,11 +910,11 @@ trait EnrollmentTrait
     }
 
     /**
-        * @param int $enrollmentId
-        * @param int $courseId
-        * @param int $batchId
-        * @return string
-        */
+     * @param int $enrollmentId
+     * @param int $courseId
+     * @param int $batchId
+     * @return string
+     */
     protected function generateEnrollmentCodeForPackageBatch(
         int $enrollmentId,
         int $courseId,
@@ -967,6 +1047,4 @@ trait EnrollmentTrait
             $student->tags()->sync($tagIds);
         }
     }
-
-
 }
