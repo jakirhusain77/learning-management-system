@@ -34,7 +34,8 @@ class ResultFactory extends Factory
             'submitted_date' => $this->faker->dateTime('Y-m-d H:m:sa'),
             'evaluation_date' => $this->faker->dateTime('Y-m-d H:m:sa'),
             'submitted_file' => $this->faker->imageUrl(),
-            'waive_marks' => $this->faker->numberBetween(6, 10)
+            'waive_marks' => $this->faker->numberBetween(6, 10),
+            'latest' => Result::ACTIVE
         ];
     }
 }

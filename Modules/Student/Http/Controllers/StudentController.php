@@ -46,6 +46,11 @@ class StudentController extends Controller
      */
     public function index(Request $request): AnonymousResourceCollection
     {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+
         $data = Validator::make($request->all(), [
             'data' => ['nullable', 'array'],
             'data.*.question_id' => [
@@ -62,7 +67,7 @@ class StudentController extends Controller
                 $data['data'] ?? [],
                 ['*'],
                 [],
-                request()?->has('rows') ? request('rows') : 15
+                $rows
             )
         )->additional([
             'meta' => [
@@ -74,7 +79,8 @@ class StudentController extends Controller
                 ),
                 'deactive_student' => $this->studentRepo->allWithSearchDeactiveCount(
                     $data['data'] ?? []
-                )
+                ),
+                'range' => $this->calculateRangeForCursor($data, $rows)
             ]
         ]);
     }

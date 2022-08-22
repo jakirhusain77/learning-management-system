@@ -432,6 +432,56 @@ class StudentRepository extends BaseRepository implements
 
     /**
      * @param $data
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCount(
+        $data,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($data, $relations)->count($columns);
+    }
+
+    /**
+     * @param $data
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor(
+        $data,
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($data, $relations)
+            ->where('id', '>=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param $data
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor(
+        $data,
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($data, $relations)
+            ->where('id', '<=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param $data
      * @return bool
      */
     private function checkCourseIds($data): bool
@@ -537,12 +587,9 @@ class StudentRepository extends BaseRepository implements
      * @param $data
      * @return mixed
      */
-    public function allWithSearchTotal(
-        $data,
-        array $relations = []
-    ): mixed {
-        return $this->searchQuery($data, $relations)
-            ->count();
+    public function allWithSearchTotal($data, array $relations = []): mixed
+    {
+        return $this->searchQuery($data, $relations)->count();
     }
 
     /**
@@ -637,9 +684,8 @@ class StudentRepository extends BaseRepository implements
      * @param array $columns
      * @return Collection
      */
-    public function searchStudentsCount(
-        array $columns = []
-    ): int {
+    public function searchStudentsCount(array $columns = []): int
+    {
         return $this->model
             ::query()
             ->when(

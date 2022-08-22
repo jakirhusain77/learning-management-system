@@ -39,10 +39,7 @@ class ResultRepository extends BaseRepository implements
         array $relations = [],
         int $count = 15
     ): CursorPaginator {
-        return $this->searchQuery()
-            ->with($relations)
-            ->latest('id')
-            ->cursorPaginate($count, $columns);
+        return $this->searchQuery($relations)->cursorPaginate($count, $columns);
     }
 
     /**
@@ -60,7 +57,7 @@ class ResultRepository extends BaseRepository implements
      */
     public function allWithSearchSubmittedCount(array $relations = []): mixed
     {
-        return $this->searchQuery()
+        return $this->searchQuery($relations)
             ->whereIn('status', [Result::EVALUATED, Result::ACTIVE])
             ->count();
     }
@@ -71,7 +68,7 @@ class ResultRepository extends BaseRepository implements
      */
     public function allWithSearchBacklogCount(array $relations = []): mixed
     {
-        return $this->searchQuery()
+        return $this->searchQuery($relations)
             ->where('status', Result::ACTIVE)
             ->where('status', '!=', Result::EVALUATED)
             ->whereRaw('ADDDATE(submitted_date, INTERVAL 7 DAY) < CURDATE()')
@@ -84,35 +81,26 @@ class ResultRepository extends BaseRepository implements
      */
     public function allWithSearchEvaluatedCount(array $relations = []): mixed
     {
-        return $this->searchQuery()
+        return $this->searchQuery($relations)
             ->where('status', Result::EVALUATED)
             ->count();
     }
 
-    protected function searchQuery()
+    protected function searchQuery($relations)
     {
         return $this->model
             ::query()
-            ->where('latest',Result::ACTIVE)
-            ->where(function($query){
-                $query->where(function($query){
+            ->where('latest', Result::ACTIVE)
+            ->where(function ($query) {
+                $query->where(function ($query) {
                     $query->where('status', '!=', Result::RESUBMIT);
                     $query->where('status', '!=', Result::DEACTIVE);
-                });                
-                $query->orWhere(function($query){
+                });
+                $query->orWhere(function ($query) {
                     $query->where('status', '!=', Result::DEACTIVE);
                     $query->where('plagiarism_result', '>=', 40);
                 });
             })
-            
-            // ->where(function ($query) {
-            //         $query->where('status', '!=', Result::RESUBMIT)
-            //             ->where('status', '!=', Result::DEACTIVE);
-            // }) 
-            // ->orWhere(function ($query) {
-            //     $query->where('status', '!=', Result::DEACTIVE)
-            //         ->where('plagiarism_result', '>=', 40);
-            // }) 
             ->when(
                 !is_null(request('evaluator')),
                 fn(Builder $builder) => $builder->where(
@@ -228,11 +216,15 @@ class ResultRepository extends BaseRepository implements
             ) {
                 $submittedDateFrom = Carbon::make(
                     request('submitted_date_from')
-                )?->subDay()->format('Y-m-d');
+                )
+                    ?->subDay()
+                    ->format('Y-m-d');
                 if (!is_null(request('submitted_date_to'))) {
                     $submittedDateTo = Carbon::make(
                         request('submitted_date_to')
-                    )?->addDay()->format('Y-m-d');
+                    )
+                        ?->addDay()
+                        ->format('Y-m-d');
                     return $builder->whereBetween('submitted_date', [
                         $submittedDateFrom,
                         $submittedDateTo
@@ -252,7 +244,8 @@ class ResultRepository extends BaseRepository implements
                     'submitted_date',
                     '<',
                     Carbon::make(request('submitted_date_to'))
-                        ?->addDay()->format('Y-m-d')
+                        ?->addDay()
+                        ->format('Y-m-d')
                 )
             )
             ->when(!is_null(request('evaluation_date_from')), function (
@@ -260,11 +253,15 @@ class ResultRepository extends BaseRepository implements
             ) {
                 $submittedDateFrom = Carbon::make(
                     request('evaluation_date_from')
-                )?->subDay()->format('Y-m-d');
+                )
+                    ?->subDay()
+                    ->format('Y-m-d');
                 if (!is_null(request('evaluation_date_to'))) {
                     $submittedDateTo = Carbon::make(
                         request('evaluation_date_to')
-                    )?->addDay()->format('Y-m-d');
+                    )
+                        ?->addDay()
+                        ->format('Y-m-d');
                     return $builder->whereBetween('evaluation_date', [
                         $submittedDateFrom,
                         $submittedDateTo
@@ -284,7 +281,8 @@ class ResultRepository extends BaseRepository implements
                     'evaluation_date',
                     '<',
                     Carbon::make(request('evaluation_date_to'))
-                        ?->addDays()->format('Y-m-d')
+                        ?->addDays()
+                        ->format('Y-m-d')
                 )
             )
             ->when(
@@ -344,12 +342,55 @@ class ResultRepository extends BaseRepository implements
                                 '%' . request('search') . '%'
                             )
                         )
-                        ->orWhere(
-                            'assignment_id',
-                            request('search')
-                        );
+                        ->orWhere('assignment_id', request('search'));
                 })
-            );
+            )
+            ->with($relations)
+            ->latest('id');
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->where('id', '>=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->where('id', '<=', $id)
+            ->count($columns);
     }
 
     /**
@@ -489,11 +530,15 @@ class ResultRepository extends BaseRepository implements
             ) {
                 $submittedDateFrom = Carbon::make(
                     request('submitted_date_from')
-                )?->subDay()->format('Y-m-d');
+                )
+                    ?->subDay()
+                    ->format('Y-m-d');
                 if (!is_null(request('submitted_date_to'))) {
                     $submittedDateTo = Carbon::make(
                         request('submitted_date_to')
-                    )?->addDay()->format('Y-m-d');
+                    )
+                        ?->addDay()
+                        ->format('Y-m-d');
                     return $builder->whereBetween('submitted_date', [
                         $submittedDateFrom,
                         $submittedDateTo
@@ -513,7 +558,8 @@ class ResultRepository extends BaseRepository implements
                     'submitted_date',
                     '<',
                     Carbon::make(request('submitted_date_to'))
-                        ?->addDay()->format('Y-m-d')
+                        ?->addDay()
+                        ->format('Y-m-d')
                 )
             )
             ->when(!is_null(request('evaluation_date_from')), function (
@@ -521,11 +567,15 @@ class ResultRepository extends BaseRepository implements
             ) {
                 $submittedDateFrom = Carbon::make(
                     request('evaluation_date_from')
-                )?->subDay()->format('Y-m-d');
+                )
+                    ?->subDay()
+                    ->format('Y-m-d');
                 if (!is_null(request('evaluation_date_to'))) {
                     $submittedDateTo = Carbon::make(
                         request('evaluation_date_to')
-                    )?->addDay()->format('Y-m-d');
+                    )
+                        ?->addDay()
+                        ->format('Y-m-d');
                     return $builder->whereBetween('evaluation_date', [
                         $submittedDateFrom,
                         $submittedDateTo
@@ -545,7 +595,8 @@ class ResultRepository extends BaseRepository implements
                     'evaluation_date',
                     '<',
                     Carbon::make(request('evaluation_date_to'))
-                        ?->addDays()->format('Y-m-d')
+                        ?->addDays()
+                        ->format('Y-m-d')
                 )
             )
             ->when(
@@ -609,10 +660,7 @@ class ResultRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = []
     ): Collection {
-        return $this->searchQuery()
-            ->with($relations)
-            ->latest()
-            ->get($columns);
+        return $this->searchQuery($relations)->get($columns);
     }
 
     /**

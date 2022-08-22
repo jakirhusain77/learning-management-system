@@ -9,6 +9,46 @@ use Illuminate\Support\Collection;
 interface StudentRepositoryInterface
 {
     /**
+     * @param $data
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCount(
+        $data,
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+    /**
+     * @param $data
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor(
+        $data,
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+    /**
+     * @param $data
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor(
+        $data,
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+    /**
      * @param array $columns
      * @param array $relations
      * @param int $count
@@ -39,10 +79,7 @@ interface StudentRepositoryInterface
      * @param $data
      * @return mixed
      */
-    public function allWithSearchTotal(
-        $data,
-        array $relations = []
-    ): mixed;
+    public function allWithSearchTotal($data, array $relations = []): mixed;
 
     /**
      * @param array $relations
@@ -84,9 +121,7 @@ interface StudentRepositoryInterface
      * @param array $columns
      * @return Collection
      */
-    public function searchStudentsCount(
-        array $columns = []
-    ): int;
+    public function searchStudentsCount(array $columns = []): int;
 
     /**
      * @param array $columns

@@ -21,6 +21,40 @@ interface ProjectRepositoryInterface
     ): CursorPaginator;
 
     /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithFiltersWithOutPaginationCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithFiltersCountWithNextPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithFiltersCountWithPreviousPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+    /**
      * @param array $relations
      * @return mixed
      */
@@ -40,9 +74,7 @@ interface ProjectRepositoryInterface
      * @param $projectName
      * @return mixed
      */
-    public function checkDuplicateProjectName(
-        $projectName
-    ): mixed;
+    public function checkDuplicateProjectName($projectName): mixed;
 
     /**
      * @param $projectId

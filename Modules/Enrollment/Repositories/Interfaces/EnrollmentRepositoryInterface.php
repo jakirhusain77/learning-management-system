@@ -18,7 +18,7 @@ interface EnrollmentRepositoryInterface
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int   $count = 15
+        int $count = 15
     ): CursorPaginator;
 
     /**
@@ -36,7 +36,7 @@ interface EnrollmentRepositoryInterface
     public function allWithActiveSearch(
         array $columns = ['*'],
         array $relations = [],
-        int   $count = 15
+        int $count = 15
     ): mixed;
 
     /**
@@ -48,7 +48,7 @@ interface EnrollmentRepositoryInterface
     public function allWithDeactiveSearch(
         array $columns = ['*'],
         array $relations = [],
-        int   $count = 15
+        int $count = 15
     ): mixed;
 
     /**
@@ -60,6 +60,40 @@ interface EnrollmentRepositoryInterface
         array $columns = ['*'],
         array $relations = []
     ): Collection;
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
 
     /**
      * @param array $columns
@@ -123,9 +157,7 @@ interface EnrollmentRepositoryInterface
      * @param array $columns
      * @return int
      */
-    public function searchEnrollmentsCount(
-        array $columns = []
-    ): int;
+    public function searchEnrollmentsCount(array $columns = []): int;
 
     /**
      * @param int $currentId
@@ -188,31 +220,37 @@ interface EnrollmentRepositoryInterface
         array $columns = ['id', 'enrollment_code']
     ): Collection;
 
-     /**
+    /**
      * @param $package_id
      * @param $student_id
      * @return mixed
      */
-    public function withBatchPackageCount($package_id,$student_id): mixed;
+    public function withBatchPackageCount($package_id, $student_id): mixed;
 
     /**
      * @param $package_id
      * @param $student_id
      * @return mixed
      */
-    public function withOutBatchPackageCount($package_id,$student_id): mixed;
+    public function withOutBatchPackageCount($package_id, $student_id): mixed;
 
     /**
      * @param $bootcamp_id
      * @param $student_id
      * @return mixed
      */
-    public function completedBootcampEnrollmentCount($bootcamp_id,$student_id): mixed;
+    public function completedBootcampEnrollmentCount(
+        $bootcamp_id,
+        $student_id
+    ): mixed;
 
     /**
      * @param $bootcamp_id
      * @param $student_id
      * @return mixed
      */
-    public function notCompletedBootcampEnrollmentCount($bootcamp_id,$student_id): mixed;
+    public function notCompletedBootcampEnrollmentCount(
+        $bootcamp_id,
+        $student_id
+    ): mixed;
 }

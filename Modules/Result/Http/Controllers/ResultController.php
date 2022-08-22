@@ -27,15 +27,16 @@ class ResultController extends Controller
     use ResultTrait;
 
     public function __construct(
-        protected ResultRepositoryInterface $resultRepo,
-        protected ResultExerciseScoreRepositoryInterface $resultExerciseScoreRepo,
-        protected UserRepositoryInterface $userRepo,
-        protected CourseRepositoryInterface $courseRepo,
-        protected CourseEvaluatorMappingRepositoryInterface $courseEvaluatorMappingRepo,
+        protected ResultRepositoryInterface                          $resultRepo,
+        protected ResultExerciseScoreRepositoryInterface             $resultExerciseScoreRepo,
+        protected UserRepositoryInterface                            $userRepo,
+        protected CourseRepositoryInterface                          $courseRepo,
+        protected CourseEvaluatorMappingRepositoryInterface          $courseEvaluatorMappingRepo,
         protected CourseFeaturedAssignmentMappingRepositoryInterface $courseFeaturedAssignmentMappingRepo,
-        protected StudentAssignmentRepositoryInterface $studentAssignmentRepo,
-        protected Excel $excel
-    ) {
+        protected StudentAssignmentRepositoryInterface               $studentAssignmentRepo,
+        protected Excel                                              $excel
+    )
+    {
     }
 
     /**
@@ -43,13 +44,18 @@ class ResultController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int)request('rows');
+        }
+
         return ResultResource::collection(
             $this->resultRepo->allWithSearch(
                 ['*'],
                 [
                     'student_assignment.assignment.topic',
                     // 'student_assignment.enrollment.batch',
-                    'student_assignment.enrollment' => function($query){
+                    'student_assignment.enrollment' => function ($query) {
                         $query->with(['batch'])->withSum(
                             'studentAssignments as total_exercises',
                             'number_of_exercises'
@@ -64,7 +70,8 @@ class ResultController extends Controller
                 'all_assignments' => $this->resultRepo->getPendinAssignmentcount(),
                 'submitted' => $this->resultRepo->allWithSearchSubmittedCount(),
                 'evaluated' => $this->resultRepo->allWithSearchEvaluatedCount(),
-                'backlog' => $this->resultRepo->allWithSearchBacklogCount()
+                'backlog' => $this->resultRepo->allWithSearchBacklogCount(),
+                'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
     }
@@ -93,8 +100,9 @@ class ResultController extends Controller
      */
     public function update(
         UpdateResultRequest $request,
-        Result $result
-    ): JsonResponse {
+        Result              $result
+    ): JsonResponse
+    {
         $path = null;
         if ($request->file('feedback_file')) {
             $file = $request->file('feedback_file');
@@ -129,7 +137,7 @@ class ResultController extends Controller
         if ($request->has('scores') && !is_null($request['scores'][0])) {
             foreach ($request['scores'] as $val) {
                 $minScoreCheck = $val['obtain_marks'] < 4;
-                if($val['obtain_marks'] < 4){
+                if ($val['obtain_marks'] < 4) {
                     break;
                 }
             }
@@ -153,13 +161,13 @@ class ResultController extends Controller
             }
 
             foreach ($request['scores'] as $score) {
-                if($score['obtain_marks'] == 101){
+                if ($score['obtain_marks'] == 101) {
                     $this->resultExerciseScoreRepo->updateScore(
                         $result->id,
                         $score['serial_number'],
                         null
                     );
-                } else{
+                } else {
                     $this->resultExerciseScoreRepo->updateScore(
                         $result->id,
                         $score['serial_number'],
