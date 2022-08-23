@@ -29,13 +29,14 @@ class EnrollmentController extends Controller
     use EnrollmentTrait;
 
     public function __construct(
-        private EnrollmentRepositoryInterface $enrollmentRepo,
-        private StudentController $studentController,
-        private StudentRepositoryInterface $studentRepository,
-        private Excel $excel,
+        private EnrollmentRepositoryInterface           $enrollmentRepo,
+        private StudentController                       $studentController,
+        private StudentRepositoryInterface              $studentRepository,
+        private Excel                                   $excel,
         private PackageCourseMappingRepositoryInterface $packageCourseMappingRepo,
-        private TagRepositoryInterface $tagRepo
-    ) {
+        private TagRepositoryInterface                  $tagRepo
+    )
+    {
     }
 
     /**
@@ -43,6 +44,11 @@ class EnrollmentController extends Controller
      */
     public function index(): mixed
     {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int)request('rows');
+        }
+
         return EnrollmentResource::collection(
             $this->enrollmentRepo->allWithSearch(
                 ['*'],
@@ -59,7 +65,8 @@ class EnrollmentController extends Controller
             'meta' => [
                 'total' => $this->enrollmentRepo->allWithTotalSearch(),
                 'active' => $this->enrollmentRepo->allWithActiveSearch(),
-                'deactive' => $this->enrollmentRepo->allWithDeactiveSearch()
+                'deactive' => $this->enrollmentRepo->allWithDeactiveSearch(),
+                'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
     }
@@ -163,9 +170,9 @@ class EnrollmentController extends Controller
                     $student,
                     $request
                 ) {
-                    if(isset($request->ls_order_id) && $request->ls_order_id != ''){
+                    if (isset($request->ls_order_id) && $request->ls_order_id != '') {
                         $enrollment_with_order_id = Enrollment::where('ls_order_id', $request->ls_order_id)->first();
-                        if($enrollment_with_order_id){
+                        if ($enrollment_with_order_id) {
                             // update student id
                             $courseEnrollment = $this->updateStudentCourseEnrollment(
                                 $enrollment_with_order_id,
@@ -178,7 +185,7 @@ class EnrollmentController extends Controller
                                 new EnrollmentCreated($courseEnrollment)
                             );
                             return $courseEnrollment;
-                        } else{
+                        } else {
                             // Attach Tags to Student model
                             $this->attachTags($request, $student);
 
@@ -301,9 +308,9 @@ class EnrollmentController extends Controller
                     'created_by' => $request['created_by']
                 ]);
 
-                if(isset($request->ls_order_id) && $request->ls_order_id != ''){
+                if (isset($request->ls_order_id) && $request->ls_order_id != '') {
                     $enrollment_with_order_id = Enrollment::where('ls_order_id', $request->ls_order_id)->first();
-                    if($enrollment_with_order_id){
+                    if ($enrollment_with_order_id) {
                         // update student id
                         $courseEnrollment = $this->updateStudentCourseEnrollment(
                             $enrollment_with_order_id,
@@ -316,7 +323,7 @@ class EnrollmentController extends Controller
                             new EnrollmentCreated($courseEnrollment)
                         );
                         return $courseEnrollment;
-                    } else{
+                    } else {
                         // Attach Tags to Student model
                         $this->attachTags($request, $student);
 
@@ -416,9 +423,9 @@ class EnrollmentController extends Controller
             }
 
             if (is_array($request->course_id)) { // bootcamp course enrollment
-                if(isset($request->ls_order_id) && $request->ls_order_id != ''){
+                if (isset($request->ls_order_id) && $request->ls_order_id != '') {
                     $enrollment_with_order_id = Enrollment::where('ls_order_id', $request->ls_order_id)->first();
-                    if($enrollment_with_order_id){
+                    if ($enrollment_with_order_id) {
                         // update student id
                         $courseEnrollment = $this->updateStudentCourseEnrollment(
                             $enrollment_with_order_id,
@@ -431,7 +438,7 @@ class EnrollmentController extends Controller
                             new EnrollmentCreated($courseEnrollment)
                         );
                         return $courseEnrollment;
-                    } else{
+                    } else {
                         foreach ($request->course_id as $value) {
                             $request->request->add(['course_id' => $value]);
                             $enrollment = DB::transaction(function () use (
@@ -440,12 +447,12 @@ class EnrollmentController extends Controller
                             ) {
                                 // Attach Tags to Student model
                                 $this->attachTags($request, $student);
-        
+
                                 $courseEnrollment = $this->createCourseEnrollment(
                                     $request,
                                     $student
                                 );
-        
+
                                 // sending the mail
                                 Mail::to($student->email)->queue(
                                     new EnrollmentCreated($courseEnrollment)
@@ -481,8 +488,8 @@ class EnrollmentController extends Controller
                             });
                         }
                     }
-                } else{
-                    
+                } else {
+
                     foreach ($request->course_id as $value) {
                         $request->request->add(['course_id' => $value]);
                         $enrollment = DB::transaction(function () use (
@@ -491,12 +498,12 @@ class EnrollmentController extends Controller
                         ) {
                             // Attach Tags to Student model
                             $this->attachTags($request, $student);
-    
+
                             $courseEnrollment = $this->createCourseEnrollment(
                                 $request,
                                 $student
                             );
-    
+
                             // sending the mail
                             Mail::to($student->email)->queue(
                                 new EnrollmentCreated($courseEnrollment)
@@ -539,9 +546,9 @@ class EnrollmentController extends Controller
                     $student,
                     $request
                 ) {
-                    if(isset($request->ls_order_id) && $request->ls_order_id != ''){
+                    if (isset($request->ls_order_id) && $request->ls_order_id != '') {
                         $enrollment_with_order_id = Enrollment::where('ls_order_id', $request->ls_order_id)->first();
-                        if($enrollment_with_order_id){
+                        if ($enrollment_with_order_id) {
                             // update student id
                             $courseEnrollment = $this->updateStudentCourseEnrollment(
                                 $enrollment_with_order_id,
@@ -554,7 +561,7 @@ class EnrollmentController extends Controller
                                 new EnrollmentCreated($courseEnrollment)
                             );
                             return $courseEnrollment;
-                        } else{
+                        } else {
                             // Attach Tags to Student model
                             $this->attachTags($request, $student);
 
@@ -586,7 +593,6 @@ class EnrollmentController extends Controller
                 });
             }
 
-            
 
             return $this->apiResponse(
                 [
@@ -614,9 +620,9 @@ class EnrollmentController extends Controller
                 'created_by' => $request['created_by']
             ]);
             if ($student) {
-                if(isset($request->ls_order_id) && $request->ls_order_id != ''){
+                if (isset($request->ls_order_id) && $request->ls_order_id != '') {
                     $enrollment_with_order_id = Enrollment::where('ls_order_id', $request->ls_order_id)->first();
-                    if($enrollment_with_order_id){
+                    if ($enrollment_with_order_id) {
                         // update student id
                         $courseEnrollment = $this->updateStudentCourseEnrollment(
                             $enrollment_with_order_id,
@@ -629,7 +635,7 @@ class EnrollmentController extends Controller
                             new EnrollmentCreated($courseEnrollment)
                         );
                         return $courseEnrollment;
-                    } else{
+                    } else {
                         foreach ($request->course_id as $value) {
                             $request->request->add(['course_id' => $value]);
                             $enrollment = DB::transaction(function () use (
@@ -638,12 +644,12 @@ class EnrollmentController extends Controller
                             ) {
                                 // Attach Tags to Student model
                                 $this->attachTags($request, $student);
-        
+
                                 $courseEnrollment = $this->createCourseEnrollment(
                                     $request,
                                     $student
                                 );
-        
+
                                 // sending the mail
                                 Mail::to($student->email)->queue(
                                     new EnrollmentCreated($courseEnrollment)
@@ -693,9 +699,9 @@ class EnrollmentController extends Controller
                     'created_by' => $request['created_by']
                 ]);
 
-                if(isset($request->ls_order_id) && $request->ls_order_id != ''){
+                if (isset($request->ls_order_id) && $request->ls_order_id != '') {
                     $enrollment_with_order_id = Enrollment::where('ls_order_id', $request->ls_order_id)->first();
-                    if($enrollment_with_order_id){
+                    if ($enrollment_with_order_id) {
                         // update student id
                         $courseEnrollment = $this->updateStudentCourseEnrollment(
                             $enrollment_with_order_id,
@@ -708,7 +714,7 @@ class EnrollmentController extends Controller
                             new EnrollmentCreated($courseEnrollment)
                         );
                         return $courseEnrollment;
-                    } else{
+                    } else {
                         // Attach Tags to Student model
                         $this->attachTags($request, $student);
 
@@ -741,7 +747,6 @@ class EnrollmentController extends Controller
             });
         }
 
-        
 
         return $this->apiResponse(
             [
@@ -759,8 +764,9 @@ class EnrollmentController extends Controller
      */
     public function update(
         UpdateEnrollmentRequest $request,
-        Enrollment $enrollment
-    ): JsonResponse {
+        Enrollment              $enrollment
+    ): JsonResponse
+    {
         $request->request->add(['updated_by' => auth()->user()->id]);
 
         $this->enrollmentRepo->update(

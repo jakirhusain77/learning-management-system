@@ -21,15 +21,21 @@ class NPSController extends Controller
     {
         return NPSFormResource::collection(
             $this->NPSFormRepository->allWithSearch(
-                relations:[
+                ['*'],
+                [
                     'student',
                     'enrollment',
                     'course',
                     'batch',
                     'NPSFormReasonsMapping'
-                ]
+                ],
+                request()?->has('rows') ? request('rows') : 15
             )
-        );
+        )->additional([
+            'meta' => [
+                'total' => $this->NPSFormRepository->allWithSearchTotal()
+            ]
+        ]);
     }
 
      /**

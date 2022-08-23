@@ -29,12 +29,13 @@ class ProjectManagementController extends Controller
     use kanboardTrait, DispatchesJobs, ProjectTrait;
 
     public function __construct(
-        private ProjectRepositoryInterface $projectRepo,
+        private ProjectRepositoryInterface         $projectRepo,
         private ProjectCategoryRepositoryInterface $projectCategoryRepo,
-        private UserRepositoryInterface $userRepo,
-        private EnrollmentRepositoryInterface $enrollmentRepo,
-        private ProjectMentorRepositoryInterface $projectMentorRepo
-    ) {
+        private UserRepositoryInterface            $userRepo,
+        private EnrollmentRepositoryInterface      $enrollmentRepo,
+        private ProjectMentorRepositoryInterface   $projectMentorRepo
+    )
+    {
     }
 
     /**
@@ -42,18 +43,24 @@ class ProjectManagementController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int)request('rows');
+        }
+
         return ProjectResource::collection(
             $this->projectRepo->allWithFilters(
                 ['*'],
                 [],
-                request()?->has('rows') ? request('rows') : 15
+                $rows
             )
         )->additional([
             'meta' => [
                 'total' => $this->projectRepo->allWithFiltersTotal(),
                 'total_project' => $this->projectRepo->total_project(),
                 'total_associated_mentor' => $this->projectRepo->total_associated_mentor(),
-                'total_associated_enrollments' => $this->projectRepo->total_associated_enrollments()
+                'total_associated_enrollments' => $this->projectRepo->total_associated_enrollments(),
+                'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
     }
@@ -159,8 +166,9 @@ class ProjectManagementController extends Controller
      */
     public function update(
         UpdateProjectRequest $request,
-        Project $project
-    ): JsonResponse {
+        Project              $project
+    ): JsonResponse
+    {
         DB::transaction(function () use ($project, $request) {
             $this->updateProject(
                 $request->get('name'),

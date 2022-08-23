@@ -3,21 +3,35 @@
 namespace Modules\User\Http\Traits;
 
 use App\Models\User;
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\User\Http\Resources\UserNotificationResource;
 use Illuminate\Http\JsonResponse;
 
 trait UserNotificationsTrait
 {
     /**
-     * @return LengthAwarePaginator
+     * @return AnonymousResourceCollection
      */
-    public function notifications(): LengthAwarePaginator
+    public function notifications(): AnonymousResourceCollection
     {
-        return auth()->user()?->notifications()
+        $rows = request()?->has('rows') ? request('rows') : 15;
+        return UserNotificationResource::collection(
+            auth()->user()?->notifications()
             ->when(!is_null(request('search')), function ($query) {
                 $query->where('data', 'LIKE', '%' . request('search') . '%');
             })
-            ->paginate(15);
+            ->cursorPaginate($rows)
+        )->additional([
+            'meta' => [
+                'total' => auth()->user()?->notifications()
+                ->when(!is_null(request('search')), function ($query) {
+                    $query->where('data', 'LIKE', '%' . request('search') . '%');
+                })
+                ->count()
+            ]
+        ]);
     }
 
     /**

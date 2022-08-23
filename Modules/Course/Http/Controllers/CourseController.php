@@ -35,6 +35,10 @@ class CourseController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
         return CourseResource::collection(
             $this->courseRepo->allWithSearch(
                 ['*'],
@@ -52,13 +56,14 @@ class CourseController extends Controller
                     'studentCoach',
                     'criteria'
                 ],
-                request()?->has('rows') ? request('rows') : 15
+                $rows
             )
         )->additional([
             'meta' => [
                 'total_course' => $this->courseRepo->total_course(),
                 'total_active' => $this->courseRepo->total_active(),
-                'total_deactive' => $this->courseRepo->total_deactive()
+                'total_deactive' => $this->courseRepo->total_deactive(),
+                'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
     }

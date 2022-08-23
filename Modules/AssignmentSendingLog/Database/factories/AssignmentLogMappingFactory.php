@@ -1,4 +1,5 @@
 <?php
+
 namespace Modules\AssignmentSendingLog\Database\factories;
 
 use App\Models\User;
@@ -8,6 +9,7 @@ use Modules\AssignmentSendingLog\Entities\AssignmentLog;
 use Modules\AssignmentSendingLog\Entities\AssignmentLogMapping;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Student\Entities\Student;
+use Modules\StudentAssignment\Entities\StudentAssignment;
 
 class AssignmentLogMappingFactory extends Factory
 {
@@ -27,7 +29,7 @@ class AssignmentLogMappingFactory extends Factory
     {
         return [
             'assignment_log_id' => AssignmentLog::factory(),
-            'assignment_id' => Assignment::factory(),
+            'assignment_id' => StudentAssignment::factory(),
             'enrollment_id' => Enrollment::factory(),
             'student_id' => Student::factory(),
             'student_name' => $this->faker->name(),
@@ -43,4 +45,3 @@ class AssignmentLogMappingFactory extends Factory
         ];
     }
 }
-

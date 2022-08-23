@@ -23,13 +23,19 @@ class ClassCSATController extends Controller
     {
         return ClassCSATFormResource::collection(
             $this->ClassCSATFormRepository->allWithSearch(
-                relations: [
+                ['*'],
+                [
                     'class_occurance_date.classes.classCourse',
                     'class_occurance_date.classes.classPackage.package',
                     'student'
-                ]
+                ],
+                request()?->has('rows') ? request('rows') : 15
             )
-        );
+        )->additional([
+            'meta' => [
+                'total' => $this->ClassCSATFormRepository->allWithSearchTotal()
+            ]
+        ]);
     }
 
     /**

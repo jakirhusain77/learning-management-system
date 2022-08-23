@@ -23,10 +23,15 @@ class AssignmentSendingLogController extends Controller
     public function index(): AnonymousResourceCollection
     {
         return AssignmentLogResources::collection(
-            $this->assignmentLogRepo->allWithSearch()
+            $this->assignmentLogRepo->allWithSearch(
+                ['*'],
+                [],
+                request()?->has('rows') ? request('rows') : 15
+            )
         )->additional([
             'meta' => [
-                'total_record' => $this->assignmentLogRepo->total_record()
+                'total'         => $this->assignmentLogRepo->total_record(),
+                'total_record'  => $this->assignmentLogRepo->total_record()
             ]
         ]);
     }

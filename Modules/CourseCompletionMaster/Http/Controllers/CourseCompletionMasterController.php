@@ -17,13 +17,19 @@ class CourseCompletionMasterController extends Controller
     {
         return CourseCompletionMasterResource::collection(
             $this->courseCompletionMasterRepo->allWithSearch(
-                relations: [
+                ['*'],
+                [
                     'student',
                     'course',
                     'batch',
                     
-                ]
+                ],
+                request()?->has('rows') ? request('rows') : 15
             )
-        );
+        )->additional([
+            'meta' => [
+                'total' => $this->courseCompletionMasterRepo->allWithSearchTotal()
+            ]
+        ]);
     }
 }

@@ -25,11 +25,50 @@ use Modules\StudentAssignment\Entities\StudentAssignment;
 
 trait ResultTrait
 {
+
+    /**
+     * @param $rows
+     * @return array
+     */
+    public function calculateRangeForCursor($rows): array
+    {
+        $totalRecordsCount = $this->resultRepo->allWithSearchWithOutPaginationCount();
+        if (request()?->has('cursor')) {
+            $cursor = json_decode(base64_decode(request('cursor')));
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = $this->resultRepo->allWithSearchCountWithNextPageCursor(
+                    $cursor->id,
+                    ['*']
+                );
+                return [
+                    'from' => $totalBeforeCursor + 1,
+                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
+                    'total' => $totalRecordsCount
+                ];
+            }
+
+            $totalAfterCursor = $this->resultRepo->allWithSearchCountWithPreviousPageCursor(
+                $cursor->id,
+                ['*']
+            );
+            return [
+                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
+                'to' => $totalRecordsCount - $totalAfterCursor,
+                'total' => $totalRecordsCount
+            ];
+        }
+        return [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
+    }
+
     public function export()
     {
         $filename =
             'results-' . time() . request()?->user()->id . '.csv';
-        
+
         $data['user_name'] = auth()->user()->full_name;
         $data['csv_from_listing'] = 'Result';
         $data['subject1'] = 'Result CSV Export Started';
@@ -37,12 +76,12 @@ trait ResultTrait
         $data['file_name'] = $filename;
         $data['path'] = Storage::disk('s3')->url("exports/tmp/results/{$filename}");
 
-        ResultCSVExportStarted::dispatch($data,auth()->user());
+        ResultCSVExportStarted::dispatch($data, auth()->user());
 
         $this->excel
             ->queue(
                 new ResultExport(),
-                "exports/tmp/results/{$filename}",  
+                "exports/tmp/results/{$filename}",
                 's3'
             )
             ->chain([
@@ -199,16 +238,10 @@ trait ResultTrait
         $data['evaluator'] = EvaluatorDetailsResource::make(
             $this->userRepo->findById($evaluator_id)
         );
-        $data[
-            'pending_assignment'
-        ] = $this->resultRepo->getEvaluatorPendingAssignment($evaluator_id);
-        $data[
-            'backlog_assignment'
-        ] = $this->resultRepo->getEvaluatorBacklogAssignment($evaluator_id);
+        $data['pending_assignment'] = $this->resultRepo->getEvaluatorPendingAssignment($evaluator_id);
+        $data['backlog_assignment'] = $this->resultRepo->getEvaluatorBacklogAssignment($evaluator_id);
 
-        $data[
-            'total_assignment'
-        ] = $this->resultRepo->getEvaluatorTotalAssignment($evaluator_id);
+        $data['total_assignment'] = $this->resultRepo->getEvaluatorTotalAssignment($evaluator_id);
 
         return $data;
     }
@@ -220,8 +253,9 @@ trait ResultTrait
      */
     public function assignEvaluatorSingle(
         Request $request,
-        $result_id
-    ): JsonResponse {
+                $result_id
+    ): JsonResponse
+    {
         Validator::make($request->all(), [
             'evaluator_id' => ['required', 'exists:users,id']
         ])->validate();

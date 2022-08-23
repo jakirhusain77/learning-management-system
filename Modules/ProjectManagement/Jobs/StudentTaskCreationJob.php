@@ -43,9 +43,14 @@ class StudentTaskCreationJob implements ShouldQueue
     {
         foreach ($this->data['student_ids'] as $student) {
             $this->data['owner_id'] = $student;
+
             $response = $this->createTask($this->data);
+
             $user = $this->getUser($student)->json('result');
+
             Mail::to($user['email'])->send(new TaskCreated($this->data));
+
+
             if (array_key_exists('fileName', $this->data)) {
                 $this->createTaskFile(
                     $this->data['project_id'],

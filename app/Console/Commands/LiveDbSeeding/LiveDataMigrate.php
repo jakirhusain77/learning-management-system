@@ -1276,7 +1276,7 @@ class LiveDataMigrate extends Command
                     if (!$questionId) {
                         continue;
                     }
-                    if (Str::contains($data->users_response, '[')) {
+                    if (Str::substr($data->users_response, 0, 1) === '[') {
                         EnrollmentQuestionAnswer::query()->insert([
                             'user_type' => EnrollmentQuestionAnswer::TYPE_STUDENT,
                             'student_id' => $answer->student_id,
@@ -1286,12 +1286,21 @@ class LiveDataMigrate extends Command
                             'updated_at' => now()
                         ]);
                     } else {
-                        EnrollmentQuestionAnswer::create([
-                            'user_type' => EnrollmentQuestionAnswer::TYPE_STUDENT,
-                            'student_id' => $answer->student_id,
-                            'question_id' => $questionId->id,
-                            'answer' => [$data->users_response]
-                        ]);
+                        if (Str::contains($data->users_response, '[')) {
+                            EnrollmentQuestionAnswer::query()->create([
+                                'user_type' => EnrollmentQuestionAnswer::TYPE_STUDENT,
+                                'student_id' => $answer->student_id,
+                                'question_id' => $questionId->id,
+                                'answer' => [Str::remove(']', Str::remove('[', $data->users_response))]
+                            ]);
+                        } else {
+                            EnrollmentQuestionAnswer::query()->create([
+                                'user_type' => EnrollmentQuestionAnswer::TYPE_STUDENT,
+                                'student_id' => $answer->student_id,
+                                'question_id' => $questionId->id,
+                                'answer' => [$data->users_response]
+                            ]);
+                        }
                     }
                 }
             } catch (QueryException $e) {
