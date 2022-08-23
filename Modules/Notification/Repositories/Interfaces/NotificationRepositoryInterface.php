@@ -22,6 +22,40 @@ interface NotificationRepositoryInterface
 
     /**
      * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+    /**
+     * @param array $columns
      * @return Collection
      */
     public function searchCategories(
@@ -38,9 +72,7 @@ interface NotificationRepositoryInterface
      * @param array $columns
      * @return Collection
      */
-    public function searchTags(
-        array $columns = ['id', 'title']
-    ): Collection;
+    public function searchTags(array $columns = ['id', 'title']): Collection;
 
     /**
      * @param array $columns
@@ -91,9 +123,10 @@ interface NotificationRepositoryInterface
         array $columns = ['id', 'title', 'colour']
     ): Collection;
 
-    public function comment_get($notification_id,
-    $parent_id = null,
-    array $columns = ['*'],
-    array $relations = []) : mixed;
-
+    public function comment_get(
+        $notification_id,
+        $parent_id = null,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
 }

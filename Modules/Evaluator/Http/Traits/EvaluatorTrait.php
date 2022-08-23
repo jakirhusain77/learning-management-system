@@ -20,6 +20,9 @@ trait EvaluatorTrait
         $totalRecordsCount = $this->EvaluatorRepository->allWithSearchWithOutPaginationCount();
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
+            if (is_null($cursor)) {
+                return abort(500, 'Cursor value tempered');
+            }
             if ($cursor->_pointsToNextItems === true) {
                 $totalBeforeCursor = $this->EvaluatorRepository->allWithSearchCountWithNextPageCursor(
                     $cursor->id,
@@ -51,15 +54,16 @@ trait EvaluatorTrait
 
     public function export()
     {
-        $filename =
-            'evaluator-' . time() . request()?->user()->id . '.csv';
+        $filename = 'evaluator-' . time() . request()?->user()->id . '.csv';
 
         $data['user_name'] = auth()->user()->full_name;
         $data['csv_from_listing'] = 'Evaluator';
         $data['subject1'] = 'Evaluator CSV Export Started';
         $data['subject2'] = 'Evaluator CSV Export file Download';
         $data['file_name'] = $filename;
-        $data['path'] = Storage::disk('s3')->url("exports/tmp/evaluators/{$filename}");
+        $data['path'] = Storage::disk('s3')->url(
+            "exports/tmp/evaluators/{$filename}"
+        );
 
         EvaluatorCSVExportStarted::dispatch($data, auth()->user());
 
@@ -69,13 +73,12 @@ trait EvaluatorTrait
                 "exports/tmp/evaluators/{$filename}",
                 's3'
             )
-            ->chain([
-                new EvaluatorCsvDownload(
-                    request()?->user(),
-                    $data
-                )
-            ]);
-        return apiResponse('', 'Evaluator Csv file exporting started', 'success');
+            ->chain([new EvaluatorCsvDownload(request()?->user(), $data)]);
+        return apiResponse(
+            '',
+            'Evaluator Csv file exporting started',
+            'success'
+        );
 
         // return $this->excel->download(
         //     new EvaluatorExport($this->EvaluatorRepository),
