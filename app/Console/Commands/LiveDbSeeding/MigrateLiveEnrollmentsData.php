@@ -164,9 +164,9 @@ class MigrateLiveEnrollmentsData extends Command
                                 $studentAssignment->assignment_code,
                             'assignment_download_file' =>
                                 $studentAssignment->assignment_downlod_file,
-                            'assignment_type' => ($studentAssignment->assignment_type = 2
-                                ? Assignment::TYPE_SUBJECTIVE
-                                : Assignment::TYPE_WRITTEN),
+                            'assignment_type' => $this->checkAssignmentType(
+                                $studentAssignment->assignment_type
+                            ),
                             'number_of_exercises' =>
                                 $studentAssignment->numberOfExcersise,
                             'plagiarism' => $studentAssignment->plagreq,
@@ -516,6 +516,19 @@ class MigrateLiveEnrollmentsData extends Command
         }
 
         return Assignment::STATUS_DEACTIVE;
+    }
+
+    /**
+     * @param $type
+     * @return int
+     */
+    private function checkAssignmentType($type): int
+    {
+        if ($type == 2) {
+            return Assignment::TYPE_SUBJECTIVE;
+        }
+
+        return Assignment::TYPE_WRITTEN;
     }
 
     private function checkStudentAssignmentStatus(
