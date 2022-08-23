@@ -24,6 +24,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
 use JsonException;
 use Modules\Assignment\Entities\Assignment;
+use Modules\AssignmentTag\Entities\Tag;
 use Modules\Class\Entities\ClassCourseBatch;
 use Modules\Class\Entities\ClassCourseMapping;
 use Modules\Class\Entities\Classes;
@@ -135,6 +136,9 @@ class LiveDataMigrate extends Command
 
         // User table Migration
         $this->migrateUser();
+
+        // State table Migration
+        $this->tagMigration();
 
         //Course plan type table Migration
         $this->coursePlanTypeMigration();
@@ -461,6 +465,30 @@ class LiveDataMigrate extends Command
             }
         }
         $this->alert('Course Category ended ');
+    }
+
+    private function tagMigration(): void
+    {
+        $this->alert('Tags master migration Started ');
+
+        $tags = DB::connection('staging')->table('tbl_assignment_tag')->orderBy('id')->cursor();
+
+        foreach ($tags as $tag) {
+            try {
+                Tag::query()->create([
+                    'id' => $tag->id,
+                    'type' => Tag::ASSIGNMENT_TAG,
+                    'name' => $tag->tagName,
+                    'status' => Tag::ACTIVE,
+                    'created_by' => 1
+                ]);
+            } catch (QueryException $e) {
+                $this->error($e->getMessage());
+                Log::channel('live-data-migration')->info($e->getMessage());
+                $this->newLine(1);
+            }
+        }
+        $this->alert('Tags master migration ended ');
     }
 
     /**

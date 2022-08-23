@@ -33,19 +33,19 @@ class UserController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+
         return UserResource::collection(
-            $this->userRepository->allWithSearch(
-                ['*'],
-                [
-                    'country'
-                ],
-                request()?->has('rows') ? request('rows') : 15
-            )
+            $this->userRepository->allWithSearch(['*'], ['country'], $rows)
         )->additional([
             'meta' => [
                 'total' => $this->userRepository->allWithSearchTotal(),
                 'active_user' => $this->userRepository->activeUser(),
-                'deactive_user' => $this->userRepository->deactiveUser()
+                'deactive_user' => $this->userRepository->deactiveUser(),
+                'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
     }

@@ -31,7 +31,7 @@ class ClassSeeder extends Seeder
                     ->create([
                         'class_id' => $classes->id
                     ]);
-                ClassParticipants::factory()->count(6)->create([
+                ClassParticipants::factory()->count(40)->create([
                     'class_id' => $classes->id
                 ]);
 

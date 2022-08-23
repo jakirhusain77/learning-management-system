@@ -9,6 +9,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 use Symfony\Component\HttpFoundation\Response;
+use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 
@@ -61,6 +62,15 @@ class Handler extends ExceptionHandler
                 'data' => []
             ];
             return response()->json($response, 404);
+        }
+
+        if ($exception instanceof HttpException) {
+            $response = [
+                'status' => 'error',
+                'message' => $exception->getMessage(),
+                'data' => []
+            ];
+            return response()->json($response, $exception->getStatusCode());
         }
 
         if ($exception instanceof ValidationException) {

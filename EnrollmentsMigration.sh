@@ -1,4 +1,7 @@
 #!/bin/bash
+
+echo "Running Command => php artisan data:migrate-package-enrollments-from-1-to-30"
+php artisan data:migrate-package-enrollments-from-1-to-30
 startValue=30
 limitValue=400
 chunkValue=30

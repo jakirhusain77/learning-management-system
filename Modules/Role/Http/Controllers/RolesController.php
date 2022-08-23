@@ -36,6 +36,11 @@ class RolesController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+
         return RoleCollectionResource::collection(
             $this->roleRepository->allWithSearch(
                 ['*'],
@@ -46,7 +51,8 @@ class RolesController extends Controller
             'meta' => [
                 'total' => $this->roleRepository->allWithSearchTotal(),
                 'active_role' => $this->roleRepository->activeRole(),
-                'deactive_role' => $this->roleRepository->deactiveRole()
+                'deactive_role' => $this->roleRepository->deactiveRole(),
+                'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
     }
@@ -159,8 +165,10 @@ class RolesController extends Controller
         TransferToNewRoleRequest $request
     ): JsonResponse {
         if (
-            $this->roleRepository->findById($request->current_id)
-                ?->users()->count() > 0
+            $this->roleRepository
+                ->findById($request->current_id)
+                ?->users()
+                ->count() > 0
         ) {
             $this->modelHasRoleRepo->updateTheRolesToNew(
                 $request->current_id,
@@ -178,5 +186,46 @@ class RolesController extends Controller
     public function searchRolesWithArray(): JsonResponse
     {
         return apiResponse($this->roleRepository->searchRolesWithArray());
+    }
+
+    /**
+     * @param $rows
+     * @return array
+     */
+    public function calculateRangeForCursor($rows): array
+    {
+        $totalRecordsCount = $this->roleRepository->allWithSearchWithOutPaginationCount();
+        if (request()?->has('cursor')) {
+            $cursor = json_decode(base64_decode(request('cursor')));
+            if (is_null($cursor)) {
+                return abort(500, 'Cursor value tempered');
+            }
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = $this->roleRepository->allWithSearchCountWithNextPageCursor(
+                    $cursor->id,
+                    ['*']
+                );
+                return [
+                    'from' => $totalBeforeCursor + 1,
+                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
+                    'total' => $totalRecordsCount
+                ];
+            }
+
+            $totalAfterCursor = $this->roleRepository->allWithSearchCountWithPreviousPageCursor(
+                $cursor->id,
+                ['*']
+            );
+            return [
+                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
+                'to' => $totalRecordsCount - $totalAfterCursor,
+                'total' => $totalRecordsCount
+            ];
+        }
+        return [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
     }
 }

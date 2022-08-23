@@ -54,6 +54,9 @@ trait StudentTrait
         );
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
+            if (is_null($cursor)) {
+                return abort(500, 'Cursor value tempered');
+            }
             if ($cursor->_pointsToNextItems === true) {
                 $totalBeforeCursor = $this->studentRepo->allWithSearchCountWithNextPageCursor(
                     $data,

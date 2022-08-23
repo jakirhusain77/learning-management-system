@@ -21,7 +21,7 @@ class ClassRepository extends BaseRepository implements
      * @param Classes $model
      * @param ClassOccurranceDate $model2
      * @param ClassParticipants $model3
-     * @param Zoom $model3
+     * @param ZoomUsers $zoom_model
      */
     public function __construct(Classes $model, ClassOccurranceDate $model2, ClassParticipants $model3, ZoomUsers $zoom_model)
     {
@@ -74,6 +74,54 @@ class ClassRepository extends BaseRepository implements
     ): CursorPaginator
     {
         return $this->searchQuery($relations)->cursorPaginate($count, $columns);
+    }
+
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQuery($relations)->count($columns);
+    }
+
+    /**
+     * @param string $class_start
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor(
+        string $class_start,
+        array  $columns = ['*'],
+        array  $relations = []
+    ): int
+    {
+        return $this->searchQuery($relations)
+            ->where('class_start', '>=', $class_start)
+            ->count($columns);
+    }
+
+    /**
+     * @param string $class_start
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor(
+        string $class_start,
+        array  $columns = ['*'],
+        array  $relations = []
+    ): int
+    {
+        return $this->searchQuery($relations)
+            ->where('class_start', '<=', $class_start)
+            ->count($columns);
     }
 
     /**
@@ -242,8 +290,8 @@ class ClassRepository extends BaseRepository implements
                 )
             )
             ->with($relations)
-            ->orderBy('class_start','DESC')
-            ->latest('id');
+//            ->orderBy('class_start', 'DESC')
+            ->latest('class_start');
     }
 
     /**
@@ -262,7 +310,7 @@ class ClassRepository extends BaseRepository implements
         int $count = 15
     ): CursorPaginator
     {
-        return $this->searchQueryClassdetails($relations, $class_id, $date)->cursorPaginate($count, $columns);
+        return $this->searchQueryClassDetails($relations, $class_id, $date)->cursorPaginate($count, $columns);
     }
 
     /**
@@ -273,7 +321,7 @@ class ClassRepository extends BaseRepository implements
      */
     public function allClassDetailsWithSearchTotal($class_id, $date, array $relations = []): mixed
     {
-        return $this->searchQueryClassdetails($relations, $class_id, $date)->count();
+        return $this->searchQueryClassDetails($relations, $class_id, $date)->count();
     }
 
     /**
@@ -290,10 +338,10 @@ class ClassRepository extends BaseRepository implements
         array $relations = []
     ): mixed
     {
-        return $this->searchQueryClassdetails($relations, $class_id, $date)->get($columns);
+        return $this->searchQueryClassDetails($relations, $class_id, $date)->get($columns);
     }
 
-    private function searchQueryClassdetails($relations, $class_id, $date)
+    private function searchQueryClassDetails($relations, $class_id, $date)
     {
         return $this->model3
             ::query()
@@ -535,7 +583,8 @@ class ClassRepository extends BaseRepository implements
      */
     public function searchClassesWithArray(
         array $columns = ['*']
-    ): Collection {
+    ): Collection
+    {
         return $this->model
             ::query()
             ->when(
@@ -548,4 +597,45 @@ class ClassRepository extends BaseRepository implements
             ->get($columns);
     }
 
+    /**
+     * @param mixed $class_id
+     * @param mixed $date
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function classDetailsWithOutPaginationCount(mixed $class_id, mixed $date, array $columns = ['*'], array $relations = [],): int
+    {
+        return $this->searchQueryClassDetails($relations, $class_id, $date)->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param mixed $class_id
+     * @param mixed $date
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function classDetailsCountWithNextPageCursor(int $id, mixed $class_id, mixed $date, array $columns = ['*'], array $relations = []): int
+    {
+        return $this->searchQueryClassDetails($relations, $class_id, $date)
+            ->where('id', '>=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param mixed $class_id
+     * @param mixed $date
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function classDetailsCountWithPreviousPageCursor(int $id, mixed $class_id, mixed $date, array $columns = ['*'], array $relations = []): int
+    {
+        return $this->searchQueryClassDetails($relations, $class_id, $date)
+            ->where('id', '<=', $id)
+            ->count($columns);
+    }
 }

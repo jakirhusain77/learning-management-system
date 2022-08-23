@@ -28,32 +28,75 @@ use Modules\Notification\Http\Resources\CategoryResource;
 use Modules\Notification\Http\Resources\CommentResource;
 use Modules\Notification\Mail\CreateNotificationCommentMail;
 
-trait NotificationTrait{
-    
+trait NotificationTrait
+{
+
     private NotificationRepositoryInterface $notificationRepo;
 
     public function __construct(
         NotificationRepositoryInterface $notificationRepo,
-    ) {
+    )
+    {
         $this->notificationRepo = $notificationRepo;
+    }
+
+    /**
+     * @param $rows
+     * @return array
+     */
+    public function calculateRangeForCursor($rows): array
+    {
+        $totalRecordsCount = $this->notificationRepo->allWithSearchWithOutPaginationCount();
+        if (request()?->has('cursor')) {
+            $cursor = json_decode(base64_decode(request('cursor')));
+            if (is_null($cursor)) {
+                return abort(500, 'Cursor value tempered');
+            }
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = $this->notificationRepo->allWithSearchCountWithNextPageCursor(
+                    $cursor->id,
+                    ['*']
+                );
+                return [
+                    'from' => $totalBeforeCursor + 1,
+                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
+                    'total' => $totalRecordsCount
+                ];
+            }
+
+            $totalAfterCursor = $this->notificationRepo->allWithSearchCountWithPreviousPageCursor(
+                $cursor->id,
+                ['*']
+            );
+            return [
+                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
+                'to' => $totalRecordsCount - $totalAfterCursor,
+                'total' => $totalRecordsCount
+            ];
+        }
+        return [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
     }
 
     public function create_notification_for_specific_range(StoreNotificationRequest $request)
     {
         $result = $request->student_id;
 
-        DB::transaction(function () use ($request, $result){
+        DB::transaction(function () use ($request, $result) {
             // table => 'notification'
             $notification = new Notification();
             $notification->title = $request->title;
             $notification->content = $request->content;
             $notification->category_id = $request->category_id;
             $notification->created_by = auth()->user()->id;
-            if($request->radio == 'now'){
+            if ($request->radio == 'now') {
                 $notification->sent_at = now();
                 $notification->scheduled_time = now();
-            } else{
-                $notification->scheduled_time = date('Y-m-d H:i:s',strtotime($request->scheduled_time));
+            } else {
+                $notification->scheduled_time = date('Y-m-d H:i:s', strtotime($request->scheduled_time));
             }
             $notification->save();
 
@@ -71,7 +114,7 @@ trait NotificationTrait{
             $notification_channel->channel_id = $request->channel_id;
             $notification_channel->save();
 
-            for($i=0;$i<count($result);$i++){
+            for ($i = 0; $i < count($result); $i++) {
                 // table => 'notification_user'
                 $notification_user = new NotificationUser();
                 $notification_user->notification_id = $notification_id;
@@ -85,9 +128,9 @@ trait NotificationTrait{
                 Mail::to($username->email)->queue(new CreateNotificationMail(data: $data));
             }
 
-            if(isset($request->course_id)){
-                $course_id = explode(",",$request->course_id[0]);
-                for($j=0;$j<count($course_id);$j++){
+            if (isset($request->course_id)) {
+                $course_id = explode(",", $request->course_id[0]);
+                for ($j = 0; $j < count($course_id); $j++) {
                     // table => 'course_notification'
                     $course_notification = new CourseNotification();
                     $course_notification->notification_id = $notification_id;
@@ -96,9 +139,9 @@ trait NotificationTrait{
                 }
             }
 
-            if(isset($request->batch_id)){
-                $batch_id = explode(",",$request->batch_id[0]);
-                for($j=0;$j<count($batch_id);$j++){
+            if (isset($request->batch_id)) {
+                $batch_id = explode(",", $request->batch_id[0]);
+                for ($j = 0; $j < count($batch_id); $j++) {
                     // table => 'batch_notification'
                     $batch_notification = new BatchNotification();
                     $batch_notification->notification_id = $notification_id;
@@ -107,9 +150,9 @@ trait NotificationTrait{
                 }
             }
 
-            if(isset($request->package_id)){
-                $package_id = explode(",",$request->package_id[0]);
-                for($j=0;$j<count($package_id);$j++){
+            if (isset($request->package_id)) {
+                $package_id = explode(",", $request->package_id[0]);
+                for ($j = 0; $j < count($package_id); $j++) {
                     // table => 'package_notification'
                     $package_notification = new PackageNotification();
                     $package_notification->notification_id = $notification_id;
@@ -124,7 +167,7 @@ trait NotificationTrait{
     }
 
 
-     /**
+    /**
      * @return AnonymousResourceCollection
      */
     public function create_notification_for_all(StoreNotificationRequest $request)
@@ -135,16 +178,15 @@ trait NotificationTrait{
             $this->notificationRepo->allStudentWithSearch()
         );
 
-        
 
-        // for ($i=0; $i<count($result); $i++) { 
+        // for ($i=0; $i<count($result); $i++) {
 
-            // $student = Student::findOrFail( $result[$i]->id ); 
-            if(count($result) > 0){
-                CreateNotificationForAll::dispatch($result, $data, auth()->user());   
-            } else{
-                return apiResponse([], 'No Record Found');
-            }
+        // $student = Student::findOrFail( $result[$i]->id );
+        if (count($result) > 0) {
+            CreateNotificationForAll::dispatch($result, $data, auth()->user());
+        } else {
+            return apiResponse([], 'No Record Found');
+        }
         // }
         return apiResponse([], 'Creating Notification');
 
@@ -153,7 +195,7 @@ trait NotificationTrait{
     public function update(StoreNotificationRequest $request, Notification $notification)
     {
         // return $notification;
-        DB::transaction(function () use ($request,$notification){
+        DB::transaction(function () use ($request, $notification) {
             // $n_id = $request->notification_id;
             // // table => 'notification'
             // $notification = Notification::find($n_id);
@@ -162,10 +204,10 @@ trait NotificationTrait{
             $notification->content = $request->content;
             $notification->category_id = $request->category_id;
             $notification->updated_by = auth()->user()->id;
-            if($request->radio == 'now'){
+            if ($request->radio == 'now') {
                 $notification->sent_at = now();
                 $notification->scheduled_time = now();
-            } else{
+            } else {
                 $notification->scheduled_time = $request->scheduled_time;
             }
             $notification->save();
@@ -198,7 +240,7 @@ trait NotificationTrait{
         );
         $notification = Notification::where('id', $notification_id)->first();
         $final_result = [];
-        if($notification){
+        if ($notification) {
             array_push($final_result, [
                 'id' => $notification->id,
                 'title' => $notification->title,
@@ -220,13 +262,13 @@ trait NotificationTrait{
         // return $notification;
     }
 
-    public function getSubComments($notification_id,$parent_id = null)
+    public function getSubComments($notification_id, $parent_id = null)
     {
-        $data = CommentResource::collection($this->notificationRepo->comment_get($notification_id,$parent_id));
+        $data = CommentResource::collection($this->notificationRepo->comment_get($notification_id, $parent_id));
 
         $res = $data;
 
-        if(count($data)<=0){
+        if (count($data) <= 0) {
             $res = [];
         }
         return $res;
@@ -235,15 +277,14 @@ trait NotificationTrait{
     public function comments_post($notification_id, Request $request)
     {
         $data = $request->all();
-        
+
         $parent = $request->parent_id ? $request->parent_id : NULL;
 
-        CreateNotificationComment::dispatch($notification_id, $data, $parent, auth()->user());   
+        CreateNotificationComment::dispatch($notification_id, $data, $parent, auth()->user());
 
         return apiResponse([], 'Comment Created');
     }
 
-    
 
     /**
      * @param DeactivateMultipleRequest $request
@@ -251,7 +292,8 @@ trait NotificationTrait{
      */
     public function delete_comment(
         Request $request
-    ): JsonResponse {
+    ): JsonResponse
+    {
         NotificationComment::find($request->comment_id)->delete();
         NotificationComment::where('parent_id', $request->comment_id)->delete();
         return apiResponse([], 'Comment deleted successfully');
