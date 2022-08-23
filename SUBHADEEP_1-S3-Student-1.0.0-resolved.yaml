@@ -1,228 +1,751 @@
----
 openapi: 3.0.0
-info:
-  title: home-iot-api
-  description: The API for the EatBacon IOT project
-  version: 1.0.0
 servers:
-- url: https://virtserver.swaggerhub.com/SUBHADEEP_1/S3-Student/1.0.0
-  description: SwaggerHub API Auto Mocking
+  # Added by API Auto Mocking Plugin
+  - description: Student Success System Student Poratl API Auto Mocking
+    url: https://assignment-portal-api-staging.lawsikho.in/student/api/v1/
+info:
+  version: "1.0.0"
+  title: home-iot-api
+  description: The API for the Student Success System Student Poratl
 paths:
-  /devices:
-    get:
+  /login/email-verification:
+    post:
       tags:
-      - Device
-      description: returns all registered devices
-      operationId: getDevices
-      parameters:
-      - name: skip
-        in: query
-        description: number of records to skip
-        required: false
-        style: form
-        explode: true
-        schema:
-          type: integer
-          format: int32
-      - name: limit
-        in: query
-        description: max number of records to return
-        required: false
-        style: form
-        explode: true
-        schema:
-          type: integer
-          format: int32
+        - Auth
+      requestBody:
+        required: true
+        content:
+          formdata:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  example: jhondoe@mail.com
+              required: 
+                - email
       responses:
-        "200":
-          description: All the devices
+        '200':
+          description: success
           content:
             application/json:
               schema:
-                type: array
-                items:
-                  type: string
-                  format: uri
-                  example: http://10.0.0.225:8080
+                $ref: '#/components/schemas/EmailVerificationResponse'
+        '401':
+          description: You don't have adequate permissions to access this resource
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmailVerificationErrorResponse' 
+  '/login/password-verification':
     post:
       tags:
-      - Device
-      operationId: register
+        - Auth
       requestBody:
+        required: true
         content:
-          application/json:
+          formdata:
             schema:
-              $ref: '#/components/schemas/DeviceRegistrationInfo'
+              type: object
+              properties:
+                token:
+                    type: string
+                    example: 1|98gKr5YbITWK5qGqWGgEy8Xja7FLJAlCaNAcHuAa
+                password:
+                  type: string
+                  example: abcd@1234
+              required: 
+                - password  
       responses:
-        "200":
-          description: successfully registered device
-  /lighting/dimmers/{deviceId}/{value}:
+        '200':
+          description: success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PasswordVerificationResponse'   
+        '401':
+          description: You don't have adequate permissions to access this resource
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PasswordVerificationErrorResponse'
+  '/forgot-password/email-verification':
     post:
       tags:
-      - Z-Wave
+        - Auth
+      requestBody:
+        required: true
+        content:
+          formdata:
+            schema:
+              type: object
+              properties:
+                email:
+                  type: string
+                  example: jhondoe@mail.com
+              required: 
+                - email
+      responses:
+        '200':
+          description: success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmailVerificationResponse'   
+        '422':
+          description: You don't have adequate permissions to access this resource
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EmailVerificationErrorResponse'
+  '/forgot-password/otp-verification':
+    post:
+      tags:
+        - Auth
+      requestBody:
+        required: true
+        content:
+          formdata:
+            schema:
+              type: object
+              properties:
+                  token:
+                    type: string
+                    example: 1|98gKr5YbITWK5qGqWGgEy8Xja7FLJAlCaNAcHuAa
+                  otp:
+                    type: string
+                    example: 1a2b
+              required: 
+                - otp      
+      responses:
+        '200':
+          description: success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/otpVerificationResponse'   
+        '422':
+          description: You don't have adequate permissions to access this resource
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/otpVerificationErrorResponse' 
+  '/forgot-password/create-password':
+    post:
+      tags:
+        - Auth
+      requestBody:
+        required: true
+        content:
+          formdata:
+            schema:
+              type: object
+              properties:
+                  token:
+                    type: string
+                    example: 1|98gKr5YbITWK5qGqWGgEy8Xja7FLJAlCaNAcHuAa
+                  password:
+                    type: string
+                    example: abcd@123
+                  confirm-password:
+                    type: string
+                    example: abcd@123  
+              required: 
+                - token, password, confirm-password
+              
+      responses:
+        '200':
+          description: success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PasswordCreateResponse'   
+        '422':
+          description: You don't have adequate permissions to access this resource
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PasswordCreateErrorResponse'      
+  '/change-password':
+    post:
+      tags:
+        - Auth
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true  
+      requestBody:
+        required: true
+        content:
+          formdata:
+            schema:
+              type: object
+              properties:
+                  password:
+                    type: string
+                    example: abcd@123
+                  confirm-password:
+                    type: string
+                    example: abcd@123  
+              required: 
+                - password, confirm-password
+              
+      responses:
+        '200':
+          description: success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PasswordChangeResponse'   
+        '422':
+          description: You don't have adequate permissions to access this resource
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PasswordChangeErrorResponse'            
+  '/notification':
+    get:
+      tags:
+        - Notification
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true 
+        - name: page
+          in: query
+          description: Search accept notification title
+          schema:
+            type: integer  
+          example: 5  
+        - name: search
+          in: query
+          description: Search accept notification title
+          schema:
+            type: string
+        - name: tag
+          in: query
+          description: Pass Tag names in array to filtering
+          schema:
+            type: array
+            items:
+              type: string
+            example: ["Class & Exercises", "Success", "Other Information", "New update"]
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationSuccess' 
+  '/notification/comments/{notificationId}':
+    get:
+      tags:
+        - Notification
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true 
+        - name: notificationId
+          in: path
+          required: true
+          schema:
+            type: integer  
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationComments' 
+  '/notification/comment/{notificationId}':
+    post:
+      tags:
+        - Notification
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true  
+        - name: notificationId
+          in: path
+          required: true
+          schema:
+            type: integer   
+      requestBody:
+        required: true
+        content:
+          formdata:
+            schema:
+              type: object
+              properties:
+                  comment:
+                    type: string
+                    example: abcd abdc abb
+                  commentId:
+                    type: integer
+                    nullable: true 
+              required: 
+                - comment
+              
+      responses:
+        '200':
+          description: success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentChangeResponse'   
+        '422':
+          description: You don't have adequate permissions to access this resource
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentChangeErrorResponse'               
+  '/notification/bell':
+    get:
+      description: This end return total number of unread notifications and top five unread notifications based on sent date descending.
+      tags:
+        - Notification
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true 
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/NotificationBellSuccess'               
+  '/notification/read':
+    post:
+      description: This end has two behaviors. If we pass true in query params all then it will work for all unreadble data. Otherwise if we need to change pertiquler one record then pass notification id by payload and Query params all must be false.
+      tags:
+        - Notification
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true  
+        - name: all
+          in: query
+          description: All work for all data
+          schema:
+            type: boolean  
+          example: true   
+      requestBody:
+        required: false
+        content:
+          formdata:
+            schema:
+              type: object
+              properties:
+                  notificationId:
+                    type: integer
+                    nullable: true 
+                    example: 6
+      responses:
+        '200':
+          description: success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadNotificationSuccess'   
+        '422':
+          description: You don't have adequate permissions to access this resource
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReadNotificationError'               
+  '/profile/personal-info':
+    get:
+      tags:
+        - Profile
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true 
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PersonalInformation'              
+  '/profile/enrollment-form-details':
+    get:
+      tags:
+        - Profile
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true 
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnrollmentFormData'              
+  '/Enrollments/course':
+    get:
+      tags:
+        - Enrollments
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true 
+        - name: page
+          in: query
+          description: Search accept notification title
+          schema:
+            type: integer  
+          example: 5  
+        - name: search
+          in: query
+          description: Search accept notification title
+          schema:
+            type: string  
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CourseData'                            
+  '/Enrollments/assignments/{enrollmentId}':
+    get:
+      tags:
+        - Enrollments
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true 
+        - name: enrollmentId
+          in: path
+          required: true
+          schema:
+            type: integer  
+        - name: page
+          in: query
+          description: Search accept notification title
+          schema:
+            type: integer  
+          example: 5  
+        - name: search
+          in: query
+          description: Search accept notification title
+          schema:
+            type: string
+        - name: status
+          in: query
+          description: Pass Tag names in array to filtering
+          schema:
+            type: array
+            items:
+              type: string
+            example: ["submitted", "feature assignment", "pending", "backlog", "result"]    
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AssignmentData'              
+  '/Enrollments/results/{enrollmentId}':
+    get:
+      tags:
+        - Enrollments
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true 
+        - name: enrollmentId
+          in: path
+          required: true
+          schema:
+            type: integer  
+        - name: page
+          in: query
+          description: Search accept notification title
+          schema:
+            type: integer  
+          example: 5  
+        - name: search
+          in: query
+          description: Search accept notification title
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ResultData'                            
+  '/Enrollments/toppers/{enrollmentId}':
+    get:
+      tags:
+        - Enrollments
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true 
+        - name: enrollmentId
+          in: path
+          required: true
+          schema:
+            type: integer  
+        - name: search
+          in: query
+          description: Search accept notification title
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TopperlistData'                        
+  '/Enrollments/faq/{enrollmentId}':
+    get:
+      tags:
+        - Enrollments
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true 
+        - name: enrollmentId
+          in: path
+          required: true
+          schema:
+            type: integer  
+        - name: page
+          in: query
+          description: Search accept notification title
+          schema:
+            type: integer  
+          example: 5      
+        - name: search
+          in: query
+          description: Search accept notification title
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/FaqData'                       
+  '/Enrollments/task/{enrollmentId}':
+    get:
+      tags:
+        - Enrollments
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true 
+        - name: enrollmentId
+          in: path
+          required: true
+          schema:
+            type: integer  
+        - name: search
+          in: query
+          description: Search accept notification title
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskData'               
+  '/lighting/dimmers/{deviceId}/{value}':
+    post:
+      tags:
+        - Z-Wave
       operationId: setDimmer
       parameters:
-      - name: deviceId
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: string
-      - name: value
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          maximum: 100
-          minimum: 0
-          type: integer
-          format: int32
+        - name: deviceId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: value
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+            minimum: 0
+            maximum: 100
       responses:
-        "200":
+        '200':
           description: response
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
       x-swagger-router-controller: ZWave
-  /lighting/dimmers/{deviceId}/{value}/timer/{timeunit}:
+  '/lighting/dimmers/{deviceId}/{value}/timer/{timeunit}':
     post:
       tags:
-      - Z-Wave
+        - Z-Wave
       description: sets a dimmer to a specific value on a timer
       operationId: setDimmerTimer
       parameters:
-      - name: deviceId
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: string
-      - name: value
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
-          format: int32
-      - name: timeunit
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
-          format: int32
-      - name: units
-        in: query
-        required: false
-        style: form
-        explode: true
-        schema:
-          type: string
-          default: milliseconds
-          enum:
-          - seconds
-          - minutes
-          - milliseconds
+        - name: deviceId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: value
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+        - name: timeunit
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
+        - name: units
+          in: query
+          required: false
+          schema:
+            type: string
+            enum:
+              - seconds
+              - minutes
+              - milliseconds
+            default: milliseconds
       responses:
-        "200":
+        '200':
           description: response
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
       x-swagger-router-controller: ZWave
-  /lighting/switches/{deviceId}:
+  '/lighting/switches/{deviceId}':
     get:
       tags:
-      - Z-Wave
+        - Z-Wave
       operationId: getSwitchState
       parameters:
-      - name: deviceId
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: string
+        - name: deviceId
+          in: path
+          required: true
+          schema:
+            type: string
       responses:
-        "200":
+        '200':
           description: response
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/DeviceState'
       x-swagger-router-controller: ZWave
-  /lighting/switches/{deviceId}/{value}:
+  '/lighting/switches/{deviceId}/{value}':
     post:
       tags:
-      - Z-Wave
+        - Z-Wave
       operationId: setSwitch
       parameters:
-      - name: deviceId
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: string
-      - name: value
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: string
-          enum:
-          - "true"
-          - "false"
+        - name: deviceId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: value
+          in: path
+          required: true
+          schema:
+            type: string
+            enum:
+              - true
+              - false
       responses:
-        "200":
+        '200':
           description: response
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ApiResponse'
       x-swagger-router-controller: ZWave
-  /lighting/switches/{deviceId}/{value}/timer/{minutes}:
+  '/lighting/switches/{deviceId}/{value}/timer/{minutes}':
     post:
       tags:
-      - Z-Wave
+        - Z-Wave
       description: sets a switch to a specific value on a timer
       operationId: setSwitchTimer
       parameters:
-      - name: deviceId
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: string
-      - name: value
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: string
-          enum:
-          - "true"
-          - "false"
-      - name: minutes
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
-          format: int32
+        - name: deviceId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: value
+          in: path
+          required: true
+          schema:
+            type: string
+            enum:
+              - true
+              - false
+        - name: minutes
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
       responses:
-        "200":
+        '200':
           description: response
           content:
             application/json:
@@ -232,10 +755,10 @@ paths:
   /lightingSummary:
     get:
       tags:
-      - Z-Wave
+        - Z-Wave
       operationId: getLightingSummary
       responses:
-        "200":
+        '200':
           description: ok
           content:
             application/json:
@@ -245,107 +768,97 @@ paths:
   /temperature:
     get:
       tags:
-      - Environment
+        - Environment
       operationId: temperatureSummary
       responses:
-        "200":
+        '200':
           description: ok
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/TemperatureSummary'
       x-swagger-router-controller: Environment
-  /temperature/forecast/{days}:
+  '/temperature/forecast/{days}':
     get:
       tags:
-      - Environment
+        - Environment
       operationId: getForecast
       parameters:
-      - name: days
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: integer
-          format: int32
+        - name: days
+          in: path
+          required: true
+          schema:
+            type: integer
+            format: int32
       responses:
-        "200":
+        '200':
           description: the forecast
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/ForecastResponse'
       x-swagger-router-controller: Environment
-  /temperature/{zoneId}:
+  '/temperature/{zoneId}':
     get:
       tags:
-      - Environment
+        - Environment
       operationId: getZoneTemperature
       parameters:
-      - name: zoneId
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: string
+        - name: zoneId
+          in: path
+          required: true
+          schema:
+            type: string
       responses:
-        "200":
+        '200':
           description: Zone temperature
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/TemperatueZoneStatus'
       x-swagger-router-controller: Environment
-  /temperature/{zoneId}/heater:
+  '/temperature/{zoneId}/heater':
     get:
       tags:
-      - Environment
+        - Environment
       description: gets the state of the heater
       operationId: getHeaterState
       parameters:
-      - name: zoneId
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: string
+        - name: zoneId
+          in: path
+          required: true
+          schema:
+            type: string
       responses:
-        "200":
+        '200':
           description: heater state
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/HeaterState'
       x-swagger-router-controller: Environment
-  /temperature/{zoneId}/heater/{state}:
+  '/temperature/{zoneId}/heater/{state}':
     post:
       tags:
-      - Environment
+        - Environment
       description: turns the heater on or off
       operationId: setHeaterState
       parameters:
-      - name: zoneId
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: string
-      - name: state
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: string
-          enum:
-          - "false"
-          - "true"
+        - name: zoneId
+          in: path
+          required: true
+          schema:
+            type: string
+        - name: state
+          in: path
+          required: true
+          schema:
+            type: string
+            enum:
+              - false
+              - true
       responses:
-        "200":
+        '200':
           description: Status of the operation
           content:
             application/json:
@@ -355,10 +868,10 @@ paths:
   /zones:
     get:
       tags:
-      - Zones
+        - Zones
       operationId: getZones
       responses:
-        "200":
+        '200':
           description: ok
           content:
             application/json:
@@ -367,25 +880,23 @@ paths:
                 items:
                   type: string
       x-swagger-router-controller: Zones
-  /zones/{zoneId}/quiet:
+  '/zones/{zoneId}/quiet':
     get:
       tags:
-      - Zones
+        - Zones
       operationId: quietZone
       parameters:
-      - name: zoneId
-        in: path
-        required: true
-        style: simple
-        explode: false
-        schema:
-          type: string
-          enum:
-          - basement
-          - first-floor
-          - second-floor
+        - name: zoneId
+          in: path
+          required: true
+          schema:
+            type: string
+            enum:
+              - basement
+              - first-floor
+              - second-floor
       responses:
-        "200":
+        '200':
           description: ok
       x-swagger-router-controller: Zones
 components:
@@ -402,6 +913,101 @@ components:
           items:
             $ref: '#/components/schemas/LightingZoneStatus'
       description: ok
+    Notifications:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 10
+        title:
+          type: string
+          example: Updated class information :Concept Session
+        category:
+          type: string
+          example: info
+        tag:
+          type: string
+          example: Class & Exercises  
+        description:
+          type: string
+          example: Class Diploma in Technology Law  <br>\n
+        createdBy:
+          type: string  
+          example: Admin
+        createdAt:
+          type: string  
+          example: 10-10-2022 17:08  
+        sentAt:
+          type: string  
+          example: 10-10-2022 17:08  
+        numbersOfComments:
+          type: integer
+          example: 15  
+        read:  
+          type: string
+          example: Y
+          enum:
+            - Y
+            - N
+        activityAlertCount :
+          type: integer  
+          example: 0    
+    EnrollFormDetails:
+      type: object
+      properties:
+        questionId:
+          type: integer
+          example: 10  
+        question:
+          type: string
+          example: What are your top skills?  
+        answer:
+          type: array
+          items: 
+            $ref: '#/components/schemas/EnrollmentFormAnswers'
+    EnrollmentFormAnswers:
+      type: object
+      properties:
+        answer:
+          type: string
+          example: Drafting Agreements  
+    NotificationComment:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 10
+        comment:
+          type: string
+          example: Updated class information :Concept Session
+        commentedAt:
+          type: string
+          example: 10-10-2022 17:08     
+        commentedBy:
+          type: string
+          example: Admin
+        numberOfReplies:
+          type: integer
+          example: 5
+        subComments:
+          type: array
+          items:
+            $ref: '#/components/schemas/subComments'
+    subComments:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 13   
+        comment:
+          type: string
+          example: Updated class information :Concept Session
+        commentedAt:
+          type: string
+          example: 10-10-2022 17:08     
+        commentedBy:
+          type: string
+          example: Admin  
     LightingZone:
       type: object
       properties:
@@ -415,8 +1021,8 @@ components:
         deviceType:
           type: string
           enum:
-          - dimmer
-          - switch
+            - dimmer
+            - switch
         zone:
           type: string
     LightingZoneStatus:
@@ -446,15 +1052,15 @@ components:
             $ref: '#/components/schemas/TemperatueZoneStatus'
       description: ok
     TemperatureZone:
-      required:
-      - id
-      - name
       type: object
+      required:
+        - id
+        - name
       properties:
         id:
           type: integer
-          description: the unique identifier for the zone
           format: int32
+          description: the unique identifier for the zone
         name:
           type: string
         inputPosition:
@@ -467,11 +1073,11 @@ components:
           type: string
       description: a single temperature zone
     TemperatueZoneStatus:
-      required:
-      - id
-      - timestamp
-      - value
       type: object
+      required:
+        - id
+        - timestamp
+        - value
       properties:
         id:
           type: string
@@ -481,19 +1087,19 @@ components:
           description: the name of the zone
         value:
           type: number
-          description: the temperature in the zone
           format: double
+          description: the temperature in the zone
         units:
           type: string
           description: the temperature units
-          default: fahrenheit
           enum:
-          - celsius
-          - fahrenheit
+            - celsius
+            - fahrenheit
+          default: fahrenheit
         timestamp:
           type: string
-          description: the timestamp when the temperature was measured
           format: date-time
+          description: the timestamp when the temperature was measured
       description: status of a single zone
     ApiResponse:
       type: object
@@ -504,6 +1110,826 @@ components:
         message:
           type: string
           example: everything is ok
+    EmailVerificationResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success 
+        message:
+          type: string
+          example: email verifyed 
+        data:
+          type: object
+          properties:
+           token:
+              type: string
+              example: 1|98gKr5YbITWK5qGqWGgEy8Xja7FLJAlCaNAcHuAa 
+    EmailVerificationErrorResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Email does't exists
+    otpVerificationResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success 
+        message:
+          type: string
+          example: otp verifyed 
+        data:
+          type: object
+          properties:
+           token:
+              type: string
+              example: 1|98gKr5YbITWK5qGqWGgEy8Xja7FLJAlCaNAcHuAa 
+    otpVerificationErrorResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: invalid otp      
+    PasswordVerificationResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        message:
+          type: string
+          example: password verifyed  
+        data:
+          $ref: '#/components/schemas/login-details'
+    PasswordVerificationErrorResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Password incorrect    
+    login-details:
+      type: object
+      properties:
+        token:
+          type: string
+          example: 1|98gKr5YbITWK5qGqWGgEy8Xja7FLJAlCaNAcHuAa
+    PasswordCreateResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        message:
+          type: string
+          example: Password creation successful
+    PasswordCreateErrorResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Password creation unsuccessful! Please try again 
+    PasswordChangeResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        message:
+          type: string
+          example: Password change successful
+    PasswordChangeErrorResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Password change unsuccessful! Please try again
+    CommentChangeResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        message:
+          type: string
+          example: Commenting successful
+    CommentChangeErrorResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Commenting unsuccessful! Please try again 
+    ReadNotificationSuccess:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        message:
+          type: string
+          example: Read successful
+    ReadNotificationError:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Read unsuccessful! Please try again      
+    NotificationSuccess:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notifications'
+        meta:
+          type: object
+          properties:
+            total:
+              type: integer
+              example: 100
+            current:
+              type: integer
+              example: 5  
+            perPage:
+              type: integer
+              example: 15
+    EnrollmentFormData:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success        
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/EnrollFormDetails'
+    CourseData:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success        
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/CourseResponse' 
+        meta:
+          type: object
+          properties:
+            total:
+              type: integer
+              example: 100
+            current:
+              type: integer
+              example: 5  
+            perPage:
+              type: integer
+              example: 15    
+    CourseResponse:
+      type: object
+      properties:
+        enrollmentId:
+              type: integer
+              example: 1011
+        enrollmentCode:
+              type: string
+              example: LS/24/47/8014      
+        course:
+          type: object
+          properties:
+            courseId:
+              type: integer
+              example: 10 
+            courseName:
+              type: string
+              example: M&A course
+        batch:
+          type: object
+          properties:
+            batchId:
+              type: integer
+              example: 15 
+            batchName:
+              type: string
+              example: FEB-01-2021
+        courseComplition:
+          type: object
+          properties:
+            progressPercentage:
+              type: integer
+              example: 40 
+            complete:
+              type: string
+              example: Y
+              enum:
+              - Y
+              - N
+            completeAt:
+              type: string
+              example: 10-10-2022 19:18
+            certificateFile:
+              type: string
+              example: https://assignment-portal-api-staging.lawsikho.in/asset/certificateFile.pdf
+            requestForCertificate:
+              type: string
+              example: Y
+              enum:
+              - Y
+              - N
+            mcqValid:
+              type: string
+              example: Y
+              enum:
+              - Y
+              - N  
+        exercise:
+          type: object
+          properties:
+            total:
+              type: integer
+              example: 10 
+            written:
+              type: string
+              example: 5/5      
+            subjective:
+              type: string
+              example: 5/5  
+    AssignmentData:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success        
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/AssignmentResponse' 
+        meta:
+          type: object
+          properties:
+            total:
+              type: integer
+              example: 100
+            current:
+              type: integer
+              example: 5  
+            perPage:
+              type: integer
+              example: 15
+            course:
+              type: string
+              example: M&A course
+            batch:
+              type: string
+              example: DEC-01-2022  
+    AssignmentResponse:
+      type: object
+      properties:
+        assignmentId:
+              type: integer
+              example: 1011
+        assignmentCode:
+              type: string
+              example: LS/24/47/8014
+        SubmissionLastDate:
+              type: string
+              example: 10-10-2022
+        createdAt:
+              type: string
+              example: 10-10-2022
+        createdBy:
+              type: string
+              example: Admin
+        questionLink:
+              type: string
+              example: https://drive.google.com/drive/u/2/folders/1LytjTh60Lx-ey0r5SS44eBoZvJ0xusdK 
+        numberOfExersise:
+              type: integer
+              example: 20
+        minimumWord:
+              type: integer
+              example: 150
+        featureAssignmentLink:
+              type: string
+              example: https://assignment-portal-api-staging.lawsikho.in/asset/download.docx
+        assignmentType:
+              type: string
+              example: written
+              enum:
+              - written
+              - subjective
+        assignmentStatus:
+              type: string
+              example: Pending
+              enum:
+              - Pending
+              - backlog
+              - submitted
+              - evaluated
+        topic:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 111
+            name:
+              type: string
+              example: Test by tech team CSV 
+        noteDetails:
+          type: array
+          items:
+            $ref: '#/components/schemas/noteResponse'
+        tag:
+          type: array
+          items:
+            $ref: '#/components/schemas/tagResponse'
+        resubmit:
+          type: object
+          properties:
+            counter:
+              type: integer
+              example: 3
+            reason:
+              type: string
+              example: Test by tech team CSV
+            feedback:
+              type: string
+              example: Test by tech team CSV 
+        plag:
+          type: object
+          properties:
+            score:
+              type: number
+              example: 50.5
+            file:
+              type: string
+              example: https://corpapi.unicheck.com/similarity/report/71fe9773d79b218e8758fccaa45f2ffb?lang=en_EN&show_lang_picker=1&view=3kh3m9MdpuIL0Wcyw6j9jYqId5tlY5ad
+            oldPlag:
+              type: array
+              items:
+                $ref: '#/components/schemas/OldPlagResponse'  
+            resultScore:
+              type: array
+              items:
+                $ref: '#/components/schemas/resultScoreResponse' 
+    ResultData:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success        
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ResultResponse' 
+        meta:
+          type: object
+          properties:
+            total:
+              type: integer
+              example: 100
+            current:
+              type: integer
+              example: 5  
+            perPage:
+              type: integer
+              example: 15
+            course:
+              type: string
+              example: M&A course
+            batch:
+              type: string
+              example: DEC-01-2022     
+    ResultResponse:
+      type: object
+      properties:
+        resultId:
+              type: integer
+              example: 500
+        feadbackFile:
+              type: string
+              example: https://assignment-portal-api-staging.lawsikho.in/asset/download.docx
+        videoFeedback:
+              type: string
+              example: https://video.com
+        waived:
+              type: string
+              example: Y
+              enum:
+              - Y
+              - N
+        markDeduction:
+              type: number
+              example: 2
+        evaluationCsatEligible:    
+              type: string
+              example: Y
+              enum:
+              - Y
+              - N
+        SubmissionDate:
+              type: string
+              example: 10-10-2022      
+        plag:
+          type: object
+          properties:
+            score:
+              type: number
+              example: 50.5
+            file:
+              type: string
+              example: https://corpapi.unicheck.com/similarity/report/71fe9773d79b218e8758fccaa45f2ffb?lang=en_EN&show_lang_picker=1&view=3kh3m9MdpuIL0Wcyw6j9jYqId5tlY5ad      
+        evaluationVideoRate: 
+          type: object
+          properties:
+            rating:
+              type: integer
+              example: 5
+            comment:
+              type: string
+              example: good  
+        assignment:
+          type: object
+          properties:
+            assignmentId:
+              type: integer
+              example: 1011
+            assignmentCode:
+              type: string
+              example: LS/24/47/8014
+            topic:
+              type: string
+              example: abcd topic 
+            assignmentType:
+              type: string
+              example: written
+              enum:
+              - written
+              - subjective  
+            questionLink:
+              type: string
+              example: https://assignment-portal-api-staging.lawsikho.in/asset/download.docx
+            SubmissionLastDate:
+              type: string
+              example: 10-10-2022  
+        resultScore:
+              type: array
+              items:
+                $ref: '#/components/schemas/resultScoreResponse'
+        evaluator:
+          type: object
+          properties:
+            name:
+                type: string
+                example: d loe
+            email:
+                type: string
+                example: d@m.in
+            phone:
+                type: string
+                example: 1010101010
+    resultScoreResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 10
+        serialNumber:
+          type: integer
+          example: 1
+        obtainMarks:
+          type: number
+          example: 6
+        totalMarks:
+          type: number
+          example: 10  
+    TaskData:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success        
+        data:
+          type: object
+          properties:
+            Ready:
+              type: object
+              properties:
+                id:
+                  type: string
+                  example: 300
+                task:
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/task'
+            Backlog:
+              type: object
+              properties:
+                id:
+                  type: string
+                  example: 301
+                task:
+                  type: array
+                  items:
+                    type: string
+                  example: []          
+        meta:
+          type: object
+          properties:
+            course:
+              type: string
+              example: M&A course
+            batch:
+              type: string
+              example: DEC-01-2022
+            project:
+              type: string
+              example: cipp project  
+    task:
+      type: object
+      properties:
+        nb_comments:
+          type: string
+          example: 0
+        nb_files:
+          type: string
+          example: 1
+        nb_links:
+          type: string
+          example: 0 
+        nb_external_links:
+          type: string
+          example: 0
+        id:
+          type: string
+          example: 245
+        title:
+          type: string
+          example: Diana Ernser
+        description:
+          type: string
+          example: Try to override the RSS capacitor 
+        date_creation:
+          type: string
+          example: 1652443968
+        date_modification:
+          type: string
+          example: 1652443968
+        date_completed:
+          type: string
+          example: 1652443968
+        date_started:
+          type: string
+          example: 1652443968
+        date_due:
+          type: string
+          example: 1652443968
+        color_id:
+          type: string
+          example: red
+        project_id:
+          type: string
+          example: 114
+        column_id:
+          type: string
+          example: 114
+        owner_id:
+          type: string
+          example: 114
+        category_id:
+          type: string
+          example: 5
+        category_name:
+          type: string
+          example: test
+        position:
+          type: string
+          example: 1
+        assignee_email:
+          type: string
+          example: sadie.carter@example.net
+        assignee_name:
+          type: string
+          example: Christina Stokes
+        column_name:
+          type: string
+          example: In review
+        column_position:
+          type: string
+          example: 3  
+    FaqData:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success        
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Faq' 
+        meta:
+          type: object
+          properties:
+            total:
+              type: integer
+              example: 100
+            current:
+              type: integer
+              example: 5  
+            perPage:
+              type: integer
+              example: 15
+            course:
+              type: string
+              example: M&A course
+            batch:
+              type: string
+              example: DEC-01-2022
+    Faq:
+      type: object
+      properties:
+        question:
+          type: string
+          example: question data
+        answer:
+          type: string
+          example: answer data  
+    TopperlistData:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success        
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/RankOrder' 
+        meta:
+          type: object
+          properties:
+            course:
+              type: string
+              example: M&A course
+            batch:
+              type: string
+              example: DEC-01-2022   
+    RankOrder:
+      type: object
+      properties:
+        rank:
+          type: string
+          example: 1
+        submission:  
+          type: number
+          example: 11  
+        students:
+          type: array
+          items:
+            $ref: '#/components/schemas/RankHolder'  
+    RankHolder:
+      type: object
+      properties:
+        name:
+          type: string
+          example: sn das        
+    OldPlagResponse:
+      type: object
+      properties:
+        score:
+          type: number
+          example: 50.5
+        file:
+          type: string
+          example: https://corpapi.unicheck.com/similarity/report/71fe9773d79b218e8758fccaa45f2ffb?lang=en_EN&show_lang_picker=1&view=3kh3m9MdpuIL0Wcyw6j9jYqId5tlY5ad            
+    tagResponse:
+      type: object
+      properties:
+        name:
+          type: string
+          example: law        
+    noteResponse:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 4
+        title:
+          type: string
+          example: Concept Video
+        link:
+          type: string
+          example: https://youtu.be/G-TsTQEqyXk  
+        note:
+          type: string
+          example: Concept Video
+        rating:
+          type: object
+          properties:
+            rating:
+              type: integer
+              example: 5
+            comment:
+              type: string
+              example: good concept
+    PersonalInformation:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success        
+        data:
+          type: object
+          properties:
+            id:
+              type: integer
+              example: 11
+            image:
+              type: string
+              example: https://assignment-portal-api-staging.lawsikho.in/asset/img.jpg 
+            name:
+              type: string
+              example: RN das
+            email:
+              type: string
+              example: rn@m.com
+            phone:
+              type: string
+              example: 12121212
+            address:
+              type: string
+              example: dn block
+            pincode:
+              type: string
+              example: 101010  
+            city:
+              type: string
+              example: kolkata 
+            state:
+              type: string
+              example: wb
+            country:
+              type: string
+              example: india
+            gender:
+              type: string
+              example: Male
+            cv:
+              type: string
+              example: https://assignment-portal-api-staging.lawsikho.in/asset/img.jpg
+            Documents:
+              type: string
+              example: https://assignment-portal-api-staging.lawsikho.in/asset/img.jpg  
+    NotificationBellSuccess:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/Notifications'
+        meta:
+          type: object
+          properties:
+            totalUnread:
+              type: integer
+              example: 35
+    NotificationComments:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/NotificationComment'
     HeaterState:
       type: object
       properties:
@@ -607,8 +2033,18 @@ components:
         uri:
           type: string
           format: uri
-          example: http://10.0.0.220:8080
+          example: 'http://10.0.0.220:8080'
         id:
           type: string
           format: uuid
           example: 0729a580-2240-11e6-9eb5-0002a5d5c51b
+    EmailVerification:
+      type: object
+      properties:
+        id:
+          type: integer
+          format: int64
+      description: |-
+        {
+          status: success
+        }
