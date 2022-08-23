@@ -33,133 +33,16 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
         array $relations = [],
         int $count = 15
     ): CursorPaginator {
-        return $this->model
-            ::query()
-            ->with(['roles'])
-            // ->where('status', '!=', User::USER_DISABLED)
-            ->when(
-                !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function (
-                    Builder $query
-                ) {
-                    $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
-                        ->orWhere(
-                            'email',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'title',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'first_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'last_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'full_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
-                })
-            )
-            ->when(
-                !is_null(request('status')),
-                fn(Builder $builder) => $builder->where(
-                    'status',
-                    request('status')
-                )
-            )
-            ->when(
-                !is_null(request('job_role')),
-                fn(Builder $builder) => $builder->whereRelation(
-                    'job_roles',
-                    fn(Builder $builder) => $builder->whereRelation(
-                        'job_role',
-                        fn(Builder $builder) => $builder->whereIn(
-                            'title',
-                            request('job_role')
-                        )
-                    )
-                )
-            )
-            ->latest('id')
-            ->cursorPaginate($count, $columns);
+        return $this->searchQuery($relations)->cursorPaginate($count, $columns);
     }
 
     /**
      * @param array $relations
-     * @return mixed
+     * @return int
      */
-    public function allWithSearchTotal(array $relations = []): mixed
+    public function allWithSearchTotal(array $relations = []): int
     {
-        return $this->model
-            ::query()
-            ->with(['roles'])
-            // ->where('status', '!=', User::USER_DISABLED)
-            ->when(
-                !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function (
-                    Builder $query
-                ) {
-                    $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
-                        ->orWhere(
-                            'email',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'title',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'first_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'last_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'full_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
-                })
-            )
-            ->when(
-                !is_null(request('status')),
-                fn(Builder $builder) => $builder->where(
-                    'status',
-                    request('status')
-                )
-            )
-            ->when(
-                !is_null(request('job_role')),
-                fn(Builder $builder) => $builder->whereRelation(
-                    'job_roles',
-                    fn(Builder $builder) => $builder->whereRelation(
-                        'job_role',
-                        fn(Builder $builder) => $builder->whereIn(
-                            'title',
-                            request('job_role')
-                        )
-                    )
-                )
-            )
-            ->count();
+        return $this->searchQuery($relations)->count();
     }
 
     /**
@@ -170,7 +53,8 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
     {
         return $this->model
             ::query()
-            ->find($id)?->update(['status' => User::USER_DISABLED]);
+            ->find($id)
+            ?->update(['status' => User::USER_DISABLED]);
     }
 
     /**
@@ -235,9 +119,8 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
      * @param array $columns
      * @return Collection
      */
-    public function searchUsersCount(
-        array $columns = []
-    ): int {
+    public function searchUsersCount(array $columns = []): int
+    {
         return $this->model
             ::query()
             ->when(
@@ -492,5 +375,116 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
                 )
             )
             ->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return Builder|mixed
+     */
+    private function searchQuery(array $relations): mixed
+    {
+        return $this->model
+            ::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function (
+                    Builder $query
+                ) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'email',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'title',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'first_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'last_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'full_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->when(
+                !is_null(request('status')),
+                fn(Builder $builder) => $builder->where(
+                    'status',
+                    request('status')
+                )
+            )
+            ->when(
+                !is_null(request('job_role')),
+                fn(Builder $builder) => $builder->whereRelation(
+                    'job_roles',
+                    fn(Builder $builder) => $builder->whereRelation(
+                        'job_role',
+                        fn(Builder $builder) => $builder->whereIn(
+                            'title',
+                            request('job_role')
+                        )
+                    )
+                )
+            )
+            ->with(['roles'])
+            ->with($relations)
+            ->latest('id');
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->where('id', '>=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->where('id', '<=', $id)
+            ->count($columns);
     }
 }

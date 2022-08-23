@@ -34,11 +34,95 @@ trait ClassTrait
         $this->excel = $excel;
     }
 
+    /**
+     * @param $rows
+     * @return array
+     */
+    public function calculateRangeForCursor($rows): array
+    {
+        $totalRecordsCount = $this->classRepo->allWithSearchWithOutPaginationCount();
+        if (request()?->has('cursor')) {
+            $cursor = json_decode(base64_decode(request('cursor')));
+            if (is_null($cursor)) {
+                return abort(500, 'Cursor value tempered');
+            }
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = $this->classRepo->allWithSearchCountWithNextPageCursor(
+                    $cursor->class_start,
+                    ['*']
+                );
+                return [
+                    'from' => $totalBeforeCursor + 1,
+                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
+                    'total' => $totalRecordsCount
+                ];
+            }
+
+            $totalAfterCursor = $this->classRepo->allWithSearchCountWithPreviousPageCursor(
+                $cursor->class_start,
+                ['*']
+            );
+            return [
+                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
+                'to' => $totalRecordsCount - $totalAfterCursor,
+                'total' => $totalRecordsCount
+            ];
+        }
+        return [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
+    }
+
+    /**
+     * @param $rows
+     * @param $class_id
+     * @param $date
+     * @return array
+     */
+    public function calculateRangeForCursorForShowMethod($rows, $class_id, $date): array
+    {
+        $totalRecordsCount = $this->classRepo->classDetailsWithOutPaginationCount($class_id, $date);
+        if (request()?->has('cursor')) {
+            $cursor = json_decode(base64_decode(request('cursor')));
+            if (is_null($cursor)) {
+                return abort(500, 'Cursor value tempered');
+            }
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = $this->classRepo->classDetailsCountWithNextPageCursor(
+                    $cursor->id,
+                    $class_id, $date
+                );
+                return [
+                    'from' => $totalBeforeCursor + 1,
+                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
+                    'total' => $totalRecordsCount
+                ];
+            }
+
+            $totalAfterCursor = $this->classRepo->classDetailsCountWithPreviousPageCursor(
+                $cursor->id,
+                $class_id, $date
+            );
+            return [
+                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
+                'to' => $totalRecordsCount - $totalAfterCursor,
+                'total' => $totalRecordsCount
+            ];
+        }
+        return [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
+    }
+
     public function getZoomUser()
     {
         $zoom_users = $this->classRepo->getZoomUsers();
         $response_array = [];
-        foreach($zoom_users as $value){
+        foreach ($zoom_users as $value) {
             array_push($response_array, [
                 'id' => $value->id,
                 'first_name' => $value->first_name . " (" . $value->email . ")", // email had to concate with the first_name key due to reduce complexity for the frontend team
@@ -93,7 +177,7 @@ trait ClassTrait
     {
         $filename =
             'class-' . time() . request()?->user()->id . '.csv';
-        
+
         $data['user_name'] = auth()->user()->full_name;
         $data['csv_from_listing'] = 'Class';
         $data['subject1'] = 'Class CSV Export Started';
@@ -101,12 +185,12 @@ trait ClassTrait
         $data['file_name'] = $filename;
         $data['path'] = Storage::disk('s3')->url("exports/tmp/classes/{$filename}");
 
-        ClassCSVExportStarted::dispatch($data,auth()->user());
+        ClassCSVExportStarted::dispatch($data, auth()->user());
 
         $this->excel
             ->queue(
                 new ClassExport(),
-                "exports/tmp/classes/{$filename}",  
+                "exports/tmp/classes/{$filename}",
                 's3'
             )
             ->chain([

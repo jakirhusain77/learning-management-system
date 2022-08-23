@@ -25,7 +25,7 @@ class RoleRepository extends BaseRepository implements RoleRepositoryInterface
     public function findByName($name)
     {
         return $this->model
-            ->query()
+            ::query()
             ->where('name', $name)
             ->first();
     }
@@ -56,7 +56,7 @@ class RoleRepository extends BaseRepository implements RoleRepositoryInterface
     private function searchQuery($relations)
     {
         return $this->model
-            ->query()
+            ::query()
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
@@ -87,7 +87,7 @@ class RoleRepository extends BaseRepository implements RoleRepositoryInterface
     public function searchRoles(array $columns = ['id', 'name']): Collection
     {
         return $this->model
-            ->query()
+            ::query()
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
@@ -144,5 +144,49 @@ class RoleRepository extends BaseRepository implements RoleRepositoryInterface
                 )
             )
             ->get($columns);
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->where('id', '>=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->where('id', '<=', $id)
+            ->count($columns);
     }
 }

@@ -18,7 +18,7 @@ use Modules\Student\Entities\Student;
 use Validator;
 
 class NotificationRepository extends BaseRepository implements
-NotificationRepositoryInterface
+    NotificationRepositoryInterface
 {
     /**
      * UserRepository constructor.
@@ -39,9 +39,57 @@ NotificationRepositoryInterface
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int $count = 15
-    ): CursorPaginator {
+        int   $count = 15
+    ): CursorPaginator
+    {
         return $this->searchQuery($relations)->cursorPaginate($count, $columns);
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQuery($relations)->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQuery($relations)
+            ->where('id', '>=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQuery($relations)
+            ->where('id', '<=', $id)
+            ->count($columns);
     }
 
     /**
@@ -53,8 +101,9 @@ NotificationRepositoryInterface
     public function allStudentWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int $count = 15
-    ): LengthAwarePaginator {
+        int   $count = 15
+    ): LengthAwarePaginator
+    {
         return $this->searchQueryStudent($relations)->paginate(
             $count,
             $columns
@@ -111,23 +160,22 @@ NotificationRepositoryInterface
                     )
                 )
             )
-            
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder
-                ->where(function($query){
-                    return $query
+                    ->where(function ($query) {
+                        return $query
                             ->where('full_name', 'LIKE', '%' . request('search') . '%')
                             ->orWhere('email', request('search'))
                             ->orWhere('phone', request('search'))
                             ->orWhere('reg_code', request('search'))
                             ->get();
-                })
+                    })
             )
             ->with($relations)
             ->latest();
     }
-    
+
     // private function searchQueryStudent($relations)
     // {
     //     return $this->model
@@ -157,7 +205,7 @@ NotificationRepositoryInterface
     //                         request('course_id')
     //                     );
     //                 }
-                   
+
     //             )
     //         )
     //         ->when(
@@ -171,7 +219,7 @@ NotificationRepositoryInterface
     //                         request('package_id')
     //                     );
     //                 }
-                   
+
     //             )
     //         )
     //         ->when(
@@ -185,7 +233,7 @@ NotificationRepositoryInterface
     //                         request('batch_id')
     //                     );
     //                 }
-                   
+
     //             )
     //         )
     //         ->when(
@@ -229,7 +277,8 @@ NotificationRepositoryInterface
     public function allWithSearchWithOutPagination(
         array $columns = ['*'],
         array $relations = []
-    ): Collection {
+    ): Collection
+    {
         return $this->searchQuery($relations)->get($columns);
     }
 
@@ -239,7 +288,8 @@ NotificationRepositoryInterface
      */
     public function searchCategories(
         array $columns = ['id', 'title', 'colour']
-    ): Collection {
+    ): Collection
+    {
         $offset = request('offset') ?? 0;
         $limit = request('limit') ?? 10;
         return NotificationCategory::query()
@@ -271,7 +321,8 @@ NotificationRepositoryInterface
      */
     public function searchCategoriesCount(
         array $relations = []
-    ): int {
+    ): int
+    {
         return NotificationCategory::query()
             ->when(
                 !is_null(request('search')),
@@ -299,7 +350,8 @@ NotificationRepositoryInterface
      */
     public function searchTags(
         array $columns = ['id', 'title']
-    ): Collection {
+    ): Collection
+    {
         return NotificationTags::query()
             ->when(
                 !is_null(request('search')),
@@ -390,7 +442,7 @@ NotificationRepositoryInterface
                             request('batch_id')
                         );
                     }
-                   
+
                 )
             )
             ->when(
@@ -403,46 +455,33 @@ NotificationRepositoryInterface
                             request('package_id')
                         );
                     }
-                   
+
                 )
             )
             ->when(
                 !is_null(request('course_id')),
                 fn(Builder $builder) => $builder->whereHas(
                     'course_notification',
-                    function (Builder $builder){
+                    function (Builder $builder) {
                         $builder->whereIn('course_id', request('course_id'));
                     }
-                    // function ($query) {
-                    //     $query->whereIn(
-                    //         'course_id',
-                    //         // array(193,195)
-                    //         request('course_id')
-                    //     );
-                    // }
-                   
+                // function ($query) {
+                //     $query->whereIn(
+                //         'course_id',
+                //         // array(193,195)
+                //         request('course_id')
+                //     );
+                // }
+
                 )
             )
             ->when(
-                !is_null(request('min_date')) && !is_null(request('max_date')) ,
+                !is_null(request('min_date')) && !is_null(request('max_date')),
                 fn(Builder $builder) => $builder->whereBetween('created_at', [
-                    request('min_date').' 00:00:00',
-                    request('max_date').' 23:59:59'
+                    request('min_date') . ' 00:00:00',
+                    request('max_date') . ' 23:59:59'
                 ])
             )
-            // ->when(
-            //     !is_null(request('historical_date_range')),
-            //     fn(Builder $builder) => $builder->where(
-            //         'created_at',
-            //         '<=',
-            //         date(
-            //             'Y-m-d',
-            //             strtotime(
-            //                 '-' . request('historical_date_range') . ' day'
-            //             )
-            //         ) . ' 23:59:59'
-            //     )
-            // )
             ->when(
                 !is_null(request('current_date_range')) && !is_null(request('current_date_range')),
                 fn(Builder $builder) => $builder->whereBetween('created_at', [
@@ -450,7 +489,7 @@ NotificationRepositoryInterface
                         'Y-m-d',
                         strtotime('-' . request('current_date_range') . ' day')
                     ),
-                    date('Y-m-d')." 23:59:59"
+                    date('Y-m-d') . " 23:59:59"
                 ])
             )
             ->with($relations)
@@ -495,7 +534,8 @@ NotificationRepositoryInterface
      */
     public function searchCategoriesWithArray(
         array $columns = ['id', 'title', 'colour']
-    ): Collection {
+    ): Collection
+    {
         return NotificationCategory::query()
             ->when(
                 !is_null(request('search')),
@@ -512,20 +552,20 @@ NotificationRepositoryInterface
         $parent_id = null,
         array $columns = ['*'],
         array $relations = []
-    ) : mixed
+    ): mixed
     {
         return NotificationComment::query()
-                ->when(
-                    !is_null($parent_id),
-                    fn(Builder $builder) => $builder->where('parent_id',$parent_id)
-                )
-                ->when(
-                    is_null($parent_id),
-                    fn(Builder $builder) => $builder->where('parent_id',null)
-                )
-                ->where('notification_id', $notification_id)
-                ->where('deleted_at',null)
-                ->get();
+            ->when(
+                !is_null($parent_id),
+                fn(Builder $builder) => $builder->where('parent_id', $parent_id)
+            )
+            ->when(
+                is_null($parent_id),
+                fn(Builder $builder) => $builder->where('parent_id', null)
+            )
+            ->where('notification_id', $notification_id)
+            ->where('deleted_at', null)
+            ->get();
     }
 
 }

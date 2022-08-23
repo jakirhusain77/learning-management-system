@@ -18,6 +18,11 @@ class NotificationController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int)request('rows');
+        }
+
         return NotificationResource::collection(
             $this->notificationRepo->allWithSearch(
                 ['*'],
@@ -30,7 +35,8 @@ class NotificationController extends Controller
             'meta' => [
                 'total_notification' => $this->notificationRepo->total_notification(),
                 'total_pending_notification' => $this->notificationRepo->total_pending_notification(),
-                'total_sent_notification' => $this->notificationRepo->total_sent_notification()
+                'total_sent_notification' => $this->notificationRepo->total_sent_notification(),
+                'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
     }

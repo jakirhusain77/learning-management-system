@@ -44,9 +44,7 @@ interface UserRepositoryInterface
      * @param array $columns
      * @return Collection
      */
-    public function searchUsersCount(
-        array $columns = []
-    ): int;
+    public function searchUsersCount(array $columns = []): int;
 
     /**
      * @param array $columns
@@ -83,4 +81,38 @@ interface UserRepositoryInterface
      * @return mixed
      */
     public function deactiveUser(array $relations = []): mixed;
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
 }
