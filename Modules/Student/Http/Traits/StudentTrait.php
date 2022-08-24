@@ -319,24 +319,12 @@ trait StudentTrait
         Package $package,
         Student $student
     ): AnonymousResourceCollection {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
         return StudentEnrollmentShowResource::collection(
-            $student
-                ->enrollments()
-                ->where('package_id', $package->id)
-                ->whereNull('bootcamp_id')
-                ->whereNull('bootcamp_name')
-                ->when(
-                    !is_null(request('with_batch')) &&
-                        request('with_batch') == 1,
-                    fn(Builder $builder) => $builder->whereNotNull('batch_id')
-                )
-                ->when(
-                    is_null(request('with_batch')) ||
-                        request('with_batch') == 0,
-                    fn(Builder $builder) => $builder->whereNull('batch_id')
-                )
-                // ->whereNull('batch_id')
-                ->paginate(15)
+            $this->show_package_enrollments_query($student, $package, $rows)
         )->additional([
             'meta' => [
                 'package' => [
@@ -355,9 +343,98 @@ trait StudentTrait
                 'without_batch' => $this->enrollmentRepo->withOutBatchPackageCount(
                     $package->id,
                     $student->id
-                )
+                ),
+                'total' => $this->enrollmentRepo->withBatchPackageCount($package->id,$student->id) + $this->enrollmentRepo->withOutBatchPackageCount($package->id,$student->id),
+                'range' => $this->calculateRangeForCursorForPackageEnrollments($rows, $student, $package)
             ]
         ]);
+    }
+
+    private function show_package_enrollments_query(Student $student, Package $package, $count){
+        return $this->show_package_enrollments_general_query($student, $package)->cursorPaginate(
+            $count
+        );
+    }
+
+    private function show_package_enrollments_general_query(Student $student, Package $package){
+        return $student
+            ->enrollments()
+            ->where('package_id', $package->id)
+            ->whereNull('bootcamp_id')
+            ->whereNull('bootcamp_name')
+            ->when(
+                !is_null(request('with_batch')) &&
+                    request('with_batch') == 1,
+                fn(Builder $builder) => $builder->whereNotNull('batch_id')
+            )
+            ->when(
+                is_null(request('with_batch')) ||
+                    request('with_batch') == 0,
+                fn(Builder $builder) => $builder->whereNull('batch_id')
+            )
+            // ->whereNull('batch_id')
+            ->latest('id');
+    }
+
+    /**
+     * @param $rows
+     * @return array
+     */
+    private function calculateRangeForCursorForPackageEnrollments($rows, $student, $package): array
+    {
+        $totalRecordsCount = $this->allWithSearchWithOutPaginationCountPackageEnrollments($student, $package);
+        if (request()?->has('cursor')) {
+            $cursor = json_decode(base64_decode(request('cursor')));
+            if (is_null($cursor)) {
+                return abort(500, 'Cursor value tempered');
+            }
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = $this->allWithSearchCountWithNextPageCursorPackageEnrollments(
+                    $cursor->id,
+                    $student, 
+                    $package,
+                    ['*']
+                );
+                return [
+                    'from' => $totalBeforeCursor + 1,
+                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
+                    'total' => $totalRecordsCount
+                ];
+            }
+
+            $totalAfterCursor = $this->allWithSearchCountWithPreviousPageCursorPackageEnrollments(
+                $cursor->id,
+                $student, 
+                $package,
+                ['*']
+            );
+            return [
+                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
+                'to' => $totalRecordsCount - $totalAfterCursor,
+                'total' => $totalRecordsCount
+            ];
+        }
+        return [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
+    }
+
+    private function allWithSearchWithOutPaginationCountPackageEnrollments($student, $package){
+        return $this->show_package_enrollments_general_query($student, $package)->count();
+    }
+
+    private function allWithSearchCountWithNextPageCursorPackageEnrollments($id, $student, $package){
+        return $this->show_package_enrollments_general_query($id, $student, $package)
+            ->where('id', '>=', $id)
+            ->count();
+    }
+
+    private function allWithSearchCountWithPreviousPageCursorPackageEnrollments($id, $student, $package){
+        return $this->show_package_enrollments_general_query($id, $student, $package)
+            ->where('id', '<=', $id)
+            ->count();
     }
 
     private function package_meta($package)
