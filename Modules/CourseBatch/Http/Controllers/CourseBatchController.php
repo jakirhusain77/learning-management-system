@@ -27,20 +27,24 @@ class CourseBatchController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+
         return CourseBatchResource::collection(
             $this->courseBatchesRepo->allWithSearch(
                 columns: ['*'],
-                relations: [
-                    'enrollments'
-                ],
-                count: request()?->has('rows') ? request('rows') : 15
+                relations: ['enrollments'],
+                count: $rows
             )
         )->additional([
             'meta' => [
                 'total' => $this->courseBatchesRepo->total_course_batch(),
                 'total_batch' => $this->courseBatchesRepo->total_course_batch(),
                 'total_active_batch' => $this->courseBatchesRepo->total_active_course_batch(),
-                'total_deactive_batch' => $this->courseBatchesRepo->total_deactive_course_batch()
+                'total_deactive_batch' => $this->courseBatchesRepo->total_deactive_course_batch(),
+                'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
     }
@@ -140,10 +144,9 @@ class CourseBatchController extends Controller
             $this->courseBatchesRepo->searchBatches()
         )->additional([
             'meta' => [
-                'total' => $this->courseBatchesRepo->searchCourseBatchCount(),
+                'total' => $this->courseBatchesRepo->searchCourseBatchCount()
             ]
         ]);
-        return $this->apiResponse($this->courseBatchesRepo->searchBatches());
     }
 
     /**
@@ -151,8 +154,47 @@ class CourseBatchController extends Controller
      */
     public function searchBatchesWithArray(): JsonResponse
     {
-        return $this->apiResponse(
-            $this->courseBatchesRepo->searchBatchesWithArray()
-        );
+        return apiResponse($this->courseBatchesRepo->searchBatchesWithArray());
+    }
+
+    /**
+     * @param $rows
+     * @return array
+     */
+    public function calculateRangeForCursor($rows): array
+    {
+        $totalRecordsCount = $this->courseBatchesRepo->allWithSearchWithOutPaginationCount();
+        if (request()?->has('cursor')) {
+            $cursor = json_decode(base64_decode(request('cursor')));
+            if (is_null($cursor)) {
+                return abort(500, 'Cursor value tempered');
+            }
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = $this->courseBatchesRepo->allWithSearchCountWithNextPageCursor(
+                    $cursor->id,
+                    ['*']
+                );
+                return [
+                    'from' => $totalBeforeCursor + 1,
+                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
+                    'total' => $totalRecordsCount
+                ];
+            }
+
+            $totalAfterCursor = $this->courseBatchesRepo->allWithSearchCountWithPreviousPageCursor(
+                $cursor->id,
+                ['*']
+            );
+            return [
+                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
+                'to' => $totalRecordsCount - $totalAfterCursor,
+                'total' => $totalRecordsCount
+            ];
+        }
+        return [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
     }
 }

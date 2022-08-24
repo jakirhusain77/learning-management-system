@@ -90,6 +90,53 @@ class CourseRepository extends BaseRepository implements
     /**
      * @param array $columns
      * @param array $relations
+     * @return int
+     */
+    public function allWithSearchBootcampCourseWithOutPaginationCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQueryBootcamp($relations)->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchBootcampCourseCountWithNextPageCursor(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQueryBootcamp($relations)
+            ->where('id', '>=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchBootcampCourseCountWithPreviousPageCursor(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQueryBootcamp($relations)
+            ->where('id', '<=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
      * @param int $count
      * @return CursorPaginator
      */
@@ -153,6 +200,7 @@ class CourseRepository extends BaseRepository implements
     {
         return $this->model
             ::query()
+            ->where('course_type', Course::BOOTCAMP_COURSE)
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function (
@@ -187,7 +235,6 @@ class CourseRepository extends BaseRepository implements
                     request('course_category')
                 )
             )
-            ->where('course_type', Course::BOOTCAMP_COURSE)
             ->withCount(['enrollments', 'assignments'])
             ->with($relations)
             ->latest('id');
