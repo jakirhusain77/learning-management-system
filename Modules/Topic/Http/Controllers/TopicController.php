@@ -7,12 +7,16 @@ use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\Topic\Http\Traits\TopicTrait;
 use Modules\Topic\Http\Resources\SearchTopicResource;
 use Modules\Topic\Http\Resources\TopicResource;
 use Modules\Topic\Repositories\Interfaces\TopicRepositoryInterface;
 
 class TopicController extends Controller
 {
+
+    use TopicTrait;
+
     private TopicRepositoryInterface $topicRepo;
 
     public function __construct(TopicRepositoryInterface $topicRepo)
@@ -38,7 +42,8 @@ class TopicController extends Controller
         )->additional([
             'meta' => [
                 'total' => $this->topicRepo->total_topic(),
-                'total_topic' => $this->topicRepo->total_topic()
+                'total_topic' => $this->topicRepo->total_topic(),
+                'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
     }
