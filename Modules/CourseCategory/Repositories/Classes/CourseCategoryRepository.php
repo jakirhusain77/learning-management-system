@@ -64,6 +64,50 @@ class CourseCategoryRepository extends BaseRepository implements
 
     /**
      * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->where('id', '>=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->where('id', '<=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param array $columns
      * @return Collection
      */
     public function searchCourseCategories(
@@ -94,9 +138,8 @@ class CourseCategoryRepository extends BaseRepository implements
      * @param array $columns
      * @return Collection
      */
-    public function searchCourseCategoryCount(
-        array $columns = []
-    ): int {
+    public function searchCourseCategoryCount(array $columns = []): int
+    {
         return $this->model
             ::query()
             ->when(
@@ -150,8 +193,7 @@ class CourseCategoryRepository extends BaseRepository implements
      */
     public function total_course_category(array $relations = []): mixed
     {
-        return $this->searchQuery($relations)
-            ->count();
+        return $this->searchQuery($relations)->count();
     }
 
     /**
