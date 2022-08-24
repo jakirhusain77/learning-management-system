@@ -19,6 +19,10 @@ class NPSController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
         return NPSFormResource::collection(
             $this->NPSFormRepository->allWithSearch(
                 ['*'],
@@ -29,11 +33,12 @@ class NPSController extends Controller
                     'batch',
                     'NPSFormReasonsMapping'
                 ],
-                request()?->has('rows') ? request('rows') : 15
+                $rows
             )
         )->additional([
             'meta' => [
-                'total' => $this->NPSFormRepository->allWithSearchTotal()
+                'total' => $this->NPSFormRepository->allWithSearchTotal(),
+                'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
     }
