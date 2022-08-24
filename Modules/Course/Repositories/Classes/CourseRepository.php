@@ -286,9 +286,61 @@ class CourseRepository extends BaseRepository implements
      * @return CursorPaginator
      */
     public function coursesWithAssignmentCount(
-        int $count = 15
+        int $count = 15,
+        array $columns = ['id', 'status', 'course_name', 'duration_days']
     ): CursorPaginator
     {
+        return $this->coursesWithAssignmentCountQuery()->cursorPaginate($count, $columns);
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCountForCourseIndexForAssignmentLibrary(
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->coursesWithAssignmentCountQuery($relations)->count($columns);
+    }
+       
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursorForCourseIndexForAssignmentLibrary(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->coursesWithAssignmentCountQuery($relations)
+            ->where('id', '>=', $id)
+            ->count($columns);
+    }
+    
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursorForCourseIndexForAssignmentLibrary(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->coursesWithAssignmentCountQuery($relations)
+            ->where('id', '<=', $id)
+            ->count($columns);
+    }
+
+    private function coursesWithAssignmentCountQuery(){
         return $this->model
             ::query()
             ->when(
@@ -306,7 +358,7 @@ class CourseRepository extends BaseRepository implements
                         ->groupBy('topic_id');
                 }
             ])
-            ->cursorPaginate($count, ['id', 'status', 'course_name', 'duration_days']);
+            ->latest('id');
     }
 
     /**

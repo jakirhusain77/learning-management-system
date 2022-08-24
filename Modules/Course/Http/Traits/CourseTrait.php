@@ -128,9 +128,51 @@ trait CourseTrait
             $this->courseRepo->coursesWithAssignmentCount($rows)
         )->additional([
             'meta' => [
-                'total' => $this->courseRepo->coursesWithAssignmentCountTotal()
+                'total' => $this->courseRepo->coursesWithAssignmentCountTotal(),
+                'range' => $this->calculateRangeForCursorForCourseIndexForAssignmentLibrary($rows)
             ]
         ]);
+    }
+
+    /**
+     * @param $rows
+     * @return array
+     */
+    public function calculateRangeForCursorForCourseIndexForAssignmentLibrary($rows): array
+    {
+        $totalRecordsCount = $this->courseRepo->allWithSearchWithOutPaginationCountForCourseIndexForAssignmentLibrary();
+        if (request()?->has('cursor')) {
+            $cursor = json_decode(base64_decode(request('cursor')));
+            if (is_null($cursor)) {
+                return abort(500, 'Cursor value tempered');
+            }
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = $this->courseRepo->allWithSearchCountWithNextPageCursorForCourseIndexForAssignmentLibrary(
+                    $cursor->id,
+                    ['*']
+                );
+                return [
+                    'from' => $totalBeforeCursor + 1,
+                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
+                    'total' => $totalRecordsCount
+                ];
+            }
+
+            $totalAfterCursor = $this->courseRepo->allWithSearchCountWithPreviousPageCursorForCourseIndexForAssignmentLibrary(
+                $cursor->id,
+                ['*']
+            );
+            return [
+                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
+                'to' => $totalRecordsCount - $totalAfterCursor,
+                'total' => $totalRecordsCount
+            ];
+        }
+        return [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
     }
 
     /**
