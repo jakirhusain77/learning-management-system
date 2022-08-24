@@ -22,6 +22,40 @@ interface CourseCategoryRepositoryInterface
 
     /**
      * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+    /**
+     * @param array $columns
      * @return Collection
      */
     public function searchCourseCategories(
@@ -32,9 +66,7 @@ interface CourseCategoryRepositoryInterface
      * @param array $columns
      * @return Collection
      */
-    public function searchCourseCategoryCount(
-        array $columns = []
-    ): int;
+    public function searchCourseCategoryCount(array $columns = []): int;
 
     /**
      * @param array $columns
@@ -65,5 +97,7 @@ interface CourseCategoryRepositoryInterface
      * @param array $relations
      * @return mixed
      */
-    public function total_deactive_course_category(array $relations = []): mixed;
+    public function total_deactive_course_category(
+        array $relations = []
+    ): mixed;
 }
