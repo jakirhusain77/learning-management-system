@@ -57,6 +57,40 @@ interface CourseRepositoryInterface
     /**
      * @param array $columns
      * @param array $relations
+     * @return int
+     */
+    public function allWithSearchBootcampCourseWithOutPaginationCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchBootcampCourseCountWithNextPageCursor(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchBootcampCourseCountWithPreviousPageCursor(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+    /**
+     * @param array $columns
+     * @param array $relations
      * @param int $count
      * @return CursorPaginator
      */
@@ -103,8 +137,43 @@ interface CourseRepositoryInterface
      * @return CursorPaginator
      */
     public function coursesWithAssignmentCount(
-        int $count = 15
+        int $count = 15,
+        array $columns = ['id', 'status', 'course_name', 'duration_days']
     ): CursorPaginator;
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCountForCourseIndexForAssignmentLibrary(
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursorForCourseIndexForAssignmentLibrary(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+    
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursorForCourseIndexForAssignmentLibrary(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int;  
 
     /**
      * @param array $relations

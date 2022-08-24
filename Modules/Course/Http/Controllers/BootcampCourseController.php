@@ -31,12 +31,18 @@ class BootcampCourseController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+
         return CourseResource::collection(
-            $this->courseRepo->bootcampCourse()
+            $this->courseRepo->bootcampCourse(count: $rows)
         )->additional([
             'meta' => [
-                'total'             => $this->courseRepo->total_course_bootcamp(),
-                'total_assignment'  => $this->courseRepo->total_course_bootcamp(),
+                'total' => $this->courseRepo->total_course_bootcamp(),
+                'total_assignment' => $this->courseRepo->total_course_bootcamp(),
+                'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
     }
@@ -76,5 +82,46 @@ class BootcampCourseController extends Controller
             ],
             'Bootcamp Course updated successfully'
         );
+    }
+
+    /**
+     * @param $rows
+     * @return array
+     */
+    public function calculateRangeForCursor($rows): array
+    {
+        $totalRecordsCount = $this->courseRepo->allWithSearchBootcampCourseWithOutPaginationCount();
+        if (request()?->has('cursor')) {
+            $cursor = json_decode(base64_decode(request('cursor')));
+            if (is_null($cursor)) {
+                return abort(500, 'Cursor value tempered');
+            }
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = $this->courseRepo->allWithSearchBootcampCourseCountWithNextPageCursor(
+                    $cursor->id,
+                    ['*']
+                );
+                return [
+                    'from' => $totalBeforeCursor + 1,
+                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
+                    'total' => $totalRecordsCount
+                ];
+            }
+
+            $totalAfterCursor = $this->courseRepo->allWithSearchBootcampCourseCountWithPreviousPageCursor(
+                $cursor->id,
+                ['*']
+            );
+            return [
+                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
+                'to' => $totalRecordsCount - $totalAfterCursor,
+                'total' => $totalRecordsCount
+            ];
+        }
+        return [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
     }
 }

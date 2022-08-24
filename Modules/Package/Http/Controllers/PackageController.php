@@ -8,6 +8,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Modules\Package\Http\Requests\Store;
 use Modules\Package\Http\Requests\Update;
+use Modules\Package\Http\Traits\PackageTrait;
 use Modules\Package\Http\Resources\PackageResource;
 use Modules\Package\Http\Resources\PackageShowResource;
 use Modules\Package\Http\Resources\SearchPackageResource;
@@ -17,6 +18,8 @@ use Throwable;
 
 class PackageController extends Controller
 {
+    use PackageTrait;
+
     private PackageRepositoryInterface $packageRepo;
     private PackageCourseMappingRepositoryInterface $packageCourseMappingRepo;
 
@@ -33,6 +36,10 @@ class PackageController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
         return PackageResource::collection(
             $this->packageRepo->allWithSearch(
                 columns: ['*'],
@@ -40,12 +47,13 @@ class PackageController extends Controller
                     'courses',
                     'enrollments'
                 ],
-                count: request()?->has('rows') ? request('rows') : 15
+                count: $rows
             )
         )->additional([
             'meta' => [
                 'total' => $this->packageRepo->total_package(),
-                'total_package' => $this->packageRepo->total_package()
+                'total_package' => $this->packageRepo->total_package(),
+                'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
     }
