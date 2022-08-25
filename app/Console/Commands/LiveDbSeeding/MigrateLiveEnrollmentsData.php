@@ -62,7 +62,7 @@ class MigrateLiveEnrollmentsData extends Command
         DB::disableQueryLog();
         DB::connection('staging')->disableQueryLog();
 
-        // $this->localDBClean();
+        //        $this->localDBClean();
         $this->enrollmentsMigrations();
 
         return 0;
@@ -83,6 +83,7 @@ class MigrateLiveEnrollmentsData extends Command
         DB::table('assignment_csat_form_reasons_mapping')->truncate();
         DB::table('evaluator_csat_form')->truncate();
         DB::table('evaluator_csat_form_reason_maping')->truncate();
+        DB::table('taggables')->truncate();
 
         DB::statement('SET FOREIGN_KEY_CHECKS=1;');
         $this->info('Memory Uses After Trancate: ');
@@ -156,7 +157,7 @@ class MigrateLiveEnrollmentsData extends Command
                     ->cursor();
                 if ($studentAssignments) {
                     foreach ($studentAssignments as $studentAssignment) {
-                        $assignmentLibrary = Assignment::query()->insertGetId([
+                        $assignmentLibrary = Assignment::query()->create([
                             'course_id' =>
                                 $studentAssignment->student_course_id,
                             'topic_id' => $studentAssignment->assignment_topic,
@@ -184,10 +185,19 @@ class MigrateLiveEnrollmentsData extends Command
                             'updated_at' => $studentAssignment->modified_date
                         ]);
 
+                        if (!is_null($studentAssignment->assignment_tag)) {
+                            foreach (
+                                explode(',', $studentAssignment->assignment_tag)
+                                as $item
+                            ) {
+                                $assignmentLibrary->tags()->attach($item, []);
+                            }
+                        }
+
                         StudentAssignment::query()->insert([
                             'id' => $studentAssignment->id,
                             'enrollment_id' => $enrollment->id,
-                            'assignment_id' => $assignmentLibrary,
+                            'assignment_id' => $assignmentLibrary->id,
                             'submission_last_date' =>
                                 $studentAssignment->submission_last_date,
                             'submit_counter' =>
@@ -568,16 +578,14 @@ class MigrateLiveEnrollmentsData extends Command
             'assignment_id' => $result->assign_id,
             'student_id' => $newPackageEnrollment->student->id,
             'evaluator_id' => $result->evaluator_id,
-            'status' => $this->checkResultStatus($result->mail_notification),
+            'status' => $this->checkResultStatus($result->is_email_sent),
             'plagiarism_result' => $result->pagreq_in_per,
             'plagiarism_result_file' => $result->prag_ref_file,
-            'submitted_date' => $this->checkResultSubmittedData(
+            'submitted_date' => $this->checkResultSubmittedDate(
                 $result->submitted_date,
                 $result->added_date
             ),
-            'evaluation_date' => Carbon::make(
-                $result->submitted_date
-            )?->addDays(7),
+            'evaluation_date' => $result->mail_notification,
             'submitted_file' => $result->submitted_file,
             'waive_marks' => $result->waive_marks,
 
@@ -604,12 +612,12 @@ class MigrateLiveEnrollmentsData extends Command
     }
 
     /**
-     * @param $evaluation_date
+     * @param $is_email_sent
      * @return int
      */
-    private function checkResultStatus($evaluation_date): int
+    private function checkResultStatus($is_email_sent): int
     {
-        if (!is_null($evaluation_date)) {
+        if ($is_email_sent == 'Sent') {
             return Result::EVALUATED;
         }
         return Result::ACTIVE;
@@ -632,7 +640,7 @@ class MigrateLiveEnrollmentsData extends Command
         return Result::EMAIL_NOT_SENT;
     }
 
-    private function checkResultSubmittedData($submitted_date, $added_date)
+    private function checkResultSubmittedDate($submitted_date, $added_date)
     {
         if (!is_null($submitted_date)) {
             return $submitted_date;
