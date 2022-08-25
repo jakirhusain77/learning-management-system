@@ -154,7 +154,9 @@ class MigratePackageEnrollmentsFrom330To360 extends Command
                                 'number_of_exercises' => 2,
                                 'mandatory' => false,
                                 'created_by' => 1,
-                                'updated_by' => 1
+                                'updated_by' => 1,
+                                'created_at' => now(),
+                                'updated_at' => now()
                             ]);
                         $data = null;
                     }
