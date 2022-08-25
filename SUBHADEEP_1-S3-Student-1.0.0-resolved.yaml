@@ -437,6 +437,141 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CourseData'                            
+  '/Enrollments/package':
+    get:
+      tags:
+        - Enrollments
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true 
+        - name: page
+          in: query
+          description: Search accept notification title
+          schema:
+            type: integer  
+          example: 5  
+        - name: search
+          in: query
+          description: Search accept notification title
+          schema:
+            type: string  
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PackageData'                                          
+  '/Enrollments/package-enrollments/{packageId}':
+    get:
+      tags:
+        - Enrollments
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true 
+        - name: packageId
+          in: path
+          required: true
+          schema:
+            type: integer  
+        - name: page
+          in: query
+          description: Search accept notification title
+          schema:
+            type: integer  
+          example: 5 
+        - name: batchAccess
+          in: query
+          description: Search accept notification title
+          schema:
+            type: string
+            example: Y
+            enum:
+                - Y
+                - N  
+        - name: search
+          in: query
+          description: Search accept notification title
+          schema:
+            type: string  
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PackageEnrollmentData'                 
+  '/Enrollments/bootcamp':
+    get:
+      tags:
+        - Enrollments
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true 
+        - name: page
+          in: query
+          description: Search accept notification title
+          schema:
+            type: integer  
+          example: 5  
+        - name: search
+          in: query
+          description: Search accept notification title
+          schema:
+            type: string  
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BootcampData'              
+  '/Enrollments/bootcamp-enrollments/{bootcampId}':
+    get:
+      tags:
+        - Enrollments
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true 
+        - name: bootcampId
+          in: path
+          required: true
+          schema:
+            type: integer  
+        - name: page
+          in: query
+          description: Search accept notification title
+          schema:
+            type: integer  
+          example: 5 
+        - name: search
+          in: query
+          description: Search accept notification title
+          schema:
+            type: string  
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/BootcampEnrollmentData'                                                        
   '/Enrollments/assignments/{enrollmentId}':
     get:
       tags:
@@ -603,6 +738,113 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TaskData'               
+  '/task/{taskId}':
+    get:
+      tags:
+        - Project Management
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true 
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: integer  
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TaskDetails'                       
+  '/task/comment/{taskId}':
+    post:
+      tags:
+        - Project Management
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true  
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: integer  
+      requestBody:
+        required: true
+        content:
+          formdata:
+            schema:
+              type: object
+              properties:
+                  comment:
+                    type: string
+                    example: abcd bcd
+              required: 
+                - comment
+              
+      responses:
+        '200':
+          description: success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentResponse'   
+        '422':
+          description: You don't have adequate permissions to access this resource
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CommentChangeErrorResponse'               
+  '/task/attachment/{taskId}':
+    post:
+      tags:
+        - Project Management
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true  
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: integer  
+      requestBody:
+        required: true
+        content:
+          formdata:
+            schema:
+              type: object
+              properties:
+                  attachment:
+                    type: string
+                    format: binary
+              required: 
+                - attachment
+              
+      responses:
+        '200':
+          description: success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttachmentResponse'   
+        '422':
+          description: You don't have adequate permissions to access this resource
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AttachmentErrorResponse'                    
   '/lighting/dimmers/{deviceId}/{value}':
     post:
       tags:
@@ -1220,6 +1462,42 @@ components:
         message:
           type: string
           example: Password change unsuccessful! Please try again
+    CommentResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        message:
+          type: string
+          example: commenting successful
+    CommentErrorResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: commenting unsuccessful! Please try again
+    AttachmentResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        message:
+          type: string
+          example: Attachment upload successful
+    AttachmentErrorResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Attachment upload unsuccessful! Please try again      
     CommentChangeResponse:
       type: object
       properties:
@@ -1288,6 +1566,124 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/EnrollFormDetails'
+    PackageData:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success        
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/PackageResponse' 
+        meta:
+          type: object
+          properties:
+            total:
+              type: integer
+              example: 100
+            current:
+              type: integer
+              example: 5  
+            perPage:
+              type: integer
+              example: 15    
+    PackageResponse:
+      type: object
+      properties:
+        packageId:
+              type: integer
+              example: 10
+        packageName:
+              type: string
+              example: Master Access
+        NumberOfCourse:
+              type: integer
+              example: 30 
+    BootcampData:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success        
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/BootcampResponse' 
+        meta:
+          type: object
+          properties:
+            total:
+              type: integer
+              example: 100
+            current:
+              type: integer
+              example: 5  
+            perPage:
+              type: integer
+              example: 15    
+    BootcampResponse:
+      type: object
+      properties:
+        bootcampId:
+              type: integer
+              example: 10
+        bootcampName:
+              type: string
+              example: CIPP Bootcamp
+        NumberOfCourse:
+              type: integer
+              example: 30   
+    PackageEnrollmentData:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success        
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/CourseResponse' 
+        meta:
+          type: object
+          properties:
+            total:
+              type: integer
+              example: 100
+            current:
+              type: integer
+              example: 5  
+            perPage:
+              type: integer
+              example: 15
+            packageName:
+              type: string
+              example: Master Access
+    BootcampEnrollmentData:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success        
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/CourseResponse' 
+        meta:
+          type: object
+          properties:
+            total:
+              type: integer
+              example: 100
+            current:
+              type: integer
+              example: 5  
+            perPage:
+              type: integer
+              example: 15
+            bootcampName:
+              type: string
+              example: CIPP bootcamp          
     CourseData:
       type: object
       properties:
@@ -1669,7 +2065,127 @@ components:
               example: DEC-01-2022
             project:
               type: string
-              example: cipp project  
+              example: cipp project
+    TaskDetails:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success        
+        data:
+          type: object
+          properties:
+            id:
+              type: string
+              example: 300
+            title:
+              type: string
+              example: Test Task
+            description:
+              type: string
+              example: <p>Please read the details carefully
+            date_creation:
+              type: string
+              example: 1643637265
+            date_completed:
+              type: string
+              example: null
+            date_due:
+              type: string
+              example: 1643637265
+            color_id:
+              type: string
+              example: red
+            project_id:
+              type: integer
+              example: 5
+            project_name:
+              type: string
+              example: test project
+            course_id:
+              type: integer
+              example: 5
+            course_name:
+              type: string
+              example: m&a course
+            batch_id:
+              type: integer
+              example: 5
+            batch_name:
+              type: string
+              example: DEC-01
+            category_name:  
+              type: string
+              example: skill
+            status:  
+              type: string
+              example: Ready
+            time_estimated:  
+              type: string
+              example: 2  
+            comment:
+              type: array
+              items:
+                $ref: '#/components/schemas/CommentData'
+            admin_attachments:
+              type: array
+              items:
+                $ref: '#/components/schemas/Attachment'
+            student_attachments:
+              type: array
+              items:
+                $ref: '#/components/schemas/Attachment'    
+        meta:
+          type: object
+          properties:
+            course:
+              type: string
+              example: M&A course
+            batch:
+              type: string
+              example: DEC-01-2022
+            project:
+              type: string
+              example: cipp project
+    Attachment:
+      type: object
+      properties:
+        id:
+          type: string
+          example: 106
+        name:
+          type: string
+          example: D9Hie8_ProgressCard_20200211035525_10_2021.pdf 
+        path:
+          type: string
+          example: https://assignment-portal-api-staging.lawsikho.in/asset/task.docx 
+        uploadBy:
+          type: string
+          example: SN roy
+        date:
+          type: string
+          example: 1641563665  
+    CommentData:
+      type: object
+      properties:
+        id:
+          type: string
+          example: 106
+        date_creation:
+          type: string
+          example: 1661325542
+        task_id:
+          type: string
+          example: 10 
+        user_id:
+          type: string
+          example: 10 
+        username:
+          type: string
+          example: sn roy
+        comment:
+          type: string
+          example: <p>gkjk<\/p>  
     task:
       type: object
       properties:
