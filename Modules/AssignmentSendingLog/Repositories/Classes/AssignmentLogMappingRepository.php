@@ -39,6 +39,56 @@ AssignmentLogMappingRepositoryInterface
     }
 
     /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCount(
+        $assingment_log_id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQueryNew($relations, $assingment_log_id)->count($columns);
+    }
+       
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor(
+        $assingment_log_id,
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQueryNew($relations, $assingment_log_id)
+            ->where('id', '>=', $id)
+            ->count($columns);
+    }
+    
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor(
+        $assingment_log_id,
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQueryNew($relations, $assingment_log_id)
+            ->where('id', '<=', $id)
+            ->count($columns);
+    }
+
+    /**
      * @param int $assignment_log_id
      * @param array $relations
      * @return mixed
@@ -117,7 +167,7 @@ AssignmentLogMappingRepositoryInterface
                 })
             )
             ->with($relations)
-            ->latest();
+            ->latest('id');
     }
    
 }
