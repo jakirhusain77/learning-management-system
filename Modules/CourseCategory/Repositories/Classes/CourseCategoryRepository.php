@@ -214,7 +214,7 @@ class CourseCategoryRepository extends BaseRepository implements
     public function total_deactive_course_category(array $relations = []): mixed
     {
         return $this->searchQuery($relations)
-            ->where('status', '=', CourseCategory::DEACTIVE)
+            ->where('status', '!=', CourseCategory::ACTIVE)
             ->count();
     }
 }
