@@ -45,6 +45,53 @@ class AssignmentRepository extends BaseRepository implements
         return $this->searchQuery()->count();
     }
 
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return count($this->searchQuery()->get($columns));
+    }
+       
+/**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return count($this->searchQuery()
+            ->where('id', '>=', $id)
+            ->get($columns));
+    }
+    
+/**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return count($this->searchQuery()
+            ->where('id', '<=', $id)
+            ->get($columns));
+    }
+
     private function searchQuery()
     {
         return $this->model
@@ -89,7 +136,7 @@ class AssignmentRepository extends BaseRepository implements
     public function total_assignment(array $relations = []): mixed
     {
         return $this->searchQuery($relations)
-            ->count();
+            ->get(['id', 'course_id', 'topic_id']);
     }
 
     
