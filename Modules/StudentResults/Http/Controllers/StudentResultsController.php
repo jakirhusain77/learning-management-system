@@ -5,12 +5,15 @@ namespace Modules\StudentResults\Http\Controllers;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\StudentResults\Http\Traits\StudentResultsTrait;
 use Modules\Student\Http\Controllers\StudentController;
 use Modules\StudentResults\Http\Resources\StudentResultResource;
 use Modules\StudentResults\Repositories\Interfaces\StudentResultsRepositoryInterface;
 
 class StudentResultsController extends Controller
 {
+    use StudentResultsTrait;
+
     private StudentResultsRepositoryInterface $studentResultRepo;
 
     public function __construct(
@@ -43,7 +46,9 @@ class StudentResultsController extends Controller
                     'id' => $enrollment->batch?->id,
                     'batch_name' => $enrollment->batch?->batch_date,
                 ],
-                'assignment_meta' => app(StudentController::class)->course_package_meta($enrollment, $rows)
+                'assignment_meta' => app(StudentController::class)->course_package_meta($enrollment, $rows),
+                'range' => $this->calculateRangeForCursor($rows, $enrollment->id),
+                'total' => $this->studentResultRepo->allWithSearchWithOutPaginationCount($enrollment->id)
             ]
         ]);
     }
