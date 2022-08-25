@@ -15,6 +15,10 @@ class CourseCompletionMasterController extends Controller
      */
     public function index(): mixed
     {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
         return CourseCompletionMasterResource::collection(
             $this->courseCompletionMasterRepo->allWithSearch(
                 ['*'],
@@ -24,11 +28,12 @@ class CourseCompletionMasterController extends Controller
                     'batch',
                     
                 ],
-                request()?->has('rows') ? request('rows') : 15
+                $rows
             )
         )->additional([
             'meta' => [
-                'total' => $this->courseCompletionMasterRepo->allWithSearchTotal()
+                'total' => $this->courseCompletionMasterRepo->allWithSearchTotal(),
+                'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
     }

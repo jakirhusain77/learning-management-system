@@ -21,6 +21,10 @@ class ClassCSATController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
         return ClassCSATFormResource::collection(
             $this->ClassCSATFormRepository->allWithSearch(
                 ['*'],
@@ -29,11 +33,12 @@ class ClassCSATController extends Controller
                     'class_occurance_date.classes.classPackage.package',
                     'student'
                 ],
-                request()?->has('rows') ? request('rows') : 15
+                $rows
             )
         )->additional([
             'meta' => [
-                'total' => $this->ClassCSATFormRepository->allWithSearchTotal()
+                'total' => $this->ClassCSATFormRepository->allWithSearchTotal(),
+                'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
     }

@@ -21,6 +21,10 @@ class EvaluatorCSATController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
         return EvaluatorCSATFormResource::collection(
             $this->EvaluatorCSATFormRepository->allWithSearch(
                 ['*'],
@@ -31,11 +35,12 @@ class EvaluatorCSATController extends Controller
                     'student',
                     'evaluator'
                 ],
-                request()?->has('rows') ? request('rows') : 15
+                $rows
             )
         )->additional([
             'meta' => [
-                'total' => $this->EvaluatorCSATFormRepository->allWithSearchTotal()
+                'total' => $this->EvaluatorCSATFormRepository->allWithSearchTotal(),
+                'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
     }

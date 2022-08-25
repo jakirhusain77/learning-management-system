@@ -32,7 +32,8 @@ class AssignmentCSATController extends Controller
             )
         )->additional([
             'meta' => [
-                'total' => $this->assignmentCSATFormRepo->allWithSearchTotal()
+                'total' => $this->assignmentCSATFormRepo->allWithSearchTotal(),
+                'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
     }
