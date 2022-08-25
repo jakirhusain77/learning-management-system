@@ -324,6 +324,7 @@ class StudentAssignmentRepository extends BaseRepository implements
     {
         return $this->searchQuery($relations)
             ->where('status', StudentAssignment::STATUS_SUBMITTED)
+            ->orWhere('status', StudentAssignment::STATUS_EVALUATED)
             ->count();
     }
 
