@@ -54,17 +54,60 @@ class EnrollmentCSVReportRepository extends BaseRepository implements
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->WhereRelation(
-                            'user',
-                            'full_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
+                    $query->WhereRelation(
+                        'user',
+                        'full_name',
+                        'LIKE',
+                        '%' . request('search') . '%'
+                    );
                 })
             )
             ->with($relations)
-            ->latest();
+            ->latest('id');
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->where('id', '>=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->where('id', '<=', $id)
+            ->count($columns);
     }
 
     /**
