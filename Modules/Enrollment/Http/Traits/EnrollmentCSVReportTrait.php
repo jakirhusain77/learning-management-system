@@ -24,21 +24,20 @@ use Spatie\MediaLibrary\MediaCollections\Models\Media;
 
 trait EnrollmentCSVReportTrait
 {
-    private EnrollmentCSVReportRepositoryInterface $enrollmentRepo;
+    private EnrollmentCSVReportRepositoryInterface $enrollmentCsvReportRepo;
     private EnrollmentRepositoryInterface $enrollmentRepoMain;
     private StudentController $studentController;
     private Excel $excel;
     private StudentRepositoryInterface $studentRepository;
 
-
     public function __construct(
-        EnrollmentCSVReportRepositoryInterface $enrollmentRepo,
+        EnrollmentCSVReportRepositoryInterface $enrollmentCsvReportRepo,
         EnrollmentRepositoryInterface $enrollmentRepoMain,
         StudentController $studentController,
         StudentRepositoryInterface $studentRepository,
-        Excel $excel,
+        Excel $excel
     ) {
-        $this->enrollmentRepo = $enrollmentRepo;
+        $this->enrollmentCsvReportRepo = $enrollmentCsvReportRepo;
         $this->enrollmentRepoMain = $enrollmentRepoMain;
         $this->studentController = $studentController;
         $this->studentRepository = $studentRepository;
@@ -50,24 +49,29 @@ trait EnrollmentCSVReportTrait
      */
     public function enrollment_csv_report(): AnonymousResourceCollection
     {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+
         return EnrollmentCSVReportResource::collection(
-            $this->enrollmentRepo->allWithSearch(
+            $this->enrollmentCsvReportRepo->allWithSearch(
                 ['*'],
                 ['user'],
                 request()?->has('rows') ? request('rows') : 15
             )
         )->additional([
             'meta' => [
-                'total' => $this->enrollmentRepo->allWithTotalSearch(),
-                'total_completed' => 0,// $this->courseRepo->total_course(),
-                'total_mcq_confirmation' => 0,// $this->courseRepo->total_active(),
-                'total_certified' => 0,// $this->courseRepo->total_deactive(),
-                'total_incompleted' => 0,// $this->courseRepo->total_deactive()
+                'total' => $this->enrollmentCsvReportRepo->allWithTotalSearch(),
+                'total_completed' => 0, // $this->courseRepo->total_course(),
+                'total_mcq_confirmation' => 0, // $this->courseRepo->total_active(),
+                'total_certified' => 0, // $this->courseRepo->total_deactive(),
+                'total_incompleted' => 0, // $this->courseRepo->total_deactive(),
+                'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
     }
 
-    
     /**
      * @param EnrollmentCsvImportRequest $request
      * @return JsonResponse
@@ -84,20 +88,29 @@ trait EnrollmentCSVReportTrait
         try {
             $import->import($request->file('file'));
 
-            
-            
             $user = auth()->user();
             $file = $request->file('file');
-            $fileName = $user->first_name."_".rand(10000, 50000) . '_' . time() . '.' . $file->extension();
+            $fileName =
+                $user->first_name .
+                '_' .
+                rand(10000, 50000) .
+                '_' .
+                time() .
+                '.' .
+                $file->extension();
             $type = $file->getClientMimeType();
             $size = $file->getSize();
-            
-            $file->storeAs('uploads/enrollment_csv_report/', $fileName, 'public');
-            
+
+            $file->storeAs(
+                'uploads/enrollment_csv_report/',
+                $fileName,
+                'public'
+            );
+
             $full_path = asset(
                 'storage/uploads/enrollment_csv_report/' . $fileName
             );
-            
+
             $import = EnrollmentCSVReport::create([
                 'user_id' => $user->id,
                 'file_name' => $full_path,
@@ -114,11 +127,53 @@ trait EnrollmentCSVReportTrait
         return $this->apiResponse('', 'Enrollments created by import file');
     }
 
-    public function enrollment_csv_report_export(EnrollmentCSVReport $enrollment_csv_report)
-    {
+    public function enrollment_csv_report_export(
+        EnrollmentCSVReport $enrollment_csv_report
+    ) {
         // return $enrollment_csv_report;
         // return $request->all();
         // $m = EnrollmentCSVReport::find(10);
         return $enrollment_csv_report->getFirstMedia('enrollment_csv_report');
+    }
+
+    /**
+     * @param $rows
+     * @return array
+     */
+    public function calculateRangeForCursor($rows): array
+    {
+        $totalRecordsCount = $this->enrollmentCsvReportRepo->allWithSearchWithOutPaginationCount();
+        if (request()?->has('cursor')) {
+            $cursor = json_decode(base64_decode(request('cursor')));
+            if (is_null($cursor)) {
+                return abort(500, 'Cursor value tempered');
+            }
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = $this->enrollmentCsvReportRepo->allWithSearchCountWithNextPageCursor(
+                    $cursor->id,
+                    ['*']
+                );
+                return [
+                    'from' => $totalBeforeCursor + 1,
+                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
+                    'total' => $totalRecordsCount
+                ];
+            }
+
+            $totalAfterCursor = $this->enrollmentCsvReportRepo->allWithSearchCountWithPreviousPageCursor(
+                $cursor->id,
+                ['*']
+            );
+            return [
+                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
+                'to' => $totalRecordsCount - $totalAfterCursor,
+                'total' => $totalRecordsCount
+            ];
+        }
+        return [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
     }
 }
