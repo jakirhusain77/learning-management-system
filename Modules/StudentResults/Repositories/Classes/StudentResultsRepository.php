@@ -3,6 +3,7 @@
 namespace Modules\StudentResults\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\Result\Entities\Result;
@@ -28,19 +29,69 @@ class StudentResultsRepository extends BaseRepository implements
      * @param array $columns
      * @param array $relations
      * @param int $count
-     * @return LengthAwarePaginator
+     * @return CursorPaginator
      */
     public function allWithSearch(
         $enrollment_id,
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): LengthAwarePaginator
+    ): CursorPaginator
     {
         return $this->searchQuery(
             $relations,
             $enrollment_id
-        )->paginate($count, $columns);
+        )->cursorPaginate($count, $columns);
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCount(
+        $enrollment_id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQuery($relations, $enrollment_id)->count($columns);
+    }
+       
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor(
+        $enrollment_id,
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQuery($relations, $enrollment_id)
+            ->where('id', '>=', $id)
+            ->count($columns);
+    }
+    
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor(
+        $enrollment_id,
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQuery($relations, $enrollment_id)
+            ->where('id', '<=', $id)
+            ->count($columns);
     }
 
     private function searchQuery($relations, $enrollment_id)
@@ -85,6 +136,6 @@ class StudentResultsRepository extends BaseRepository implements
             //     })
             // )
             ->with($relations)
-            ->latest();
+            ->latest('id');
     }
 }
