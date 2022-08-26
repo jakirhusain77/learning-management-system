@@ -116,49 +116,46 @@ class MigratePackageEnrollmentsFrom120To150 extends Command
                             $newPackageEnrollment
                         )
                     ]);
+                    $studentAssignmentsData = [];
                     foreach (
-                        DB::connection('mysql')->select(
+                        DB::select(
                             "select * from assignments where course_id = {$course->course_id} group by topic_id order by id"
                         )
                         as $data
                     ) {
-                        DB::connection('mysql')
-                            ->table('student_assignments')
-                            ->insert([
-                                'enrollment_id' => $newPackageEnrollment,
-                                'assignment_id' => DB::connection('mysql')
-                                    ->table('assignments')
-                                    ->insertGetId([
-                                        'course_id' => $data->course_id,
-                                        'topic_id' => $data->topic_id,
-                                        'assignment_code' =>
-                                            $data->assignment_code,
-                                        'assignment_download_file' =>
-                                            $data->assignment_download_file,
-                                        'assignment_type' =>
-                                            $data->assignment_type,
-                                        'number_of_exercises' =>
-                                            $data->number_of_exercises,
-                                        'plagiarism' => $data->plagiarism,
-                                        'word_count' => $data->word_count,
-                                        'ref_assignment_no' =>
-                                            $data->ref_assignment_no,
-                                        'status' => $data->status,
-                                        'created_by' => 1,
-                                        'updated_by' => 1,
-                                        'created_at' => $data->created_by,
-                                        'updated_at' => $data->updated_by
-                                    ]),
-                                'submit_counter' => 1,
-                                'status' => 1,
-                                'number_of_exercises' => 2,
-                                'mandatory' => false,
-                                'created_by' => 1,
-                                'updated_by' => 1,
-                                'created_at' => now(),
-                                'updated_at' => now()
-                            ]);
-                        $data = null;
+                        $assignmentId = DB::table('assignments')->insertGetId([
+                            'course_id' => $data->course_id,
+                            'topic_id' => $data->topic_id,
+                            'assignment_code' => $data->assignment_code,
+                            'assignment_download_file' =>
+                                $data->assignment_download_file,
+                            'assignment_type' => $data->assignment_type,
+                            'number_of_exercises' => $data->number_of_exercises,
+                            'plagiarism' => $data->plagiarism,
+                            'word_count' => $data->word_count,
+                            'ref_assignment_no' => $data->ref_assignment_no,
+                            'status' => $data->status,
+                            'created_by' => 1,
+                            'updated_by' => 1,
+                            'created_at' => $data->created_by,
+                            'updated_at' => $data->updated_by
+                        ]);
+                        $studentAssignmentsData[] = [
+                            'enrollment_id' => $newPackageEnrollment,
+                            'assignment_id' => $assignmentId,
+                            'submit_counter' => 1,
+                            'status' => 1,
+                            'number_of_exercises' => 2,
+                            'mandatory' => false,
+                            'created_by' => 1,
+                            'updated_by' => 1,
+                            'created_at' => now(),
+                            'updated_at' => now()
+                        ];
+                    }
+                    $chunks = array_chunk($studentAssignmentsData, 4000);
+                    foreach ($chunks as $chunk) {
+                        DB::table('student_assignments')->insert($chunk);
                     }
                     $newPackageEnrollment = null;
                 }
