@@ -114,7 +114,8 @@ class CourseFaqController extends Controller
                 )
             )->additional([
                 'meta' => [
-                    'total' => $this->courseFaqRepo->searchSpecificCourseFaqsTotal(request('course_id'))
+                    'total' => $this->courseFaqRepo->searchSpecificCourseFaqsTotal(request('course_id')),
+                    'range' => $this->calculateRangeForCourseFaqsCursor(request('course_id'), $rows)
                 ]
             ]);
         }
