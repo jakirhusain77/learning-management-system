@@ -22,7 +22,7 @@ trait UserNotificationsTrait
             ->when(!is_null(request('search')), function ($query) {
                 $query->where('data', 'LIKE', '%' . request('search') . '%');
             })
-            ->latest('id')
+            ->latest('created_at')
             ->cursorPaginate($rows)
         )->additional([
             'meta' => [
@@ -56,7 +56,7 @@ trait UserNotificationsTrait
                 $totalBeforeCursor = auth()->user()?->notifications()
                     ->when(!is_null(request('search')), function ($query) {
                         $query->where('data', 'LIKE', '%' . request('search') . '%');
-                    })->where('id', '>=', $cursor->id)
+                    })->where('created_at', '>=', $cursor->created_at)
                     ->count();
                 return [
                     'from' => $totalBeforeCursor + 1,
@@ -68,7 +68,7 @@ trait UserNotificationsTrait
             $totalAfterCursor = auth()->user()?->notifications()
                     ->when(!is_null(request('search')), function ($query) {
                         $query->where('data', 'LIKE', '%' . request('search') . '%');
-                    })->where('id', '<=', $cursor->id)
+                    })->where('created_at', '<=', $cursor->created_at)
                     ->count();
             return [
                 'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
