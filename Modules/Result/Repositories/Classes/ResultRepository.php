@@ -58,7 +58,7 @@ class ResultRepository extends BaseRepository implements
     public function allWithSearchSubmittedCount(array $relations = []): mixed
     {
         return $this->searchQuery($relations)
-            ->whereIn('status', [Result::EVALUATED, Result::ACTIVE])
+            ->where('status', Result::ACTIVE)
             ->count();
     }
 

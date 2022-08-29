@@ -60,7 +60,7 @@ class ResultResource extends JsonResource
                 $this->is_email_sent === Result::EMAIL_SENT ? 'Yes' : 'No',
             'status' => $this->checkTheStatus(
                 $this->status,
-                $this->evaluation_date
+                $this->submitted_date
             ),
             'marks_deduction' => $this->calculateMarksDeduction(
                 $this->student_assignment->submission_last_date,
@@ -79,20 +79,13 @@ class ResultResource extends JsonResource
                 $this->student_assignment->enrollment->course
                     ->default_written_evaluator_id
             ),
-            // 'course_evaluators' => $this->student_assignment->enrollment->course->evaluators->map(
-            //     function ($evaluator) {
-            //         return [
-            //             'id' => $evaluator->user->id,
-            //             'first_name' => $evaluator->user->first_name,
-            //             'last_name' => $evaluator->user->last_name
-            //         ];
-            //     }
-            // ),
             'student_assignment' => $this->student_assignment->only(
                 'submission_last_date',
                 'id'
             ),
-            'enrollment_type' => $this->get_enrollment_type($this->student_assignment->enrollment),
+            'enrollment_type' => $this->get_enrollment_type(
+                $this->student_assignment->enrollment
+            ),
             'enrollment' => $this->getEnrollmentInfo(
                 $this->student_assignment->enrollment
             ),
@@ -106,9 +99,12 @@ class ResultResource extends JsonResource
         ];
     }
 
-    private function getEvaluator($evaluator){
-        if(!is_null($evaluator)){
-            $data = app(ResultController::class)->getEvaluatorPendingDetails($this->evaluator->id);
+    private function getEvaluator($evaluator)
+    {
+        if (!is_null($evaluator)) {
+            $data = app(ResultController::class)->getEvaluatorPendingDetails(
+                $this->evaluator->id
+            );
             $pending = $data['pending_assignment'] ?? 0;
             $backlog = $data['backlog_assignment'] ?? 0;
             $total_pending = $pending + $backlog; // assignment those are not evaluated for this evaluator
@@ -117,19 +113,27 @@ class ResultResource extends JsonResource
                 'last_name' => $evaluator->last_name,
                 'pending_count' => $total_pending
             ];
-        } else{
+        } else {
             return null;
         }
     }
 
-    private function get_enrollment_type($enrollment){
-        if($enrollment->type == Enrollment::PACKAGE_BATCH_ENROLLMENT){
+    private function get_enrollment_type($enrollment)
+    {
+        if ($enrollment->type == Enrollment::PACKAGE_BATCH_ENROLLMENT) {
             return 'Package With Batch';
         }
-        if($enrollment->bootcamp_id == null && $enrollment->bootcamp_name == null && $enrollment->package_id == null){
+        if (
+            $enrollment->bootcamp_id == null &&
+            $enrollment->bootcamp_name == null &&
+            $enrollment->package_id == null
+        ) {
             return 'Standard';
         }
-        if($enrollment->bootcamp_id == null && $enrollment->bootcamp_name == null){
+        if (
+            $enrollment->bootcamp_id == null &&
+            $enrollment->bootcamp_name == null
+        ) {
             return 'Package';
         }
         return 'Bootcamp';
@@ -169,7 +173,10 @@ class ResultResource extends JsonResource
                 $enrollment->written_assignments_exercise_count,
             'subjective_exercises_completed' => app(
                 CourseCompletionMasterController::class
-            )->getSubjectiDoneByStudent($enrollment->student->id, $enrollment->id),
+            )->getSubjectiDoneByStudent(
+                $enrollment->student->id,
+                $enrollment->id
+            ),
             'subjective_exercises' =>
                 $enrollment->subjective_assignments_exercise_count,
             'course' => $enrollment->course->only('id', 'course_name'),
@@ -214,11 +221,11 @@ class ResultResource extends JsonResource
         return null;
     }
 
-    private function checkTheStatus(mixed $status, $evaluation_date)
+    private function checkTheStatus(mixed $status, $submitted_date)
     {
         if (
             $status === Result::ACTIVE &&
-            now()->gt(Carbon::make($evaluation_date))
+            now()->gt(Carbon::make($submitted_date)?->addDays(7))
         ) {
             return 'Backlog';
         }
