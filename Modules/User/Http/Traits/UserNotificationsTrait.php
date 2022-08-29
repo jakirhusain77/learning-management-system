@@ -22,6 +22,7 @@ trait UserNotificationsTrait
             ->when(!is_null(request('search')), function ($query) {
                 $query->where('data', 'LIKE', '%' . request('search') . '%');
             })
+            ->latest('id')
             ->cursorPaginate($rows)
         )->additional([
             'meta' => [
@@ -29,9 +30,57 @@ trait UserNotificationsTrait
                 ->when(!is_null(request('search')), function ($query) {
                     $query->where('data', 'LIKE', '%' . request('search') . '%');
                 })
-                ->count()
+                ->count(),
+                'range' => $this->calculateRangeForsCursor($rows)
             ]
         ]);
+    }
+
+    /**
+     * @param $rows
+     * @return array
+     */
+    public function calculateRangeForsCursor($rows): array
+    {
+        $totalRecordsCount = auth()->user()?->notifications()
+                ->when(!is_null(request('search')), function ($query) {
+                    $query->where('data', 'LIKE', '%' . request('search') . '%');
+                })
+                ->count();
+        if (request()?->has('cursor')) {
+            $cursor = json_decode(base64_decode(request('cursor')));
+            if (is_null($cursor)) {
+                return abort(500, 'Cursor value tempered');
+            }
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = auth()->user()?->notifications()
+                    ->when(!is_null(request('search')), function ($query) {
+                        $query->where('data', 'LIKE', '%' . request('search') . '%');
+                    })->where('id', '>=', $cursor->id)
+                    ->count();
+                return [
+                    'from' => $totalBeforeCursor + 1,
+                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
+                    'total' => $totalRecordsCount
+                ];
+            }
+
+            $totalAfterCursor = auth()->user()?->notifications()
+                    ->when(!is_null(request('search')), function ($query) {
+                        $query->where('data', 'LIKE', '%' . request('search') . '%');
+                    })->where('id', '<=', $cursor->id)
+                    ->count();
+            return [
+                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
+                'to' => $totalRecordsCount - $totalAfterCursor,
+                'total' => $totalRecordsCount
+            ];
+        }
+        return [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
     }
 
     /**
