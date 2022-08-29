@@ -66,6 +66,43 @@ interface CourseFaqRepositoryInterface
     ): CursorPaginator;
 
     /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCourseFaqsCount(
+        int $courseId,
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountCourseFaqsWithNextPageCursor(
+        int $courseId,
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+    
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountCourseFaqsWithPreviousPageCursor(
+        int $courseId,
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+    /**
      * @param int $courseId
      * @return mixed
      */

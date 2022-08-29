@@ -134,6 +134,56 @@ class CourseFaqRepository extends BaseRepository implements
         return $this->searchQueryForSpecificCourse($courseId)->count();
     }
 
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCourseFaqsCount(
+        int $courseId,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQueryForSpecificCourse($courseId)->count($columns);
+    }
+       
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountCourseFaqsWithNextPageCursor(
+        int $courseId,
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQueryForSpecificCourse($courseId)
+            ->where('id', '>=', $id)
+            ->count($columns);
+    }
+    
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountCourseFaqsWithPreviousPageCursor(
+        int $courseId,
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQueryForSpecificCourse($courseId)
+            ->where('id', '<=', $id)
+            ->count($columns);
+    }
+
     private function searchQueryForSpecificCourse($courseId)
     {
         return $this->model
