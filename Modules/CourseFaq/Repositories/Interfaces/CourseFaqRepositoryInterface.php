@@ -11,13 +11,47 @@ interface CourseFaqRepositoryInterface
      * @param array $columns
      * @param array $relations
      * @param int $count
-     * @return LengthAwarePaginator
+     * @return CursorPaginator
      */
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): LengthAwarePaginator;
+    ): CursorPaginator;
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+    
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
 
     /**
      * @param array $columns

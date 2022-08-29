@@ -5,6 +5,7 @@ namespace Modules\CourseFaq\Http\Controllers;
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\CourseFaq\Http\Traits\CourseFaqTrait;
 use Modules\CourseFaq\Http\Requests\Store;
 use Modules\CourseFaq\Http\Requests\UpdateRequest;
 use Modules\CourseFaq\Http\Resources\CourseFaqResource;
@@ -12,6 +13,8 @@ use Modules\CourseFaq\Repositories\Interfaces\CourseFaqRepositoryInterface;
 
 class CourseFaqController extends Controller
 {
+    use CourseFaqTrait;
+
     private CourseFaqRepositoryInterface $courseFaqRepo;
 
     public function __construct(CourseFaqRepositoryInterface $courseFaqRepo)
@@ -24,9 +27,22 @@ class CourseFaqController extends Controller
      */
     public function index(): AnonymousResourceCollection
     {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
         return CourseFaqResource::collection(
-            $this->courseFaqRepo->allWithSearch()
-        );
+            $this->courseFaqRepo->allWithSearch(
+                ['*'],
+                [],
+                $rows
+            )
+        )->additional([
+            'meta' => [
+                'total' => $this->courseFaqRepo->allWithSearchWithOutPaginationCount(),
+                'range' => $this->calculateRangeForCursor($rows)
+            ]
+        ]);
     }
 
     /**

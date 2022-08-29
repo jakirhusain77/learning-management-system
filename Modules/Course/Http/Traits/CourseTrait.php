@@ -84,7 +84,62 @@ trait CourseTrait
             return apiResponse([], 'Course Not Found', 'error', 404);
         }
 
-        return CourseFaqResource::collection($course->faqs()->paginate());
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+
+        return CourseFaqResource::collection(
+            $course->faqs()->latest('id')->cursorPaginate(1)
+        )->additional([
+            'meta' => [
+                'total' => 2,
+                'range' => $this->calculateRangeForCourseFaqCursor($rows, $course)
+            ]
+        ]);
+    }
+
+    /**
+     * @param $rows
+     * @return array
+     */
+    public function calculateRangeForCourseFaqCursor($rows, Course $course): mixed
+    {
+        $totalRecordsCount = $course->faqs()->count();
+        if (request()?->has('cursor')) {
+            $cursor = json_decode(base64_decode(request('cursor')));
+            if (is_null($cursor)) {
+                return abort(500, 'Cursor value tempered');
+            }
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = $course->faqs()->latest('id')->where('id', '>=', $cursor->id)->count();
+                // $totalBeforeCursor = $this->courseRepo->allWithSearchCountWithNextPageCursor(
+                //     $cursor->id,
+                //     ['*']
+                // );
+                return [
+                    'from' => $totalBeforeCursor + 1,
+                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
+                    'total' => $totalRecordsCount
+                ];
+            }
+
+            $totalAfterCursor = $course->faqs()->where('id', '<=', $cursor->id)->count();
+            // $totalAfterCursor = $this->courseRepo->allWithSearchCountWithPreviousPageCursor(
+            //     $cursor->id,
+            //     ['*']
+            // );
+            return [
+                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
+                'to' => $totalRecordsCount - $totalAfterCursor,
+                'total' => $totalRecordsCount
+            ];
+        }
+        return [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
     }
 
     public function transferToOther(
