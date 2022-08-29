@@ -32,7 +32,8 @@ class BootcampAssignmentController extends Controller
             )
         )->additional([
             'meta' => [
-                'total' => $this->assignmentRepo->allWithSearchTotal()
+                'total' => $this->assignmentRepo->allWithSearchTotal(),
+                'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
     }
