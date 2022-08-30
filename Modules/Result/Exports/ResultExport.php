@@ -26,7 +26,6 @@ class ResultExport implements
 
     public function __construct()
     {
-        
     }
 
     /**
@@ -35,26 +34,26 @@ class ResultExport implements
     public function collection(): Collection
     {
         return Result::query()
-            ->where('latest',Result::ACTIVE)
-            ->where(function($query){
-                $query->where(function($query){
+            ->where('latest', Result::ACTIVE)
+            ->where(function ($query) {
+                $query->where(function ($query) {
                     $query->where('status', '!=', Result::RESUBMIT);
                     $query->where('status', '!=', Result::DEACTIVE);
-                });                
-                $query->orWhere(function($query){
+                });
+                $query->orWhere(function ($query) {
                     $query->where('status', '!=', Result::DEACTIVE);
                     $query->where('plagiarism_result', '>=', 40);
                 });
             })
-            
+
             // ->where(function ($query) {
             //         $query->where('status', '!=', Result::RESUBMIT)
             //             ->where('status', '!=', Result::DEACTIVE);
-            // }) 
+            // })
             // ->orWhere(function ($query) {
             //     $query->where('status', '!=', Result::DEACTIVE)
             //         ->where('plagiarism_result', '>=', 40);
-            // }) 
+            // })
             ->when(
                 !is_null(request('evaluator')),
                 fn(Builder $builder) => $builder->where(
@@ -70,7 +69,7 @@ class ResultExport implements
                         $builder
                             ->where('status', '=', Result::ACTIVE)
                             ->whereDate(
-                                'evaluation_date',
+                                'evaluation_due_date',
                                 '<',
                                 now()->format('Y-m-d')
                             );
@@ -80,7 +79,7 @@ class ResultExport implements
                         $builder
                             ->where('status', '=', Result::ACTIVE)
                             ->whereDate(
-                                'evaluation_date',
+                                'evaluation_due_date',
                                 '>',
                                 now()->format('Y-m-d')
                             );
@@ -170,11 +169,15 @@ class ResultExport implements
             ) {
                 $submittedDateFrom = Carbon::make(
                     request('submitted_date_from')
-                )?->subDay()->format('Y-m-d');
+                )
+                    ?->subDay()
+                    ->format('Y-m-d');
                 if (!is_null(request('submitted_date_to'))) {
                     $submittedDateTo = Carbon::make(
                         request('submitted_date_to')
-                    )?->addDay()->format('Y-m-d');
+                    )
+                        ?->addDay()
+                        ->format('Y-m-d');
                     return $builder->whereBetween('submitted_date', [
                         $submittedDateFrom,
                         $submittedDateTo
@@ -194,7 +197,8 @@ class ResultExport implements
                     'submitted_date',
                     '<',
                     Carbon::make(request('submitted_date_to'))
-                        ?->addDay()->format('Y-m-d')
+                        ?->addDay()
+                        ->format('Y-m-d')
                 )
             )
             ->when(!is_null(request('evaluation_date_from')), function (
@@ -202,11 +206,15 @@ class ResultExport implements
             ) {
                 $submittedDateFrom = Carbon::make(
                     request('evaluation_date_from')
-                )?->subDay()->format('Y-m-d');
+                )
+                    ?->subDay()
+                    ->format('Y-m-d');
                 if (!is_null(request('evaluation_date_to'))) {
                     $submittedDateTo = Carbon::make(
                         request('evaluation_date_to')
-                    )?->addDay()->format('Y-m-d');
+                    )
+                        ?->addDay()
+                        ->format('Y-m-d');
                     return $builder->whereBetween('evaluation_date', [
                         $submittedDateFrom,
                         $submittedDateTo
@@ -226,7 +234,8 @@ class ResultExport implements
                     'evaluation_date',
                     '<',
                     Carbon::make(request('evaluation_date_to'))
-                        ?->addDays()->format('Y-m-d')
+                        ?->addDays()
+                        ->format('Y-m-d')
                 )
             )
             ->when(
@@ -286,10 +295,7 @@ class ResultExport implements
                                 '%' . request('search') . '%'
                             )
                         )
-                        ->orWhere(
-                            'assignment_id',
-                            request('search')
-                        );
+                        ->orWhere('assignment_id', request('search'));
                 })
             )
             ->with(['evaluator', 'student_assignment', 'student'])

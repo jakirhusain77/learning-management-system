@@ -8,7 +8,7 @@ use Illuminate\Support\Arr;
 
 class StudentAssignmentResubmissionResource extends JsonResource
 {
-     /**
+    /**
      * @param Request $request
      * @return array
      */
@@ -31,8 +31,8 @@ class StudentAssignmentResubmissionResource extends JsonResource
                     'feedback_file  ',
                     'feedback_file_original_name',
                     'feedback_link',
-                    'mail_notification_sent_date',
                     'evaluation_date',
+                    'evaluation_due_date',
                     'feedback_to_student',
                     'is_review_done',
                     'waive_marks',
@@ -40,13 +40,12 @@ class StudentAssignmentResubmissionResource extends JsonResource
                     'bootcamp_id'
                 ])
             ),
-                'student_assignment' => $this->student_assignment->only(
+            'student_assignment' => $this->student_assignment->only(
                 'id',
                 'submit_counter',
             )
         ];
     }
 
-  
 
 }
