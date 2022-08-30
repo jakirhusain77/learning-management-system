@@ -28,25 +28,25 @@ class StudentResultPreviewResource extends JsonResource
                     'status',
                     'is_email_sent',
                     'student_id',
-                    "plagiarism_result",
-                    "plagiarism_result_file",
-                    "submitted_date",
-                    "submitted_file",
-                    "feedback_file",
-                    "feedback_file_original_name",
-                    "feedback_link",
-                    "mail_notification_sent_date",
-                    "evaluation_date",
-                    "feedback_to_student",
-                    "is_review_done",
-                    "waive_marks",
-                    "feature_assignment",
-                    "reason",
-                    "resubmission_feedback",
-                    "bootcamp_id",
-                    "unicheck_details",
-                    "unicheck_file_details",
-                    "unicheck_check_details",
+                    'plagiarism_result',
+                    'plagiarism_result_file',
+                    'submitted_date',
+                    'submitted_file',
+                    'feedback_file',
+                    'feedback_file_original_name',
+                    'feedback_link',
+                    'evaluation_date',
+                    'evaluation_due_date',
+                    'feedback_to_student',
+                    'is_review_done',
+                    'waive_marks',
+                    'feature_assignment',
+                    'reason',
+                    'resubmission_feedback',
+                    'bootcamp_id',
+                    'unicheck_details',
+                    'unicheck_file_details',
+                    'unicheck_check_details'
                 ])
             ),
             // 'assignment' => $this->student_assignment->assignment->topic->only('id','title'),
@@ -54,35 +54,37 @@ class StudentResultPreviewResource extends JsonResource
             //     $this->resultExerciseScores
             // )
 
-
-
-            'feedBackFilePath' => $this->feedback_file ? $this->getFeedbackLink($this->feedback_file) : null, //static Need upload path
+            'feedBackFilePath' => $this->feedback_file
+                ? $this->getFeedbackLink($this->feedback_file)
+                : null, //static Need upload path
             // 'feedBackFilePath' => "http://apv3.lawsikho.in/assets/uploads/feedback_file/", //static Need upload path
             'feedback_file_name' => $this->feedback_file_original_name ?? null,
-            'muScore' => $this->getMultiScore($this->resultExerciseScores) ?? null,
-            'org_feedback_file_name' => $this->feedback_file_original_name ?? null,
+            'muScore' =>
+                    $this->getMultiScore($this->resultExerciseScores) ?? null,
+            'org_feedback_file_name' =>
+                    $this->feedback_file_original_name ?? null,
             'pagreq_in_per' => $this->plagiarism_result ?? null
         ];
     }
 
     private function getMultiScore($results = null)
     {
-        $data =null;
+        $data = null;
 
-        if($results != null){
-            foreach($results as $val){
-              $data[] = $val['obtain_marks'];
+        if ($results != null) {
+            foreach ($results as $val) {
+                $data[] = $val['obtain_marks'];
             }
         }
 
         return $data;
     }
-    
+
     private function getFeedbackLink($param)
     {
         $data = null;
-        if($param != null){
-            $data = URL::to('/storage/'.$param);
+        if ($param != null) {
+            $data = URL::to('/storage/' . $param);
         }
         return $data;
     }

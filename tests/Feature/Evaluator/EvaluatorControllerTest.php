@@ -46,7 +46,7 @@ class EvaluatorControllerTest extends TestCase
             ->has(
                 Result::factory([
                     'status' => Result::ACTIVE,
-                    'evaluation_date' => today()
+                    'evaluation_due_date' => today()
                         ->addDays(6)
                         ->format('Y-m-d')
                 ])->count(4),
@@ -61,7 +61,7 @@ class EvaluatorControllerTest extends TestCase
                     'submitted_date' => today()
                         ->subDays(15)
                         ->format('Y-m-d'),
-                    'evaluation_date' => today()
+                    'evaluation_due_date' => today()
                         ->subDays(6)
                         ->format('Y-m-d')
                 ])->count(3),

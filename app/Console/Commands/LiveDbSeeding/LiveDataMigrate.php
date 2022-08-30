@@ -2446,7 +2446,7 @@ class LiveDataMigrate extends Command
             'plagiarism_result' => $result->pagreq_in_per,
             'plagiarism_result_file' => $result->prag_ref_file,
             'submitted_date' => $result->submitted_date,
-            'evaluation_date' => Carbon::make(
+            'evaluation_due_date' => Carbon::make(
                 $result->submitted_date
             )?->addDays(7),
             'submitted_file' => $result->submitted_file,
@@ -2455,7 +2455,7 @@ class LiveDataMigrate extends Command
             'feedback_file' => $result->feedback_file_name,
             'feedback_file_original_name' => $result->org_feedback_file_name,
             'feedback_link' => $result->org_student_file,
-            'mail_notification_sent_date' => $result->mail_notification,
+            'evaluation_date' => $result->mail_notification,
             'is_email_sent' => $this->checkResultEmailStatus(
                 $result->is_email_sent
             ),

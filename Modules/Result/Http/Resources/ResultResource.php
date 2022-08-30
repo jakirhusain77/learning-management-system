@@ -2,10 +2,10 @@
 
 namespace Modules\Result\Http\Resources;
 
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Assignment\Http\Resources\AssignmentResource;
 use Modules\CourseCompletionMaster\Http\Controllers\CourseCompletionMasterController;
@@ -35,25 +35,25 @@ class ResultResource extends JsonResource
                     'submitted_file',
                     'feature_assignment',
                     'plagiarism_result',
-                    'plagiarism_result_file',
-                    'evaluation_date'
+                    'plagiarism_result_file'
                 ])
             ),
-            'submitted_date' => date(
-                'Y-m-d h:i:s a',
-                strtotime($this->submitted_date)
+            'submitted_date' => Carbon::make($this->submitted_date)?->format(
+                'Y-m-d h:i:s a'
             ),
-            'evaluation_due_date' => date(
-                'Y-m-d',
-                strtotime($this->submitted_date . '+7 days')
+            'evaluation_due_date' => Carbon::make(
+                $this->evaluation_due_date
+            )?->format('Y-m-d h:i:s a'),
+            'evaluation_date' => Carbon::make($this->evaluation_date)?->format(
+                'Y-m-d h:i:s a'
             ),
             'evaluation_due_date_backlog' => $this->getIfDuedateBackLog(
-                $this->evaluation_date,
-                $this->submitted_date
+                $this->evaluation_due_date,
+                $this->evaluation_date
             ),
             'evaluation_date_delayed' => $this->getIfEvaluatedDateDelay(
-                $this->evaluation_date,
-                $this->submitted_date
+                $this->evaluation_due_date,
+                $this->evaluation_date
             ),
             'is_email_sent' =>
                 $this->is_email_sent === Result::EMAIL_SENT ? 'Yes' : 'No',
@@ -154,9 +154,7 @@ class ResultResource extends JsonResource
     private function getEnrollmentInfo($enrollment)
     {
         if ($enrollment->batch) {
-            $batch_date = [
-                'batch_date' => $enrollment->batch->batch_date
-            ];
+            $batch_date = ['batch_date' => $enrollment->batch->batch_date];
         } else {
             $batch_date = null;
         }
@@ -184,16 +182,12 @@ class ResultResource extends JsonResource
     }
 
     private function getIfDuedateBackLog(
-        $evaluation_date = null,
-        $submitted_date
-    ) {
+        $evaluation_due_date,
+        $evaluation_date
+    ): ?float {
         if ($evaluation_date === null) {
-            $dueDate = strtotime(
-                date('Y-m-d', strtotime($submitted_date . '+7 days'))
-            );
-            if ($dueDate > date('Y-m-d')) {
-                $diff = ($dueDate - strtotime(date('Y-m-d'))) / 86400;
-                return floor($diff);
+            if ($evaluation_due_date->lt(now())) {
+                return floor(now()->diffInDays($evaluation_due_date));
             }
         }
 
@@ -201,17 +195,14 @@ class ResultResource extends JsonResource
     }
 
     private function getIfEvaluatedDateDelay(
-        $evaluation_date = null,
-        $submitted_date
-    ) {
+        $evaluation_due_date,
+        $evaluation_date
+    ): ?float {
         if ($evaluation_date !== null) {
-            $dueDate = strtotime(
-                date('Y-m-d', strtotime($submitted_date . '+7 days'))
-            );
-
-            if (strtotime($evaluation_date) > $dueDate) {
-                $diff = (strtotime($evaluation_date) - $dueDate) / 86400;
-                return floor($diff);
+            if ($evaluation_due_date->lt($evaluation_date)) {
+                return floor(
+                    $evaluation_date->diffInDays($evaluation_due_date)
+                );
             }
         }
 

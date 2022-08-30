@@ -42,6 +42,18 @@ class Result extends Model implements HasMedia
     }
 
     /**
+     * The attributes that should be cast.
+     *
+     * @var array<string, string>
+     */
+    protected $casts = [
+        'status' => 'integer',
+        'evaluation_due_date' => 'datetime',
+        'evaluation_date' => 'datetime',
+        'email_verified_at' => 'datetime'
+    ];
+
+    /**
      * @return BelongsTo
      */
     public function student_assignment(): BelongsTo
