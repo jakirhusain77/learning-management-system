@@ -10,6 +10,7 @@
     "require": {
         "php": "^8.0",
         "ext-zip": "*",
+        "brainfoolong/cryptojs-aes-php": "^2.1",
         "carlos-meneses/laravel-mpdf": "^2.1",
         "fruitcake/laravel-cors": "^2.0",
         "guzzlehttp/guzzle": "^7.0.1",
