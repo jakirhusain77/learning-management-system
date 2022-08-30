@@ -39,8 +39,8 @@ class StudentResultResource extends JsonResource
                     'submitted_file',
                     'feedback_file',
                     'feedback_file_original_name',
-                    'mail_notification_sent_date',
                     'evaluation_date',
+                    'evaluation_due_date',
                     'is_email_sent',
                     'feedback_to_student',
                     'is_review_done',
@@ -83,21 +83,21 @@ class StudentResultResource extends JsonResource
                 $this->student_assignment->id,
                 $this->student_assignment->assignment->topic_id
             ),
-            'feedBackFilePath' =>URL::to('/storage/'.$this->feedback_file),
+            'feedBackFilePath' => URL::to('/storage/' . $this->feedback_file),
             'feedback_file_name' => $this->feedback_file,
             'feedback_to_student' => $this->feedback_to_student,
             'fsubmission_last_date' =>
                 $this->student_assignment->submission_last_date,
             'is_assignment_sub' =>
                 $this->student_assignment->status ==
-                    StudentAssignment::STATUS_SUBMITTED ||
+                StudentAssignment::STATUS_SUBMITTED ||
                 $this->student_assignment->status ==
-                    StudentAssignment::STATUS_EVALUATED
+                StudentAssignment::STATUS_EVALUATED
                     ? 'Y'
                     : 'N',
             'is_email_sent' => $this->is_email_sent ? 'Sent' : 'Pending',
             'is_review_done' => $this->is_review_done ? 'Y' : 'N',
-            'mail_notification' => $this->mail_notification_sent_date,
+            'mail_notification' => $this->evaluation_date,
             'modified_date' => $this->updated_at,
             'muScore' => $this->getMultiScore($this->resultExerciseScores),
             'org_feedback_file_name' => $this->feedback_file_original_name,
@@ -115,38 +115,39 @@ class StudentResultResource extends JsonResource
             'topic_name' => $this->getTopicName(
                 $this->student_assignment->assignment->topic_id
             ),
-            'vComment' => $this->videoFeedback($this->id,$this->student_id,$this->student_assignment->id,'vComment'),
-            'vRating' => $this->videoFeedback($this->id,$this->student_id,$this->student_assignment->id,'vRating'),  
-            'video_feed_back_done' => $this->videoFeedback($this->id,$this->student_id,$this->student_assignment->id),
+            'vComment' => $this->videoFeedback($this->id, $this->student_id, $this->student_assignment->id, 'vComment'),
+            'vRating' => $this->videoFeedback($this->id, $this->student_id, $this->student_assignment->id, 'vRating'),
+            'video_feed_back_done' => $this->videoFeedback($this->id, $this->student_id, $this->student_assignment->id),
             'video_feedback_to_student' => $this->feedback_link,
             'waive_marks' => $this->waive_marks
         ];
     }
 
-    private function videoFeedback($result_id,$student_id,$student_assignment_id,$string = null){
+    private function videoFeedback($result_id, $student_id, $student_assignment_id, $string = null)
+    {
         $data = StudentResultVideoMapping::query()
-                    ->where('student_id',$student_id)
-                    ->where('assignment_id',$student_assignment_id)
-                    ->where('result_id',$result_id)
-                    ->first(['comment','rating_value']);
-                    
-        if($string == 'vComment'){
-            if($data){
+            ->where('student_id', $student_id)
+            ->where('assignment_id', $student_assignment_id)
+            ->where('result_id', $result_id)
+            ->first(['comment', 'rating_value']);
+
+        if ($string == 'vComment') {
+            if ($data) {
                 return $data['comment'];
             } else {
                 return null;
             }
         }
 
-        if($string == 'vRating'){
-            if($data){
+        if ($string == 'vRating') {
+            if ($data) {
                 return $data['rating_value'];
             } else {
                 return null;
             }
         }
 
-        return $data ? 'Y' : 'N' ;
+        return $data ? 'Y' : 'N';
     }
 
     private function checkFeatureAssignment(
@@ -154,7 +155,8 @@ class StudentResultResource extends JsonResource
         $result_id,
         $assignment_id,
         $topic_id
-    ) {
+    )
+    {
         $data = CourseFeaturedAssignmentMapping::query()
             ->where('course_id', $course_id)
             ->where('result_id', $result_id)
@@ -191,7 +193,8 @@ class StudentResultResource extends JsonResource
     private function countResultForThisSubmission(
         $student_assignment_id,
         $student_id
-    ) {
+    )
+    {
         $data = Result::query()
             ->where('assignment_id', $student_assignment_id)
             ->where('student_id', $student_id)

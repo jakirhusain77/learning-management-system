@@ -33,8 +33,8 @@ class ReasultFeatureResource extends JsonResource
                     'feedback_file',
                     'feedback_file_original_name',
                     'feedback_link',
-                    'mail_notification_sent_date',
                     'evaluation_date',
+                    'evaluation_due_date',
                     'is_email_sent',
                     'feedback_to_student',
                     'is_review_done',
@@ -47,9 +47,14 @@ class ReasultFeatureResource extends JsonResource
                     'student_id'
                 ])
             ),
-            'course' => $this->student_assignment->enrollment->course->only('id','course_name'),
-            'topic' => $this->student_assignment->assignment->topic->only('id','title')
+            'course' => $this->student_assignment->enrollment->course->only(
+                'id',
+                'course_name'
+            ),
+            'topic' => $this->student_assignment->assignment->topic->only(
+                'id',
+                'title'
+            )
         ];
     }
-
 }

@@ -112,7 +112,7 @@ trait ResultTrait
         return DB::transaction(function () use ($request) {
             $request->request->add([
                 'submitted_date' => today()->format('Y-m-d'),
-                'evaluation_date' => today()
+                'evaluation_due_date' => today()
                     ->addDays(7)
                     ->format('Y-m-d')
             ]);
@@ -122,7 +122,7 @@ trait ResultTrait
                     'assignment_id',
                     'submitted_date',
                     'submitted_file',
-                    'evaluation_date'
+                    'evaluation_due_date'
                 ])
             );
 
@@ -487,7 +487,7 @@ trait ResultTrait
             'is_email_sent' => Result::EMAIL_SENT,
             'is_review_done' => Result::REVIEW_DONE,
             'status' => Result::EVALUATED,
-            'mail_notification_sent_date' => date('Y-m-d', time())
+            'evaluation_date' => now()
         ]);
 
         $result->student_assignment->update([
