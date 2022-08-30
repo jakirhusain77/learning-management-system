@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\Auth\Http\Controllers\AuthController;
 use Modules\User\Http\Controllers\UserController;
 
 Route::middleware(['auth:sanctum', 'json.response'])
@@ -41,5 +42,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
             UserController::class,
             'markSingleAsRead'
         ])->name('users.notifications.mark-single-as-read');
+        Route::get('get-lms', [
+            UserController::class, 'get_lms'
+        ])->name('get-lms');
         Route::apiResource('users', 'UserController');
     });
