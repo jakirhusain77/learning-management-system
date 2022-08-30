@@ -8,6 +8,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
 use Modules\Class\Emails\ClassCreateMail;
 use Modules\Class\Entities\ClassCourseBatch;
@@ -139,7 +140,7 @@ class ClassController extends Controller
 
             if ($request->class_end) {
                 $key = 'end_date_time';
-                $val = date("Y-m-d H:i:s", strtotime(($request->class_end)));
+                $val =  $this->__IsttoUtcZoomTimeFormat(date("Y-m-d H:i:s", strtotime(($request->class_end))));
             } else {
                 $key = 'end_times';
                 $val = $request->end_times;
@@ -176,6 +177,7 @@ class ClassController extends Controller
 
             $zoom_meeting_details = \Zoom::user()->find($zoom_uid[0]->user_id)->meetings()->save($meeting);
             $zoom_meet_det = $zoom_meeting_details->toArray();
+            Log::info($zoom_meet_det);
 
             $class = $this->classRepo->create([
                 'class_name' => $request->class_name,
@@ -509,7 +511,7 @@ class ClassController extends Controller
 
             if ($request->class_end) {
                 $key = 'end_date_time';
-                $val = date('Y-m-d H:i:s', strtotime($request->class_end));
+                $val =  $this->__IsttoUtcZoomTimeFormat(date("Y-m-d H:i:s", strtotime(($request->class_end))));
             } else {
                 $key = 'end_times';
                 $val = $request->end_times;
