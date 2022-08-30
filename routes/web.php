@@ -19,3 +19,5 @@ Route::get('/run-migrations-only', function () {
     Artisan::call('migrate');
     return 'completed';
 });
+
+// Route::get('/lms-login', '\Modules\Auth\Http\Controllers\AuthController@store');

@@ -5,6 +5,7 @@ namespace Modules\User\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Http\Traits\ActivityLog;
 use App\Models\User;
+use Firebase\JWT\JWT;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
@@ -17,6 +18,7 @@ use Modules\User\Http\Traits\UserTrait;
 use Modules\User\Repositories\Interfaces\JobRoleMappingRepositoryInterface;
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 use Throwable;
+use Tymon\JWTAuth\Facades\JWTFactory;
 
 class UserController extends Controller
 {
@@ -188,5 +190,24 @@ class UserController extends Controller
     {
         $this->userRepository->delete($user->id);
         return $this->apiResponse([], 'User deleted successfully');
+    }
+
+    public function get_lms()
+    {
+        $issuedAt   = time();
+        $expire     = $issuedAt + 36000;       //Plus 2 minutes of issuing the token
+        //Generate key
+        $payload = array(
+            "iss"    => "Online JWT Builder",
+            "iat"       => $issuedAt,
+            'exp'       => $expire,
+            "first_name" => auth()->user()->first_name,
+            "last_name" => auth()->user()->last_name,
+            "email" => auth()->user()->email,
+            "contact_number" => auth()->user()->phone
+        );
+        $token = JWT::encode($payload, "ei2CwkRWxSz7P1vHr9OdI4p8VNfnYut3");
+        return $token;
+        // return JWT::encode($payload, "ei2CwkRWxSz7P1vHr9OdI4p8VNfnYut3");
     }
 }

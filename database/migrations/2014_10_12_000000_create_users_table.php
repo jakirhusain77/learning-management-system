@@ -27,6 +27,7 @@ class CreateUsersTable extends Migration
                 ->cascadeOnDelete();
             $table->string('phone');
             $table->tinyInteger('status');
+            $table->integer('edmingle_id')->nullable();
             $table->integer('kanboard_id')->nullable();
             $table->text('forum_text')->nullable();
             $table->timestamp('forum_token_time')->nullable();
