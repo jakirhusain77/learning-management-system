@@ -31,7 +31,6 @@ class ResultResource extends JsonResource
                 Arr::only(parent::toArray($request), [
                     'id',
                     'waive_marks',
-                    'mail_notification_sent_date',
                     'feedback_file',
                     'submitted_file',
                     'feature_assignment',
@@ -49,11 +48,11 @@ class ResultResource extends JsonResource
                 strtotime($this->submitted_date . '+7 days')
             ),
             'evaluation_due_date_backlog' => $this->getIfDuedateBackLog(
-                $this->mail_notification_sent_date,
+                $this->evaluation_date,
                 $this->submitted_date
             ),
             'evaluation_date_delayed' => $this->getIfEvaluatedDateDelay(
-                $this->mail_notification_sent_date,
+                $this->evaluation_date,
                 $this->submitted_date
             ),
             'is_email_sent' =>
@@ -185,10 +184,10 @@ class ResultResource extends JsonResource
     }
 
     private function getIfDuedateBackLog(
-        $mail_notification_sent_date = null,
+        $evaluation_date = null,
         $submitted_date
     ) {
-        if ($mail_notification_sent_date === null) {
+        if ($evaluation_date === null) {
             $dueDate = strtotime(
                 date('Y-m-d', strtotime($submitted_date . '+7 days'))
             );
@@ -202,18 +201,16 @@ class ResultResource extends JsonResource
     }
 
     private function getIfEvaluatedDateDelay(
-        $mail_notification_sent_date = null,
+        $evaluation_date = null,
         $submitted_date
     ) {
-        if ($mail_notification_sent_date !== null) {
+        if ($evaluation_date !== null) {
             $dueDate = strtotime(
                 date('Y-m-d', strtotime($submitted_date . '+7 days'))
             );
 
-            if (strtotime($mail_notification_sent_date) > $dueDate) {
-                $diff =
-                    (strtotime($mail_notification_sent_date) - $dueDate) /
-                    86400;
+            if (strtotime($evaluation_date) > $dueDate) {
+                $diff = (strtotime($evaluation_date) - $dueDate) / 86400;
                 return floor($diff);
             }
         }
