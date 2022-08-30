@@ -65,7 +65,7 @@ class AuthController extends Controller
      * @param LoginRequest $request
      * @return JsonResponse
      */
-    public function store(LoginRequest $request): JsonResponse
+    public function store(Request $request): JsonResponse
     {
         $key  =  '$dQP59&_as+ZcvQ}';
         $strg = $request->password;
@@ -90,6 +90,21 @@ class AuthController extends Controller
                 $activity->causer_id = $user->id;
             })
             ->log('log in');
+        
+        if(is_null($user->edmingle_id)){
+            $loginLms = $this->lmsCurl(1, array('JSONString' => '{ "username": "subhadeep@lawsikho.in", "password": "9804053550", "persistent_login": true }'));
+            if($loginLms['code'] == 200){
+                $getUser = $this->lmsCurl(2, array(
+                    'apikey:' . $loginLms['user']['apikey'],
+                    'ORGID: 792'
+                ), $loginLms['user']['email']);
+                if($getUser['code'] ==  200){
+                    $update = User::where('id', $user->id)->update([
+                        'edmingle_id' => $getUser['tutors'][0]['user_id']
+                    ]);
+                }
+            }
+        }
 
         return $this->apiResponse(
             data: [
@@ -104,6 +119,39 @@ class AuthController extends Controller
             ],
             message: 'User logged in successful'
         );
+    }
+
+    private function lmsCurl($type, $data, $params = ''){
+        $curl = curl_init();
+        if ($type == 1) {
+            curl_setopt_array($curl, array(
+                CURLOPT_URL => 'https://lawsikho.edmingle.com/nuSource/api/v1/tutor/login',
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_ENCODING => '',
+                CURLOPT_MAXREDIRS => 10,
+                CURLOPT_TIMEOUT => 0,
+                CURLOPT_FOLLOWLOCATION => true,
+                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                CURLOPT_CUSTOMREQUEST => 'POST',
+                CURLOPT_POSTFIELDS => $data,
+            ));
+        } else {
+            curl_setopt_array($curl, array(
+                CURLOPT_URL => 'https://lawsikho.edmingle.com/nuSource/api/v1/organization/tutors?search=' . $params,
+                CURLOPT_RETURNTRANSFER => true,
+                CURLOPT_ENCODING => '',
+                CURLOPT_MAXREDIRS => 10,
+                CURLOPT_TIMEOUT => 0,
+                CURLOPT_FOLLOWLOCATION => true,
+                CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                CURLOPT_CUSTOMREQUEST => 'GET',
+                CURLOPT_HTTPHEADER => $data,
+            ));
+        }
+        $response = curl_exec($curl);
+
+        curl_close($curl);
+        return json_decode($response, true);
     }
 
     /**
