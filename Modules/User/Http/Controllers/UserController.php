@@ -206,7 +206,9 @@ class UserController extends Controller
             "email" => auth()->user()->email,
             "contact_number" => auth()->user()->phone
         );
-        $token = JWT::encode($payload, "ei2CwkRWxSz7P1vHr9OdI4p8VNfnYut3");
+        $token = [
+            'key' => JWT::encode($payload, "ei2CwkRWxSz7P1vHr9OdI4p8VNfnYut3")
+        ];
         return $token;
         // return JWT::encode($payload, "ei2CwkRWxSz7P1vHr9OdI4p8VNfnYut3");
     }
