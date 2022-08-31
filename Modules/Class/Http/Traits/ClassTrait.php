@@ -16,6 +16,8 @@ use Modules\Class\Jobs\ClassCSVDownload;
 use Modules\Class\Jobs\ClassCSVExportStarted;
 use Modules\Class\Jobs\SyncClassParticipants;
 use Modules\Class\Repositories\Interfaces\ClassRepositoryInterface;
+use Modules\Class\Jobs\ClassDetailsCSVExportStarted;
+use Modules\Class\Jobs\ClassDetailsCSVDownload;
 use Modules\Package\Entities\Package;
 use Zoom;
 
@@ -239,25 +241,63 @@ trait ClassTrait
      */
     public function exportDetails(Classes $class)
     {
+        $filename = 'class_details-' . time() . request()?->user()->id . '.csv';
+
+        $data['user_name'] = auth()->user()->full_name;
+        $data['csv_from_listing'] = 'Class Details';
+        $data['subject1'] = 'Class Details CSV Export Started';
+        $data['subject2'] = 'Class Details CSV Export file Download';
+        $data['file_name'] = $filename;
+        $data['path'] = Storage::disk('s3')->url(
+            "exports/tmp/classes/class_details/{$filename}"
+        );
+
+        ClassDetailsCSVExportStarted::dispatch($data, auth()->user());
+
+
         if (request('date')) {
             // $occurrenceData = ClassOccurranceDate::query()
             //                     ->where('class_id',$class->id)
             //                     ->where('class_start',date('Y-m-d H:i:s',strtotime(request('date'))))
             //                     ->first('id')
             //                     ->toArray();
-            return $this->excel->download(
-                new ClassDetailsExport($this->classRepo, $class->id, date('Y-m-d H:i:s', strtotime(request('date')))),
-                'Class_details.csv',
-                Excel::CSV
+            // return $this->excel->download(
+            //     new ClassDetailsExport($this->classRepo, $class->id, date('Y-m-d H:i:s', strtotime(request('date')))),
+            //     'Class_details.csv',
+            //     Excel::CSV
+            // );
+            $this->excel
+                ->queue(
+                    new ClassDetailsExport($this->classRepo, $class->id, date('Y-m-d H:i:s', strtotime(request('date')))),
+                    "exports/tmp/classes/class_details/{$filename}",
+                    's3'
+                )
+                ->chain([new ClassDetailsCSVDownload(request()?->user(), $data)]);
+            return apiResponse(
+                '',
+                'Class Details Csv file exporting started',
+                'success'
             );
         }
 
         $occurrenceData = $class->classOccurranceDate()->get()->toArray();
 
-        return $this->excel->download(
-            new ClassDetailsExport($this->classRepo, $class->id, $occurrenceData[0]['class_start']),
-            'Class_details.csv',
-            Excel::CSV
+        // return $this->excel->download(
+        //     new ClassDetailsExport($this->classRepo, $class->id, $occurrenceData[0]['class_start']),
+        //     'Class_details.csv',
+        //     Excel::CSV
+        // );
+        $this->excel
+            ->queue(
+                new ClassDetailsExport($this->classRepo, $class->id, $occurrenceData[0]['class_start']),
+                "exports/tmp/classes/class_details/{$filename}",
+                's3'
+            )
+            ->chain([new ClassDetailsCSVDownload(request()?->user(), $data)]);
+        return apiResponse(
+            '',
+            'Class Details Csv file exporting started',
+            'success'
         );
     }
 

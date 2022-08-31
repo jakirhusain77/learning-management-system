@@ -8,6 +8,7 @@ use Maatwebsite\Excel\Concerns\FromCollection;
 use Maatwebsite\Excel\Concerns\ShouldAutoSize;
 use Maatwebsite\Excel\Concerns\WithHeadings;
 use Maatwebsite\Excel\Concerns\WithMapping;
+use Modules\Class\Entities\Classes;
 use Modules\Class\Entities\ClassParticipants;
 use Modules\Class\Repositories\Interfaces\ClassRepositoryInterface;
 
@@ -35,7 +36,52 @@ class ClassDetailsExport implements
      */
     public function collection(): Collection
     {   
-        return $this->classRepo->allClassDetailsWithSearchWithOutPgination($this->class_id,$this->date);
+        return ClassParticipants
+            ::query()
+            ->where('class_id', $this->class_id)
+            ->where('classDate', $this->date)
+            ->whereRelation(
+                'classes',
+                'status',
+                Classes::ONN
+            )
+            ->when(
+                !is_null(request('csat_filled_up')),
+                fn(Builder $builder) => $builder->where(
+                    'filled_up_csat',
+                    request('csat_filled_up')
+                )
+            )
+            ->when(
+                !is_null(request('is_attended')),
+                fn(Builder $builder) => $builder->where(
+                    'is_attended',
+                    request('is_attended')
+                )
+            )
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->whereRelation(
+                            'student',
+                            'full_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+
+                        )
+                        ->orWhereRelation(
+                            'student',
+                            'email',
+                            'LIKE',
+                            '%' . request('search') . '%'
+
+                        );
+                })
+            )
+            ->latest()
+            ->get();
+        // return $this->classRepo->allClassDetailsWithSearchWithOutPgination($this->class_id,$this->date);
     }
 
     public function headings(): array
