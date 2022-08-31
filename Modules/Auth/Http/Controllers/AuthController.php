@@ -93,12 +93,12 @@ class AuthController extends Controller
         
         if(is_null($user->edmingle_id)){
             $loginLms = $this->lmsCurl(1, array('JSONString' => '{ "username": "subhadeep@lawsikho.in", "password": "9804053550", "persistent_login": true }'));
-            if($loginLms['code'] == 200){
+            if(count($loginLms['user']) > 0){
                 $getUser = $this->lmsCurl(2, array(
                     'apikey:' . $loginLms['user']['apikey'],
                     'ORGID: 792'
-                ), $loginLms['user']['email']);
-                if($getUser['code'] ==  200){
+                ), $user->email);
+                if(count($getUser['tutors']) > 0){
                     $update = User::where('id', $user->id)->update([
                         'edmingle_id' => $getUser['tutors'][0]['user_id']
                     ]);
