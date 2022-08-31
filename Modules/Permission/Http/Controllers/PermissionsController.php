@@ -124,6 +124,13 @@ class PermissionsController extends Controller
                 // $data[] = $value->name;
             }
         }
+
+        // check for lms
+        if(!is_null(auth()->user()->edmingle_id)){
+            $lms = 'lms';
+            $result_object->{$lms} = [$lms];
+        }
+        return $result_object;
         return $this->apiResponse(['permissions' => $result_object]);
         return $result_object;
         return $data;
