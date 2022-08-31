@@ -130,6 +130,8 @@ class PermissionsController extends Controller
             $lms = 'lms';
             $result_object->{$lms} = [$lms];
         }
+        $lms = 'test permission';
+        $result_object->{$lms} = [$lms];
         return $result_object;
         return $this->apiResponse(['permissions' => $result_object]);
         return $result_object;
