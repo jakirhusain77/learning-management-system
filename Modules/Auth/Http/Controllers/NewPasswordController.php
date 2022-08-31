@@ -140,7 +140,7 @@ class NewPasswordController extends Controller
     {
         $request->validate([
             'current_password' => ['required', 'string', 'max:255'],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()]
+            'password' => ['required', Rules\Password::defaults()]
         ]);
 
         $key  =  '$dQP59&_as+ZcvQ}'; // random key generated for checking with frontend & backend
