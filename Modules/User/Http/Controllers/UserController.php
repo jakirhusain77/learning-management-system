@@ -41,7 +41,20 @@ class UserController extends Controller
         }
 
         return UserResource::collection(
-            $this->userRepository->allWithSearch(['*'], ['country'], $rows)
+            $this->userRepository->allWithSearch(
+                [
+                    'id',
+                    'status',
+                    'title',
+                    'first_name',
+                    'last_name',
+                    'email',
+                    'phone',
+                    'calendly_link'
+                ],
+                ['country'],
+                $rows
+            )
         )->additional([
             'meta' => [
                 'total' => $this->userRepository->allWithSearchTotal(),
@@ -194,20 +207,20 @@ class UserController extends Controller
 
     public function get_lms()
     {
-        $issuedAt   = time();
-        $expire     = $issuedAt + 36000;       //Plus 2 minutes of issuing the token
+        $issuedAt = time();
+        $expire = $issuedAt + 36000; //Plus 2 minutes of issuing the token
         //Generate key
-        $payload = array(
-            "iss"    => "Online JWT Builder",
-            "iat"       => $issuedAt,
-            'exp'       => $expire,
-            "first_name" => auth()->user()->first_name,
-            "last_name" => auth()->user()->last_name,
-            "email" => auth()->user()->email,
+        $payload = [
+            'iss' => 'Online JWT Builder',
+            'iat' => $issuedAt,
+            'exp' => $expire,
+            'first_name' => auth()->user()->first_name,
+            'last_name' => auth()->user()->last_name,
+            'email' => auth()->user()->email
             // "contact_number" => auth()->user()->phone
-        );
+        ];
         $token = [
-            'key' => JWT::encode($payload, "ei2CwkRWxSz7P1vHr9OdI4p8VNfnYut3")
+            'key' => JWT::encode($payload, 'ei2CwkRWxSz7P1vHr9OdI4p8VNfnYut3')
         ];
         return $token;
         // return JWT::encode($payload, "ei2CwkRWxSz7P1vHr9OdI4p8VNfnYut3");

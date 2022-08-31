@@ -23,19 +23,19 @@ class UserResource extends JsonResource
         return [
             $this->merge(
                 Arr::only(parent::toArray($request), [
-                    'status',
+                    'id',
                     'title',
                     'first_name',
                     'last_name',
                     'email',
                     'phone',
-                    'calendly_link',
-                    'id'
+                    'status',
+                    'calendly_link'
                 ])
             ),
-            'roles' => RoleResource::collection($this->roles),
+            'role' => $this->getRoleNames()[0],
             'job_roles' => JobRoleMappingResource::collection($this->job_roles),
-            'country' => $this->country->only('id', 'short', 'name'),
+            'country' => $this->country?->only('id', 'short', 'name')
         ];
     }
 }

@@ -20,9 +20,6 @@ trait UserTrait
                 'total' => $this->userRepository->searchUsersCount()
             ]
         ]);
-        // return apiResponse(
-        //     UserSearchResource::collection($this->userRepository->searchUsers())
-        // );
     }
 
     /**
@@ -35,7 +32,6 @@ trait UserTrait
                 $this->userRepository->searchUsersWithArray()
             )
         );
-        // return apiResponse($this->userRepository->searchUsersWithArray());
     }
 
     /**
@@ -51,10 +47,6 @@ trait UserTrait
             ['id', 'description', 'causer_id', 'created_at'],
             $id
         );
-        // return $this->logListOfAuthUser(['id', 'description', 'causer_id'], $id);
-        // return apiResponse(
-        //     $this->logListOfAuthUser(['id', 'description', 'causer_id'], $id)
-        // );
     }
 
     /**
