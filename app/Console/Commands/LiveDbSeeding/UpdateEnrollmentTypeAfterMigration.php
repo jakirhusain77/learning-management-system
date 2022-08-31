@@ -64,6 +64,12 @@ class UpdateEnrollmentTypeAfterMigration extends Command
     private function updateTheBootcampEnrollmentType(): void
     {
         Enrollment::query()
+            ->where('bootcamp_id', 0)
+            ->where('bootcamp_name', '')
+            ->whereNull('package_id')
+            ->update(['bootcamp_id' => null, 'bootcamp_name' => null]);
+
+        Enrollment::query()
             ->select(['id', 'type', 'batch_assigning_eligibility'])
             ->where(function ($query) {
                 $query
