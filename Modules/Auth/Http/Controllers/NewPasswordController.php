@@ -28,7 +28,7 @@ class NewPasswordController extends Controller
         $request->validate([
             'token' => ['required'],
             'email' => ['required', 'email'],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()]
+            'password' => ['required', Rules\Password::defaults()]
         ]);
 
         $key  =  '$dQP59&_as+ZcvQ}'; // random key generated for checking with frontend & backend
@@ -36,6 +36,24 @@ class NewPasswordController extends Controller
         $pass = $request->password;
         $rawText = $this->decrypt($pass, $key);
         $password = $rawText;
+
+        $new_confirm_pass = $request->password_confirmation;
+        $new_confirm_pass_text = $this->decrypt($new_confirm_pass, $key);
+        $new_confirm_password = $new_confirm_pass_text;
+
+        if($password != $new_confirm_password){
+            return [
+                'status' => 'error',
+                'message' => 'Form Validation failed',
+                'data' => [
+                    'errors' => [
+                        'password' => [
+                            'The password confirmation doesnot match'
+                        ]
+                    ]
+                ]
+            ];
+        }
 
         // Here we will attempt to reset the user's password. If it is successful we
         // will update the password on an actual user model and persist it to the
@@ -122,7 +140,7 @@ class NewPasswordController extends Controller
     {
         $request->validate([
             'current_password' => ['required', 'string', 'max:255'],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()]
+            'password' => ['required', Rules\Password::defaults()]
         ]);
 
         $key  =  '$dQP59&_as+ZcvQ}'; // random key generated for checking with frontend & backend
@@ -134,6 +152,24 @@ class NewPasswordController extends Controller
         $new_pass = $request->password;
         $new_pass_text = $this->decrypt($new_pass, $key);
         $new_password = $new_pass_text;
+
+        $new_confirm_pass = $request->password_confirmation;
+        $new_confirm_pass_text = $this->decrypt($new_confirm_pass, $key);
+        $new_confirm_password = $new_confirm_pass_text;
+
+        if($new_password != $new_confirm_password){
+            return [
+                'status' => 'error',
+                'message' => 'Form Validation failed',
+                'data' => [
+                    'errors' => [
+                        'password' => [
+                            'The password confirmation doesnot match'
+                        ]
+                    ]
+                ]
+            ];
+        }
 
         if (
             \Hash::check($current_password, auth()->user()->password)
