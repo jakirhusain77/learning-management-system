@@ -80,7 +80,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             )
             ->when(
                 !is_null(request('type')) && request('type') === 'evaluator',
-                fn(Builder $builder) => $builder->role('evaluator')
+                fn(Builder $builder) => $builder->role(['evaluator', 'admin'])
             )
             ->when(
                 !is_null(request('type')) &&
