@@ -204,7 +204,7 @@ class UserController extends Controller
             "first_name" => auth()->user()->first_name,
             "last_name" => auth()->user()->last_name,
             "email" => auth()->user()->email,
-            "contact_number" => auth()->user()->phone
+            // "contact_number" => auth()->user()->phone
         );
         $token = [
             'key' => JWT::encode($payload, "ei2CwkRWxSz7P1vHr9OdI4p8VNfnYut3")
