@@ -31,6 +31,12 @@ class NewPasswordController extends Controller
             'password' => ['required', 'confirmed', Rules\Password::defaults()]
         ]);
 
+        $key  =  '$dQP59&_as+ZcvQ}'; // random key generated for checking with frontend & backend
+        // current password
+        $pass = $request->password;
+        $rawText = $this->decrypt($pass, $key);
+        $password = $rawText;
+
         // Here we will attempt to reset the user's password. If it is successful we
         // will update the password on an actual user model and persist it to the
         // database. Otherwise, we will parse the error and return the response.
@@ -41,10 +47,10 @@ class NewPasswordController extends Controller
                 'token',
                 'email'
             ),
-            static function ($user) use ($request) {
+            static function ($user) use ($request, $password) {
                 $user
                     ->forceFill([
-                        'password' => Hash::make($request->password),
+                        'password' => Hash::make($password),
                         'remember_token' => Str::random(60)
                     ])
                     ->save();
