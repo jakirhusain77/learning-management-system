@@ -231,8 +231,10 @@ class ClassRepository extends BaseRepository implements
                         'classCourse',
                         fn(Builder $builder) => $builder->whereRelation(
                             'course',
-                            'id',
-                            request('course_id')
+                            fn(Builder $builder) => $builder->whereIn(
+                                'id',
+                                request('course_id')
+                            )
                         )
                     )
                 )
@@ -245,8 +247,10 @@ class ClassRepository extends BaseRepository implements
                         'classPackage',
                         fn(Builder $builder) => $builder->whereRelation(
                             'package',
-                            'id',
-                            request('package_id')
+                            fn(Builder $builder) => $builder->whereIn(
+                                'id',
+                                request('package_id')
+                            )
                         )
                     )
                 )
@@ -263,7 +267,7 @@ class ClassRepository extends BaseRepository implements
                             ) {
                                 $query->whereHas(
                                     'batch',
-                                    fn(Builder $query) => $query->where(
+                                    fn(Builder $query) => $query->whereIn(
                                         'id',
                                         request('batch_id')
                                     )
