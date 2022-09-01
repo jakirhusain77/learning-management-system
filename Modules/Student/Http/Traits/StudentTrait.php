@@ -344,32 +344,50 @@ trait StudentTrait
                     $package->id,
                     $student->id
                 ),
-                'total' => $this->enrollmentRepo->withBatchPackageCount($package->id,$student->id) + $this->enrollmentRepo->withOutBatchPackageCount($package->id,$student->id),
-                'range' => $this->calculateRangeForCursorForPackageEnrollments($rows, $student, $package)
+                'total' =>
+                    $this->enrollmentRepo->withBatchPackageCount(
+                        $package->id,
+                        $student->id
+                    ) +
+                    $this->enrollmentRepo->withOutBatchPackageCount(
+                        $package->id,
+                        $student->id
+                    ),
+                'range' => $this->calculateRangeForCursorForPackageEnrollments(
+                    $rows,
+                    $student,
+                    $package
+                )
             ]
         ]);
     }
 
-    private function show_package_enrollments_query(Student $student, Package $package, $count){
-        return $this->show_package_enrollments_general_query($student, $package)->cursorPaginate(
-            $count
-        );
+    private function show_package_enrollments_query(
+        Student $student,
+        Package $package,
+        $count
+    ) {
+        return $this->show_package_enrollments_general_query(
+            $student,
+            $package
+        )->cursorPaginate($count);
     }
 
-    private function show_package_enrollments_general_query(Student $student, Package $package){
+    private function show_package_enrollments_general_query(
+        Student $student,
+        Package $package
+    ) {
         return $student
             ->enrollments()
             ->where('package_id', $package->id)
             ->whereNull('bootcamp_id')
             ->whereNull('bootcamp_name')
             ->when(
-                !is_null(request('with_batch')) &&
-                    request('with_batch') == 1,
+                !is_null(request('with_batch')) && request('with_batch') == 1,
                 fn(Builder $builder) => $builder->whereNotNull('batch_id')
             )
             ->when(
-                is_null(request('with_batch')) ||
-                    request('with_batch') == 0,
+                is_null(request('with_batch')) || request('with_batch') == 0,
                 fn(Builder $builder) => $builder->whereNull('batch_id')
             )
             // ->whereNull('batch_id')
@@ -380,9 +398,15 @@ trait StudentTrait
      * @param $rows
      * @return array
      */
-    private function calculateRangeForCursorForPackageEnrollments($rows, $student, $package): array
-    {
-        $totalRecordsCount = $this->allWithSearchWithOutPaginationCountPackageEnrollments($student, $package);
+    private function calculateRangeForCursorForPackageEnrollments(
+        $rows,
+        $student,
+        $package
+    ): array {
+        $totalRecordsCount = $this->allWithSearchWithOutPaginationCountPackageEnrollments(
+            $student,
+            $package
+        );
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
@@ -391,7 +415,7 @@ trait StudentTrait
             if ($cursor->_pointsToNextItems === true) {
                 $totalBeforeCursor = $this->allWithSearchCountWithNextPageCursorPackageEnrollments(
                     $cursor->id,
-                    $student, 
+                    $student,
                     $package,
                     ['*']
                 );
@@ -404,7 +428,7 @@ trait StudentTrait
 
             $totalAfterCursor = $this->allWithSearchCountWithPreviousPageCursorPackageEnrollments(
                 $cursor->id,
-                $student, 
+                $student,
                 $package,
                 ['*']
             );
@@ -421,18 +445,40 @@ trait StudentTrait
         ];
     }
 
-    private function allWithSearchWithOutPaginationCountPackageEnrollments($student, $package){
-        return $this->show_package_enrollments_general_query($student, $package)->count();
+    private function allWithSearchWithOutPaginationCountPackageEnrollments(
+        $student,
+        $package
+    ) {
+        return $this->show_package_enrollments_general_query(
+            $student,
+            $package
+        )->count();
     }
 
-    private function allWithSearchCountWithNextPageCursorPackageEnrollments($id, $student, $package){
-        return $this->show_package_enrollments_general_query($id, $student, $package)
+    private function allWithSearchCountWithNextPageCursorPackageEnrollments(
+        $id,
+        $student,
+        $package
+    ) {
+        return $this->show_package_enrollments_general_query(
+            $id,
+            $student,
+            $package
+        )
             ->where('id', '>=', $id)
             ->count();
     }
 
-    private function allWithSearchCountWithPreviousPageCursorPackageEnrollments($id, $student, $package){
-        return $this->show_package_enrollments_general_query($id, $student, $package)
+    private function allWithSearchCountWithPreviousPageCursorPackageEnrollments(
+        $id,
+        $student,
+        $package
+    ) {
+        return $this->show_package_enrollments_general_query(
+            $id,
+            $student,
+            $package
+        )
             ->where('id', '<=', $id)
             ->count();
     }
@@ -463,23 +509,32 @@ trait StudentTrait
         }
         return StudentEnrollmentShowResource::collection(
             $this->show_bootcamp_enrollments_query($student, $bootcamp, $rows)
-        )->additional(['meta' => $this->bootcamp_meta($bootcamp, $student, $rows)]);
+        )->additional([
+            'meta' => $this->bootcamp_meta($bootcamp, $student, $rows)
+        ]);
     }
 
-    private function show_bootcamp_enrollments_query($student, $bootcamp, $count): CursorPaginator
-    {
-        return $this->show_bootcamp_enrollments_general_query($student, $bootcamp)->cursorPaginate(
-            $count
-        );
+    private function show_bootcamp_enrollments_query(
+        $student,
+        $bootcamp,
+        $count
+    ): CursorPaginator {
+        return $this->show_bootcamp_enrollments_general_query(
+            $student,
+            $bootcamp
+        )->cursorPaginate($count);
     }
 
-    private function show_bootcamp_enrollments_general_query(Student $student, int $bootcamp){
+    private function show_bootcamp_enrollments_general_query(
+        Student $student,
+        int $bootcamp
+    ) {
         return $student
-                ->enrollments()
-                ->whereNotNull('bootcamp_id')
-                ->where('bootcamp_id', $bootcamp)
-                ->whereNull('package_id')
-                ->latest('id');
+            ->enrollments()
+            ->whereNotNull('bootcamp_id')
+            ->where('bootcamp_id', $bootcamp)
+            ->whereNull('package_id')
+            ->latest('id');
     }
 
     private function bootcamp_meta($bootcamp, $student, $rows)
@@ -503,8 +558,15 @@ trait StudentTrait
                 $bootcamp,
                 $student->id
             ),
-            'total' => $this->allWithSearchWithOutPaginationCountBootcamp($student, $bootcamp),
-            'range' => $this->calculateRangeForCursorForBootcamp($rows, $student, $bootcamp)
+            'total' => $this->allWithSearchWithOutPaginationCountBootcamp(
+                $student,
+                $bootcamp
+            ),
+            'range' => $this->calculateRangeForCursorForBootcamp(
+                $rows,
+                $student,
+                $bootcamp
+            )
         ];
         return $res;
     }
@@ -513,9 +575,15 @@ trait StudentTrait
      * @param $rows
      * @return array
      */
-    private function calculateRangeForCursorForBootcamp($rows, $student, $bootcamp): array
-    {
-        $totalRecordsCount = $this->allWithSearchWithOutPaginationCountBootcamp($student, $bootcamp);
+    private function calculateRangeForCursorForBootcamp(
+        $rows,
+        $student,
+        $bootcamp
+    ): array {
+        $totalRecordsCount = $this->allWithSearchWithOutPaginationCountBootcamp(
+            $student,
+            $bootcamp
+        );
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
@@ -524,7 +592,7 @@ trait StudentTrait
             if ($cursor->_pointsToNextItems === true) {
                 $totalBeforeCursor = $this->allWithSearchCountWithNextPageCursorBootcamp(
                     $cursor->id,
-                    $student, 
+                    $student,
                     $bootcamp,
                     ['*']
                 );
@@ -537,7 +605,7 @@ trait StudentTrait
 
             $totalAfterCursor = $this->allWithSearchCountWithPreviousPageCursorBootcamp(
                 $cursor->id,
-                $student, 
+                $student,
                 $bootcamp,
                 ['*']
             );
@@ -554,19 +622,38 @@ trait StudentTrait
         ];
     }
 
-    private function allWithSearchWithOutPaginationCountBootcamp($student, $bootcamp)
-    {
-        return $this->show_bootcamp_enrollments_general_query($student, $bootcamp)->count();
+    private function allWithSearchWithOutPaginationCountBootcamp(
+        $student,
+        $bootcamp
+    ) {
+        return $this->show_bootcamp_enrollments_general_query(
+            $student,
+            $bootcamp
+        )->count();
     }
 
-    private function allWithSearchCountWithNextPageCursorBootcamp($id, $student, $bootcamp){
-        return $this->show_bootcamp_enrollments_general_query($student, $bootcamp)
+    private function allWithSearchCountWithNextPageCursorBootcamp(
+        $id,
+        $student,
+        $bootcamp
+    ) {
+        return $this->show_bootcamp_enrollments_general_query(
+            $student,
+            $bootcamp
+        )
             ->where('id', '>=', $id)
             ->count();
     }
 
-    private function allWithSearchCountWithPreviousPageCursorBootcamp($id, $student, $bootcamp){
-        return $this->show_bootcamp_enrollments_general_query($student, $bootcamp)
+    private function allWithSearchCountWithPreviousPageCursorBootcamp(
+        $id,
+        $student,
+        $bootcamp
+    ) {
+        return $this->show_bootcamp_enrollments_general_query(
+            $student,
+            $bootcamp
+        )
             ->where('id', '<=', $id)
             ->count();
     }
@@ -584,14 +671,23 @@ trait StudentTrait
         }
         return StudentEnrollmentAssignmentResource::collection(
             $this->showStudentEnrollmentAssignmentsQuery($rows, $enrollment)
-        )->additional(['meta' => $this->course_package_meta($enrollment, $rows)]);
+        )->additional([
+            'meta' => $this->course_package_meta($enrollment, $rows)
+        ]);
     }
 
-    private function showStudentEnrollmentAssignmentsQuery($count, Enrollment $enrollment){
-        return $this->showStudentEnrollmentsassignmentsGeneralQuery($enrollment)->cursorPaginate($count);
+    private function showStudentEnrollmentAssignmentsQuery(
+        $count,
+        Enrollment $enrollment
+    ) {
+        return $this->showStudentEnrollmentsassignmentsGeneralQuery(
+            $enrollment
+        )->cursorPaginate($count);
     }
 
-    private function showStudentEnrollmentsassignmentsGeneralQuery(Enrollment $enrollment){
+    private function showStudentEnrollmentsassignmentsGeneralQuery(
+        Enrollment $enrollment
+    ) {
         return $enrollment
             ->studentAssignments()
             ->when(!is_null(request('search')), function (Builder $query) {
@@ -618,7 +714,7 @@ trait StudentTrait
             ->latest('id');
     }
 
-    public function course_package_meta($enrollment, $rows)
+    public function course_package_meta(Enrollment $enrollment, $rows)
     {
         // check if batch null
         if ($enrollment->batch != null) {
@@ -650,7 +746,7 @@ trait StudentTrait
         } else {
             $bootcamp = null;
         }
-        $res = [
+        return [
             'course' => [
                 'id' => $enrollment->course->id,
                 'name' => $enrollment->course->course_name
@@ -666,13 +762,20 @@ trait StudentTrait
             ),
             'total_submitted' => $this->total_submitted($enrollment),
             'total_results' => $this->total_results($enrollment),
-            'range' => $this->calculateRangeForCursorForEnrollmentAssignments($rows, $enrollment)
+            'range' => $this->calculateRangeForCursorForEnrollmentAssignments(
+                $rows,
+                $enrollment
+            )
         ];
-        return $res;
     }
 
-    private function calculateRangeForCursorForEnrollmentAssignments($rows, Enrollment $enrollment){
-        $totalRecordsCount = $this->allWithSearchWithOutPaginationCountEnrollmentAssignment($enrollment);
+    private function calculateRangeForCursorForEnrollmentAssignments(
+        $rows,
+        Enrollment $enrollment
+    ) {
+        $totalRecordsCount = $this->allWithSearchWithOutPaginationCountEnrollmentAssignment(
+            $enrollment
+        );
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
@@ -709,27 +812,37 @@ trait StudentTrait
         ];
     }
 
-    private function allWithSearchWithOutPaginationCountEnrollmentAssignment($enrollment){
-        return $this->showStudentEnrollmentsassignmentsGeneralQuery($enrollment)->count();
+    private function allWithSearchWithOutPaginationCountEnrollmentAssignment(
+        $enrollment
+    ) {
+        return $this->showStudentEnrollmentsassignmentsGeneralQuery(
+            $enrollment
+        )->count();
     }
 
-    private function allWithSearchCountWithNextPageCursorEnrollmentAssignment($id,$enrollment){
+    private function allWithSearchCountWithNextPageCursorEnrollmentAssignment(
+        $id,
+        $enrollment
+    ) {
         return $this->showStudentEnrollmentsassignmentsGeneralQuery($enrollment)
             ->where('id', '>=', $id)
             ->count();
     }
 
-    private function allWithSearchCountWithPreviousPageCursorEnrollmentAssignment($id,$enrollment){
+    private function allWithSearchCountWithPreviousPageCursorEnrollmentAssignment(
+        $id,
+        $enrollment
+    ) {
         return $this->showStudentEnrollmentsassignmentsGeneralQuery($enrollment)
             ->where('id', '<=', $id)
             ->count();
     }
 
-    private function total_results($enrollment): mixed
+    private function total_results($enrollment): int
     {
-        $ans = Result::query()
+        return Result::query()
             ->where('latest', Result::ACTIVE)
-            ->where('is_review_done', Result::ACTIVE)
+            ->where('is_review_done', Result::REVIEW_DONE)
             ->when(!is_null(request('search')), function (Builder $query) {
                 $query->whereRelation(
                     'student_assignment',
@@ -763,104 +876,69 @@ trait StudentTrait
                     )
                 )
             )
-            ->get();
-        return count($ans);
+            ->count();
     }
 
-    private function total_submitted($enrollment): mixed
+    /**
+     * @param Enrollment $enrollment
+     * @return int
+     */
+    private function total_submitted(Enrollment $enrollment): int
     {
-        $ans = Enrollment::query()
+        return $enrollment
+            ->studentAssignments()
+            ->where(function ($query) {
+                $query->where('status', StudentAssignment::STATUS_SUBMITTED);
+            })
             ->when(!is_null(request('search')), function (Builder $query) {
-                $query->whereRelation(
-                    'studentAssignments',
-                    fn(Builder $query) => $query->where(
-                        fn(Builder $builder) => $builder
-                            ->whereRelation(
-                                'assignment',
-                                'assignment_code',
+                $query->where(
+                    fn(Builder $builder) => $builder
+                        ->whereRelation(
+                            'assignment',
+                            'assignment_code',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereHas(
+                            'assignment',
+                            fn(Builder $builder) => $builder->whereRelation(
+                                'topic',
+                                'title',
                                 'LIKE',
                                 '%' . request('search') . '%'
                             )
-                            ->orWhereHas(
-                                'assignment',
-                                fn(Builder $builder) => $builder->whereRelation(
-                                    'topic',
-                                    'title',
-                                    'LIKE',
-                                    '%' . request('search') . '%'
-                                )
-                            )
-                    )
+                        )
                 );
             })
-            ->whereRelation(
-                'studentAssignments',
-                fn(Builder $builder) => $builder
-                    ->where('status', StudentAssignment::STATUS_EVALUATED)
-                    ->orWhere('status', StudentAssignment::STATUS_SUBMITTED)
-            )
-            ->where('id', $enrollment->id)
-            ->get();
-        return count($ans);
-        // $ans = StudentEnrollmentAssignmentResource::collection(
-        //     $enrollment
-        //         ->studentAssignments()
-        //         ->when(!is_null(request('search')), function (Builder $query) {
-        //             $query->where(
-        //                 fn(Builder $builder) => $builder
-        //                     ->whereRelation(
-        //                         'assignment',
-        //                         'assignment_code',
-        //                         'LIKE',
-        //                         '%' . request('search') . '%'
-        //                     )
-        //                     ->orWhereHas(
-        //                         'assignment',
-        //                         fn(Builder $builder) => $builder->whereRelation(
-        //                             'topic',
-        //                             'title',
-        //                             'LIKE',
-        //                             '%' . request('search') . '%'
-        //                         )
-        //                     )
-        //             );
-        //         })
-        //         ->where('status', StudentAssignment::STATUS_SUBMITTED)
-        //         ->orWhere('status', StudentAssignment::STATUS_EVALUATED)
-        //         ->get()
-        // );
-        // return count($ans);
+            ->count();
     }
 
     private function showStudentEnrollmentAssignmentsCount(
         Enrollment $enrollment
-    ): mixed {
-        $ans = StudentEnrollmentAssignmentResource::collection(
-            $enrollment
-                ->studentAssignments()
-                ->when(!is_null(request('search')), function (Builder $query) {
-                    $query->where(
-                        fn(Builder $builder) => $builder
-                            ->whereRelation(
-                                'assignment',
-                                'assignment_code',
+    ): int {
+        return $enrollment
+            ->studentAssignments()
+            ->when(!is_null(request('search')), function (Builder $query) {
+                $query->where(
+                    fn(Builder $builder) => $builder
+                        ->whereRelation(
+                            'assignment',
+                            'assignment_code',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereHas(
+                            'assignment',
+                            fn(Builder $builder) => $builder->whereRelation(
+                                'topic',
+                                'title',
                                 'LIKE',
                                 '%' . request('search') . '%'
                             )
-                            ->orWhereHas(
-                                'assignment',
-                                fn(Builder $builder) => $builder->whereRelation(
-                                    'topic',
-                                    'title',
-                                    'LIKE',
-                                    '%' . request('search') . '%'
-                                )
-                            )
-                    );
-                })
-                ->get()
-        );
-        return count($ans);
+                        )
+                );
+            })
+            ->count();
     }
 
     /**

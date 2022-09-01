@@ -9,7 +9,7 @@ use Illuminate\Support\Collection;
 interface StudentResultsRepositoryInterface
 {
     /**
-     * @param $senrollment_id
+     * @param $enrollment_id
      * @param array $columns
      * @param array $relations
      * @param int $count
@@ -23,6 +23,7 @@ interface StudentResultsRepositoryInterface
     ): CursorPaginator;
 
     /**
+     * @param $enrollment_id
      * @param array $columns
      * @param array $relations
      * @return int
@@ -34,6 +35,7 @@ interface StudentResultsRepositoryInterface
     ): int;
 
     /**
+     * @param $enrollment_id
      * @param int $id
      * @param array $columns
      * @param array $relations
@@ -41,12 +43,13 @@ interface StudentResultsRepositoryInterface
      */
     public function allWithSearchCountWithNextPageCursor(
         $enrollment_id,
-        int   $id,
+        int $id,
         array $columns = ['*'],
         array $relations = []
     ): int;
-    
+
     /**
+     * @param $enrollment_id
      * @param int $id
      * @param array $columns
      * @param array $relations
@@ -54,10 +57,10 @@ interface StudentResultsRepositoryInterface
      */
     public function allWithSearchCountWithPreviousPageCursor(
         $enrollment_id,
-        int   $id,
+        int $id,
         array $columns = ['*'],
         array $relations = []
-    ): int; 
+    ): int;
 
 
 }
