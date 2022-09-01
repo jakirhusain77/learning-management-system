@@ -186,7 +186,7 @@ class User extends Authenticatable
      */
     public function country(): BelongsTo
     {
-        return $this->belongsTo(Country::class);
+        return $this->belongsTo(Country::class, 'country_id');
     }
 
     /**
