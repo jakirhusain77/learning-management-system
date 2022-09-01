@@ -35,12 +35,14 @@ class EnrollmentResource extends JsonResource
                 ])
             ),
             'created_at' => $this->created_at->format('Y-m-d H:i:s'),
-            // 'course_expiry_date' => $this->course_expiry_date
-            //     ? $this->course_expiry_date->format('Y-m-d H:i:s')
-            //     : null,
             'course' => $this->course?->only('course_name'),
             'package' => $this->package?->only('name'),
-            'type' => $this->checkType($this->type, $this->package, $this->bootcamp_id),
+            'enrollment_at' => $this->enrollment_code_created_at,
+            'type' => $this->checkType(
+                $this->type,
+                $this->package,
+                $this->bootcamp_id
+            ),
             'reference_package' => $this->referencePackage?->only('name'),
             'batch' => $this->batch?->only('batch_date'),
             'student' => $this->student->only('full_name', 'email', 'phone'),
@@ -62,7 +64,7 @@ class EnrollmentResource extends JsonResource
 
     private function checkType($type, $package, $bootcampId)
     {
-        if($type == Enrollment::PACKAGE_BATCH_ENROLLMENT){
+        if ($type == Enrollment::PACKAGE_BATCH_ENROLLMENT) {
             return 'Package With Batch';
         }
         if ($package) {
