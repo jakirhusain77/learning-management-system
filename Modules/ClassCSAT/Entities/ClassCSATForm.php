@@ -14,6 +14,9 @@ class ClassCSATForm extends Model
 {
     use HasFactory;
 
+    public const ACTIVE = 'A';
+    public const DEACTIVE = 'D';
+
     protected $guarded = [];
 
     protected $table = "class_csat_form";
