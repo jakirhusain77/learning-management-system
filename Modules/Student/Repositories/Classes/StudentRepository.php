@@ -426,6 +426,15 @@ class StudentRepository extends BaseRepository implements
                 !is_null(request('is_active')) && request('is_active') == 1,
                 fn(Builder $builder) => $builder->where('status', 1)
             )
+            ->when(
+                !is_null(request('enrollment_status')) && request('enrollment_status') == 1,
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function ($query) {
+                        $query->where('status', 1);
+                    }
+                )
+            )
             ->with($relations)
             ->latest('id');
     }
