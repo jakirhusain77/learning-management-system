@@ -223,7 +223,7 @@ class EvaluatorRepository extends BaseRepository implements
                     $query
                         ->where('results.status', '=', Result::ACTIVE)
                         ->where(
-                            'results.evaluation_date',
+                            'results.evaluation_due_date',
                             '<',
                             today()->format('Y-m-d')
                         );
@@ -232,7 +232,7 @@ class EvaluatorRepository extends BaseRepository implements
                     $query
                         ->where('results.status', '=', Result::ACTIVE)
                         ->where(
-                            'results.evaluation_date',
+                            'results.evaluation_due_date',
                             '>',
                             today()->format('Y-m-d')
                         );

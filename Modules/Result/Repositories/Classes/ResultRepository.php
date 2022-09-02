@@ -58,7 +58,7 @@ class ResultRepository extends BaseRepository implements
     public function allWithSearchSubmittedCount(array $relations = []): mixed
     {
         return $this->searchQuery($relations)
-            ->whereIn('status', [Result::EVALUATED, Result::ACTIVE])
+            ->where('status', Result::ACTIVE)
             ->count();
     }
 
@@ -116,7 +116,7 @@ class ResultRepository extends BaseRepository implements
                         $builder
                             ->where('status', '=', Result::ACTIVE)
                             ->whereDate(
-                                'evaluation_date',
+                                'evaluation_due_date',
                                 '<',
                                 now()->format('Y-m-d')
                             );
@@ -126,7 +126,7 @@ class ResultRepository extends BaseRepository implements
                         $builder
                             ->where('status', '=', Result::ACTIVE)
                             ->whereDate(
-                                'evaluation_date',
+                                'evaluation_due_date',
                                 '>',
                                 now()->format('Y-m-d')
                             );
@@ -448,7 +448,7 @@ class ResultRepository extends BaseRepository implements
                         $builder
                             ->where('status', '=', Result::ACTIVE)
                             ->whereDate(
-                                'evaluation_date',
+                                'evaluation_due_date',
                                 '<',
                                 now()->format('Y-m-d')
                             );
@@ -458,7 +458,7 @@ class ResultRepository extends BaseRepository implements
                         $builder
                             ->where('status', '=', Result::ACTIVE)
                             ->whereDate(
-                                'evaluation_date',
+                                'evaluation_due_date',
                                 '>',
                                 now()->format('Y-m-d')
                             );
@@ -892,7 +892,11 @@ class ResultRepository extends BaseRepository implements
         return $this->model
             ::query()
             ->where('status', Result::ACTIVE)
-            ->where('results.evaluation_date', '>=', today()->format('Y-m-d'))
+            ->where(
+                'results.evaluation_due_date',
+                '>=',
+                today()->format('Y-m-d')
+            )
             ->count();
     }
 
@@ -904,7 +908,11 @@ class ResultRepository extends BaseRepository implements
         return $this->model
             ::query()
             ->where('results.status', '=', Result::ACTIVE)
-            ->where('results.evaluation_date', '<', today()->format('Y-m-d'))
+            ->where(
+                'results.evaluation_due_date',
+                '<',
+                today()->format('Y-m-d')
+            )
             ->count();
     }
 

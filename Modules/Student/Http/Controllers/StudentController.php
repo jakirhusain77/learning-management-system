@@ -80,7 +80,10 @@ class StudentController extends Controller
                 'deactive_student' => $this->studentRepo->allWithSearchDeactiveCount(
                     $data['data'] ?? []
                 ),
-                'range' => $this->calculateRangeForCursor($data, $rows)
+                'range' => $this->calculateRangeForCursor(
+                    $data['data'] ?? [],
+                    $rows
+                )
             ]
         ]);
     }

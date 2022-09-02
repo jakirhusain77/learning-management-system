@@ -2,10 +2,10 @@
 
 namespace Modules\Result\Http\Resources;
 
-use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Assignment\Http\Resources\AssignmentResource;
 use Modules\CourseCompletionMaster\Http\Controllers\CourseCompletionMasterController;
@@ -31,36 +31,35 @@ class ResultResource extends JsonResource
                 Arr::only(parent::toArray($request), [
                     'id',
                     'waive_marks',
-                    'mail_notification_sent_date',
                     'feedback_file',
                     'submitted_file',
                     'feature_assignment',
                     'plagiarism_result',
-                    'plagiarism_result_file',
-                    'evaluation_date'
+                    'plagiarism_result_file'
                 ])
             ),
-            'submitted_date' => date(
-                'Y-m-d h:i:s a',
-                strtotime($this->submitted_date)
+            'submitted_date' => Carbon::make($this->submitted_date)?->format(
+                'Y-m-d h:i:s a'
             ),
-            'evaluation_due_date' => date(
-                'Y-m-d',
-                strtotime($this->submitted_date . '+7 days')
+            'evaluation_due_date' => Carbon::make(
+                $this->evaluation_due_date
+            )?->format('Y-m-d h:i:s a'),
+            'evaluation_date' => Carbon::make($this->evaluation_date)?->format(
+                'Y-m-d h:i:s a'
             ),
             'evaluation_due_date_backlog' => $this->getIfDuedateBackLog(
-                $this->mail_notification_sent_date,
-                $this->submitted_date
+                $this->evaluation_due_date,
+                $this->evaluation_date
             ),
             'evaluation_date_delayed' => $this->getIfEvaluatedDateDelay(
-                $this->mail_notification_sent_date,
-                $this->submitted_date
+                $this->evaluation_due_date,
+                $this->evaluation_date
             ),
             'is_email_sent' =>
                 $this->is_email_sent === Result::EMAIL_SENT ? 'Yes' : 'No',
             'status' => $this->checkTheStatus(
                 $this->status,
-                $this->evaluation_date
+                $this->submitted_date
             ),
             'marks_deduction' => $this->calculateMarksDeduction(
                 $this->student_assignment->submission_last_date,
@@ -79,20 +78,13 @@ class ResultResource extends JsonResource
                 $this->student_assignment->enrollment->course
                     ->default_written_evaluator_id
             ),
-            // 'course_evaluators' => $this->student_assignment->enrollment->course->evaluators->map(
-            //     function ($evaluator) {
-            //         return [
-            //             'id' => $evaluator->user->id,
-            //             'first_name' => $evaluator->user->first_name,
-            //             'last_name' => $evaluator->user->last_name
-            //         ];
-            //     }
-            // ),
             'student_assignment' => $this->student_assignment->only(
                 'submission_last_date',
                 'id'
             ),
-            'enrollment_type' => $this->get_enrollment_type($this->student_assignment->enrollment),
+            'enrollment_type' => $this->get_enrollment_type(
+                $this->student_assignment->enrollment
+            ),
             'enrollment' => $this->getEnrollmentInfo(
                 $this->student_assignment->enrollment
             ),
@@ -106,9 +98,12 @@ class ResultResource extends JsonResource
         ];
     }
 
-    private function getEvaluator($evaluator){
-        if(!is_null($evaluator)){
-            $data = app(ResultController::class)->getEvaluatorPendingDetails($this->evaluator->id);
+    private function getEvaluator($evaluator)
+    {
+        if (!is_null($evaluator)) {
+            $data = app(ResultController::class)->getEvaluatorPendingDetails(
+                $this->evaluator->id
+            );
             $pending = $data['pending_assignment'] ?? 0;
             $backlog = $data['backlog_assignment'] ?? 0;
             $total_pending = $pending + $backlog; // assignment those are not evaluated for this evaluator
@@ -117,19 +112,27 @@ class ResultResource extends JsonResource
                 'last_name' => $evaluator->last_name,
                 'pending_count' => $total_pending
             ];
-        } else{
+        } else {
             return null;
         }
     }
 
-    private function get_enrollment_type($enrollment){
-        if($enrollment->type == Enrollment::PACKAGE_BATCH_ENROLLMENT){
+    private function get_enrollment_type($enrollment)
+    {
+        if ($enrollment->type == Enrollment::PACKAGE_BATCH_ENROLLMENT) {
             return 'Package With Batch';
         }
-        if($enrollment->bootcamp_id == null && $enrollment->bootcamp_name == null && $enrollment->package_id == null){
+        if (
+            $enrollment->bootcamp_id == null &&
+            $enrollment->bootcamp_name == null &&
+            $enrollment->package_id == null
+        ) {
             return 'Standard';
         }
-        if($enrollment->bootcamp_id == null && $enrollment->bootcamp_name == null){
+        if (
+            $enrollment->bootcamp_id == null &&
+            $enrollment->bootcamp_name == null
+        ) {
             return 'Package';
         }
         return 'Bootcamp';
@@ -151,9 +154,7 @@ class ResultResource extends JsonResource
     private function getEnrollmentInfo($enrollment)
     {
         if ($enrollment->batch) {
-            $batch_date = [
-                'batch_date' => $enrollment->batch->batch_date
-            ];
+            $batch_date = ['batch_date' => $enrollment->batch->batch_date];
         } else {
             $batch_date = null;
         }
@@ -169,7 +170,10 @@ class ResultResource extends JsonResource
                 $enrollment->written_assignments_exercise_count,
             'subjective_exercises_completed' => app(
                 CourseCompletionMasterController::class
-            )->getSubjectiDoneByStudent($enrollment->student->id, $enrollment->id),
+            )->getSubjectiDoneByStudent(
+                $enrollment->student->id,
+                $enrollment->id
+            ),
             'subjective_exercises' =>
                 $enrollment->subjective_assignments_exercise_count,
             'course' => $enrollment->course->only('id', 'course_name'),
@@ -178,16 +182,12 @@ class ResultResource extends JsonResource
     }
 
     private function getIfDuedateBackLog(
-        $mail_notification_sent_date = null,
-        $submitted_date
-    ) {
-        if ($mail_notification_sent_date === null) {
-            $dueDate = strtotime(
-                date('Y-m-d', strtotime($submitted_date . '+7 days'))
-            );
-            if ($dueDate > date('Y-m-d')) {
-                $diff = ($dueDate - strtotime(date('Y-m-d'))) / 86400;
-                return floor($diff);
+        $evaluation_due_date,
+        $evaluation_date
+    ): ?float {
+        if ($evaluation_date === null) {
+            if ($evaluation_due_date->lt(now())) {
+                return floor(now()->diffInDays($evaluation_due_date));
             }
         }
 
@@ -195,30 +195,25 @@ class ResultResource extends JsonResource
     }
 
     private function getIfEvaluatedDateDelay(
-        $mail_notification_sent_date = null,
-        $submitted_date
-    ) {
-        if ($mail_notification_sent_date !== null) {
-            $dueDate = strtotime(
-                date('Y-m-d', strtotime($submitted_date . '+7 days'))
-            );
-
-            if (strtotime($mail_notification_sent_date) > $dueDate) {
-                $diff =
-                    (strtotime($mail_notification_sent_date) - $dueDate) /
-                    86400;
-                return floor($diff);
+        $evaluation_due_date,
+        $evaluation_date
+    ): ?float {
+        if ($evaluation_date !== null) {
+            if ($evaluation_due_date->lt($evaluation_date)) {
+                return floor(
+                    $evaluation_date->diffInDays($evaluation_due_date)
+                );
             }
         }
 
         return null;
     }
 
-    private function checkTheStatus(mixed $status, $evaluation_date)
+    private function checkTheStatus(mixed $status, $submitted_date)
     {
         if (
             $status === Result::ACTIVE &&
-            now()->gt(Carbon::make($evaluation_date))
+            now()->gt(Carbon::make($submitted_date)?->addDays(7))
         ) {
             return 'Backlog';
         }

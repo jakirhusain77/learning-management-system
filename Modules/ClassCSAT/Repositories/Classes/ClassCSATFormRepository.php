@@ -279,6 +279,7 @@ ClassCSATFormRepositoryInterface
                     date('Y-m-d')." 23:59:59"
                 ])
             )
+            ->where('status', ClassCSATForm::ACTIVE)
             ->with($relations)
             ->latest('id');
     }

@@ -195,7 +195,7 @@ class ResultControllerTest extends TestCase
             ->count(2)
             ->create([
                 'status' => Result::ACTIVE,
-                'evaluation_date' => now()
+                'evaluation_due_date' => now()
                     ->subDays(4)
                     ->format('Y-m-d')
             ]);
@@ -203,7 +203,7 @@ class ResultControllerTest extends TestCase
             ->count(3)
             ->create([
                 'status' => Result::ACTIVE,
-                'evaluation_date' => now()
+                'evaluation_due_date' => now()
                     ->addDays(4)
                     ->format('Y-m-d')
             ]);
@@ -227,7 +227,7 @@ class ResultControllerTest extends TestCase
             ->count(2)
             ->create([
                 'status' => Result::ACTIVE,
-                'evaluation_date' => now()
+                'evaluation_due_date' => now()
                     ->subDays(4)
                     ->format('Y-m-d')
             ]);
@@ -235,7 +235,7 @@ class ResultControllerTest extends TestCase
             ->count(3)
             ->create([
                 'status' => Result::ACTIVE,
-                'evaluation_date' => now()
+                'evaluation_due_date' => now()
                     ->addDays(4)
                     ->format('Y-m-d')
             ]);
@@ -529,7 +529,7 @@ class ResultControllerTest extends TestCase
             ->assertJsonCount(1, 'data')
             ->assertJsonPath(
                 'data.0.evaluation_date',
-                today()->format('Y-m-d')
+                today()->format('Y-m-d h:i:s a')
             );
     }
 
@@ -543,19 +543,19 @@ class ResultControllerTest extends TestCase
         Result::factory()->create([
             'evaluation_date' => today()
                 ->subDays(5)
-                ->format('Y-m-d')
+                ->format('Y-m-d h:i:s a')
         ]);
         Result::factory()->create([
-            'evaluation_date' => today()->format('Y-m-d')
+            'evaluation_date' => today()->format('Y-m-d h:i:s a')
         ]);
         Result::factory()->create([
             'evaluation_date' => today()
                 ->addDays(2)
-                ->format('Y-m-d')
+                ->format('Y-m-d h:i:s a')
         ]);
         $response = $this->get(
             route('results.index', [
-                'evaluation_date_to' => today()->format('Y-m-d')
+                'evaluation_date_to' => today()->format('Y-m-d h:i:s a')
             ])
         );
 
@@ -566,11 +566,11 @@ class ResultControllerTest extends TestCase
                 'data.0.evaluation_date',
                 today()
                     ->subDays(5)
-                    ->format('Y-m-d')
+                    ->format('Y-m-d h:i:s a')
             )
             ->assertJsonPath(
                 'data.1.evaluation_date',
-                today()->format('Y-m-d')
+                today()->format('Y-m-d h:i:s a')
             );
     }
 
@@ -585,7 +585,7 @@ class ResultControllerTest extends TestCase
         Result::factory()
             ->count(5)
             ->create([
-                'evaluation_date' => today()
+                'evaluation_due_date' => today()
                     ->subDays(5)
                     ->format('Y-m-d')
             ]);
@@ -593,13 +593,13 @@ class ResultControllerTest extends TestCase
         // Result evaluated today
         Result::factory()
             ->count(5)
-            ->create(['evaluation_date' => today()->format('Y-m-d')]);
+            ->create(['evaluation_due_date' => today()->format('Y-m-d')]);
 
         // Result will be evaluated tomorrow
         Result::factory()
             ->count(5)
             ->create([
-                'evaluation_date' => today()
+                'evaluation_due_date' => today()
                     ->addDay()
                     ->format('Y-m-d'),
                 'created_at' => now()->addMinutes(10)
@@ -609,7 +609,7 @@ class ResultControllerTest extends TestCase
         Result::factory()
             ->count(5)
             ->create([
-                'evaluation_date' => today()
+                'evaluation_due_date' => today()
                     ->addDays(5)
                     ->format('Y-m-d')
             ]);
@@ -626,7 +626,7 @@ class ResultControllerTest extends TestCase
             ->assertOk()
             ->assertJsonCount(10, 'data')
             ->assertJsonPath(
-                'data.0.evaluation_date',
+                'data.0.evaluation_due_date',
                 today()
                     ->addDay()
                     ->format('Y-m-d')
@@ -674,7 +674,7 @@ class ResultControllerTest extends TestCase
             today()
                 ->addDays(7)
                 ->format('Y-m-d'),
-            $response->json('data.result.evaluation_date')
+            $response->json('data.result.evaluation_due_date')
         );
         $this->assertEquals('success', $response->json('status'));
     }
@@ -876,9 +876,7 @@ class ResultControllerTest extends TestCase
 
         $result = Result::factory()->create();
 
-        $this->get(
-            route('results.add-featured-assignment', $result->id)
-        );
+        $this->get(route('results.add-featured-assignment', $result->id));
 
         $response = $this->get(
             route('results.remove-featured-assignment', $result->id)
@@ -888,5 +886,4 @@ class ResultControllerTest extends TestCase
         $this->assertEquals('success', $response->json('status'));
         $this->assertEquals(true, $response->json('data'));
     }
-
 }
