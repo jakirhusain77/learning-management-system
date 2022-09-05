@@ -74,6 +74,48 @@ trait StudentProfileTrait
         return $res;
     }
 
+    public function personal_info()
+    {
+        $data = $this->studentProfileRepo->getProfile(
+            columns: ['id', 'image', 'full_name', 'email', 'phone', 'address', 'pin_code', 'city', 'state', 'country', 'gender', 'cv_title', 'id_image']
+        );
+        return $data;
+        if(count($data) > 0){
+            $final_array = [];
+            foreach($data as $value){
+                $details = [
+                    'id'        => $value->id,
+                    'image'     => $value->image,
+                    'name'      => $value->full_name,
+                    'email'     => $value->email,
+                    'phone'     => $value->phone,
+                    'address'   => $value->address,
+                    'pincode'   => $value->pin_code,
+                    'city'      => $value->city,
+                    'state'     => $value->state,
+                    'country'   => $value->country,
+                    'gender'    => $value->gender,
+                    'cv'        => $value->cv_title,
+                    'Documents' => $value->id_image
+                ];
+                array_push($final_array, $details);
+            }
+            $res = [
+                'status' => 'success',
+                'data' => $final_array,
+            ];
+        }
+
+        if(count($data) <= 0){
+            $res = [
+                'status' => 'error',
+                'data' => [],
+                'error'=> "Profile Not Found" 
+            ];
+        }
+        return $res;
+    }
+
     public function getEnrollFormData()
     {
         $data = EnrollmentQuestionAnswer::where('student_id', auth('student')->user()->id)->get();

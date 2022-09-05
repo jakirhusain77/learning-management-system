@@ -71,6 +71,7 @@ class AuthController extends Controller
         $strg = $request->password;
         $rawText = $this->decrypt($strg, $key);
         $userPassword = $rawText;
+        
         $user = User::query()
             ->where('email', $request->email)
             ->first();

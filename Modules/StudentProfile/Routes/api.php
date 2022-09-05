@@ -18,6 +18,10 @@ Route::middleware(['auth:student', 'json.response'])
             StudentProfileController::class,
             'getEnrollFormData'
         ])->name('student_profile.getEnrollFormData');
+        Route::get('/profile/personal-info', [
+            StudentProfileController::class,
+            'personal_info'
+        ]);
 
         /** Check If Address */
         Route::get('getIfAddress', [

@@ -49,5 +49,8 @@ Route::middleware(['json.response'])->prefix('v1')->group(function () {
         Route::post('/student/update-password', [NewPasswordController::class, 'update_password'])
             ->middleware(['throttle:6,1'])
             ->name('student.update-password');
+        Route::post('/change-password', [NewPasswordController::class, 'change_password'])
+            ->middleware(['throttle:6,1'])
+            ->name('student.change-password');
     });
 });
