@@ -6,13 +6,21 @@ use Hash;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Modules\Auth\Http\Controllers\AuthController;
 use Modules\Student\Entities\Student;
 use Modules\StudentAuth\Http\Requests\LoginEmailVerificationRequest;
+use Modules\StudentAuth\Http\Requests\LoginPasswordVerificationRequest;
 
 class StudentAuthController extends Controller
 {
-    public function emailVerification(LoginEmailVerificationRequest $request)
-    {
+    /**
+     * @param LoginEmailVerificationRequest $request
+     * @return JsonResponse
+     */
+    public function emailVerification(
+        LoginEmailVerificationRequest $request
+    ): JsonResponse {
         $student = Student::query()
             ->where('email', $request->input('email'))
             ->first();
@@ -27,6 +35,47 @@ class StudentAuthController extends Controller
         ]);
 
         return apiResponse(['token' => $token], 'Email verified.');
+    }
+
+    /**
+     * @param LoginPasswordVerificationRequest $request
+     * @return JsonResponse
+     */
+    public function passwordVerification(
+        LoginPasswordVerificationRequest $request
+    ): JsonResponse {
+        $student = Student::query()
+            ->where('tmp_verification_token', $request->input('token'))
+            ->first();
+
+        if ($student->tmp_verification_token_expire_at->lt(now())) {
+            return apiResponse('', 'Token invalid.', 'error', 400);
+        }
+
+        if (
+            !$student ||
+            !\Illuminate\Support\Facades\Hash::check(
+                app(AuthController::class)->decrypt(
+                    $request->input('password'),
+                    env('APP_PASS_PHRASE')
+                ),
+                $student->password
+            )
+        ) {
+            throw ValidationException::withMessages([
+                'password' => ['Password is incorrect.']
+            ]);
+        }
+
+        return apiResponse(
+            [
+                'token' => $student->createToken($student->full_name)
+                    ->plainTextToken,
+                'addressRequired' => is_null($student->address) ? 'Y' : 'N',
+                'lms' => 'N'
+            ],
+            'Password verified.'
+        );
     }
 
     /**

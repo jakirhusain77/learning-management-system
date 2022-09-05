@@ -11,6 +11,7 @@ use Modules\Assignment\Entities\Assignment;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Result\Entities\CourseFeaturedAssignmentMapping;
 use Modules\Result\Entities\Result;
+use Modules\Result\Entities\StudentResultVideoMapping;
 use Modules\StudentAssignment\Database\factories\StudentAssignmentFactory;
 use Spatie\MediaLibrary\HasMedia;
 use Spatie\MediaLibrary\InteractsWithMedia;
@@ -26,8 +27,7 @@ class StudentAssignment extends Model implements HasMedia
     public const STATUS_RESUBMITTED = 4;
     public const STATUS_EVALUATED = 5;
 
-    public const RESUBMIT_COUNTER = 4; 
-
+    public const RESUBMIT_COUNTER = 4;
 
     protected static function newFactory()
     {
@@ -100,6 +100,9 @@ class StudentAssignment extends Model implements HasMedia
      */
     public function studentResultVideoMapping(): HasMany
     {
-        return $this->hasMany(StudentResultVideoMapping::class, 'assignment_id');
+        return $this->hasMany(
+            StudentResultVideoMapping::class,
+            'assignment_id'
+        );
     }
 }

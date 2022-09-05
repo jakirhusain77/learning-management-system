@@ -42,6 +42,7 @@ class Student extends Authenticatable
         'status' => 'integer',
         'email_verified_at' => 'datetime',
         'forum_token_time' => 'datetime',
+        'tmp_verification_token_expire_at' => 'datetime',
         'last_login' => 'datetime'
     ];
 
@@ -200,7 +201,7 @@ class Student extends Authenticatable
      */
     public function studentAssignmentVideoMapping(): HasMany
     {
-        return $this->hasMany(StudentAssignmentVideoMapping::class,'student_id');
+        return $this->hasMany(StudentAssignmentVideoMapping::class, 'student_id');
     }
 
     /**
