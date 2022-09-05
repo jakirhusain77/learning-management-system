@@ -65,7 +65,7 @@ class AuthController extends Controller
      * @param LoginRequest $request
      * @return JsonResponse
      */
-    public function store(Request $request): mixed
+    public function store(Request $request): JsonResponse
     {
         $key  =  '$dQP59&_as+ZcvQ}'; // random key generated for checking with frontend & backend
         $strg = $request->password;
