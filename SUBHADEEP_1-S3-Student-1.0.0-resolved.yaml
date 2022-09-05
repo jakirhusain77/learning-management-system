@@ -2532,6 +2532,18 @@ components:
         token:
           type: string
           example: 1|98gKr5YbITWK5qGqWGgEy8Xja7FLJAlCaNAcHuAa
+        addressRequered:
+          type: string
+          example: N 
+          enum:
+            - Y
+            - N  
+        lms:
+          type: string
+          example: Y   
+          enum:
+            - Y
+            - N
     PasswordCreateResponse:
       type: object
       properties:
