@@ -26,9 +26,9 @@ Route::middleware(['json.response'])
                 'emailVerification'
             ])->middleware('guest');
 
-            Route::post('/student/login', [
+            Route::post('/login/password-verification', [
                 StudentAuthController::class,
-                'store'
+                'passwordVerification'
             ])->middleware('guest');
 
             Route::post('/student/forgot-password', [
