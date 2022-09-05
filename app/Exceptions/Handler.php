@@ -76,7 +76,12 @@ class Handler extends ExceptionHandler
         if ($exception instanceof ValidationException) {
             $response = [
                 'status' => 'error',
-                'message' => 'Form validation failed',
+                'message' => implode(
+                    ',',
+                    collect($exception->errors())
+                        ->flatten()
+                        ->toArray()
+                ),
                 'data' => [
                     'errors' => $exception->errors()
                 ]

@@ -34,9 +34,12 @@ class CreateStudentsTable extends Migration
             $table->unsignedBigInteger('forum_id')->nullable();
             $table->string('forum_pass')->nullable();
             $table->string('forum_access_token')->nullable();
+            $table->string('what_are_you_doing_currently')->nullable();
             $table->timestamp('forum_token_time')->nullable();
             $table->timestamp('email_verified_at')->nullable();
             $table->timestamp('last_login')->nullable();
+            $table->string('tmp_verification_token')->nullable();
+            $table->timestamp('tmp_verification_token_expire_at')->nullable();
             $table->timestamp('enrollment_form_filled_at')->nullable();
             $table->rememberToken();
             $table
