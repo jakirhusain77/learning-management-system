@@ -65,12 +65,13 @@ class AuthController extends Controller
      * @param LoginRequest $request
      * @return JsonResponse
      */
-    public function store(Request $request): JsonResponse
+    public function store(Request $request): mixed
     {
         $key  =  '$dQP59&_as+ZcvQ}'; // random key generated for checking with frontend & backend
         $strg = $request->password;
         $rawText = $this->decrypt($strg, $key);
         $userPassword = $rawText;
+        
         $user = User::query()
             ->where('email', $request->email)
             ->first();
