@@ -5,50 +5,28 @@ namespace Modules\StudentAuth\Http\Controllers;
 use Hash;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
-use Illuminate\Validation\ValidationException;
+use Illuminate\Support\Str;
 use Modules\Student\Entities\Student;
-use Modules\StudentAuth\Http\Requests\LoginRequest;
+use Modules\StudentAuth\Http\Requests\LoginEmailVerificationRequest;
 
 class StudentAuthController extends Controller
 {
-    /**
-     * @param LoginRequest $request
-     * @return mixed
-     */
-    public function store(LoginRequest $request): mixed
+    public function emailVerification(LoginEmailVerificationRequest $request)
     {
-        $user = Student::query()
-            ->where('email', $request->userName)
+        $student = Student::query()
+            ->where('email', $request->input('email'))
             ->first();
+        $token =
+            $student->id .
+            Str::random(40) .
+            Str::substr($student->full_name, 0, 2);
 
-        if (!$user || !Hash::check($request->password, $user->password)) {
-            $res = [
-                'status' => 0,
-                'message' => 'Invalid Login Credentials'
-            ];
-        } else {
+        $student->update([
+            'tmp_verification_token' => $token,
+            'tmp_verification_token_expire_at' => now()->addMinutes(5)
+        ]);
 
-            $forumAthenicate = vanilla_authenticate($request->userName, $request->password, $user->full_name);
-
-
-            if ($forumAthenicate) {
-                $msg = 'Forum success login';
-            } else {
-                $msg = 'Forum noy success login';
-            }
-
-            $res = [
-                "message" => "User logged in successful",
-                "status" => 1,
-                "token" => $user->createToken($user->full_name)->plainTextToken,
-                "userInfo" => array(
-                    "email" => $user->email,
-                    "name" => $user->full_name
-                ),
-            ];
-        }
-
-        return $res;
+        return apiResponse(['token' => $token], 'Email verified.');
     }
 
     /**
