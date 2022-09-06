@@ -11,6 +11,7 @@ use Modules\State\Entities\State;
 use Modules\Student\Entities\Student;
 use Modules\StudentProfile\Entities\KnowAboutLawsikhoQuestion;
 use Modules\StudentProfile\Entities\KnowAboutLawsikhoStudentAnswer;
+use Modules\StudentProfile\Http\Requests\AddressRequest;
 use Modules\StudentProfile\Repositories\Interfaces\StudentProfileRepositoryInterface;
 use Throwable;
 
@@ -236,6 +237,31 @@ trait StudentProfileTrait
         return $res;
     }
 
+    public function get_countries()
+    {
+        $countries = Country::all();
+
+        $country_array = [];
+
+        foreach($countries as $data){
+            array_push($country_array, $data->common_name);
+        }
+        
+        if($countries){
+            $res = [
+                'data' => $country_array,
+                'status' => 'success',
+            ];
+        } else{
+            $res = [
+                'data' => null,
+                'error' => 'No Countries Found',
+                'status' => 'error'
+            ];
+        }
+        return $res;
+    }
+
     public function getAllState()
     {
         $states = State::all();
@@ -262,6 +288,31 @@ trait StudentProfileTrait
         return $res;
     }
 
+    public function get_states()
+    {
+        $states = State::all();
+
+        $state_array = [];
+
+        foreach($states as $data){
+            array_push($state_array, $data->name);
+        }
+        
+        if($states){
+            $res = [
+                'data' => $state_array,
+                'status' => 'success',
+            ];
+        } else{
+            $res = [
+                'data' => null,
+                'error' => 'No States Found',
+                'status' => 'error'
+            ];
+        }
+        return $res;
+    }
+
     public function saveAddress(Request $request)
     {
         $student = Student::find(auth('student')->user()->id);
@@ -277,6 +328,24 @@ trait StudentProfileTrait
             'data' => true,
             'error' => null,
             'status' => 1
+        ];
+        return $res;
+    }
+
+    public function addressSave(AddressRequest $request)
+    {
+        $student = Student::find(auth('student')->user()->id);
+        
+        $student->address = $request->address;
+        $student->country = $request->country;
+        $student->city = $request->city;
+        $student->state = $request->state ? $request->state : null;
+        $student->pin_code = $request->pincode;
+        $student->save();
+
+        $res = [
+            'message'   => 'Address submit successful',
+            'status'    => 'success'
         ];
         return $res;
     }

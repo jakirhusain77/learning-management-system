@@ -32,14 +32,26 @@ Route::middleware(['auth:student', 'json.response'])
             StudentProfileController::class,
             'getAllCountry'
         ])->name('student_profile.getAllCountry');
+        Route::get('filter/country', [
+            StudentProfileController::class,
+            'get_countries'
+        ])->name('student_profile.get_countries');
         Route::get('getAllState', [
             StudentProfileController::class,
             'getAllState'
         ])->name('student_profile.getAllState');
+        Route::get('filter/state', [
+            StudentProfileController::class,
+            'get_states'
+        ])->name('student_profile.get_states');
         Route::post('saveAddress', [
             StudentProfileController::class,
             'saveAddress'
         ])->name('stduent_profile.saveAddress');
+        Route::post('address', [
+            StudentProfileController::class,
+            'addressSave'
+        ])->name('student_profile.addressSave');
         /** Check If Address */
 
         Route::get('getUserForEnrollApi', [
