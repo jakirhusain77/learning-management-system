@@ -188,11 +188,29 @@ class NewPasswordController extends Controller
 
         $key  =  '$dQP59&_as+ZcvQ}'; // random key generated for checking with frontend & backend
         // current password
-        $new_pass = $input['password'];
-        $rawText = $this->decrypt($new_pass, $key);
-        $new_password = $rawText;
+        $pass = $request->password;
+        $rawText = $this->decrypt($pass, $key);
+        $password = $rawText;
+
+        $new_confirm_pass = $request->confirm_password;
+        $new_confirm_pass_text = $this->decrypt($new_confirm_pass, $key);
+        $new_confirm_password = $new_confirm_pass_text;
+
+        if($password != $new_confirm_password){
+            return [
+                'status' => 'error',
+                'message' => 'Form Validation failed',
+                'data' => [
+                    'errors' => [
+                        'password' => [
+                            'The password confirmation doesnot match'
+                        ]
+                    ]
+                ]
+            ];
+        }
         
-        $hash_password = Hash::make($new_password);
+        $hash_password = Hash::make($password);
 
         $this->studentRepo->update($student['id'],['password' => $hash_password]);
 
