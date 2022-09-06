@@ -80,7 +80,6 @@ trait StudentProfileTrait
         $data = $this->studentProfileRepo->getProfile(
             columns: ['id', 'image', 'full_name', 'email', 'phone', 'address', 'pin_code', 'city', 'state', 'country', 'gender', 'cv_title', 'id_image']
         );
-        return $data;
         if(count($data) > 0){
             $final_array = [];
             foreach($data as $value){
