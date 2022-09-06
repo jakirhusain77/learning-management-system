@@ -81,28 +81,24 @@ trait StudentProfileTrait
             columns: ['id', 'image', 'full_name', 'email', 'phone', 'address', 'pin_code', 'city', 'state', 'country', 'gender', 'cv_title', 'id_image']
         );
         if(count($data) > 0){
-            $final_array = [];
-            foreach($data as $value){
-                $details = [
-                    'id'        => $value->id,
-                    'image'     => $value->image,
-                    'name'      => $value->full_name,
-                    'email'     => $value->email,
-                    'phone'     => $value->phone,
-                    'address'   => $value->address,
-                    'pincode'   => $value->pin_code,
-                    'city'      => $value->city,
-                    'state'     => $value->state,
-                    'country'   => $value->country,
-                    'gender'    => $value->gender,
-                    'cv'        => $value->cv_title,
-                    'Documents' => $value->id_image
-                ];
-                array_push($final_array, $details);
-            }
+            $details = [
+                'id'        => $data[0]->id,
+                'image'     => $data[0]->image,
+                'name'      => $data[0]->full_name,
+                'email'     => $data[0]->email,
+                'phone'     => $data[0]->phone,
+                'address'   => $data[0]->address,
+                'pincode'   => $data[0]->pin_code,
+                'city'      => $data[0]->city,
+                'state'     => $data[0]->state,
+                'country'   => $data[0]->country,
+                'gender'    => $data[0]->gender,
+                'cv'        => $data[0]->cv_title,
+                'Documents' => $data[0]->id_image
+            ];
             $res = [
                 'status' => 'success',
-                'data' => $final_array,
+                'data' => $details,
             ];
         }
 
