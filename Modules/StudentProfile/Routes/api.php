@@ -21,7 +21,11 @@ Route::middleware(['auth:student', 'json.response'])
         Route::get('/profile/personal-info', [
             StudentProfileController::class,
             'personal_info'
-        ]);
+        ])->name('student_profile.personal_info');
+        Route::get('profile/enrollment-form-details', [
+            StudentProfileController::class,
+            'enrollment_form_details'
+        ])->name('student_profile.enrollment_form_details');
 
         /** Check If Address */
         Route::get('getIfAddress', [
