@@ -188,11 +188,11 @@ class NewPasswordController extends Controller
 
         $key  =  '$dQP59&_as+ZcvQ}'; // random key generated for checking with frontend & backend
         // current password
-        $pass = $request->password;
+        $pass = $input['password'];
         $rawText = $this->decrypt($pass, $key);
         $password = $rawText;
 
-        $new_confirm_pass = $request->confirm_password;
+        $new_confirm_pass = $input['confirm_password'];
         $new_confirm_pass_text = $this->decrypt($new_confirm_pass, $key);
         $new_confirm_password = $new_confirm_pass_text;
 
