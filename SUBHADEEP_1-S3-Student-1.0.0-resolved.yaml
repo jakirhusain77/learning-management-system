@@ -5,7 +5,7 @@ servers:
   - description: SwaggerHub API Auto Mocking
     url: https://virtserver.swaggerhub.com/SUBHADEEP_1/S3-Student/1.0.0
   - description: Student Success System Student Poratl API Auto Mocking
-    url: https://assignment-portal-api-staging.lawsikho.in/student/api/v1/
+    url: https://assignment-portal-api-staging.lawsikho.in/api/student/v1/
 info:
   version: "1.0.0"
   title: Student Success System API
