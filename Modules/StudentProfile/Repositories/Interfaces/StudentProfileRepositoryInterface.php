@@ -27,4 +27,15 @@ interface StudentProfileRepositoryInterface
       array $columns = ['*'],
       array $relations = []
   ): mixed;
+
+   /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @param int $count
+     * @return mixed
+     */
+    public function personal_info(
+      array $columns = ['*'],
+      array $relations = []
+  ): mixed;
 }

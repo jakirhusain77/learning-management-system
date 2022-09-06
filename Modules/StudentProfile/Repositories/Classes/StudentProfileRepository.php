@@ -53,4 +53,20 @@ class StudentProfileRepository extends BaseRepository implements StudentProfileR
             ->where('id', auth('student')->user()->id)
             ->get($columns);
     }
+
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @param int $count
+     * @return mixed
+     */
+    public function personal_info(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed {
+        return $this->model
+            ::query()
+            ->where('id', auth('student')->user()->id)
+            ->first($columns);
+    }
 }
