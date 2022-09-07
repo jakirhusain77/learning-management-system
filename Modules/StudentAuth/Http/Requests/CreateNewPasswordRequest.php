@@ -4,7 +4,9 @@ namespace Modules\StudentAuth\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 
-class LoginEmailVerificationRequest extends FormRequest
+use Illuminate\Validation\Rules;
+
+class CreateNewPasswordRequest extends FormRequest
 {
     /**
      * Determine if the user is authorized to make this request.
@@ -24,7 +26,12 @@ class LoginEmailVerificationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'email', 'exists:students,email']
+            'token' => [
+                'required',
+                'string',
+                'exists:students,tmp_verification_token'
+            ],
+            'password' => ['required', 'confirmed', Rules\Password::defaults()]
         ];
     }
 
@@ -33,6 +40,9 @@ class LoginEmailVerificationRequest extends FormRequest
      */
     public function messages(): array
     {
-        return ['email.exists' => "Email doesn't exists."];
+        return [
+            'token.exists' => 'Token invalid.'
+        ];
     }
+
 }

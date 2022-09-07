@@ -1,0 +1,117 @@
+<?php
+
+namespace Modules\StudentAuth\Http\Controllers;
+
+use App\Http\Controllers\Controller;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Str;
+use Modules\Auth\Http\Controllers\AuthController;
+use Modules\Student\Entities\Student;
+use Modules\StudentAuth\Emails\StudentForgetPasswordOTPMail;
+use Modules\StudentAuth\Emails\StudentPasswordChange;
+use Modules\StudentAuth\Http\Requests\CreateNewPasswordRequest;
+use Modules\StudentAuth\Http\Requests\LoginAndPasswordForgetEmailVerificationRequest;
+use Modules\StudentAuth\Http\Requests\PasswordForgetOTPVerificationRequest;
+
+class PasswordResetController extends Controller
+{
+    /**
+     * @param LoginAndPasswordForgetEmailVerificationRequest $request
+     * @return JsonResponse
+     */
+    public function emailVerification(
+        LoginAndPasswordForgetEmailVerificationRequest $request
+    ): JsonResponse {
+        $student = Student::query()
+            ->where('email', $request->input('email'))
+            ->first();
+
+        $token =
+            $student->id .
+            Str::random(40) .
+            Str::substr($student->full_name, 0, 2);
+
+        $student->update([
+            'tmp_verification_token' => $token,
+            'tmp_verification_token_expire_at' => now()->addMinutes(5)
+        ]);
+
+        // Send the otp mail to the student
+        Mail::to($student->email)->queue(
+            new StudentForgetPasswordOTPMail($student)
+        );
+
+        return apiResponse(
+            ['token' => $token],
+            'OTP sent to your email inbox.'
+        );
+    }
+
+    /**
+     * @param PasswordForgetOTPVerificationRequest $request
+     * @return JsonResponse
+     */
+    public function otpVerification(
+        PasswordForgetOTPVerificationRequest $request
+    ): JsonResponse {
+        $student = Student::query()
+            ->where('tmp_verification_token', $request->input('token'))
+            ->first();
+        if (
+            !$student ||
+            $student->tmp_verification_token_expire_at->lt(now())
+        ) {
+            return apiResponse('', 'Token invalid.', 'error', 422);
+        }
+
+        if ($student->verification_otp != $request->input('otp')) {
+            return apiResponse('', 'Invalid otp.', 'error', 422);
+        }
+
+        $token =
+            $student->id .
+            Str::random(40) .
+            Str::substr($student->full_name, 0, 2);
+
+        $student->update([
+            'tmp_verification_token' => $token,
+            'tmp_verification_token_expire_at' => now()->addMinutes(5)
+        ]);
+
+        return apiResponse(['token' => $token], 'OTP verified.');
+    }
+
+    /**
+     * @param CreateNewPasswordRequest $request
+     * @return JsonResponse
+     */
+    public function createPassword(
+        CreateNewPasswordRequest $request
+    ): JsonResponse {
+        $student = Student::query()
+            ->where('tmp_verification_token', $request->input('token'))
+            ->first();
+        if (
+            !$student ||
+            $student->tmp_verification_token_expire_at->lt(now())
+        ) {
+            return apiResponse('', 'Token invalid.', 'error', 422);
+        }
+
+        // Send password changed email to student
+        Mail::to($student->email)->queue(new StudentPasswordChange());
+
+        $student->update([
+            'password' => Hash::make(
+                app(AuthController::class)->decrypt(
+                    $request->input('password'),
+                    env('APP_PASS_PHRASE')
+                )
+            )
+        ]);
+
+        return apiResponse([], 'Password created successfully');
+    }
+}
