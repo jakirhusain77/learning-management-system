@@ -21,6 +21,34 @@ interface StudentMyCoursesRepositoryInterface
     ): mixed;
 
     /**
+     * @param $student_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getStandAloneEnrollmentsCount(
+        $student_id,
+        array $columns = ['*'],
+        array $relations = [],
+        $count = 15
+    ): mixed;
+
+    /**
+     * @param $student_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getStandAloneEnrollments(
+        $student_id,
+        $limit,
+        $offset,
+        array $columns = ['*'],
+        array $relations = [],
+        $count = 15
+    ): mixed;
+
+    /**
      * @param $enrolment_id
      * @param array $columns
      * @param array $relations
@@ -118,6 +146,50 @@ interface StudentMyCoursesRepositoryInterface
      * @return mixed
      */
     public function getAllAsignments(
+        $enrollment_id,
+        array $columns = ['*'],
+        array $relations = [],
+        $count = 15
+    ): mixed;
+
+    /**
+     * @param $enrollment_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function get_assignment_related_to_enrollment(
+        $enrollment_id,
+        $limit,
+        $offset,
+        array $columns = ['*'],
+        array $relations = [],
+        $count = 15
+    ): mixed;
+
+    /**
+     * @param $enrollment_id
+     * @return mixed
+     */
+    public function get_course_related_to_enrollment(
+        $enrollment_id,
+    ): mixed;
+
+    /**
+     * @param $enrollment_id
+     * @return mixed
+     */
+    public function get_batch_related_to_enrollment(
+        $enrollment_id,
+    ): mixed;
+
+    /**
+     * @param $enrollment_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function get_assignment_related_to_enrollment_count(
         $enrollment_id,
         array $columns = ['*'],
         array $relations = [],

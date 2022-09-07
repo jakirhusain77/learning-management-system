@@ -35,7 +35,9 @@ use Modules\StudentMyCourses\Emails\CertificateRequestMail;
 use Modules\StudentMyCourses\Http\Resources\AllEnrollmentListingResource;
 use Modules\StudentMyCourses\Http\Resources\AssignmentsDetailsResource;
 use Modules\StudentMyCourses\Http\Resources\GetCourseByIdResource;
+use Modules\StudentMyCourses\Http\Resources\NewAssignmentDetailsResource;
 use Modules\StudentMyCourses\Http\Resources\PackageCourseEnrollmentResource;
+use Modules\StudentMyCourses\Http\Resources\StandAloneEnrollmentResource;
 use Modules\StudentMyCourses\Http\Resources\StudentResultPreviewResource;
 use Modules\StudentMyCourses\Repositories\Interfaces\StudentMyCoursesRepositoryInterface;
 use Modules\Topic\Entities\StudentAssignmentVideoMapping;
@@ -242,6 +244,39 @@ trait StudentMyCoursesTrait
         return $res;
     }
 
+    public function get_all_enrollments()
+    {
+        $total_result_per_page = 20;
+        if(!is_null(request('page'))){
+            $count = (request('page') * $total_result_per_page) - $total_result_per_page;
+            $offset = $count;
+        } else{
+            $offset = 0;
+        }
+        $data = StandAloneEnrollmentResource::collection(
+            $this->studentMyCoursesRepo->getStandAloneEnrollments(auth()->user()->id, $total_result_per_page, $offset)
+        );
+
+        $res = [
+            'status' => 'success',
+            'data' => $data,
+            'meta' => [
+                'total' => $this->studentMyCoursesRepo->getStandAloneEnrollmentsCount(auth()->user()->id),
+                'current' => request('page') ?? 1,
+                'perPage' => $total_result_per_page,
+            ]
+        ];
+
+        if (count($data) <= 0) {
+            $res = [
+                'status' => 'error',
+                'data' => [],
+                'error' => 'Enrollment not found'
+            ];
+        }
+        return $res;
+    }
+
     public function exerciseCalculation($enrollment_id)
     {
         $data[
@@ -406,6 +441,43 @@ trait StudentMyCoursesTrait
         if (count($data) <= 0) {
             $res = [
                 'status' => 1,
+                'data' => [],
+                'error' => 'Assignments not found'
+            ];
+        }
+        return $res;
+    }
+
+    public function get_assignments_related_to_enrollment(Enrollment $enrollment)
+    {
+        $total_result_per_page = 20;
+        if(!is_null(request('page'))){
+            $count = (request('page') * $total_result_per_page) - $total_result_per_page;
+            $offset = $count;
+        } else{
+            $offset = 0;
+        }
+        $data = NewAssignmentDetailsResource::collection(
+            $this->studentMyCoursesRepo->get_assignment_related_to_enrollment($enrollment->id, $total_result_per_page, $offset)
+        );
+
+        if(count($data) > 0){
+            $res = [
+                'status' => 'success',
+                'data' => $data,
+                'meta' => [
+                    'total' => $this->studentMyCoursesRepo->get_assignment_related_to_enrollment_count($enrollment->id),
+                    'current' => request('page') ?? 1,
+                    'perPage' => $total_result_per_page,
+                    'course' => $this->studentMyCoursesRepo->get_course_related_to_enrollment($enrollment->id)?->course_name,
+                    'batch' => $this->studentMyCoursesRepo->get_batch_related_to_enrollment($enrollment->id)?->batch_date
+                ]
+            ];
+        }
+
+        if (count($data) <= 0) {
+            $res = [
+                'status' => 'error',
                 'data' => [],
                 'error' => 'Assignments not found'
             ];

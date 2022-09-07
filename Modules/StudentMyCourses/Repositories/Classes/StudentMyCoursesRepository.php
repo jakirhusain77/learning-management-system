@@ -12,6 +12,7 @@ use Modules\Assignment\Entities\Assignment;
 use Modules\Class\Entities\Classes;
 use Modules\Class\Entities\ClassOccurranceDate;
 use Modules\Course\Entities\Course;
+use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Package\Entities\PackageCourseMapping;
 use Modules\Result\Entities\Result;
@@ -93,6 +94,53 @@ class StudentMyCoursesRepository extends BaseRepository implements
     }
 
     /**
+     * @param $student_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getStandAloneEnrollments(
+        $student_id,
+        $limit,
+        $offset,
+        array $columns = ['*'],
+        array $relations = [],
+        $count = 15
+    ): mixed {
+        return $this->enrollmentModel::query()
+            ->where('student_id', $student_id)
+            ->where('status', Enrollment::ACTIVE)
+            ->whereNull('package_id')
+            ->whereNull('bootcamp_id')
+            ->whereNull('bootcamp_name')
+            ->offset($offset)
+            ->limit($limit)
+            ->latest()
+            ->get();
+    }
+
+    /**
+     * @param $student_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getStandAloneEnrollmentsCount(
+        $student_id,
+        array $columns = ['*'],
+        array $relations = [],
+        $count = 15
+    ): mixed {
+        return $this->enrollmentModel::query()
+            ->where('student_id', $student_id)
+            ->where('status', Enrollment::ACTIVE)
+            ->whereNull('package_id')
+            ->whereNull('bootcamp_id')
+            ->whereNull('bootcamp_name')
+            ->count();
+    }
+
+    /**
      * @param $enrollment_id
      * @param array $columns
      * @param array $relations
@@ -121,6 +169,116 @@ class StudentMyCoursesRepository extends BaseRepository implements
             ->where('status', "!=", StudentAssignment::STATUS_DEACTIVE)
             ->orderBy('submission_last_date', 'ASC')
             ->get();
+    }
+
+    /**
+     * @param $enrollment_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function get_assignment_related_to_enrollment(
+        $enrollment_id,
+        $limit,
+        $offset,
+        array $columns = ['*'],
+        array $relations = [],
+        $count = 15
+    ): mixed {
+        return $this->studentAssignmentModel::query()
+            ->whereRelation(
+                'enrollment',
+                fn (Builder $builder) => $builder->where(
+                    'id',
+                    $enrollment_id
+                )
+            )
+            ->whereRelation(
+                'enrollment',
+                fn (Builder $builder) => $builder->where('status', Enrollment::ACTIVE)
+            )
+            ->where('submit_counter', '<=', StudentAssignment::RESUBMIT_COUNTER)
+            ->where('created_at', '<=', date('Y-m-d H:i:s'))
+            ->where('status', "!=", StudentAssignment::STATUS_DEACTIVE)
+            ->orderBy('submission_last_date', 'ASC')
+            ->offset($offset)
+            ->limit($limit)
+            ->get();
+    }
+
+    /**
+     * @param $enrollment_id
+     * @return mixed
+     */
+    public function get_course_related_to_enrollment(
+        $enrollment_id
+    ): mixed {
+        return Course::query()
+            ->whereRelation(
+                'enrollments',
+                fn (Builder $builder) => $builder->where(
+                    'id',
+                    $enrollment_id
+                )
+            )
+            ->whereRelation(
+                'enrollments',
+                fn (Builder $builder) => $builder->where('status', Enrollment::ACTIVE)
+            )
+            ->first();
+    }
+
+    /**
+     * @param $enrollment_id
+     * @return mixed
+     */
+    public function get_batch_related_to_enrollment(
+        $enrollment_id,
+    ): mixed {
+        return CourseBatch::query()
+            ->whereRelation(
+                'enrollments',
+                fn (Builder $builder) => $builder->where(
+                    'id',
+                    $enrollment_id
+                )
+            )
+            ->whereRelation(
+                'enrollments',
+                fn (Builder $builder) => $builder->where('status', Enrollment::ACTIVE)
+            )
+            ->first();
+    }
+
+    /**
+     * @param $enrollment_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function get_assignment_related_to_enrollment_count(
+        $enrollment_id,
+        array $columns = ['*'],
+        array $relations = [],
+        $count = 15
+    ): mixed {
+        return $this->studentAssignmentModel::query()
+            ->whereRelation(
+                'enrollment',
+                fn (Builder $builder) => $builder->where(
+                    'id',
+                    $enrollment_id
+                )
+            )
+            ->whereRelation(
+                'enrollment',
+                fn (Builder $builder) => $builder->where('status', Enrollment::ACTIVE)
+            )
+            ->where('submit_counter', '<=', StudentAssignment::RESUBMIT_COUNTER)
+            ->where('created_at', '<=', date('Y-m-d H:i:s'))
+            ->where('status', "!=", StudentAssignment::STATUS_DEACTIVE)
+            ->orderBy('submission_last_date', 'ASC')
+            ->count();
     }
 
     /**
