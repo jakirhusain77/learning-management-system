@@ -77,32 +77,30 @@ trait StudentProfileTrait
 
     public function personal_info()
     {
-        $data = $this->studentProfileRepo->getProfile(
+        $data = $this->studentProfileRepo->personal_info(
             columns: ['id', 'image', 'full_name', 'email', 'phone', 'address', 'pin_code', 'city', 'state', 'country', 'gender', 'cv_title', 'id_image']
         );
-        if(count($data) > 0){
+        if(!is_null($data)){
             $details = [
-                'id'        => $data[0]->id,
-                'image'     => $data[0]->image,
-                'name'      => $data[0]->full_name,
-                'email'     => $data[0]->email,
-                'phone'     => $data[0]->phone,
-                'address'   => $data[0]->address,
-                'pincode'   => $data[0]->pin_code,
-                'city'      => $data[0]->city,
-                'state'     => $data[0]->state,
-                'country'   => $data[0]->country,
-                'gender'    => $data[0]->gender,
-                'cv'        => $data[0]->cv_title,
-                'Documents' => $data[0]->id_image
+                'id'        => $data->id,
+                'image'     => $data->image,
+                'name'      => $data->full_name,
+                'email'     => $data->email,
+                'phone'     => $data->phone,
+                'address'   => $data->address,
+                'pincode'   => $data->pin_code,
+                'city'      => $data->city,
+                'state'     => $data->state,
+                'country'   => $data->country,
+                'gender'    => $data->gender,
+                'cv'        => $data->cv_title,
+                'Documents' => $data->id_image
             ];
             $res = [
                 'status' => 'success',
                 'data' => $details,
             ];
-        }
-
-        if(count($data) <= 0){
+        } else{
             $res = [
                 'status' => 'error',
                 'data' => [],
