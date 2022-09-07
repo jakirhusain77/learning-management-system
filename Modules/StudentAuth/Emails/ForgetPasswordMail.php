@@ -28,8 +28,10 @@ class ForgetPasswordMail extends Mailable
      *
      * @return $this
      */
-    public function build()
+    public function build(): static
     {
-        return $this->view('emails.student_frontend.forget_password.forget_password')->with('data', $this->data);;
+        return $this->view(
+            'emails.student_frontend.forget_password.forget_password'
+        )->with('data', $this->data);
     }
 }
