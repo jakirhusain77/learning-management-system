@@ -3,7 +3,7 @@
 use Modules\StudentMyCourses\Http\Controllers\StudentMyCoursesController;
 
 Route::middleware(['auth:student', 'json.response'])
-    ->prefix('v1')
+    ->prefix('student/v1')
     ->group(function () {
 
         Route::get('/student-my-courses/get-course-by-id/{enrollment}', [
@@ -36,6 +36,11 @@ Route::middleware(['auth:student', 'json.response'])
             'getAllEnrollments'
         ])->name('student-my-courses.get-all-enrollments');
 
+        Route::get('enrollments/course', [
+            StudentMyCoursesController::class,
+            'get_all_enrollments'
+        ]);
+
         Route::get('/student-my-courses/get-all-package-enrollments', [
             StudentMyCoursesController::class,
             'getEnrollmentRelatedToPackage'
@@ -55,6 +60,10 @@ Route::middleware(['auth:student', 'json.response'])
             StudentMyCoursesController::class,
             'getAssignmentsRelatedToEnrollment'
         ])->name('student-my-courses.get-assignments');
+        Route::get('/enrollments/assignments/{enrollment}', [
+            StudentMyCoursesController::class,
+            'get_assignments_related_to_enrollment'
+        ])->name('enrollments.assignments.enrollment');
 
         Route::get('/student-my-courses/get-result-preview/{assignment_id}', [
             StudentMyCoursesController::class,
