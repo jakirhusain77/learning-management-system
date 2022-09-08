@@ -561,7 +561,7 @@ trait VanillaForumTrait
      * @param $name
      * @param $token
      * @return array|mixed
-     */    
+     */
     public function getUserByName($name, $token): mixed
     {
         return $this->request("/users/by-names?name=" . $name, 'get', $token)->json();

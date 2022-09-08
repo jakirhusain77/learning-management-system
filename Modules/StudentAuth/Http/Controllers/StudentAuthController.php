@@ -2,6 +2,7 @@
 
 namespace Modules\StudentAuth\Http\Controllers;
 
+use Exception;
 use Hash;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
@@ -40,6 +41,7 @@ class StudentAuthController extends Controller
     /**
      * @param LoginPasswordVerificationRequest $request
      * @return JsonResponse
+     * @throws Exception
      */
     public function passwordVerification(
         LoginPasswordVerificationRequest $request
@@ -66,6 +68,17 @@ class StudentAuthController extends Controller
                 'password' => ['Password is incorrect.']
             ]);
         }
+
+        vanilla_authenticate(
+            $student->email,
+            app(AuthController::class)->decrypt(
+                $request->input('password'),
+                env('APP_PASS_PHRASE')
+            ),
+            $student->full_name
+        );
+
+        $student->update(['last_login' => now()]);
 
         return apiResponse(
             [
