@@ -15,12 +15,13 @@ class UserSeeder extends Seeder
     public function run()
     {
         $user = User::factory()->create([
-            'email' => 'admin@admin.com',
+            'email' => 'admin@ipleaders.in',
             'first_name' => 'Umair',
-            'email_verified_at' => null
+            'email_verified_at' => now(),
+            'forum_text' => 'va.h08ma6eedBWDrSwRP-qWQOAY92u4Bq7E.LpAxYw.a9dXBUf'
         ]);
         $user->assignRole('super-admin');
-        
+
         User::factory()
             ->hasPackages(2)
             ->hasTopics(2)

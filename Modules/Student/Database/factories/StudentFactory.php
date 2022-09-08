@@ -39,9 +39,8 @@ class StudentFactory extends Factory
             'phone' => $this->faker->unique()->phoneNumber(),
             'kanboard_id' => $this->faker->randomElement([706, 707]),
             'enrollment_form_filled_at' => $this->faker->dateTime(),
-            'password' => Hash::make('password'),
-            'forum_id' => 2,
-            'forum_access_token' => env('VANILLA_ADMIN_TOKEN'),
+            'password' => Hash::make('57nDHkxUUF06o'),
+            'forum_id' => null,
             'status' => $this->faker->randomElement([
                 Student::PENDING,
                 Student::ACTIVE,
