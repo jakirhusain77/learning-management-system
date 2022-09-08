@@ -82,6 +82,20 @@ class StudentSeeder extends Seeder
             'full_name' => 'Umair',
             'email' => 'student@test.com'
         ]);
+
+        Student::factory()
+            ->has(
+                Enrollment::factory()
+                    ->count(10)
+                    ->state([
+                        'batch_id' => null,
+                        'bootcamp_id' => null,
+                        'type' => Enrollment::PACKAGE_ENROLLMENT,
+                        'bootcamp_name' => null
+                    ]),
+                'enrollments'
+            )
+            ->create();
     }
 
     public function courseEnrollments($studentId, array $enrollmentData)

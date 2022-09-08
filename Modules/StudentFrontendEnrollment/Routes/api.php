@@ -10,17 +10,22 @@ use Modules\StudentFrontendEnrollment\Http\Controllers\StudentFrontendEnrollment
 use Modules\StudentFrontendEnrollment\Http\Controllers\TaskController;
 
 Route::middleware(['auth:student', 'json.response'])
-    ->prefix('v1')
+    ->prefix('student/v1')
     ->group(function () {
-        Route::get('/course-faqs-student/{course_id}',[
+        Route::get('/enrollments/packages', [
+            StudentFrontendEnrollmentController::class,
+            'enrollmentPackageNames'
+        ])->name('student.enrollment.packages.name');
+
+        Route::get('/course-faqs-student/{course_id}', [
             StudentFrontendEnrollmentController::class,
             'course_faqs'
         ])->name('course_faqs');
-        Route::get('/topper-list-student/{course}/{batch}',[
+        Route::get('/topper-list-student/{course}/{batch}', [
             StudentFrontendEnrollmentController::class,
             'topper_list'
         ])->name('topper_list');
-        Route::get('/result-listing/{enrollment}',[
+        Route::get('/result-listing/{enrollment}', [
             StudentFrontendEnrollmentController::class,
             'result_listing'
         ])->name('result_listing');
@@ -28,7 +33,6 @@ Route::middleware(['auth:student', 'json.response'])
             StudentFrontendEnrollmentController::class,
             'submit_evaluation'
         ])->name('submit_evaluation');
-
 
         Route::get('students/tasks/{course_id}/{batch_id}', [
             TaskController::class,
@@ -59,7 +63,7 @@ Route::middleware(['auth:student', 'json.response'])
         ])->name('student.tasks.comments.store');
 
         // Class CSAT
-        Route::get('/check-eligibility-class-csat/{class_occurance_date_id}',[
+        Route::get('/check-eligibility-class-csat/{class_occurance_date_id}', [
             ClassCSATController::class,
             'check_eligibilty'
         ]);
@@ -82,25 +86,24 @@ Route::middleware(['auth:student', 'json.response'])
             'submit_assignment_csat'
         ])->name('assignment.submit_evaluation');
 
-        Route::get('/student/getcalendy/{course}',[
+        Route::get('/student/getcalendy/{course}', [
             StudentFrontendEnrollmentController::class,
             'getcalendy'
         ])->name('student.getcalendy');
 
-        Route::get('/student/getStudentCourseBatch',[
+        Route::get('/student/getStudentCourseBatch', [
             StudentFrontendEnrollmentController::class,
             'getStudentCourseBatch'
         ])->name('student.getStudentCourseBatch');
 
         // NPS
-        Route::get('/student/nps-questions',[
+        Route::get('/student/nps-questions', [
             NPSController::class,
             'getNPSReason'
         ])->name('nps.questions');
-        Route::post('submit-nps', [
-            NPSController::class,
-            'submit_nps'
-        ])->name('nps.submit');
+        Route::post('submit-nps', [NPSController::class, 'submit_nps'])->name(
+            'nps.submit'
+        );
 
         // Notification
         Route::get('student/notification/latest_five', [
