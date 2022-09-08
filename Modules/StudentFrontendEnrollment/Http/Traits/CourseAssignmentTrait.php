@@ -22,6 +22,7 @@ use Modules\Student\Entities\Student;
 use Modules\StudentDashboard\Repositories\Interfaces\StudentDashboardRepositoryInterface;
 use Modules\StudentFrontendEnrollment\Http\Resources\CourseResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\GetCalendyResource;
+use Modules\StudentFrontendEnrollment\Http\Resources\NewStudentResultResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\ProjectEnrolmentResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\ResultResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\StudentResultResource;
@@ -66,6 +67,42 @@ trait CourseAssignmentTrait
             'error' => null,
             'data' => $data,
         ];
+
+        if(count($data)<=0){
+            $res = [
+                'status' => 1,
+                'data' => [],
+                'error'=> "Data not available" ,
+            ];
+        }
+        return $res;
+    }
+
+    public function enrollment_faqs(Enrollment $enrollment)
+    {
+        $total_result_per_page = 20;
+        if(!is_null(request('page'))){
+            $count = (request('page') * $total_result_per_page) - $total_result_per_page;
+            $offset = $count;
+        } else{
+            $offset = 0;
+        }
+        $data = CourseResource::collection( 
+            $this->stdFrnEnrRepo->getFaqs($enrollment->course_id, $total_result_per_page, $offset)
+        );
+        if(count($data) > 0){
+            $res = [
+                'status' => 'success',
+                'data' => $data,
+                'meta' => [
+                    'total' => $this->stdFrnEnrRepo->getFaqsCount($enrollment->course_id),
+                    'current' => request('page') ?? 1,
+                    'perPage' => $total_result_per_page,
+                    'course' => $this->stdFrnEnrRepo->getCourse($enrollment->id)?->course_name,
+                    'batch' => $this->stdFrnEnrRepo->getBatch($enrollment->id)?->batch_date
+                ]
+            ];
+        }
 
         if(count($data)<=0){
             $res = [
@@ -160,23 +197,139 @@ trait CourseAssignmentTrait
         ];
         
     }
+
+    public function toppers_list(Enrollment $enrollment){
+        $results = $this->studentDashboardRepo->getTopperListData($enrollment->id, $enrollment->course_id, $enrollment->batch_id);
+        if(count($results) > 0){
+            $list = [];
+            $completed_list = [];
+            $pos = 1;
+            $count = [];
+            
+            for($i=0;$i<count($results);$i++){
+                $result = ResultExerciseScore::where('result_id', $results[$i]->id)->count();
+                if($result != 0){
+                    array_push($count, $result);
+                    $sum = ResultExerciseScore::where('result_id', $results[$i]->id)->sum('obtain_marks');
+                    $course = Course::query()
+                            ->whereRelation(
+                                'enrollments',
+                                fn(Builder $builder) => $builder->whereRelation(
+                                    'studentAssignments',
+                                    fn(Builder $builder) => $builder->whereRelation(
+                                        'results',
+                                        fn(Builder $builder) => $builder->where(
+                                            'assignment_id',
+                                            $results[$i]->assignment_id
+                                        )
+                                    )
+                                )
+                            )
+                            ->first();
+                    $batch = CourseBatch::query()
+                        ->whereRelation(
+                            'enrollments',
+                            fn(Builder $builder) => $builder->whereRelation(
+                                'studentAssignments',
+                                fn(Builder $builder) => $builder->whereRelation(
+                                    'results',
+                                    fn(Builder $builder) => $builder->where(
+                                        'assignment_id',
+                                        $results[$i]->assignment_id
+                                    )
+                                )
+                            )
+                        )
+                        ->first();
+                    $student = Student::query()
+                        ->whereRelation(
+                            'enrollments',
+                            fn(Builder $builder) => $builder->whereRelation(
+                                'studentAssignments',
+                                fn(Builder $builder) => $builder->whereRelation(
+                                    'results',
+                                    fn(Builder $builder) => $builder->where(
+                                        'assignment_id',
+                                        $results[$i]->assignment_id
+                                    )
+                                )
+                            )
+                        )
+                        ->first();
+
+                    $details = [
+                        'cnt' => $result,
+                        'sum' => $sum,
+                        'course_name' => $course->course_name,
+                        'batch_name' => $batch->batch_date,
+                        'fullname' => $student->full_name,
+                        'status' => 'A' // static, have to change after discussion
+                    ];
+
+                    $list_data = [
+                        'cnt' => $result,
+                        'details' => [$details]
+                    ];
+
+
+                    if(count($list)>0){
+                        foreach($list as $index => $data){
+                            if(array_key_exists('cnt', $data) && $data['cnt'] === $list_data['cnt']){
+                                $list[$index] = [
+                                    'cnt'  => $data['cnt'], 
+                                    'details' => [
+                                        $data['details'][0], 
+                                        $list_data['details'][0] 
+                                    ]
+                                ];
+                                // dump('Found');
+                                break;
+                            } else{
+                                array_push($list, $list_data);
+                            }
+                        }
+                    } else{
+                        array_push($list, $list_data);
+                    }
+                }
+                
+                
+            }
+
+            $res = [
+                'status' => 1,
+                'data' => collect($list)->sortByDesc('details.sum')->unique('cnt')->values()->all(),
+                'error' => null
+            ];
+            $res = [
+                'status' => 'success',
+                'data' => [[
+                    'rank' => 1,
+                    'submission' => 11,
+                    'students' => [[
+                        'name' => 'sn das'
+                    ]]
+                ]],
+                'meta' => [
+                    'course' => 'M&A Course',
+                    'batch' => 'DEC-01-2022'
+                ]
+            ];
+        }
+
+        if(count($results) <= 0){
+            $res = [
+                'status' => 1,
+                'data' => [],
+                'error'=> "Toppers Not Available" 
+            ];
+        }
+        return $res;
+    }
     
 
     public function topper_list(Course $course, CourseBatch $batch)
     {
-        // $course_topper = Enrollment::query()
-        //                 ->join('students','students.id','enrollments.student_id')
-        //                 ->join('courses','courses.id','enrollments.course_id')
-        //                 ->join('course_batches', 'enrollments.batch_id', 'course_batches.id')
-        //                 ->join('student_assignments','enrollments.id','student_assignments.enrollment_id')
-        //                 ->join('results','results.assignment_id','student_assignments.id')
-        //                 ->join('result_exercise_scores', 'result_exercise_scores.result_id', 'results.id')
-        //                 ->select('enrollments.id as enrollment_id', 'students.full_name as student_name', 'courses.course_name', 'course_batches.batch_date as batch_name', DB::raw('sum(result_exercise_scores.obtain_marks) as sum'), DB::raw('count(result_exercise_scores.obtain_marks) as cnt'), )
-        //                 ->groupBy('enrollments.id')
-        //                 ->where('enrollments.course_id', $enrollment->course_id)
-        //                 ->where('enrollments.batch_id', $enrollment->batch_id)
-        //                 ->get();
-        // return $course_topper;
         $results = $this->studentDashboardRepo->getTopperData(1,$course->id, $batch->id);
 
         if(count($results) > 0){
@@ -382,6 +535,41 @@ trait CourseAssignmentTrait
         if(count($data)<=0){
             $res = [
                 'status' => 1,
+                'data' => [],
+                'error'=> "result not found" ,
+            ];
+        }
+        return $res;
+    }
+
+    public function enrollment_result(Enrollment $enrollment)
+    {
+        $total_result_per_page = 20;
+        if(!is_null(request('page'))){
+            $count = (request('page') * $total_result_per_page) - $total_result_per_page;
+            $offset = $count;
+        } else{
+            $offset = 0;
+        }
+        $data = NewStudentResultResource::collection( 
+            $this->stdFrnEnrRepo->getEnrollmentResult($enrollment->id, $total_result_per_page, $offset)
+        );
+
+        $res = [
+            'status' => 'success',
+            'data' => $data,
+            'meta' => [
+                'total' => $this->stdFrnEnrRepo->getResultCount($enrollment->id),
+                'current' => request('page') ?? 1,
+                'perPage' => $total_result_per_page,
+                'course' => $this->stdFrnEnrRepo->get_course_related_to_enrollment($enrollment->id)?->course_name,
+                'batch' => $this->stdFrnEnrRepo->get_batch_related_to_enrollment($enrollment->id)?->batch_date
+            ]
+        ];
+
+        if(count($data)<=0){
+            $res = [
+                'status' => 'error',
                 'data' => [],
                 'error'=> "result not found" ,
             ];
