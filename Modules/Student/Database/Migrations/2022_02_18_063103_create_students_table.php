@@ -43,6 +43,7 @@ class CreateStudentsTable extends Migration
                 ->unique()
                 ->nullable();
             $table->timestamp('tmp_verification_token_expire_at')->nullable();
+            $table->string('verification_otp')->nullable();
             $table->timestamp('enrollment_form_filled_at')->nullable();
             $table->rememberToken();
             $table

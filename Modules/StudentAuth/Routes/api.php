@@ -1,7 +1,7 @@
 <?php
 
 use Modules\StudentAuth\Http\Controllers\NewPasswordController;
-use Modules\StudentAuth\Http\Controllers\PasswordResetLinkController;
+use Modules\StudentAuth\Http\Controllers\PasswordResetController;
 use Modules\StudentAuth\Http\Controllers\StudentAuthController;
 
 /*
@@ -18,29 +18,31 @@ use Modules\StudentAuth\Http\Controllers\StudentAuthController;
 Route::middleware(['json.response'])
     ->prefix('student/v1')
     ->group(function () {
-        // Route::post('/student/login', [StudentAuthenticationController::class, 'authenticate']);
-
         Route::middleware(['guest'])->group(function () {
             Route::post('/login/email-verification', [
                 StudentAuthController::class,
                 'emailVerification'
-            ])->middleware('guest');
+            ])->name('student.login.email.verification');
 
             Route::post('/login/password-verification', [
                 StudentAuthController::class,
                 'passwordVerification'
-            ])->middleware('guest');
+            ])->name('student.login.password.verification');
 
-            Route::post('/student/forgot-password', [
-                PasswordResetLinkController::class,
-                'store'
-            ])
-                ->middleware('guest')
-                ->name('password.student.email');
+            Route::post('/forgot-password/email-verification', [
+                PasswordResetController::class,
+                'emailVerification'
+            ])->name('student.forget-password.email.verification');
 
-            // Route::post('/student/reset-password', [NewPasswordController::class, 'store'])
-            //     ->middleware('guest')
-            //     ->name('password.student.update');
+            Route::post('/forgot-password/otp-verification', [
+                PasswordResetController::class,
+                'otpVerification'
+            ])->name('student.forget-password.otp.verification');
+
+            Route::post('/forgot-password/create-password', [
+                PasswordResetController::class,
+                'createPassword'
+            ])->name('student.forget-password.create-password');
         });
         Route::middleware(['auth:student'])->group(function () {
             Route::post('/student/logout', [
@@ -62,7 +64,10 @@ Route::middleware(['json.response'])
             ])
                 ->middleware(['throttle:6,1'])
                 ->name('student.update-password');
-            Route::post('/change-password', [NewPasswordController::class, 'change_password'])
+            Route::post('/change-password', [
+                NewPasswordController::class,
+                'change_password'
+            ])
                 ->middleware(['throttle:6,1'])
                 ->name('student.change-password');
         });

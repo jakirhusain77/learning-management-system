@@ -9,17 +9,17 @@ use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Modules\Auth\Http\Controllers\AuthController;
 use Modules\Student\Entities\Student;
-use Modules\StudentAuth\Http\Requests\LoginEmailVerificationRequest;
+use Modules\StudentAuth\Http\Requests\LoginAndPasswordForgetEmailVerificationRequest;
 use Modules\StudentAuth\Http\Requests\LoginPasswordVerificationRequest;
 
 class StudentAuthController extends Controller
 {
     /**
-     * @param LoginEmailVerificationRequest $request
+     * @param LoginAndPasswordForgetEmailVerificationRequest $request
      * @return JsonResponse
      */
     public function emailVerification(
-        LoginEmailVerificationRequest $request
+        LoginAndPasswordForgetEmailVerificationRequest $request
     ): JsonResponse {
         $student = Student::query()
             ->where('email', $request->input('email'))
