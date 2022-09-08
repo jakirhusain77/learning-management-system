@@ -112,3 +112,20 @@ Route::middleware(['auth:student', 'json.response'])
             'index'
         ])->name('notification.index');
     });
+
+Route::middleware(['auth:student', 'json.response'])
+    ->prefix('student/v1')
+    ->group(function () {
+        Route::get('/enrollments/faq/{enrollment}',[
+            StudentFrontendEnrollmentController::class,
+            'enrollment_faqs'
+        ])->name('enrollment_faqs');
+        Route::get('/enrollments/toppers/{enrollment}',[
+            StudentFrontendEnrollmentController::class,
+            'toppers_list'
+        ])->name('toppers_list');
+        Route::get('/enrollments/results/{enrollment}',[
+            StudentFrontendEnrollmentController::class,
+            'enrollment_result'
+        ])->name('enrollment_result');
+    });
