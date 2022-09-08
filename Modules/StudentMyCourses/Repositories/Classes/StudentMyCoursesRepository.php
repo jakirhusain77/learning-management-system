@@ -238,20 +238,20 @@ class StudentMyCoursesRepository extends BaseRepository implements
                     ->whereRelation(
                         'enrollment',
                         'enrollment_code',
-                        'like',
+                        'LIKE',
                         '%' . request('search') . '%'
                     )
                     ->orWhereRelation(
                         'assignment',
                         'assignment_code',
-                        'like',
+                        'LIKE',
                         '%' . request('search') . '%'
                     )
                     ->orWhereHas('enrollment', function($query){
                         $query->whereRelation(
                             'course',
                             'course_name',
-                            'like',
+                            'LIKE',
                             '%' . request('search') . '%'
                         );
                     })
@@ -259,7 +259,7 @@ class StudentMyCoursesRepository extends BaseRepository implements
                         $query->whereRelation(
                             'topic',
                             'title',
-                            'like',
+                            'LIKE',
                             '%' . request('search') . '%'
                         );
                     })
@@ -347,20 +347,20 @@ class StudentMyCoursesRepository extends BaseRepository implements
                     ->whereRelation(
                         'enrollment',
                         'enrollment_code',
-                        'like',
+                        'LIKE',
                         '%' . request('search') . '%'
                     )
                     ->orWhereRelation(
                         'assignment',
                         'assignment_code',
-                        'like',
+                        'LIKE',
                         '%' . request('search') . '%'
                     )
                     ->orWhereHas('enrollment', function($query){
                         $query->whereRelation(
                             'course',
                             'course_name',
-                            'like',
+                            'LIKE',
                             '%' . request('search') . '%'
                         );
                     })
@@ -368,7 +368,7 @@ class StudentMyCoursesRepository extends BaseRepository implements
                         $query->whereRelation(
                             'topic',
                             'title',
-                            'like',
+                            'LIKE',
                             '%' . request('search') . '%'
                         );
                     })
