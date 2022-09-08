@@ -341,6 +341,38 @@ class StudentMyCoursesRepository extends BaseRepository implements
         $count = 15
     ): mixed {
         return $this->studentAssignmentModel::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder
+                    ->whereRelation(
+                        'enrollment',
+                        'enrollment_code',
+                        'like',
+                        '%' . request('search') . '%'
+                    )
+                    ->orWhereRelation(
+                        'assignment',
+                        'assignment_code',
+                        'like',
+                        '%' . request('search') . '%'
+                    )
+                    ->orWhereHas('enrollment', function($query){
+                        $query->whereRelation(
+                            'course',
+                            'course_name',
+                            'like',
+                            '%' . request('search') . '%'
+                        );
+                    })
+                    ->orWhereHas('assignment', function($query){
+                        $query->whereRelation(
+                            'topic',
+                            'title',
+                            'like',
+                            '%' . request('search') . '%'
+                        );
+                    })
+            )
             ->whereRelation(
                 'enrollment',
                 fn (Builder $builder) => $builder->where(
