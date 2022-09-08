@@ -25,11 +25,6 @@ class NewAssignmentDetailsResource extends JsonResource
     public function toArray($request)
     {
         return [
-            $this->merge(
-                Arr::only(parent::toArray($request), [
-                    'created_at'
-                ])
-            ),
             'assignmentId' => $this->assignment_id,
             'assignmentCode' => $this->assignment->assignment_code,
             'SubmissionLastDate' => $this->submission_last_date,
