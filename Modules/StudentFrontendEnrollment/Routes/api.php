@@ -12,10 +12,20 @@ use Modules\StudentFrontendEnrollment\Http\Controllers\TaskController;
 Route::middleware(['auth:student', 'json.response'])
     ->prefix('student/v1')
     ->group(function () {
-        Route::get('/enrollments/packages', [
+        Route::get('/package', [
             StudentFrontendEnrollmentController::class,
             'enrollmentPackageNames'
-        ])->name('student.enrollment.packages.name');
+        ])->name('student.enrollment.package.name');
+
+        Route::get('/package/{package:id}/enrollments', [
+            StudentFrontendEnrollmentController::class,
+            'packageEnrollments'
+        ])->name('student.enrollment.package.name');
+
+        Route::get('/bootcamp', [
+            StudentFrontendEnrollmentController::class,
+            'enrollmentBootcampNames'
+        ])->name('student.enrollment.bootcamp.name');
 
         Route::get('/course-faqs-student/{course_id}', [
             StudentFrontendEnrollmentController::class,
