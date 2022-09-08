@@ -542,7 +542,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PackageData'                                          
-  '/package-enrollments/{packageId}':
+  '/package/{packageId}/enrollments':
     get:
       tags:
         - Enrollments
@@ -609,7 +609,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BootcampData'              
-  '/enrollments/bootcamp-enrollments/{bootcampId}':
+  '/bootcamp/{bootcampId}/enrollments':
     get:
       tags:
         - Enrollments
@@ -3543,10 +3543,10 @@ components:
               type: array
               items:
                 $ref: '#/components/schemas/OldPlagResponse'  
-            resultScore:
-              type: array
-              items:
-                $ref: '#/components/schemas/resultScoreResponse' 
+        resultScore:
+          type: array
+          items:
+            $ref: '#/components/schemas/resultScoreResponse' 
     ResultData:
       type: object
       properties:
