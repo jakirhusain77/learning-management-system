@@ -108,6 +108,29 @@ class StudentMyCoursesRepository extends BaseRepository implements
         $count = 15
     ): mixed {
         return $this->enrollmentModel::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function($query){
+                    $query
+                        ->where(
+                            'enrollment_code',
+                            'like',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'course',
+                            'course_name',
+                            'like',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'batch',
+                            'batch_date',
+                            'like',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
             ->where('student_id', $student_id)
             ->where('status', Enrollment::ACTIVE)
             ->whereNull('package_id')
