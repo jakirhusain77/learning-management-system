@@ -29,6 +29,7 @@ class UserFactory extends Factory
                 'num_code' => 356,
                 'phone_code' => 91
             ]),
+            'forum_text' => null,
             'phone' => $this->faker->phoneNumber(),
             'status' => $this->faker->numberBetween(0, 2),
             'email' => $this->faker->unique()->safeEmail(),
