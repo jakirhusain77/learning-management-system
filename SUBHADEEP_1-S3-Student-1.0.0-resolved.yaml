@@ -249,7 +249,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/NotificationSuccess'
-  '/notification/details/{notificationId}':
+  '/notification/{notificationId}/details':
     get:
       tags:
         - Notification
@@ -272,7 +272,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/NotificationDetailsSuccess'              
-  '/notification/comments/{notificationId}':
+  '/notification/{notificationId}/comments':
     get:
       tags:
         - Notification
@@ -295,7 +295,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/NotificationComments' 
-  '/notification/comment/{notificationId}':
+  '/notification/{notificationId}/comment':
     post:
       tags:
         - Notification
@@ -488,7 +488,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AddressSubmitErrorResponse'
-  '/Enrollments/course':
+  '/course':
     get:
       tags:
         - Enrollments
@@ -514,8 +514,8 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CourseData'                            
-  '/Enrollments/package':
+                $ref: '#/components/schemas/CourseData'                         
+  '/package':
     get:
       tags:
         - Enrollments
@@ -542,7 +542,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PackageData'                                          
-  '/Enrollments/package-enrollments/{packageId}':
+  '/package-enrollments/{packageId}':
     get:
       tags:
         - Enrollments
@@ -582,7 +582,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/PackageEnrollmentData'                 
-  '/Enrollments/bootcamp':
+  '/bootcamp':
     get:
       tags:
         - Enrollments
@@ -609,7 +609,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BootcampData'              
-  '/Enrollments/bootcamp-enrollments/{bootcampId}':
+  '/enrollments/bootcamp-enrollments/{bootcampId}':
     get:
       tags:
         - Enrollments
@@ -641,7 +641,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BootcampEnrollmentData'                                                        
-  '/Enrollments/assignments/{enrollmentId}':
+  '/enrollments/{enrollmentId}/assignments':
     get:
       tags:
         - Enrollments
@@ -681,7 +681,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AssignmentData'              
-  '/Enrollments/results/{enrollmentId}':
+  '/enrollments/{enrollmentId}/results':
     get:
       tags:
         - Enrollments
@@ -712,8 +712,8 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/ResultData'                            
-  '/Enrollments/toppers/{enrollmentId}':
+                $ref: '#/components/schemas/ResultData'                      
+  '/enrollments/{enrollmentId}/toppers':
     get:
       tags:
         - Enrollments
@@ -739,8 +739,8 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/TopperlistData'                        
-  '/Enrollments/faq/{enrollmentId}':
+                $ref: '#/components/schemas/TopperlistData'
+  '/enrollments/{enrollmentId}/faq':
     get:
       tags:
         - Enrollments
@@ -772,7 +772,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/FaqData'                       
-  '/Enrollments/task/{enrollmentId}':
+  '/enrollments/{enrollmentId}/task':
     get:
       tags:
         - Enrollments
@@ -799,7 +799,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TaskData'
-  '/Enrollments/calendy/{enrollmentId}':
+  '/enrollments/{enrollmentId}/calendy':
     get:
       tags:
         - Enrollments
@@ -822,7 +822,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CalendyData'  
-  '/Enrollments/progress-status/{enrollmentId}':
+  '/enrollments/{enrollmentId}/progress-status':
     get:
       tags:
         - Enrollments
@@ -845,7 +845,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ProgresStatus'              
-  '/Enrollments/submit-assignment/{assignmentId}':
+  '/enrollments/submit-assignment/{assignmentId}':
     post:
       tags:
         - Enrollments
@@ -887,7 +887,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AttachmentErrorResponse' 
-  '/Enrollments/rate-note/{nootId}':
+  '/enrollments/rate-note/{nootId}':
     post:
       tags:
         - Enrollments
@@ -931,7 +931,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/NoteRateErrorResponse' 
-  '/Enrollments/rate-evaluation-video/{resultId}':
+  '/enrollments/rate-evaluation-video/{resultId}':
     post:
       tags:
         - Enrollments
@@ -1305,7 +1305,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TaskData'                 
-  '/task/details/{taskId}':
+  '/task/{taskId}/details':
     get:
       tags:
         - Project Management
@@ -1328,7 +1328,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/TaskDetails'                       
-  '/task/comment/{taskId}':
+  '/task/{taskId}/comment':
     post:
       tags:
         - Project Management
@@ -1356,7 +1356,6 @@ paths:
                     example: abcd bcd
               required: 
                 - comment
-              
       responses:
         '200':
           description: success
@@ -1369,8 +1368,8 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/CommentChangeErrorResponse'               
-  '/task/attachment/{taskId}':
+                $ref: '#/components/schemas/CommentChangeErrorResponse'
+  '/task/{taskId}/attachment':
     post:
       tags:
         - Project Management
@@ -1398,7 +1397,6 @@ paths:
                     format: binary
               required: 
                 - attachment
-              
       responses:
         '200':
           description: success
@@ -1411,7 +1409,48 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/AttachmentErrorResponse'        
+                $ref: '#/components/schemas/AttachmentErrorResponse'
+  '/task/{taskId}/column-change':
+    patch:
+      tags:
+        - Project Management
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true  
+        - name: taskId
+          in: path
+          required: true
+          schema:
+            type: integer  
+      requestBody:
+        required: true
+        content:
+          formdata:
+            schema:
+              type: object
+              properties:
+                  columnId:
+                    type: integer
+                    example: 10
+              required: 
+                - columnId
+      responses:
+        '200':
+          description: success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ColumnChangeResponse'   
+        '422':
+          description: You don't have adequate permissions to access this resource
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ColumnChangeErrorResponse'
   '/default-course-project':
     get:
       tags:
@@ -1430,7 +1469,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CourseProjectFilter'                
-  '/Class':
+  '/class':
     get:
       tags:
         - Class
@@ -1470,7 +1509,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ClassData'                     
-  '/Class/details/{classId}':
+  '/class/{classId}/details':
     get:
       tags:
         - Class
@@ -1493,7 +1532,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ClassDetails'               
-  '/Class/schedule-date':
+  '/class/schedule-date':
     get:
       tags:
         - Class
@@ -1519,7 +1558,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ClassScheduleDateData'                           
-  '/Discussions':
+  '/discussions':
     get:
       tags:
         - Forum
@@ -1564,7 +1603,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DiscussionData'                  
-  '/Discussion/feature-discussion':
+  '/discussion/feature-discussion':
     get:
       tags:
         - Forum
@@ -1582,7 +1621,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/FeatureDiscussionData' 
-  '/Discussions/my-discussion':
+  '/discussions/my-discussion':
     get:
       tags:
         - Forum
@@ -1600,7 +1639,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/MyDiscussionData'              
-  '/Discussion/search':
+  '/discussion/search':
     get:
       tags:
         - Forum
@@ -1622,7 +1661,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DiscussionSearchData'
-  '/Discussion/details/{discussionId}':
+  '/discussion/{discussionId}/details':
     get:
       tags:
         - Forum
@@ -1645,7 +1684,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DiscussionDetailsData'
-  '/Discussion/remove-discussion/{discussionId}':
+  '/discussion/{discussionId}/remove-discussion':
     delete:
       tags:
         - Forum
@@ -1674,7 +1713,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DiscussionDeleteErrorResponse'              
-  '/Discussion/category':
+  '/discussion/category':
     get:
       tags:
         - Forum
@@ -1696,7 +1735,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DiscussionCategoryData'
-  '/Discussion/category-bread-cumbs':
+  '/category-bread-cumbs':
     get:
       tags:
         - Forum
@@ -1718,7 +1757,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CategoryBreadCumbsData'              
-  '/Discussion/recursive-category':
+  '/recursive-category':
     get:
       tags:
         - Forum
@@ -1740,7 +1779,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DiscussionRecursiveCategoryData'      
-  '/Discussion/tags':
+  '/discussion/tags':
     get:
       tags:
         - Forum
@@ -1762,7 +1801,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DiscussionTagData'              
-  '/Bookmark':
+  '/bookmark':
     get:
       tags:
         - Forum
@@ -1780,7 +1819,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BookmarkData'
-  '/Draft':
+  '/draft':
     get:
       tags:
         - Forum
@@ -1798,7 +1837,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DraftData' 
-  '/Activity':
+  '/activity':
     get:
       tags:
         - Forum
@@ -1816,7 +1855,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ActivityResponse'              
-  '/Draft/details/{draftId}':
+  '/draft/details/{draftId}':
     get:
       tags:
         - Forum
@@ -1839,7 +1878,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DraftDetailsData'              
-  '/Discussion':
+  '/discussion':
     post:
       tags:
         - Forum
@@ -1885,7 +1924,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DiscussionAddErrorResponse'
-  '/Discussion/{discussionId}':
+  '/discussion/{discussionId}':
     patch:
       tags:
         - Forum
@@ -1936,7 +1975,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DiscussionEditErrorResponse'
-  '/Discussion/bookmark/{discussionId}':
+  '/discussion/{discussionId}/bookmark':
     patch:
       tags:
         - Forum
@@ -1980,7 +2019,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/BookmarkErrorResponse'   
-  '/Discussion/comment/{discussionId}':
+  '/discussion/{discussionId}/comment':
     post:
       tags:
         - Forum
@@ -2024,7 +2063,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DiscussionCommentErrorResponse'
-  '/Discussion/draft-discussion':
+  '/draft-discussion':
     post:
       tags:
         - Forum
@@ -2070,7 +2109,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DiscussionDraftErrorResponse'
-  '/Discussion/draft-discussion/{draftId}':
+  '/draft-discussion/{draftId}':
     patch:
       tags:
         - Forum
@@ -2121,7 +2160,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DiscussionDraftErrorResponse'
-  '/Discussion/draft-comment/{discussionId}':
+  '/draft-comment/{discussionId}':
     post:
       tags:
         - Forum
@@ -2162,7 +2201,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CommentDraftErrorResponse'
-  '/Discussion/draft-comment/{draftId}':
+  '/draft-comment/{draftId}':
     patch:
       tags:
         - Forum
@@ -2203,7 +2242,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CommentDraftErrorResponse'                            
-  '/Discussion/remove-draft/{draftId}':
+  '/remove-draft/{draftId}':
     delete:
       tags:
         - Forum
@@ -2598,6 +2637,24 @@ components:
         message:
           type: string
           example: commenting unsuccessful! Please try again
+    ColumnChangeResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        message:
+          type: string
+          example: Column change successful
+    ColumnChangeErrorResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Column change unsuccessful! Please try again      
     AddressSubmitResponse:
       type: object
       properties:
@@ -3394,6 +3451,12 @@ components:
             batch:
               type: string
               example: DEC-01-2022  
+            package:
+              type: string
+              example: null
+            bootcamp:
+              type: string
+              example: null  
     AssignmentResponse:
       type: object
       properties:
@@ -3512,6 +3575,12 @@ components:
             batch:
               type: string
               example: DEC-01-2022 
+            package:
+              type: string
+              example: null
+            bootcamp:
+              type: string
+              example: null  
     TagResponse:
       type: object
       properties:
@@ -4219,6 +4288,12 @@ components:
             project:
               type: string
               example: cipp project
+            package:
+              type: string
+              example: null
+            bootcamp:
+              type: string
+              example: null  
     TaskDetails:
       type: object
       properties:
@@ -4439,6 +4514,12 @@ components:
             batch:
               type: string
               example: DEC-01-2022
+            package:
+              type: string
+              example: null
+            bootcamp:
+              type: string
+              example: null  
     Faq:
       type: object
       properties:
@@ -4677,6 +4758,12 @@ components:
             batch:
               type: string
               example: DEC-01-2022   
+            package:
+              type: string
+              example: null
+            bootcamp:
+              type: string
+              example: null  
     RankOrder:
       type: object
       properties:
