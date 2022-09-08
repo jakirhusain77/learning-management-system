@@ -32,16 +32,46 @@ class StandAloneEnrollmentResource extends JsonResource
             'course' => $this->getCourse($this->course),
             'batch' => $this->getBatch($this->batch),
             'courseComplition' => $this->getCourseComplition($this->id),
-            'exercise' => $this->getExercise()
+            'exercise' => [
+                'total' => $this->getTotalAssignment($this->id,'given_assignment'),
+                'written' => $this->getTotalAssignment($this->id,'total_submitted_writing_assignment') ."/". $this->getTotalAssignment($this->id,'total_writing_assignment'),
+                'subjective' => $this->getTotalAssignment($this->id,'total_submitted_weekly_assignment') ."/". $this->getTotalAssignment($this->id,'total_weekly_assignment'),
+            ]
         ];
     }
 
-    private function getExercise(){
-        return [
-            'total' => 10,
-            'written' => "5/5",
-            'subjective' => "5/5"
-        ];
+    private function getTotalAssignment($id,$var){
+        $data = app(StudentMyCoursesController::class)->exerciseCalculation($id);
+        
+        if($var == 'given_assignment'){
+            return $data['given_assignment'];
+        }
+
+        if($var == 'submit_assignment'){
+            return $data['submit_assignment'];
+        }
+
+        if($var == 'submit_percentage'){
+            return $data['submit_percentage'];
+        }
+
+        if($var == 'total_submitted_weekly_assignment'){
+            return $data['total_submitted_weekly_assignment'];
+        }
+
+        if($var == 'total_submitted_writing_assignment'){
+            return $data['total_submitted_writing_assignment'];
+        }
+
+        if($var == 'total_weekly_assignment'){
+            return $data['total_weekly_assignment'];
+        }
+
+        if($var == 'total_writing_assignment'){
+            return $data['total_writing_assignment'];
+        }
+
+
     }
 
     private function getCourseComplition($enrollment_id){

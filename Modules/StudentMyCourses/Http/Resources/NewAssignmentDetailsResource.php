@@ -38,13 +38,17 @@ class NewAssignmentDetailsResource extends JsonResource
             'questionLink' => $this->assignment->assignment_download_file,
             'numberOfExersise' => $this->number_of_exercises,
             'minimumWord' => $this->assignment->word_count,
-            'featureAssignmentLink' => 1,
+            'featureAssignmentLink' => null,
             'assignmentType' => ($this->assignment->assignment_type == 0) ? 'subjective' : 'written',
-            'assignmentStatus' => 1,
+            'assignmentStatus' => $this->checkTheStatus(
+                $this->status,
+                $this->submit_counter,
+                $this->submission_last_date
+            ),
             'topic' => $this->getTopic($this->assignment->topic),
             'noteDetails' => $this->getNoteDetails(),
             'tag' => $this->getTag($this->assignment->tags),
-            'resubmit' => $this->getReSubmit(),
+            'resubmit' => $this->getReSubmit($this->submit_counter),
             'plag' => $this->getPlag()
         ];
     }
@@ -66,11 +70,11 @@ class NewAssignmentDetailsResource extends JsonResource
         ];
     }
 
-    private function getReSubmit(){
+    private function getReSubmit($submit_counter){
         return [
-            'counter' => 1,
-            'reason' => 1,
-            'feedback' => 'hi'
+            'counter' => $submit_counter,
+            'reason' => 'no val',
+            'feedback' => 'no val'
         ];
     }
 
@@ -103,5 +107,29 @@ class NewAssignmentDetailsResource extends JsonResource
             'id' => $topic->id,
             'name' => $topic->title
         ];
+    }
+
+    /**
+     * @param $status
+     * @param $submitCounter
+     * @param $submission_last_date
+     * @return string
+     */
+    private function checkTheStatus(
+        $status,
+        $submitCounter,
+        $submission_last_date
+    ): string {
+        if ($status === StudentAssignment::STATUS_SUBMITTED) {
+            return 'Submitted';
+        }
+        if (
+            $submitCounter === 0 &&
+            now()->gt(Carbon::make($submission_last_date))
+        ) {
+            return 'Expired';
+        }
+
+        return 'Pending';
     }
 }
