@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Str;
+use Modules\Course\Entities\Course;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\ProjectManagement\Entities\Project;
@@ -31,41 +32,108 @@ class StudentTasksController extends Controller
         $this->enrollRepo = $enrollRepo;
     }
 
-    public function index()
+    public function index(Course $course, $projectId)
     {
-        $enrollments = Enrollment::query()
-            ->where('student_id', auth()->user()->id)
-            ->get(['course_id', 'batch_id'])
-            ->toArray();
-        $data = [];
-        foreach ($enrollments as $key => $enrollment) {
-            $project = Project::where('course_id', $enrollment['course_id'])
-                ->where('batch_id', $enrollment['batch_id'])
-                ->first();
-            if ($project) {
-                $data[$key]['tasks'] = $this->getAllTasks(
-                    $project->kan_project_id,
-                    'assignee:' . auth()->user()->kanboard_id
-                )->json();
+        $project = Project::query()
+            ->where('id', $projectId)
+            ->where('course_id', $course->id)
+            ->with(['batch'])
+            ->firstOrFail();
 
-                $data[$key]['columns'] = $this->getColumns(
-                    $project->kan_project_id,
-                    'assignee:' . auth()->user()->kanboard_id
-                )->json();
-
-                $data[$key]['projectDetails'] = [
-                    'name' => $project['name'],
-                    'kan_group_id' => $project['kan_group_id'],
-                    'kan_project_id' => $project['kan_project_id']
-                ];
+        if ($project) {
+            try {
+                $getAllTasksResponse = collect(
+                    $this->getAllTasks(
+                        $project->kan_project_id,
+                        'assignee:' . auth('student')->user()->kanboard_id
+                    )->json('result')
+                );
+            } catch (RequestException $e) {
+                return apiResponse(
+                    '',
+                    'kanboard getAllTasks api is not working',
+                    'error',
+                    500
+                );
             }
-        }
+            try {
+                $getColumnsResponse = collect(
+                    $this->getColumns($project->kan_project_id)->json('result')
+                );
+            } catch (RequestException $e) {
+                return apiResponse(
+                    '',
+                    'kanboard getColumns api is not working',
+                    'error',
+                    500
+                );
+            }
+            $tasks = collect();
+            $getColumnsResponse->map(function ($column) use (
+                $getAllTasksResponse,
+                $tasks
+            ) {
+                $filteredTasks = $getAllTasksResponse
+                    ->where('column_id', '=', $column['id'])
+                    ->values()
+                    ->all();
+                $tasks->push([
+                    $column['title'] => [
+                        'id' => $column['id'],
+                        'tasks' => $filteredTasks
+                    ]
+                ]);
+            });
 
-        return [
-            'data' => $data,
-            'status' => 1
-        ];
+            return response()->json([
+                'status' => 'success',
+                'data' => $tasks->all(),
+                'meta' => [
+                    'course' => $course->course_name,
+                    'batch' => $project->batch?->batch_date,
+                    'project' => $project->name,
+                    'package' => null,
+                    'bootcamp' => null
+                ]
+            ]);
+        }
     }
+
+    //    public function index()
+    //    {
+    //        $enrollments = Enrollment::query()
+    //            ->where('student_id', auth()->user()->id)
+    //            ->get(['course_id', 'batch_id'])
+    //            ->toArray();
+    //        $data = [];
+    //        foreach ($enrollments as $key => $enrollment) {
+    //            $project = Project::where('course_id', $enrollment['course_id'])
+    //                ->where('batch_id', $enrollment['batch_id'])
+    //                ->first();
+    //            if ($project) {
+    //                $data[$key]['tasks'] = $this->getAllTasks(
+    //                    $project->kan_project_id,
+    //                    'assignee:' . auth()->user()->kanboard_id
+    //                )->json();
+    //
+    //                $data[$key]['columns'] = $this->getColumns(
+    //                    $project->kan_project_id,
+    //                    'assignee:' . auth()->user()->kanboard_id
+    //                )->json();
+    //
+    //                $data[$key]['projectDetails'] = [
+    //                    'name' => $project['name'],
+    //                    'kan_group_id' => $project['kan_group_id'],
+    //                    'kan_project_id' => $project['kan_project_id']
+    //                ];
+    //            }
+    //        }
+    //
+    //        return [
+    //            'data' => $data,
+    //            'status' => 1
+    //        ];
+    //    }
 
     /**
      * @param Project $project
@@ -104,8 +172,8 @@ class StudentTasksController extends Controller
      * @return mixed
      * @throws RequestException
      */
-    public function moveTaskPosition(): mixed {
-
+    public function moveTaskPosition(): mixed
+    {
         $input = json_decode(file_get_contents('php://input'), true);
 
         $params = [
@@ -132,22 +200,19 @@ class StudentTasksController extends Controller
         ];
     }
 
-
     /**
      * @param $taskId
      * @return mixed
      * @throws RequestException
      */
-    public function getAllComments($taskId): mixed 
-    {       
-
+    public function getAllComments($taskId): mixed
+    {
         $params = [
             'jsonrpc' => '2.0',
             'method' => 'getAllComments',
             'id' => time(),
             'params' => ['task_id' => $taskId]
         ];
-
 
         $comments = Http::withBasicAuth(
             env('KANBOARD_USERNAME'),
@@ -158,7 +223,6 @@ class StudentTasksController extends Controller
             'data' => json_decode($comments),
             'status' => 1
         ]);
-      
     }
 
     /**
@@ -202,27 +266,34 @@ class StudentTasksController extends Controller
         )->post('http://kanboard.lawsikho.in/jsonrpc.php', $params);
         // return json_decode($response)->result;
 
-        if($response['result']){
+        if ($response['result']) {
             // $getFile['result'] = json_decode($response)->result;
             $decoded_response = json_decode($response)->result;
             // return $decoded_response[0]->id;
-            foreach($decoded_response as $key => $value){
-                $count = StudentTaskFileMapping::where('student_id', auth('student')->user()->id)->where('file_name', $value->name)->count();
+            foreach ($decoded_response as $key => $value) {
+                $count = StudentTaskFileMapping::where(
+                    'student_id',
+                    auth('student')->user()->id
+                )
+                    ->where('file_name', $value->name)
+                    ->count();
                 if ($count > 0) {
-                    $decoded_response[$key]->studentFile = true;                   
+                    $decoded_response[$key]->studentFile = true;
                 } else {
                     $decoded_response[$key]->studentFile = false;
                 }
-                $decoded_response[$key]->downloadLink = Storage::path('uploads/tasks/'.$decoded_response[$key]->name);
+                $decoded_response[$key]->downloadLink = Storage::path(
+                    'uploads/tasks/' . $decoded_response[$key]->name
+                );
                 $getFile['result'] = $decoded_response;
             }
-        } else{
-            $getFile['result'] = Null;
+        } else {
+            $getFile['result'] = null;
         }
 
         $res = [
-            "status" => 1,
-            "data" => $getFile['result']
+            'status' => 1,
+            'data' => $getFile['result']
         ];
 
         // $db_response = StudentTaskFileMapping::where('student_id', auth('student')->user()->id)->get();
@@ -244,7 +315,7 @@ class StudentTasksController extends Controller
         ]);
 
         $studentFileName = Str::random(8) . '_' . $_FILES['uploadfile']['name'];
-    
+
         $response = $this->createTaskFile(
             $request['projectId'],
             $task_id,
@@ -252,15 +323,15 @@ class StudentTasksController extends Controller
             base64_encode(file_get_contents($_FILES['uploadfile']['tmp_name']))
         );
 
-        if($response){
-            if($_FILES['uploadfile']['name'] != ''){
+        if ($response) {
+            if ($_FILES['uploadfile']['name'] != '') {
                 $file = $request->file('uploadfile');
                 $fileName = $studentFileName;
                 $type = $file->getClientMimeType();
                 $size = $file->getSize();
-    
+
                 $file->storeAs('uploads/tasks/', $fileName, 'public');
-    
+
                 // $data['client_name'] = $file->getClientOriginalName();
                 // $data['file_ext'] = $file->getClientOriginalExtension();
                 // $data['file_name'] = $fileName;
@@ -271,10 +342,12 @@ class StudentTasksController extends Controller
                 //     'storage/uploads/tasks/' . $fileName
                 // );
                 // $data['orig_name'] = $file->getClientOriginalName();
-    
+
                 // $data['raw_name'] = $fileName;
                 $student_task_file_mapping = new StudentTaskFileMapping();
-                $student_task_file_mapping->student_id = auth('student')->user()->id;
+                $student_task_file_mapping->student_id = auth(
+                    'student'
+                )->user()->id;
                 $student_task_file_mapping->file_name = asset(
                     'storage/uploads/tasks/' . $fileName
                 );
