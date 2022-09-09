@@ -27,6 +27,14 @@ Route::middleware(['auth:student', 'json.response'])
             'enrollmentBootcampNames'
         ])->name('student.enrollment.bootcamp.name');
 
+        Route::get('/enrollments/{Id}/task', [
+            StudentFrontendEnrollmentController::class,
+            'enrollmentTasks'
+        ])->name('student.enrollment.tasks.index');
+
+        /**
+         * previous routes
+         */
         Route::get('/course-faqs-student/{course_id}', [
             StudentFrontendEnrollmentController::class,
             'course_faqs'
@@ -129,15 +137,15 @@ Route::middleware(['auth:student', 'json.response'])
 Route::middleware(['auth:student', 'json.response'])
     ->prefix('student/v1')
     ->group(function () {
-        Route::get('/enrollments/faq/{enrollment}',[
+        Route::get('/enrollments/faq/{enrollment}', [
             StudentFrontendEnrollmentController::class,
             'enrollment_faqs'
         ])->name('enrollment_faqs');
-        Route::get('/enrollments/toppers/{enrollment}',[
+        Route::get('/enrollments/toppers/{enrollment}', [
             StudentFrontendEnrollmentController::class,
             'toppers_list'
         ])->name('toppers_list');
-        Route::get('/enrollments/results/{enrollment}',[
+        Route::get('/enrollments/results/{enrollment}', [
             StudentFrontendEnrollmentController::class,
             'enrollment_result'
         ])->name('enrollment_result');

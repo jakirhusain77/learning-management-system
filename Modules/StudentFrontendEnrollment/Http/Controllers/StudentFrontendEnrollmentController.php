@@ -4,11 +4,15 @@ namespace Modules\StudentFrontendEnrollment\Http\Controllers;
 
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Package\Entities\Package;
+use Modules\ProjectManagement\Entities\Project;
+use Modules\ProjectManagement\Http\Traits\kanboardTrait;
+use Modules\ProjectManagement\Http\Traits\ProjectTaskTrait;
 use Modules\StudentFrontendEnrollment\Http\Resources\EnrollmentBootcampResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\EnrollmentPackagesResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\PackageEnrollmentsResource;
@@ -17,6 +21,7 @@ use Modules\StudentFrontendEnrollment\Http\Traits\CourseAssignmentTrait;
 class StudentFrontendEnrollmentController extends Controller
 {
     use CourseAssignmentTrait;
+    use kanboardTrait, ProjectTaskTrait;
 
     /**
      * @return JsonResponse
@@ -184,5 +189,77 @@ class StudentFrontendEnrollmentController extends Controller
                 'perPage' => $rows
             ]
         ]);
+    }
+
+    public function enrollmentTasks(int $enrollmentId)
+    {
+        $enrollment = auth('student')
+            ->user()
+            ?->enrollments()
+            ->where('id', $enrollmentId)
+            ->firstOrFail();
+
+        $project = Project::query()
+            ->where('course_id', $enrollment['course_id'])
+            ->where('batch_id', $enrollment['batch_id'])
+            ->firstOrFail();
+
+        if ($project) {
+            try {
+                $getAllTasksResponse = collect(
+                    $this->getAllTasks(
+                        $project->kan_project_id,
+                        'assignee:' . auth('student')->user()->kanboard_id
+                    )->json('result')
+                );
+            } catch (RequestException $e) {
+                return apiResponse(
+                    '',
+                    'kanboard getAllTasks api is not working',
+                    'error',
+                    500
+                );
+            }
+            try {
+                $getColumnsResponse = collect(
+                    $this->getColumns($project->kan_project_id)->json('result')
+                );
+            } catch (RequestException $e) {
+                return apiResponse(
+                    '',
+                    'kanboard getColumns api is not working',
+                    'error',
+                    500
+                );
+            }
+            $tasks = collect();
+            $getColumnsResponse->map(function ($column) use (
+                $getAllTasksResponse,
+                $tasks
+            ) {
+                $filteredTasks = $getAllTasksResponse
+                    ->where('column_id', '=', $column['id'])
+                    ->values()
+                    ->all();
+                $tasks->push([
+                    $column['title'] => [
+                        'id' => $column['id'],
+                        'tasks' => $filteredTasks
+                    ]
+                ]);
+            });
+
+            return response()->json([
+                'status' => 'success',
+                'data' => $tasks->all(),
+                'meta' => [
+                    'course' => $enrollment->course->course_name,
+                    'batch' => $enrollment->batch->batch_date,
+                    'package' => $enrollment->package->name,
+                    'project' => $project->name,
+                    'bootcamp' => $enrollment->bootcamp_name
+                ]
+            ]);
+        }
     }
 }
