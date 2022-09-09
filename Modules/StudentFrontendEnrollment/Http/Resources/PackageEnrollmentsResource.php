@@ -2,15 +2,23 @@
 
 namespace Modules\StudentFrontendEnrollment\Http\Resources;
 
+use Illuminate\Contracts\Support\Arrayable;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use JsonSerializable;
+use Modules\CourseCompletionMaster\Http\Controllers\CourseCompletionMasterController;
+use Modules\CourseCompletionMaster\Http\Traits\CourseCompletionMasterHelpers;
+use Modules\Enrollment\Entities\Enrollment;
 
 class PackageEnrollmentsResource extends JsonResource
 {
+    use CourseCompletionMasterHelpers;
+
     /**
      * Transform the resource into an array.
      *
-     * @param \Illuminate\Http\Request $request
-     * @return array|\Illuminate\Contracts\Support\Arrayable|\JsonSerializable
+     * @param Request $request
+     * @return array|Arrayable|JsonSerializable
      */
     public function toArray($request)
     {
@@ -26,19 +34,34 @@ class PackageEnrollmentsResource extends JsonResource
                 'batchId' => $this->batch?->id,
                 'batchName' => $this->batch?->batch_date
             ],
-            'courseCompletion' => [
-                'progressPercentage' => 40,
-                'complete' => 'Y',
-                'completeAt' => '10-10-2022 19:18',
-                'certificateFile' =>
-                    'https://assignment-portal-api-staging.lawsikho.in/asset/certificateFile.pdf',
-                'requestForCertificate' => 'Y',
-                'mcqValid' => 'Y'
-            ],
+            'courseCompletion' => $this->when($request->batchAccess === 'Y', [
+                'progressPercentage' => $this->current_percent,
+                'complete' => ($this->completed = Enrollment::COMPLETED
+                    ? 'Y'
+                    : 'N'),
+                'completeAt' => $this->completed_at,
+                'certificateFile' => $this->certificate_file,
+                'requestForCertificate' => ($this->request_for_certificate = 1
+                    ? 'Y'
+                    : 'N'),
+                'mcqValid' => $this->mcqValid($this->passing_criteria) ?? 'N'
+            ]),
             'exercise' => [
-                'total' => $this->total_exercises,
-                'written' => '5/5',
-                'subjective' => '5/5'
+                'total' => $this->total_exercises ?? 0,
+                'written' =>
+                    $this->written_assignments_exercise_count .
+                    '/' .
+                    $this->totalWittenExercisesCompleted(
+                        $this->student_id,
+                        $this->id,
+                        $this->bootcamp_id
+                    ),
+                'subjective' =>
+                    $this->subjective_assignments_exercise_count .
+                    '/' .
+                    app(
+                        CourseCompletionMasterController::class
+                    )->getSubjectiDoneByStudent($this->student->id, $this->id)
             ]
         ];
     }
