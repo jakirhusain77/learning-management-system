@@ -253,10 +253,10 @@ class StudentFrontendEnrollmentController extends Controller
                 'status' => 'success',
                 'data' => $tasks->all(),
                 'meta' => [
-                    'course' => $enrollment->course->course_name,
-                    'batch' => $enrollment->batch->batch_date,
-                    'package' => $enrollment->package->name,
-                    'project' => $project->name,
+                    'course' => $enrollment->course?->course_name,
+                    'batch' => $enrollment->batch?->batch_date,
+                    'package' => $enrollment->package?->name,
+                    'project' => $project?->name,
                     'bootcamp' => $enrollment->bootcamp_name
                 ]
             ]);
