@@ -272,7 +272,11 @@ class StudentFrontendEnrollmentController extends Controller
                 $getAllTasksResponse = collect(
                     $this->getAllTasks(
                         $project->kan_project_id,
-                        'assignee:' . auth('student')->user()->kanboard_id
+                        'assignee:' .
+                            auth('student')->user()->kanboard_id .
+                            ' ' .
+                            request('search') ??
+                            ''
                     )->json('result')
                 );
             } catch (RequestException $e) {
