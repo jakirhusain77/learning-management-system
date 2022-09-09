@@ -13,6 +13,14 @@ Route::middleware(['auth:student', 'json.response'])
             ->where('course', '[0-9]+')
             ->where('package', '[0-9]+');
 
+        Route::get('/default-course-project', [
+            StudentTasksController::class,
+            'defaultCourseProject'
+        ])
+            ->name('student.tasks.index')
+            ->where('course', '[0-9]+')
+            ->where('package', '[0-9]+');
+
         /**
          * previous routes
          */

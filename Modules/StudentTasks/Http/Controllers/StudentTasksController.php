@@ -32,6 +32,11 @@ class StudentTasksController extends Controller
         $this->enrollRepo = $enrollRepo;
     }
 
+    /**
+     * @param Course $course
+     * @param $projectId
+     * @return JsonResponse|void
+     */
     public function index(Course $course, $projectId)
     {
         $project = Project::query()
@@ -99,6 +104,37 @@ class StudentTasksController extends Controller
         }
     }
 
+    /**
+     * @return JsonResponse
+     */
+    public function defaultCourseProject(): JsonResponse
+    {
+        $enrollments = auth('student')
+            ->user()
+            ?->enrollments()
+            ->get(['id', 'course_id', 'batch_id']);
+
+        $project = Project::query()
+            ->whereIn(
+                'course_id',
+                $enrollments->unique('course_id')->pluck('course_id')
+            )
+            ->whereIn('batch_id', $enrollments->pluck('batch_id'))
+            ->with(['course'])
+            ->orderByDesc('id')
+            ->firstOrFail();
+
+        return response()->json([
+            'status' => 'success',
+            'data' => [
+                'courseId' => $project->course->id,
+                'courseName' => $project->course->course_name,
+                'projectId' => $project->id,
+                'projectName' => $project->name
+            ]
+        ]);
+    }
+
     //    public function index()
     //    {
     //        $enrollments = Enrollment::query()
@@ -162,10 +198,7 @@ class StudentTasksController extends Controller
 
         $task = Arr::add($response, 'comments', $comments);
         $task = Arr::add($task, 'attachments', $attachments);
-        return [
-            'data' => $task,
-            'status' => 1
-        ];
+        return ['data' => $task, 'status' => 1];
     }
 
     /**
@@ -194,10 +227,7 @@ class StudentTasksController extends Controller
             env('KANBOARD_SECRET')
         )->post('http://kanboard.lawsikho.in/jsonrpc.php', $params);
 
-        return [
-            'data' => json_decode($response),
-            'status' => 1
-        ];
+        return ['data' => json_decode($response), 'status' => 1];
     }
 
     /**
@@ -219,10 +249,7 @@ class StudentTasksController extends Controller
             env('KANBOARD_SECRET')
         )->post('http://kanboard.lawsikho.in/jsonrpc.php', $params);
 
-        return json_encode([
-            'data' => json_decode($comments),
-            'status' => 1
-        ]);
+        return json_encode(['data' => json_decode($comments), 'status' => 1]);
     }
 
     /**
@@ -239,10 +266,7 @@ class StudentTasksController extends Controller
             $input['content']
         );
 
-        return json_encode([
-            'data' => json_decode($response),
-            'status' => 1
-        ]);
+        return json_encode(['data' => json_decode($response), 'status' => 1]);
     }
 
     /**
@@ -291,10 +315,7 @@ class StudentTasksController extends Controller
             $getFile['result'] = null;
         }
 
-        $res = [
-            'status' => 1,
-            'data' => $getFile['result']
-        ];
+        $res = ['status' => 1, 'data' => $getFile['result']];
 
         // $db_response = StudentTaskFileMapping::where('student_id', auth('student')->user()->id)->get();
         // return $db_response;
