@@ -132,7 +132,8 @@ class StudentFrontendEnrollmentController extends Controller
             'meta' => [
                 'total' => $query->count(),
                 'current' => request('page') ?? 1,
-                'perPage' => $rows
+                'perPage' => $rows,
+                'packageName' => $package->name
             ]
         ]);
     }

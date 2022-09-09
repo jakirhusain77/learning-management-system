@@ -2,9 +2,11 @@
 
 namespace Modules\StudentFrontendEnrollment\Http\Resources;
 
+use Illuminate\Contracts\Support\Arrayable;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use JsonSerializable;
 use Modules\CourseCompletionMaster\Http\Controllers\CourseCompletionMasterController;
-use Modules\CourseCompletionMaster\Http\Resources\CourseCompletionMasterResource;
 use Modules\CourseCompletionMaster\Http\Traits\CourseCompletionMasterHelpers;
 use Modules\Enrollment\Entities\Enrollment;
 
@@ -15,8 +17,8 @@ class PackageEnrollmentsResource extends JsonResource
     /**
      * Transform the resource into an array.
      *
-     * @param \Illuminate\Http\Request $request
-     * @return array|\Illuminate\Contracts\Support\Arrayable|\JsonSerializable
+     * @param Request $request
+     * @return array|Arrayable|JsonSerializable
      */
     public function toArray($request)
     {
