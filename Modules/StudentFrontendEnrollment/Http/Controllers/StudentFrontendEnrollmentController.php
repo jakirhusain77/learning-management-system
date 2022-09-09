@@ -91,6 +91,10 @@ class StudentFrontendEnrollmentController extends Controller
             ->where('type', '=', Enrollment::PACKAGE_ENROLLMENT)
             ->where('package_id', '=', $package->id)
             ->with(['course', 'batch'])
+            ->withSum(
+                'studentAssignments as total_exercises',
+                'number_of_exercises'
+            )
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function (
