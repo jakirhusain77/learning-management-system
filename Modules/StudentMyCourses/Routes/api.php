@@ -3,8 +3,16 @@
 use Modules\StudentMyCourses\Http\Controllers\StudentMyCoursesController;
 
 Route::middleware(['auth:student', 'json.response'])
-    ->prefix('v1')
+    ->prefix('student/v1')
     ->group(function () {
+        Route::get('/filter/course', [
+            StudentMyCoursesController::class,
+            'courseListForFilter'
+        ])->name('student.course.filter');
+
+        /**
+         * previous routes
+         */
 
         Route::get('/student-my-courses/get-course-by-id/{enrollment}', [
             StudentMyCoursesController::class,
@@ -30,7 +38,7 @@ Route::middleware(['auth:student', 'json.response'])
             StudentMyCoursesController::class,
             'getCourseCriteria'
         ])->name('student-my-courses.get-course-criteria');
-       
+
         Route::get('/student-my-courses/get-all-enrollments', [
             StudentMyCoursesController::class,
             'getAllEnrollments'
@@ -61,16 +69,16 @@ Route::middleware(['auth:student', 'json.response'])
             'getResultPreview'
         ])->name('student-my-courses.get-result-preview');
 
-        Route::post('/student-my-courses/submit-assignment/{studentAssignment}', [
-            StudentMyCoursesController::class,
-            'submitAssignment'
-        ])->name('student-my-courses.submit-assignment');
+        Route::post(
+            '/student-my-courses/submit-assignment/{studentAssignment}',
+            [StudentMyCoursesController::class, 'submitAssignment']
+        )->name('student-my-courses.submit-assignment');
 
         Route::post('/student-my-courses/add-video-rating', [
             StudentMyCoursesController::class,
             'addVideoRating'
         ])->name('student-my-courses.add-video-rating');
-        
+
         Route::post('/student-my-courses/add-result-video-rating', [
             StudentMyCoursesController::class,
             'addResultVideoRating'

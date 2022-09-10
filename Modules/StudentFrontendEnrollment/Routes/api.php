@@ -20,7 +20,12 @@ Route::middleware(['auth:student', 'json.response'])
         Route::get('/package/{package:id}/enrollments', [
             StudentFrontendEnrollmentController::class,
             'packageEnrollments'
-        ])->name('student.enrollment.package.name');
+        ])->name('student.package.enrollments');
+
+        Route::get('/bootcamp/{id}/enrollments', [
+            StudentFrontendEnrollmentController::class,
+            'bootcampEnrollments'
+        ])->name('student.bootcamp.enrollments');
 
         Route::get('/bootcamp', [
             StudentFrontendEnrollmentController::class,

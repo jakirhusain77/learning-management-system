@@ -3,14 +3,32 @@
 use Modules\StudentTasks\Http\Controllers\StudentTasksController;
 
 Route::middleware(['auth:student', 'json.response'])
-    ->prefix('v1')
+    ->prefix('student/v1')
     ->group(function () {
-        
+        Route::get('/task/{course}/{package}', [
+            StudentTasksController::class,
+            'index'
+        ])
+            ->name('student.tasks.index')
+            ->where('course', '[0-9]+')
+            ->where('package', '[0-9]+');
+
+        Route::get('/default-course-project', [
+            StudentTasksController::class,
+            'defaultCourseProject'
+        ])
+            ->name('student.tasks.index')
+            ->where('course', '[0-9]+')
+            ->where('package', '[0-9]+');
+
+        /**
+         * previous routes
+         */
         Route::post('/student/tasks/add-comment', [
             StudentTasksController::class,
             'addComment'
         ])->name('student.add-comment');
-        
+
         Route::post('/student/tasks/add-attachments/{task_id}', [
             StudentTasksController::class,
             'addAttachments'
@@ -35,7 +53,6 @@ Route::middleware(['auth:student', 'json.response'])
         //     StudentTasksController::class,
         //     'index'
         // ])->name('student.get-list');
-        
-        Route::apiResource('student/tasks', 'StudentTasksController');
 
+        Route::apiResource('student/tasks', 'StudentTasksController');
     });

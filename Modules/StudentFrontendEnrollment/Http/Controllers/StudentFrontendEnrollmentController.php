@@ -15,6 +15,7 @@ use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\ProjectManagement\Http\Traits\ProjectTaskTrait;
 use Modules\StudentFrontendEnrollment\Http\Resources\EnrollmentBootcampResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\EnrollmentPackagesResource;
+use Modules\StudentFrontendEnrollment\Http\Resources\BootcampEnrollmentsResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\PackageEnrollmentsResource;
 use Modules\StudentFrontendEnrollment\Http\Traits\CourseAssignmentTrait;
 
@@ -144,6 +145,68 @@ class StudentFrontendEnrollmentController extends Controller
     }
 
     /**
+     * @param int $bootcampId
+     * @return JsonResponse
+     */
+    public function bootcampEnrollments(int $bootcampId): JsonResponse
+    {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+
+        $query = auth('student')
+            ->user()
+            ?->enrollments()
+            ->where('type', '=', Enrollment::BOOTCAMP_ENROLLMENT)
+            ->where('bootcamp_id', '=', $bootcampId)
+            ->with(['course', 'batch'])
+            ->withSum(
+                'studentAssignments as total_exercises',
+                'number_of_exercises'
+            )
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function (
+                    Builder $query
+                ) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'enrollment_code',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'bootcamp_id',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'bootcamp_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            );
+
+        return response()->json([
+            'status' => 'success',
+            'data' => BootcampEnrollmentsResource::collection(
+                $query->paginate($rows)
+            )
+                ->response()
+                ->getData()->data,
+            'meta' => [
+                'total' => $query->count(),
+                'current' => request('page') ?? 1,
+                'perPage' => $rows,
+                'bootcampName' => $query->first()->bootcamp_name ?? null
+            ]
+        ]);
+    }
+
+    /**
      * @return JsonResponse
      */
     public function enrollmentBootcampNames(): JsonResponse
@@ -209,7 +272,11 @@ class StudentFrontendEnrollmentController extends Controller
                 $getAllTasksResponse = collect(
                     $this->getAllTasks(
                         $project->kan_project_id,
-                        'assignee:' . auth('student')->user()->kanboard_id
+                        'assignee:' .
+                            auth('student')->user()->kanboard_id .
+                            ' ' .
+                            request('search') ??
+                            ''
                     )->json('result')
                 );
             } catch (RequestException $e) {
