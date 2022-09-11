@@ -301,20 +301,20 @@ trait CourseAssignmentTrait
                 'data' => collect($list)->sortByDesc('details.sum')->unique('cnt')->values()->all(),
                 'error' => null
             ];
-            $res = [
-                'status' => 'success',
-                'data' => [[
-                    'rank' => 1,
-                    'submission' => 11,
-                    'students' => [[
-                        'name' => 'sn das'
-                    ]]
-                ]],
-                'meta' => [
-                    'course' => 'M&A Course',
-                    'batch' => 'DEC-01-2022'
-                ]
-            ];
+            // $res = [
+            //     'status' => 'success',
+            //     'data' => [[
+            //         'rank' => 1,
+            //         'submission' => 11,
+            //         'students' => [[
+            //             'name' => 'sn das'
+            //         ]]
+            //     ]],
+            //     'meta' => [
+            //         'course' => 'M&A Course',
+            //         'batch' => 'DEC-01-2022'
+            //     ]
+            // ];
         }
 
         if(count($results) <= 0){

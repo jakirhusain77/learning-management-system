@@ -152,6 +152,71 @@ class TaskController extends Controller
     }
 
     /**
+     * @param Project $project
+     * @param $taskId
+     * @return mixed
+     */
+    public function show_task(Project $project, $taskId): mixed
+    {
+        try {
+            $response = $this->getTask($taskId)->json('result');
+            if ($response['category_id'] > 0) {
+                $kdGetCatName = [
+                    'category_id' => $response['category_id']
+                ];
+                $getkdCatName = $this->getCategory($kdGetCatName);
+                $category_name = $getkdCatName['result']['name'];
+            } else {
+                $category_name = null;
+            }
+        } catch (RequestException $e) {
+            return [
+                "status" => 1,
+                "data" => [],
+                "error" => "kanboard getTask api is not working"
+            ];
+        }
+        try {
+            $comments = $this->getAllComments($taskId)->json('result');
+        } catch (RequestException $e) {
+            return [
+                "status" => 1,
+                "data" => [],
+                "error" => "kanboard getAllComments api is not working"
+            ];
+            
+        }
+
+        $params = [
+            'jsonrpc' => '2.0',
+            'method' => 'getAllTaskFiles',
+            'id' => time(),
+            'params' => ['task_id' => $taskId]
+        ];
+
+        $attachments = Http::withBasicAuth(
+            env('KANBOARD_USERNAME'),
+            env('KANBOARD_SECRET')
+        )->post('http://kanboard.lawsikho.in/jsonrpc.php', $params);
+
+        $attachments = json_decode($attachments)->result;
+
+        $task = Arr::add($response, 'category_name', $category_name);
+        $task = Arr::add($task, 'comments', $comments);
+        $task = Arr::add($task, 'attachments', $attachments);
+
+        return [
+            'data' => $task,
+            'status' => 'success',
+            'meta' => [
+                'course' => 'M&A Course',
+                'batch' => 'DEC-01-2022',
+                'project' => 'cipp project'
+            ]
+        ];
+    }
+
+    /**
      * @param UpdateProjectTaskRequest $request
      * @param Project $project
      * @param $taskId
