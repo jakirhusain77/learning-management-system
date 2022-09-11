@@ -12,6 +12,7 @@ use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
 use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Result\Entities\CourseFeaturedAssignmentMapping;
 use Modules\Result\Entities\Result;
+use Modules\Result\Entities\ResultExerciseScore;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\Topic\Entities\StudentAssignmentVideoMapping;
 use Modules\Topic\Entities\TopicDocDetail;
@@ -41,36 +42,68 @@ class NewAssignmentDetailsResource extends JsonResource
                 $this->submission_last_date
             ),
             'topic' => $this->getTopic($this->assignment->topic),
-            'noteDetails' => $this->getNoteDetails(),
+            'noteDetails' => $this->getNoteDetails(), // static value
             'tag' => $this->getTag($this->assignment->tags),
-            'resubmit' => $this->getReSubmit($this->submit_counter),
-            'plag' => $this->getPlag()
+            'resubmit' => $this->getReSubmit($this->id, $this->submit_counter),
+            'plag' => $this->getPlag($this->results),
+            'resultScore' => $this->getResultScore($this->results)
         ];
     }
 
-    private function getPlag(){
-        return [
-            'score' => 1,
-            'file' => 'hi',
-            'oldflag' => [[
-                'score' => 1,
-                'file' => 1
-            ]],
-            'resultScore' => [[
-                'id' => 1,
-                'serialNumber' => 1,
-                'obtainMarks' => 1,
-                'totalMarks' => 1
-            ]]
-        ];
+    private function getResultScore($results){
+        $final_score = [];
+        if(count($results) > 0){
+            $scores = ResultExerciseScore::where('result_id', $results[0]->id)->get();
+            if(count($scores) > 0){
+                foreach($scores as $value){
+                    array_push($final_score, [
+                        'id' => $value->id,
+                        'serialNumber' => $value->serial_number,
+                        'obtainMarks' => $value->obtain_marks,
+                        'totalMarks' => $value->full_marks
+                    ]);
+                }
+            }
+        }
+        return $final_score;
     }
 
-    private function getReSubmit($submit_counter){
-        return [
-            'counter' => $submit_counter,
-            'reason' => 'no val',
-            'feedback' => 'no val'
-        ];
+    private function getPlag($results){
+        if(count($results) > 0){
+            $old_val = array();
+            foreach($results as $value){
+                array_push($old_val, [
+                    'score' => $value->plagiarism_result,
+                    'file' => $value->plagiarism_result_file
+                ]);
+            }
+            return [
+                'score' => $results[0]->plagiarism_result,
+                'file' => $results[0]->plagiarism_result_file,
+                'oldflag' => $old_val
+            ];
+        }
+    }
+
+    private function getReSubmit($student_assignment_id, $submit_counter){
+        if(!is_null($student_assignment_id)){
+            $counter = Result::query()
+                    ->whereRelation(
+                        'student_assignment',
+                        'id',
+                        $student_assignment_id
+                    )
+                    ->where('latest', 1)
+                    ->latest()
+                    ->first();
+            if($counter){
+                return [
+                    'counter' => $submit_counter,
+                    'reason' => $counter->feedback_to_student,
+                    'feedback' => $counter->feedback_to_student
+                ];
+            }
+        }
     }
 
     private function getTag($tags){
