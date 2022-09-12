@@ -296,9 +296,16 @@ trait CourseAssignmentTrait
                 
             }
 
+            $data = collect($list)->sortByDesc('details.sum')->unique('cnt')->values()->all();
+            return $data;
+            $data = Arr::only($data, [
+                'sum',
+                'cnt'
+            ]);
+
             $res = [
-                'status' => 1,
-                'data' => collect($list)->sortByDesc('details.sum')->unique('cnt')->values()->all(),
+                'status' => 'success',
+                'data' => $data,
                 'error' => null
             ];
             // $res = [

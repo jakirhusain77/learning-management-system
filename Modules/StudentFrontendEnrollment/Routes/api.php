@@ -65,10 +65,6 @@ Route::middleware(['auth:student', 'json.response'])
             TaskController::class,
             'show'
         ])->name('student.projects.tasks.show');
-        Route::get('/task/{taskId}/details', [
-            TaskController::class,
-            'show_task'
-        ])->name('student.projects.tasks.show');
         Route::post('student/projects/{project}/tasks/{id}', [
             TaskController::class,
             'update'
@@ -158,4 +154,12 @@ Route::middleware(['auth:student', 'json.response'])
             StudentFrontendEnrollmentController::class,
             'enrollment_result'
         ])->name('enrollment_result');
+        Route::get('/task/{taskId}/details', [
+            TaskController::class,
+            'show_task'
+        ])->name('student.projects.tasks.show');
+        Route::get('filter/project/{course}', [
+            TaskController::class,
+            'getProjectByCourse'
+        ]);
     });
