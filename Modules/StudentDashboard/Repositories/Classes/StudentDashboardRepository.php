@@ -180,6 +180,48 @@ class StudentDashboardRepository extends BaseRepository implements
                 ->get();
     }
 
+     /**
+     * @param $student_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getTopperListData(
+        $enrollment_id,
+        $course_id,
+        $batch_id,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed {
+
+        return Result::query()
+                ->whereRelation(
+                    'student_assignment',
+                    fn(Builder $builder) => $builder->whereRelation(
+                        'enrollment',
+                        fn(Builder $builder) => $builder
+                        // ->where(
+                        //     'id',
+                        //     $enrollment_id
+                        // )
+                        ->where(
+                            'course_id',
+                            $course_id
+                        )
+                        ->where(
+                            'batch_id',
+                            $batch_id
+                        )
+                        ->where(
+                            'bootcamp_id',
+                            null
+                        )
+                    )
+                )
+                ->where('evaluation_date', '!=', null)
+                ->get();
+    }
+
     /**
      * @param $student_id
      * @param array $columns

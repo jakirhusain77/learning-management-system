@@ -12,6 +12,7 @@ use Modules\Assignment\Entities\Assignment;
 use Modules\Class\Entities\Classes;
 use Modules\Class\Entities\ClassOccurranceDate;
 use Modules\Course\Entities\Course;
+use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\CourseFaq\Entities\CourseFaq;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Result\Entities\Result;
@@ -92,6 +93,81 @@ StudentFrontendEnrollmentRepositoryInterface
 
     /**
      * @param $course_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getFaqs(
+        $course_id,
+        $limit,
+        $offset,
+        array $columns = ['*'],
+        array $relations = [],
+        $count = 15
+    ): mixed{
+        return $this->courseFaq::query()
+                ->where('course_id',$course_id)
+                ->get();
+    }
+
+    /**
+     * @param $course_id
+     * @return mixed
+     */
+    public function getFaqsCount(
+        $course_id
+    ): mixed{
+        return $this->courseFaq::query()
+                ->where('course_id',$course_id)
+                ->count();
+    }
+
+    /**
+     * @param $course_id
+     * @return mixed
+     */
+    public function getCourse(
+        $enrollment_id
+    ): mixed{
+        return Course::query()
+            ->whereRelation(
+                'enrollments',
+                fn (Builder $builder) => $builder->where(
+                    'id',
+                    $enrollment_id
+                )
+            )
+            ->whereRelation(
+                'enrollments',
+                fn (Builder $builder) => $builder->where('status', Enrollment::ACTIVE)
+            )
+            ->first();
+    }
+
+    /**
+     * @param $course_id
+     * @return mixed
+     */
+    public function getBatch(
+        $enrollment_id
+    ): mixed{
+        return CourseBatch::query()
+            ->whereRelation(
+                'enrollments',
+                fn (Builder $builder) => $builder->where(
+                    'id',
+                    $enrollment_id
+                )
+            )
+            ->whereRelation(
+                'enrollments',
+                fn (Builder $builder) => $builder->where('status', Enrollment::ACTIVE)
+            )
+            ->first();
+    }
+
+    /**
+     * @param $course_id
      * @param $batch_id
      * @param $student_id
      * @param array $columns
@@ -118,6 +194,114 @@ StudentFrontendEnrollmentRepositoryInterface
                 )
                 ->where('status', Result::EVALUATED)
                 ->get();
+    }
+
+    /**
+     * @param $course_id
+     * @param $batch_id
+     * @param $student_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getEnrollmentResult(
+        $enrollment_id,
+        $limit,
+        $offset,
+        array $columns = ['*'],
+        array $relations = [],
+        $count = 15
+    ): mixed{
+        return $this->ResultModel::query()
+                ->whereRelation(
+                    'student_assignment',
+                    fn(Builder $builder) => $builder->whereRelation(
+                        'enrollment',
+                        fn(Builder $builder) => $builder
+                        ->where(
+                            'id',
+                            $enrollment_id
+                        )
+                    )
+                )
+                ->where('status', Result::EVALUATED)
+                ->offset($offset)
+                ->limit($limit)
+                ->get();
+    }
+
+    /**
+     * @param $course_id
+     * @param $batch_id
+     * @param $student_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getResultCount(
+        $enrollment_id,
+        array $columns = ['*'],
+        array $relations = [],
+        $count = 15
+    ): mixed{
+        return $this->ResultModel::query()
+                ->whereRelation(
+                    'student_assignment',
+                    fn(Builder $builder) => $builder->whereRelation(
+                        'enrollment',
+                        fn(Builder $builder) => $builder
+                        ->where(
+                            'id',
+                            $enrollment_id
+                        )
+                    )
+                )
+                ->where('status', Result::EVALUATED)
+                ->count();
+    }
+
+    /**
+     * @param $enrollment_id
+     * @return mixed
+     */
+    public function get_course_related_to_enrollment(
+        $enrollment_id
+    ): mixed {
+        return Course::query()
+            ->whereRelation(
+                'enrollments',
+                fn (Builder $builder) => $builder->where(
+                    'id',
+                    $enrollment_id
+                )
+            )
+            ->whereRelation(
+                'enrollments',
+                fn (Builder $builder) => $builder->where('status', Enrollment::ACTIVE)
+            )
+            ->first();
+    }
+
+    /**
+     * @param $enrollment_id
+     * @return mixed
+     */
+    public function get_batch_related_to_enrollment(
+        $enrollment_id,
+    ): mixed {
+        return CourseBatch::query()
+            ->whereRelation(
+                'enrollments',
+                fn (Builder $builder) => $builder->where(
+                    'id',
+                    $enrollment_id
+                )
+            )
+            ->whereRelation(
+                'enrollments',
+                fn (Builder $builder) => $builder->where('status', Enrollment::ACTIVE)
+            )
+            ->first();
     }
 
     /**

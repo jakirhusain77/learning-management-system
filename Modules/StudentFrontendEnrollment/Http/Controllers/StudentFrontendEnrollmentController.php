@@ -3,11 +3,330 @@
 namespace Modules\StudentFrontendEnrollment\Http\Controllers;
 
 use Illuminate\Contracts\Support\Renderable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Client\RequestException;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Modules\Enrollment\Entities\Enrollment;
+use Modules\Package\Entities\Package;
+use Modules\ProjectManagement\Entities\Project;
+use Modules\ProjectManagement\Http\Traits\kanboardTrait;
+use Modules\ProjectManagement\Http\Traits\ProjectTaskTrait;
+use Modules\StudentFrontendEnrollment\Http\Resources\EnrollmentBootcampResource;
+use Modules\StudentFrontendEnrollment\Http\Resources\EnrollmentPackagesResource;
+use Modules\StudentFrontendEnrollment\Http\Resources\BootcampEnrollmentsResource;
+use Modules\StudentFrontendEnrollment\Http\Resources\PackageEnrollmentsResource;
 use Modules\StudentFrontendEnrollment\Http\Traits\CourseAssignmentTrait;
 
 class StudentFrontendEnrollmentController extends Controller
 {
     use CourseAssignmentTrait;
+    use kanboardTrait, ProjectTaskTrait;
+
+    /**
+     * @return JsonResponse
+     */
+    public function enrollmentPackageNames(): JsonResponse
+    {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+
+        $query = auth('student')
+            ->user()
+            ?->enrollments()
+            ->where('type', '=', Enrollment::PACKAGE_ENROLLMENT)
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function (
+                    Builder $query
+                ) {
+                    $query
+                        ->orWhereRelation(
+                            'package',
+                            'id',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'package',
+                            'name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->select(['id', 'package_id'])
+            ->with([
+                'package' => function ($query) {
+                    $query->select(['id', 'name'])->withCount('courses');
+                }
+            ]);
+
+        return response()->json([
+            'status' => 'success',
+            'data' => EnrollmentPackagesResource::collection(
+                $query->paginate($rows)
+            )
+                ->response()
+                ->getData()->data,
+            'meta' => [
+                'total' => $query->count(),
+                'current' => request('page') ?? 1,
+                'perPage' => $rows
+            ]
+        ]);
+    }
+
+    /**
+     * @param Package $package
+     * @return JsonResponse
+     */
+    public function packageEnrollments(Package $package): JsonResponse
+    {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+
+        $query = auth('student')
+            ->user()
+            ?->enrollments()
+            ->where('type', '=', Enrollment::PACKAGE_ENROLLMENT)
+            ->where('package_id', '=', $package->id)
+            ->with(['course', 'batch'])
+            ->withSum(
+                'studentAssignments as total_exercises',
+                'number_of_exercises'
+            )
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function (
+                    Builder $query
+                ) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'enrollment_code',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'package',
+                            'id',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'package',
+                            'name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            );
+
+        return response()->json([
+            'status' => 'success',
+            'data' => PackageEnrollmentsResource::collection(
+                $query->paginate($rows)
+            )
+                ->response()
+                ->getData()->data,
+            'meta' => [
+                'total' => $query->count(),
+                'current' => request('page') ?? 1,
+                'perPage' => $rows,
+                'packageName' => $package->name
+            ]
+        ]);
+    }
+
+    /**
+     * @param int $bootcampId
+     * @return JsonResponse
+     */
+    public function bootcampEnrollments(int $bootcampId): JsonResponse
+    {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+
+        $query = auth('student')
+            ->user()
+            ?->enrollments()
+            ->where('type', '=', Enrollment::BOOTCAMP_ENROLLMENT)
+            ->where('bootcamp_id', '=', $bootcampId)
+            ->with(['course', 'batch'])
+            ->withSum(
+                'studentAssignments as total_exercises',
+                'number_of_exercises'
+            )
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function (
+                    Builder $query
+                ) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'enrollment_code',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'bootcamp_id',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'bootcamp_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            );
+
+        return response()->json([
+            'status' => 'success',
+            'data' => BootcampEnrollmentsResource::collection(
+                $query->paginate($rows)
+            )
+                ->response()
+                ->getData()->data,
+            'meta' => [
+                'total' => $query->count(),
+                'current' => request('page') ?? 1,
+                'perPage' => $rows,
+                'bootcampName' => $query->first()->bootcamp_name ?? null
+            ]
+        ]);
+    }
+
+    /**
+     * @return JsonResponse
+     */
+    public function enrollmentBootcampNames(): JsonResponse
+    {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+
+        $query = auth('student')
+            ->user()
+            ?->enrollments()
+            ->where('type', '=', Enrollment::BOOTCAMP_ENROLLMENT)
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where(
+                            'bootcamp_id',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'bootcamp_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->select(['id', 'bootcamp_id', 'bootcamp_name', 'student_id'])
+            ->groupBy(['bootcamp_id']);
+
+        return response()->json([
+            'status' => 'success',
+            'data' => EnrollmentBootcampResource::collection(
+                $query->paginate($rows)
+            )
+                ->response()
+                ->getData()->data,
+            'meta' => [
+                'total' => $query->get()->count(),
+                'current' => request('page') ?? 1,
+                'perPage' => $rows
+            ]
+        ]);
+    }
+
+    public function enrollmentTasks(int $enrollmentId)
+    {
+        $enrollment = auth('student')
+            ->user()
+            ?->enrollments()
+            ->where('id', $enrollmentId)
+            ->firstOrFail();
+
+        $project = Project::query()
+            ->where('course_id', $enrollment['course_id'])
+            ->where('batch_id', $enrollment['batch_id'])
+            ->firstOrFail();
+
+        if ($project) {
+            try {
+                $getAllTasksResponse = collect(
+                    $this->getAllTasks(
+                        $project->kan_project_id,
+                        'assignee:' .
+                            auth('student')->user()->kanboard_id .
+                            ' ' .
+                            request('search') ??
+                            ''
+                    )->json('result')
+                );
+            } catch (RequestException $e) {
+                return apiResponse(
+                    '',
+                    'kanboard getAllTasks api is not working',
+                    'error',
+                    500
+                );
+            }
+            try {
+                $getColumnsResponse = collect(
+                    $this->getColumns($project->kan_project_id)->json('result')
+                );
+            } catch (RequestException $e) {
+                return apiResponse(
+                    '',
+                    'kanboard getColumns api is not working',
+                    'error',
+                    500
+                );
+            }
+            $tasks = collect();
+            $getColumnsResponse->map(function ($column) use (
+                $getAllTasksResponse,
+                $tasks
+            ) {
+                $filteredTasks = $getAllTasksResponse
+                    ->where('column_id', '=', $column['id'])
+                    ->values()
+                    ->all();
+                $tasks->push([
+                    $column['title'] => [
+                        'id' => $column['id'],
+                        'tasks' => $filteredTasks
+                    ]
+                ]);
+            });
+
+            return response()->json([
+                'status' => 'success',
+                'data' => $tasks->all(),
+                'meta' => [
+                    'course' => $enrollment->course?->course_name,
+                    'batch' => $enrollment->batch?->batch_date,
+                    'package' => $enrollment->package?->name,
+                    'project' => $project?->name,
+                    'bootcamp' => $enrollment->bootcamp_name
+                ]
+            ]);
+        }
+    }
 }

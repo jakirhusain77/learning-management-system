@@ -75,6 +75,20 @@ interface StudentDashboardRepositoryInterface
      * @param array $relations
      * @return mixed
      */
+    public function getTopperListData(
+        $enrollment_id,
+        $course_id,
+        $batch_id,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed;
+
+    /**
+     * @param $enrollment_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
     public function getCurrentStudentData(
         $enrollment_id,
         array $columns = ['*'],

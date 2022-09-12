@@ -22,11 +22,6 @@ class StandAloneEnrollmentResource extends JsonResource
     public function toArray($request)
     {
         return [
-            $this->merge(
-                Arr::only(parent::toArray($request), [
-                    'created_at'
-                ])
-            ),
             'enrollmentId' => $this->id,
             'enrollmentCode' => $this->enrollment_code,
             'course' => $this->getCourse($this->course),
