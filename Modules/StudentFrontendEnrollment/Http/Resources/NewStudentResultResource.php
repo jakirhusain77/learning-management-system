@@ -38,8 +38,8 @@ class NewStudentResultResource extends JsonResource
             ),
             'SubmissionDate' => $this->student_assignment->submission_last_date ?? null,
             'plag' => [
-                'score' => 1,
-                'file' => 1
+                'score' => $this->plagiarism_result,
+                'file' => $this->plagiarism_result_file
             ],
             'evaluationVideoRate' => [
                 'rating' => 1,

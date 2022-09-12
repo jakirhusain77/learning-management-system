@@ -280,6 +280,18 @@ trait kanboardTrait
         return $response;
     }
 
+    public function getProject($params = array()){
+        $reqData = array(
+            "jsonrpc" => "2.0",
+            "method" => "getProjectById",
+            "id" => time(),
+            "params" => $params
+        );
+        $response = $this->post($reqData);
+
+        return $response;
+    }
+
     /**
      * Group Members Methods
      */

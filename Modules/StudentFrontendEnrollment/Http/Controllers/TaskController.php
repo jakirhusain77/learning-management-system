@@ -152,6 +152,107 @@ class TaskController extends Controller
     }
 
     /**
+     * @param Project $project
+     * @param $taskId
+     * @return mixed
+     */
+    public function show_task(Project $project, $taskId): mixed
+    {
+        try {
+            $response = $this->getTask($taskId)->json('result');
+            // category
+            if ($response['category_id'] > 0) {
+                $kdGetCatName = [
+                    'category_id' => $response['category_id']
+                ];
+                $getkdCatName = $this->getCategory($kdGetCatName);
+                $category_name = $getkdCatName['result']['name'];
+            } else {
+                $category_name = null;
+            }
+            // project
+            if($response['project_id']){
+                $kdGetProjectName = [
+                    'project_id' => $response['project_id']
+                ];
+                $getkdProjectName = $this->getProject($kdGetProjectName);
+                $project_name = $getkdProjectName['result']['name'];
+            }
+        } catch (RequestException $e) {
+            return [
+                "status" => 1,
+                "data" => [],
+                "error" => "kanboard getTask api is not working"
+            ];
+        }
+        try {
+            $comments = $this->getAllComments($taskId)->json('result');
+        } catch (RequestException $e) {
+            return [
+                "status" => 1,
+                "data" => [],
+                "error" => "kanboard getAllComments api is not working"
+            ];
+            
+        }
+
+        $params = [
+            'jsonrpc' => '2.0',
+            'method' => 'getAllTaskFiles',
+            'id' => time(),
+            'params' => ['task_id' => $taskId]
+        ];
+
+        $attachments = Http::withBasicAuth(
+            env('KANBOARD_USERNAME'),
+            env('KANBOARD_SECRET')
+        )->post('http://kanboard.lawsikho.in/jsonrpc.php', $params);
+
+        $attachments = json_decode($attachments)->result;
+
+        // comment
+        // $comments = Arr::only($comments, [
+        //     'id',
+        //     'date_creation',
+        //     'task_id',
+        //     'user_id',
+        //     'username',
+        //     'comment'
+        // ]);
+        // return $comments;
+
+        $task = Arr::add($response, 'category_name', $category_name);
+        $task = Arr::add($task, 'project_name', $project_name);
+        $task = Arr::add($task, 'comment', $comments);
+        $task = Arr::add($task, 'attachments', $attachments);
+        $task = Arr::only($task, [
+            'id',
+            'title',
+            'description',
+            'date_creation',
+            'date_completed',
+            'date_due',
+            'color_id',
+            'project_id',
+            'project_name',
+            'category_name',
+            'comment',
+            'time_estimated',
+            'attachments'
+        ]);
+
+        return [
+            'data' => $task,
+            'status' => 'success',
+            'meta' => [
+                'course' => 'M&A Course',
+                'batch' => 'DEC-01-2022',
+                'project' => 'cipp project'
+            ]
+        ];
+    }
+
+    /**
      * @param UpdateProjectTaskRequest $request
      * @param Project $project
      * @param $taskId
