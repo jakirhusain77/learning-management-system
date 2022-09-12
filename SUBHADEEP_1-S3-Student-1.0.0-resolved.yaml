@@ -887,7 +887,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AttachmentErrorResponse' 
-  '/enrollments/rate-note/{nootId}':
+  '/assignment/rate-note/{nootId}':
     post:
       tags:
         - Enrollments
@@ -931,7 +931,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/NoteRateErrorResponse' 
-  '/enrollments/rate-evaluation-video/{resultId}':
+  '/result/{resultId}/rate-evaluation-video':
     post:
       tags:
         - Enrollments
@@ -4622,7 +4622,7 @@ components:
         id:
           type: integer
           example: 5
-        status:
+        name:
           type: string
           example: Delay in receiving hard copies
     midRate:
@@ -4631,7 +4631,7 @@ components:
         id:
           type: integer
           example: 5
-        status:
+        name:
           type: string
           example: Delay in receiving hard copies
     highRate:
@@ -4640,7 +4640,7 @@ components:
         id:
           type: integer
           example: 5
-        status:
+        name:
           type: string
           example: Delay in receiving hard copies     
     NPSData:
@@ -4684,7 +4684,7 @@ components:
         id:
           type: integer
           example: 5
-        status:
+        name:
           type: string
           example: Delay in receiving hard copies            
     CalendyData:
