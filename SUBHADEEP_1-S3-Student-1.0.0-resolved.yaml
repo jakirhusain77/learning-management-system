@@ -999,7 +999,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/NPSData'
-  '/nps/{enrollmentId}/submit':
+  '/nps-submit/{enrollmentId}':
     post:
       tags:
         - NPS & CSAT
@@ -1024,11 +1024,9 @@ paths:
               properties:
                 rating:
                   type: integer
-                  required: true
                   example: 8
                 description:
                   type: string
-                  required: true
                   example: Please note that if you do not fill this form
                 reason:
                   type: array
@@ -1073,7 +1071,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AssignmentCsatData'
-  '/assignment-csat/{assignmentId}/submit':
+  '/assignment-csat-submit/{assignmentId}':
     post:
       tags:
         - NPS & CSAT
@@ -1146,7 +1144,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AssignmentCsatData'
-  '/evaluation-csat/{resultId}/submit':
+  '/evaluation-csat-submit/{resultId}':
     post:
       tags:
         - NPS & CSAT
@@ -1225,7 +1223,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ClassError'
-  '/class-csat/{classCode}/submit':
+  '/class-csat-submit/{classCode}':
     post:
       tags:
         - NPS & CSAT
