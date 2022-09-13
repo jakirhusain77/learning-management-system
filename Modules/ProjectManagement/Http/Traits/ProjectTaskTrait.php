@@ -10,6 +10,7 @@ use Modules\ProjectManagement\Http\Requests\Tasks\StoreCourseCompletionTaskReque
 use Modules\ProjectManagement\Http\Requests\Tasks\StoreTaskCommentRequest;
 use Modules\ProjectManagement\Http\Requests\Tasks\StoreTaskFileRequest;
 use Modules\ProjectManagement\Http\Requests\Tasks\UpdateTaskColumnRequest;
+use Modules\ProjectManagement\Http\Requests\Tasks\UpdateTaskColumnFrontendRequest;
 use Modules\ProjectManagement\Jobs\StudentTaskCreationJob;
 use Modules\ProjectManagement\Jobs\Tasks\SendEmailsToMentorsOnTaskCommentAdded;
 use Modules\ProjectManagement\Jobs\Tasks\SendEmailsToStudentsOnTaskCommentAdded;
@@ -34,6 +35,26 @@ trait ProjectTaskTrait
             $taskId,
             $project->kan_project_id,
             $request->get('column_id')
+        );
+        return apiResponse('', 'Task column position changed successfully');
+    }
+
+    /**
+     * @param UpdateTaskColumnRequest $request
+     * @param Project $project
+     * @param $taskId
+     * @return JsonResponse
+     * @throws RequestException
+     */
+    public function changeTaskColumnFromFrontend(
+        UpdateTaskColumnFrontendRequest $request,
+        Project $project,
+        $taskId
+    ): JsonResponse {
+        $this->moveTaskPosition(
+            $taskId,
+            $project->kan_project_id,
+            $request->get('columnId')
         );
         return apiResponse('', 'Task column position changed successfully');
     }
