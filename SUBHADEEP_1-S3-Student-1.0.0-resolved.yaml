@@ -999,7 +999,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/NPSData'
-  '/nps-submit/{enrollmentId}':
+  '/nps/{enrollmentId}/submit':
     post:
       tags:
         - NPS & CSAT
@@ -1071,7 +1071,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AssignmentCsatData'
-  '/assignment-csat-submit/{assignmentId}':
+  '/assignment-csat/{assignmentId}/submit':
     post:
       tags:
         - NPS & CSAT
@@ -1144,7 +1144,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AssignmentCsatData'
-  '/evaluation-csat-submit/{resultId}':
+  '/evaluation-csat/{resultId}/submit':
     post:
       tags:
         - NPS & CSAT
@@ -1223,7 +1223,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ClassError'
-  '/class-csat-submit/{classCode}':
+  '/class-csat/{classCode}/submit':
     post:
       tags:
         - NPS & CSAT
@@ -3611,7 +3611,7 @@ components:
               enum:
               - Y
               - N
-        evaluationCastRequired:
+        evaluatiCastRequired:
               type: string
               example: Y
               enum:
