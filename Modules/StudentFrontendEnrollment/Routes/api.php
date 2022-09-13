@@ -166,4 +166,8 @@ Route::middleware(['auth:student', 'json.response'])
             TaskController::class,
             'taskColumnChange'
         ])->name('student.change-task-column');
+        Route::get('/enrollments/{enrollment}/calendy', [
+            StudentFrontendEnrollmentController::class,
+            'getcalendyData'
+        ])->name('student.getcalendyData');
     });
