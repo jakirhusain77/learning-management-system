@@ -1161,7 +1161,7 @@ paths:
           schema:
             type: integer  
       requestBody:
-        description: description is not mandatory
+        description: comment, other  is not mandatory
         required: true
         content:
           formdata:
@@ -1172,6 +1172,9 @@ paths:
                     type: integer
                     example: 3
                   comment:
+                    type: string
+                    example: Please note that if you do not fill this form
+                  other:
                     type: string
                     example: Please note that if you do not fill this form
                   reason:
