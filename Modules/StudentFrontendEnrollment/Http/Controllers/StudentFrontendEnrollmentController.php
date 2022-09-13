@@ -333,6 +333,16 @@ class StudentFrontendEnrollmentController extends Controller
 
     public function progress_status(Enrollment $enrollment)
     {
+        if ($enrollment->student_id != auth('student')->user()->id) {
+            return response()->json(
+                [
+                    'status' => 'error',
+                    'message' => 'Unauthorized to do this action',
+                    'data' => null
+                ],
+                422
+            );
+        }
         $pass_criteria = json_decode($enrollment->passing_criteria);
         $min_subjective_percen = $pass_criteria[0]->subjectivePassPercent;
         $min_written_percen = $pass_criteria[0]->wittenPassPercent;
