@@ -33,7 +33,7 @@ class CreateNpsFormTable extends Migration
                 ->constrained('course_batches', 'id')
                 ->cascadeOnDelete();
             $table->string('survey_type')->default(NPSForm::SURVEY_TYPE_1);
-            $table->integer('rating');
+            $table->integer('rating')->nullable();
             $table->string('reason')->nullable();
             $table->string('experience')->nullable();
             $table->string('suggestions')->nullable();

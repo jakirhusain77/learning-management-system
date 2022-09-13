@@ -24,6 +24,8 @@ class NPSForm extends Model
 
     public const SURVEY_TYPE_1 = 'one_month';
     public const SURVEY_TYPE_2 = 'completed';
+    public const REASON_YES = 'Y';
+    public const REASON_NO = 'N';
     protected $table = 'nps_form';
     protected $guarded = [];
 
@@ -31,7 +33,7 @@ class NPSForm extends Model
     {
         return NPSFormFactory::new();
     }
-    
+
     /**
      * @return BelongsTo
      */
@@ -40,7 +42,7 @@ class NPSForm extends Model
         return $this->belongsTo(Course::class);
     }
 
-     /**
+    /**
      * @return BelongsTo
      */
     public function student(): BelongsTo
@@ -55,6 +57,7 @@ class NPSForm extends Model
     {
         return $this->belongsTo(CourseBatch::class);
     }
+
     /**
      * @return BelongsTo
      */
@@ -63,11 +66,11 @@ class NPSForm extends Model
         return $this->belongsTo(Enrollment::class);
     }
 
-     /**
+    /**
      * @return HasMany
      */
     public function NPSFormReasonsMapping(): HasMany
     {
-        return $this->hasMany(NPSFormReasonMaping::class,'nps_id');
+        return $this->hasMany(NPSFormReasonMaping::class, 'nps_id');
     }
 }

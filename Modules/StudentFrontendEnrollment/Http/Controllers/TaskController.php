@@ -5,9 +5,11 @@ namespace Modules\StudentFrontendEnrollment\Http\Controllers;
 use Arr;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Http;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\Course\Entities\Course;
 use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Http\Requests\Tasks\UpdateProjectTaskRequest;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
@@ -210,21 +212,30 @@ class TaskController extends Controller
 
         $attachments = json_decode($attachments)->result;
 
-        // comment
-        // $comments = Arr::only($comments, [
-        //     'id',
-        //     'date_creation',
-        //     'task_id',
-        //     'user_id',
-        //     'username',
-        //     'comment'
-        // ]);
-        // return $comments;
+        $final_comment = [];
+        if(count($comments) > 0){
+            foreach($comments as $value){
+                array_push($final_comment, [
+                    'id'=> $value['id'],
+                    'date_creation' => $value['date_creation'],
+                    'task_id' => $value['task_id'],
+                    'user_id' => $value['user_id'],
+                    'username' => $value['username'],
+                    'comment' => $value['comment']
+                ]);
+            }
+        }
 
         $task = Arr::add($response, 'category_name', $category_name);
+        $task = Arr::add($task, 'course_id', 1);
+        $task = Arr::add($task, 'course_name', 'Test Course');
+        $task = Arr::add($task, 'batch_id', 1);
+        $task = Arr::add($task, 'batch_name', 'Test Batch');
+        $task = Arr::add($task, 'status', 'Ready');
         $task = Arr::add($task, 'project_name', $project_name);
-        $task = Arr::add($task, 'comment', $comments);
-        $task = Arr::add($task, 'attachments', $attachments);
+        $task = Arr::add($task, 'comment', $final_comment);
+        $task = Arr::add($task, 'admin_attachments', $attachments);
+        $task = Arr::add($task, 'student_attachments', $attachments);
         $task = Arr::only($task, [
             'id',
             'title',
@@ -236,9 +247,15 @@ class TaskController extends Controller
             'project_id',
             'project_name',
             'category_name',
+            'course_id',
+            'course_name',
+            'batch_id',
+            'batch_name',
+            'status',
             'comment',
             'time_estimated',
-            'attachments'
+            'admin_attachments',
+            'student_attachments'
         ]);
 
         return [
@@ -247,8 +264,41 @@ class TaskController extends Controller
             'meta' => [
                 'course' => 'M&A Course',
                 'batch' => 'DEC-01-2022',
-                'project' => 'cipp project'
+                'project' => $project_name
             ]
+        ];
+    }
+
+    public function getProjectByCourse(Course $course)
+    {
+        $projects = Project::query()
+            ->whereRelation(
+                'course',
+                fn(Builder $builder) => $builder->whereRelation(
+                    'enrollments',
+                    fn(Builder $builder) => $builder
+                        ->where('course_id', $course->id)
+                        ->where('student_id', auth()->user()->id)
+                )
+            )
+            ->where('course_id', $course->id)
+            ->get();
+        $result = [];
+        if(count($projects)){
+            foreach($projects as $value){
+                array_push($result, [
+                    'id' => $value->id,
+                    'name' => $value->name
+                ]);
+            }
+            return [
+                'status' => 'success',
+                'data' => $result
+            ];
+        }
+        return [
+            'status' => 'error',
+            'data' => $result
         ];
     }
 

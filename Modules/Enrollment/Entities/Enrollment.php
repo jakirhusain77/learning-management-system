@@ -165,6 +165,9 @@ class Enrollment extends Model
         return $this->hasMany(AssignmentLogMapping::class, 'enrollment_id');
     }
 
+    /**
+     * @return HasOne
+     */
     public function first_assignment_send_log(): HasOne
     {
         return $this->hasOne(FirstAssignmentSendLog::class, 'enrollment_id');
