@@ -10,8 +10,10 @@ use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Http;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Course\Entities\Course;
+use Modules\ProjectManagement\Http\Requests\Tasks\UpdateTaskColumnRequest;
 use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Http\Requests\Tasks\UpdateProjectTaskRequest;
+use Modules\ProjectManagement\Http\Requests\Tasks\UpdateTaskColumnFrontendRequest;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\ProjectManagement\Http\Traits\ProjectTaskTrait;
 use Modules\StudentTasks\Http\Controllers\StudentTasksController;
@@ -267,6 +269,37 @@ class TaskController extends Controller
                 'project' => $project_name
             ]
         ];
+    }
+
+    public function taskColumnChange(UpdateTaskColumnFrontendRequest $request,$taskId)
+    {
+        try {
+            $response = $this->getTask($taskId)->json('result');
+            // project
+            if($response['project_id']){
+                $project = Project::where('kan_project_id', $response['project_id'])->first();
+                if($project){
+                    $update = $this->changeTaskColumnFromFrontend($request, $project, $taskId);
+                    if($update){
+                        return [
+                            'status' => 'success',
+                            'message' => 'Column Change Successful'
+                        ];
+                    } else{
+                        return response([
+                            'status' => 'error',
+                            'message' => 'Column change unsuccessful! Please try again',
+                        ], 422);
+                    }
+                }
+            }
+        } catch (RequestException $e) {
+            return [
+                "status" => 1,
+                "data" => [],
+                "error" => "kanboard getTask api is not working"
+            ];
+        }
     }
 
     public function getProjectByCourse(Course $course)
