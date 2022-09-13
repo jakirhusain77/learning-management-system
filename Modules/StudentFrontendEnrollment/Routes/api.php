@@ -100,6 +100,16 @@ Route::middleware(['auth:student', 'json.response'])
         ])->name('submit_evaluation');
 
         // Assignment CSAT
+        Route::get('/assignment-csat/{student_assignment}', [
+            ControllersAssignmentCSATController::class,
+            'getAssignmentCSATFormReason'
+        ])
+            ->name('assignment-csat.questions')
+            ->where('student_assignment', '[0-9]+');
+
+        /**
+         * Previous routes
+         */
         Route::get('/student/assignment-csat-questions', [
             ControllersAssignmentCSATController::class,
             'getCSATFormReason'
@@ -120,6 +130,20 @@ Route::middleware(['auth:student', 'json.response'])
         ])->name('student.getStudentCourseBatch');
 
         // NPS
+        Route::get('/nps/{enrollment}', [NPSController::class, 'show'])
+            ->name('student.nps.show')
+            ->where('enrollment', '[0-9]+');
+
+        Route::post('/nps/{enrollment}/submit', [
+            NPSController::class,
+            'submit'
+        ])
+            ->name('student.nps.submit')
+            ->where('enrollment', '[0-9]+');
+
+        /**
+         * Previous routes
+         */
         Route::get('/student/nps-questions', [
             NPSController::class,
             'getNPSReason'

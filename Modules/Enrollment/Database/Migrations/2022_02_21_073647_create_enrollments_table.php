@@ -72,7 +72,10 @@ class CreateEnrollmentsTable extends Migration
             $table->decimal('current_percent', 5, 2)->default(0.0);
             $table->decimal('subjective_passing_percent', 5, 2)->nullable();
             $table->decimal('written_passing_percent', 5, 2)->nullable();
-            $table->boolean('completed')->nullable();
+            $table
+                ->boolean('completed')
+                ->default(false)
+                ->nullable();
             $table->timestamp('completed_at')->nullable();
             $table->boolean('mcq_completed')->nullable();
             $table->decimal('mcq_score', 5, 2)->nullable();
