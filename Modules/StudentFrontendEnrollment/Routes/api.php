@@ -194,4 +194,8 @@ Route::middleware(['auth:student', 'json.response'])
             StudentFrontendEnrollmentController::class,
             'getcalendyData'
         ])->name('student.getcalendyData');
+        Route::get('/enrollments/{enrollment}/progress-status', [
+            StudentFrontendEnrollmentController::class,
+            'progress_status'
+        ])->name('student.progress-status');
     });

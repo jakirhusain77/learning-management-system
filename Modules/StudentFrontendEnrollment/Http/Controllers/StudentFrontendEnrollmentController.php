@@ -18,6 +18,7 @@ use Modules\StudentFrontendEnrollment\Http\Resources\EnrollmentPackagesResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\BootcampEnrollmentsResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\PackageEnrollmentsResource;
 use Modules\StudentFrontendEnrollment\Http\Traits\CourseAssignmentTrait;
+use Modules\StudentMyCourses\Http\Controllers\StudentMyCoursesController;
 
 class StudentFrontendEnrollmentController extends Controller
 {
@@ -328,5 +329,58 @@ class StudentFrontendEnrollmentController extends Controller
                 ]
             ]);
         }
+    }
+
+    public function progress_status(Enrollment $enrollment)
+    {
+        $pass_criteria = json_decode($enrollment->passing_criteria);
+        $min_subjective_percen = $pass_criteria[0]->subjectivePassPercent;
+        $min_written_percen = $pass_criteria[0]->wittenPassPercent;
+        $result = [];
+        $result = [
+            "pendingSubjectiveExersise" => $this->getTotalAssignment($enrollment->id,'total_weekly_assignment') - $this->getTotalAssignment($enrollment->id,'total_submitted_weekly_assignment'),
+            "pendingWrittenExersise" => $this->getTotalAssignment($enrollment->id,'total_writing_assignment') - $this->getTotalAssignment($enrollment->id,'total_submitted_writing_assignment'),
+            "SubjectiveExersiseToPass" => $min_subjective_percen,
+            "WrittenExersiseToPass" => $min_written_percen
+        ];
+        
+        return [
+            'status' => 'success',
+            'data' => $result
+        ];
+    }
+
+    private function getTotalAssignment($id,$var){
+        $data = app(StudentMyCoursesController::class)->exerciseCalculation($id);
+        
+        if($var == 'given_assignment'){
+            return $data['given_assignment'];
+        }
+
+        if($var == 'submit_assignment'){
+            return $data['submit_assignment'];
+        }
+
+        if($var == 'submit_percentage'){
+            return $data['submit_percentage'];
+        }
+
+        if($var == 'total_submitted_weekly_assignment'){
+            return $data['total_submitted_weekly_assignment'];
+        }
+
+        if($var == 'total_submitted_writing_assignment'){
+            return $data['total_submitted_writing_assignment'];
+        }
+
+        if($var == 'total_weekly_assignment'){
+            return $data['total_weekly_assignment'];
+        }
+
+        if($var == 'total_writing_assignment'){
+            return $data['total_writing_assignment'];
+        }
+
+
     }
 }
