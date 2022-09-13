@@ -3,13 +3,13 @@
 namespace Modules\EvaluatorCSAT\Entities;
 
 use App\Models\User;
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Modules\EvaluatorCSAT\Database\factories\EvaluatorCSATFormFactory;
 use Modules\Result\Entities\Result;
 use Modules\Student\Entities\Student;
-use Modules\StudentAssignment\Entities\StudentAssignment;
 
 class EvaluatorCSATForm extends Model
 {
@@ -22,10 +22,10 @@ class EvaluatorCSATForm extends Model
     protected $table = 'evaluator_csat_form';
 
     protected $guarded = [];
-    
+
     protected static function newFactory()
     {
-        return \Modules\EvaluatorCSAT\Database\factories\EvaluatorCSATFormFactory::new();
+        return EvaluatorCSATFormFactory::new();
     }
 
     /**
@@ -57,6 +57,6 @@ class EvaluatorCSATForm extends Model
      */
     public function evaluatorCSATFormReasonMaping(): HasMany
     {
-        return $this->hasMany(EvaluatorCSATFormReasonMaping::class,'csat_id');
+        return $this->hasMany(EvaluatorCSATFormReasonMaping::class, 'csat_id');
     }
 }

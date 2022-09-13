@@ -39,7 +39,7 @@ class ClassOccurranceDate extends Model
      */
     public function class_csat_form(): HasMany
     {
-        return $this->hasMany(ClassCSATForm::class);
+        return $this->hasMany(ClassCSATForm::class, 'class_date_relation_id');
     }
 
     /**
@@ -47,6 +47,6 @@ class ClassOccurranceDate extends Model
      */
     public function classParticipants(): HasMany
     {
-        return $this->hasMany(ClassParticipants::class,'timeMappingId');
+        return $this->hasMany(ClassParticipants::class, 'timeMappingId');
     }
 }

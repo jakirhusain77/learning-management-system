@@ -7,7 +7,9 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Modules\Assignment\Entities\Assignment;
+use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Result\Entities\CourseFeaturedAssignmentMapping;
 use Modules\Result\Entities\Result;
@@ -104,5 +106,13 @@ class StudentAssignment extends Model implements HasMedia
             StudentResultVideoMapping::class,
             'assignment_id'
         );
+    }
+
+    /**
+     * @return HasOne
+     */
+    public function assignmentCsatForm(): HasOne
+    {
+        return $this->hasOne(AssignmentCSATForm::class, 'assignment_id');
     }
 }
