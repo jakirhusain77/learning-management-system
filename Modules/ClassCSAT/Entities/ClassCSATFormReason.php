@@ -14,17 +14,25 @@ class ClassCSATFormReason extends Model
     protected $fillable = [];
 
     protected $table = "class_csat_form_reason";
-    
+
     protected static function newFactory()
     {
         return ClassCSATFormReasonFactory::new();
     }
 
-   /**
+    /**
      * @return HasMany
      */
     public function classCSATFormReasonMaping(): HasMany
     {
-        return $this->hasMany(ClassCSATFormReasonMaping::class,'reason_id');
+        return $this->hasMany(ClassCSATFormReasonMaping::class, 'reason_id');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function children(): HasMany
+    {
+        return $this->hasMany(__CLASS__, 'parent_id', 'id');
     }
 }

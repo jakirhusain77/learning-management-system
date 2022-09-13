@@ -6,7 +6,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\AssignmentCSAT\Database\factories\AssignmentCSATFormReasonsFactory;
-use Modules\AssignmentCSAT\Entities\AssignmentCSATFormReasons;
 
 class AssignmentCSATFormReasons extends Model
 {
@@ -36,10 +35,6 @@ class AssignmentCSATFormReasons extends Model
      */
     public function children(): HasMany
     {
-        return $this->hasMany(
-            AssignmentCSATFormReasons::class,
-            'parent_id',
-            'id'
-        );
+        return $this->hasMany(__CLASS__, 'parent_id', 'id');
     }
 }
