@@ -1098,7 +1098,7 @@ paths:
                   rating:
                     type: integer
                     example: 3
-                  description:
+                  comment:
                     type: string
                     example: Please note that if you do not fill this form
                   reason:
@@ -1171,7 +1171,7 @@ paths:
                   rating:
                     type: integer
                     example: 3
-                  description:
+                  comment:
                     type: string
                     example: Please note that if you do not fill this form
                   reason:
@@ -1250,7 +1250,7 @@ paths:
                   rating:
                     type: integer
                     example: 3
-                  description:
+                  comment:
                     type: string
                     example: Please note that if you do not fill this form
                   reason:
@@ -3469,6 +3469,12 @@ components:
         SubmissionLastDate:
               type: string
               example: 10-10-2022
+        assignmentCastRequired:
+              type: string
+              example: Y
+              enum:
+              - Y
+              - N
         createdAt:
               type: string
               example: 10-10-2022
@@ -3605,6 +3611,12 @@ components:
               enum:
               - Y
               - N
+        evaluationCastRequired:
+              type: string
+              example: Y
+              enum:
+              - Y
+              - N      
         markDeduction:
               type: number
               example: 2
