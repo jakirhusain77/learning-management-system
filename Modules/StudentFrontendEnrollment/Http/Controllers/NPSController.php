@@ -48,7 +48,10 @@ class NPSController extends Controller
 
         $nps = $enrollment->npsform();
 
-        if ($nps->count() === 2) {
+        if (
+            $nps->count() === 2 &&
+            !is_null($nps->orderByDesc('id')->first()->rating)
+        ) {
             return response()->json([
                 'status' => 'success',
                 'message' =>
@@ -57,7 +60,47 @@ class NPSController extends Controller
             ]);
         }
 
+        if (
+            $nps->count() === 2 &&
+            is_null($nps->orderByDesc('id')->first()->rating)
+        ) {
+            return response()->json([
+                'status' => 'success',
+                'data' => [
+                    'type' => 'Completed',
+                    'courseName' => $enrollment->course->course_name,
+                    'batchName' => $enrollment->batch->batch_date,
+                    'reason' => [
+                        'question' =>
+                            'We request you to select the reason where you had bad experience',
+                        'options' => NPSFormReason::all([
+                            'id',
+                            'question as name'
+                        ])
+                    ]
+                ]
+            ]);
+        }
+
         if ($nps->count() === 1) {
+            if (is_null($nps->first()->rating)) {
+                return response()->json([
+                    'status' => 'success',
+                    'data' => [
+                        'type' => 'One Month',
+                        'courseName' => $enrollment->course->course_name,
+                        'batchName' => $enrollment->batch->batch_date,
+                        'reason' => [
+                            'question' =>
+                                'We request you to select the reason where you had bad experience',
+                            'options' => NPSFormReason::all([
+                                'id',
+                                'question as name'
+                            ])
+                        ]
+                    ]
+                ]);
+            }
             if ($enrollment->completed == Enrollment::NOT_COMPLETED) {
                 return response()->json([
                     'status' => 'success',
