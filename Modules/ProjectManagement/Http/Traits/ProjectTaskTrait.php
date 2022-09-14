@@ -8,6 +8,7 @@ use Modules\Enrollment\Entities\Enrollment;
 use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Http\Requests\Tasks\StoreCourseCompletionTaskRequest;
 use Modules\ProjectManagement\Http\Requests\Tasks\StoreTaskCommentRequest;
+use Modules\ProjectManagement\Http\Requests\Tasks\StoreTaskCommentStudentRequest;
 use Modules\ProjectManagement\Http\Requests\Tasks\StoreTaskFileRequest;
 use Modules\ProjectManagement\Http\Requests\Tasks\UpdateTaskColumnRequest;
 use Modules\ProjectManagement\Http\Requests\Tasks\UpdateTaskColumnFrontendRequest;
@@ -99,6 +100,43 @@ trait ProjectTaskTrait
                 $taskId,
                 auth()->user()->kanboard_id,
                 $request->get('content')
+            );
+        } catch (RequestException $e) {
+            return apiResponse(
+                '',
+                'kanboard createComment api is giving error',
+                500
+            );
+        }
+
+        $this->sendEmailsToMentorsAndStudentsOnTaskCommentAddition(
+            $project,
+            $task
+        );
+        return apiResponse('', 'Comment created successfully');
+    }
+
+    /**
+     * @param StoreTaskCommentRequest $request
+     * @param Project $project
+     * @param $taskId
+     * @return JsonResponse
+     */
+    public function storeCommentStudent(
+        StoreTaskCommentStudentRequest $request,
+        Project $project,
+        $taskId
+    ): JsonResponse {
+        try {
+            $task = $this->getTask($taskId)->json('result');
+        } catch (RequestException $e) {
+            return apiResponse('', 'kanboard getTask api is giving error', 500);
+        }
+        try {
+            $this->createComment(
+                $taskId,
+                auth()->user()->kanboard_id,
+                $request->get('comment')
             );
         } catch (RequestException $e) {
             return apiResponse(

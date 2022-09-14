@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Http;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Course\Entities\Course;
 use Modules\ProjectManagement\Http\Requests\Tasks\UpdateTaskColumnRequest;
+use Modules\ProjectManagement\Http\Requests\Tasks\StoreTaskCommentStudentRequest;
 use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Http\Requests\Tasks\UpdateProjectTaskRequest;
 use Modules\ProjectManagement\Http\Requests\Tasks\UpdateTaskColumnFrontendRequest;
@@ -299,6 +300,36 @@ class TaskController extends Controller
                 "data" => [],
                 "error" => "kanboard getTask api is not working"
             ];
+        }
+    }
+
+    public function add_task_comment_student(StoreTaskCommentStudentRequest $request,$taskId)
+    {
+        try {
+            $response = $this->getTask($taskId)->json('result');
+            // project
+            if($response['project_id']){
+                $project = Project::where('kan_project_id', $response['project_id'])->first();
+                if($project){
+                    $update = $this->storeCommentStudent($request, $project, $taskId);
+                    if($update){
+                        return [
+                            'status' => 'success',
+                            'message' => 'commenting successful'
+                        ];
+                    } else{
+                        return response([
+                            'status' => 'error',
+                            'message' => 'Commenting unsuccessful! Please try again',
+                        ], 422);
+                    }
+                }
+            }
+        } catch (RequestException $e) {
+            return response([
+                "status" => "error",
+                "message" => "kanboard getTask api is not working"
+            ], 422);
         }
     }
 

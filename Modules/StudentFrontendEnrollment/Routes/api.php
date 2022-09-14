@@ -219,6 +219,10 @@ Route::middleware(['auth:student', 'json.response'])
             TaskController::class,
             'show_task'
         ])->name('student.projects.tasks.show');
+        Route::post('/task/{taskId}/comment', [
+            TaskController::class,
+            'add_task_comment_student'
+        ])->name('student.projects.tasks.show');
         Route::get('filter/project/{course}', [
             TaskController::class,
             'getProjectByCourse'
