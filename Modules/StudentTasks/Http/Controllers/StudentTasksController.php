@@ -440,7 +440,7 @@ class StudentTasksController extends Controller
         }
 
         return [
-            'data' => 'Attachment upload successful',
+            'message' => 'Attachment upload successful',
             'status' => 'success'
         ];
 
