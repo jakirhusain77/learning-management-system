@@ -999,6 +999,35 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/NPSData'
+  '/enrollment/{enrollmentId}/request-for-certificate':
+    post:
+      tags:
+        - Enrollments
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true  
+        - name: enrollmentId
+          in: path
+          required: true
+          schema:
+            type: integer  
+      responses:
+        '200':
+          description: success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReqCertificateResponse'   
+        '422':
+          description: You don't have adequate permissions to access this resource
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ReqCertificateErrorResponse'              
   '/nps/{enrollmentId}/submit':
     post:
       tags:
@@ -2873,7 +2902,25 @@ components:
           example: error
         message:
           type: string
-          example: Video feedback unsuccessful! Please try again      
+          example: Video feedback unsuccessful! Please try again
+    ReqCertificateResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        message:
+          type: string
+          example: Request for certificate successful
+    ReqCertificateErrorResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Request for certificate unsuccessful! Please try again      
     NoteRateResponse:
       type: object
       properties:
@@ -3156,6 +3203,15 @@ components:
             bootcampName:
               type: string
               example: CIPP bootcamp
+    ClassTopicDetails:
+      type: object
+      properties:
+        topicId:
+          type: integer
+          example: 10   
+        topicName:
+          type: string
+          example: class topic name    
     ClassDetails:
       type: object
       properties:
@@ -3175,8 +3231,9 @@ components:
                   type: string
                   example: 2022-02-01 10:15
             topic:
-                  type: string
-                  example: concept topic 
+              type: array
+              items:
+                $ref: '#/components/schemas/ClassTopicDetails'
             recomendedReading:
                   type: string
                   example: concept topic      
@@ -3193,33 +3250,14 @@ components:
                   - Y
                   - N
                   - NA
-            course:
-              type: object
-              properties:
-                courseId:
-                  type: integer
-                  example: 15 
-                courseName:
-                  type: string
-                  example: M&A course
-            batch:
-              type: object
-              properties:
-                batchId:
-                  type: integer
-                  example: 15 
-                batchName:
-                  type: string
-                  example: FEB-01-2021
+            course_batch:
+              type: array
+              items:
+                $ref: '#/components/schemas/CourseBatch' 
             package:
-              type: object
-              properties:
-                packageId:
-                  type: integer
-                  example: 15 
-                packageName:
-                  type: string
-                  example: Master Access 
+              type: array
+              items:
+                $ref: '#/components/schemas/packageFilterData' 
             Expert:
               type: array
               items:
@@ -3280,6 +3318,21 @@ components:
             perPage:
               type: integer
               example: 15    
+    CourseBatch:
+      type: object
+      properties:
+        courseId:
+              type: integer
+              example: 10
+        courseName:
+              type: string
+              example: Concept Session - Diploma in English
+        batchId:
+              type: integer
+              example: 15 
+        batchName:
+          type: string
+          example: FEB-01-2021      
     ClassResponse:
       type: object
       properties:
@@ -3305,33 +3358,14 @@ components:
               - Y
               - N
               - NA
-        course:
-          type: object
-          properties:
-            courseId:
-              type: integer
-              example: 15 
-            courseName:
-              type: string
-              example: M&A course
-        batch:
-          type: object
-          properties:
-            batchId:
-              type: integer
-              example: 15 
-            batchName:
-              type: string
-              example: FEB-01-2021
+        course_batch:
+          type: array
+          items:
+            $ref: '#/components/schemas/CourseBatch' 
         package:
-          type: object
-          properties:
-            packageId:
-              type: integer
-              example: 15 
-            packageName:
-              type: string
-              example: Master Access      
+          type: array
+          items:
+            $ref: '#/components/schemas/packageFilterData'     
     CourseData:
       type: object
       properties:
@@ -3472,7 +3506,7 @@ components:
         SubmissionLastDate:
               type: string
               example: 10-10-2022
-        assignmentCastRequired:
+        assignmentCsatRequired:
               type: string
               example: Y
               enum:
@@ -3614,7 +3648,7 @@ components:
               enum:
               - Y
               - N
-        evaluatiCastRequired:
+        evaluatiCsatRequired:
               type: string
               example: Y
               enum:
