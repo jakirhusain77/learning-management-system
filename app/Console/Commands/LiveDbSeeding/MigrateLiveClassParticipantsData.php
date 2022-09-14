@@ -105,6 +105,7 @@ class MigrateLiveClassParticipantsData extends Command
             'is_attended' => $participant->is_attended,
             'classDate' => $participant->classDate,
             'filled_up_csat' => $participant->filled_up_csat,
+            'timeMappingId' => $participant->timeMappingId,
             'created_at' => $participant->classDate,
         ]);
     }

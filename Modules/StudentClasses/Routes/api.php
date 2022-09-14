@@ -4,8 +4,26 @@ use Modules\StudentClasses\Http\Controllers\StudentClassesController;
 use Modules\StudentDashboard\Http\Controllers\StudentDashboardController;
 
 Route::middleware(['auth:student', 'json.response'])
-    ->prefix('v1')
+    ->prefix('student/v1')
     ->group(function () {
+        Route::get('/class', [StudentClassesController::class, 'index'])->name(
+            'student.class.index'
+        );
+
+        Route::get('/class/{classOccurranceDate}/details', [
+            StudentClassesController::class,
+            'show'
+        ])->name('student.class.show');
+
+        Route::get('/class/schedule-date', [
+            StudentClassesController::class,
+            'scheduleDate'
+        ])->name('student.class.show');
+
+        /**
+         * Previous Routes
+         */
+
         // Route::get('/student-classes/get-all-classes', [
         //     StudentClassesController::class,
         //     'getAllClass'
@@ -35,8 +53,6 @@ Route::middleware(['auth:student', 'json.response'])
             StudentClassesController::class,
             'getAllClass'
         ])->name('student-classes.getAllClass');
-
-
 
         Route::apiResource('student-classes', 'StudentClassesController');
     });
