@@ -4,6 +4,7 @@ use Modules\AssignmentCSAT\Http\Controllers\AssignmentCSATController as Controll
 use Modules\ClassCSAT\Http\Controllers\ClassCSATController as ControllersClassCSATController;
 use Modules\StudentFrontendEnrollment\Http\Controllers\AssignmentCSATController;
 use Modules\StudentFrontendEnrollment\Http\Controllers\ClassCSATController;
+use Modules\StudentFrontendEnrollment\Http\Controllers\EvaluatorCSATController;
 use Modules\StudentFrontendEnrollment\Http\Controllers\NotificationController;
 use Modules\StudentFrontendEnrollment\Http\Controllers\NPSController;
 use Modules\StudentFrontendEnrollment\Http\Controllers\StudentFrontendEnrollmentController;
@@ -86,6 +87,20 @@ Route::middleware(['auth:student', 'json.response'])
         ])->name('student.tasks.comments.store');
 
         // Class CSAT
+
+        Route::get('/class-csat/{classCode}', [
+            ClassCSATController::class,
+            'classCSATFormReason'
+        ])->name('student.class-csat.questions');
+
+        Route::post('/class-csat/{classCode}/submit', [
+            ClassCSATController::class,
+            'submit'
+        ])->name('student.class-csat.submit');
+
+        /**
+         * Previous Routes
+         */
         Route::get('/check-eligibility-class-csat/{class_occurance_date_id}', [
             ClassCSATController::class,
             'check_eligibilty'
@@ -104,7 +119,14 @@ Route::middleware(['auth:student', 'json.response'])
             ControllersAssignmentCSATController::class,
             'getAssignmentCSATFormReason'
         ])
-            ->name('assignment-csat.questions')
+            ->name('student.assignment-csat.questions')
+            ->where('student_assignment', '[0-9]+');
+
+        Route::post('/assignment-csat/{student_assignment}/submit', [
+            AssignmentCSATController::class,
+            'submit'
+        ])
+            ->name('student.assignment-csat.submit')
             ->where('student_assignment', '[0-9]+');
 
         /**
@@ -128,6 +150,21 @@ Route::middleware(['auth:student', 'json.response'])
             StudentFrontendEnrollmentController::class,
             'getStudentCourseBatch'
         ])->name('student.getStudentCourseBatch');
+
+        // Evaluator CSAT
+        Route::get('/evaluator-csat/{result}', [
+            EvaluatorCSATController::class,
+            'evaluatorCSATFormReason'
+        ])
+            ->name('student.evaluator-csat.questions')
+            ->where('result', '[0-9]+');
+
+        Route::post('/evaluator-csat/{result}/submit', [
+            EvaluatorCSATController::class,
+            'submit'
+        ])
+            ->name('student.evaluator-csat.submit')
+            ->where('result', '[0-9]+');
 
         // NPS
         Route::get('/nps/{enrollment}', [NPSController::class, 'show'])
@@ -186,4 +223,16 @@ Route::middleware(['auth:student', 'json.response'])
             TaskController::class,
             'getProjectByCourse'
         ]);
+        Route::post('/task/{task}/column-change', [
+            TaskController::class,
+            'taskColumnChange'
+        ])->name('student.change-task-column');
+        Route::get('/enrollments/{enrollment}/calendy', [
+            StudentFrontendEnrollmentController::class,
+            'getcalendyData'
+        ])->name('student.getcalendyData');
+        Route::get('/enrollments/{enrollment}/progress-status', [
+            StudentFrontendEnrollmentController::class,
+            'progress_status'
+        ])->name('student.progress-status');
     });

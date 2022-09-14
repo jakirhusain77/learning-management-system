@@ -46,8 +46,18 @@ class NewAssignmentDetailsResource extends JsonResource
             'tag' => $this->getTag($this->assignment->tags),
             'resubmit' => $this->getReSubmit($this->id, $this->submit_counter),
             'plag' => $this->getPlag($this->results),
-            'resultScore' => $this->getResultScore($this->results)
+            'resultScore' => $this->getResultScore($this->results),
+            'assignmentCsatRequired' => $this->getCsatRequired($this->enrollment),
         ];
+    }
+
+    private function getCsatRequired($enrollment){
+        $response = AssignmentCSATForm::where('enrollment_id', $enrollment->id)->first();
+        if($response){
+            return 'N';
+        } else{
+            return 'Y';
+        }
     }
 
     private function getResultScore($results){

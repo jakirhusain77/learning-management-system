@@ -381,4 +381,72 @@ class StudentTasksController extends Controller
             'status' => 1
         ]);
     }
+
+    /**
+     * @param Request $request
+     * @param $taskId
+     * @return mixed
+     * @throws RequestException
+     */
+    public function addAttachmentsStudent(Request $request, $task_id): mixed
+    {
+        $request->validate([
+            'attachment' => 'required|mimes:pdf,doc,docx|max:2048'
+        ]);
+
+        // get Project Id
+        $response = $this->getTask($task_id)->json('result');
+        $project_id = $response['project_id'];
+
+        $studentFileName = Str::random(8) . '_' . $_FILES['attachment']['name'];
+
+        $response = $this->createTaskFile(
+            $project_id,
+            $task_id,
+            $studentFileName,
+            base64_encode(file_get_contents($_FILES['attachment']['tmp_name']))
+        );
+
+        if ($response) {
+            if ($_FILES['attachment']['name'] != '') {
+                $file = $request->file('attachment');
+                $fileName = $studentFileName;
+                $type = $file->getClientMimeType();
+                $size = $file->getSize();
+
+                $file->storeAs('uploads/tasks/', $fileName, 'public');
+
+                // $data['client_name'] = $file->getClientOriginalName();
+                // $data['file_ext'] = $file->getClientOriginalExtension();
+                // $data['file_name'] = $fileName;
+                // $data['file_path'] = asset('storage/uploads/tasks/');
+                // $data['file_size'] = $file->getSize();
+                // $data['file_type'] = $file->getClientMimeType();
+                // $data['full_path'] = asset(
+                //     'storage/uploads/tasks/' . $fileName
+                // );
+                // $data['orig_name'] = $file->getClientOriginalName();
+
+                // $data['raw_name'] = $fileName;
+                $student_task_file_mapping = new StudentTaskFileMapping();
+                $student_task_file_mapping->student_id = auth(
+                    'student'
+                )->user()->id;
+                $student_task_file_mapping->file_name = asset(
+                    'storage/uploads/tasks/' . $fileName
+                );
+                $student_task_file_mapping->save();
+            }
+        }
+
+        return [
+            'data' => 'Attachment upload successful',
+            'status' => 'success'
+        ];
+
+        // return json_encode([
+        //     'data' => json_decode($response)->result,
+        //     'status' => 1
+        // ]);
+    }
 }

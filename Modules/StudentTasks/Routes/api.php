@@ -56,3 +56,12 @@ Route::middleware(['auth:student', 'json.response'])
 
         Route::apiResource('student/tasks', 'StudentTasksController');
     });
+
+Route::middleware(['auth:student', 'json.response'])
+    ->prefix('student/v1')
+    ->group(function () {
+        Route::post('/task/attachment/{task_id}', [
+            StudentTasksController::class,
+            'addAttachmentsStudent'
+        ])->name('student.add-attachments-student');
+    });

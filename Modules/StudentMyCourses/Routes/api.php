@@ -94,7 +94,7 @@ Route::middleware(['auth:student', 'json.response'])
             StudentMyCoursesController::class,
             'get_all_enrollments'
         ]);
-        Route::get('/enrollments/assignments/{enrollment}', [
+        Route::get('/enrollments/{enrollment}/assignments', [
             StudentMyCoursesController::class,
             'get_assignments_related_to_enrollment'
         ])->name('enrollments.assignments.enrollment');
