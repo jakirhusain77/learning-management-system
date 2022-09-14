@@ -484,6 +484,49 @@ trait StudentMyCoursesTrait
         }
         return $res;
     }
+    
+    public function rate_note(Request $request, $note_id)
+    {
+        $request->validate([
+            'rating' => ['required'],
+            'comment' => ['required'],
+        ]);
+        $topic_doc_details = TopicDocDetail::where('id', $note_id)->first();
+        if(!$topic_doc_details){
+            return response([
+                'status' => 'error',
+                'message' => 'Note rate unsuccessful! Please try again',
+            ], 422);
+        }
+
+        $assignment = StudentAssignment::query()
+                    ->whereRelation(
+                        'assignment',
+                        'topic_id',
+                        $topic_doc_details->topic_id
+                    )
+                    ->first();
+        if(!$assignment){
+            return response([
+                'status' => 'error',
+                'message' => 'Note rate unsuccessful! Please try again',
+            ], 422);
+        }
+
+        $savm = new StudentAssignmentVideoMapping();
+        $savm->student_id = auth()->user('student')->id;
+        $savm->topic_doc_details_id = $topic_doc_details->id;
+        $savm->assignment_id = $assignment->id;
+        $savm->comment = $request->comment;
+        $savm->rating = $request->rating;
+        $savm->save();
+
+        return [
+            'status' => 'success',
+            'message' => 'Note rate successful'
+        ];
+
+    }
 
     /**
      * Display a listing of the resource.
