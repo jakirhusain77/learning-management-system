@@ -42,7 +42,7 @@ class NewAssignmentDetailsResource extends JsonResource
                 $this->submission_last_date
             ),
             'topic' => $this->getTopic($this->assignment->topic),
-            'noteDetails' => $this->getNoteDetails(), // static value
+            'noteDetails' => $this->getNoteDetails($this->assignment->topic->id,$this->enrollment->student_id,$this->id),
             'tag' => $this->getTag($this->assignment->tags),
             'resubmit' => $this->getReSubmit($this->id, $this->submit_counter),
             'plag' => $this->getPlag($this->results),
@@ -126,7 +126,34 @@ class NewAssignmentDetailsResource extends JsonResource
          return $data;
     }
 
-    private function getNoteDetails(){
+    private function getNoteDetails($topic_id,$student_id,$student_assignment_id)
+    {
+        $datas = TopicDocDetail::query()
+                    ->where('topic_id',$topic_id)
+                    ->get()->toArray();
+        $data = null;
+
+        foreach($datas as $key => $val){
+            $data[$key]['id'] = $val['id'];
+            $data[$key]['title'] = $val['title'];
+            $data[$key]['link'] = $val['link'];
+            $data[$key]['note'] = $val['note'];
+
+            $video_data = StudentAssignmentVideoMapping::query()
+                            ->where('topic_doc_details_id',$val['id'])
+                            ->where('assignment_id',$student_assignment_id)
+                            ->where('student_id',$student_id)
+                            ->first();
+            if($video_data){
+                $data[$key]['rating'] = [
+                    'rating' => $video_data['rating'],
+                    'comment' => $video_data['comment']
+                ];
+            } else {
+                $data[$key]['rating'] = null;
+            }
+        } 
+        return $data;
         $data = [
             'id' => 1,
             'title' => 1,

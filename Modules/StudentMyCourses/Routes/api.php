@@ -98,4 +98,8 @@ Route::middleware(['auth:student', 'json.response'])
             StudentMyCoursesController::class,
             'get_assignments_related_to_enrollment'
         ])->name('enrollments.assignments.enrollment');
+        Route::post('assignment/rate-note/{note}', [
+            StudentMyCoursesController::class,
+            'rate_note'
+        ])->name('assignment.rate-note');
     });
