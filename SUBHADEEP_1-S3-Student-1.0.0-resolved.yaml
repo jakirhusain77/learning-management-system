@@ -346,9 +346,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/NotificationBellSuccess'               
-  '/notification/read':
+  '/notification/all/read':
     post:
-      description: This end has two behaviors. If we pass true in query params all then it will work for all unreadble data. Otherwise if we need to change pertiquler one record then pass notification id by payload and Query params all must be false.
       tags:
         - Notification
       parameters: 
@@ -358,24 +357,6 @@ paths:
           schema:
             type: string
           required: true  
-        - name: all
-          in: query
-          description: All work for all data
-          schema:
-            type: boolean  
-          example: true   
-      requestBody:
-        description: If we are passing true in query params All then we can pass null in notificationId
-        required: false
-        content:
-          formdata:
-            schema:
-              type: object
-              properties:
-                  notificationId:
-                    type: integer
-                    nullable: true 
-                    example: 6
       responses:
         '200':
           description: success
@@ -3050,12 +3031,6 @@ components:
               type: array
               items:
                 $ref: '#/components/schemas/NotificationComment'
-            read:  
-              type: string
-              example: Y
-              enum:
-                - Y
-                - N
             activityAlertCount :
               type: integer  
               example: 0  
