@@ -22,13 +22,13 @@ class NotificationTagsResource extends JsonResource
             $this->merge(
                 Arr::except(parent::toArray($request), [
                     'updated_at',
-                    "id",
-                    "notification_id",
-                    "tag_id",
-                    "created_at",
+                    'id',
+                    'notification_id',
+                    'tag_id',
+                    'created_at'
                 ])
             ),
-            'tags' => $this->notificationTags->only(['id','title']),
+            'tags' => $this->notificationTag->only(['id', 'title'])
         ];
     }
 }

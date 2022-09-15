@@ -18,9 +18,7 @@ trait NotificationTrait
 {
     private Notification $notificationModel;
 
-    public function __construct(
-        Notification $notificationModel
-    )
+    public function __construct(Notification $notificationModel)
     {
         $this->notificationModel = $notificationModel;
     }
@@ -34,10 +32,11 @@ trait NotificationTrait
         array $columns = ['*'],
         array $relations = [],
         $count = 24
-    ) : LengthAwarePaginator{
-        return $this->notificationModel::query()
-                    ->latest()
-                    ->paginate($count, $columns);
+    ): LengthAwarePaginator {
+        return $this->notificationModel
+            ::query()
+            ->latest()
+            ->paginate($count, $columns);
     }
 
     /**
@@ -48,27 +47,28 @@ trait NotificationTrait
     public function getLatestFive(
         array $columns = ['*'],
         array $relations = []
-    ) : mixed{
-        $data = $this->notificationModel::query()
-                ->whereRelation(
-                    'user_notification',
-                    fn(Builder $builder) => $builder
-                    ->where(
-                        'user_id',
-                        auth('student')->user()->id
-                    )
+    ): mixed {
+        $data = $this->notificationModel
+            ::query()
+            ->whereRelation(
+                'user_notification',
+                fn(Builder $builder) => $builder
+                    ->where('user_id', auth('student')->user()->id)
                     ->where('read_at', null)
-                )
-                ->limit(5)
-                ->orderBy('id', 'DESC')
-                ->get();
+            )
+            ->limit(5)
+            ->orderBy('id', 'DESC')
+            ->get();
 
         $resArr = [];
-        foreach($data as $value){
-            $category = NotificationCategory::where('id', $value->category_id)->first();
+        foreach ($data as $value) {
+            $category = NotificationCategory::where(
+                'id',
+                $value->category_id
+            )->first();
             // $tag = NotificationTag::query()
             //     ->whereRelation(
-            //         'notificationTags',
+            //         'notificationTag',
             //         fn(Builder $builder) => $builder->whereRelation(
             //             'notification',
             //             fn(Builder $builder) => $builder
@@ -84,11 +84,11 @@ trait NotificationTrait
                 'colour' => $category->colour,
                 'content' => $value->content,
                 'id' => $value->id,
-                'new_comments' => "0",
+                'new_comments' => '0',
                 'read_at' => null,
                 'sent_at' => $value->sent_at,
                 'tagTitle' => $tag,
-                'title' => $value->title,
+                'title' => $value->title
             ];
             array_push($resArr, $generateResponse);
         }
@@ -100,5 +100,4 @@ trait NotificationTrait
         ];
         return $res;
     }
-
 }

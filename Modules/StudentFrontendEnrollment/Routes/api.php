@@ -190,6 +190,19 @@ Route::middleware(['auth:student', 'json.response'])
         );
 
         // Notification
+        Route::get('/notification', [
+            NotificationController::class,
+            'index'
+        ])->name('student.notification.index');
+
+        Route::get('/notification/{notificationUser}/details', [
+            NotificationController::class,
+            'show'
+        ])->name('student.notification.show');
+
+        /**
+         * Previous routes
+         */
         Route::get('student/notification/latest_five', [
             NotificationController::class,
             'latest_five'
