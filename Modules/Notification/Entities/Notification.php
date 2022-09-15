@@ -2,6 +2,7 @@
 
 namespace Modules\Notification\Entities;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -18,7 +19,7 @@ class Notification extends Model
     protected $guarded = [];
 
     protected $table = 'notification';
-    
+
     protected static function newFactory()
     {
         return NotificationFactory::new();
@@ -29,7 +30,15 @@ class Notification extends Model
      */
     public function category(): BelongsTo
     {
-        return $this->belongsTo(NotificationCategory::class);
+        return $this->belongsTo(NotificationCategory::class, 'category_id');
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function creator(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     /**
@@ -37,9 +46,8 @@ class Notification extends Model
      */
     public function tags(): HasMany
     {
-        return $this->hasMany(NotificationTag::class,'notification_id');
+        return $this->hasMany(NotificationTag::class, 'notification_id');
     }
-
 
     /**
      * @return HasMany
@@ -76,15 +84,19 @@ class Notification extends Model
     /**
      * @return HasMany
      */
-    public function channel() : HasMany
+    public function channel(): HasMany
     {
-        return $this->hasMany(ChannelNotification::class, 'notification_id', 'id');
+        return $this->hasMany(
+            ChannelNotification::class,
+            'notification_id',
+            'id'
+        );
     }
 
     /**
      * @return HasMany
      */
-    public function comment() : HasMany
+    public function comment(): HasMany
     {
         return $this->hasMany(NotificationComment::class, 'notification_id');
     }
