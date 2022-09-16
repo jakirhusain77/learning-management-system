@@ -30,23 +30,23 @@ class NotificationResource extends JsonResource
                 ])
             ),
             'sent_at' => date(
-                'Y-m-d h:i:s a', 
+                'Y-m-d h:i:s a',
                 strtotime($this->sent_at)
             ),
             'category' => $this->category->only('title'),
-            'tags' => $this->tags->map(function($tag){
-                return $tag->notificationTags->only('id', 'title');
+            'tags' => $this->tags->map(function ($tag) {
+                return $tag->notificationTag->only('id', 'title');
             }),
-            'channel' => $this->channel->map(function($nc){
+            'channel' => $this->channel->map(function ($nc) {
                 return $nc->notification_channel->only('id', 'title');
             }),
-            'course_notification' => $this->course_notification->map(function($cn){
+            'course_notification' => $this->course_notification->map(function ($cn) {
                 return $cn->courses->only('id', 'course_name');
             }),
-            'batch_notification' => $this->batch_notification->map(function($bn){
+            'batch_notification' => $this->batch_notification->map(function ($bn) {
                 return $bn->batches->only('id', 'batch_date');
             }),
-            'package_notification' => $this->package_notification->map(function($pn){
+            'package_notification' => $this->package_notification->map(function ($pn) {
                 return $pn->packages->only('id', 'name');
             })
         ];

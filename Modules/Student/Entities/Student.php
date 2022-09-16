@@ -21,6 +21,7 @@ use Modules\EmailTemplate\Entities\EmailTemplate;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
+use Modules\Notification\Entities\Notification;
 use Modules\Notification\Entities\NotificationUser;
 use Modules\NPS\Entities\NPSForm;
 use Modules\ProjectManagement\Entities\ProjectTaskStudentFiles;
@@ -159,11 +160,11 @@ class Student extends Authenticatable
     }
 
     /**
-     * @return BelongsTo
+     * @return HasMany
      */
-    public function notification_user(): BelongsTo
+    public function notification_user(): HasMany
     {
-        return $this->belongsTo(NotificationUser::class, 'user_id', 'id');
+        return $this->hasMany(NotificationUser::class, 'user_id');
     }
 
     /**

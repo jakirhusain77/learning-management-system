@@ -14,7 +14,7 @@ class NotificationTag extends Model
     protected $fillable = [];
 
     protected $table = 'notification_tag';
-    
+
     protected static function newFactory()
     {
         return NotificationTagFactory::new();
@@ -31,7 +31,7 @@ class NotificationTag extends Model
     /**
      * @return BelongsTo
      */
-    public function notificationTags(): BelongsTo
+    public function notificationTag(): BelongsTo
     {
         return $this->belongsTo(NotificationTags::class, 'tag_id');
     }
