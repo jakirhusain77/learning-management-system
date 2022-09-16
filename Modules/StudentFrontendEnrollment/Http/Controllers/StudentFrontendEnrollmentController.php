@@ -331,6 +331,32 @@ class StudentFrontendEnrollmentController extends Controller
         }
     }
 
+    /**
+     * @param Enrollment $enrollment
+     * @return JsonResponse
+     */
+    public function enrollmentRequestForCertificate(
+        Enrollment $enrollment
+    ): JsonResponse {
+        if ($enrollment->student_id !== auth('student')->user()->id) {
+            return response()->json(
+                [
+                    'status' => 'error',
+                    'message' => 'Unauthorized to do this action',
+                    'data' => null
+                ],
+                422
+            );
+        }
+
+        $enrollment->update(['request_for_certificate' => 1]);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Requested for certificate successfully'
+        ]);
+    }
+
     public function progress_status(Enrollment $enrollment)
     {
         if ($enrollment->student_id != auth('student')->user()->id) {
@@ -348,49 +374,66 @@ class StudentFrontendEnrollmentController extends Controller
         $min_written_percen = $pass_criteria[0]->wittenPassPercent;
         $result = [];
         $result = [
-            "pendingSubjectiveExersise" => $this->getTotalAssignment($enrollment->id,'total_weekly_assignment') - $this->getTotalAssignment($enrollment->id,'total_submitted_weekly_assignment'),
-            "pendingWrittenExersise" => $this->getTotalAssignment($enrollment->id,'total_writing_assignment') - $this->getTotalAssignment($enrollment->id,'total_submitted_writing_assignment'),
-            "SubjectiveExersiseToPass" => $min_subjective_percen,
-            "WrittenExersiseToPass" => $min_written_percen
+            'pendingSubjectiveExersise' =>
+                $this->getTotalAssignment(
+                    $enrollment->id,
+                    'total_weekly_assignment'
+                ) -
+                $this->getTotalAssignment(
+                    $enrollment->id,
+                    'total_submitted_weekly_assignment'
+                ),
+            'pendingWrittenExersise' =>
+                $this->getTotalAssignment(
+                    $enrollment->id,
+                    'total_writing_assignment'
+                ) -
+                $this->getTotalAssignment(
+                    $enrollment->id,
+                    'total_submitted_writing_assignment'
+                ),
+            'SubjectiveExersiseToPass' => $min_subjective_percen,
+            'WrittenExersiseToPass' => $min_written_percen
         ];
-        
+
         return [
             'status' => 'success',
             'data' => $result
         ];
     }
 
-    private function getTotalAssignment($id,$var){
-        $data = app(StudentMyCoursesController::class)->exerciseCalculation($id);
-        
-        if($var == 'given_assignment'){
+    private function getTotalAssignment($id, $var)
+    {
+        $data = app(StudentMyCoursesController::class)->exerciseCalculation(
+            $id
+        );
+
+        if ($var == 'given_assignment') {
             return $data['given_assignment'];
         }
 
-        if($var == 'submit_assignment'){
+        if ($var == 'submit_assignment') {
             return $data['submit_assignment'];
         }
 
-        if($var == 'submit_percentage'){
+        if ($var == 'submit_percentage') {
             return $data['submit_percentage'];
         }
 
-        if($var == 'total_submitted_weekly_assignment'){
+        if ($var == 'total_submitted_weekly_assignment') {
             return $data['total_submitted_weekly_assignment'];
         }
 
-        if($var == 'total_submitted_writing_assignment'){
+        if ($var == 'total_submitted_writing_assignment') {
             return $data['total_submitted_writing_assignment'];
         }
 
-        if($var == 'total_weekly_assignment'){
+        if ($var == 'total_weekly_assignment') {
             return $data['total_weekly_assignment'];
         }
 
-        if($var == 'total_writing_assignment'){
+        if ($var == 'total_writing_assignment') {
             return $data['total_writing_assignment'];
         }
-
-
     }
 }

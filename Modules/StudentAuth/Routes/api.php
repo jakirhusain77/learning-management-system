@@ -45,6 +45,10 @@ Route::middleware(['json.response'])
             ])->name('student.forget-password.create-password');
         });
         Route::middleware(['auth:student'])->group(function () {
+            Route::get('/lms', [StudentAuthController::class, 'lms'])->name(
+                'student.lms'
+            );
+
             Route::post('/student/logout', [
                 StudentAuthController::class,
                 'destroy'
