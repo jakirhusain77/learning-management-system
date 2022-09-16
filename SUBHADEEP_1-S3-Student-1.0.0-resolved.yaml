@@ -2582,6 +2582,12 @@ components:
           enum:
             - Y
             - N
+        enrollmentDataRequired:
+          type: string
+          example: Y   
+          enum:
+            - Y
+            - N    
     PasswordCreateResponse:
       type: object
       properties:
