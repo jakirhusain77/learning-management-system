@@ -3,6 +3,7 @@
 namespace Modules\StudentAuth\Http\Controllers;
 
 use Exception;
+use Firebase\JWT\JWT;
 use Hash;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
@@ -21,7 +22,8 @@ class StudentAuthController extends Controller
      */
     public function emailVerification(
         LoginAndPasswordForgetEmailVerificationRequest $request
-    ): JsonResponse {
+    ): JsonResponse
+    {
         $student = Student::query()
             ->where('email', $request->input('email'))
             ->first();
@@ -45,7 +47,8 @@ class StudentAuthController extends Controller
      */
     public function passwordVerification(
         LoginPasswordVerificationRequest $request
-    ): JsonResponse {
+    ): JsonResponse
+    {
         $student = Student::query()
             ->where('tmp_verification_token', $request->input('token'))
             ->first();
@@ -85,7 +88,10 @@ class StudentAuthController extends Controller
                 'token' => $student->createToken($student->full_name)
                     ->plainTextToken,
                 'addressRequired' => is_null($student->address) ? 'Y' : 'N',
-                'lms' => 'N'
+                'lms' => 'N',
+                'enrollmentDataRequired' => !is_null($student->date_of_birth)
+                    ? 'N'
+                    : 'Y'
             ],
             'Password verified.'
         );
@@ -101,5 +107,29 @@ class StudentAuthController extends Controller
             ->tokens()
             ->delete();
         return apiResponse([], 'User logged out successfully');
+    }
+
+    /**
+     * @return JsonResponse
+     */
+    public function lms(): JsonResponse
+    {
+        $issuedAt = time();
+        $expire = $issuedAt + 36000; //Plus 2 minutes of issuing the token
+
+        return response()->json([
+            'token' => JWT::encode(
+                [
+                    'iss' => 'LMS Law Sikho',
+                    'iat' => $issuedAt,
+                    'exp' => $expire,
+                    'first_name' => auth('student')->user()->first_name,
+                    'last_name' => auth('student')->user()->last_name,
+                    'email' => auth('student')->user()->email
+                ],
+                env('LMS_SECRET'),
+                'HS256'
+            )
+        ]);
     }
 }

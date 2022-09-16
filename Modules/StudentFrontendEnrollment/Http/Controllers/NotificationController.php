@@ -6,9 +6,11 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Carbon;
+use Modules\Notification\Entities\Notification;
 use Modules\Notification\Entities\NotificationComment;
 use Modules\Notification\Entities\NotificationUser;
 use Modules\Student\Entities\Student;
+use Modules\StudentFrontendEnrollment\Http\Requests\StoreStudentNotificationCommentRequest;
 use Modules\StudentFrontendEnrollment\Http\Resources\StudentNotificationResource;
 use Modules\StudentFrontendEnrollment\Http\Traits\NotificationTrait;
 
@@ -117,6 +119,16 @@ class NotificationController extends Controller
      */
     public function show(NotificationUser $notificationUser): JsonResponse
     {
+        if ($notificationUser->user_id !== auth('student')->user()->id) {
+            return response()->json(
+                [
+                    'status' => 'error',
+                    'message' => 'Unauthorized to do this action',
+                    'data' => null
+                ],
+                422
+            );
+        }
         $notificationUser->update(['read_at' => now()]);
         if (request('commentRequired') === 'Y') {
             $notificationUser->load([
@@ -316,11 +328,103 @@ class NotificationController extends Controller
         ]);
     }
 
-    public function latest_five()
+    /**
+     * @param StoreStudentNotificationCommentRequest $request
+     * @param NotificationUser $notificationUser
+     * @return JsonResponse
+     */
+    public function storeComment(
+        StoreStudentNotificationCommentRequest $request,
+        NotificationUser $notificationUser
+    ): JsonResponse {
+        NotificationComment::query()->create([
+            'notification_id' => $notificationUser->notification->id,
+            'comment' => $request->input('comment'),
+            'parent_id' => $request->input('parentCommentId'),
+            'created_by' => auth()->user()->id,
+            'user_type' => NotificationComment::USER_TYPE_2
+        ]);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Comment created successfully'
+        ]);
+    }
+
+    /**
+     * @return JsonResponse
+     */
+    public function bell(): JsonResponse
     {
-        // return NotificationResource::collection(
-        //     $this->getLatestFive()
-        // );
-        return $this->getLatestFive();
+        $query = auth('student')
+            ->user()
+            ?->notification_user()
+            ->with([
+                'notification' => function ($query) {
+                    $query
+                        ->select([
+                            'id',
+                            'title',
+                            'content',
+                            'category_id',
+                            'created_by',
+                            'sent_at',
+                            'new_comments'
+                        ])
+                        ->withCount(['comment'])
+                        ->with([
+                            'category' => function ($builder) {
+                                $builder->select(['id', 'title']);
+                            },
+                            'tags' => function ($builder) {
+                                $builder->select([
+                                    'id',
+                                    'notification_id',
+                                    'tag_id'
+                                ]);
+                            },
+                            'tags.notificationTag' => function ($builder) {
+                                $builder->select(['id', 'title']);
+                            },
+                            'creator' => function ($builder) {
+                                $builder->select(['id', 'first_name']);
+                            }
+                        ]);
+                }
+            ])
+            ->orderByDesc(
+                Notification::query()
+                    ->select('sent_at')
+                    ->whereColumn(
+                        'notification.id',
+                        'notification_user.notification_id'
+                    )
+            );
+        return response()->json([
+            'status' => 'success',
+            'data' => StudentNotificationResource::collection(
+                $query->take(5)->get()
+            ),
+            'meta' => [
+                'totalUnread' => $query->count()
+            ]
+        ]);
+    }
+
+    /**
+     * @return JsonResponse
+     */
+    public function readAll(): JsonResponse
+    {
+        auth('student')
+            ->user()
+            ?->notification_user()
+            ->whereNull('read_at')
+            ->update(['read_at' => now()]);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Read successful'
+        ]);
     }
 }
