@@ -1734,7 +1734,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DiscussionCategoryData'
-  '/category-bread-cumbs':
+  '/category-bread-crumbs':
     get:
       tags:
         - Forum
