@@ -47,7 +47,7 @@ class ResultResource extends JsonResource
             'evaluation_date' => Carbon::make($this->evaluation_date)?->format(
                 'Y-m-d h:i:s a'
             ),
-            'evaluation_due_date_backlog' => $this->getIfDuedateBackLog(
+            'evaluation_due_date_backlog' => $this->getIfDueDateBackLog(
                 $this->evaluation_due_date,
                 $this->evaluation_date
             ),
@@ -181,11 +181,11 @@ class ResultResource extends JsonResource
         ];
     }
 
-    private function getIfDuedateBackLog(
+    private function getIfDueDateBackLog(
         $evaluation_due_date,
         $evaluation_date
     ): ?float {
-        if ($evaluation_date === null) {
+        if (is_null($evaluation_date) && !is_null($evaluation_due_date)) {
             if ($evaluation_due_date->lt(now())) {
                 return floor(now()->diffInDays($evaluation_due_date));
             }
