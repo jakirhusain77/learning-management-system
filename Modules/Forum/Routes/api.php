@@ -180,4 +180,13 @@ Route::middleware(['auth:student', 'json.response'])
             ForumController::class,
             'draft_list'
         ])->name('drafts.index');
+        Route::get('/draft/details/{draft_id}', [
+            ForumController::class,
+            'draft_details'
+        ])->name('draft.details');
+
+        Route::get('/activity', [
+            ForumController::class,
+            'showActivity'
+        ])->name('activity');
     });

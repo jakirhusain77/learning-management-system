@@ -135,8 +135,11 @@ trait ForumTrait
             'status' => 'success',
             'data' => $response
         ];
+    }
 
-        return studentApiResponse($response, null, 1);
+    public function draft_details($draft_id)
+    {
+        return $draft_id;
     }
 
     /**
@@ -449,6 +452,38 @@ trait ForumTrait
      * @return mixed
      */
     public function showMyActivity(): mixed
+    {
+        try {
+            $getAllDiscussionForActivityResponse = $this->getAllDiscussionForActivity(
+                auth()->user()->forum_id,
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        try {
+            $getAllCommentsForActivityResponse = $this->getAllCommentsForActivity(
+                auth()->user()->forum_id,
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        $response['discussionActivity'] = $getAllDiscussionForActivityResponse;
+        $response['commentActivity'] = $getAllCommentsForActivityResponse;
+        $response['getProfileJoinDate'] = $this->getMe(
+            auth()->user()->forum_access_token
+        );
+
+        return studentApiResponse($response, null, 1);
+    }
+
+    /**
+     * @return mixed
+     */
+    public function showActivity(): mixed
     {
         try {
             $getAllDiscussionForActivityResponse = $this->getAllDiscussionForActivity(
