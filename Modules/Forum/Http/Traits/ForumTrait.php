@@ -2,6 +2,7 @@
 
 namespace Modules\Forum\Http\Traits;
 
+use Arr;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -99,6 +100,51 @@ trait ForumTrait
     /**
      * @return mixed
      */
+    public function draft_list(): mixed
+    {
+        
+        try {
+            $response = $this->getAllDrafts(auth()->user()->forum_access_token);
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        foreach($response as $key => $val){
+            $response[$key]['allCategory'] = $this->childCategory(
+                auth()->user()->forum_access_token
+            );
+            if(isset($val['parentRecordID'])){
+                if ($val['parentRecordID'] > 0) {
+                    if(isset($response[$key]['discussionDetails'])){
+                        $response[$key]['discussionDetails'] = $this->getDiscussion($val['parentRecordID'], auth()->user()->forum_access_token);
+                    } else {
+                        $response[$key]['discussionDetails'] = null;
+                    }
+                }
+            }
+        }
+        if(!is_null($response)){
+            $response = Arr::only($response, [
+                'draftID',
+                'recordType',
+                'dateInserted',
+                'dateUpdated'
+            ]);
+        }
+        return [
+            'status' => 'success',
+            'data' => $response
+        ];
+    }
+
+    public function draft_details($draft_id)
+    {
+        return $draft_id;
+    }
+
+    /**
+     * @return mixed
+     */
     public function listSearchDiscussions(): mixed
     {
         try {
@@ -111,6 +157,50 @@ trait ForumTrait
         }
 
         return studentApiResponse($response, null, 1);
+    }
+
+    public function discussionSearch(Request $request): mixed
+    {
+        $request->validate([
+            'search' => ['required'],
+        ]);
+        try {
+            $response = $this->searchDiscussion(
+                request('search') ?? '',
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        if(count($response)>0){
+            $final_result = [];
+            foreach($response as $value){
+                // get category
+                $categoryResponse = $this->getCategory($value['categoryID'],auth()->user()->forum_access_token);
+                array_push($final_result, [
+                    "recordType" => $value['type'],
+                    "type" => $value['type'],
+                    "body" => $value['body'],
+                    "bodyPlainText" => strip_tags($value['body']),
+                    "categoryID" => $value['categoryID'],
+                    "name" => $value['name'],
+                    "dateInserted" => $value['dateInserted'],
+                    "insertUserID" => $value['insertUserID'],
+                    "discussionID" => $value['discussionID'],
+                    "catName" => $categoryResponse['name']
+                ]);
+            }
+            return [
+                'status' => 'success',
+                'data' => $final_result
+            ];
+        } else{
+            return response([
+                'status' => 'error',
+                'data' => 'No Result Found'
+            ],422);
+        }
     }
 
     /**
@@ -435,6 +525,38 @@ trait ForumTrait
     }
 
     /**
+     * @return mixed
+     */
+    public function showActivity(): mixed
+    {
+        try {
+            $getAllDiscussionForActivityResponse = $this->getAllDiscussionForActivity(
+                auth()->user()->forum_id,
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        try {
+            $getAllCommentsForActivityResponse = $this->getAllCommentsForActivity(
+                auth()->user()->forum_id,
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        $response['discussionActivity'] = $getAllDiscussionForActivityResponse;
+        $response['commentActivity'] = $getAllCommentsForActivityResponse;
+        $response['getProfileJoinDate'] = $this->getMe(
+            auth()->user()->forum_access_token
+        );
+
+        return studentApiResponse($response, null, 1);
+    }
+
+    /**
      * @param $discussionId
      * @return mixed
      */
@@ -484,6 +606,90 @@ trait ForumTrait
             'status' => 1,
             'data' => $discussionResponse,
             'stuForumId' => auth()->user()->forum_id
+        ]);
+    }
+
+    public function discussionDetails($discussionId)
+    {
+        try {
+            $discussionResponse = $this->getDiscussion(
+                $discussionId,
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        try {
+            $categoryResponse = $this->getCategory(
+                $discussionResponse['categoryID'],
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        try {
+            $discussionCommentsResponse = $this->getDiscussionComments(
+                $discussionId,
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        foreach ($discussionCommentsResponse as $key => $val) {
+            $userResponse = $this->getUser(
+                $val['insertUserID'],
+                auth()->user()->forum_access_token
+            );
+            $discussionCommentsResponse[$key]['insertedUserName'] =
+                $userResponse['name'];
+        }
+
+        $discussionResponse['categoryName'] = $categoryResponse['name'];
+
+        $discussionResponse['comments'] = $discussionCommentsResponse;
+
+        $insertUser['insertUser'] = Arr::only($discussionResponse['insertUser'], ['userID', 'name']);
+        $comments['comments'] = [];
+        if(count($discussionResponse['comments']) > 0){
+            foreach($discussionResponse['comments'] as $value){
+                array_push($comments['comments'], [
+                    'commentID' => $value['commentID'],
+                    'discussionID' => $value['discussionID'],
+                    'name' => $value['name'],
+                    'body' => $value['body'],
+                    'dateInserted' => $value['dateInserted'],
+                    'insertUserID' => $value['insertUserID'],
+                    'insertedUserName' => $value['insertedUserName']
+                ]);
+            }
+        }
+
+        $result = [];
+        if(count($discussionResponse) > 0){
+            $discussionResponse = Arr::only($discussionResponse, [
+                'discussionID',
+                'type',
+                'name',
+                'body',
+                'categoryID',
+                'categoryName',
+                'countComments',
+                'bookmarked',
+                'tag'
+            ]);
+            $results = array_merge($discussionResponse, $insertUser);
+            $result = array_merge($results, $comments);
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $result,
+            'meta' => [
+                'userForumId' => auth()->user()->forum_id
+            ]
         ]);
     }
 
