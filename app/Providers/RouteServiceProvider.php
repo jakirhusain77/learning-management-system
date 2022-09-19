@@ -7,7 +7,9 @@ use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvi
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
+use Modules\Class\Entities\ClassOccurranceDate;
 use Modules\CourseCategory\Entities\CourseCategory;
+use Modules\Notification\Entities\NotificationUser;
 
 class RouteServiceProvider extends ServiceProvider
 {
@@ -50,6 +52,8 @@ class RouteServiceProvider extends ServiceProvider
         });
 
         Route::model('courseCategory', CourseCategory::class);
+        Route::model('classOccurranceDate', ClassOccurranceDate::class);
+        Route::model('notificationUser', NotificationUser::class);
     }
 
     /**

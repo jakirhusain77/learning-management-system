@@ -265,6 +265,15 @@ paths:
           required: true
           schema:
             type: integer
+        - name: commentRequerd
+          in: query
+          description: Search accept notification title
+          schema:
+            type: string
+            example: Y
+            enum:
+            - Y
+            - N
       responses:
         '200':
           description: ok
@@ -272,29 +281,6 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/NotificationDetailsSuccess'              
-  '/notification/{notificationId}/comments':
-    get:
-      tags:
-        - Notification
-      parameters: 
-        - in: header
-          name: auth-token
-          description: The JWT access token which the frontend was awarded when it logged in earlier.
-          schema:
-            type: string
-          required: true 
-        - name: notificationId
-          in: path
-          required: true
-          schema:
-            type: integer  
-      responses:
-        '200':
-          description: ok
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/NotificationComments' 
   '/notification/{notificationId}/comment':
     post:
       tags:
@@ -360,9 +346,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/NotificationBellSuccess'               
-  '/notification/read':
+  '/notification/all/read':
     post:
-      description: This end has two behaviors. If we pass true in query params all then it will work for all unreadble data. Otherwise if we need to change pertiquler one record then pass notification id by payload and Query params all must be false.
       tags:
         - Notification
       parameters: 
@@ -372,24 +357,6 @@ paths:
           schema:
             type: string
           required: true  
-        - name: all
-          in: query
-          description: All work for all data
-          schema:
-            type: boolean  
-          example: true   
-      requestBody:
-        description: If we are passing true in query params All then we can pass null in notificationId
-        required: false
-        content:
-          formdata:
-            schema:
-              type: object
-              properties:
-                  notificationId:
-                    type: integer
-                    nullable: true 
-                    example: 6
       responses:
         '200':
           description: success
@@ -1767,7 +1734,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DiscussionCategoryData'
-  '/category-bread-cumbs':
+  '/category-bread-crumbs':
     get:
       tags:
         - Forum
@@ -2615,6 +2582,12 @@ components:
           enum:
             - Y
             - N
+        enrollmentDataRequired:
+          type: string
+          example: Y   
+          enum:
+            - Y
+            - N    
     PasswordCreateResponse:
       type: object
       properties:
@@ -3059,13 +3032,11 @@ components:
               example: 10-10-2022 17:08  
             numbersOfComments:
               type: integer
-              example: 15  
-            read:  
-              type: string
-              example: Y
-              enum:
-                - Y
-                - N
+              example: 15
+            comments:
+              type: array
+              items:
+                $ref: '#/components/schemas/NotificationComment'
             activityAlertCount :
               type: integer  
               example: 0  
@@ -4935,13 +4906,3 @@ components:
             totalUnread:
               type: integer
               example: 35
-    NotificationComments:
-      type: object
-      properties:
-        status:
-          type: string
-          example: success
-        data:
-          type: array
-          items:
-            $ref: '#/components/schemas/NotificationComment'

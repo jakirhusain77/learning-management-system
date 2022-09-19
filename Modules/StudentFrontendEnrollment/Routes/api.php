@@ -38,6 +38,13 @@ Route::middleware(['auth:student', 'json.response'])
             'enrollmentTasks'
         ])->name('student.enrollment.tasks.index');
 
+        Route::post('/enrollment/{enrollment}/request-for-certificate', [
+            StudentFrontendEnrollmentController::class,
+            'enrollmentRequestForCertificate'
+        ])
+            ->name('student.enrollment.request.certificate')
+            ->where('enrollment', '[0-9]+');
+
         /**
          * previous routes
          */
@@ -190,6 +197,38 @@ Route::middleware(['auth:student', 'json.response'])
         );
 
         // Notification
+        Route::get('/notification', [
+            NotificationController::class,
+            'index'
+        ])->name('student.notification.index');
+
+        Route::get('/notification/{notificationUser}/details', [
+            NotificationController::class,
+            'show'
+        ])
+            ->name('student.notification.show')
+            ->where('notificationUser', '[0-9]+');
+
+        Route::post('/notification/{notificationUser}/comment', [
+            NotificationController::class,
+            'storeComment'
+        ])
+            ->name('student.notification.comment.store')
+            ->where('notificationUser', '[0-9]+');
+
+        Route::get('/notification/bell', [
+            NotificationController::class,
+            'bell'
+        ])->name('student.notification.bell');
+
+        Route::post('/notification/all/read', [
+            NotificationController::class,
+            'readAll'
+        ])->name('student.notification.read.all');
+
+        /**
+         * Previous routes
+         */
         Route::get('student/notification/latest_five', [
             NotificationController::class,
             'latest_five'
@@ -211,7 +250,7 @@ Route::middleware(['auth:student', 'json.response'])
             StudentFrontendEnrollmentController::class,
             'toppers_list'
         ])->name('toppers_list');
-        Route::get('/enrollments/results/{enrollment}', [
+        Route::get('/enrollments/{enrollment}/results', [
             StudentFrontendEnrollmentController::class,
             'enrollment_result'
         ])->name('enrollment_result');

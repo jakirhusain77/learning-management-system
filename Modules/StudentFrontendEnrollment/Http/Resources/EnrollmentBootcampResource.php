@@ -21,7 +21,10 @@ class EnrollmentBootcampResource extends JsonResource
             'bootcampId' => $this->bootcamp_id,
             'bootcampName' => $this->bootcamp_name,
             'bootcampImage' => null,
-            'NumberOfCourse' => 3
+            'NumberOfCourse' => Enrollment::query()
+                ->where('bootcamp_id', $this->bootcamp_id)
+                ->where('student_id', $this->student_id)
+                ->count()
         ];
     }
 }

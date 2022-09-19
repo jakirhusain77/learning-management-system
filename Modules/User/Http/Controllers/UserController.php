@@ -25,9 +25,10 @@ class UserController extends Controller
     use ActivityLog, UserTrait, UserNotificationsTrait;
 
     public function __construct(
-        protected UserRepositoryInterface $userRepository,
+        protected UserRepositoryInterface           $userRepository,
         protected JobRoleMappingRepositoryInterface $userJobRoleMapRepo
-    ) {
+    )
+    {
     }
 
     /**
@@ -37,7 +38,7 @@ class UserController extends Controller
     {
         $rows = 15;
         if (request()?->has('rows')) {
-            $rows = (int) request('rows');
+            $rows = (int)request('rows');
         }
 
         return UserResource::collection(
@@ -221,7 +222,7 @@ class UserController extends Controller
             // "contact_number" => auth()->user()->phone
         ];
         $token = [
-            'key' => JWT::encode($payload, 'ei2CwkRWxSz7P1vHr9OdI4p8VNfnYut3')
+            'key' => JWT::encode($payload, env('LMS_SECRET'))
         ];
         return $token;
         // return JWT::encode($payload, "ei2CwkRWxSz7P1vHr9OdI4p8VNfnYut3");
