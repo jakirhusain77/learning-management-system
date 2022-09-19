@@ -159,18 +159,18 @@ Route::middleware(['auth:student', 'json.response'])
         ])->name('student.getStudentCourseBatch');
 
         // Evaluator CSAT
-        Route::get('/evaluator-csat/{result}', [
+        Route::get('/evaluation-csat/{result}', [
             EvaluatorCSATController::class,
             'evaluatorCSATFormReason'
         ])
-            ->name('student.evaluator-csat.questions')
+            ->name('student.evaluation-csat.questions')
             ->where('result', '[0-9]+');
 
-        Route::post('/evaluator-csat/{result}/submit', [
+        Route::post('/evaluation-csat/{result}/submit', [
             EvaluatorCSATController::class,
             'submit'
         ])
-            ->name('student.evaluator-csat.submit')
+            ->name('student.evaluation-csat.submit')
             ->where('result', '[0-9]+');
 
         // NPS

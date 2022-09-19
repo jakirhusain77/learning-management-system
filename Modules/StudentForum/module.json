@@ -1,0 +1,13 @@
+{
+    "name": "StudentForum",
+    "alias": "studentforum",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\StudentForum\\Providers\\StudentForumServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}
