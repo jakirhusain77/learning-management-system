@@ -2,6 +2,7 @@
 
 namespace Modules\Forum\Http\Traits;
 
+use Arr;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -92,6 +93,48 @@ trait ForumTrait
                 }
             }
         }
+
+        return studentApiResponse($response, null, 1);
+    }
+
+    /**
+     * @return mixed
+     */
+    public function draft_list(): mixed
+    {
+        
+        try {
+            $response = $this->getAllDrafts(auth()->user()->forum_access_token);
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        foreach($response as $key => $val){
+            $response[$key]['allCategory'] = $this->childCategory(
+                auth()->user()->forum_access_token
+            );
+            if(isset($val['parentRecordID'])){
+                if ($val['parentRecordID'] > 0) {
+                    if(isset($response[$key]['discussionDetails'])){
+                        $response[$key]['discussionDetails'] = $this->getDiscussion($val['parentRecordID'], auth()->user()->forum_access_token);
+                    } else {
+                        $response[$key]['discussionDetails'] = null;
+                    }
+                }
+            }
+        }
+        if(!is_null($response)){
+            $response = Arr::only($response, [
+                'draftID',
+                'recordType',
+                'dateInserted',
+                'dateUpdated'
+            ]);
+        }
+        return [
+            'status' => 'success',
+            'data' => $response
+        ];
 
         return studentApiResponse($response, null, 1);
     }

@@ -172,3 +172,12 @@ Route::middleware(['auth:student', 'json.response'])
             'createUser'
         ])->name('forum.createUser');
     });
+
+Route::middleware(['auth:student', 'json.response'])
+    ->prefix('student/v1')
+    ->group(function () {
+        Route::get('/draft', [
+            ForumController::class,
+            'draft_list'
+        ])->name('drafts.index');
+    });
