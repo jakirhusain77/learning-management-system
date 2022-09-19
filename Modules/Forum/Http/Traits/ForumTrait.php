@@ -173,6 +173,8 @@ trait ForumTrait
         if(count($response)>0){
             $final_result = [];
             foreach($response as $value){
+                // get category
+                $categoryResponse = $this->getCategory($value['categoryID'],auth()->user()->forum_access_token);
                 array_push($final_result, [
                     "recordType" => $value['type'],
                     "type" => $value['type'],
@@ -183,7 +185,7 @@ trait ForumTrait
                     "dateInserted" => $value['dateInserted'],
                     "insertUserID" => $value['insertUserID'],
                     "discussionID" => $value['discussionID'],
-                    "catName" => "Static Cat",
+                    "catName" => $categoryResponse['name']
                 ]);
             }
             return [
