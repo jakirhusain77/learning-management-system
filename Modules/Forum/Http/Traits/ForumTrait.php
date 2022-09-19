@@ -159,8 +159,11 @@ trait ForumTrait
         return studentApiResponse($response, null, 1);
     }
 
-    public function discussionSearch(): mixed
+    public function discussionSearch(Request $request): mixed
     {
+        $request->validate([
+            'search' => ['required'],
+        ]);
         try {
             $response = $this->searchDiscussion(
                 request('search') ?? '',
