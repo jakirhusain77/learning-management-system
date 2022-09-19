@@ -159,6 +159,45 @@ trait ForumTrait
         return studentApiResponse($response, null, 1);
     }
 
+    public function discussionSearch(): mixed
+    {
+        try {
+            $response = $this->searchDiscussion(
+                request('search') ?? '',
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        if(count($response)>0){
+            $final_result = [];
+            foreach($response as $value){
+                array_push($final_result, [
+                    "recordType" => $value['type'],
+                    "type" => $value['type'],
+                    "body" => $value['body'],
+                    "bodyPlainText" => $value['body'],
+                    "categoryID" => $value['categoryID'],
+                    "name" => $value['name'],
+                    "dateInserted" => $value['dateInserted'],
+                    "insertUserID" => $value['insertUserID'],
+                    "discussionID" => $value['discussionID'],
+                    "catName" => "Static Cat",
+                ]);
+            }
+            return [
+                'status' => 'success',
+                'data' => $final_result
+            ];
+        } else{
+            return response([
+                'status' => 'error',
+                'data' => 'No Result Found'
+            ],422);
+        }
+    }
+
     /**
      * @return mixed
      */
