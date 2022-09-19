@@ -177,7 +177,7 @@ trait ForumTrait
                     "recordType" => $value['type'],
                     "type" => $value['type'],
                     "body" => $value['body'],
-                    "bodyPlainText" => $value['body'],
+                    "bodyPlainText" => strip_tags($value['body']),
                     "categoryID" => $value['categoryID'],
                     "name" => $value['name'],
                     "dateInserted" => $value['dateInserted'],
@@ -601,6 +601,90 @@ trait ForumTrait
             'status' => 1,
             'data' => $discussionResponse,
             'stuForumId' => auth()->user()->forum_id
+        ]);
+    }
+
+    public function discussionDetails($discussionId)
+    {
+        try {
+            $discussionResponse = $this->getDiscussion(
+                $discussionId,
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        try {
+            $categoryResponse = $this->getCategory(
+                $discussionResponse['categoryID'],
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        try {
+            $discussionCommentsResponse = $this->getDiscussionComments(
+                $discussionId,
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        foreach ($discussionCommentsResponse as $key => $val) {
+            $userResponse = $this->getUser(
+                $val['insertUserID'],
+                auth()->user()->forum_access_token
+            );
+            $discussionCommentsResponse[$key]['insertedUserName'] =
+                $userResponse['name'];
+        }
+
+        $discussionResponse['categoryName'] = $categoryResponse['name'];
+
+        $discussionResponse['comments'] = $discussionCommentsResponse;
+
+        $insertUser['insertUser'] = Arr::only($discussionResponse['insertUser'], ['userID', 'name']);
+        $comments['comments'] = [];
+        if(count($discussionResponse['comments']) > 0){
+            foreach($discussionResponse['comments'] as $value){
+                array_push($comments['comments'], [
+                    'commentID' => $value['commentID'],
+                    'discussionID' => $value['discussionID'],
+                    'name' => $value['name'],
+                    'body' => $value['body'],
+                    'dateInserted' => $value['dateInserted'],
+                    'insertUserID' => $value['insertUserID'],
+                    'insertedUserName' => $value['insertedUserName']
+                ]);
+            }
+        }
+
+        $result = [];
+        if(count($discussionResponse) > 0){
+            $discussionResponse = Arr::only($discussionResponse, [
+                'discussionID',
+                'type',
+                'name',
+                'body',
+                'categoryID',
+                'categoryName',
+                'countComments',
+                'bookmarked',
+                'tag'
+            ]);
+            $results = array_merge($discussionResponse, $insertUser);
+            $result = array_merge($results, $comments);
+        }
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $result,
+            'meta' => [
+                'userForumId' => auth()->user()->forum_id
+            ]
         ]);
     }
 

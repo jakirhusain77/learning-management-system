@@ -176,6 +176,10 @@ Route::middleware(['auth:student', 'json.response'])
 Route::middleware(['auth:student', 'json.response'])
     ->prefix('student/v1')
     ->group(function () {
+        Route::get('/discussion/{discussion_id}/details', [
+            ForumController::class,
+            'discussionDetails'
+        ])->name('forum.discussions.details.show');
         Route::get('discussion/search', [
             ForumController::class,
             'discussionSearch'
