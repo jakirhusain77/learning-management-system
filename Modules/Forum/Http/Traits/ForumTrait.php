@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Modules\Forum\Http\Requests\Discussion\Comments\StoreAndUpdateDiscussionCommentRequest;
 use Modules\Forum\Http\Requests\Discussion\Comments\StoreDraftCommentRequest;
+use Modules\Forum\Http\Requests\Discussion\NewStoreDiscussionRequest;
 use Modules\Forum\Http\Requests\Discussion\StoreBookmarkedRequest;
 use Modules\Forum\Http\Requests\Discussion\StoreDiscussionRequest;
 use Modules\Forum\Http\Requests\Discussion\StoreDraftDiscussionRequest;
@@ -410,6 +411,44 @@ trait ForumTrait
         }
 
         return studentApiResponse($response, null, 1);
+    }
+
+    public function storeDiscussion(NewStoreDiscussionRequest $request)
+    {
+        try {
+            $response = $this->postDiscussion(
+                $request->get('title'),
+                $request->get('categoryId'),
+                $request->get('description'),
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+        if ($request->has('tag')) {
+            
+            foreach ($request->get('tag') as $val) {
+                $tagID[] = substr($val, 0, strpos($val, '&'));
+                $urlCode[] = substr($val, strpos($val, "&") + 1);
+            }
+            try {
+                $tagResponse = $this->addTagToDiscussion(
+                    $tagID,
+                    $urlCode,
+                    $response['discussionID'],
+                    auth()->user()->forum_access_token
+                );
+            } catch (RequestException $e) {
+                return $e->getMessage();
+            }
+        }
+
+        if($response){
+            return [
+                'status'    => 'success',
+                'message'   => 'Discussion creation successful'
+            ];
+        }
     }
 
     /**
