@@ -73,14 +73,14 @@ trait VanillaForumTrait
     }
 
     /**
-     * @param $userForumId
+     * @param $userId
      * @param $token
      * @return array|mixed
      */
-    public function getUserDiscussions($userForumId, $token): mixed
+    public function getUserDiscussions($userId, $token): mixed
     {
         return $this->request(
-            "/discussions?insertUserID={$userForumId}&sort=-dateInserted&limit=500",
+            "/discussions?insertUserID={$userId}&sort=-dateInserted&limit=500&expand=category",
             'get',
             $token
         )->json();
@@ -326,12 +326,13 @@ trait VanillaForumTrait
      */
 
     /**
+     * @param $url
      * @param $token
      * @return array|mixed
      */
-    public function allCategories($token): mixed
+    public function allCategories($url, $token): mixed
     {
-        return $this->request('/categories', 'get', $token)->json();
+        return $this->request($url, 'get', $token)->json();
     }
 
     /**
