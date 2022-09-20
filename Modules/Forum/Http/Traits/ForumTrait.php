@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Modules\Forum\Http\Requests\Discussion\Comments\StoreAndUpdateDiscussionCommentRequest;
 use Modules\Forum\Http\Requests\Discussion\Comments\StoreDraftCommentRequest;
 use Modules\Forum\Http\Requests\Discussion\NewStoreDiscussionRequest;
+use Modules\Forum\Http\Requests\Discussion\NewUpdateDiscussionRequest;
 use Modules\Forum\Http\Requests\Discussion\StoreBookmarkedRequest;
 use Modules\Forum\Http\Requests\Discussion\StoreDiscussionRequest;
 use Modules\Forum\Http\Requests\Discussion\StoreDraftDiscussionRequest;
@@ -263,6 +264,49 @@ trait ForumTrait
                     $tagID,
                     $urlCode,
                     $request->get('discussionID'),
+                    auth()->user()->forum_access_token
+                );
+            } catch (RequestException $e) {
+                return $e->getMessage();
+            }
+        }
+
+        return studentApiResponse($response, null, 1);
+    }
+
+    /**
+     * @param NewUpdateDiscussionRequest $request
+     * @param $discussionId
+     * @return mixed
+     */
+    public function discussionUpdate(
+        NewUpdateDiscussionRequest $request, $discussion_id
+    ): mixed {
+    //    return $removeTag = $this->ResetDiscussionTag(auth()->user()->forum_access_token,$request->get('discussionID'));
+        try {
+            $response = $this->editDiscussion(
+                $request->get('title'),
+                $request->get('description'),
+                $request->get('categoryId'),
+                $discussion_id,
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        if ($request->has('tag')) {
+            
+            foreach ($request->get('tag') as $val) {
+                $tagID[] = substr($val, 0, strpos($val, '&'));
+                $urlCode[] = substr($val, strpos($val, "&") + 1);
+            }
+            try {
+                $removeTag = $this->ResetDiscussionTag(auth()->user()->forum_access_token,$request->get('discussionID'));
+                $tagResponse = $this->addTagToDiscussion(
+                    $tagID,
+                    $urlCode,
+                    $discussion_id,
                     auth()->user()->forum_access_token
                 );
             } catch (RequestException $e) {

@@ -399,31 +399,31 @@ trait CourseAssignmentTrait
             }
 
             $data = collect($list)->sortByDesc('details.sum')->unique('cnt')->values()->all();
-            return $data;
-            $data = Arr::only($data, [
-                'sum',
-                'cnt'
-            ]);
+            // return $data;
+            // $data = Arr::only($data, [
+            //     'sum',
+            //     'cnt'
+            // ]);
 
-            $res = [
-                'status' => 'success',
-                'data' => $data,
-                'error' => null
-            ];
             // $res = [
             //     'status' => 'success',
-            //     'data' => [[
-            //         'rank' => 1,
-            //         'submission' => 11,
-            //         'students' => [[
-            //             'name' => 'sn das'
-            //         ]]
-            //     ]],
-            //     'meta' => [
-            //         'course' => 'M&A Course',
-            //         'batch' => 'DEC-01-2022'
-            //     ]
+            //     'data' => $data,
+            //     'error' => null
             // ];
+            $res = [
+                'status' => 'success',
+                'data' => [[
+                    'rank' => 1,
+                    'submission' => 11,
+                    'students' => [[
+                        'name' => 'sn das'
+                    ]]
+                ]],
+                'meta' => [
+                    'course' => 'M&A Course',
+                    'batch' => 'DEC-01-2022'
+                ]
+            ];
         }
 
         if(count($results) <= 0){

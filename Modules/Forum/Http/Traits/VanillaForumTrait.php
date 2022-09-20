@@ -272,6 +272,7 @@ trait VanillaForumTrait
     public function editDiscussion(
         $title,
         $body,
+        $categoryId,
         $discussionId,
         $token
     ): mixed
@@ -280,6 +281,7 @@ trait VanillaForumTrait
             'body' => $body,
             'format' => 'markdown',
             'name' => $title,
+            'categoryID' => $categoryId,
         ])->json();
     }
 

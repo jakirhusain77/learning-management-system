@@ -180,6 +180,10 @@ Route::middleware(['auth:student', 'json.response'])
             ForumController::class,
             'storeDiscussion'
         ])->name('discussions.store');
+        Route::post('/discussion/{discussion_id}', [
+            ForumController::class,
+            'discussionUpdate'
+        ])->name('discussions.update');
         Route::get('/discussion/{discussion_id}/details', [
             ForumController::class,
             'discussionDetails'
