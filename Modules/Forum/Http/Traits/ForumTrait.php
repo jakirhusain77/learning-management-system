@@ -51,10 +51,11 @@ trait ForumTrait
      * @param $id
      * @return mixed
      */
-    public function indexBookmarkDiscussions(StoreBookmarkedRequest $request): mixed
-    {
+    public function indexBookmarkDiscussions(
+        StoreBookmarkedRequest $request
+    ): mixed {
         $bookmark = false;
-        if ($request->get('bookmarked') == "false") {
+        if ($request->get('bookmarked') == 'false') {
             $bookmark = true;
         }
         try {
@@ -76,7 +77,6 @@ trait ForumTrait
      */
     public function indexDrafts(): mixed
     {
-
         try {
             $response = $this->getAllDrafts(auth()->user()->forum_access_token);
         } catch (RequestException $e) {
@@ -90,7 +90,12 @@ trait ForumTrait
             if (isset($val['parentRecordID'])) {
                 if ($val['parentRecordID'] > 0) {
                     if (isset($response[$key]['discussionDetails'])) {
-                        $response[$key]['discussionDetails'] = $this->getDiscussion($val['parentRecordID'], auth()->user()->forum_access_token);
+                        $response[$key][
+                            'discussionDetails'
+                        ] = $this->getDiscussion(
+                            $val['parentRecordID'],
+                            auth()->user()->forum_access_token
+                        );
                     } else {
                         $response[$key]['discussionDetails'] = null;
                     }
@@ -106,21 +111,25 @@ trait ForumTrait
      */
     public function draft_list(): mixed
     {
-        
         try {
             $response = $this->getAllDrafts(auth()->user()->forum_access_token);
         } catch (RequestException $e) {
             return $e->getMessage();
         }
 
-        foreach($response as $key => $val){
+        foreach ($response as $key => $val) {
             $response[$key]['allCategory'] = $this->childCategory(
                 auth()->user()->forum_access_token
             );
-            if(isset($val['parentRecordID'])){
+            if (isset($val['parentRecordID'])) {
                 if ($val['parentRecordID'] > 0) {
-                    if(isset($response[$key]['discussionDetails'])){
-                        $response[$key]['discussionDetails'] = $this->getDiscussion($val['parentRecordID'], auth()->user()->forum_access_token);
+                    if (isset($response[$key]['discussionDetails'])) {
+                        $response[$key][
+                            'discussionDetails'
+                        ] = $this->getDiscussion(
+                            $val['parentRecordID'],
+                            auth()->user()->forum_access_token
+                        );
                     } else {
                         $response[$key]['discussionDetails'] = null;
                     }
@@ -198,7 +207,7 @@ trait ForumTrait
     public function discussionSearch(Request $request): mixed
     {
         $request->validate([
-            'search' => ['required'],
+            'search' => ['required']
         ]);
         try {
             $response = $this->searchDiscussion(
@@ -209,33 +218,39 @@ trait ForumTrait
             return $e->getMessage();
         }
 
-        if(count($response)>0){
+        if (count($response) > 0) {
             $final_result = [];
-            foreach($response as $value){
+            foreach ($response as $value) {
                 // get category
-                $categoryResponse = $this->getCategory($value['categoryID'],auth()->user()->forum_access_token);
+                $categoryResponse = $this->getCategory(
+                    $value['categoryID'],
+                    auth()->user()->forum_access_token
+                );
                 array_push($final_result, [
-                    "recordType" => $value['type'],
-                    "type" => $value['type'],
-                    "body" => $value['body'],
-                    "bodyPlainText" => strip_tags($value['body']),
-                    "categoryID" => $value['categoryID'],
-                    "name" => $value['name'],
-                    "dateInserted" => $value['dateInserted'],
-                    "insertUserID" => $value['insertUserID'],
-                    "discussionID" => $value['discussionID'],
-                    "catName" => $categoryResponse['name']
+                    'recordType' => $value['type'],
+                    'type' => $value['type'],
+                    'body' => $value['body'],
+                    'bodyPlainText' => strip_tags($value['body']),
+                    'categoryID' => $value['categoryID'],
+                    'name' => $value['name'],
+                    'dateInserted' => $value['dateInserted'],
+                    'insertUserID' => $value['insertUserID'],
+                    'discussionID' => $value['discussionID'],
+                    'catName' => $categoryResponse['name']
                 ]);
             }
             return [
                 'status' => 'success',
                 'data' => $final_result
             ];
-        } else{
-            return response([
-                'status' => 'error',
-                'data' => 'No Result Found'
-            ],422);
+        } else {
+            return response(
+                [
+                    'status' => 'error',
+                    'data' => 'No Result Found'
+                ],
+                422
+            );
         }
     }
 
@@ -271,9 +286,7 @@ trait ForumTrait
      * @param $discussionId
      * @return mixed
      */
-    public function updateDiscussion(
-        UpdateDiscussionRequest $request
-    ): mixed
+    public function updateDiscussion(UpdateDiscussionRequest $request): mixed
     {
         //    return $removeTag = $this->ResetDiscussionTag(auth()->user()->forum_access_token,$request->get('discussionID'));
         try {
@@ -288,13 +301,15 @@ trait ForumTrait
         }
 
         if ($request->has('tag')) {
-
             foreach ($request->get('tag') as $val) {
                 $tagID[] = substr($val, 0, strpos($val, '&'));
-                $urlCode[] = substr($val, strpos($val, "&") + 1);
+                $urlCode[] = substr($val, strpos($val, '&') + 1);
             }
             try {
-                $removeTag = $this->ResetDiscussionTag(auth()->user()->forum_access_token, $request->get('discussionID'));
+                $removeTag = $this->ResetDiscussionTag(
+                    auth()->user()->forum_access_token,
+                    $request->get('discussionID')
+                );
                 $tagResponse = $this->addTagToDiscussion(
                     $tagID,
                     $urlCode,
@@ -409,7 +424,10 @@ trait ForumTrait
         }
 
         foreach ($response as $key => $val) {
-            $catName = $this->getCategory($val['categoryID'], auth()->user()->forum_access_token);
+            $catName = $this->getCategory(
+                $val['categoryID'],
+                auth()->user()->forum_access_token
+            );
             $response[$key]['catName'] = $catName['name'];
         }
 
@@ -422,12 +440,12 @@ trait ForumTrait
     public function indexDiscussions($pageNum = null): mixed
     {
         // $rows = !is_null(request('rows')) ? request('rows') : 9;
-        $url = "/discussions?sort=-dateInserted&limit=500&";
+        $url = '/discussions?sort=-dateInserted&limit=500&';
         if ($pageNum) {
             $url =
                 '/discussions?sort=-dateInserted&page=' .
                 request('pageNum') .
-                "&limit=9&";
+                '&limit=9&';
         }
         try {
             $response = $this->getAllDiscussions(
@@ -444,7 +462,10 @@ trait ForumTrait
         );
 
         foreach ($response as $key => $val) {
-            $catName = $this->getCategory($val['categoryID'], auth()->user()->forum_access_token);
+            $catName = $this->getCategory(
+                $val['categoryID'],
+                auth()->user()->forum_access_token
+            );
             $response[$key]['catName'] = $catName['name'];
         }
 
@@ -459,9 +480,8 @@ trait ForumTrait
         }
         return [
             'status' => 1,
-            'data' => $response,
+            'data' => $response
         ];
-
     }
 
     public function storeDiscussions(StoreDiscussionRequest $request)
@@ -477,10 +497,9 @@ trait ForumTrait
             return $e->getMessage();
         }
         if ($request->has('tag')) {
-
             foreach ($request->get('tag') as $val) {
                 $tagID[] = substr($val, 0, strpos($val, '&'));
-                $urlCode[] = substr($val, strpos($val, "&") + 1);
+                $urlCode[] = substr($val, strpos($val, '&') + 1);
             }
             try {
                 $tagResponse = $this->addTagToDiscussion(
@@ -510,10 +529,9 @@ trait ForumTrait
             return $e->getMessage();
         }
         if ($request->has('tag')) {
-            
             foreach ($request->get('tag') as $val) {
                 $tagID[] = substr($val, 0, strpos($val, '&'));
-                $urlCode[] = substr($val, strpos($val, "&") + 1);
+                $urlCode[] = substr($val, strpos($val, '&') + 1);
             }
             try {
                 $tagResponse = $this->addTagToDiscussion(
@@ -527,10 +545,10 @@ trait ForumTrait
             }
         }
 
-        if($response){
+        if ($response) {
             return [
-                'status'    => 'success',
-                'message'   => 'Discussion creation successful'
+                'status' => 'success',
+                'message' => 'Discussion creation successful'
             ];
         }
     }
@@ -541,8 +559,7 @@ trait ForumTrait
      */
     public function storeDraftDiscussion(
         StoreDraftDiscussionRequest $request
-    ): mixed
-    {
+    ): mixed {
         try {
             $response = $this->postDraftForDiscussion(
                 $request->get('title'),
@@ -605,9 +622,7 @@ trait ForumTrait
      * @param StoreDraftCommentRequest $request
      * @return mixed
      */
-    public function storeDraftComment(
-        StoreDraftCommentRequest $request
-    ): mixed
+    public function storeDraftComment(StoreDraftCommentRequest $request): mixed
     {
         try {
             $response = $this->postDraftForComment(
@@ -649,11 +664,10 @@ trait ForumTrait
      */
     public function indexUserDiscussions(): JsonResponse|string
     {
-        $userId = auth('student')->user()->id;
         try {
             $response = $this->getUserDiscussions(
-                "/discussions?insertUserID={$userId}&sort=-dateInserted&limit=500",
-                auth()->user()->forum_access_token
+                auth('student')->user()->forum_id,
+                auth('student')->user()->forum_access_token
             );
         } catch (RequestException $e) {
             return $e->getMessage();
@@ -820,10 +834,13 @@ trait ForumTrait
 
         $discussionResponse['comments'] = $discussionCommentsResponse;
 
-        $insertUser['insertUser'] = Arr::only($discussionResponse['insertUser'], ['userID', 'name']);
+        $insertUser['insertUser'] = Arr::only(
+            $discussionResponse['insertUser'],
+            ['userID', 'name']
+        );
         $comments['comments'] = [];
-        if(count($discussionResponse['comments']) > 0){
-            foreach($discussionResponse['comments'] as $value){
+        if (count($discussionResponse['comments']) > 0) {
+            foreach ($discussionResponse['comments'] as $value) {
                 array_push($comments['comments'], [
                     'commentID' => $value['commentID'],
                     'discussionID' => $value['discussionID'],
@@ -837,7 +854,7 @@ trait ForumTrait
         }
 
         $result = [];
-        if(count($discussionResponse) > 0){
+        if (count($discussionResponse) > 0) {
             $discussionResponse = Arr::only($discussionResponse, [
                 'discussionID',
                 'type',
@@ -887,8 +904,7 @@ trait ForumTrait
      */
     public function storeComment(
         StoreAndUpdateDiscussionCommentRequest $request
-    ): mixed
-    {
+    ): mixed {
         try {
             $response = $this->addComment(
                 $request->get('comment'),
@@ -911,8 +927,7 @@ trait ForumTrait
      */
     public function updateComment(
         StoreAndUpdateDiscussionCommentRequest $request
-    ): mixed
-    {
+    ): mixed {
         try {
             $response = $this->editComment(
                 $request->get('commentId'),
@@ -1046,9 +1061,7 @@ trait ForumTrait
             foreach ($tagsResponse as $kue => $vue) {
                 $arr[] = $vue['tagID'];
             }
-            $result = $this->getAllTags(
-                auth()->user()->forum_access_token
-            );
+            $result = $this->getAllTags(auth()->user()->forum_access_token);
 
             foreach ($result as $key => $val) {
                 if (isset($arr) && $arr) {
@@ -1092,12 +1105,12 @@ trait ForumTrait
             return $e->getMessage();
         }
 
-        $this->buildMenu($childCategoryResponse);;
+        $this->buildMenu($childCategoryResponse);
 
-        return array(
-            "status" => 1,
-            "data" => $this->testArr
-        );
+        return [
+            'status' => 1,
+            'data' => $this->testArr
+        ];
 
         // return studentApiResponse($childCategoryResponse, null, 1);
     }
@@ -1150,7 +1163,10 @@ trait ForumTrait
         }
 
         foreach ($discussionResponse as $key => $val) {
-            $catName = $this->getCategory($val['categoryID'], auth()->user()->forum_access_token);
+            $catName = $this->getCategory(
+                $val['categoryID'],
+                auth()->user()->forum_access_token
+            );
             $discussionResponse[$key]['catName'] = $catName['name'];
         }
 
@@ -1176,7 +1192,7 @@ trait ForumTrait
         try {
             $tagResponse = $this->getTagByDiscussionId(
                 auth()->user()->forum_access_token,
-                $discussionID,
+                $discussionID
             );
         } catch (RequestException $e) {
             return $e->getMessage();
