@@ -14,4 +14,24 @@ Route::middleware(['auth:student', 'json.response'])
             StudentForumController::class,
             'indexFeatureDiscussion'
         ])->name('student.forum.discussion.feature.index');
+
+        Route::get('/discussion/my-discussion', [
+            StudentForumController::class,
+            'indexStudentDiscussion'
+        ])->name('student.forum.my.discussion.index');
+
+        Route::delete('/discussion/{discussionId}/remove-discussion', [
+            StudentForumController::class,
+            'removeDiscussion'
+        ])->name('student.forum.discussion.destroy');
+
+        Route::get('/discussion/category', [
+            StudentForumController::class,
+            'indexCategory'
+        ])->name('student.forum.category.index');
+
+        Route::get('/category-bread-crumbs', [
+            StudentForumController::class,
+            'indexBreadCrumbs'
+        ])->name('student.forum.category.index');
     });
