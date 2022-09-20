@@ -248,11 +248,11 @@ Route::middleware(['auth:student', 'json.response'])
 Route::middleware(['auth:student', 'json.response'])
     ->prefix('student/v1')
     ->group(function () {
-        Route::get('/enrollments/faq/{enrollment}', [
+        Route::get('/enrollments/{enrollment}/faq', [
             StudentFrontendEnrollmentController::class,
             'enrollment_faqs'
         ])->name('enrollment_faqs');
-        Route::get('/enrollments/toppers/{enrollment}', [
+        Route::get('/enrollments/{enrollment}/toppers', [
             StudentFrontendEnrollmentController::class,
             'toppers_list'
         ])->name('toppers_list');
