@@ -2,6 +2,7 @@
 
 namespace Modules\StudentMyCourses\Http\Controllers;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
 use Modules\Enrollment\Entities\Enrollment;
@@ -24,6 +25,13 @@ class StudentMyCoursesController extends Controller
                     ->user()
                     ?->enrollments()
                     ->where('status', '!=', Enrollment::PENDING)
+                    ->when(
+                        !is_null(request('courseId')),
+                        fn(Builder $builder) => $builder->where(
+                            'course_id',
+                            request('courseId')
+                        )
+                    )
                     ->with([
                         'course' => function ($query) {
                             $query->select(['id', 'course_name']);
