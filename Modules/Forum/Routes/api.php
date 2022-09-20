@@ -176,6 +176,10 @@ Route::middleware(['auth:student', 'json.response'])
 Route::middleware(['auth:student', 'json.response'])
     ->prefix('student/v1')
     ->group(function () {
+        Route::post('/draft/discussion', [
+            ForumController::class,
+            'draftDiscussionStore'
+        ])->name('forum.discussions.drafts.store');
         Route::post('/discussion', [
             ForumController::class,
             'storeDiscussion'

@@ -535,6 +535,15 @@ trait VanillaForumTrait
     }
 
     /**
+     * @param $token
+     * @return array|mixed
+     */
+    public function getSingleDrafts($draftId, $token): mixed
+    {
+        return $this->request("/drafts/{$draftId}", 'get', $token)->json();
+    }
+
+    /**
      * @param $draftId
      * @param $token
      * @return array|mixed

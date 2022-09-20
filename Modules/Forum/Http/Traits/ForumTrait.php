@@ -9,6 +9,7 @@ use Illuminate\Http\Request;
 use Modules\Forum\Http\Requests\Discussion\Comments\StoreAndUpdateDiscussionCommentRequest;
 use Modules\Forum\Http\Requests\Discussion\Comments\StoreDraftCommentRequest;
 use Modules\Forum\Http\Requests\Discussion\NewStoreDiscussionRequest;
+use Modules\Forum\Http\Requests\Discussion\NewStoreDraftDiscussionRequest;
 use Modules\Forum\Http\Requests\Discussion\NewUpdateDiscussionRequest;
 use Modules\Forum\Http\Requests\Discussion\StoreBookmarkedRequest;
 use Modules\Forum\Http\Requests\Discussion\StoreDiscussionRequest;
@@ -126,23 +127,55 @@ trait ForumTrait
                 }
             }
         }
+        $final_result = [];
         if(!is_null($response)){
-            $response = Arr::only($response, [
-                'draftID',
-                'recordType',
-                'dateInserted',
-                'dateUpdated'
-            ]);
+            foreach($response as $val){
+                array_push($final_result,[
+                    'draftID' => $val['draftID'],
+                    'recordType' => $val['recordType'],
+                    'dateInserted' => $val['dateInserted'],
+                    'dateUpdated' => $val['dateUpdated']
+                ]);
+            }
+            // $response = Arr::only($response, [
+            //     'draftID',
+            //     'recordType',
+            //     'dateInserted',
+            //     'dateUpdated'
+            // ]);
         }
         return [
             'status' => 'success',
-            'data' => $response
+            'data' => $final_result
         ];
     }
 
     public function draft_details($draft_id)
     {
-        return $draft_id;
+        try {
+            $response = $this->getSingleDrafts($draft_id, auth()->user()->forum_access_token);
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+        // return $response;
+        if(isset($response["status"]) && $response["status"] == 404){
+            return $response;
+        }
+        if(count($response)>0){
+            $response['attributes']['category_id'] = 2; // static
+            $response['attributes']['category_name'] = "General"; // static
+            $final_result = Arr::only($response, [
+                'draftID',
+                'recordType',
+                'attributes'
+            ]);
+        } else{
+            $final_result = null;
+        }
+        return [
+            'status' => 'success',
+            'data' => $final_result
+        ];
     }
 
     /**
@@ -522,6 +555,50 @@ trait ForumTrait
         }
 
         return studentApiResponse($response, null, 1);
+    }
+
+    /**
+     * @param StoreDraftDiscussionRequest $request
+     * @return mixed
+     */
+    public function draftDiscussionStore(
+        NewStoreDraftDiscussionRequest $request
+    ): mixed
+    {
+        try {
+            $response = $this->postDraftForDiscussion(
+                $request->get('title'),
+                $request->get('categoryId'),
+                $request->get('description'),
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+        if ($request->has('tag')) {
+            
+            foreach ($request->get('tag') as $val) {
+                $tagID[] = substr($val, 0, strpos($val, '&'));
+                $urlCode[] = substr($val, strpos($val, "&") + 1);
+            }
+            try {
+                $tagResponse = $this->addTagToDiscussion(
+                    $tagID,
+                    $urlCode,
+                    $response['draftID'],
+                    auth()->user()->forum_access_token
+                );
+            } catch (RequestException $e) {
+                return $e->getMessage();
+            }
+        }
+
+        if($response){
+            return [
+                'status'    => 'success',
+                'message'   => 'Discussion draft successful'
+            ];
+        }
     }
 
     /**
