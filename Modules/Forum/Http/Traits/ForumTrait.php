@@ -286,7 +286,7 @@ trait ForumTrait
     ): mixed {
     //    return $removeTag = $this->ResetDiscussionTag(auth()->user()->forum_access_token,$request->get('discussionID'));
         try {
-            $response = $this->editDiscussion(
+            $response = $this->editNewDiscussion(
                 $request->get('title'),
                 $request->get('description'),
                 $request->get('categoryId'),
@@ -315,6 +315,11 @@ trait ForumTrait
                 return $e->getMessage();
             }
         }
+
+        return [
+            'status' => 'success',
+            'message' => 'Discussion Update Successful'
+        ];
 
         return studentApiResponse($response, null, 1);
     }
