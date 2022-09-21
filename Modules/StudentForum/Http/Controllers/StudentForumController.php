@@ -5,11 +5,9 @@ namespace Modules\StudentForum\Http\Controllers;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Collection;
 use Modules\Forum\Http\Traits\VanillaForumTrait;
 use Modules\StudentForum\Http\Resources\AllCategoriesResource;
 use Modules\StudentForum\Http\Resources\IndexDiscussionResource;
-use phpDocumentor\Reflection\Types\Null_;
 
 class StudentForumController extends Controller
 {
@@ -45,16 +43,24 @@ class StudentForumController extends Controller
 
         $student = auth('student')->user();
 
+        $discussions = $this->getAllDiscussions(
+            $url,
+            env('VANILLA_ADMIN_TOKEN')
+        );
+
+        $total = $this->getAllDiscussionsPageNum(
+            $url,
+            env('VANILLA_ADMIN_TOKEN')
+        );
+
         return response()->json([
             'status' => 'success',
-            'data' => IndexDiscussionResource::collection(
-                $this->getAllDiscussions($url, env('VANILLA_ADMIN_TOKEN'))
-            ),
+            'data' => IndexDiscussionResource::collection($discussions),
             'meta' => [
-                'total' => $this->getAllDiscussionsHeaders(
-                    $url,
-                    env('VANILLA_ADMIN_TOKEN')
-                ),
+                'total' =>
+                    $total != ''
+                        ? (int) $total
+                        : collect($discussions)->count(),
                 'current' => (int) (request('page') ?? 1),
                 'perPage' => $rows,
                 'userForumId' => $student?->forum_id
@@ -171,8 +177,6 @@ class StudentForumController extends Controller
      */
     public function indexCategory(): JsonResponse
     {
-        $student = auth('student')->user();
-
         $url = '/categories';
 
         if (request()?->has('parentCategoryId')) {
@@ -199,15 +203,14 @@ class StudentForumController extends Controller
     }
 
     /**
+     * @return JsonResponse
      */
-    public function indexBreadCrumbs()
+    public function indexBreadCrumbs(): JsonResponse
     {
         $student = auth('student')->user();
 
         $url = '/categories';
-        $allCategories = collect(
-            $this->allCategories($url, env('VANILLA_ADMIN_TOKEN'))
-        );
+        $allCategories = $this->allFlatCategories();
         if (!request()?->has('CategoryId')) {
             return response()->json([
                 'status' => 'error',
@@ -245,40 +248,137 @@ class StudentForumController extends Controller
                 422
             );
         }
-
         return response()->json([
             'status' => 'error',
             'data' => $breadCrumbs->map(function ($item) use ($allCategories) {
                 return [
-                    'name' => $item['name'],
-                    'categoryID' => $this->checkCategoryId(
-                        $item['name'],
+                    'categoryID' =>
                         $allCategories
-                    )
+                            ->where('name', '=', $item['name'])
+                            ->first()['id'] ?? null,
+                    'name' => $item['name']
                 ];
             })
         ]);
     }
 
-    private function checkCategoryId($categoryName, Collection $allCategories)
+    /**
+     * @return JsonResponse
+     */
+    public function indexBookmarkedDiscussions(): JsonResponse
     {
-        $children = collect($allCategories->pluck('children'));
+        $student = auth('student')->user();
 
-        $id = $allCategories->where('name', '=', $categoryName)->first();
-
-        if (!is_null($id)) {
-            return $id['categoryID'];
+        try {
+            $data = $this->getUserBookmarkedDiscussions(
+                $student?->forum_access_token
+            );
+            $data = collect($data);
+        } catch (RequestException $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ]);
         }
+        return response()->json([
+            'status' => 'success',
+            'data' => $data
+                ->map(function ($item) {
+                    return [
+                        'discussionID' => $item['discussionID'],
+                        'type' => $item['type'],
+                        'name' => $item['name'],
+                        'body' => $item['excerpt'],
+                        'categoryID' => $item['categoryID'],
+                        'catName' => $item['category']['name'] ?? null,
+                        'bookmarked' => $item['bookmarked'],
+                        'countComments' => $item['countComments'],
+                        'dateInserted' => $item['dateInserted'],
+                        'userName' => $item['insertUser']['name']
+                    ];
+                })
+                ->all()
+        ]);
+    }
 
-        $id = $children
-            ->collapse()
-            ->where('name', '=', $categoryName)
-            ->first();
+    /**
+     * @return JsonResponse
+     */
+    public function indexDiscussionsTags(): JsonResponse
+    {
+        $student = auth('student')->user();
 
-        if (!is_null($id)) {
-            return $id['categoryID'];
+        try {
+            $data = $this->getAllTags($student?->forum_access_token);
+            $data = collect($data);
+        } catch (RequestException $e) {
+            return response()->json([
+                'status' => 'error',
+                'message' => $e->getMessage()
+            ]);
         }
+        return response()->json([
+            'status' => 'success',
+            'data' => $data->map(function ($item) {
+                return [
+                    'tagID' => $item['tagID'],
+                    'name' => $item['name'],
+                    'urlcode' => $item['urlcode']
+                ];
+            })
+        ]);
+    }
 
-        return null;
+    /**
+     * @return JsonResponse
+     */
+    public function recursiveCategory(): JsonResponse
+    {
+        $data = request()?->has('parentCategoryId')
+            ? $this->allSortedCategories(request()?->input('parentCategoryId'))
+            : $this->allSortedCategories();
+
+        $allCategories = collect();
+
+        collect($data)->map(function ($item) use ($allCategories) {
+            $allCategories->push([
+                'id' => $item['categoryID'],
+                'name' => $item['name'],
+                'level' => $item['depth'] - 1
+            ]);
+            $this->pushChildrenForRecursiveCategory(
+                $item['children'],
+                $allCategories
+            );
+        });
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $allCategories->all()
+        ]);
+    }
+
+    /**
+     * @param $item
+     * @param $allCategories
+     * @return void
+     */
+    private function pushChildrenForRecursiveCategory(
+        $item,
+        $allCategories
+    ): void {
+        if (count($item) > 0) {
+            collect($item)->map(function ($newItem) use ($allCategories) {
+                $allCategories->push([
+                    'id' => $newItem['categoryID'],
+                    'name' => $newItem['name'],
+                    'level' => $newItem['depth'] - 1
+                ]);
+                $this->pushChildrenForRecursiveCategory(
+                    $newItem['children'],
+                    $allCategories
+                );
+            });
+        }
     }
 }

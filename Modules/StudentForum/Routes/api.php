@@ -5,10 +5,25 @@ use Modules\StudentForum\Http\Controllers\StudentForumController;
 Route::middleware(['auth:student', 'json.response'])
     ->prefix('student/v1')
     ->group(function () {
-        Route::get('/discussion', [
+        Route::get('/discussions', [
             StudentForumController::class,
             'indexDiscussion'
         ])->name('student.forum.discussion.index');
+
+        Route::get('/bookmark', [
+            StudentForumController::class,
+            'indexBookmarkedDiscussions'
+        ])->name('student.forum.discussion.bookmarked.index');
+
+        Route::get('/recursive-category', [
+            StudentForumController::class,
+            'recursiveCategory'
+        ])->name('student.forum.discussion.category.recursive.index');
+
+        Route::get('/discussion/tags', [
+            StudentForumController::class,
+            'indexDiscussionsTags'
+        ])->name('student.forum.discussion.tags.index');
 
         Route::get('/discussion/feature-discussion', [
             StudentForumController::class,
