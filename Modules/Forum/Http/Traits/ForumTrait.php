@@ -138,9 +138,9 @@ trait ForumTrait
             }
         }
         $final_result = [];
-        if(!is_null($response)){
-            foreach($response as $val){
-                array_push($final_result,[
+        if (!is_null($response)) {
+            foreach ($response as $val) {
+                array_push($final_result, [
                     'draftID' => $val['draftID'],
                     'recordType' => $val['recordType'],
                     'dateInserted' => $val['dateInserted'],
@@ -163,23 +163,26 @@ trait ForumTrait
     public function draft_details($draft_id)
     {
         try {
-            $response = $this->getSingleDrafts($draft_id, auth()->user()->forum_access_token);
+            $response = $this->getSingleDrafts(
+                $draft_id,
+                auth()->user()->forum_access_token
+            );
         } catch (RequestException $e) {
             return $e->getMessage();
         }
         // return $response;
-        if(isset($response["status"]) && $response["status"] == 404){
+        if (isset($response['status']) && $response['status'] == 404) {
             return $response;
         }
-        if(count($response)>0){
+        if (count($response) > 0) {
             $response['attributes']['category_id'] = 2; // static
-            $response['attributes']['category_name'] = "General"; // static
+            $response['attributes']['category_name'] = 'General'; // static
             $final_result = Arr::only($response, [
                 'draftID',
                 'recordType',
                 'attributes'
             ]);
-        } else{
+        } else {
             $final_result = null;
         }
         return [
@@ -331,9 +334,10 @@ trait ForumTrait
      * @return mixed
      */
     public function discussionUpdate(
-        NewUpdateDiscussionRequest $request, $discussion_id
+        NewUpdateDiscussionRequest $request,
+        $discussion_id
     ): mixed {
-    //    return $removeTag = $this->ResetDiscussionTag(auth()->user()->forum_access_token,$request->get('discussionID'));
+        //    return $removeTag = $this->ResetDiscussionTag(auth()->user()->forum_access_token,$request->get('discussionID'));
         try {
             $response = $this->editNewDiscussion(
                 $request->get('title'),
@@ -347,13 +351,15 @@ trait ForumTrait
         }
 
         if ($request->has('tag')) {
-            
             foreach ($request->get('tag') as $val) {
                 $tagID[] = substr($val, 0, strpos($val, '&'));
-                $urlCode[] = substr($val, strpos($val, "&") + 1);
+                $urlCode[] = substr($val, strpos($val, '&') + 1);
             }
             try {
-                $removeTag = $this->ResetDiscussionTag(auth()->user()->forum_access_token,$request->get('discussionID'));
+                $removeTag = $this->ResetDiscussionTag(
+                    auth()->user()->forum_access_token,
+                    $request->get('discussionID')
+                );
                 $tagResponse = $this->addTagToDiscussion(
                     $tagID,
                     $urlCode,
@@ -581,8 +587,7 @@ trait ForumTrait
      */
     public function draftDiscussionStore(
         NewStoreDraftDiscussionRequest $request
-    ): mixed
-    {
+    ): mixed {
         try {
             $response = $this->postDraftForDiscussion(
                 $request->get('title'),
@@ -594,10 +599,9 @@ trait ForumTrait
             return $e->getMessage();
         }
         if ($request->has('tag')) {
-            
             foreach ($request->get('tag') as $val) {
                 $tagID[] = substr($val, 0, strpos($val, '&'));
-                $urlCode[] = substr($val, strpos($val, "&") + 1);
+                $urlCode[] = substr($val, strpos($val, '&') + 1);
             }
             try {
                 $tagResponse = $this->addTagToDiscussion(
@@ -611,10 +615,10 @@ trait ForumTrait
             }
         }
 
-        if($response){
+        if ($response) {
             return [
-                'status'    => 'success',
-                'message'   => 'Discussion draft successful'
+                'status' => 'success',
+                'message' => 'Discussion draft successful'
             ];
         }
     }

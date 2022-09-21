@@ -4,6 +4,7 @@ namespace Modules\Forum\Http\Traits;
 
 use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Http\Client\Response;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Http;
 
 trait VanillaForumTrait
@@ -33,8 +34,7 @@ trait VanillaForumTrait
         $method,
         $token,
         array $data = []
-    ): PromiseInterface|Response
-    {
+    ): PromiseInterface|Response {
         if ($method === 'get') {
             return Http::withToken($token)->get(
                 env('VANILLA_FORUM_URL') . $url
@@ -42,10 +42,9 @@ trait VanillaForumTrait
         }
 
         if ($method === 'put') {
-            return Http::dd()->withToken($token)->put(
-                env('VANILLA_FORUM_URL') . $url,
-                $data
-            );
+            return Http::dd()
+                ->withToken($token)
+                ->put(env('VANILLA_FORUM_URL') . $url, $data);
             // return Http::withToken($token)->put(
             //     env('VANILLA_FORUM_URL') . $url,
             //     $data
@@ -135,8 +134,74 @@ trait VanillaForumTrait
      */
     public function getAllDiscussions($url, $token): mixed
     {
-
         return $this->request($url, 'get', $token)->json();
+    }
+
+    /**
+     * @param $token
+     * @return array|mixed
+     */
+    public function getUserBookmarkedDiscussions($token): mixed
+    {
+        return $this->request(
+            '/discussions/bookmarked?expand=all',
+            'get',
+            $token
+        )->json();
+    }
+
+    /**
+     * @return Collection
+     */
+    public function allFlatCategories(): Collection
+    {
+        $data = $this->request(
+            '/categories?outputFormat=tree&maxDepth=50',
+            'get',
+            env('VANILLA_ADMIN_TOKEN')
+        )->json();
+
+        $allCategories = collect();
+        collect($data)->map(function ($item) use ($allCategories) {
+            $allCategories->push([
+                'id' => $item['categoryID'],
+                'name' => $item['name']
+            ]);
+            $this->pushChildren($item['children'], $allCategories);
+        });
+
+        return $allCategories;
+    }
+
+    /**
+     * @param $item
+     * @param $allCategories
+     * @return void
+     */
+    private function pushChildren($item, $allCategories): void
+    {
+        if (count($item) > 0) {
+            collect($item)->map(function ($newItem) use ($allCategories) {
+                $allCategories->push([
+                    'id' => $newItem['categoryID'],
+                    'name' => $newItem['name']
+                ]);
+                $this->pushChildren($newItem['children'], $allCategories);
+            });
+        }
+    }
+
+    /**
+     * @param $parentCategoryId
+     * @return mixed
+     */
+    public function allSortedCategories($parentCategoryId = null): mixed
+    {
+        $url = '/categories?outputFormat=tree&maxDepth=50';
+        if (!is_null($parentCategoryId)) {
+            $url .= '&' . 'parentCategoryID=' . $parentCategoryId;
+        }
+        return $this->request($url, 'get', env('VANILLA_ADMIN_TOKEN'))->json();
     }
 
     /**
@@ -150,10 +215,11 @@ trait VanillaForumTrait
      */
     public function getAllDiscussionsPageNum($url, $token): mixed
     {
-        return Http::withToken($token)->get(
-            env('VANILLA_FORUM_URL') . $url
-        )->header('X-App-Page-Result-Count');
+        return Http::withToken($token)
+            ->get(env('VANILLA_FORUM_URL') . $url)
+            ->header('X-App-Page-Result-Count');
     }
+
     /**
      * @param $query
      * @param $token
@@ -218,8 +284,7 @@ trait VanillaForumTrait
         $categoryId,
         $body,
         $token
-    ): mixed
-    {
+    ): mixed {
         return $this->request('/drafts', 'post', $token, [
             'attributes' => [
                 'body' => $body,
@@ -269,21 +334,16 @@ trait VanillaForumTrait
      * @param $token
      * @return array|mixed
      */
-    public function editDiscussion(
-        $title,
-        $body,
-        $discussionId,
-        $token
-    ): mixed
+    public function editDiscussion($title, $body, $discussionId, $token): mixed
     {
         return $this->request("/discussions/{$discussionId}", 'PATCH', $token, [
             'body' => $body,
             'format' => 'markdown',
-            'name' => $title,
+            'name' => $title
         ])->json();
     }
 
-     /**
+    /**
      * @param $title
      * @param $categoryId
      * @param $body
@@ -297,13 +357,12 @@ trait VanillaForumTrait
         $categoryId,
         $discussionId,
         $token
-    ): mixed
-    {
+    ): mixed {
         return $this->request("/discussions/{$discussionId}", 'PATCH', $token, [
             'body' => $body,
             'categoryID' => $categoryId,
             'format' => 'markdown',
-            'name' => $title,
+            'name' => $title
         ])->json();
     }
 
@@ -490,8 +549,7 @@ trait VanillaForumTrait
         $discussionID,
         $token,
         $format
-    ): mixed
-    {
+    ): mixed {
         return $this->request("/comments/{$commentId}", 'patch', $token, [
             'body' => $body,
             'discussionID' => $discussionID,
@@ -509,8 +567,12 @@ trait VanillaForumTrait
      * @param $token
      * @return array|mixed
      */
-    public function addTagToDiscussion($tags, $urlcodes, $discussionID, $token): mixed
-    {
+    public function addTagToDiscussion(
+        $tags,
+        $urlcodes,
+        $discussionID,
+        $token
+    ): mixed {
         return $this->request(
             "/discussions/{$discussionID}/tags",
             'post',
@@ -590,7 +652,6 @@ trait VanillaForumTrait
         ])->json();
     }
 
-
     /**
      * @param $name
      * @param $token
@@ -598,7 +659,11 @@ trait VanillaForumTrait
      */
     public function getUserByName($name, $token): mixed
     {
-        return $this->request("/users/by-names?name=" . $name, 'get', $token)->json();
+        return $this->request(
+            '/users/by-names?name=' . $name,
+            'get',
+            $token
+        )->json();
     }
 
     /**
@@ -618,16 +683,23 @@ trait VanillaForumTrait
             'password' => $pass,
             'roleID' => [8]
         ])->json();
-
     }
 
     public function ResetDiscussionTag($token, $discussionId)
     {
-        return $this->request('/discussions/' . $discussionId . '/tags?', 'PUT', $token)->json();
+        return $this->request(
+            '/discussions/' . $discussionId . '/tags?',
+            'PUT',
+            $token
+        )->json();
     }
 
     public function getTagByDiscussionId($token, $discussionId)
     {
-        return $this->request('/discussions/' . $discussionId . '/tags', 'POST', $token)->json();
+        return $this->request(
+            '/discussions/' . $discussionId . '/tags',
+            'POST',
+            $token
+        )->json();
     }
 }
