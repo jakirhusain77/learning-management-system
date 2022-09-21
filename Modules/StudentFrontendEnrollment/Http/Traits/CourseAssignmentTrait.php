@@ -410,7 +410,7 @@ trait CourseAssignmentTrait
                             "name" => "sn das"
                         ],
                         [
-                            "name" => "sultan"
+                            "name" => "test user"
                         ]
                     ]
                 ]);
