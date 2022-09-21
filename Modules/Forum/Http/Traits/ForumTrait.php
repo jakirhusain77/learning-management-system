@@ -748,6 +748,23 @@ trait ForumTrait
         } catch (RequestException $e) {
             return $e->getMessage();
         }
+        $allDiscussion = [];
+        if(count($getAllDiscussionForActivityResponse)>0){
+            foreach($getAllDiscussionForActivityResponse as $value){
+                array_push($allDiscussion, [
+                    'discussionID' => $value['discussionID'],
+                    'type' => $value['type'],
+                    'name' => $value['name'],
+                    'body' => $value['body'],
+                    'categoryID' => $value['categoryID'],
+                    'catName' => null,
+                    'bookmarked' => $value['bookmarked'],
+                    'countComments' => $value['countComments'],
+                    'dateInserted' => $value['dateInserted'],
+                    'insertUser' => $value['insertUser']
+                ]);
+            }
+        }
 
         try {
             $getAllCommentsForActivityResponse = $this->getAllCommentsForActivity(
@@ -757,9 +774,23 @@ trait ForumTrait
         } catch (RequestException $e) {
             return $e->getMessage();
         }
+        $allComment = [];
+        if(count($getAllCommentsForActivityResponse)>0){
+            foreach($getAllCommentsForActivityResponse as $value){
+                array_push($allComment, [
+                    'commentID' => $value['commentID'],
+                    'discussionID' => $value['discussionID'],
+                    'name' => $value['name'],
+                    'body' => $value['body'],
+                    'dateInserted' => $value['dateInserted'],
+                    'insertUserID' => $value['insertUserID'],
+                    'insertedUserName' => null
+                ]);
+            }
+        }
 
-        $response['discussionActivity'] = $getAllDiscussionForActivityResponse;
-        $response['commentActivity'] = $getAllCommentsForActivityResponse;
+        $response['discussionActivity'] = $allDiscussion;
+        $response['commentActivity'] = $allComment;
         $getProfileJoinDate = $this->getMe(
             auth()->user()->forum_access_token
         );
@@ -768,10 +799,12 @@ trait ForumTrait
             'name'
         ]);
 
-        return [
-            'status' => 'success',
-            'data' => $response
-        ];
+        return $response;
+
+        // return [
+        //     'status' => 'success',
+        //     'data' => $response
+        // ];
     }
 
     /**
