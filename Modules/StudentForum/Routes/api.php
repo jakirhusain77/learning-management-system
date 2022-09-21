@@ -10,6 +10,21 @@ Route::middleware(['auth:student', 'json.response'])
             'indexDiscussion'
         ])->name('student.forum.discussion.index');
 
+        Route::get('/bookmark', [
+            StudentForumController::class,
+            'indexBookmarkedDiscussions'
+        ])->name('student.forum.discussion.bookmarked.index');
+
+        Route::get('/recursive-category', [
+            StudentForumController::class,
+            'recursiveCategory'
+        ])->name('student.forum.discussion.category.recursive.index');
+
+        Route::get('/discussion/tags', [
+            StudentForumController::class,
+            'indexDiscussionsTags'
+        ])->name('student.forum.discussion.tags.index');
+
         Route::get('/discussion/feature-discussion', [
             StudentForumController::class,
             'indexFeatureDiscussion'
