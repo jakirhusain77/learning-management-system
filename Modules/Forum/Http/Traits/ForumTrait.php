@@ -6,6 +6,7 @@ use Arr;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Modules\Forum\Http\Requests\Discussion\Comments\NewStoreAndUpdateDiscussionCommentRequest;
 use Modules\Forum\Http\Requests\Discussion\Comments\NewStoreDraftCommentRequest;
 use Modules\Forum\Http\Requests\Discussion\Comments\StoreAndUpdateDiscussionCommentRequest;
 use Modules\Forum\Http\Requests\Discussion\Comments\StoreDraftCommentRequest;
@@ -940,6 +941,32 @@ trait ForumTrait
         }
 
         return studentApiResponse($response, null, 1);
+    }
+
+    /**
+     * @param StoreAndUpdateDiscussionCommentRequest $request
+     * @param $discussionID
+     * @return mixed
+     */
+    public function commentStore(
+        NewStoreAndUpdateDiscussionCommentRequest $request,
+        $discussion_id
+    ): mixed {
+        try {
+            $response = $this->addComment(
+                $request->get('comment'),
+                $discussion_id,
+                auth()->user()->forum_access_token,
+                'markdown'
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        return [
+            'status' => 'success',
+            'message' => 'Comment successful'
+        ];
     }
 
     /**
