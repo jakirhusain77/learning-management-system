@@ -756,11 +756,18 @@ trait ForumTrait
 
         $response['discussionActivity'] = $getAllDiscussionForActivityResponse;
         $response['commentActivity'] = $getAllCommentsForActivityResponse;
-        $response['getProfileJoinDate'] = $this->getMe(
+        $getProfileJoinDate = $this->getMe(
             auth()->user()->forum_access_token
         );
+        $response['getProfileJoinDate'] = Arr::only($getProfileJoinDate, [
+            'email',
+            'name'
+        ]);
 
-        return studentApiResponse($response, null, 1);
+        return [
+            'status' => 'success',
+            'data' => $response
+        ];
     }
 
     /**
