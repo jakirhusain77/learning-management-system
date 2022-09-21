@@ -215,7 +215,7 @@ trait CourseAssignmentTrait
             $student_coach_id['calendyLink'] = $student_coach_id['calendly_link'];
             unset($student_coach_id['full_name']);
             unset($student_coach_id['calendly_link']);
-            $student_coach_id['type'] = 'Coach';
+            $student_coach_id['role'] = 'Coach';
             array_push($data, $student_coach_id);
         }
         
@@ -229,7 +229,7 @@ trait CourseAssignmentTrait
             $default_evaluator_id['calendyLink'] = $default_evaluator_id['calendly_link'];
             unset($default_evaluator_id['full_name']);
             unset($default_evaluator_id['calendly_link']);
-            $default_evaluator_id['type'] = 'Subjective Evaluator';
+            $default_evaluator_id['role'] = 'Subjective Evaluator';
             array_push($data, $default_evaluator_id);
         }
 
@@ -244,7 +244,7 @@ trait CourseAssignmentTrait
             $default_written_evaluator_id['calendyLink'] = $default_written_evaluator_id['calendly_link'];
             unset($default_written_evaluator_id['full_name']);
             unset($default_written_evaluator_id['calendly_link']);
-            $default_written_evaluator_id['type'] = 'Writing Evaluator';
+            $default_written_evaluator_id['role'] = 'Writing Evaluator';
             array_push($data, $default_written_evaluator_id);
         }
 
@@ -259,7 +259,7 @@ trait CourseAssignmentTrait
             $placement_id['calendyLink'] = $placement_id['calendly_link'];
             unset($placement_id['full_name']);
             unset($placement_id['calendly_link']);
-            $placement_id['type'] = 'Placements Team';
+            $placement_id['role'] = 'Placements Team';
             array_push($data, $placement_id);
         }
         
@@ -274,7 +274,7 @@ trait CourseAssignmentTrait
             $student_writing_coach_id['calendyLink'] = $student_writing_coach_id['calendly_link'];
             unset($student_writing_coach_id['full_name']);
             unset($student_writing_coach_id['calendly_link']);
-            $student_writing_coach_id['type'] = 'Writing Coach';
+            $student_writing_coach_id['role'] = 'Writing Coach';
             array_push($data, $student_writing_coach_id);
         }
         
@@ -289,7 +289,7 @@ trait CourseAssignmentTrait
             $freelance_id['calendyLink'] = $freelance_id['calendly_link'];
             unset($freelance_id['full_name']);
             unset($freelance_id['calendly_link']);
-            $freelance_id['type'] = 'Freelancing Team';
+            $freelance_id['role'] = 'Freelancing Team';
             array_push($data, $freelance_id);
         }
 
