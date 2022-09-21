@@ -197,6 +197,11 @@ Route::middleware(['auth:student', 'json.response'])
             'discussionSearch'
         ])->name('discussions.search');
 
+        Route::post('draft-comment/{discussion_id}', [
+            ForumController::class,
+            'draftCommentStore'
+        ])->name('drafts.comments.store');
+
         Route::get('/draft', [
             ForumController::class,
             'draft_list'
