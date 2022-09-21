@@ -6,6 +6,7 @@ use Arr;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Modules\Forum\Http\Requests\Discussion\Comments\NewStoreAndUpdateDiscussionCommentRequest;
 use Modules\Forum\Http\Requests\Discussion\Comments\NewStoreDraftCommentRequest;
 use Modules\Forum\Http\Requests\Discussion\Comments\StoreAndUpdateDiscussionCommentRequest;
 use Modules\Forum\Http\Requests\Discussion\Comments\StoreDraftCommentRequest;
@@ -747,6 +748,23 @@ trait ForumTrait
         } catch (RequestException $e) {
             return $e->getMessage();
         }
+        $allDiscussion = [];
+        if(count($getAllDiscussionForActivityResponse)>0){
+            foreach($getAllDiscussionForActivityResponse as $value){
+                array_push($allDiscussion, [
+                    'discussionID' => $value['discussionID'],
+                    'type' => $value['type'],
+                    'name' => $value['name'],
+                    'body' => $value['body'],
+                    'categoryID' => $value['categoryID'],
+                    'catName' => null,
+                    'bookmarked' => $value['bookmarked'],
+                    'countComments' => $value['countComments'],
+                    'dateInserted' => $value['dateInserted'],
+                    'insertUser' => $value['insertUser']
+                ]);
+            }
+        }
 
         try {
             $getAllCommentsForActivityResponse = $this->getAllCommentsForActivity(
@@ -756,14 +774,37 @@ trait ForumTrait
         } catch (RequestException $e) {
             return $e->getMessage();
         }
+        $allComment = [];
+        if(count($getAllCommentsForActivityResponse)>0){
+            foreach($getAllCommentsForActivityResponse as $value){
+                array_push($allComment, [
+                    'commentID' => $value['commentID'],
+                    'discussionID' => $value['discussionID'],
+                    'name' => $value['name'],
+                    'body' => $value['body'],
+                    'dateInserted' => $value['dateInserted'],
+                    'insertUserID' => $value['insertUserID'],
+                    'insertedUserName' => null
+                ]);
+            }
+        }
 
-        $response['discussionActivity'] = $getAllDiscussionForActivityResponse;
-        $response['commentActivity'] = $getAllCommentsForActivityResponse;
-        $response['getProfileJoinDate'] = $this->getMe(
+        $response['discussionActivity'] = $allDiscussion;
+        $response['commentActivity'] = $allComment;
+        $getProfileJoinDate = $this->getMe(
             auth()->user()->forum_access_token
         );
+        $response['getProfileJoinDate'] = Arr::only($getProfileJoinDate, [
+            'email',
+            'name'
+        ]);
 
-        return studentApiResponse($response, null, 1);
+        return $response;
+
+        // return [
+        //     'status' => 'success',
+        //     'data' => $response
+        // ];
     }
 
     /**
@@ -944,6 +985,32 @@ trait ForumTrait
         }
 
         return studentApiResponse($response, null, 1);
+    }
+
+    /**
+     * @param StoreAndUpdateDiscussionCommentRequest $request
+     * @param $discussionID
+     * @return mixed
+     */
+    public function commentStore(
+        NewStoreAndUpdateDiscussionCommentRequest $request,
+        $discussion_id
+    ): mixed {
+        try {
+            $response = $this->addComment(
+                $request->get('comment'),
+                $discussion_id,
+                auth()->user()->forum_access_token,
+                'markdown'
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        return [
+            'status' => 'success',
+            'message' => 'Comment successful'
+        ];
     }
 
     /**
