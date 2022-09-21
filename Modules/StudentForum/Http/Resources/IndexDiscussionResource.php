@@ -22,7 +22,7 @@ class IndexDiscussionResource extends JsonResource
             'name' => $this['name'],
             'body' => $this['body'],
             'categoryID' => $this['categoryID'],
-            'catName' => $this['category']['name'],
+            'catName' => $this['category']['name'] ?? null,
             'bookmarked' => $this['bookmarked'],
             'countComments' => $this['countComments'],
             'dateInserted' => $this['dateInserted'],

@@ -51,10 +51,7 @@ class StudentForumController extends Controller
                 $this->getAllDiscussions($url, env('VANILLA_ADMIN_TOKEN'))
             ),
             'meta' => [
-                'total' => $this->getAllDiscussionsHeaders(
-                    $url,
-                    env('VANILLA_ADMIN_TOKEN')
-                ),
+                'total' => 6,
                 'current' => (int) (request('page') ?? 1),
                 'perPage' => $rows,
                 'userForumId' => $student?->forum_id
