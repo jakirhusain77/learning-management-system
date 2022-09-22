@@ -42,13 +42,10 @@ trait VanillaForumTrait
         }
 
         if ($method === 'put') {
-            return Http::dd()
-                ->withToken($token)
-                ->put(env('VANILLA_FORUM_URL') . $url, $data);
-            // return Http::withToken($token)->put(
-            //     env('VANILLA_FORUM_URL') . $url,
-            //     $data
-            // );
+            return Http::withToken($token)->put(
+                env('VANILLA_FORUM_URL') . $url,
+                $data
+            );
         }
 
         if ($method === 'patch') {

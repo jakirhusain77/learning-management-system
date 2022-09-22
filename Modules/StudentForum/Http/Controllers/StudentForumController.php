@@ -4,6 +4,7 @@ namespace Modules\StudentForum\Http\Controllers;
 
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 use Modules\Forum\Http\Traits\VanillaForumTrait;
 use Modules\StudentForum\Http\Resources\AllCategoriesResource;
@@ -380,5 +381,119 @@ class StudentForumController extends Controller
                 );
             });
         }
+    }
+
+    /**
+     * @param Request $request
+     * @param $discussionId
+     * @return JsonResponse
+     */
+    public function storeDiscussionBookmark(
+        Request $request,
+        $discussionId
+    ): JsonResponse {
+        $validated = $request->validate([
+            'bookmark' => 'required|bool'
+        ]);
+
+        $url = "/discussions/{$discussionId}/bookmark";
+
+        $data = $this->request(
+            $url,
+            'put',
+            auth('student')->user()->forum_access_token,
+            [
+                'bookmarked' => $validated['bookmark']
+            ]
+        );
+
+        if ($data->status() === 200) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Discussion Bookmarked successfully'
+            ]);
+        }
+
+        return response()->json(
+            [
+                'status' => 'error',
+                'message' => 'Bookmark unsuccessful! Please try again'
+            ],
+            422
+        );
+    }
+
+    /**
+     * @param Request $request
+     * @param $discussionId
+     * @return JsonResponse
+     */
+    public function updateDiscussion(
+        Request $request,
+        $discussionId
+    ): JsonResponse {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['required', 'string'],
+            'categoryId' => ['required'],
+            'tag' => ['nullable', 'array'],
+            'tag.*' => ['required_with:tag']
+        ]);
+
+        $url = "/discussions/{$discussionId}";
+
+        $data = $this->request(
+            $url,
+            'patch',
+            auth('student')->user()->forum_access_token,
+            [
+                'body' => $validated['description'],
+                'format' => 'markdown',
+                'name' => $validated['title'],
+                'categoryID' => $validated['categoryId']
+            ]
+        );
+
+        if ($request->has('tag')) {
+            foreach ($request->get('tag') as $val) {
+                $tagID[] = substr($val, 0, strpos($val, '&'));
+                $urlCode[] = substr($val, strpos($val, '&') + 1);
+            }
+            try {
+                $removeTag = $this->ResetDiscussionTag(
+                    auth()->user()->forum_access_token,
+                    $request->get('discussionID')
+                );
+                $tagResponse = $this->addTagToDiscussion(
+                    $tagID,
+                    $urlCode,
+                    $request->get('discussionID'),
+                    auth()->user()->forum_access_token
+                );
+            } catch (RequestException $e) {
+                return response()->json(
+                    [
+                        'status' => 'error',
+                        'message' => $e->getMessage()
+                    ],
+                    422
+                );
+            }
+        }
+
+        if ($data->status() === 200) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Discussion updated successfully'
+            ]);
+        }
+
+        return response()->json(
+            [
+                'status' => 'error',
+                'message' => 'Discussion update unsuccessful! Please try again'
+            ],
+            422
+        );
     }
 }
