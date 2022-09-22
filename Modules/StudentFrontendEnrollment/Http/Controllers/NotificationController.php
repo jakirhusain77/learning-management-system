@@ -341,7 +341,7 @@ class NotificationController extends Controller
             'notification_id' => $notificationUser->notification->id,
             'comment' => $request->input('comment'),
             'parent_id' => $request->input('parentCommentId'),
-            'created_by' => auth()->user()->id,
+            'created_by' => auth('student')->user()->id,
             'user_type' => NotificationComment::USER_TYPE_2
         ]);
 
@@ -359,6 +359,7 @@ class NotificationController extends Controller
         $query = auth('student')
             ->user()
             ?->notification_user()
+            ->whereNull('read_at')
             ->with([
                 'notification' => function ($query) {
                     $query

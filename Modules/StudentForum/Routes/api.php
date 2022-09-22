@@ -49,4 +49,14 @@ Route::middleware(['auth:student', 'json.response'])
             StudentForumController::class,
             'indexBreadCrumbs'
         ])->name('student.forum.category.index');
+
+        Route::patch('/discussion/{discussionId}/bookmark', [
+            StudentForumController::class,
+            'storeDiscussionBookmark'
+        ])->name('student.forum.discussion.bookmark.store');
+
+        Route::patch('/discussion/{discussionId}', [
+            StudentForumController::class,
+            'updateDiscussion'
+        ])->name('student.forum.discussion.update');
     });
