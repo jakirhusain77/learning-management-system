@@ -231,7 +231,23 @@ class StudentMyCoursesRepository extends BaseRepository implements
         array $relations = [],
         $count = 15
     ): mixed {
+        $status = request('status') ?? null;
+        if($status != null){
+            if(in_array("submitted", $status) && in_array("pending", $status)){
+                $status = [3,1];
+            }
+            if(in_array("pending", $status)){
+                $status = [1];
+            }
+            if(in_array("submitted", $status)){
+                $status = [3];
+            }
+        }
         return $this->studentAssignmentModel::query()
+            ->when(
+                !is_null($status),
+                fn(Builder $builder) => $builder->whereIn('status', $status)
+            )
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder
