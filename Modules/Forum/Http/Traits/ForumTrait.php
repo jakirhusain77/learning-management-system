@@ -794,17 +794,21 @@ trait ForumTrait
         $getProfileJoinDate = $this->getMe(
             auth()->user()->forum_access_token
         );
+        $userInfo = $this->getUser(auth()->user()->forum_id, auth()->user()->forum_access_token);
         $response['getProfileJoinDate'] = Arr::only($getProfileJoinDate, [
             'email',
-            'name'
+            'name',
         ]);
+        if($userInfo){
+            $response['getProfileJoinDate']['joiningDate'] = $userInfo['dateInserted'];
+        } else{
+            $response['getProfileJoinDate']['joiningDate'] = null;
+        }
 
-        return $response;
-
-        // return [
-        //     'status' => 'success',
-        //     'data' => $response
-        // ];
+        return [
+            'status' => 'success',
+            'data' => $response
+        ];
     }
 
     /**

@@ -399,20 +399,51 @@ trait CourseAssignmentTrait
                 
             }
             $unique = array_unique($count);
+            rsort($unique);
             $sorted_result = [];
             $c = 0;
             for($x=0;$x<count($unique);$x++){
+                $student_list = [];
+                for($i=0;$i<count($results);$i++){
+                    $result = ResultExerciseScore::where('result_id', $results[$i]->id)->count();
+                    if($result != 0){
+                        if($result == $unique[$x]){
+                            $student = Student::query()
+                                ->whereRelation(
+                                    'results',
+                                    fn(Builder $builder) => 
+                                    $builder->where(
+                                        'id',
+                                        $results[$i]->id
+                                    )
+                                )
+                                ->get();
+                            foreach($student as $value){
+                                array_push($student_list, $value->id);
+                            }
+                        }
+                    }
+                }
+                $stud = $student_list;
+                $final_stud = [];
+                for($s=0;$s<count($stud);$s++){
+                    $student = Student::where('id', $stud[$s])->first();
+                    array_push($final_stud, [
+                        'name' => $student->full_name
+                    ]);
+                }
                 array_push($sorted_result, [
                     "rank"=> ++$c,
                     "submission" => $unique[$x],
-                    "students" => [
-                        [
-                            "name" => "sn das"
-                        ],
-                        [
-                            "name" => "test user"
-                        ]
-                    ]
+                    "students" => $final_stud
+                    // "students" => [
+                    //     [
+                    //         "name" => "sn das"
+                    //     ],
+                    //     [
+                    //         "name" => "test user"
+                    //     ]
+                    // ]
                 ]);
             }
             return [
