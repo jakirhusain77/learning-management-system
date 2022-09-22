@@ -54,20 +54,12 @@ class CreateNotificationComment implements ShouldQueue
         Redis::throttle('any_key')->allow(2)->every(1)->then(function () {
 
             DB::transaction(function () {
-                $notification_comment = new NotificationComment();
-                $notification_comment->notification_id = $this->result;
-                $notification_comment->parent_id = $this->parent;
-                $notification_comment->comment = $this->data['comment'];
-                $notification_comment->created_by = $this->user->id;
-                $notification_comment->user_type = NotificationComment::USER_TYPE_1;
-                $notification_comment->save();
-
                 // send mail to the correspond users
                 // $users = NotificationComment::where('notification_id', $this->result)->where('user_type', NotificationComment::USER_TYPE_2)->groupBy('created_by')->get();
                 $users = NotificationUser::where('notification_id', $this->result)->get();
-                
-                if(count($users)>0){
-                    foreach($users as $val){
+
+                if (count($users) > 0) {
+                    foreach ($users as $val) {
                         $email = Student::where('id', $val->user_id)->first();
                         $data['title'] = "New Comment Added";
                         $data['content'] = $this->data['comment'];
@@ -76,12 +68,11 @@ class CreateNotificationComment implements ShouldQueue
                     }
                 }
             });
-            
-                
 
-                // $recipient = 'fahimsultan4@gmail.com';
-                // Mail::to($recipient)->send(new CreateNotificationMail());
-                // Log::info('Emailed order ');
+
+            // $recipient = 'fahimsultan4@gmail.com';
+            // Mail::to($recipient)->send(new CreateNotificationMail());
+            // Log::info('Emailed order ');
 
         }, function () {
             // Could not obtain lock; this job will be re-queued
