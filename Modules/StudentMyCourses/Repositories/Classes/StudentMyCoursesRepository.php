@@ -275,6 +275,13 @@ class StudentMyCoursesRepository extends BaseRepository implements
                 'enrollment',
                 fn (Builder $builder) => $builder->where('status', Enrollment::ACTIVE)
             )
+            ->whereRelation(
+                'enrollment',
+                fn (Builder $builder) => $builder->where(
+                    'student_id',
+                    auth('student')->user()->id
+                )
+            )
             ->where('submit_counter', '<=', StudentAssignment::RESUBMIT_COUNTER)
             ->where('created_at', '<=', date('Y-m-d H:i:s'))
             ->where('status', "!=", StudentAssignment::STATUS_DEACTIVE)
@@ -383,6 +390,13 @@ class StudentMyCoursesRepository extends BaseRepository implements
             ->whereRelation(
                 'enrollment',
                 fn (Builder $builder) => $builder->where('status', Enrollment::ACTIVE)
+            )
+            ->whereRelation(
+                'enrollment',
+                fn (Builder $builder) => $builder->where(
+                    'student_id',
+                    auth('student')->user()->id
+                )
             )
             ->where('submit_counter', '<=', StudentAssignment::RESUBMIT_COUNTER)
             ->where('created_at', '<=', date('Y-m-d H:i:s'))
