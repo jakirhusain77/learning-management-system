@@ -30,13 +30,11 @@ use Modules\Notification\Mail\CreateNotificationCommentMail;
 
 trait NotificationTrait
 {
-
     private NotificationRepositoryInterface $notificationRepo;
 
     public function __construct(
-        NotificationRepositoryInterface $notificationRepo,
-    )
-    {
+        NotificationRepositoryInterface $notificationRepo
+    ) {
         $this->notificationRepo = $notificationRepo;
     }
 
@@ -81,8 +79,9 @@ trait NotificationTrait
         ];
     }
 
-    public function create_notification_for_specific_range(StoreNotificationRequest $request)
-    {
+    public function create_notification_for_specific_range(
+        StoreNotificationRequest $request
+    ) {
         $result = $request->student_id;
 
         DB::transaction(function () use ($request, $result) {
@@ -96,7 +95,10 @@ trait NotificationTrait
                 $notification->sent_at = now();
                 $notification->scheduled_time = now();
             } else {
-                $notification->scheduled_time = date('Y-m-d H:i:s', strtotime($request->scheduled_time));
+                $notification->scheduled_time = date(
+                    'Y-m-d H:i:s',
+                    strtotime($request->scheduled_time)
+                );
             }
             $notification->save();
 
@@ -125,11 +127,13 @@ trait NotificationTrait
                 $data['content'] = $request->content;
                 $username = Student::where('id', $result[$i])->first();
                 $data['user_name'] = $username->full_name;
-                Mail::to($username->email)->queue(new CreateNotificationMail(data: $data));
+                Mail::to($username->email)->queue(
+                    new CreateNotificationMail(data: $data)
+                );
             }
 
             if (isset($request->course_id)) {
-                $course_id = explode(",", $request->course_id[0]);
+                $course_id = explode(',', $request->course_id[0]);
                 for ($j = 0; $j < count($course_id); $j++) {
                     // table => 'course_notification'
                     $course_notification = new CourseNotification();
@@ -140,7 +144,7 @@ trait NotificationTrait
             }
 
             if (isset($request->batch_id)) {
-                $batch_id = explode(",", $request->batch_id[0]);
+                $batch_id = explode(',', $request->batch_id[0]);
                 for ($j = 0; $j < count($batch_id); $j++) {
                     // table => 'batch_notification'
                     $batch_notification = new BatchNotification();
@@ -151,7 +155,7 @@ trait NotificationTrait
             }
 
             if (isset($request->package_id)) {
-                $package_id = explode(",", $request->package_id[0]);
+                $package_id = explode(',', $request->package_id[0]);
                 for ($j = 0; $j < count($package_id); $j++) {
                     // table => 'package_notification'
                     $package_notification = new PackageNotification();
@@ -163,21 +167,19 @@ trait NotificationTrait
         });
 
         return apiResponse([], 'Notification Created');
-
     }
-
 
     /**
      * @return AnonymousResourceCollection
      */
-    public function create_notification_for_all(StoreNotificationRequest $request)
-    {
+    public function create_notification_for_all(
+        StoreNotificationRequest $request
+    ) {
         $data = $request->all();
 
         $result = StudentNotificationResource::collection(
             $this->notificationRepo->allStudentWithSearch()
         );
-
 
         // for ($i=0; $i<count($result); $i++) {
 
@@ -189,11 +191,12 @@ trait NotificationTrait
         }
         // }
         return apiResponse([], 'Creating Notification');
-
     }
 
-    public function update(StoreNotificationRequest $request, Notification $notification)
-    {
+    public function update(
+        StoreNotificationRequest $request,
+        Notification $notification
+    ) {
         // return $notification;
         DB::transaction(function () use ($request, $notification) {
             // $n_id = $request->notification_id;
@@ -212,14 +215,20 @@ trait NotificationTrait
             }
             $notification->save();
 
-            $nt_id = NotificationTag::where('notification_id', $notification->id)->first('id');
+            $nt_id = NotificationTag::where(
+                'notification_id',
+                $notification->id
+            )->first('id');
             // table => 'notification_tag'
             $notification_tag = NotificationTag::find($nt_id->id);
             $notification_tag->notification_id = $notification->id;
             $notification_tag->tag_id = $request->tag_id;
             $notification_tag->save();
 
-            $cn_id = ChannelNotification::where('notification_id', $notification->id)->first('id');
+            $cn_id = ChannelNotification::where(
+                'notification_id',
+                $notification->id
+            )->first('id');
             // table => 'channel_notification'
             $notification_channel = ChannelNotification::find($cn_id->id);
             $notification_channel->notification_id = $notification->id;
@@ -230,9 +239,6 @@ trait NotificationTrait
         return apiResponse([], 'Notification Updated');
     }
 
-    /**
-     * @return AnonymousResourceCollection
-     */
     public function comments_get($notification_id, $parent_id = null)
     {
         $comment = CommentResource::collection(
@@ -264,7 +270,9 @@ trait NotificationTrait
 
     public function getSubComments($notification_id, $parent_id = null)
     {
-        $data = CommentResource::collection($this->notificationRepo->comment_get($notification_id, $parent_id));
+        $data = CommentResource::collection(
+            $this->notificationRepo->comment_get($notification_id, $parent_id)
+        );
 
         $res = $data;
 
@@ -274,25 +282,38 @@ trait NotificationTrait
         return $res;
     }
 
-    public function comments_post($notification_id, Request $request)
+    public function comments_post(Request $request, $notification_id)
     {
-        $data = $request->all();
+        $data = $request->validate([
+            'comment' => 'required|string',
+            'parent_id' => 'nullable|integer'
+        ]);
 
-        $parent = $request->parent_id ? $request->parent_id : NULL;
+        $parent = $request->parent_id ?: null;
 
-        CreateNotificationComment::dispatch($notification_id, $data, $parent, auth()->user());
+        NotificationComment::query()->create([
+            'notification_id' => $notification_id,
+            'parent_id' => $parent,
+            'comment' => $data['comment'],
+            'created_by' => auth()->user()->id,
+            'user_type' => NotificationComment::USER_TYPE_1
+        ]);
+
+        CreateNotificationComment::dispatch(
+            $notification_id,
+            $data,
+            $parent,
+            auth()->user()
+        );
 
         return apiResponse([], 'Comment Created');
     }
-
 
     /**
      * @param DeactivateMultipleRequest $request
      * @return JsonResponse
      */
-    public function delete_comment(
-        Request $request
-    ): JsonResponse
+    public function delete_comment(Request $request): JsonResponse
     {
         NotificationComment::find($request->comment_id)->delete();
         NotificationComment::where('parent_id', $request->comment_id)->delete();
@@ -308,7 +329,7 @@ trait NotificationTrait
             $this->notificationRepo->searchCategories()
         )->additional([
             'meta' => [
-                'total' => $this->notificationRepo->searchCategoriesCount(),
+                'total' => $this->notificationRepo->searchCategoriesCount()
             ]
         ]);
     }
@@ -333,6 +354,8 @@ trait NotificationTrait
      */
     public function searchCategoriesWithArray(): JsonResponse
     {
-        return apiResponse($this->notificationRepo->searchCategoriesWithArray());
+        return apiResponse(
+            $this->notificationRepo->searchCategoriesWithArray()
+        );
     }
 }
