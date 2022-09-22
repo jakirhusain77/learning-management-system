@@ -1602,7 +1602,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DiscussionData'                  
-  '/discussion/feature-discussion':
+  '/feature-discussion':
     get:
       tags:
         - Forum
@@ -1620,7 +1620,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/FeatureDiscussionData' 
-  '/discussions/my-discussion':
+  '/discussion/my-discussion':
     get:
       tags:
         - Forum
@@ -1789,10 +1789,6 @@ paths:
           schema:
             type: string
           required: true 
-        - name: parentCategoryId
-          in: query
-          schema:
-            type: string  
       responses:
         '200':
           description: ok
@@ -1854,7 +1850,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/ActivityResponse'              
-  '/draft/details/{draftId}':
+  '/draft/{draftId}/details':
     get:
       tags:
         - Forum
@@ -1876,7 +1872,30 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/DraftDetailsData'              
+                $ref: '#/components/schemas/DraftDetailsData'  
+  '/discussion/users':
+    get:
+      tags:
+        - Forum
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true
+        - name: userForumId
+          in: query
+          schema:
+            type: integer  
+          example: 5    
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/userFilter'              
   '/discussion':
     post:
       tags:
@@ -2587,7 +2606,7 @@ components:
           example: Y   
           enum:
             - Y
-            - N    
+            - N  
     PasswordCreateResponse:
       type: object
       properties:
@@ -3772,6 +3791,25 @@ components:
         name:
           type: string
           example: M&A cours
+    userFilter:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success        
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/userFilterData'      
+    userFilterData:
+      type: object
+      properties:
+        userForumId:
+          type: integer
+          example: 10
+        name:
+          type: string
+          example: john doe     
     packageFilter:
       type: object
       properties:
@@ -4116,6 +4154,9 @@ components:
     ActivityResponse:
       type: object
       properties:
+        status:
+          type: string
+          example: success
         getProfileJoinDate:
           type: object
           properties:
@@ -4125,6 +4166,9 @@ components:
             name:
               type: string
               example: subhadeep techteam
+            joiningDate:
+              type: string
+              example: 10-10-2022 13.20
         discussionActivity:
           type: array
           items:
