@@ -1,10 +1,10 @@
 <?php
 
 use Modules\AssignmentCSAT\Http\Controllers\AssignmentCSATController as ControllersAssignmentCSATController;
-use Modules\ClassCSAT\Http\Controllers\ClassCSATController as ControllersClassCSATController;
 use Modules\StudentFrontendEnrollment\Http\Controllers\AssignmentCSATController;
 use Modules\StudentFrontendEnrollment\Http\Controllers\ClassCSATController;
 use Modules\StudentFrontendEnrollment\Http\Controllers\EvaluatorCSATController;
+use Modules\StudentFrontendEnrollment\Http\Controllers\FiltersController;
 use Modules\StudentFrontendEnrollment\Http\Controllers\NotificationController;
 use Modules\StudentFrontendEnrollment\Http\Controllers\NPSController;
 use Modules\StudentFrontendEnrollment\Http\Controllers\StudentFrontendEnrollmentController;
@@ -159,18 +159,18 @@ Route::middleware(['auth:student', 'json.response'])
         ])->name('student.getStudentCourseBatch');
 
         // Evaluator CSAT
-        Route::get('/evaluator-csat/{result}', [
+        Route::get('/evaluation-csat/{result}', [
             EvaluatorCSATController::class,
             'evaluatorCSATFormReason'
         ])
-            ->name('student.evaluator-csat.questions')
+            ->name('student.evaluation-csat.questions')
             ->where('result', '[0-9]+');
 
-        Route::post('/evaluator-csat/{result}/submit', [
+        Route::post('/evaluation-csat/{result}/submit', [
             EvaluatorCSATController::class,
             'submit'
         ])
-            ->name('student.evaluator-csat.submit')
+            ->name('student.evaluation-csat.submit')
             ->where('result', '[0-9]+');
 
         // NPS
@@ -237,16 +237,22 @@ Route::middleware(['auth:student', 'json.response'])
             NotificationController::class,
             'index'
         ])->name('notification.index');
+
+        //filter APIs
+        Route::get('/filter/package', [
+            FiltersController::class,
+            'package'
+        ])->name('student.package.filter');
     });
 
 Route::middleware(['auth:student', 'json.response'])
     ->prefix('student/v1')
     ->group(function () {
-        Route::get('/enrollments/faq/{enrollment}', [
+        Route::get('/enrollments/{enrollment}/faq', [
             StudentFrontendEnrollmentController::class,
             'enrollment_faqs'
         ])->name('enrollment_faqs');
-        Route::get('/enrollments/toppers/{enrollment}', [
+        Route::get('/enrollments/{enrollment}/toppers', [
             StudentFrontendEnrollmentController::class,
             'toppers_list'
         ])->name('toppers_list');

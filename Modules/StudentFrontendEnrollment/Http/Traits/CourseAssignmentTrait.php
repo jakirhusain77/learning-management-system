@@ -215,7 +215,7 @@ trait CourseAssignmentTrait
             $student_coach_id['calendyLink'] = $student_coach_id['calendly_link'];
             unset($student_coach_id['full_name']);
             unset($student_coach_id['calendly_link']);
-            $student_coach_id['type'] = 'Coach';
+            $student_coach_id['role'] = 'Coach';
             array_push($data, $student_coach_id);
         }
         
@@ -229,7 +229,7 @@ trait CourseAssignmentTrait
             $default_evaluator_id['calendyLink'] = $default_evaluator_id['calendly_link'];
             unset($default_evaluator_id['full_name']);
             unset($default_evaluator_id['calendly_link']);
-            $default_evaluator_id['type'] = 'Subjective Evaluator';
+            $default_evaluator_id['role'] = 'Subjective Evaluator';
             array_push($data, $default_evaluator_id);
         }
 
@@ -244,7 +244,7 @@ trait CourseAssignmentTrait
             $default_written_evaluator_id['calendyLink'] = $default_written_evaluator_id['calendly_link'];
             unset($default_written_evaluator_id['full_name']);
             unset($default_written_evaluator_id['calendly_link']);
-            $default_written_evaluator_id['type'] = 'Writing Evaluator';
+            $default_written_evaluator_id['role'] = 'Writing Evaluator';
             array_push($data, $default_written_evaluator_id);
         }
 
@@ -259,7 +259,7 @@ trait CourseAssignmentTrait
             $placement_id['calendyLink'] = $placement_id['calendly_link'];
             unset($placement_id['full_name']);
             unset($placement_id['calendly_link']);
-            $placement_id['type'] = 'Placements Team';
+            $placement_id['role'] = 'Placements Team';
             array_push($data, $placement_id);
         }
         
@@ -274,7 +274,7 @@ trait CourseAssignmentTrait
             $student_writing_coach_id['calendyLink'] = $student_writing_coach_id['calendly_link'];
             unset($student_writing_coach_id['full_name']);
             unset($student_writing_coach_id['calendly_link']);
-            $student_writing_coach_id['type'] = 'Writing Coach';
+            $student_writing_coach_id['role'] = 'Writing Coach';
             array_push($data, $student_writing_coach_id);
         }
         
@@ -289,7 +289,7 @@ trait CourseAssignmentTrait
             $freelance_id['calendyLink'] = $freelance_id['calendly_link'];
             unset($freelance_id['full_name']);
             unset($freelance_id['calendly_link']);
-            $freelance_id['type'] = 'Freelancing Team';
+            $freelance_id['role'] = 'Freelancing Team';
             array_push($data, $freelance_id);
         }
 
@@ -307,123 +307,176 @@ trait CourseAssignmentTrait
             $completed_list = [];
             $pos = 1;
             $count = [];
+            $list_data = [];
             
             for($i=0;$i<count($results);$i++){
                 $result = ResultExerciseScore::where('result_id', $results[$i]->id)->count();
                 if($result != 0){
                     array_push($count, $result);
-                    $sum = ResultExerciseScore::where('result_id', $results[$i]->id)->sum('obtain_marks');
-                    $course = Course::query()
-                            ->whereRelation(
-                                'enrollments',
-                                fn(Builder $builder) => $builder->whereRelation(
-                                    'studentAssignments',
-                                    fn(Builder $builder) => $builder->whereRelation(
-                                        'results',
-                                        fn(Builder $builder) => $builder->where(
-                                            'assignment_id',
-                                            $results[$i]->assignment_id
-                                        )
-                                    )
-                                )
-                            )
-                            ->first();
-                    $batch = CourseBatch::query()
-                        ->whereRelation(
-                            'enrollments',
-                            fn(Builder $builder) => $builder->whereRelation(
-                                'studentAssignments',
-                                fn(Builder $builder) => $builder->whereRelation(
-                                    'results',
-                                    fn(Builder $builder) => $builder->where(
-                                        'assignment_id',
-                                        $results[$i]->assignment_id
-                                    )
-                                )
-                            )
-                        )
-                        ->first();
-                    $student = Student::query()
-                        ->whereRelation(
-                            'enrollments',
-                            fn(Builder $builder) => $builder->whereRelation(
-                                'studentAssignments',
-                                fn(Builder $builder) => $builder->whereRelation(
-                                    'results',
-                                    fn(Builder $builder) => $builder->where(
-                                        'assignment_id',
-                                        $results[$i]->assignment_id
-                                    )
-                                )
-                            )
-                        )
-                        ->first();
+                    // $sum = ResultExerciseScore::where('result_id', $results[$i]->id)->sum('obtain_marks');
+                    // $course = Course::query()
+                    //         ->whereRelation(
+                    //             'enrollments',
+                    //             fn(Builder $builder) => $builder->whereRelation(
+                    //                 'studentAssignments',
+                    //                 fn(Builder $builder) => $builder->whereRelation(
+                    //                     'results',
+                    //                     fn(Builder $builder) => $builder->where(
+                    //                         'assignment_id',
+                    //                         $results[$i]->assignment_id
+                    //                     )
+                    //                 )
+                    //             )
+                    //         )
+                    //         ->first();
+                    // $batch = CourseBatch::query()
+                    //     ->whereRelation(
+                    //         'enrollments',
+                    //         fn(Builder $builder) => $builder->whereRelation(
+                    //             'studentAssignments',
+                    //             fn(Builder $builder) => $builder->whereRelation(
+                    //                 'results',
+                    //                 fn(Builder $builder) => $builder->where(
+                    //                     'assignment_id',
+                    //                     $results[$i]->assignment_id
+                    //                 )
+                    //             )
+                    //         )
+                    //     )
+                    //     ->first();
+                    // $student = Student::query()
+                    //     ->whereRelation(
+                    //         'enrollments',
+                    //         fn(Builder $builder) => $builder->whereRelation(
+                    //             'studentAssignments',
+                    //             fn(Builder $builder) => $builder->whereRelation(
+                    //                 'results',
+                    //                 fn(Builder $builder) => $builder->where(
+                    //                     'assignment_id',
+                    //                     $results[$i]->assignment_id
+                    //                 )
+                    //             )
+                    //         )
+                    //     )
+                    //     ->first();
 
-                    $details = [
-                        'cnt' => $result,
-                        'sum' => $sum,
-                        'course_name' => $course->course_name,
-                        'batch_name' => $batch->batch_date,
-                        'fullname' => $student->full_name,
-                        'status' => 'A' // static, have to change after discussion
-                    ];
+                    // $details = [
+                    //     'cnt' => $result,
+                    //     'sum' => $sum,
+                    //     // 'course_name' => $course->course_name,
+                    //     // 'batch_name' => $batch->batch_date,
+                    //     'fullname' => $student->full_name,
+                    //     'status' => 'A' // static, have to change after discussion
+                    // ];
 
-                    $list_data = [
-                        'cnt' => $result,
-                        'details' => [$details]
-                    ];
+                    // $list_data = [
+                    //     'cnt' => $result,
+                    //     'details' => [$details]
+                    // ];
 
 
-                    if(count($list)>0){
-                        foreach($list as $index => $data){
-                            if(array_key_exists('cnt', $data) && $data['cnt'] === $list_data['cnt']){
-                                $list[$index] = [
-                                    'cnt'  => $data['cnt'], 
-                                    'details' => [
-                                        $data['details'][0], 
-                                        $list_data['details'][0] 
-                                    ]
-                                ];
-                                // dump('Found');
-                                break;
-                            } else{
-                                array_push($list, $list_data);
-                            }
-                        }
-                    } else{
-                        array_push($list, $list_data);
-                    }
+                    // if(count($list)>0){
+                    //     foreach($list as $index => $data){
+                    //         if(array_key_exists('cnt', $data) && $data['cnt'] === $list_data['cnt']){
+                    //             $list[$index] = [
+                    //                 'cnt'  => $data['cnt'], 
+                    //                 'details' => [
+                    //                     $data['details'][0], 
+                    //                     $list_data['details'][0] 
+                    //                 ]
+                    //             ];
+                    //             // dump('Found');
+                    //             break;
+                    //         } else{
+                    //             array_push($list, $list_data);
+                    //         }
+                    //     }
+                    // } else{
+                    //     array_push($list, $list_data);
+                    // }
                 }
                 
                 
             }
+            $unique = array_unique($count);
+            rsort($unique);
+            $sorted_result = [];
+            $c = 0;
+            for($x=0;$x<count($unique);$x++){
+                $student_list = [];
+                for($i=0;$i<count($results);$i++){
+                    $result = ResultExerciseScore::where('result_id', $results[$i]->id)->count();
+                    if($result != 0){
+                        if($result == $unique[$x]){
+                            $student = Student::query()
+                                ->whereRelation(
+                                    'results',
+                                    fn(Builder $builder) => 
+                                    $builder->where(
+                                        'id',
+                                        $results[$i]->id
+                                    )
+                                )
+                                ->get();
+                            foreach($student as $value){
+                                array_push($student_list, $value->id);
+                            }
+                        }
+                    }
+                }
+                $stud = $student_list;
+                $final_stud = [];
+                for($s=0;$s<count($stud);$s++){
+                    $student = Student::where('id', $stud[$s])->first();
+                    array_push($final_stud, [
+                        'name' => $student->full_name
+                    ]);
+                }
+                array_push($sorted_result, [
+                    "rank"=> ++$c,
+                    "submission" => $unique[$x],
+                    "students" => $final_stud
+                    // "students" => [
+                    //     [
+                    //         "name" => "sn das"
+                    //     ],
+                    //     [
+                    //         "name" => "test user"
+                    //     ]
+                    // ]
+                ]);
+            }
+            return [
+                'status' => 'success', 
+                'data' => $sorted_result
+            ];
 
             $data = collect($list)->sortByDesc('details.sum')->unique('cnt')->values()->all();
-            return $data;
-            $data = Arr::only($data, [
-                'sum',
-                'cnt'
-            ]);
+            // return $data;
+            // $data = Arr::only($data, [
+            //     'sum',
+            //     'cnt'
+            // ]);
 
-            $res = [
-                'status' => 'success',
-                'data' => $data,
-                'error' => null
-            ];
             // $res = [
             //     'status' => 'success',
-            //     'data' => [[
-            //         'rank' => 1,
-            //         'submission' => 11,
-            //         'students' => [[
-            //             'name' => 'sn das'
-            //         ]]
-            //     ]],
-            //     'meta' => [
-            //         'course' => 'M&A Course',
-            //         'batch' => 'DEC-01-2022'
-            //     ]
+            //     'data' => $data,
+            //     'error' => null
             // ];
+            $res = [
+                'status' => 'success',
+                'data' => [[
+                    'rank' => 1,
+                    'submission' => 11,
+                    'students' => [[
+                        'name' => 'sn das'
+                    ]]
+                ]],
+                'meta' => [
+                    'course' => 'M&A Course',
+                    'batch' => 'DEC-01-2022'
+                ]
+            ];
         }
 
         if(count($results) <= 0){

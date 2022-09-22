@@ -198,7 +198,7 @@ class ResultResource extends JsonResource
         $evaluation_due_date,
         $evaluation_date
     ): ?float {
-        if ($evaluation_date !== null) {
+        if (!is_null($evaluation_date) && !is_null($evaluation_due_date)) {
             if ($evaluation_due_date->lt($evaluation_date)) {
                 return floor(
                     $evaluation_date->diffInDays($evaluation_due_date)

@@ -1009,6 +1009,328 @@ trait StudentMyCoursesTrait
         }
     }
 
+    public function assignmentSubmit(
+        Request $request,
+        StudentAssignment $studentAssignment
+    ) {
+        $request->validate([
+            'attachment' => ['required', 'file', 'mimes:ppt,pptx,doc,docx,pdf,xls,xlsx']
+        ]);
+        $pragData = $studentAssignment->results()->latest()->first('plagiarism_result');
+        if(!$pragData){
+            $pragData['plagiarism_result'] = null;
+        }
+        if (
+            $studentAssignment->status === StudentAssignment::STATUS_SUBMITTED && $pragData['plagiarism_result'] < 40
+        ) {
+            return response([
+                'message' => 'Can not submit an already submitted assignment',
+                'status' => 'error'
+            ], 422);
+        }
+
+        $passign_criteria = json_decode(
+            $studentAssignment->enrollment->passing_criteria
+        );
+
+        $countEnroll = $countPackage = 0;
+
+        // if ($request->enrollid) {
+        //     $countEnroll = $this->assignmentCSATFormRepo->checkIfDuplicate(
+        //         auth()->user()->id,
+        //         $studentAssignment->id,
+        //         $studentAssignment->enrollment_id
+        //     );
+        // }
+
+        //Checking If CSAT already exists using 'package_id'
+        // if ($studentAssignment->enrollment->package_id) {
+        //     $countPackage = $this->assignmentCSATFormRepo->checkIfDuplicate(
+        //         auth()->user()->id,
+        //         $studentAssignment->id,
+        //         null,
+        //         $studentAssignment->enrollment->package_id
+        //     );
+        // }
+
+        // if ($countEnroll == 0 && $countPackage == 0) {
+        //     //Store data in assignment_csat_form Table
+        //     $csatData = DB::transaction(function () use ($request,$studentAssignment) {
+        //         $csat = $this->assignmentCSATFormRepo->create([
+        //             'student_id' => auth()->user()->id, //needs to be dynamic
+        //             'enrollment_id' => $studentAssignment->enrollment_id ?? null,
+        //             'assignment_id' =>$studentAssignment->id,
+        //             'package_id' => $studentAssignment->enrollment->package_id ?? null,
+        //             'course_id' => $studentAssignment->enrollment->course_id,
+        //             'batch_id' => $studentAssignment->enrollment->batch_id ?? null,
+        //             'rating' => $request->rating,
+        //             'comment' => $request->desc ?? null
+        //         ]);
+
+        //         foreach (explode(',', $request->selectedOrderIds) as $val) {
+        //             $this->assignmentCSATFormReasonsMappingRepo->create([
+        //                 'csat_id' => $csat->id,
+        //                 'reason_id' => $val
+        //             ]);
+        //         }
+        //     });
+        // }
+
+       
+
+        if ($_FILES['attachment']['name'] != '') {
+            if ($_FILES['attachment']['size'] > 10000000) {
+                $status = 1;
+                $res = [
+                    'status' => $status,
+                    'error' => 'Not success! File size more than 10mb',
+                    'message' => ''
+                ];
+            }
+
+            // $studentAssignment
+            //     ->addMediaFromRequest('attachment')
+            //     ->toMediaCollection('student_assignments', 's3');
+            // $newMedia =
+            //     count(
+            //         $studentAssignment->fresh()?->getMedia(
+            //             'student_assignments'
+            //         )
+            //     ) - 1;
+
+            $file = $request->file('attachment');
+
+            $fileName = auth()->id() . '_' . time() . '.' . $file->extension();
+            $type = $file->getClientMimeType();
+            $size = $file->getSize();
+            // return $type;
+            // $file->storeAs('uploads', $fileName, 'public');
+
+            $file->storeAs(
+                'uploads/assignments/submitted',
+                $fileName,
+                's3'
+            );
+
+            $data['client_name'] = $file->getClientOriginalName();
+            $data['file_ext'] = $file->getClientOriginalExtension();
+            $data['file_name'] = $fileName;
+            $data['file_path'] =  Storage::disk('s3')->url("uploads/assignments/submitted/");
+            $data['file_size'] = $file->getSize();
+            $data['file_type'] = $file->getClientMimeType();
+            $data['full_path'] = Storage::disk('s3')->url("uploads/assignments/submitted/{$fileName}");
+            $data['orig_name'] = $file->getClientOriginalName();
+
+            $data['raw_name'] = $fileName;
+
+            $submit = DB::transaction(function () use (
+                $studentAssignment,
+                $fileName,
+                $data,
+                $passign_criteria
+            ) {
+                if ($studentAssignment->assignment['plagiarism'] == 1) {
+                    //Unicheck Related code will go here: Mayukh
+                    $uniCheckResult = $this->checkPlagiarism($fileName, $data);
+
+                    if ( $uniCheckResult['responseCode'] == 1) {
+                        $pragPer = $uniCheckResult['pragPar'] ?? null;
+                        $pragReference = $uniCheckResult['pragref_file'] ?? null;
+                        $unicheck_details = $uniCheckResult['unicheck_details'] ?? null;
+                        $unicheck_file_details = $uniCheckResult['unicheck_file_details'] ?? null;
+                        $unicheck_check_details =$uniCheckResult['unicheck_check_details'] ?? null;
+
+                        Result::query()
+                            ->where('student_id',auth()->user()->id)
+                            ->where('assignment_id',$studentAssignment->id)
+                            ->update(['latest' => Result::DEACTIVE]);            
+                        
+
+
+                        $postArr1 = [
+                            'student_id' => auth()->user()->id,
+                            'assignment_id' => $studentAssignment->id,
+                            'plagiarism_result' => $pragPer,
+                            'plagiarism_result_file' => $pragReference,
+                            'submitted_date' => date('Y-m-d H:i:s', time()),
+                            'submitted_file' => asset(
+                                'storage/uploads/' . $fileName
+                            ),
+                            'unicheck_details' => $unicheck_details,
+                            'unicheck_file_details' => $unicheck_file_details,
+                            'unicheck_check_details' => $unicheck_check_details,
+                            'is_email_sent' => Result::EMAIL_NOT_SENT,
+                            'latest' => Result::ACTIVE,
+                            // 'status' => Result::ACTIVE,
+                            'evaluator_id' =>
+                                $studentAssignment->enrollment->course[
+                                    'default_evaluator_id'
+                                ], //02-04-2020
+                            'bootcamp_id' =>
+                                $studentAssignment->enrollment['bootcamp_id']
+                        ];
+                        if($pragPer && $pragPer >= 40 ){
+                            $postArr1['status'] = Result::RESUBMIT;
+                        } else {
+                            $postArr1['status'] = Result::ACTIVE;
+                        }
+
+                        $result = $this->resultRepo->create($postArr1);
+
+                        $res = [
+                            'status' => 1,
+                            'msg' => 'success',
+                            'plag' => $uniCheckResult
+                        ];
+                    }
+                    elseif ($uniCheckResult['responseCode'] == 2) {
+                        $msg = $uniCheckResult['msg'];
+                        $stuMsg = $uniCheckResult['msg'];
+                        $fileNamewthExtnsn = $uniCheckResult['fileName'];
+                        // $senEmailToAdmin = $this->sendEmailtToAdminAboutUnicheck($msg, $enrollment_no, $assignment_code, $fileNamewthExtnsn);
+                        $res = [
+                            'status' => 2,
+                            'msg' => $stuMsg
+                        ];
+                    } else {
+                        $msg = $uniCheckResult['msg'];
+                        $fileNamewthExtnsn = $uniCheckResult['fileName'];
+                        // $senEmailToAdmin = $this->sendEmailtToAdminAboutUnicheck($msg, $enrollment_no, $assignment_code, $fileNamewthExtnsn);
+                        $res = [
+                            'status' => 2,
+                            'msg' => 'some technical issue occured. Please try after some time!'
+                        ];
+                    }
+                } else {
+                    Result::query()
+                            ->where('student_id',auth()->user()->id)
+                            ->where('assignment_id',$studentAssignment->id)
+                            ->update(['latest' => Result::DEACTIVE]);
+                    $postArr1 = [
+                        'student_id' => auth()->user()->id,
+                        'assignment_id' => $studentAssignment->id,
+                        'submitted_date' => date('Y-m-d H:i:s', time()),
+                        'submitted_file' => $fileName,
+                        'is_email_sent' => Result::EMAIL_NOT_SENT,
+                        'status' => Result::ACTIVE,
+                        'latest' => Result::ACTIVE,
+                        'evaluator_id' =>
+                            $studentAssignment->enrollment->course[
+                                'default_evaluator_id'
+                            ], //02-04-2020
+                        'bootcamp_id' =>
+                            $studentAssignment->enrollment['bootcamp_id']
+                    ];
+                    $result = $this->resultRepo->create($postArr1);
+
+                    $res = [
+                        'status' => 1,
+                        'msg' => 'success'
+                    ];
+                }
+
+                if (isset($result)) {
+                    if ($passign_criteria) {
+                        if (
+                            $studentAssignment->assignment->assignment_type ==
+                            Assignment::TYPE_SUBJECTIVE
+                        ) {
+                            for (
+                                $i = 0;
+                                $i < $studentAssignment->number_of_exercises;
+                                $i++
+                            ) {
+                                $resultScoreArray = [
+                                    'result_id' => $result->id,
+                                    'serial_number' => $i + 1,
+                                    'full_marks' =>
+                                        $passign_criteria[0]->perSubMarks
+                                ];
+                                $this->resultExerciseRepo->create(
+                                    $resultScoreArray
+                                );
+                            }
+                        }
+    
+                        if (
+                            $studentAssignment->assignment->assignment_type ==
+                            Assignment::TYPE_WRITTEN
+                        ) {
+                            for (
+                                $i = 0;
+                                $i < $studentAssignment->number_of_exercises;
+                                $i++
+                            ) {
+                                $resultScoreArray = [
+                                    'result_id' => $result->id,
+                                    'serial_number' => $i + 1,
+                                    'full_marks' =>
+                                        $passign_criteria[0]->perWriMarkrs
+                                ];
+                                $this->resultExerciseRepo->create(
+                                    $resultScoreArray
+                                );
+                            }
+                        }
+                    } else {
+                        for (
+                            $i = 0;
+                            $i < $studentAssignment->number_of_exercises;
+                            $i++
+                        ) {
+                            $resultScoreArray = [
+                                'result_id' => $result->id,
+                                'serial_number' => $i + 1,
+                                'full_marks' => 10
+                            ];
+                            $this->resultExerciseRepo->create($resultScoreArray);
+                        }
+                    }
+
+                    $arrUpdateAssignment = [
+                        'status' => StudentAssignment::STATUS_SUBMITTED,
+                        'submit_counter' =>
+                            $studentAssignment->submit_counter - 1,
+                        'updated_at' => date('Y-m-d H:i:s')
+                    ];
+                    $this->studentAssignmentRepo->update(
+                        $studentAssignment->id,
+                        $arrUpdateAssignment
+                    );
+                }
+
+                return $res;
+            });
+            $response = $submit;
+
+            // if ($response['status'] == 1) {
+            //     return [
+            //         "status" => 1,
+            //         "data" =>[
+            //             'fileData' => $data,
+            //             "plag" => $response
+            //         ]
+            //     ];
+            // }
+
+            if ($response['status'] == 1) {
+                return [
+                    "status" => "success",
+                    "message" => "Attachment upload successful"
+                ];
+            }
+
+            return [
+                    "status" => 1,
+                    "data" => [
+                        'fileData' => $data,
+                        "plag" => $response
+                    ],
+                    "error" => $response['msg']
+            ];
+        }
+    }
+
     public function getResultPreview($assignment_id)
     {
         $data = StudentResultPreviewResource::make(
