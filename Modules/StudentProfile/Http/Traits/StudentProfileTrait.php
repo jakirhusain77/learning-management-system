@@ -289,8 +289,8 @@ trait StudentProfileTrait
         
         if($countries){
             $res = [
-                'data' => $country_array,
                 'status' => 'success',
+                'data' => $country_array,
             ];
         } else{
             $res = [
@@ -340,8 +340,8 @@ trait StudentProfileTrait
         
         if($states){
             $res = [
-                'data' => $state_array,
                 'status' => 'success',
+                'data' => $state_array,
             ];
         } else{
             $res = [
