@@ -302,6 +302,11 @@ trait CourseAssignmentTrait
 
     public function toppers_list(Enrollment $enrollment){
         $results = $this->studentDashboardRepo->getTopperListData($enrollment->id, $enrollment->course_id, $enrollment->batch_id);
+        // $r = [];
+        // foreach($results as $val){
+        //     array_push($r, $val->student_id);
+        // }
+        // return $r;
         if(count($results) > 0){
             $list = [];
             $completed_list = [];
@@ -432,10 +437,11 @@ trait CourseAssignmentTrait
                         'name' => $student->full_name
                     ]);
                 }
+                $final_student_list = collect($final_stud)->unique('name')->values()->all();
                 array_push($sorted_result, [
                     "rank"=> ++$c,
                     "submission" => $unique[$x],
-                    "students" => $final_stud
+                    "students" => $final_student_list
                     // "students" => [
                     //     [
                     //         "name" => "sn das"
