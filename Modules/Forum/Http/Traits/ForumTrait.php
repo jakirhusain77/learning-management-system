@@ -955,6 +955,14 @@ trait ForumTrait
 
         $result = [];
         if (count($discussionResponse) > 0) {
+            $tags=[];
+            if(count($discussionResponse['tags'])>0){
+                foreach($discussionResponse['tags'] as $value){
+                    array_push($tags,[
+                        'tags' => $value['urlcode']
+                    ]);
+                }
+            }
             $discussionResponse = Arr::only($discussionResponse, [
                 'discussionID',
                 'type',
@@ -964,10 +972,10 @@ trait ForumTrait
                 'categoryName',
                 'countComments',
                 'bookmarked',
-                'tag'
             ]);
             $results = array_merge($discussionResponse, $insertUser);
-            $result = array_merge($results, $comments);
+            $tag = array_merge($results, ['tags'=>$tags]);
+            $result = array_merge($tag, $comments);
         }
 
         return response()->json([

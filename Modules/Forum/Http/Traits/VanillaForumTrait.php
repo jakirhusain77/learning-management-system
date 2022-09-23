@@ -249,7 +249,7 @@ trait VanillaForumTrait
     public function getDiscussion($discussionId, $token): mixed
     {
         return $this->request(
-            "/discussions/{$discussionId}",
+            "/discussions/{$discussionId}?expand=tags",
             'get',
             $token
         )->json();
