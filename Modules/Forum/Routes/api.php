@@ -218,6 +218,10 @@ Route::middleware(['auth:student', 'json.response'])
             ForumController::class,
             'draft_details'
         ])->name('draft.details');
+        Route::delete('remove-draft/{draftId}',[
+            ForumController::class,
+            'draft_remove'
+        ])->name('draft.remove');
 
         Route::get('/activity', [
             ForumController::class,

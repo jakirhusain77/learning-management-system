@@ -417,6 +417,34 @@ trait ForumTrait
     }
 
     /**
+     * @param $draftId
+     * @return mixed
+     */
+    public function draft_remove($draftId): mixed
+    {
+        try {
+            $response = $this->deleteDrafts(
+                $draftId,
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        if($response){
+            return [
+                'status' => 'success',
+                'message' => 'Draft Removed'
+            ];
+        } else{
+            return response([
+                'status' => 'error',
+                'message' => 'Removing draft unsuccessful! Please try again'
+            ], 200);
+        }
+    }
+
+    /**
      * @return mixed
      */
     public function listBookmarkedDiscussions(): mixed
