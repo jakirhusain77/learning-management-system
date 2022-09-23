@@ -71,4 +71,8 @@ Route::middleware(['auth:student', 'json.response'])
             StudentProfileController::class,
             'addressSave'
         ])->name('student_profile.addressSave');
+        Route::patch('personal-information', [
+            StudentProfileController::class,
+            'savePersonalInformation'
+        ])->name('savePersonalInformation');
     });
