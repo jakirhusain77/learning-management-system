@@ -46,12 +46,12 @@ class StudentForumController extends Controller
 
         $discussions = $this->getAllDiscussions(
             $url,
-            env('VANILLA_ADMIN_TOKEN')
+            $student?->forum_access_token
         );
 
         $total = $this->getAllDiscussionsPageNum(
             $url,
-            env('VANILLA_ADMIN_TOKEN')
+            $student?->forum_access_token
         );
 
         return response()->json([
