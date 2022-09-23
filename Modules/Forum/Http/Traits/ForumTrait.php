@@ -166,7 +166,7 @@ trait ForumTrait
         try {
             $response = $this->getSingleDrafts(
                 $draft_id,
-                auth()->user()->forum_access_token
+                auth('student')->user()->forum_access_token
             );
         } catch (RequestException $e) {
             return $e->getMessage();
@@ -559,7 +559,7 @@ trait ForumTrait
                 $request->get('title'),
                 $request->get('categoryId'),
                 $request->get('description'),
-                auth()->user()->forum_access_token
+                auth('student')->user()->forum_access_token
             );
         } catch (RequestException $e) {
             return $e->getMessage();
@@ -574,7 +574,7 @@ trait ForumTrait
                     $tagID,
                     $urlCode,
                     $response['discussionID'],
-                    auth()->user()->forum_access_token
+                    auth('student')->user()->forum_access_token
                 );
             } catch (RequestException $e) {
                 return $e->getMessage();
@@ -675,8 +675,10 @@ trait ForumTrait
      * @param NewStoreDraftCommentRequest $request
      * @return mixed
      */
-    public function draftCommentStore(NewStoreDraftCommentRequest $request, $discussion_id): mixed
-    {
+    public function draftCommentStore(
+        NewStoreDraftCommentRequest $request,
+        $discussion_id
+    ): mixed {
         try {
             $response = $this->postDraftForComment(
                 $request->get('comment'),
@@ -802,8 +804,8 @@ trait ForumTrait
             return $e->getMessage();
         }
         $allDiscussion = [];
-        if(count($getAllDiscussionForActivityResponse)>0){
-            foreach($getAllDiscussionForActivityResponse as $value){
+        if (count($getAllDiscussionForActivityResponse) > 0) {
+            foreach ($getAllDiscussionForActivityResponse as $value) {
                 array_push($allDiscussion, [
                     'discussionID' => $value['discussionID'],
                     'type' => $value['type'],
@@ -828,8 +830,8 @@ trait ForumTrait
             return $e->getMessage();
         }
         $allComment = [];
-        if(count($getAllCommentsForActivityResponse)>0){
-            foreach($getAllCommentsForActivityResponse as $value){
+        if (count($getAllCommentsForActivityResponse) > 0) {
+            foreach ($getAllCommentsForActivityResponse as $value) {
                 array_push($allComment, [
                     'commentID' => $value['commentID'],
                     'discussionID' => $value['discussionID'],
@@ -844,17 +846,19 @@ trait ForumTrait
 
         $response['discussionActivity'] = $allDiscussion;
         $response['commentActivity'] = $allComment;
-        $getProfileJoinDate = $this->getMe(
+        $getProfileJoinDate = $this->getMe(auth()->user()->forum_access_token);
+        $userInfo = $this->getUser(
+            auth()->user()->forum_id,
             auth()->user()->forum_access_token
         );
-        $userInfo = $this->getUser(auth()->user()->forum_id, auth()->user()->forum_access_token);
         $response['getProfileJoinDate'] = Arr::only($getProfileJoinDate, [
             'email',
-            'name',
+            'name'
         ]);
-        if($userInfo){
-            $response['getProfileJoinDate']['joiningDate'] = $userInfo['dateInserted'];
-        } else{
+        if ($userInfo) {
+            $response['getProfileJoinDate']['joiningDate'] =
+                $userInfo['dateInserted'];
+        } else {
             $response['getProfileJoinDate']['joiningDate'] = null;
         }
 

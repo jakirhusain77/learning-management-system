@@ -10,6 +10,16 @@ Route::middleware(['auth:student', 'json.response'])
             'indexDiscussion'
         ])->name('student.forum.discussion.index');
 
+        Route::post('/draft-discussion', [
+            StudentForumController::class,
+            'storeDraftDiscussion'
+        ])->name('student.forum.discussion.draft.store');
+
+        Route::patch('/draft-discussion/{draftId}', [
+            StudentForumController::class,
+            'updateDraftDiscussion'
+        ])->name('student.forum.discussion.draft.update');
+
         Route::get('/bookmark', [
             StudentForumController::class,
             'indexBookmarkedDiscussions'
@@ -54,6 +64,16 @@ Route::middleware(['auth:student', 'json.response'])
             StudentForumController::class,
             'storeDiscussionBookmark'
         ])->name('student.forum.discussion.bookmark.store');
+
+        Route::patch('/discussion/{discussionId}/comment/{commentId}', [
+            StudentForumController::class,
+            'updateDiscussionComment'
+        ])->name('student.forum.discussion.comment.update');
+
+        Route::get('/discussion/users', [
+            StudentForumController::class,
+            'discussionUsers'
+        ])->name('student.forum.discussion.users.index');
 
         Route::patch('/discussion/{discussionId}', [
             StudentForumController::class,

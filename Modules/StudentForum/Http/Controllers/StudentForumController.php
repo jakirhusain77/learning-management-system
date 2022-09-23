@@ -46,12 +46,12 @@ class StudentForumController extends Controller
 
         $discussions = $this->getAllDiscussions(
             $url,
-            env('VANILLA_ADMIN_TOKEN')
+            $student?->forum_access_token
         );
 
         $total = $this->getAllDiscussionsPageNum(
             $url,
-            env('VANILLA_ADMIN_TOKEN')
+            $student?->forum_access_token
         );
 
         return response()->json([
@@ -59,7 +59,7 @@ class StudentForumController extends Controller
             'data' => IndexDiscussionResource::collection($discussions),
             'meta' => [
                 'total' =>
-                    $total != ''
+                    $total !== ''
                         ? (int) $total
                         : collect($discussions)->count(),
                 'current' => (int) (request('page') ?? 1),
@@ -67,6 +67,117 @@ class StudentForumController extends Controller
                 'userForumId' => $student?->forum_id
             ]
         ]);
+    }
+
+    /**
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function storeDraftDiscussion(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['required', 'string'],
+            'categoryId' => ['required'],
+            'tag' => ['nullable', 'array'],
+            'tag.*.tag' => ['required_with:tag', 'string']
+        ]);
+
+        if ($request->has('tag')) {
+            $tagCollection = collect($request->input('tag'))
+                ->pluck('tag')
+                ->values()
+                ->all();
+
+            $data = $this->storeDiscussionDraft(
+                $validated['title'],
+                $validated['categoryId'],
+                $validated['description'],
+                $tagCollection,
+                auth('student')->user()->forum_access_token
+            );
+        } else {
+            $data = $this->storeDiscussionDraft(
+                $validated['title'],
+                $validated['categoryId'],
+                $validated['description'],
+                [],
+                auth('student')->user()->forum_access_token
+            );
+        }
+
+        if ($data->status() === 201) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Discussion draft successful'
+            ]);
+        }
+
+        return response()->json(
+            [
+                'status' => 'error',
+                'message' => 'Discussion draft unsuccessful! Please try again'
+            ],
+            422
+        );
+    }
+
+    /**
+     * @param Request $request
+     * @param $draftId
+     * @return JsonResponse
+     */
+    public function updateDraftDiscussion(
+        Request $request,
+        $draftId
+    ): JsonResponse {
+        $validated = $request->validate([
+            'title' => ['required', 'string', 'max:255'],
+            'description' => ['required', 'string'],
+            'categoryId' => ['required'],
+            'tag' => ['nullable', 'array'],
+            'tag.*.tag' => ['required_with:tag', 'string']
+        ]);
+        if ($request->has('tag')) {
+            $tagCollection = collect($request->input('tag'))
+                ->pluck('tag')
+                ->values()
+                ->all();
+
+            $data = $this->updateDiscussionDraft(
+                $draftId,
+                $validated['title'],
+                $validated['categoryId'],
+                $validated['description'],
+                $tagCollection,
+                auth('student')->user()->forum_access_token
+            );
+        } else {
+            $data = $this->updateDiscussionDraft(
+                $draftId,
+                $validated['title'],
+                $validated['categoryId'],
+                $validated['description'],
+                [],
+                auth('student')->user()->forum_access_token
+            );
+        }
+
+        if ($data->status() === 200) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Discussion draft edit successful'
+            ]);
+        }
+
+        return response()->json(
+            [
+                'status' => 'error',
+                'message' =>
+                    'Discussion draft edit unsuccessful! Please try again'
+            ],
+            422
+        );
     }
 
     /**
@@ -461,14 +572,14 @@ class StudentForumController extends Controller
             }
             try {
                 $removeTag = $this->ResetDiscussionTag(
-                    auth()->user()->forum_access_token,
+                    auth('student')->user()->forum_access_token,
                     $request->get('discussionID')
                 );
                 $tagResponse = $this->addTagToDiscussion(
                     $tagID,
                     $urlCode,
                     $request->get('discussionID'),
-                    auth()->user()->forum_access_token
+                    auth('student')->user()->forum_access_token
                 );
             } catch (RequestException $e) {
                 return response()->json(
@@ -492,6 +603,78 @@ class StudentForumController extends Controller
             [
                 'status' => 'error',
                 'message' => 'Discussion update unsuccessful! Please try again'
+            ],
+            422
+        );
+    }
+
+    /**
+     * @param Request $request
+     * @param $discussionId
+     * @param $commentId
+     * @return JsonResponse
+     */
+    public function updateDiscussionComment(
+        Request $request,
+        $discussionId,
+        $commentId
+    ): JsonResponse {
+        $validated = $request->validate([
+            'comment' => 'required|string'
+        ]);
+
+        $data = $this->updateForumComment(
+            $discussionId,
+            $commentId,
+            $validated['comment'],
+            auth('student')->user()->forum_access_token
+        );
+
+        if ($data->status() === 200) {
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Edit comment successful'
+            ]);
+        }
+
+        return response()->json(
+            [
+                'status' => 'error',
+                'message' => 'Edit comment unsuccessful! Please try again'
+            ],
+            422
+        );
+    }
+
+    /**
+     * @return JsonResponse
+     */
+    public function discussionUsers(): JsonResponse
+    {
+        $url = '/users?limit=500';
+        if (request()?->has('userForumId')) {
+            $url .= '&userID=' . request()?->input('userForumId');
+        }
+
+        $data = $this->getAllUser($url);
+
+        if ($data->status() === 200) {
+            $collection = collect($data->json());
+            return response()->json([
+                'status' => 'success',
+                'data' => $collection->map(
+                    fn($item) => [
+                        'userForumId' => $item['userID'],
+                        'name' => $item['name']
+                    ]
+                )
+            ]);
+        }
+
+        return response()->json(
+            [
+                'status' => 'error',
+                'message' => 'Edit comment unsuccessful! Please try again'
             ],
             422
         );

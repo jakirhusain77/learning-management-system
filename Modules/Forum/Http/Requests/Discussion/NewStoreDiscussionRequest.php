@@ -13,7 +13,7 @@ class NewStoreDiscussionRequest extends FormRequest
             'description' => ['required'],
             'categoryId' => ['required'],
             'tag' => ['nullable', 'array'],
-            'tag.*' => ['required_with:tag']
+            'tag.*.tag' => ['required_with:tag', 'string']
         ];
     }
 
