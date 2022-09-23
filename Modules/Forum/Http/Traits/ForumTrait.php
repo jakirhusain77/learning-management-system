@@ -1060,6 +1060,41 @@ trait ForumTrait
     }
 
     /**
+     * @param $commentID
+     * @return mixed
+     */
+    public function commentDelete($commentID): mixed
+    {
+        $comment = $this->getComment($commentID, auth()->user()->forum_access_token);
+        if(count($comment)>4){
+            if($comment['insertUser']['userID'] != auth()->user()->forum_id){
+                return response([
+                    'status' => 'error',
+                    'message' => 'Delete comment unsuccessful! Please try again'
+                ], 422);
+            }
+        }else{
+            return response([
+                'status' => 'error',
+                'message' => 'Comment Not Found'
+            ], 422);
+        }
+        try {
+            $response = $this->deleteComment(
+                $commentID,
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        return [
+            'status' => 'success',
+            'message' => 'Comment Deleted'
+        ];
+    }
+
+    /**
      * @return mixed
      */
     public function indexCategories(): mixed

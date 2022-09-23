@@ -500,6 +500,15 @@ trait VanillaForumTrait
         ])->json();
     }
 
+    public function getComment($commentID, $token): mixed
+    {
+        return $this->request(
+            "/comments/{$commentID}",
+            'get',
+            $token
+        )->json();
+    }
+
     /**
      * @param $commentID
      * @param $token
