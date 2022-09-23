@@ -93,6 +93,15 @@ trait VanillaForumTrait
     }
 
     /**
+     * @param $url
+     * @return PromiseInterface|Response
+     */
+    public function getAllUser($url): PromiseInterface|Response
+    {
+        return $this->request($url, 'get', env('VANILLA_ADMIN_TOKEN'));
+    }
+
+    /**
      * @param $userForumId
      * @param $token
      * @return array|mixed
@@ -270,6 +279,26 @@ trait VanillaForumTrait
     }
 
     /**
+     * @param $discussionId
+     * @param $commentId
+     * @param $body
+     * @param $token
+     * @return PromiseInterface|Response
+     */
+    public function updateForumComment(
+        $discussionId,
+        $commentId,
+        $body,
+        $token
+    ): mixed {
+        return $this->request("/comments/{$commentId}", 'patch', $token, [
+            'body' => $body,
+            'discussionID' => $discussionId,
+            'format' => 'markdown'
+        ]);
+    }
+
+    /**
      * @param $title
      * @param $categoryId
      * @param $body
@@ -321,6 +350,70 @@ trait VanillaForumTrait
             'sink' => true,
             'resolved' => true
         ])->json();
+    }
+
+    /**
+     * @param $title
+     * @param $categoryId
+     * @param $body
+     * @param $tags
+     * @param $token
+     * @return PromiseInterface|Response
+     */
+    public function storeDiscussionDraft(
+        $title,
+        $categoryId,
+        $body,
+        $tags,
+        $token
+    ): PromiseInterface|Response {
+        return $this->request('/drafts', 'post', $token, [
+            'attributes' => [
+                'body' => $body,
+                'categoryID' => $categoryId,
+                'closed' => false,
+                'tags' => $tags,
+                'format' => 'markdown',
+                'groupID' => 0,
+                'name' => $title,
+                'pinLocation' => 'category',
+                'pinned' => true,
+                'sink' => true,
+                'resolved' => true
+            ],
+            'parentRecordID' => 0,
+            'recordType' => 'discussion'
+        ]);
+    }
+
+    /**
+     * @param $draftId
+     * @param $title
+     * @param $categoryId
+     * @param $body
+     * @param $tags
+     * @param $token
+     * @return PromiseInterface|Response
+     */
+    public function updateDiscussionDraft(
+        $draftId,
+        $title,
+        $categoryId,
+        $body,
+        $tags,
+        $token
+    ): PromiseInterface|Response {
+        return $this->request("/drafts/{$draftId}", 'patch', $token, [
+            'attributes' => [
+                'body' => $body,
+                'categoryID' => $categoryId,
+                'tags' => $tags,
+                'format' => 'markdown',
+                'name' => $title
+            ],
+            'parentRecordID' => 0,
+            'recordType' => 'discussion'
+        ]);
     }
 
     /**
