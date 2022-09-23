@@ -696,6 +696,31 @@ trait ForumTrait
     /**
      * @return mixed
      */
+    public function draftCommentUpdate(Request $request, $draft_id): mixed
+    {
+
+        $validated = $request->validate([
+            'comment' => ['required']
+        ]);
+        try {
+            $response = $this->patchDraftForComment(
+                $request->get('comment'),
+                $draft_id,
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        return [
+            'status' => 'success',
+            'message' => 'Comment Draft Successful'
+        ];
+    }
+
+    /**
+     * @return mixed
+     */
     public function showMyProfile(): mixed
     {
         try {

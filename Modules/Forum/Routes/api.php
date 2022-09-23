@@ -205,6 +205,10 @@ Route::middleware(['auth:student', 'json.response'])
             ForumController::class,
             'draftCommentStore'
         ])->name('drafts.comments.store');
+        Route::patch('draft-comment/{draftId}', [
+            ForumController::class,
+            'draftCommentUpdate'
+        ])->name('drafts.comments.store');
         Route::delete('discussion/comment/{commentId}', [
             ForumController::class,
             'commentDelete'

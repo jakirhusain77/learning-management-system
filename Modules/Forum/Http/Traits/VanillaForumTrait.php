@@ -541,6 +541,24 @@ trait VanillaForumTrait
         ])->json();
     }
 
+     /**
+     * @param $body
+     * @param $discussionId
+     * @param $token
+     * @return array|mixed
+     */
+    public function patchDraftForComment($body, $draftId, $token): mixed
+    {
+        return $this->request("/drafts/{$draftId}", 'patch', $token, [
+            'attributes' => [
+                'body' => $body,
+                'format' => 'markdown'
+            ],
+            'parentRecordID' => $draftId,
+            'recordType' => 'comment'
+        ])->json();
+    }
+
     /**
      * @param $commentId
      * @param $body
