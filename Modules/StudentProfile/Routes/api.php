@@ -63,3 +63,12 @@ Route::middleware(['auth:student', 'json.response'])
             'getUserForEnrollApi'
         ])->name('student_profile.getUserForEnrollApi');
     });
+
+    Route::middleware(['auth:student', 'json.response'])
+    ->prefix('student/v1')
+    ->group(function () {
+        Route::post('address', [
+            StudentProfileController::class,
+            'addressSave'
+        ])->name('student_profile.addressSave');
+    });
