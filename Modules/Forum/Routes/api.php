@@ -205,6 +205,14 @@ Route::middleware(['auth:student', 'json.response'])
             ForumController::class,
             'draftCommentStore'
         ])->name('drafts.comments.store');
+        Route::patch('draft-comment/{draftId}', [
+            ForumController::class,
+            'draftCommentUpdate'
+        ])->name('drafts.comments.store');
+        Route::delete('discussion/comment/{commentId}', [
+            ForumController::class,
+            'commentDelete'
+        ])->name('comment.delete');
 
         Route::get('/draft', [
             ForumController::class,
@@ -214,6 +222,10 @@ Route::middleware(['auth:student', 'json.response'])
             ForumController::class,
             'draft_details'
         ])->name('draft.details');
+        Route::delete('remove-draft/{draftId}',[
+            ForumController::class,
+            'draft_remove'
+        ])->name('draft.remove');
 
         Route::get('/activity', [
             ForumController::class,

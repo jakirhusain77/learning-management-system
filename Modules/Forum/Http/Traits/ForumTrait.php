@@ -353,13 +353,13 @@ trait ForumTrait
 
         if ($request->has('tag')) {
             foreach ($request->get('tag') as $val) {
-                $tagID[] = substr($val, 0, strpos($val, '&'));
-                $urlCode[] = substr($val, strpos($val, '&') + 1);
+                $tagID[] = substr($val['tag'], 0, strpos($val['tag'], '&'));
+                $urlCode[] = substr($val['tag'], strpos($val['tag'], '&') + 1);
             }
             try {
                 $removeTag = $this->ResetDiscussionTag(
                     auth()->user()->forum_access_token,
-                    $request->get('discussionID')
+                    $discussion_id
                 );
                 $tagResponse = $this->addTagToDiscussion(
                     $tagID,
@@ -414,6 +414,34 @@ trait ForumTrait
         }
 
         return studentApiResponse($response, null, 1);
+    }
+
+    /**
+     * @param $draftId
+     * @return mixed
+     */
+    public function draft_remove($draftId): mixed
+    {
+        try {
+            $response = $this->deleteDrafts(
+                $draftId,
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        if($response){
+            return [
+                'status' => 'success',
+                'message' => 'Draft Removed'
+            ];
+        } else{
+            return response([
+                'status' => 'error',
+                'message' => 'Removing draft unsuccessful! Please try again'
+            ], 200);
+        }
     }
 
     /**
@@ -653,6 +681,31 @@ trait ForumTrait
             $response = $this->postDraftForComment(
                 $request->get('comment'),
                 $discussion_id,
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        return [
+            'status' => 'success',
+            'message' => 'Comment Draft Successful'
+        ];
+    }
+
+    /**
+     * @return mixed
+     */
+    public function draftCommentUpdate(Request $request, $draft_id): mixed
+    {
+
+        $validated = $request->validate([
+            'comment' => ['required']
+        ]);
+        try {
+            $response = $this->patchDraftForComment(
+                $request->get('comment'),
+                $draft_id,
                 auth()->user()->forum_access_token
             );
         } catch (RequestException $e) {
@@ -927,6 +980,14 @@ trait ForumTrait
 
         $result = [];
         if (count($discussionResponse) > 0) {
+            $tags=[];
+            if(count($discussionResponse['tags'])>0){
+                foreach($discussionResponse['tags'] as $value){
+                    array_push($tags,[
+                        'tags' => $value['urlcode']
+                    ]);
+                }
+            }
             $discussionResponse = Arr::only($discussionResponse, [
                 'discussionID',
                 'type',
@@ -936,10 +997,10 @@ trait ForumTrait
                 'categoryName',
                 'countComments',
                 'bookmarked',
-                'tag'
             ]);
             $results = array_merge($discussionResponse, $insertUser);
-            $result = array_merge($results, $comments);
+            $tag = array_merge($results, ['tags'=>$tags]);
+            $result = array_merge($tag, $comments);
         }
 
         return response()->json([
@@ -1057,6 +1118,41 @@ trait ForumTrait
         }
 
         return studentApiResponse($response, null, 1);
+    }
+
+    /**
+     * @param $commentID
+     * @return mixed
+     */
+    public function commentDelete($commentID): mixed
+    {
+        $comment = $this->getComment($commentID, auth()->user()->forum_access_token);
+        if(count($comment)>4){
+            if($comment['insertUser']['userID'] != auth()->user()->forum_id){
+                return response([
+                    'status' => 'error',
+                    'message' => 'Delete comment unsuccessful! Please try again'
+                ], 422);
+            }
+        }else{
+            return response([
+                'status' => 'error',
+                'message' => 'Comment Not Found'
+            ], 422);
+        }
+        try {
+            $response = $this->deleteComment(
+                $commentID,
+                auth()->user()->forum_access_token
+            );
+        } catch (RequestException $e) {
+            return $e->getMessage();
+        }
+
+        return [
+            'status' => 'success',
+            'message' => 'Comment Deleted'
+        ];
     }
 
     /**

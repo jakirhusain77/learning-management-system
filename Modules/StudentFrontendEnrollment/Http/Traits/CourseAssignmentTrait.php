@@ -99,7 +99,9 @@ trait CourseAssignmentTrait
                     'current' => request('page') ?? 1,
                     'perPage' => $total_result_per_page,
                     'course' => $this->stdFrnEnrRepo->getCourse($enrollment->id)?->course_name,
-                    'batch' => $this->stdFrnEnrRepo->getBatch($enrollment->id)?->batch_date
+                    'batch' => $this->stdFrnEnrRepo->getBatch($enrollment->id)?->batch_date,
+                    'package' => null,
+                    'bootcamp' => null
                 ]
             ];
         }

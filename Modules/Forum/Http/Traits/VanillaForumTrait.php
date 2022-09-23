@@ -249,7 +249,7 @@ trait VanillaForumTrait
     public function getDiscussion($discussionId, $token): mixed
     {
         return $this->request(
-            "/discussions/{$discussionId}",
+            "/discussions/{$discussionId}?expand=tags",
             'get',
             $token
         )->json();
@@ -500,6 +500,15 @@ trait VanillaForumTrait
         ])->json();
     }
 
+    public function getComment($commentID, $token): mixed
+    {
+        return $this->request(
+            "/comments/{$commentID}",
+            'get',
+            $token
+        )->json();
+    }
+
     /**
      * @param $commentID
      * @param $token
@@ -528,6 +537,24 @@ trait VanillaForumTrait
                 'format' => 'markdown'
             ],
             'parentRecordID' => $discussionId,
+            'recordType' => 'comment'
+        ])->json();
+    }
+
+     /**
+     * @param $body
+     * @param $discussionId
+     * @param $token
+     * @return array|mixed
+     */
+    public function patchDraftForComment($body, $draftId, $token): mixed
+    {
+        return $this->request("/drafts/{$draftId}", 'patch', $token, [
+            'attributes' => [
+                'body' => $body,
+                'format' => 'markdown'
+            ],
+            'parentRecordID' => $draftId,
             'recordType' => 'comment'
         ])->json();
     }

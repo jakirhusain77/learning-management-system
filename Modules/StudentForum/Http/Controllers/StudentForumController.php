@@ -456,8 +456,8 @@ class StudentForumController extends Controller
 
         if ($request->has('tag')) {
             foreach ($request->get('tag') as $val) {
-                $tagID[] = substr($val, 0, strpos($val, '&'));
-                $urlCode[] = substr($val, strpos($val, '&') + 1);
+                $tagID[] = substr($val['tag'], 0, strpos($val['tag'], '&'));
+                $urlCode[] = substr($val['tag'], strpos($val['tag'], '&') + 1);
             }
             try {
                 $removeTag = $this->ResetDiscussionTag(
