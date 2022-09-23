@@ -2082,7 +2082,7 @@ paths:
               schema:
                 $ref: '#/components/schemas/DiscussionCommentErrorResponse'
   '/discussion/{discussionId}/comment/{commentId}':
-    post:
+    patch:
       tags:
         - Forum
       parameters: 
@@ -2112,11 +2112,6 @@ paths:
                 comment:
                   type: string
                   example: abcd comment
-                  enum:
-                  - true
-                  - false
-              required:  
-                - bookmark
       responses:
         '200':
           description: success
@@ -2130,6 +2125,35 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DiscussionUpdateCommentErrorResponse'              
+  '/discussion/comment/{commentId}':
+    delete:
+      tags:
+        - Forum
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true 
+        - name: commentId
+          in: path
+          required: true
+          schema:
+            type: integer    
+      responses:
+        '200':
+          description: success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiscussionDeleteCommentResponse'   
+        '422':
+          description: You don't have adequate permissions to access this resource
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiscussionDeleteCommentErrorResponse'                            
   '/draft-discussion':
     post:
       tags:
@@ -2872,6 +2896,24 @@ components:
         message:
           type: string
           example: Comment unsuccessful! Please try again
+    DiscussionDeleteCommentResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        message:
+          type: string
+          example: comment deleted
+    DiscussionDeleteCommentErrorResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Delete comment unsuccessful! Please try again      
     DiscussionUpdateCommentResponse:
       type: object
       properties:
