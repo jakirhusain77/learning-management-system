@@ -2081,6 +2081,55 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/DiscussionCommentErrorResponse'
+  '/discussion/{discussionId}/comment/{commentId}':
+    post:
+      tags:
+        - Forum
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true 
+        - name: discussionId
+          in: path
+          required: true
+          schema:
+            type: integer 
+        - name: commentId
+          in: path
+          required: true
+          schema:
+            type: integer    
+      requestBody:
+        required: true
+        content:
+          formdata:
+            schema:
+              type: object
+              properties:
+                comment:
+                  type: string
+                  example: abcd comment
+                  enum:
+                  - true
+                  - false
+              required:  
+                - bookmark
+      responses:
+        '200':
+          description: success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiscussionUpdateCommentResponse'   
+        '422':
+          description: You don't have adequate permissions to access this resource
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/DiscussionUpdateCommentErrorResponse'              
   '/draft-discussion':
     post:
       tags:
@@ -2823,6 +2872,24 @@ components:
         message:
           type: string
           example: Comment unsuccessful! Please try again
+    DiscussionUpdateCommentResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        message:
+          type: string
+          example: Edit comment successful
+    DiscussionUpdateCommentErrorResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Edit comment unsuccessful! Please try again      
     DiscussionDraftResponse:
       type: object
       properties:
@@ -3295,19 +3362,7 @@ components:
         data:
           type: array
           items:
-            $ref: '#/components/schemas/ClassResponse' 
-        meta:
-          type: object
-          properties:
-            total:
-              type: integer
-              example: 100
-            current:
-              type: integer
-              example: 5  
-            perPage:
-              type: integer
-              example: 15    
+            $ref: '#/components/schemas/ClassChunckResponse' 
     CourseBatch:
       type: object
       properties:
@@ -3322,7 +3377,23 @@ components:
               example: 15 
         batchName:
           type: string
-          example: FEB-01-2021      
+          example: FEB-01-2021    
+    ClassChunckResponse:
+      type: object
+      properties:
+        date:
+          type: string
+          example: 10-10-2022
+        expand:
+          type: string
+          example: open 
+          enum:
+            - open
+            - close
+        classes:
+          type: array
+          items:
+            $ref: '#/components/schemas/ClassResponse'    
     ClassResponse:
       type: object
       properties:
