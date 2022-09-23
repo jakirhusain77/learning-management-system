@@ -984,7 +984,8 @@ trait ForumTrait
             if(count($discussionResponse['tags'])>0){
                 foreach($discussionResponse['tags'] as $value){
                     array_push($tags,[
-                        'tags' => $value['urlcode']
+                        'tags' => $value['urlcode'],
+                        'tagID' => $value['tagID']
                     ]);
                 }
             }
