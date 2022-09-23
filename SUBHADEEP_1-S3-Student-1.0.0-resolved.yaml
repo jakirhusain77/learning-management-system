@@ -211,7 +211,31 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/PasswordChangeErrorResponse'            
+                $ref: '#/components/schemas/PasswordChangeErrorResponse'
+  '/sso-validation':
+    post:
+      tags:
+        - Auth
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SsoVerificationResponse'   
+        '401':
+          description: You don't have adequate permissions to access this resource
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SsoVerificationErrorResponse'               
   '/notification':
     get:
       tags:
@@ -455,6 +479,64 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AddressSubmitErrorResponse'
+  '/personal-information':
+    patch:
+      tags:
+        - Profile
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true 
+      requestBody:
+        description: profileImage, state is not mandatory
+        required: true
+        content:
+          formdata:
+            schema:
+              type: object
+              properties:
+                  profileImage:
+                    type: string
+                    format: binary
+                  name:
+                    type: string
+                    example: john doe
+                  phone:
+                    type: string
+                    example: 9005004004  
+                  address:
+                    type: string
+                    example: chitol para
+                  city:
+                    type: string
+                    example: kolkata
+                  country:
+                    type: string
+                    example: india
+                  state:
+                    type: string
+                    example: wb
+                  pincode:
+                    type: string
+                    example: 100000  
+              required: 
+                - name, phone, address, city, country, pincode
+      responses:
+        '200':
+          description: success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EditProfileResponse'   
+        '422':
+          description: You don't have adequate permissions to access this resource
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EditProfileErrorResponse'              
   '/course':
     get:
       tags:
@@ -2636,6 +2718,26 @@ components:
         message:
           type: string
           example: invalid otp      
+    SsoVerificationResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        message:
+          type: string
+          example: SSO verifyed  
+        data:
+          $ref: '#/components/schemas/sso-details'
+    SsoVerificationErrorResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: SSO faield      
     PasswordVerificationResponse:
       type: object
       properties:
@@ -2655,7 +2757,28 @@ components:
           example: error
         message:
           type: string
-          example: Password incorrect    
+          example: Password incorrect 
+    sso-details:
+      type: object
+      properties:
+        addressRequered:
+          type: string
+          example: N 
+          enum:
+            - Y
+            - N  
+        lms:
+          type: string
+          example: Y   
+          enum:
+            - Y
+            - N
+        enrollmentDataRequired:
+          type: string
+          example: Y   
+          enum:
+            - Y
+            - N        
     login-details:
       type: object
       properties:
@@ -2751,7 +2874,25 @@ components:
           example: error
         message:
           type: string
-          example: Column change unsuccessful! Please try again      
+          example: Column change unsuccessful! Please try again
+    EditProfileResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        message:
+          type: string
+          example: Profile updated successful
+    EditProfileErrorResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Profile updated unsuccessful! Please try again       
     AddressSubmitResponse:
       type: object
       properties:
