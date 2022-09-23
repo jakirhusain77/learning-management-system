@@ -17,6 +17,7 @@ use Modules\Forum\Http\Requests\Discussion\StoreBookmarkedRequest;
 use Modules\Forum\Http\Requests\Discussion\StoreDiscussionRequest;
 use Modules\Forum\Http\Requests\Discussion\StoreDraftDiscussionRequest;
 use Modules\Forum\Http\Requests\Discussion\UpdateDiscussionRequest;
+use Modules\Student\Entities\Student;
 
 trait ForumTrait
 {
@@ -231,6 +232,7 @@ trait ForumTrait
                     $value['categoryID'],
                     auth()->user()->forum_access_token
                 );
+                $insert_user = Student::where('forum_id', $value['insertUserID'])->first();
                 array_push($final_result, [
                     'recordType' => $value['type'],
                     'type' => $value['type'],
@@ -241,7 +243,9 @@ trait ForumTrait
                     'dateInserted' => $value['dateInserted'],
                     'insertUserID' => $value['insertUserID'],
                     'discussionID' => $value['discussionID'],
-                    'catName' => $categoryResponse['name']
+                    'catName' => $categoryResponse['name'],
+                    'countComments' => $value['countComments'],
+                    'insertUser' => $insert_user->full_name
                 ]);
             }
             return [
