@@ -179,6 +179,17 @@ trait ForumTrait
         if (count($response) > 0) {
             $response['attributes']['categoryID'] = 2; // static
             $response['attributes']['categoryName'] = 'General'; // static
+
+            /************************************/
+            if($response['attributes']['tags']) {
+                 $tags = explode(",", $response['attributes']['tag']);
+                 foreach($tags as $tag){
+                    $response['attributes']['tag'][] = (object)['tag'=>$tag];
+                 }
+            } else {
+                $response['attributes']['tag'] = [];
+            }
+
             $final_result = Arr::only($response, [
                 'draftID',
                 'recordType',
