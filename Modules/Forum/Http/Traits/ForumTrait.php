@@ -180,15 +180,17 @@ trait ForumTrait
             $response['attributes']['categoryID'] = 2; // static
             $response['attributes']['categoryName'] = 'General'; // static
 
-            /************************************/
+            /******************Dipanjan******************/
             if($response['attributes']['tags']) {
                  $tags = explode(",", $response['attributes']['tag']);
                  foreach($tags as $tag){
-                    $response['attributes']['tag'][] = (object)['tag'=>$tag];
+                    $response['attributes']['tag'][] = array('tag'=>$tag);
                  }
             } else {
                 $response['attributes']['tag'] = [];
             }
+            unset(response['attributes']['tags']);
+            /***************************************/
 
             $final_result = Arr::only($response, [
                 'draftID',
