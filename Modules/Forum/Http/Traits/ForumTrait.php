@@ -142,14 +142,13 @@ trait ForumTrait
         $final_result = [];
         if (!is_null($response)) {
             foreach ($response as $val) {
+                $title = $val['recordType'] == 'comment' ? $val['attributes']['body'] : $val['attributes']['name'];
                 array_push($final_result, [
                     'draftID' => $val['draftID'],
                     'recordType' => $val['recordType'],
                     'dateInserted' => $val['dateInserted'],
                     'dateUpdated' => $val['dateUpdated'],
-                    //'discussionDetails' => $val['discussionDetails'],
-                    'attributes'=> $val['attributes'],
-                    'title'=> $val['recordType'] == 'comment' ? $val['attributes']['body'] : $val['attributes']['name']
+                    'title'=> $title
                 ]);
             }
             // $response = Arr::only($response, [
