@@ -177,8 +177,8 @@ trait ForumTrait
             return $response;
         }
         if (count($response) > 0) {
-            $response['attributes']['category_id'] = 2; // static
-            $response['attributes']['category_name'] = 'General'; // static
+            $response['attributes']['categoryID'] = 2; // static
+            $response['attributes']['categoryName'] = 'General'; // static
             $final_result = Arr::only($response, [
                 'draftID',
                 'recordType',
