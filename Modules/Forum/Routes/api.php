@@ -214,21 +214,19 @@ Route::middleware(['auth:student', 'json.response'])
             'commentDelete'
         ])->name('comment.delete');
 
-        Route::get('/draft', [
-            ForumController::class,
-            'draft_list'
-        ])->name('drafts.index');
-        Route::get('/draft/details/{draft_id}', [
+        Route::get('/draft', [ForumController::class, 'draft_list'])->name(
+            'drafts.index'
+        );
+        Route::get('/draft/{draftId}/details', [
             ForumController::class,
             'draft_details'
         ])->name('draft.details');
-        Route::delete('remove-draft/{draftId}',[
+        Route::delete('remove-draft/{draftId}', [
             ForumController::class,
             'draft_remove'
         ])->name('draft.remove');
 
-        Route::get('/activity', [
-            ForumController::class,
-            'showActivity'
-        ])->name('activity');
+        Route::get('/activity', [ForumController::class, 'showActivity'])->name(
+            'activity'
+        );
     });
