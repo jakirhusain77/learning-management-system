@@ -182,7 +182,7 @@ trait ForumTrait
 
             /******************Dipanjan******************/
             if($response['attributes']['tags']) {
-                 $tags = explode(",", $response['attributes']['tag']);
+                 $tags = explode(",", $response['attributes']['tags']);
                  foreach($tags as $tag){
                     $response['attributes']['tag'][] = array('tag'=>$tag);
                  }
