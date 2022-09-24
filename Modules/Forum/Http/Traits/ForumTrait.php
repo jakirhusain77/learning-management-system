@@ -181,7 +181,7 @@ trait ForumTrait
             $response['attributes']['categoryName'] = 'General'; // static
 
             /******************Dipanjan******************/
-            if($response['attributes']['tags']) {
+            if(isset($response['attributes']['tags']) && $response['attributes']['tags']) {
                  $tags = explode(",", $response['attributes']['tags']);
                  foreach($tags as $tag){
                     $response['attributes']['tag'][] = array('tag'=>$tag);
