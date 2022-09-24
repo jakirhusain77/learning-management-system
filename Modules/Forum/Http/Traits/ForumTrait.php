@@ -190,13 +190,16 @@ trait ForumTrait
                 $response['attributes']['tag'] = [];
             }
             unset($response['attributes']['tags']);
+
+            if($response['recordType'] == 'comment'){
+                $response['attributes']['discussionID'] = $response['parentRecordID'];
+            }
             /***************************************/
 
             $final_result = Arr::only($response, [
                 'draftID',
                 'recordType',
-                'attributes',
-                'parentRecordID'
+                'attributes'
             ]);
         } else {
             $final_result = null;
