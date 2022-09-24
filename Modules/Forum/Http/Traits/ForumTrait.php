@@ -146,7 +146,9 @@ trait ForumTrait
                     'draftID' => $val['draftID'],
                     'recordType' => $val['recordType'],
                     'dateInserted' => $val['dateInserted'],
-                    'dateUpdated' => $val['dateUpdated']
+                    'dateUpdated' => $val['dateUpdated'],
+                    'discussionDetails' => $val['discussionDetails'],
+                    'attributes'=> $val['attributes']
                 ]);
             }
             // $response = Arr::only($response, [
