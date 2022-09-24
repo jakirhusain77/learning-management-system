@@ -189,7 +189,7 @@ trait ForumTrait
             } else {
                 $response['attributes']['tag'] = [];
             }
-            unset(response['attributes']['tags']);
+            unset($response['attributes']['tags']);
             /***************************************/
 
             $final_result = Arr::only($response, [
