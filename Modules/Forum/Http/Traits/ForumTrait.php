@@ -148,7 +148,8 @@ trait ForumTrait
                     'dateInserted' => $val['dateInserted'],
                     'dateUpdated' => $val['dateUpdated'],
                     //'discussionDetails' => $val['discussionDetails'],
-                    'attributes'=> $val['attributes']
+                    'attributes'=> $val['attributes'],
+                    'title'=> $val['recordType'] == 'comment' ? $val['attributes']['body'] : $val['attributes']['name']
                 ]);
             }
             // $response = Arr::only($response, [
