@@ -147,7 +147,7 @@ trait ForumTrait
                     'recordType' => $val['recordType'],
                     'dateInserted' => $val['dateInserted'],
                     'dateUpdated' => $val['dateUpdated'],
-                    'discussionDetails' => $val['discussionDetails'],
+                    //'discussionDetails' => $val['discussionDetails'],
                     'attributes'=> $val['attributes']
                 ]);
             }
