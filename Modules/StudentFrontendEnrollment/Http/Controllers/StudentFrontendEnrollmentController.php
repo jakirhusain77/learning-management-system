@@ -266,69 +266,74 @@ class StudentFrontendEnrollmentController extends Controller
         $project = Project::query()
             ->where('course_id', $enrollment['course_id'])
             ->where('batch_id', $enrollment['batch_id'])
-            ->firstOrFail();
+            ->first();
 
-        if ($project) {
-            try {
-                $getAllTasksResponse = collect(
-                    $this->getAllTasks(
-                        $project->kan_project_id,
-                        'assignee:' .
-                            auth('student')->user()->kanboard_id .
-                            ' ' .
-                            request('search') ??
-                            ''
-                    )->json('result')
-                );
-            } catch (RequestException $e) {
-                return apiResponse(
-                    '',
-                    'kanboard getAllTasks api is not working',
-                    'error',
-                    500
-                );
-            }
-            try {
-                $getColumnsResponse = collect(
-                    $this->getColumns($project->kan_project_id)->json('result')
-                );
-            } catch (RequestException $e) {
-                return apiResponse(
-                    '',
-                    'kanboard getColumns api is not working',
-                    'error',
-                    500
-                );
-            }
-            $tasks = collect();
-            $getColumnsResponse->map(function ($column) use (
-                $getAllTasksResponse,
-                $tasks
-            ) {
-                $filteredTasks = $getAllTasksResponse
-                    ->where('column_id', '=', $column['id'])
-                    ->values()
-                    ->all();
-                $tasks->push([
-                    $column['title'] => [
-                        'id' => $column['id'],
-                        'tasks' => $filteredTasks
-                    ]
-                ]);
-            });
-
+        if (is_null($project)) {
             return response()->json([
                 'status' => 'success',
-                'data' => $tasks->all(),
-                'meta' => [
-                    'course' => $enrollment->course?->course_name,
-                    'batch' => $enrollment->batch?->batch_date,
-                    'package' => $enrollment->package?->name,
-                    'project' => $project?->name,
-                    'bootcamp' => $enrollment->bootcamp_name
-                ]
+                'data' => []
             ]);
         }
+
+        try {
+            $getAllTasksResponse = collect(
+                $this->getAllTasks(
+                    $project->kan_project_id,
+                    'assignee:' .
+                        auth('student')->user()->kanboard_id .
+                        ' ' .
+                        request('search') ??
+                        ''
+                )->json('result')
+            );
+        } catch (RequestException $e) {
+            return apiResponse(
+                '',
+                'kanboard getAllTasks api is not working',
+                'error',
+                500
+            );
+        }
+        try {
+            $getColumnsResponse = collect(
+                $this->getColumns($project->kan_project_id)->json('result')
+            );
+        } catch (RequestException $e) {
+            return apiResponse(
+                '',
+                'kanboard getColumns api is not working',
+                'error',
+                500
+            );
+        }
+        $tasks = collect();
+        $getColumnsResponse->map(function ($column) use (
+            $getAllTasksResponse,
+            $tasks
+        ) {
+            $filteredTasks = $getAllTasksResponse
+                ->where('column_id', '=', $column['id'])
+                ->values()
+                ->all();
+            $tasks->push([
+                $column['title'] => [
+                    'id' => $column['id'],
+                    'tasks' => $filteredTasks
+                ]
+            ]);
+        });
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $tasks->all(),
+            'meta' => [
+                'course' => $enrollment->course?->course_name,
+                'batch' => $enrollment->batch?->batch_date,
+                'package' => $enrollment->package?->name,
+                'project' => $project?->name,
+                'bootcamp' => $enrollment->bootcamp_name
+            ]
+        ]);
     }
 
     /**
