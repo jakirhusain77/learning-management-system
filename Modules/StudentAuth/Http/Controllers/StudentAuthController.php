@@ -91,7 +91,8 @@ class StudentAuthController extends Controller
                 'lms' => 'N',
                 'enrollmentDataRequired' => !is_null($student->date_of_birth)
                     ? 'N'
-                    : 'Y'
+                    : 'Y',
+                'profileImage'=> $student->image
             ],
             'Password verified.'
         );
