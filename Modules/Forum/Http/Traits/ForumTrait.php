@@ -184,7 +184,7 @@ trait ForumTrait
             if(isset($response['attributes']['tags']) && $response['attributes']['tags']) {
                  $tags = explode(",", $response['attributes']['tags']);
                  foreach($tags as $tag){
-                    $response['attributes']['tag'][] = array('tag'=>$tag);
+                    $response['attributes']['tag'] = array('tag'=>$tag);
                  }
             } else {
                 $response['attributes']['tag'] = [];
