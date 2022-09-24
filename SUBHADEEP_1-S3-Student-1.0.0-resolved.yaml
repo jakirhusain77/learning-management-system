@@ -2779,6 +2779,9 @@ components:
           enum:
             - Y
             - N        
+        profileImage:
+          type: string
+          example: https://assignment-portal-api-staging.lawsikho.in/asset/img.jpg     
     login-details:
       type: object
       properties:
@@ -2803,6 +2806,9 @@ components:
           enum:
             - Y
             - N  
+        profileImage:
+          type: string
+          example: https://assignment-portal-api-staging.lawsikho.in/asset/img.jpg 
     PasswordCreateResponse:
       type: object
       properties:
@@ -4450,6 +4456,9 @@ components:
         recordType:
             type: string
             example: discussion
+        title:
+            type: string
+            example: discussion is abcd   
         dateInserted:
             type: string
             example: 2022-06-21T10:15:38+00:00 
