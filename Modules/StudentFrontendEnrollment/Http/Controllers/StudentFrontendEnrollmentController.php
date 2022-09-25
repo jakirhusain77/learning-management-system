@@ -64,7 +64,8 @@ class StudentFrontendEnrollmentController extends Controller
                 'package' => function ($query) {
                     $query->select(['id', 'name'])->withCount('courses');
                 }
-            ]);
+            ])
+            ->groupBy(['package_id']);
 
         return response()->json([
             'status' => 'success',
@@ -74,7 +75,7 @@ class StudentFrontendEnrollmentController extends Controller
                 ->response()
                 ->getData()->data,
             'meta' => [
-                'total' => $query->count(),
+                'total' => $query->toBase()->getCountForPagination(),
                 'current' => request('page') ?? 1,
                 'perPage' => $rows
             ]

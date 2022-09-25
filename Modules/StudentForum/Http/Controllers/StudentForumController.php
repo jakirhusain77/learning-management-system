@@ -30,6 +30,10 @@ class StudentForumController extends Controller
             $url .= '&' . 'categoryID=' . request('categoryId');
         }
 
+        if (request()?->has('page')) {
+            $url .= '&' . 'page=' . request('page');
+        }
+
         if (request()?->has('author')) {
             $url .= '&' . 'insertUserID=' . request('author');
         }
