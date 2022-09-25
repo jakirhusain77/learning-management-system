@@ -142,13 +142,16 @@ trait ForumTrait
         $final_result = [];
         if (!is_null($response)) {
             foreach ($response as $val) {
-                $title = $val['recordType'] == 'comment' ? $val['attributes']['body'] : $val['attributes']['name'];
+                $title =
+                    $val['recordType'] == 'comment'
+                        ? $val['attributes']['body']
+                        : $val['attributes']['name'];
                 array_push($final_result, [
                     'draftID' => $val['draftID'],
                     'recordType' => $val['recordType'],
                     'dateInserted' => $val['dateInserted'],
                     'dateUpdated' => $val['dateUpdated'],
-                    'title'=> $title
+                    'title' => $title
                 ]);
             }
             // $response = Arr::only($response, [
@@ -183,18 +186,22 @@ trait ForumTrait
             $response['attributes']['categoryName'] = 'General'; // static
 
             /******************Dipanjan******************/
-            if(isset($response['attributes']['tags']) && $response['attributes']['tags']) {
-                 $tags = explode(",", $response['attributes']['tags']);
-                 foreach($tags as $tag){
-                    $response['attributes']['tag'][] = (object)array('tag'=>$tag);
-                 }
+            if (
+                isset($response['attributes']['tags']) &&
+                $response['attributes']['tags']
+            ) {
+                $tags = explode(',', $response['attributes']['tags']);
+                foreach ($tags as $tag) {
+                    $response['attributes']['tag'][] = (object) ['tag' => $tag];
+                }
             } else {
                 $response['attributes']['tag'] = [];
             }
             unset($response['attributes']['tags']);
 
-            if($response['recordType'] == 'comment'){
-                $response['attributes']['discussionID'] = $response['parentRecordID'];
+            if ($response['recordType'] == 'comment') {
+                $response['attributes']['discussionID'] =
+                    $response['parentRecordID'];
             }
             /***************************************/
 
@@ -237,7 +244,7 @@ trait ForumTrait
         try {
             $response = $this->searchDiscussion(
                 request('search') ?? '',
-                auth()->user()->forum_access_token
+                auth('student')->user()->forum_access_token
             );
         } catch (RequestException $e) {
             return $e->getMessage();
@@ -249,9 +256,12 @@ trait ForumTrait
                 // get category
                 $categoryResponse = $this->getCategory(
                     $value['categoryID'],
-                    auth()->user()->forum_access_token
+                    auth('student')->user()->forum_access_token
                 );
-                $insert_user = Student::where('forum_id', $value['insertUserID'])->first();
+                $insert_user = Student::where(
+                    'forum_id',
+                    $value['insertUserID']
+                )->first();
                 array_push($final_result, [
                     'recordType' => $value['type'],
                     'type' => $value['type'],
@@ -264,7 +274,7 @@ trait ForumTrait
                     'discussionID' => $value['discussionID'],
                     'catName' => $categoryResponse['name'],
                     'countComments' => $value['countComments'],
-                    'insertUser' => $insert_user->full_name
+                    'insertUser' => $insert_user->full_name ?? null
                 ]);
             }
             return [
@@ -454,16 +464,19 @@ trait ForumTrait
             return $e->getMessage();
         }
 
-        if($response){
+        if ($response) {
             return [
                 'status' => 'success',
                 'message' => 'Draft Removed'
             ];
-        } else{
-            return response([
-                'status' => 'error',
-                'message' => 'Removing draft unsuccessful! Please try again'
-            ], 200);
+        } else {
+            return response(
+                [
+                    'status' => 'error',
+                    'message' => 'Removing draft unsuccessful! Please try again'
+                ],
+                200
+            );
         }
     }
 
@@ -723,7 +736,6 @@ trait ForumTrait
      */
     public function draftCommentUpdate(Request $request, $draft_id): mixed
     {
-
         $validated = $request->validate([
             'comment' => ['required']
         ]);
@@ -1007,10 +1019,10 @@ trait ForumTrait
 
         $result = [];
         if (count($discussionResponse) > 0) {
-            $tags=[];
-            if(count($discussionResponse['tags'])>0){
-                foreach($discussionResponse['tags'] as $value){
-                    array_push($tags,[
+            $tags = [];
+            if (count($discussionResponse['tags']) > 0) {
+                foreach ($discussionResponse['tags'] as $value) {
+                    array_push($tags, [
                         'tags' => $value['urlcode'],
                         'tagID' => $value['tagID']
                     ]);
@@ -1024,10 +1036,10 @@ trait ForumTrait
                 'categoryID',
                 'categoryName',
                 'countComments',
-                'bookmarked',
+                'bookmarked'
             ]);
             $results = array_merge($discussionResponse, $insertUser);
-            $tag = array_merge($results, ['tags'=>$tags]);
+            $tag = array_merge($results, ['tags' => $tags]);
             $result = array_merge($tag, $comments);
         }
 
@@ -1154,19 +1166,29 @@ trait ForumTrait
      */
     public function commentDelete($commentID): mixed
     {
-        $comment = $this->getComment($commentID, auth()->user()->forum_access_token);
-        if(count($comment)>4){
-            if($comment['insertUser']['userID'] != auth()->user()->forum_id){
-                return response([
-                    'status' => 'error',
-                    'message' => 'Delete comment unsuccessful! Please try again'
-                ], 422);
+        $comment = $this->getComment(
+            $commentID,
+            auth()->user()->forum_access_token
+        );
+        if (count($comment) > 4) {
+            if ($comment['insertUser']['userID'] != auth()->user()->forum_id) {
+                return response(
+                    [
+                        'status' => 'error',
+                        'message' =>
+                            'Delete comment unsuccessful! Please try again'
+                    ],
+                    422
+                );
             }
-        }else{
-            return response([
-                'status' => 'error',
-                'message' => 'Comment Not Found'
-            ], 422);
+        } else {
+            return response(
+                [
+                    'status' => 'error',
+                    'message' => 'Comment Not Found'
+                ],
+                422
+            );
         }
         try {
             $response = $this->deleteComment(

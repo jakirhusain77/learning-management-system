@@ -329,7 +329,7 @@ class StudentForumController extends Controller
         $allCategories = $this->allFlatCategories();
         if (!request()?->has('CategoryId')) {
             return response()->json([
-                'status' => 'error',
+                'status' => 'success',
                 'data' => [
                     [
                         'name' => 'Home',
@@ -365,7 +365,7 @@ class StudentForumController extends Controller
             );
         }
         return response()->json([
-            'status' => 'error',
+            'status' => 'success',
             'data' => $breadCrumbs->map(function ($item) use ($allCategories) {
                 return [
                     'categoryID' =>
