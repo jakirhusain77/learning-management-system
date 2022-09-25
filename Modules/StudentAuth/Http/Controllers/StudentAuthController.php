@@ -93,7 +93,7 @@ class StudentAuthController extends Controller
                     ? 'N'
                     : 'Y',
                 'profileImage'=> $student->image,
-                'userInfo'=>['name'=> $student->full_name, 'email'=> $student->email]
+                'userInfo'=>['name'=> $student->full_name, 'email'=> $student->email , 'phone'=> $student->phone]
 
             ],
             'Password verified.'
