@@ -2761,6 +2761,15 @@ components:
     sso-details:
       type: object
       properties:
+        userInfo:
+          type: object
+          properties:
+            name:
+              type: string
+              example: john doe
+            email:
+              type: string
+              example: john@doe 
         addressRequered:
           type: string
           example: N 
@@ -2788,6 +2797,15 @@ components:
         token:
           type: string
           example: 1|98gKr5YbITWK5qGqWGgEy8Xja7FLJAlCaNAcHuAa
+        userInfo:
+          type: object
+          properties:
+            name:
+              type: string
+              example: john doe
+            email:
+              type: string
+              example: john@doe  
         addressRequered:
           type: string
           example: N 
