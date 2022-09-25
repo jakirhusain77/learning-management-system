@@ -92,7 +92,9 @@ class StudentAuthController extends Controller
                 'enrollmentDataRequired' => !is_null($student->date_of_birth)
                     ? 'N'
                     : 'Y',
-                'profileImage'=> $student->image
+                'profileImage'=> $student->image,
+                'userInfo'=>['name'=> $student->full_name, 'email'=> $student->email]
+
             ],
             'Password verified.'
         );
