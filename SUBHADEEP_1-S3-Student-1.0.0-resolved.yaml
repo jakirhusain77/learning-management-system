@@ -4795,6 +4795,9 @@ components:
         description:
           type: string
           example: Try to override the RSS capacitor 
+        estimate:
+          type: number
+          example: 1 
         date_creation:
           type: string
           example: 1652443968
