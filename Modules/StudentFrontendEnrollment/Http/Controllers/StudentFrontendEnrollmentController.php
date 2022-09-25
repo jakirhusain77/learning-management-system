@@ -308,6 +308,7 @@ class StudentFrontendEnrollmentController extends Controller
             );
         }
         $tasks = collect();
+        dd($getColumnsResponse);
         $getColumnsResponse->map(function ($column) use (
             $getAllTasksResponse,
             $tasks
