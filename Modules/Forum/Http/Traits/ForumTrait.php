@@ -1036,7 +1036,8 @@ trait ForumTrait
                 'categoryID',
                 'categoryName',
                 'countComments',
-                'bookmarked'
+                'bookmarked',
+                'dateInserted'
             ]);
             $results = array_merge($discussionResponse, $insertUser);
             $tag = array_merge($results, ['tags' => $tags]);
