@@ -26,6 +26,41 @@ class StudentMyCoursesController extends Controller
                     ?->enrollments()
                     ->where('status', '!=', Enrollment::PENDING)
                     ->when(
+                        !is_null(request('forProject')) && request('forProject') == 'N',
+                        fn(Builder $builder) => $builder
+                            ->where(
+                                'bootcamp_id',
+                                '!=',
+                                null
+                            )
+                            ->orWhere(
+                                'bootcamp_name',
+                                '!=',
+                                null
+                            )
+                    )
+                    ->when(
+                        !is_null(request('forProject')) && request('forProject') == 'Y',
+                        fn(Builder $builder) => $builder
+                            ->where(
+                                'bootcamp_id',
+                                null
+                            )
+                            ->orWhere(
+                                'bootcamp_name',
+                                null
+                            )
+                            ->orWhere(
+                                'package_id',
+                                '!=',
+                                null
+                            )
+                            ->orWhere(
+                                'batch_id',
+                                null
+                            )
+                    )
+                    ->when(
                         !is_null(request('courseId')),
                         fn(Builder $builder) => $builder->where(
                             'course_id',
