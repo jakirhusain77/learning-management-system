@@ -32,7 +32,7 @@ class StudentFrontendEnrollmentController extends Controller
     {
         $rows = 15;
         if (request()?->has('rows')) {
-            $rows = (int) request('rows');
+            $rows = (int)request('rows');
         }
 
         $query = auth('student')
@@ -76,7 +76,7 @@ class StudentFrontendEnrollmentController extends Controller
                 ->getData()->data,
             'meta' => [
                 'total' => $query->toBase()->getCountForPagination(),
-                'current' => (int) (request('page') ?? 1),
+                'current' => (int)(request('page') ?? 1),
                 'perPage' => $rows
             ]
         ]);
@@ -90,7 +90,7 @@ class StudentFrontendEnrollmentController extends Controller
     {
         $rows = 15;
         if (request()?->has('rows')) {
-            $rows = (int) request('rows');
+            $rows = (int)request('rows');
         }
 
         $query = auth('student')
@@ -104,7 +104,7 @@ class StudentFrontendEnrollmentController extends Controller
             )
             ->when(
                 !is_null(request('batchAccess')) &&
-                    request('batchAccess') === 'Y',
+                request('batchAccess') === 'Y',
                 fn(Builder $builder) => $builder->where(function (
                     Builder $query
                 ) {
@@ -113,7 +113,7 @@ class StudentFrontendEnrollmentController extends Controller
             )
             ->when(
                 !is_null(request('batchAccess')) &&
-                    request('batchAccess') === 'N',
+                request('batchAccess') === 'N',
                 fn(Builder $builder) => $builder->where(function (
                     Builder $query
                 ) {
@@ -162,7 +162,7 @@ class StudentFrontendEnrollmentController extends Controller
                 ->getData()->data,
             'meta' => [
                 'total' => $query->toBase()->getCountForPagination(),
-                'current' => (int) (request('page') ?? 1),
+                'current' => (int)(request('page') ?? 1),
                 'perPage' => $rows,
                 'packageName' => $package->name
             ]
@@ -177,7 +177,7 @@ class StudentFrontendEnrollmentController extends Controller
     {
         $rows = 15;
         if (request()?->has('rows')) {
-            $rows = (int) request('rows');
+            $rows = (int)request('rows');
         }
 
         $query = auth('student')
@@ -224,7 +224,7 @@ class StudentFrontendEnrollmentController extends Controller
                 ->getData()->data,
             'meta' => [
                 'total' => $query->toBase()->getCountForPagination(),
-                'current' => (int) (request('page') ?? 1),
+                'current' => (int)(request('page') ?? 1),
                 'perPage' => $rows,
                 'bootcampName' => $query->first()->bootcamp_name ?? null
             ]
@@ -238,7 +238,7 @@ class StudentFrontendEnrollmentController extends Controller
     {
         $rows = 15;
         if (request()?->has('rows')) {
-            $rows = (int) request('rows');
+            $rows = (int)request('rows');
         }
 
         $query = auth('student')
@@ -273,7 +273,7 @@ class StudentFrontendEnrollmentController extends Controller
                 ->getData()->data,
             'meta' => [
                 'total' => $query->get()->count(),
-                'current' => (int) (request('page') ?? 1),
+                'current' => (int)(request('page') ?? 1),
                 'perPage' => $rows
             ]
         ]);
@@ -295,7 +295,14 @@ class StudentFrontendEnrollmentController extends Controller
         if (is_null($project)) {
             return response()->json([
                 'status' => 'success',
-                'data' => []
+                'data' => [],
+                'meta' => [
+                    'course' => $enrollment->course?->course_name,
+                    'batch' => $enrollment->batch?->batch_date,
+                    'package' => $enrollment->package?->name,
+                    'project' => null,
+                    'bootcamp' => $enrollment->bootcamp_name
+                ]
             ]);
         }
 
@@ -304,10 +311,10 @@ class StudentFrontendEnrollmentController extends Controller
                 $this->getAllTasks(
                     $project->kan_project_id,
                     'assignee:' .
-                        auth('student')->user()->kanboard_id .
-                        ' ' .
-                        request('search') ??
-                        ''
+                    auth('student')->user()->kanboard_id .
+                    ' ' .
+                    request('search') ??
+                    ''
                 )->json('result')
             );
         } catch (RequestException $e) {
@@ -331,7 +338,7 @@ class StudentFrontendEnrollmentController extends Controller
             );
         }
         $tasks = collect();
-        //dd($getColumnsResponse);
+
         $getColumnsResponse->map(function ($column) use (
             $getAllTasksResponse,
             $tasks
@@ -367,7 +374,8 @@ class StudentFrontendEnrollmentController extends Controller
      */
     public function enrollmentRequestForCertificate(
         Enrollment $enrollment
-    ): JsonResponse {
+    ): JsonResponse
+    {
         if ($enrollment->student_id !== auth('student')->user()->id) {
             return response()->json(
                 [
