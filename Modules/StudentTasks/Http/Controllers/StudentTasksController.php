@@ -50,7 +50,11 @@ class StudentTasksController extends Controller
                 $getAllTasksResponse = collect(
                     $this->getAllTasks(
                         $project->kan_project_id,
-                        'assignee:' . auth('student')->user()->kanboard_id . ' ' . request('search') ?? ''
+                        'assignee:' .
+                        auth('student')->user()->kanboard_id .
+                        ' ' .
+                        request('search') ??
+                        ''
                     )->json('result')
                 );
             } catch (RequestException $e) {
@@ -122,16 +126,24 @@ class StudentTasksController extends Controller
             ->whereIn('batch_id', $enrollments->pluck('batch_id'))
             ->with(['course'])
             ->orderByDesc('id')
-            ->firstOrFail();
+            ->first();
 
+        if ($project) {
+            return response()->json([
+                'status' => 'success',
+                'data' => [
+                    'courseId' => $project->course->id,
+                    'courseName' => $project->course->course_name,
+                    'projectId' => $project->id,
+                    'projectName' => $project->name
+                ]
+            ]);
+        }
+
+        
         return response()->json([
             'status' => 'success',
-            'data' => [
-                'courseId' => $project->course->id,
-                'courseName' => $project->course->course_name,
-                'projectId' => $project->id,
-                'projectName' => $project->name
-            ]
+            'data' => []
         ]);
     }
 
