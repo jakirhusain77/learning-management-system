@@ -26,13 +26,6 @@ class StudentMyCoursesController extends Controller
                     ?->enrollments()
                     ->where('status', '!=', Enrollment::PENDING)
                     ->when(
-                        !is_null(request('courseId')),
-                        fn(Builder $builder) => $builder->where(
-                            'course_id',
-                            request('courseId')
-                        )
-                    )
-                    ->when(
                         !is_null(request('forProject')) && request('forProject') == 'N',
                         fn(Builder $builder) => $builder
                             ->where(
@@ -66,6 +59,13 @@ class StudentMyCoursesController extends Controller
                                 'batch_id',
                                 null
                             )
+                    )
+                    ->when(
+                        !is_null(request('courseId')),
+                        fn(Builder $builder) => $builder->where(
+                            'course_id',
+                            request('courseId')
+                        )
                     )
                     ->with([
                         'course' => function ($query) {
