@@ -96,12 +96,29 @@ class StudentFrontendEnrollmentController extends Controller
         $query = auth('student')
             ->user()
             ?->enrollments()
-            ->where('type', '=', Enrollment::PACKAGE_ENROLLMENT)
             ->where('package_id', '=', $package->id)
             ->with(['course', 'batch'])
             ->withSum(
                 'studentAssignments as total_exercises',
                 'number_of_exercises'
+            )
+            ->when(
+                !is_null(request('batchAccess')) &&
+                    request('batchAccess') === 'Y',
+                fn(Builder $builder) => $builder->where(function (
+                    Builder $query
+                ) {
+                    $query->whereNotNull(['batch_id']);
+                })
+            )
+            ->when(
+                !is_null(request('batchAccess')) &&
+                    request('batchAccess') === 'N',
+                fn(Builder $builder) => $builder->where(function (
+                    Builder $query
+                ) {
+                    $query->whereNull(['batch_id']);
+                })
             )
             ->when(
                 !is_null(request('search')),
@@ -118,6 +135,12 @@ class StudentFrontendEnrollmentController extends Controller
                         ->orWhereRelation(
                             'package',
                             'id',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'course',
+                            'course_name',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
@@ -379,7 +402,6 @@ class StudentFrontendEnrollmentController extends Controller
         $pass_criteria = json_decode($enrollment->passing_criteria);
         $min_subjective_percen = $pass_criteria[0]->subjectivePassPercent;
         $min_written_percen = $pass_criteria[0]->wittenPassPercent;
-        $result = [];
         $result = [
             'pendingSubjectiveExersise' =>
                 $this->getTotalAssignment(
