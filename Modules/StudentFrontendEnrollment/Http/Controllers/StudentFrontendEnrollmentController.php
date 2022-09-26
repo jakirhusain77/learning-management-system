@@ -402,7 +402,6 @@ class StudentFrontendEnrollmentController extends Controller
         $pass_criteria = json_decode($enrollment->passing_criteria);
         $min_subjective_percen = $pass_criteria[0]->subjectivePassPercent;
         $min_written_percen = $pass_criteria[0]->wittenPassPercent;
-        $result = [];
         $result = [
             'pendingSubjectiveExersise' =>
                 $this->getTotalAssignment(
