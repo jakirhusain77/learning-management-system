@@ -526,7 +526,13 @@ trait CourseAssignmentTrait
             }
             return [
                 'status' => 'success',
-                'data' => $sorted_result
+                'data' => $sorted_result,
+                'meta' => [
+                    'course' => $enrollment->course?->course_name,
+                    'batch' => $enrollment->batch?->batch_date,
+                    'package' => $enrollment->package?->name,
+                    'bootcamp' => $enrollment->bootcamp_name
+                ]
             ];
 
             $data = collect($list)
