@@ -180,8 +180,8 @@ class StudentClassesController extends Controller
                 ];
             }),
             'meta' => [
-                'total' => $query->count(),
-                'current' => request('page') ?? 1,
+                'total' => $query->toBase()->getCountForPagination(),
+                'current' => (int) (request('page') ?? 1),
                 'perPage' => $rows
             ]
         ]);

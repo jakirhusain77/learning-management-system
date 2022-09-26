@@ -262,7 +262,7 @@ trait StudentMyCoursesTrait
             'data' => $data,
             'meta' => [
                 'total' => $this->studentMyCoursesRepo->getStandAloneEnrollmentsCount(auth()->user()->id),
-                'current' => request('page') ?? 1,
+                'current' => (int) (request('page') ?? 1),
                 'perPage' => $total_result_per_page,
             ]
         ];
@@ -379,13 +379,13 @@ trait StudentMyCoursesTrait
 
         if($string == 'code'){
             return $data['enrollment_code'] ?? null;
-        } 
+        }
         if($string == 'id'){
             return $data['id'] ?? null;
         }
 
         return null;
-        
+
     }
 
     public function getCount($package_id, $course_id)
@@ -467,7 +467,7 @@ trait StudentMyCoursesTrait
                 'data' => $data,
                 'meta' => [
                     'total' => $this->studentMyCoursesRepo->get_assignment_related_to_enrollment_count($enrollment->id),
-                    'current' => request('page') ?? 1,
+                    'current' => (int) (request('page') ?? 1),
                     'perPage' => $total_result_per_page,
                     'course' => $this->studentMyCoursesRepo->get_course_related_to_enrollment($enrollment->id)?->course_name,
                     'batch' => $this->studentMyCoursesRepo->get_batch_related_to_enrollment($enrollment->id)?->batch_date
@@ -484,7 +484,7 @@ trait StudentMyCoursesTrait
         }
         return $res;
     }
-    
+
     public function rate_note(Request $request, $note_id)
     {
         $request->validate([
@@ -761,7 +761,7 @@ trait StudentMyCoursesTrait
             });
         }
 
-       
+
 
         if ($_FILES['uploadfile']['name'] != '') {
             if ($_FILES['uploadfile']['size'] > 10000000) {
@@ -828,8 +828,8 @@ trait StudentMyCoursesTrait
                         Result::query()
                             ->where('student_id',auth()->user()->id)
                             ->where('assignment_id',$studentAssignment->id)
-                            ->update(['latest' => Result::DEACTIVE]);            
-                        
+                            ->update(['latest' => Result::DEACTIVE]);
+
 
 
                         $postArr1 = [
@@ -936,7 +936,7 @@ trait StudentMyCoursesTrait
                                 );
                             }
                         }
-    
+
                         if (
                             $studentAssignment->assignment->assignment_type ==
                             Assignment::TYPE_WRITTEN
@@ -1076,7 +1076,7 @@ trait StudentMyCoursesTrait
         //     });
         // }
 
-       
+
 
         if ($_FILES['attachment']['name'] != '') {
             if ($_FILES['attachment']['size'] > 10000000) {
@@ -1143,8 +1143,8 @@ trait StudentMyCoursesTrait
                         Result::query()
                             ->where('student_id',auth()->user()->id)
                             ->where('assignment_id',$studentAssignment->id)
-                            ->update(['latest' => Result::DEACTIVE]);            
-                        
+                            ->update(['latest' => Result::DEACTIVE]);
+
 
 
                         $postArr1 = [
@@ -1251,7 +1251,7 @@ trait StudentMyCoursesTrait
                                 );
                             }
                         }
-    
+
                         if (
                             $studentAssignment->assignment->assignment_type ==
                             Assignment::TYPE_WRITTEN
@@ -1368,13 +1368,13 @@ trait StudentMyCoursesTrait
         $fetch = Enrollment::query()
                 ->where('enrollment_code',$input['enrollment_code'])
                 ->first();
-        
+
         $update = Enrollment::find($fetch['id']);
         $update->request_for_certificate = Enrollment::ACTIVE;
         $update->save();
 
         $course = Course::find($fetch['course_id']);
-        
+
         $batch = CourseBatch::find($fetch['batch_id']);
         if($batch){
             $batch_data = $batch->batch_date;
@@ -1390,7 +1390,7 @@ trait StudentMyCoursesTrait
         ];
 
         $adminEmail = 'admin@ipleaders.in';
-        
+
 
         Mail::to($adminEmail)->queue(new CertificateRequestMail(data: $data));
 

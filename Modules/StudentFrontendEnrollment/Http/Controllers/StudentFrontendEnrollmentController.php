@@ -76,7 +76,7 @@ class StudentFrontendEnrollmentController extends Controller
                 ->getData()->data,
             'meta' => [
                 'total' => $query->toBase()->getCountForPagination(),
-                'current' => request('page') ?? 1,
+                'current' => (int) (request('page') ?? 1),
                 'perPage' => $rows
             ]
         ]);
@@ -138,8 +138,8 @@ class StudentFrontendEnrollmentController extends Controller
                 ->response()
                 ->getData()->data,
             'meta' => [
-                'total' => $query->count(),
-                'current' => request('page') ?? 1,
+                'total' => $query->toBase()->getCountForPagination(),
+                'current' => (int) (request('page') ?? 1),
                 'perPage' => $rows,
                 'packageName' => $package->name
             ]
@@ -200,8 +200,8 @@ class StudentFrontendEnrollmentController extends Controller
                 ->response()
                 ->getData()->data,
             'meta' => [
-                'total' => $query->count(),
-                'current' => request('page') ?? 1,
+                'total' => $query->toBase()->getCountForPagination(),
+                'current' => (int) (request('page') ?? 1),
                 'perPage' => $rows,
                 'bootcampName' => $query->first()->bootcamp_name ?? null
             ]
@@ -250,7 +250,7 @@ class StudentFrontendEnrollmentController extends Controller
                 ->getData()->data,
             'meta' => [
                 'total' => $query->get()->count(),
-                'current' => request('page') ?? 1,
+                'current' => (int) (request('page') ?? 1),
                 'perPage' => $rows
             ]
         ]);
