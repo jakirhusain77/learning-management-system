@@ -21,6 +21,7 @@ use Modules\CourseCriteria\Entities\CourseCriteria;
 use Modules\CourseFaq\Entities\CourseFaq;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\NPS\Entities\NPSForm;
+use Modules\ProjectManagement\Entities\Project;
 use Modules\Result\Entities\CourseFeaturedAssignmentMapping;
 use Modules\Result\Entities\StudentResultVideoMapping;
 use Modules\StudentAssignment\Entities\StudentAssignment;
@@ -222,5 +223,13 @@ class Course extends Model
     public function studentResultVideoMapping(): HasMany
     {
         return $this->hasMany(StudentResultVideoMapping::class, 'course_id');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function projects(): HasMany
+    {
+        return $this->hasMany(Project::class);
     }
 }
