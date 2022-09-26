@@ -488,7 +488,7 @@ trait StudentMyCoursesTrait
         if (count($data) <= 0) {
             $res = [
                 'status' => 'error',
-                'data' => 'Assignments not found',
+                'data' => [],
                 'meta' => [
                     'total' => $this->studentMyCoursesRepo->get_assignment_related_to_enrollment_count($enrollment->id),
                     'current' => (int) (request('page') ?? 1),
