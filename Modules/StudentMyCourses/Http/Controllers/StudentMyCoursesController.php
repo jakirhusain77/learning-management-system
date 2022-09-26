@@ -29,36 +29,25 @@ class StudentMyCoursesController extends Controller
                         !is_null(request('forProject')) && request('forProject') == 'N',
                         fn(Builder $builder) => $builder
                             ->where(
-                                'bootcamp_id',
-                                '!=',
+                                'batch_id',
                                 null
                             )
-                            ->orWhere(
-                                'bootcamp_name',
+                            ->where(
+                                'package_id',
                                 '!=',
                                 null
                             )
                     )
                     ->when(
                         !is_null(request('forProject')) && request('forProject') == 'Y',
-                        fn(Builder $builder) => $builder
-                            ->where(
-                                'bootcamp_id',
-                                null
-                            )
-                            ->orWhere(
-                                'bootcamp_name',
-                                null
-                            )
-                            ->orWhere(
-                                'package_id',
-                                '!=',
-                                null
-                            )
-                            ->orWhere(
-                                'batch_id',
-                                null
-                            )
+                        fn(Builder $builder) => $builder->whereHas(
+                            'course',
+                            function(Builder $query){
+                                $query->whereHas('projects', function(Builder $query){
+                                    $query->whereColumn('projects.course_id', 'enrollments.course_id');
+                                });
+                            }
+                        )
                     )
                     ->when(
                         !is_null(request('courseId')),
