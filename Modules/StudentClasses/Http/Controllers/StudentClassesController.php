@@ -4,10 +4,11 @@ namespace Modules\StudentClasses\Http\Controllers;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Carbon;
 use Modules\Class\Entities\Classes;
 use Modules\Class\Entities\ClassOccurranceDate;
-use Modules\StudentClasses\Http\Resources\StudentClassesResource;
 use Modules\StudentClasses\Http\Traits\StudentClassesTrait;
 
 class StudentClassesController extends Controller
@@ -15,10 +16,21 @@ class StudentClassesController extends Controller
     use StudentClassesTrait;
 
     /**
+     * @param Request $request
      * @return JsonResponse
      */
-    public function index(): JsonResponse
+    public function index(Request $request): JsonResponse
     {
+        $request->validate([
+            'date' => ['required', 'date', 'date_format:d-m-Y']
+        ]);
+
+        $date = Carbon::make($request->input('date'));
+        $dateForClassChecking = $date?->format('Y-m-d');
+        $startDate = $date?->startOfMonth()->format('Y-m-d');
+        $endDate = $date?->endOfMonth()->addDay()->format('Y-m-d');
+
+
         $rows = 15;
         if (request()?->has('rows')) {
             $rows = (int)request('rows');
@@ -37,11 +49,8 @@ class StudentClassesController extends Controller
                     'status',
                     Classes::ONN
                 )
-            )
-            ->when(
-                !is_null(request('date')),
-                fn(Builder $builder) => $builder->whereDate('class_start', request('date'))
-            )
+            )->whereBetween('class_start', [$startDate, $endDate])
+            ->orderBy('class_start')
             ->when(
                 !is_null(request('courseId')),
                 fn(Builder $builder) => $builder->whereHas(
@@ -114,19 +123,89 @@ class StudentClassesController extends Controller
                 ]
             );
 
+        $data = collect($query->paginate($rows)->items());
+
+        $dateHasClasses = $data->filter(function ($item) use ($dateForClassChecking) {
+                return Carbon::make($item['class_start'])?->format('Y-m-d') === $dateForClassChecking;
+            })->count() > 0;
+
+
         return response()->json([
             'status' => 'success',
-            'data' => StudentClassesResource::collection(
-                $query->paginate($rows)
-            )
-                ->response()
-                ->getData()->data,
+            'data' => $data->map(function ($item, $key) use ($dateHasClasses, $data, $dateForClassChecking) {
+                $classStartDate = Carbon::make($item->class_start);
+                return [
+                    'date' => $classStartDate?->format('d-m-Y'),
+                    'expand' => $this->checkClassExpandability($dateHasClasses, (int)$key, $classStartDate?->format('Y-m-d'), $dateForClassChecking),
+
+                    // filter all classes with the class_start
+                    'classes' => $data->filter(function ($value) use ($classStartDate) {
+                        return Carbon::make($value['class_start'])?->format('Y-m-d') === $classStartDate?->format('Y-m-d');
+                    })->map(function ($filteredItem) {
+                        return [
+                            'classId' => $filteredItem->id, // occurrence id
+                            'className' => $filteredItem->classes->class_name, // occurrence -> class -> name
+                            'classStart' => $filteredItem->class_start, // occurrence -> class_start
+                            'duration' => $filteredItem->classes->duration, // occurrence -> class -> duration
+                            'classLink' => $filteredItem->classes->zoom_join_url, // occurrence -> class -> zoom_join_url
+                            'attendance' => $filteredItem->classParticipants
+                                ->where('student_id', auth('student')->user()->id)
+                                ->first()->is_attended,
+                            'course_batch' => $filteredItem->classes->classCourse
+                                ->map(function ($course) {
+                                    return [
+                                        'courseId' => $course->course->id,
+                                        'courseName' => $course->course->course_name,
+                                        'batch' => $course->classCourseBatch
+                                            ->map(function ($batch) {
+                                                return [
+                                                    'batchId' => $batch->batch->id,
+                                                    'batchName' => $batch->batch->batch_date
+                                                ];
+                                            })
+                                            ->toArray()
+                                    ];
+                                })
+                                ->toArray(),
+                            'package' => $filteredItem->classes->classPackage
+                                ->map(function ($package) {
+                                    return [
+                                        'id' => $package->package->id,
+                                        'name' => $package->package->name
+                                    ];
+                                })
+                                ->toArray()
+                        ];
+                    })->values()->all()
+                ];
+            }),
             'meta' => [
                 'total' => $query->count(),
                 'current' => request('page') ?? 1,
                 'perPage' => $rows
             ]
         ]);
+    }
+
+    /**
+     * @param bool $dateHasClasses
+     * @param int $index
+     * @param string $classStartDate
+     * @param string $date
+     * @return string
+     */
+    private function checkClassExpandability(bool $dateHasClasses, int $index, string $classStartDate, string $date): string
+    {
+        if ($dateHasClasses === false && $index === 0) {
+            return 'open';
+        }
+
+        if ($classStartDate === $date) {
+            return 'open';
+        }
+
+        return 'close';
+
     }
 
 
