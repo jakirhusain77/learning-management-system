@@ -32,6 +32,41 @@ class StudentMyCoursesController extends Controller
                             request('courseId')
                         )
                     )
+                    ->when(
+                        !is_null(request('forProject')) && request('forProject') == 'N',
+                        fn(Builder $builder) => $builder
+                            ->where(
+                                'bootcamp_id',
+                                '!=',
+                                null
+                            )
+                            ->orWhere(
+                                'bootcamp_name',
+                                '!=',
+                                null
+                            )
+                    )
+                    ->when(
+                        !is_null(request('forProject')) && request('forProject') == 'Y',
+                        fn(Builder $builder) => $builder
+                            ->where(
+                                'bootcamp_id',
+                                null
+                            )
+                            ->orWhere(
+                                'bootcamp_name',
+                                null
+                            )
+                            ->orWhere(
+                                'package_id',
+                                '!=',
+                                null
+                            )
+                            ->orWhere(
+                                'batch_id',
+                                null
+                            )
+                    )
                     ->with([
                         'course' => function ($query) {
                             $query->select(['id', 'course_name']);
