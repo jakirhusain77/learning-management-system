@@ -450,6 +450,16 @@ trait StudentMyCoursesTrait
 
     public function get_assignments_related_to_enrollment(Enrollment $enrollment)
     {
+        if ($enrollment->student_id !== auth('student')->user()->id) {
+            return response()->json(
+                [
+                    'status' => 'error',
+                    'message' => 'Unauthorized to do this action',
+                    'data' => null
+                ],
+                422
+            );
+        }
         $total_result_per_page = 20;
         if(!is_null(request('page'))){
             $count = (request('page') * $total_result_per_page) - $total_result_per_page;
@@ -469,8 +479,8 @@ trait StudentMyCoursesTrait
                     'total' => $this->studentMyCoursesRepo->get_assignment_related_to_enrollment_count($enrollment->id),
                     'current' => (int) (request('page') ?? 1),
                     'perPage' => $total_result_per_page,
-                    'course' => $this->studentMyCoursesRepo->get_course_related_to_enrollment($enrollment->id)?->course_name,
-                    'batch' => $this->studentMyCoursesRepo->get_batch_related_to_enrollment($enrollment->id)?->batch_date
+                    'course' => $enrollment->course?->course_name,
+                    'batch' => $enrollment->batch?->batch_date,
                 ]
             ];
         }
@@ -478,8 +488,14 @@ trait StudentMyCoursesTrait
         if (count($data) <= 0) {
             $res = [
                 'status' => 'error',
-                'data' => [],
-                'error' => 'Assignments not found'
+                'data' => 'Assignments not found',
+                'meta' => [
+                    'total' => $this->studentMyCoursesRepo->get_assignment_related_to_enrollment_count($enrollment->id),
+                    'current' => (int) (request('page') ?? 1),
+                    'perPage' => $total_result_per_page,
+                    'course' => $enrollment->course?->course_name,
+                    'batch' => $enrollment->batch?->batch_date,
+                ]
             ];
         }
         return $res;

@@ -250,35 +250,39 @@ class StudentMyCoursesRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder
-                    ->whereRelation(
-                        'enrollment',
-                        'enrollment_code',
-                        'LIKE',
-                        '%' . request('search') . '%'
-                    )
-                    ->orWhereRelation(
-                        'assignment',
-                        'assignment_code',
-                        'LIKE',
-                        '%' . request('search') . '%'
-                    )
-                    ->orWhereHas('enrollment', function($query){
-                        $query->whereRelation(
-                            'course',
-                            'course_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
-                    })
-                    ->orWhereHas('assignment', function($query){
-                        $query->whereRelation(
-                            'topic',
-                            'title',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
-                    })
+                fn(Builder $builder) => $builder->where(
+                    function($query){
+                        $query
+                            ->whereRelation(
+                                'enrollment',
+                                'enrollment_code',
+                                'LIKE',
+                                '%' . request('search') . '%'
+                            )
+                            ->orWhereRelation(
+                                'assignment',
+                                'assignment_code',
+                                'LIKE',
+                                '%' . request('search') . '%'
+                            )
+                            ->orWhereRelation('enrollment', function($query){
+                                $query->whereRelation(
+                                    'course',
+                                    'course_name',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                );
+                            })
+                            ->orWhereRelation('assignment', function($query){
+                                $query->whereRelation(
+                                    'topic',
+                                    'title',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                );
+                            });
+                    }
+                )
             )
             ->whereRelation(
                 'enrollment',
@@ -366,50 +370,54 @@ class StudentMyCoursesRepository extends BaseRepository implements
         return $this->studentAssignmentModel::query()
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder
-                    ->whereRelation(
-                        'enrollment',
-                        'enrollment_code',
-                        'LIKE',
-                        '%' . request('search') . '%'
-                    )
-                    ->orWhereRelation(
-                        'assignment',
-                        'assignment_code',
-                        'LIKE',
-                        '%' . request('search') . '%'
-                    )
-                    ->orWhereHas('enrollment', function($query){
-                        $query->whereRelation(
-                            'course',
-                            'course_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
-                    })
-                    ->orWhereHas('assignment', function($query){
-                        $query->whereRelation(
-                            'topic',
-                            'title',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
-                    })
+                fn(Builder $builder) => $builder->where(
+                    function($query){
+                        $query
+                            ->whereRelation(
+                                'enrollment',
+                                'enrollment_code',
+                                'LIKE',
+                                '%' . request('search') . '%'
+                            )
+                            ->orWhereRelation(
+                                'assignment',
+                                'assignment_code',
+                                'LIKE',
+                                '%' . request('search') . '%'
+                            )
+                            ->orWhereRelation('enrollment', function($query){
+                                $query->whereRelation(
+                                    'course',
+                                    'course_name',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                );
+                            })
+                            ->orWhereRelation('assignment', function($query){
+                                $query->whereRelation(
+                                    'topic',
+                                    'title',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                );
+                            });
+                    }
+                )
             )
             ->whereRelation(
                 'enrollment',
-                fn (Builder $builder) => $builder->where(
+                fn(Builder $builder) => $builder->where(
                     'id',
                     $enrollment_id
                 )
             )
             ->whereRelation(
                 'enrollment',
-                fn (Builder $builder) => $builder->where('status', Enrollment::ACTIVE)
+                fn(Builder $builder) => $builder->where('status', Enrollment::ACTIVE)
             )
             ->whereRelation(
                 'enrollment',
-                fn (Builder $builder) => $builder->where(
+                fn(Builder $builder) => $builder->where(
                     'student_id',
                     auth('student')->user()->id
                 )
