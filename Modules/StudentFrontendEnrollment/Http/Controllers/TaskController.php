@@ -343,16 +343,16 @@ class TaskController extends Controller
                             'status' => 'success',
                             'message' => 'commenting successful'
                         ];
-                    } else {
-                        return response(
-                            [
-                                'status' => 'error',
-                                'message' =>
-                                    'Commenting unsuccessful! Please try again'
-                            ],
-                            422
-                        );
                     }
+
+                    return response(
+                        [
+                            'status' => 'error',
+                            'message' =>
+                                'Commenting unsuccessful! Please try again'
+                        ],
+                        422
+                    );
                 }
             }
         } catch (RequestException $e) {
