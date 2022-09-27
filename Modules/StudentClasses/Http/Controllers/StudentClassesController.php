@@ -138,7 +138,11 @@ class StudentClassesController extends Controller
 
                 if( $tempDate != $classStartDate->format('d-m-Y') ) {
                     $tempDate = $classStartDate->format('d-m-Y');
-
+                    return [
+                        'tempDate' => $tempDate,
+                        'classStartDate' =>$classStartDate->format('d-m-Y')
+                    ];
+                    /*
                     return [
                         'date' => $classStartDate?->format('d-m-Y'),
                         'expand' => $this->checkClassExpandability($dateHasClasses, (int)$key, $classStartDate?->format('Y-m-d'), $dateForClassChecking),
@@ -184,6 +188,7 @@ class StudentClassesController extends Controller
                             ];
                         })->values()->all()
                     ];
+                    */
                 }
             }),
             'meta' => [
