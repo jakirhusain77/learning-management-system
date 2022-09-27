@@ -32,7 +32,7 @@ class NotificationController extends Controller
             ->user()
             ?->notification_user()
             ->when(
-                !is_null(request('tags')),
+                !is_null(request('tag')),
                 fn(Builder $builder) => $builder->where(function (
                     Builder $query
                 ) {
@@ -44,7 +44,7 @@ class NotificationController extends Controller
                                 'notificationTag',
                                 fn(Builder $builder) => $builder->whereIn(
                                     'title',
-                                    request('tags')
+                                    request('tag')
                                 )
                             )
                         )

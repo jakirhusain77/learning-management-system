@@ -618,7 +618,7 @@ trait CourseAssignmentTrait
         if (count($results) <= 0) {
             $res = [
                 'status' => 'error',
-                'data' => 'Toppers Not Available',
+                'data' => [],
                 'meta' => [
                     'course' => $enrollment->course?->course_name,
                     'batch' => $enrollment->batch?->batch_date,
