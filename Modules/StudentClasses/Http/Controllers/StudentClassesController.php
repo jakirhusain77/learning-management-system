@@ -136,57 +136,55 @@ class StudentClassesController extends Controller
             'data' => $data->map(function ($item, $key) use ($dateHasClasses, $data, $dateForClassChecking , $tempDate) {
                 $classStartDate = Carbon::make($item->class_start);
 
-                if( $tempDate == $classStartDate?->format('d-m-Y') ) {
-                    contiue;
-                } else {
+                if( $tempDate != $classStartDate?->format('d-m-Y') ) {
                     $tempDate = $classStartDate?->format('d-m-Y');
+
+                    return [
+                        'date' => $classStartDate?->format('d-m-Y'),
+                        'expand' => $this->checkClassExpandability($dateHasClasses, (int)$key, $classStartDate?->format('Y-m-d'), $dateForClassChecking),
+
+                        // filter all classes with the class_start
+                        'classes' => $data->filter(function ($value) use ($classStartDate) {
+                            return Carbon::make($value['class_start'])?->format('Y-m-d') === $classStartDate?->format('Y-m-d');
+                        })->map(function ($filteredItem) {
+                            return [
+                                'classId' => $filteredItem->id, // occurrence id
+                                'className' => $filteredItem->classes->class_name, // occurrence -> class -> name
+                                'classStart' => $filteredItem->class_start, // occurrence -> class_start
+                                'classOver' => Carbon::make($filteredItem->class_start)->greaterThan(Carbon::now()) ? 'N' : 'Y',
+                                'duration' => $filteredItem->classes->duration, // occurrence -> class -> duration
+                                'classLink' => $filteredItem->classes->zoom_join_url, // occurrence -> class -> zoom_join_url
+                                'attendance' => $filteredItem->classParticipants
+                                    ->where('student_id', auth('student')->user()->id)
+                                    ->first()->is_attended,
+                                'course_batch' => $filteredItem->classes->classCourse
+                                    ->map(function ($course) {
+                                        return [
+                                            'courseId' => $course->course->id,
+                                            'courseName' => $course->course->course_name,
+                                            'batch' => $course->classCourseBatch
+                                                ->map(function ($batch) {
+                                                    return [
+                                                        'batchId' => $batch->batch->id,
+                                                        'batchName' => $batch->batch->batch_date
+                                                    ];
+                                                })
+                                                ->toArray()
+                                        ];
+                                    })
+                                    ->toArray(),
+                                'package' => $filteredItem->classes->classPackage
+                                    ->map(function ($package) {
+                                        return [
+                                            'id' => $package->package->id,
+                                            'name' => $package->package->name
+                                        ];
+                                    })
+                                    ->toArray()
+                            ];
+                        })->values()->all()
+                    ];
                 }
-
-                return [
-                    'date' => $classStartDate?->format('d-m-Y'),
-                    'expand' => $this->checkClassExpandability($dateHasClasses, (int)$key, $classStartDate?->format('Y-m-d'), $dateForClassChecking),
-
-                    // filter all classes with the class_start
-                    'classes' => $data->filter(function ($value) use ($classStartDate) {
-                        return Carbon::make($value['class_start'])?->format('Y-m-d') === $classStartDate?->format('Y-m-d');
-                    })->map(function ($filteredItem) {
-                        return [
-                            'classId' => $filteredItem->id, // occurrence id
-                            'className' => $filteredItem->classes->class_name, // occurrence -> class -> name
-                            'classStart' => $filteredItem->class_start, // occurrence -> class_start
-                            'classOver' => Carbon::make($filteredItem->class_start)->greaterThan(Carbon::now()) ? 'N' : 'Y',
-                            'duration' => $filteredItem->classes->duration, // occurrence -> class -> duration
-                            'classLink' => $filteredItem->classes->zoom_join_url, // occurrence -> class -> zoom_join_url
-                            'attendance' => $filteredItem->classParticipants
-                                ->where('student_id', auth('student')->user()->id)
-                                ->first()->is_attended,
-                            'course_batch' => $filteredItem->classes->classCourse
-                                ->map(function ($course) {
-                                    return [
-                                        'courseId' => $course->course->id,
-                                        'courseName' => $course->course->course_name,
-                                        'batch' => $course->classCourseBatch
-                                            ->map(function ($batch) {
-                                                return [
-                                                    'batchId' => $batch->batch->id,
-                                                    'batchName' => $batch->batch->batch_date
-                                                ];
-                                            })
-                                            ->toArray()
-                                    ];
-                                })
-                                ->toArray(),
-                            'package' => $filteredItem->classes->classPackage
-                                ->map(function ($package) {
-                                    return [
-                                        'id' => $package->package->id,
-                                        'name' => $package->package->name
-                                    ];
-                                })
-                                ->toArray()
-                        ];
-                    })->values()->all()
-                ];
             }),
             'meta' => [
                 'total' => $query->toBase()->getCountForPagination(),
