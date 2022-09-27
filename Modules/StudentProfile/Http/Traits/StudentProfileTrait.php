@@ -4,6 +4,7 @@ namespace Modules\StudentProfile\Http\Traits;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Modules\Country\Entities\Country;
 use Modules\Enrollment\Entities\EnrollmentQuestion;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
@@ -377,50 +378,43 @@ trait StudentProfileTrait
         return $res;
     }
 
-    public function savePersonalInformation(PersonalInformationRequest $request)
-    {
-        $student = Student::find(auth('student')->user()->id);
+    /**
+     * @param PersonalInformationRequest $request
+     * @return JsonResponse
+     */
+    public function savePersonalInformation(
+        PersonalInformationRequest $request
+    ): JsonResponse {
+        $student = auth('student')->user();
 
-        // if ($_FILES['file']['profileImage'] != '') {
+        if ($request->hasFile('profileImage')) {
+            $file = $request->file('profileImage');
 
-        //     $file = $request->file('profileImage');
+            $filename =
+                time() .
+                $file->getClientOriginalName() .
+                $student?->id .
+                '.' .
+                $file->getClientOriginalExtension();
 
-        //     $fileName = auth()->id() . '_' . time() . '.' . $file->extension();
-        //     $type = $file->getClientMimeType();
-        //     $size = $file->getSize();
-
-        //     $file->storeAs('uploads/profile', $fileName, 's3');
-
-        //     $data['client_name'] = $file->getClientOriginalName();
-        //     $data['file_ext'] = $file->getClientOriginalExtension();
-        //     $data['file_name'] = $fileName;
-        //     $data['file_path'] = Storage::disk('s3')->url(
-        //         'uploads/assignments/submitted/'
-        //     );
-        //     $data['file_size'] = $file->getSize();
-        //     $data['file_type'] = $file->getClientMimeType();
-        //     $data['full_path'] = Storage::disk('s3')->url(
-        //         "uploads/profile/{$fileName}"
-        //     );
-        // }
-        // return $data;
-        if ($request->profileImage) {
-            $student->image = $request->profileImage ?? null;
+            $student->image = Storage::disk('s3')->url(
+                "uploads/students/profile/profile_pic/{$filename}"
+            );
         }
+
         $student->full_name = $request->name;
         $student->phone = $request->phone;
         $student->address = $request->address;
         $student->country = $request->country;
         $student->city = $request->city;
-        $student->state = $request->state ? $request->state : null;
+        $student->state = $request->state ?: null;
         $student->pin_code = $request->pincode;
         $student->save();
 
-        $res = [
+        return response()->json([
             'message' => 'Profile updated successful',
             'status' => 'success'
-        ];
-        return $res;
+        ]);
     }
 
     public function getUserForEnrollApi()
