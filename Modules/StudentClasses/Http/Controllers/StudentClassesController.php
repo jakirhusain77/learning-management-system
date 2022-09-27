@@ -130,67 +130,55 @@ class StudentClassesController extends Controller
             })->count() > 0;
 
 
-        $tempDate = NULL;
         return response()->json([
             'status' => 'success',
-            'data' => $data->map(function ($item, $key) use ($dateHasClasses, $data, $dateForClassChecking , &$tempDate) {
+            'data' => $data->map(function ($item, $key) use ($dateHasClasses, $data, $dateForClassChecking) {
                 $classStartDate = Carbon::make($item->class_start);
+                return [
+                    'date' => $classStartDate?->format('d-m-Y'),
+                    'expand' => $this->checkClassExpandability($dateHasClasses, (int)$key, $classStartDate?->format('Y-m-d'), $dateForClassChecking),
 
-                if( $tempDate != $classStartDate->format('d-m-Y') ) {
-                    
-                    return [
-                        'tempDate' => $tempDate,
-                        'classStartDate' =>$classStartDate->format('d-m-Y')
-                    ];
-                    $tempDate = $classStartDate->format('d-m-Y');
-                    /*
-                    return [
-                        'date' => $classStartDate?->format('d-m-Y'),
-                        'expand' => $this->checkClassExpandability($dateHasClasses, (int)$key, $classStartDate?->format('Y-m-d'), $dateForClassChecking),
-
-                        // filter all classes with the class_start
-                        'classes' => $data->filter(function ($value) use ($classStartDate) {
-                            return Carbon::make($value['class_start'])?->format('Y-m-d') === $classStartDate?->format('Y-m-d');
-                        })->map(function ($filteredItem) {
-                            return [
-                                'classId' => $filteredItem->id, // occurrence id
-                                'className' => $filteredItem->classes->class_name, // occurrence -> class -> name
-                                'classStart' => $filteredItem->class_start, // occurrence -> class_start
-                                'classOver' => Carbon::make($filteredItem->class_start)->greaterThan(Carbon::now()) ? 'N' : 'Y',
-                                'duration' => $filteredItem->classes->duration, // occurrence -> class -> duration
-                                'classLink' => $filteredItem->classes->zoom_join_url, // occurrence -> class -> zoom_join_url
-                                'attendance' => $filteredItem->classParticipants
-                                    ->where('student_id', auth('student')->user()->id)
-                                    ->first()->is_attended,
-                                'course_batch' => $filteredItem->classes->classCourse
-                                    ->map(function ($course) {
-                                        return [
-                                            'courseId' => $course->course->id,
-                                            'courseName' => $course->course->course_name,
-                                            'batch' => $course->classCourseBatch
-                                                ->map(function ($batch) {
-                                                    return [
-                                                        'batchId' => $batch->batch->id,
-                                                        'batchName' => $batch->batch->batch_date
-                                                    ];
-                                                })
-                                                ->toArray()
-                                        ];
-                                    })
-                                    ->toArray(),
-                                'package' => $filteredItem->classes->classPackage
-                                    ->map(function ($package) {
-                                        return [
-                                            'id' => $package->package->id,
-                                            'name' => $package->package->name
-                                        ];
-                                    })
-                                    ->toArray()
-                            ];
-                        })->values()->all()
-                    ];
-                    */
-                }
+                    // filter all classes with the class_start
+                    'classes' => $data->filter(function ($value) use ($classStartDate) {
+                        return Carbon::make($value['class_start'])?->format('Y-m-d') === $classStartDate?->format('Y-m-d');
+                    })->map(function ($filteredItem) {
+                        return [
+                            'classId' => $filteredItem->id, // occurrence id
+                            'className' => $filteredItem->classes->class_name, // occurrence -> class -> name
+                            'classStart' => $filteredItem->class_start, // occurrence -> class_start
+                            'classOver' => Carbon::make($filteredItem->class_start)->greaterThan(Carbon::now()) ? 'N' : 'Y',
+                            'duration' => $filteredItem->classes->duration, // occurrence -> class -> duration
+                            'classLink' => $filteredItem->classes->zoom_join_url, // occurrence -> class -> zoom_join_url
+                            'attendance' => $filteredItem->classParticipants
+                                ->where('student_id', auth('student')->user()->id)
+                                ->first()->is_attended,
+                            'course_batch' => $filteredItem->classes->classCourse
+                                ->map(function ($course) {
+                                    return [
+                                        'courseId' => $course->course->id,
+                                        'courseName' => $course->course->course_name,
+                                        'batch' => $course->classCourseBatch
+                                            ->map(function ($batch) {
+                                                return [
+                                                    'batchId' => $batch->batch->id,
+                                                    'batchName' => $batch->batch->batch_date
+                                                ];
+                                            })
+                                            ->toArray()
+                                    ];
+                                })
+                                ->toArray(),
+                            'package' => $filteredItem->classes->classPackage
+                                ->map(function ($package) {
+                                    return [
+                                        'id' => $package->package->id,
+                                        'name' => $package->package->name
+                                    ];
+                                })
+                                ->toArray()
+                        ];
+                    })->values()->all()
+                ];
             }),
             'meta' => [
                 'total' => $query->toBase()->getCountForPagination(),
@@ -245,6 +233,7 @@ class StudentClassesController extends Controller
                 "classId" => $classOccurrenceDate->id,
                 "className" => $classOccurrenceDate->classes->class_name,
                 "classStart" => $classOccurrenceDate->class_start,
+                'classOver' => Carbon::make($classOccurrenceDate->class_start)->greaterThan(Carbon::now()) ? 'N' : 'Y',
                 "topic" => $classOccurrenceDate->classes
                     ->classTopicAndType
                     ->map(function ($topic) {
