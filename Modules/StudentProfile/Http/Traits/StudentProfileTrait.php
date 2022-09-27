@@ -400,6 +400,7 @@ trait StudentProfileTrait
             $student->image = Storage::disk('s3')->url(
                 "uploads/students/profile/profile_pic/{$filename}"
             );
+            dd($student->image);
         }
 
         $student->full_name = $request->name;
