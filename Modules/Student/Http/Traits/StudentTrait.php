@@ -1215,6 +1215,138 @@ trait StudentTrait
         }
     }
 
+    // public function loginAsStudent($student_id)
+    // {
+    //     $student = Student::query()
+    //         ->where('id', $student_id)
+    //         ->first();
+    //     // return $student;
+
+    //     if (!$student) {
+    //         $res = ['status' => 0, 'message' => 'Invalid Login Credentials'];
+    //     } else {
+    //         $user = auth()->user()->id; // for the causer_id
+
+    //         $forumAthenicate = vanilla_authenticate(
+    //             $student['email'],
+    //             uniqid(),
+    //             $student['full_name']
+    //         );
+
+    //         if ($forumAthenicate) {
+    //             $msg = 'Forum success login';
+    //         } else {
+    //             $msg = 'Forum noy success login';
+    //         }
+
+    //         // activity log
+    //         $std = new User();
+    //         $activity = activity()
+    //             ->causedBy($std)
+    //             ->performedOn($std)
+    //             ->tap(function (Activity $activity) use ($user) {
+    //                 $activity->causer_id = $user;
+    //             })
+    //             ->log("logged_in_as_$student->id");
+
+    //         $res = [
+    //             'message' => 'User logged in successful',
+    //             'status' => 1,
+    //             'token' => $student->createToken($student['full_name'])
+    //                 ->plainTextToken,
+    //             'userInfo' => [
+    //                 'email' => $student['email'],
+    //                 'name' => $student['full_name']
+    //             ]
+    //         ];
+    //     }
+
+    //     return $res;
+    // }
+
+    public function sso_validation(Request $request)
+    {
+        $student = Student::query()
+            ->where('tmp_verification_token', $request->input('auth-token'))
+            ->first();
+
+        if ($student->tmp_verification_token_expire_at->lt(now())) {
+            return response([
+                'status' => 'error',
+                'message' => 'SSO Failed'
+            ], 401);
+        }
+
+        // if (
+        //     !$student ||
+        //     !\Illuminate\Support\Facades\Hash::check(
+        //         app(AuthController::class)->decrypt(
+        //             $request->input('password'),
+        //             env('APP_PASS_PHRASE')
+        //         ),
+        //         $student->password
+        //     )
+        // ) {
+        //     throw ValidationException::withMessages([
+        //         'password' => ['Password is incorrect.']
+        //     ]);
+        // }
+
+        // vanilla_authenticate(
+        //     $student->email,
+        //     app(AuthController::class)->decrypt(
+        //         $request->input('password'),
+        //         env('APP_PASS_PHRASE')
+        //     ),
+        //     $student->full_name
+        // );
+
+        $user = auth()->user()->id; // for the causer_id
+
+        $forumAthenicate = vanilla_authenticate(
+            $student->email,
+            uniqid(),
+            $student->full_name
+        );
+
+        if ($forumAthenicate) {
+            $msg = 'Forum success login';
+        } else {
+            $msg = 'Forum noy success login';
+        }
+
+        // activity log
+        $std = new User();
+        $activity = activity()
+            ->causedBy($std)
+            ->performedOn($std)
+            ->tap(function (Activity $activity) use ($user) {
+                $activity->causer_id = $user;
+            })
+            ->log("logged_in_as_$student->id");
+
+        $student->update(['last_login' => now()]);
+
+        return 
+            [
+                'status' => 'success',
+                'message' => 'SSO Verified',
+                'addressRequered' => is_null($student->address) ? 'Y' : 'N',
+                'lms' => 'N',
+                'enrollmentDataRequired' => !is_null($student->date_of_birth)
+                    ? 'N'
+                    : 'Y',
+                'profileImage'=> $student->image,
+                'data' => [
+                    'userInfo' => [
+                        'name'=> $student->full_name, 
+                        'email'=> $student->email , 
+                        'phone'=> $student->phone
+                    ]
+                ]
+            ];
+    }
+
     public function loginAsStudent($student_id)
     {
         $student = Student::query()
@@ -1225,39 +1357,19 @@ trait StudentTrait
         if (!$student) {
             $res = ['status' => 0, 'message' => 'Invalid Login Credentials'];
         } else {
-            $user = auth()->user()->id; // for the causer_id
+            $token =
+                $student->id .
+                Str::random(40) .
+                Str::substr($student->full_name, 0, 2);
 
-            $forumAthenicate = vanilla_authenticate(
-                $student['email'],
-                uniqid(),
-                $student['full_name']
-            );
+            $student->update([
+                'tmp_verification_token' => $token,
+                'tmp_verification_token_expire_at' => now()->addMinutes(5)
+            ]);
 
-            if ($forumAthenicate) {
-                $msg = 'Forum success login';
-            } else {
-                $msg = 'Forum noy success login';
-            }
-
-            // activity log
-            $std = new User();
-            $activity = activity()
-                ->causedBy($std)
-                ->performedOn($std)
-                ->tap(function (Activity $activity) use ($user) {
-                    $activity->causer_id = $user;
-                })
-                ->log("logged_in_as_$student->id");
-
-            $res = [
-                'message' => 'User logged in successful',
-                'status' => 1,
-                'token' => $student->createToken($student['full_name'])
-                    ->plainTextToken,
-                'userInfo' => [
-                    'email' => $student['email'],
-                    'name' => $student['full_name']
-                ]
+            return [
+                'status' => 'success',
+                'token' => $token  
             ];
         }
 
