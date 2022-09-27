@@ -51,7 +51,7 @@ class StudentAuthController extends Controller
             ->where('tmp_verification_token', $request->input('token'))
             ->first();
 
-        if ($student->tmp_verification_token_expire_at->lt(now())) {
+        if ($student?->tmp_verification_token_expire_at->lt(now())) {
             return apiResponse('', 'Token invalid.', 'error', 400);
         }
 
@@ -69,14 +69,13 @@ class StudentAuthController extends Controller
                 'password' => ['Password is incorrect.']
             ]);
         }
-
-        vanilla_authenticate(
-            $student->email,
+        
+        vanillaForumAuthentication(
+            $student,
             app(AuthController::class)->decrypt(
                 $request->input('password'),
                 env('APP_PASS_PHRASE')
-            ),
-            $student->full_name
+            )
         );
 
         $student->update(['last_login' => now()]);
