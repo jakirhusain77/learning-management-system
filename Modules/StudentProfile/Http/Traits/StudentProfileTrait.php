@@ -397,8 +397,8 @@ trait StudentProfileTrait
                 '.' .
                 $file->getClientOriginalExtension();
 
-            $fileContents = file_get_contents($file->getRealPath());
-            Storage::disk('s3')->put("uploads/students/profile/profile_pic/{$filename}", $fileContents, 'public');
+            //$fileContents = file_get_contents($file->getRealPath());
+            //Storage::disk('s3')->put("uploads/students/profile/profile_pic/{$filename}", $fileContents, 'public');
             $student->image = Storage::disk('s3')->url(
                 "uploads/students/profile/profile_pic/{$filename}"
             );
