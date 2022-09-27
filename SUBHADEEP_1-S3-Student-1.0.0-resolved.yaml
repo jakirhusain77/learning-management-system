@@ -5214,6 +5214,9 @@ components:
             phone:
               type: string
               example: 12121212
+            regCode:
+              type: string
+              example: reg2022B1121 
             address:
               type: string
               example: dn block
