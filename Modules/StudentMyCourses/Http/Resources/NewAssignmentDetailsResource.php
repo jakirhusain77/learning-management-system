@@ -26,7 +26,7 @@ class NewAssignmentDetailsResource extends JsonResource
     public function toArray($request)
     {
         return [
-            'assignmentId' => $this->assignment_id,
+            'assignmentId' => $this->id,
             'assignmentCode' => $this->assignment->assignment_code,
             'SubmissionLastDate' => $this->submission_last_date,
             'createdAt' => $this->created_at ? date('Y-m-d h:i:s a', strtotime($this->created_at)) : null,
@@ -42,7 +42,7 @@ class NewAssignmentDetailsResource extends JsonResource
                 $this->submission_last_date
             ),
             'topic' => $this->getTopic($this->assignment->topic),
-            'noteDetails' => $this->getNoteDetails($this->assignment->topic->id,$this->enrollment->student_id,$this->id),
+            'noteDetails' => $this->getNoteDetails($this->assignment->topic->id, $this->enrollment->student_id, $this->id),
             'tag' => $this->getTag($this->assignment->tags),
             'resubmit' => $this->getReSubmit($this->id, $this->submit_counter),
             'plag' => $this->getPlag($this->results),
@@ -51,21 +51,23 @@ class NewAssignmentDetailsResource extends JsonResource
         ];
     }
 
-    private function getCsatRequired($enrollment){
+    private function getCsatRequired($enrollment)
+    {
         $response = AssignmentCSATForm::where('enrollment_id', $enrollment->id)->first();
-        if($response){
+        if ($response) {
             return 'N';
-        } else{
+        } else {
             return 'Y';
         }
     }
 
-    private function getResultScore($results){
+    private function getResultScore($results)
+    {
         $final_score = [];
-        if(count($results) > 0){
+        if (count($results) > 0) {
             $scores = ResultExerciseScore::where('result_id', $results[0]->id)->get();
-            if(count($scores) > 0){
-                foreach($scores as $value){
+            if (count($scores) > 0) {
+                foreach ($scores as $value) {
                     array_push($final_score, [
                         'id' => $value->id,
                         'serialNumber' => $value->serial_number,
@@ -78,10 +80,11 @@ class NewAssignmentDetailsResource extends JsonResource
         return $final_score;
     }
 
-    private function getPlag($results){
-        if(count($results) > 0){
+    private function getPlag($results)
+    {
+        if (count($results) > 0) {
             $old_val = array();
-            foreach($results as $value){
+            foreach ($results as $value) {
                 array_push($old_val, [
                     'score' => $value->plagiarism_result,
                     'file' => $value->plagiarism_result_file
@@ -95,18 +98,19 @@ class NewAssignmentDetailsResource extends JsonResource
         }
     }
 
-    private function getReSubmit($student_assignment_id, $submit_counter){
-        if(!is_null($student_assignment_id)){
+    private function getReSubmit($student_assignment_id, $submit_counter)
+    {
+        if (!is_null($student_assignment_id)) {
             $counter = Result::query()
-                    ->whereRelation(
-                        'student_assignment',
-                        'id',
-                        $student_assignment_id
-                    )
-                    ->where('latest', 1)
-                    ->latest()
-                    ->first();
-            if($counter){
+                ->whereRelation(
+                    'student_assignment',
+                    'id',
+                    $student_assignment_id
+                )
+                ->where('latest', 1)
+                ->latest()
+                ->first();
+            if ($counter) {
                 return [
                     'counter' => $submit_counter,
                     'reason' => $counter->feedback_to_student,
@@ -116,35 +120,36 @@ class NewAssignmentDetailsResource extends JsonResource
         }
     }
 
-    private function getTag($tags){
+    private function getTag($tags)
+    {
         $data = [];
 
-         foreach($tags->toArray() as $val){
-             $data[]= $val['name']['en'];
-         }
+        foreach ($tags->toArray() as $val) {
+            $data[] = $val['name']['en'];
+        }
 
-         return $data;
+        return $data;
     }
 
-    private function getNoteDetails($topic_id,$student_id,$student_assignment_id)
+    private function getNoteDetails($topic_id, $student_id, $student_assignment_id)
     {
         $datas = TopicDocDetail::query()
-                    ->where('topic_id',$topic_id)
-                    ->get()->toArray();
+            ->where('topic_id', $topic_id)
+            ->get()->toArray();
         $data = null;
 
-        foreach($datas as $key => $val){
+        foreach ($datas as $key => $val) {
             $data[$key]['id'] = $val['id'];
             $data[$key]['title'] = $val['title'];
             $data[$key]['link'] = $val['link'];
             $data[$key]['note'] = $val['note'];
 
             $video_data = StudentAssignmentVideoMapping::query()
-                            ->where('topic_doc_details_id',$val['id'])
-                            ->where('assignment_id',$student_assignment_id)
-                            ->where('student_id',$student_id)
-                            ->first();
-            if($video_data){
+                ->where('topic_doc_details_id', $val['id'])
+                ->where('assignment_id', $student_assignment_id)
+                ->where('student_id', $student_id)
+                ->first();
+            if ($video_data) {
                 $data[$key]['rating'] = [
                     'rating' => $video_data['rating'],
                     'comment' => $video_data['comment']
@@ -152,7 +157,7 @@ class NewAssignmentDetailsResource extends JsonResource
             } else {
                 $data[$key]['rating'] = null;
             }
-        } 
+        }
         return $data;
         $data = [
             'id' => 1,
@@ -167,7 +172,8 @@ class NewAssignmentDetailsResource extends JsonResource
         return [$data];
     }
 
-    private function getTopic($topic){
+    private function getTopic($topic)
+    {
         return [
             'id' => $topic->id,
             'name' => $topic->title
@@ -184,10 +190,16 @@ class NewAssignmentDetailsResource extends JsonResource
         $status,
         $submitCounter,
         $submission_last_date
-    ): string {
+    ): string
+    {
         if ($status === StudentAssignment::STATUS_SUBMITTED) {
             return 'Submitted';
         }
+
+        if ($status === StudentAssignment::STATUS_EVALUATED) {
+            return 'Evaluated';
+        }
+
         if (
             $submitCounter === 0 &&
             now()->gt(Carbon::make($submission_last_date))

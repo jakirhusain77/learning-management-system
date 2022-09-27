@@ -30,10 +30,10 @@ class PackageEnrollmentsResource extends JsonResource
                 'courseName' => $this->course?->course_name,
                 'courseImage' => $this->course?->image_path
             ],
-            'batch' => [
+            'batch' => $this->when($request->batchAccess === 'Y', [
                 'batchId' => $this->batch?->id,
                 'batchName' => $this->batch?->batch_date
-            ],
+            ]),
             'courseCompletion' => $this->when($request->batchAccess === 'Y', [
                 'progressPercentage' => $this->current_percent,
                 'complete' => ($this->completed = Enrollment::COMPLETED
