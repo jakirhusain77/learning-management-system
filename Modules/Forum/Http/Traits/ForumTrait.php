@@ -283,7 +283,7 @@ trait ForumTrait
             ];
         }
         return [
-            'status' => 'error',
+            'status' => 'success',
             'data' => []
         ];
     }
