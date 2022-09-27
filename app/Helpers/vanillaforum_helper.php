@@ -13,8 +13,9 @@ if (!function_exists('vanillaForumAuthentication')) {
      */
     function vanillaForumAuthentication(
         Student $student,
-        $studentDecryptedPassword
-    ): void {
+                $studentDecryptedPassword
+    ): void
+    {
         if (!is_null($student->forum_id)) {
             if (
                 !is_null($student->forum_pass) &&
@@ -23,6 +24,20 @@ if (!function_exists('vanillaForumAuthentication')) {
                     Carbon::make($student->forum_token_time)?->addDays(28)
                 )
             ) {
+                $createAccessToken = app(ForumController::class)->accessToken(
+                    $student->email,
+                    $student->forum_pass
+                );
+                if ($createAccessToken) {
+                    $student->update([
+                        'forum_access_token' =>
+                            $createAccessToken['access_token'],
+                        'forum_token_time' => now()
+                    ]);
+                }
+            }
+
+            if (!is_null($student->forum_pass)) {
                 $createAccessToken = app(ForumController::class)->accessToken(
                     $student->email,
                     $student->forum_pass
