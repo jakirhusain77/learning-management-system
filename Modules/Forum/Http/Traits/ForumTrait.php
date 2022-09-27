@@ -281,15 +281,11 @@ trait ForumTrait
                 'status' => 'success',
                 'data' => $final_result
             ];
-        } else {
-            return response(
-                [
-                    'status' => 'error',
-                    'data' => 'No Result Found'
-                ],
-                422
-            );
         }
+        return [
+            'status' => 'error',
+            'data' => []
+        ];
     }
 
     /**
