@@ -75,8 +75,23 @@ trait CourseAssignmentTrait
         return $res;
     }
 
-    public function enrollment_faqs(Enrollment $enrollment)
+    /**
+     * @param Enrollment $enrollment
+     * @return array|JsonResponse
+     */
+    public function enrollment_faqs(Enrollment $enrollment): JsonResponse|array
     {
+        if ($enrollment->student_id !== auth('student')->user()->id) {
+            return response()->json(
+                [
+                    'status' => 'error',
+                    'message' => 'Unauthorized to do this action',
+                    'data' => null
+                ],
+                422
+            );
+        }
+
         $total_result_per_page = 20;
         if (!is_null(request('page'))) {
             $count =
@@ -86,6 +101,26 @@ trait CourseAssignmentTrait
         } else {
             $offset = 0;
         }
+
+        if (
+            !is_null($enrollment->package_id) &&
+            is_null($enrollment->batch_id)
+        ) {
+            return response()->json([
+                'status' => 'success',
+                'data' => [],
+                'meta' => [
+                    'total' => 0,
+                    'current' => 1,
+                    'perPage' => $total_result_per_page,
+                    'course' => null,
+                    'batch' => null,
+                    'package' => null,
+                    'bootcamp' => null
+                ]
+            ]);
+        }
+
         $data = CourseResource::collection(
             $this->stdFrnEnrRepo->getFaqs(
                 $enrollment->course_id,
@@ -94,7 +129,7 @@ trait CourseAssignmentTrait
             )
         );
         if (count($data) > 0) {
-            $res = [
+            return [
                 'status' => 'success',
                 'data' => $data,
                 'meta' => [
@@ -113,14 +148,23 @@ trait CourseAssignmentTrait
             ];
         }
 
-        if (count($data) <= 0) {
-            $res = [
-                'status' => 1,
-                'data' => [],
-                'error' => 'Data not available'
-            ];
-        }
-        return $res;
+        return [
+            'status' => 'success',
+            'data' => [],
+            'meta' => [
+                'total' => $this->stdFrnEnrRepo->getFaqsCount(
+                    $enrollment->course_id
+                ),
+                'current' => (int) (request('page') ?? 1),
+                'perPage' => $total_result_per_page,
+                'course' => $this->stdFrnEnrRepo->getCourse($enrollment->id)
+                    ?->course_name,
+                'batch' => $this->stdFrnEnrRepo->getBatch($enrollment->id)
+                    ?->batch_date,
+                'package' => null,
+                'bootcamp' => null
+            ]
+        ];
     }
 
     /**
