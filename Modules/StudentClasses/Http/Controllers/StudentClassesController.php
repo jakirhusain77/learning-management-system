@@ -129,7 +129,7 @@ class StudentClassesController extends Controller
                 return Carbon::make($item['class_start'])?->format('Y-m-d') === $dateForClassChecking;
             })->count() > 0;
 
-
+        dd($dateHasClasses,1);
         return response()->json([
             'status' => 'success',
             'data' => $data->map(function ($item, $key) use ($dateHasClasses, $data, $dateForClassChecking) {
