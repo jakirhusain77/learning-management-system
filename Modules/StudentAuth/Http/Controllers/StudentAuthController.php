@@ -22,8 +22,7 @@ class StudentAuthController extends Controller
      */
     public function emailVerification(
         LoginAndPasswordForgetEmailVerificationRequest $request
-    ): JsonResponse
-    {
+    ): JsonResponse {
         $student = Student::query()
             ->where('email', $request->input('email'))
             ->first();
@@ -47,8 +46,7 @@ class StudentAuthController extends Controller
      */
     public function passwordVerification(
         LoginPasswordVerificationRequest $request
-    ): JsonResponse
-    {
+    ): JsonResponse {
         $student = Student::query()
             ->where('tmp_verification_token', $request->input('token'))
             ->first();
@@ -92,9 +90,13 @@ class StudentAuthController extends Controller
                 'enrollmentDataRequired' => !is_null($student->date_of_birth)
                     ? 'N'
                     : 'Y',
-                'profileImage'=> $student->image,
-                'userInfo'=>['name'=> $student->full_name, 'email'=> $student->email , 'phone'=> $student->phone]
-
+                'profileImage' =>
+                    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxzZWFyY2h8MTl8fHByb2ZpbGV8ZW58MHx8MHx8&auto=format&fit=crop&w=500&q=60',
+                'userInfo' => [
+                    'name' => $student->full_name,
+                    'email' => $student->email,
+                    'phone' => $student->phone
+                ]
             ],
             'Password verified.'
         );
