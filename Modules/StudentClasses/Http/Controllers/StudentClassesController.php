@@ -137,11 +137,12 @@ class StudentClassesController extends Controller
                 $classStartDate = Carbon::make($item->class_start);
 
                 if( $tempDate != $classStartDate->format('d-m-Y') ) {
-                    $tempDate = $classStartDate->format('d-m-Y');
+                    
                     return [
                         'tempDate' => $tempDate,
                         'classStartDate' =>$classStartDate->format('d-m-Y')
                     ];
+                    $tempDate = $classStartDate->format('d-m-Y');
                     /*
                     return [
                         'date' => $classStartDate?->format('d-m-Y'),
