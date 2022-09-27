@@ -133,7 +133,7 @@ class StudentClassesController extends Controller
         $tempDate = NULL;
         return response()->json([
             'status' => 'success',
-            'data' => $data->map(function ($item, $key) use ($dateHasClasses, $data, $dateForClassChecking , $tempDate) {
+            'data' => $data->map(function ($item, $key) use ($dateHasClasses, $data, $dateForClassChecking , &$tempDate) {
                 $classStartDate = Carbon::make($item->class_start);
 
                 if( $tempDate != $classStartDate->format('d-m-Y') ) {
