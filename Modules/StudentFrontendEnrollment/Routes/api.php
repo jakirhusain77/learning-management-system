@@ -33,7 +33,7 @@ Route::middleware(['auth:student', 'json.response'])
             'enrollmentBootcampNames'
         ])->name('student.enrollment.bootcamp.name');
 
-        Route::get('/enrollments/{enrollmentId}/task', [
+        Route::get('/enrollments/{enrollment}/task', [
             StudentFrontendEnrollmentController::class,
             'enrollmentTasks'
         ])->name('student.enrollment.tasks.index');

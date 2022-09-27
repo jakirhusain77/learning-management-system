@@ -4,7 +4,6 @@ namespace Modules\StudentProfile\Http\Traits;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\Storage;
 use Modules\Country\Entities\Country;
 use Modules\Enrollment\Entities\EnrollmentQuestion;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
@@ -15,7 +14,6 @@ use Modules\StudentProfile\Entities\KnowAboutLawsikhoStudentAnswer;
 use Modules\StudentProfile\Http\Requests\AddressRequest;
 use Modules\StudentProfile\Http\Requests\PersonalInformationRequest;
 use Modules\StudentProfile\Repositories\Interfaces\StudentProfileRepositoryInterface;
-use Throwable;
 
 trait StudentProfileTrait
 {
@@ -28,119 +26,94 @@ trait StudentProfileTrait
     }
 
     /**
-     * Display a listing of the resource.
-     * @param $rating
+     * @param $answers
      * @return mixed
      */
-    public function getQuestionAnswer($answers)
+    public function getQuestionAnswer($answers): mixed
     {
-        $questions = $answers->map(function($ans){
+        return $answers->map(function ($ans) {
             $q = EnrollmentQuestion::where('id', $ans->question_id)->first();
 
             return [
                 'question' => $q->question,
-                'answer'    => $ans->answer
+                'answer' => $ans->answer
             ];
         });
-        return $questions;
     }
 
-    public function getProfile()
+    /**
+     * @return JsonResponse
+     */
+    public function personal_info(): JsonResponse
     {
-        $data = $this->studentProfileRepo->getProfile();
-        if(count($data) > 0){
-            $final_array = [];
-            foreach($data as $value){
-                $details = [
-                    'fullname' => $value->full_name,
-                    'reg_code' => $value->reg_code,
-                    'status' => $value->status,
-                    'student_email' => $value->email,
-                    'student_mobile' => $value->phone
-                ];
-                array_push($final_array, $details);
-            }
-            $res = [
-                'status' => 1,
-                'data' => $final_array,
-                'error'=> null
-            ];
-        }
+        $student = auth('student')->user();
 
-        if(count($data) <= 0){
-            $res = [
-                'status' => 1,
-                'data' => [],
-                'error'=> "Profile Not Found" 
-            ];
-        }
-        return $res;
-    }
-
-    public function personal_info()
-    {
-        $data = $this->studentProfileRepo->personal_info(
-            columns: ['id', 'image', 'full_name', 'email', 'phone', 'address', 'pin_code', 'city', 'state', 'country', 'gender', 'cv_title', 'id_image']
-        );
-        if(!is_null($data)){
-            $details = [
-                'id'        => $data->id,
-                'image'     => $data->image,
-                'name'      => $data->full_name,
-                'email'     => $data->email,
-                'phone'     => $data->phone,
-                'address'   => $data->address,
-                'pincode'   => $data->pin_code,
-                'city'      => $data->city,
-                'state'     => $data->state,
-                'country'   => $data->country,
-                'gender'    => $data->gender,
-                'cv'        => $data->cv_title,
-                'Documents' => $data->id_image
-            ];
-            $res = [
-                'status' => 'success',
-                'data' => $details,
-            ];
-        } else{
-            $res = [
-                'status' => 'error',
-                'data' => [],
-                'error'=> "Profile Not Found" 
-            ];
-        }
-        return $res;
+        return response()->json([
+            'status' => 'success',
+            'data' => [
+                'id' => $student?->id,
+                'image' =>
+                    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxzZWFyY2h8MTl8fHByb2ZpbGV8ZW58MHx8MHx8&auto=format&fit=crop&w=500&q=60',
+                'name' => $student?->full_name,
+                'email' => $student?->email,
+                'regCode' => $student?->reg_code,
+                'phone' => $student?->phone,
+                'address' => $student?->address,
+                'pincode' => $student?->pin_code,
+                'city' => $student?->city,
+                'state' => $student?->state,
+                'country' => $student?->country,
+                'gender' => $student?->gender,
+                'cv' => $student?->cv_title,
+                'Documents' => $student?->id_image
+            ]
+        ]);
     }
 
     public function getEnrollFormData()
     {
-        $data = EnrollmentQuestionAnswer::where('student_id', auth('student')->user()->id)->get();
-        
+        $data = EnrollmentQuestionAnswer::where(
+            'student_id',
+            auth('student')->user()->id
+        )->get();
+
         $question_answer = [];
         // check if logged in user has data
-        if(count($data) > 0){
-            foreach($data as $value){
-                $question = EnrollmentQuestion::where('id', $value->question_id)->first();
+        if (count($data) > 0) {
+            foreach ($data as $value) {
+                $question = EnrollmentQuestion::where(
+                    'id',
+                    $value->question_id
+                )->first();
 
                 $qstn = [
                     'question' => $question->question,
                     'users_response' => $value->answer
                 ];
-                
+
                 array_push($question_answer, $qstn);
             }
         }
 
-        $kno_abt_ls = KnowAboutLawsikhoStudentAnswer::where('student_id', auth('student')->user()->id)->get();
+        $kno_abt_ls = KnowAboutLawsikhoStudentAnswer::where(
+            'student_id',
+            auth('student')->user()->id
+        )->get();
         $know_about_lawsikho = [];
         $know_about_lawsikho_ids = [];
-        foreach($kno_abt_ls as $kal){
-            $question = KnowAboutLawsikhoQuestion::where('id', $kal->answer_id)->first();
-            
+        foreach ($kno_abt_ls as $kal) {
+            $question = KnowAboutLawsikhoQuestion::where(
+                'id',
+                $kal->answer_id
+            )->first();
+
             array_push($know_about_lawsikho, $question->question);
             array_push($know_about_lawsikho_ids, $question->id);
         }
-        $student_info = Student::where('id', auth('student')->user()->id)->first();
+        $student_info = Student::where(
+            'id',
+            auth('student')->user()->id
+        )->first();
         $generate_student = [
             'address' => $student_info->address,
             'birthday' => $student_info->date_of_birth,
@@ -157,7 +130,7 @@ trait StudentProfileTrait
             'linkedin_profile' => $student_info->linked_in_link,
             'other_abt_lawsikho' => '',
             'state' => $student_info->state,
-            'zipcode' => '',
+            'zipcode' => ''
         ];
         $details = [
             $generate_student,
@@ -166,14 +139,14 @@ trait StudentProfileTrait
         ];
         $final_array = [
             'details' => $details,
-            'responseCode' => 1 
+            'responseCode' => 1
         ];
 
         // final result
         $res = [
             'status' => 1,
             'data' => $final_array,
-            'error'=> null
+            'error' => null
         ];
 
         return $res;
@@ -181,41 +154,53 @@ trait StudentProfileTrait
 
     public function enrollment_form_details()
     {
-        $data = EnrollmentQuestionAnswer::where('student_id', auth('student')->user()->id)->get();
-        
+        $data = EnrollmentQuestionAnswer::where(
+            'student_id',
+            auth('student')->user()->id
+        )->get();
+
         $question_answer = [];
         // check if logged in user has data
-        if(count($data) > 0){
-            foreach($data as $value){
-                $question = EnrollmentQuestion::where('id', $value->question_id)->first();
+        if (count($data) > 0) {
+            foreach ($data as $value) {
+                $question = EnrollmentQuestion::where(
+                    'id',
+                    $value->question_id
+                )->first();
 
                 $qstn = [
-                    'questionId'    => $question->id,
+                    'questionId' => $question->id,
                     'question' => $question->question,
                     'answer' => $value->answer
                 ];
-                
+
                 array_push($question_answer, $qstn);
             }
         }
 
-        $kno_abt_ls = KnowAboutLawsikhoStudentAnswer::where('student_id', auth('student')->user()->id)->get();
+        $kno_abt_ls = KnowAboutLawsikhoStudentAnswer::where(
+            'student_id',
+            auth('student')->user()->id
+        )->get();
         $know_about_lawsikho = [];
         $know_about_lawsikho_ids = [];
-        foreach($kno_abt_ls as $kal){
-            $question = KnowAboutLawsikhoQuestion::where('id', $kal->answer_id)->first();
-            
+        foreach ($kno_abt_ls as $kal) {
+            $question = KnowAboutLawsikhoQuestion::where(
+                'id',
+                $kal->answer_id
+            )->first();
+
             array_push($know_about_lawsikho, $question->question);
             array_push($know_about_lawsikho_ids, $question->id);
         }
 
         // final result
-        if($question_answer){
+        if ($question_answer) {
             $res = [
                 'status' => 'success',
-                'data' => $question_answer,
+                'data' => $question_answer
             ];
-        } else{
+        } else {
             $res = [
                 'data' => null,
                 'error' => 'No Data Found',
@@ -237,13 +222,13 @@ trait StudentProfileTrait
             'id' => auth('student')->user()->id
         ])->first();
 
-        if($logged_student){
+        if ($logged_student) {
             $res = [
                 'data' => true,
-                'error'=> null,
-                'status' => 1,
+                'error' => null,
+                'status' => 1
             ];
-        } else{
+        } else {
             $res = [
                 'data' => null,
                 'error' => 'Address filled up',
@@ -259,17 +244,17 @@ trait StudentProfileTrait
 
         $country_array = [];
 
-        foreach($countries as $data){
+        foreach ($countries as $data) {
             array_push($country_array, $data->common_name);
         }
-        
-        if($countries){
+
+        if ($countries) {
             $res = [
                 'data' => $country_array,
-                'error'=> null,
-                'status' => 1,
+                'error' => null,
+                'status' => 1
             ];
-        } else{
+        } else {
             $res = [
                 'data' => null,
                 'error' => 'No Countries Found',
@@ -285,16 +270,16 @@ trait StudentProfileTrait
 
         $country_array = [];
 
-        foreach($countries as $data){
+        foreach ($countries as $data) {
             array_push($country_array, $data->common_name);
         }
-        
-        if($countries){
+
+        if ($countries) {
             $res = [
                 'status' => 'success',
-                'data' => $country_array,
+                'data' => $country_array
             ];
-        } else{
+        } else {
             $res = [
                 'data' => null,
                 'error' => 'No Countries Found',
@@ -310,17 +295,17 @@ trait StudentProfileTrait
 
         $state_array = [];
 
-        foreach($states as $data){
+        foreach ($states as $data) {
             array_push($state_array, $data->name);
         }
-        
-        if($states){
+
+        if ($states) {
             $res = [
                 'data' => $state_array,
-                'error'=> null,
-                'status' => 1,
+                'error' => null,
+                'status' => 1
             ];
-        } else{
+        } else {
             $res = [
                 'data' => null,
                 'error' => 'No States Found',
@@ -336,16 +321,16 @@ trait StudentProfileTrait
 
         $state_array = [];
 
-        foreach($states as $data){
+        foreach ($states as $data) {
             array_push($state_array, $data->name);
         }
-        
-        if($states){
+
+        if ($states) {
             $res = [
                 'status' => 'success',
-                'data' => $state_array,
+                'data' => $state_array
             ];
-        } else{
+        } else {
             $res = [
                 'data' => null,
                 'error' => 'No States Found',
@@ -358,7 +343,7 @@ trait StudentProfileTrait
     public function saveAddress(Request $request)
     {
         $student = Student::find(auth('student')->user()->id);
-        
+
         $student->address = $request->address;
         $student->country = $request->country;
         $student->city = $request->city;
@@ -377,7 +362,7 @@ trait StudentProfileTrait
     public function addressSave(AddressRequest $request)
     {
         $student = Student::find(auth('student')->user()->id);
-        
+
         $student->address = $request->address;
         $student->country = $request->country;
         $student->city = $request->city;
@@ -386,8 +371,8 @@ trait StudentProfileTrait
         $student->save();
 
         $res = [
-            'message'   => 'Address submit successful',
-            'status'    => 'success'
+            'message' => 'Address submit successful',
+            'status' => 'success'
         ];
         return $res;
     }
@@ -419,7 +404,7 @@ trait StudentProfileTrait
         //     );
         // }
         // return $data;
-        if($request->profileImage){
+        if ($request->profileImage) {
             $student->image = $request->profileImage ?? null;
         }
         $student->full_name = $request->name;
@@ -432,8 +417,8 @@ trait StudentProfileTrait
         $student->save();
 
         $res = [
-            'message'   => 'Profile updated successful',
-            'status'    => 'success'
+            'message' => 'Profile updated successful',
+            'status' => 'success'
         ];
         return $res;
     }
@@ -441,10 +426,10 @@ trait StudentProfileTrait
     public function getUserForEnrollApi()
     {
         $data = $this->studentProfileRepo->getProfile();
-        if(count($data) > 0){
+        if (count($data) > 0) {
             $final_array = [];
             $details = [];
-            foreach($data as $value){
+            foreach ($data as $value) {
                 $details = [
                     'fullname' => $value->full_name,
                     'id' => $value->id,
@@ -456,18 +441,49 @@ trait StudentProfileTrait
             $res = [
                 'status' => 1,
                 'data' => $details,
-                'error'=> null
+                'error' => null
             ];
         }
 
-        if(count($data) <= 0){
+        if (count($data) <= 0) {
             $res = [
                 'status' => 1,
                 'data' => [],
-                'error'=> "Profile Not Found" 
+                'error' => 'Profile Not Found'
             ];
         }
         return $res;
     }
 
+    public function getProfile()
+    {
+        $data = $this->studentProfileRepo->getProfile();
+        if (count($data) > 0) {
+            $final_array = [];
+            foreach ($data as $value) {
+                $details = [
+                    'fullname' => $value->full_name,
+                    'reg_code' => $value->reg_code,
+                    'status' => $value->status,
+                    'student_email' => $value->email,
+                    'student_mobile' => $value->phone
+                ];
+                array_push($final_array, $details);
+            }
+            $res = [
+                'status' => 1,
+                'data' => $final_array,
+                'error' => null
+            ];
+        }
+
+        if (count($data) <= 0) {
+            $res = [
+                'status' => 1,
+                'data' => [],
+                'error' => 'Profile Not Found'
+            ];
+        }
+        return $res;
+    }
 }

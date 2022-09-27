@@ -5,12 +5,7 @@ namespace Modules\StudentMyCourses\Http\Resources;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Arr;
-use Modules\Assignment\Entities\Assignment;
-use Modules\Assignment\Http\Resources\AssignmentResource;
 use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
-use Modules\Enrollment\Http\Resources\EnrollmentResource;
-use Modules\Result\Entities\CourseFeaturedAssignmentMapping;
 use Modules\Result\Entities\Result;
 use Modules\Result\Entities\ResultExerciseScore;
 use Modules\StudentAssignment\Entities\StudentAssignment;
@@ -29,113 +24,85 @@ class NewAssignmentDetailsResource extends JsonResource
             'assignmentId' => $this->id,
             'assignmentCode' => $this->assignment->assignment_code,
             'SubmissionLastDate' => $this->submission_last_date,
-            'createdAt' => $this->created_at ? date('Y-m-d h:i:s a', strtotime($this->created_at)) : null,
+            'createdAt' => $this->created_at
+                ? date('Y-m-d h:i:s a', strtotime($this->created_at))
+                : null,
             'createdBy' => $this->creator->full_name,
             'questionLink' => $this->assignment->assignment_download_file,
             'numberOfExersise' => $this->number_of_exercises,
             'minimumWord' => $this->assignment->word_count,
             'featureAssignmentLink' => null,
-            'assignmentType' => ($this->assignment->assignment_type == 0) ? 'subjective' : 'written',
+            'assignmentType' =>
+                $this->assignment->assignment_type == 0
+                    ? 'subjective'
+                    : 'written',
             'assignmentStatus' => $this->checkTheStatus(
                 $this->status,
                 $this->submit_counter,
                 $this->submission_last_date
             ),
             'topic' => $this->getTopic($this->assignment->topic),
-            'noteDetails' => $this->getNoteDetails($this->assignment->topic->id, $this->enrollment->student_id, $this->id),
+            'noteDetails' => $this->getNoteDetails(
+                $this->assignment->topic->id,
+                $this->enrollment->student_id,
+                $this->id
+            ),
             'tag' => $this->getTag($this->assignment->tags),
             'resubmit' => $this->getReSubmit($this->id, $this->submit_counter),
             'plag' => $this->getPlag($this->results),
             'resultScore' => $this->getResultScore($this->results),
-            'assignmentCsatRequired' => $this->getCsatRequired($this->enrollment),
+            'assignmentCsatRequired' => $this->getCsatRequired(
+                $this->enrollment
+            )
         ];
     }
 
-    private function getCsatRequired($enrollment)
-    {
-        $response = AssignmentCSATForm::where('enrollment_id', $enrollment->id)->first();
-        if ($response) {
-            return 'N';
-        } else {
-            return 'Y';
-        }
-    }
-
-    private function getResultScore($results)
-    {
-        $final_score = [];
-        if (count($results) > 0) {
-            $scores = ResultExerciseScore::where('result_id', $results[0]->id)->get();
-            if (count($scores) > 0) {
-                foreach ($scores as $value) {
-                    array_push($final_score, [
-                        'id' => $value->id,
-                        'serialNumber' => $value->serial_number,
-                        'obtainMarks' => $value->obtain_marks,
-                        'totalMarks' => $value->full_marks
-                    ]);
-                }
-            }
-        }
-        return $final_score;
-    }
-
-    private function getPlag($results)
-    {
-        if (count($results) > 0) {
-            $old_val = array();
-            foreach ($results as $value) {
-                array_push($old_val, [
-                    'score' => $value->plagiarism_result,
-                    'file' => $value->plagiarism_result_file
-                ]);
-            }
-            return [
-                'score' => $results[0]->plagiarism_result,
-                'file' => $results[0]->plagiarism_result_file,
-                'oldflag' => $old_val
-            ];
-        }
-    }
-
-    private function getReSubmit($student_assignment_id, $submit_counter)
-    {
-        if (!is_null($student_assignment_id)) {
-            $counter = Result::query()
-                ->whereRelation(
-                    'student_assignment',
-                    'id',
-                    $student_assignment_id
-                )
-                ->where('latest', 1)
-                ->latest()
-                ->first();
-            if ($counter) {
-                return [
-                    'counter' => $submit_counter,
-                    'reason' => $counter->feedback_to_student,
-                    'feedback' => $counter->feedback_to_student
-                ];
-            }
-        }
-    }
-
-    private function getTag($tags)
-    {
-        $data = [];
-
-        foreach ($tags->toArray() as $val) {
-            $data[] = $val['name']['en'];
+    /**
+     * @param $status
+     * @param $submitCounter
+     * @param $submission_last_date
+     * @return string
+     */
+    private function checkTheStatus(
+        $status,
+        $submitCounter,
+        $submission_last_date
+    ): string {
+        if ($status === StudentAssignment::STATUS_SUBMITTED) {
+            return 'submitted';
         }
 
-        return $data;
+        if ($status === StudentAssignment::STATUS_EVALUATED) {
+            return 'evaluated';
+        }
+
+        if (
+            $submitCounter === 0 &&
+            now()->gt(Carbon::make($submission_last_date))
+        ) {
+            return 'expired';
+        }
+
+        return 'Pending';
     }
 
-    private function getNoteDetails($topic_id, $student_id, $student_assignment_id)
+    private function getTopic($topic)
     {
+        return [
+            'id' => $topic->id,
+            'name' => $topic->title
+        ];
+    }
+
+    private function getNoteDetails(
+        $topic_id,
+        $student_id,
+        $student_assignment_id
+    ) {
         $datas = TopicDocDetail::query()
             ->where('topic_id', $topic_id)
-            ->get()->toArray();
+            ->get()
+            ->toArray();
         $data = null;
 
         foreach ($datas as $key => $val) {
@@ -172,41 +139,89 @@ class NewAssignmentDetailsResource extends JsonResource
         return [$data];
     }
 
-    private function getTopic($topic)
+    private function getTag($tags)
     {
-        return [
-            'id' => $topic->id,
-            'name' => $topic->title
-        ];
+        $data = [];
+
+        foreach ($tags->toArray() as $val) {
+            $data[] = $val['name']['en'];
+        }
+
+        return $data;
     }
 
-    /**
-     * @param $status
-     * @param $submitCounter
-     * @param $submission_last_date
-     * @return string
-     */
-    private function checkTheStatus(
-        $status,
-        $submitCounter,
-        $submission_last_date
-    ): string
+    private function getReSubmit($student_assignment_id, $submit_counter)
     {
-        if ($status === StudentAssignment::STATUS_SUBMITTED) {
-            return 'Submitted';
+        if (!is_null($student_assignment_id)) {
+            $counter = Result::query()
+                ->whereRelation(
+                    'student_assignment',
+                    'id',
+                    $student_assignment_id
+                )
+                ->where('latest', 1)
+                ->latest()
+                ->first();
+            if ($counter) {
+                return [
+                    'counter' => $submit_counter,
+                    'reason' => $counter->feedback_to_student,
+                    'feedback' => $counter->feedback_to_student
+                ];
+            }
         }
+    }
 
-        if ($status === StudentAssignment::STATUS_EVALUATED) {
-            return 'Evaluated';
+    private function getPlag($results)
+    {
+        if (count($results) > 0) {
+            $old_val = [];
+            foreach ($results as $value) {
+                array_push($old_val, [
+                    'score' => $value->plagiarism_result,
+                    'file' => $value->plagiarism_result_file
+                ]);
+            }
+            return [
+                'score' => $results[0]->plagiarism_result,
+                'file' => $results[0]->plagiarism_result_file,
+                'oldflag' => $old_val
+            ];
         }
+    }
 
-        if (
-            $submitCounter === 0 &&
-            now()->gt(Carbon::make($submission_last_date))
-        ) {
-            return 'Expired';
+    private function getResultScore($results)
+    {
+        $final_score = [];
+        if (count($results) > 0) {
+            $scores = ResultExerciseScore::where(
+                'result_id',
+                $results[0]->id
+            )->get();
+            if (count($scores) > 0) {
+                foreach ($scores as $value) {
+                    array_push($final_score, [
+                        'id' => $value->id,
+                        'serialNumber' => $value->serial_number,
+                        'obtainMarks' => $value->obtain_marks,
+                        'totalMarks' => $value->full_marks
+                    ]);
+                }
+            }
         }
+        return $final_score;
+    }
 
-        return 'Pending';
+    private function getCsatRequired($enrollment)
+    {
+        $response = AssignmentCSATForm::where(
+            'enrollment_id',
+            $enrollment->id
+        )->first();
+        if ($response) {
+            return 'N';
+        } else {
+            return 'Y';
+        }
     }
 }
