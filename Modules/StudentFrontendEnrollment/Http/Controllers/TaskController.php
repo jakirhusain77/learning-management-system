@@ -3,48 +3,42 @@
 namespace Modules\StudentFrontendEnrollment\Http\Controllers;
 
 use Arr;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\Http;
-use Modules\Enrollment\Entities\Enrollment;
 use Modules\Course\Entities\Course;
-use Modules\ProjectManagement\Http\Requests\Tasks\UpdateTaskColumnRequest;
-use Modules\ProjectManagement\Http\Requests\Tasks\StoreTaskCommentStudentRequest;
 use Modules\ProjectManagement\Entities\Project;
+use Modules\ProjectManagement\Http\Requests\Tasks\StoreTaskCommentStudentRequest;
 use Modules\ProjectManagement\Http\Requests\Tasks\UpdateProjectTaskRequest;
 use Modules\ProjectManagement\Http\Requests\Tasks\UpdateTaskColumnFrontendRequest;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\ProjectManagement\Http\Traits\ProjectTaskTrait;
-use Modules\StudentTasks\Http\Controllers\StudentTasksController;
 
 class TaskController extends Controller
 {
     use kanboardTrait, ProjectTaskTrait;
 
-    public function index($course_id,$batch_id)
+    public function index($course_id, $batch_id)
     {
         $project = Project::query()
             ->where('course_id', $course_id)
             ->where('batch_id', $batch_id)
             ->first();
         if ($project) {
-            $params = [
-                $project->kan_group_id,
-                auth()->user()->kanboard_id
-            ];
+            $params = [$project->kan_group_id, auth()->user()->kanboard_id];
             $isMember = $this->isGroupMember($params);
-            if($isMember['result']){
+            if ($isMember['result']) {
+                $data['columns'] = $this->getColumns(
+                    $project->kan_project_id
+                )->json();
 
-                $data['columns'] = $this->getColumns($project->kan_project_id)->json();
-
-                $data['projectDetails'][]= [
+                $data['projectDetails'][] = [
                     'kan_group_id' => $project->kan_group_id,
                     'kan_project_id' => $project->kan_project_id,
-                    'name' => $project->name,
+                    'name' => $project->name
                 ];
-
 
                 $data['tasks'] = $this->getAllTasks(
                     $project->kan_project_id,
@@ -53,35 +47,48 @@ class TaskController extends Controller
 
                 if ($data['tasks']['result']) {
                     foreach ($data['tasks']['result'] as $keys => $vals) {
-
                         if ($vals['category_id'] > 0) {
                             $kdGetCatName = [
                                 'category_id' => $vals['category_id']
                             ];
                             $getkdCatName = $this->getCategory($kdGetCatName);
-                            $data['tasks']['result'][$keys]['category_name'] = $getkdCatName['result']['name'];
+                            $data['tasks']['result'][$keys]['category_name'] =
+                                $getkdCatName['result']['name'];
                         } else {
-                            $data['tasks']['result'][$keys]['category_name'] = null;
+                            $data['tasks']['result'][$keys][
+                                'category_name'
+                            ] = null;
                         }
 
-                        $data['tasks']['result'][$keys]['date_due'] = date("dS M,Y", $vals['date_due']);
-                        
+                        $data['tasks']['result'][$keys]['date_due'] = date(
+                            'dS M,Y',
+                            $vals['date_due']
+                        );
+
                         $params = [
                             'jsonrpc' => '2.0',
                             'method' => 'getAllTaskFiles',
                             'id' => time(),
                             'params' => ['task_id' => $vals['id']]
                         ];
-                
+
                         $getFile = Http::withBasicAuth(
                             env('KANBOARD_USERNAME'),
                             env('KANBOARD_SECRET')
-                        )->post('http://kanboard.lawsikho.in/jsonrpc.php', $params)->json();
-                        
+                        )
+                            ->post(
+                                'http://kanboard.lawsikho.in/jsonrpc.php',
+                                $params
+                            )
+                            ->json();
+
                         if ($getFile['result']) {
-                            $data['tasks']['result'][$keys]['downloadLink'] = $getFile['result'];
+                            $data['tasks']['result'][$keys]['downloadLink'] =
+                                $getFile['result'];
                         } else {
-                            $data['tasks']['result'][$keys]['downloadLink'] = Null;
+                            $data['tasks']['result'][$keys][
+                                'downloadLink'
+                            ] = null;
                         }
                     }
                 }
@@ -89,19 +96,18 @@ class TaskController extends Controller
                     'data' => $data,
                     'status' => 1
                 ];
-
             } else {
                 return [
-                    "status" => 1,
-                    "data" => [],
-                    "error" => "Don't have kanboard project access."
+                    'status' => 1,
+                    'data' => [],
+                    'error' => "Don't have kanboard project access."
                 ];
             }
         } else {
             return [
-                "status" => 1,
-                "data" => [],
-                "error" => "Don't have kanboard access."
+                'status' => 1,
+                'data' => [],
+                'error' => "Don't have kanboard access."
             ];
         }
     }
@@ -117,20 +123,19 @@ class TaskController extends Controller
             $response = $this->getTask($taskId)->json('result');
         } catch (RequestException $e) {
             return [
-                "status" => 1,
-                "data" => [],
-                "error" => "kanboard getTask api is not working"
+                'status' => 1,
+                'data' => [],
+                'error' => 'kanboard getTask api is not working'
             ];
         }
         try {
             $comments = $this->getAllComments($taskId)->json('result');
         } catch (RequestException $e) {
             return [
-                "status" => 1,
-                "data" => [],
-                "error" => "kanboard getAllComments api is not working"
+                'status' => 1,
+                'data' => [],
+                'error' => 'kanboard getAllComments api is not working'
             ];
-            
         }
 
         $params = [
@@ -176,7 +181,7 @@ class TaskController extends Controller
                 $category_name = null;
             }
             // project
-            if($response['project_id']){
+            if ($response['project_id']) {
                 $kdGetProjectName = [
                     'project_id' => $response['project_id']
                 ];
@@ -185,20 +190,19 @@ class TaskController extends Controller
             }
         } catch (RequestException $e) {
             return [
-                "status" => 1,
-                "data" => [],
-                "error" => "kanboard getTask api is not working"
+                'status' => 1,
+                'data' => [],
+                'error' => 'kanboard getTask api is not working'
             ];
         }
         try {
             $comments = $this->getAllComments($taskId)->json('result');
         } catch (RequestException $e) {
             return [
-                "status" => 1,
-                "data" => [],
-                "error" => "kanboard getAllComments api is not working"
+                'status' => 1,
+                'data' => [],
+                'error' => 'kanboard getAllComments api is not working'
             ];
-            
         }
 
         $params = [
@@ -216,14 +220,14 @@ class TaskController extends Controller
         $attachments = json_decode($attachments)->result;
 
         $final_comment = [];
-        if(count($comments) > 0){
-            foreach($comments as $value){
+        if (count($comments) > 0) {
+            foreach ($comments as $value) {
                 array_push($final_comment, [
-                    'id'=> $value['id'],
+                    'id' => $value['id'],
                     'date_creation' => $value['date_creation'],
                     'task_id' => $value['task_id'],
                     'user_id' => $value['user_id'],
-                    'username' => $value['username'],
+                    'username' => $value['name'],
                     'comment' => $value['comment']
                 ]);
             }
@@ -272,64 +276,93 @@ class TaskController extends Controller
         ];
     }
 
-    public function taskColumnChange(UpdateTaskColumnFrontendRequest $request,$taskId)
-    {
+    public function taskColumnChange(
+        UpdateTaskColumnFrontendRequest $request,
+        $taskId
+    ) {
         try {
             $response = $this->getTask($taskId)->json('result');
             // project
-            if($response['project_id']){
-                $project = Project::where('kan_project_id', $response['project_id'])->first();
-                if($project){
-                    $update = $this->changeTaskColumnFromFrontend($request, $project, $taskId);
-                    if($update){
+            if ($response['project_id']) {
+                $project = Project::where(
+                    'kan_project_id',
+                    $response['project_id']
+                )->first();
+                if ($project) {
+                    $update = $this->changeTaskColumnFromFrontend(
+                        $request,
+                        $project,
+                        $taskId
+                    );
+                    if ($update) {
                         return [
                             'status' => 'success',
                             'message' => 'Column Change Successful'
                         ];
-                    } else{
-                        return response([
-                            'status' => 'error',
-                            'message' => 'Column change unsuccessful! Please try again',
-                        ], 422);
+                    } else {
+                        return response(
+                            [
+                                'status' => 'error',
+                                'message' =>
+                                    'Column change unsuccessful! Please try again'
+                            ],
+                            422
+                        );
                     }
                 }
             }
         } catch (RequestException $e) {
             return [
-                "status" => 1,
-                "data" => [],
-                "error" => "kanboard getTask api is not working"
+                'status' => 1,
+                'data' => [],
+                'error' => 'kanboard getTask api is not working'
             ];
         }
     }
 
-    public function add_task_comment_student(StoreTaskCommentStudentRequest $request,$taskId)
-    {
+    public function add_task_comment_student(
+        StoreTaskCommentStudentRequest $request,
+        $taskId
+    ) {
         try {
             $response = $this->getTask($taskId)->json('result');
             // project
-            if($response['project_id']){
-                $project = Project::where('kan_project_id', $response['project_id'])->first();
-                if($project){
-                    $update = $this->storeCommentStudent($request, $project, $taskId);
-                    if($update){
+            if ($response['project_id']) {
+                $project = Project::where(
+                    'kan_project_id',
+                    $response['project_id']
+                )->first();
+                if ($project) {
+                    $update = $this->storeCommentStudent(
+                        $request,
+                        $project,
+                        $taskId
+                    );
+                    if ($update) {
                         return [
                             'status' => 'success',
                             'message' => 'commenting successful'
                         ];
-                    } else{
-                        return response([
-                            'status' => 'error',
-                            'message' => 'Commenting unsuccessful! Please try again',
-                        ], 422);
+                    } else {
+                        return response(
+                            [
+                                'status' => 'error',
+                                'message' =>
+                                    'Commenting unsuccessful! Please try again'
+                            ],
+                            422
+                        );
                     }
                 }
             }
         } catch (RequestException $e) {
-            return response([
-                "status" => "error",
-                "message" => "kanboard getTask api is not working"
-            ], 422);
+            return response(
+                [
+                    'status' => 'error',
+                    'message' => 'kanboard getTask api is not working'
+                ],
+                422
+            );
         }
     }
 
@@ -348,8 +381,8 @@ class TaskController extends Controller
             ->where('course_id', $course->id)
             ->get();
         $result = [];
-        if(count($projects)){
-            foreach($projects as $value){
+        if (count($projects)) {
+            foreach ($projects as $value) {
                 array_push($result, [
                     'id' => $value->id,
                     'name' => $value->name
