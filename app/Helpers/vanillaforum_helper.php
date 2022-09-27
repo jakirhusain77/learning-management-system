@@ -97,31 +97,33 @@ if (!function_exists('vanilla_authenticate')) {
                 $forumToken
             );
 
-            if ($createUser['userID']) {
-                $student_model = Student::find($student->id);
-                $student_model->forum_id = $createUser['userID'];
-                $student_model->save();
-
-                if ($student_model->forum_id == $createUser['userID']) {
-                    $getToken = app(ForumController::class)->accessToken(
-                        $studentEmail,
-                        $passIs
-                    );
-                    if ($getToken) {
-                        $studentModel = Student::find($student->id);
-                        $studentModel->forum_access_token =
-                            $getToken['access_token'];
-                        $studentModel->forum_token_time = date('Y-m-d H:i:s');
-                        $studentModel->save();
-
-                        if (
-                            $studentModel->forum_access_token ==
-                            $getToken['access_token']
-                        ) {
-                            return $getToken['access_token'];
+            if($createUser['code'] != 403){
+                if ($createUser['userID']) {
+                    $student_model = Student::find($student->id);
+                    $student_model->forum_id = $createUser['userID'];
+                    $student_model->save();
+    
+                    if ($student_model->forum_id == $createUser['userID']) {
+                        $getToken = app(ForumController::class)->accessToken(
+                            $studentEmail,
+                            $passIs
+                        );
+                        if ($getToken) {
+                            $studentModel = Student::find($student->id);
+                            $studentModel->forum_access_token =
+                                $getToken['access_token'];
+                            $studentModel->forum_token_time = date('Y-m-d H:i:s');
+                            $studentModel->save();
+    
+                            if (
+                                $studentModel->forum_access_token ==
+                                $getToken['access_token']
+                            ) {
+                                return $getToken['access_token'];
+                            }
+    
+                            return false;
                         }
-
-                        return false;
                     }
                 }
             }
