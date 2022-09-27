@@ -129,11 +129,19 @@ class StudentClassesController extends Controller
                 return Carbon::make($item['class_start'])?->format('Y-m-d') === $dateForClassChecking;
             })->count() > 0;
 
-        dd($data);
+
+        $tempDate = Carbon::make($item['class_start']);
         return response()->json([
             'status' => 'success',
             'data' => $data->map(function ($item, $key) use ($dateHasClasses, $data, $dateForClassChecking) {
                 $classStartDate = Carbon::make($item->class_start);
+
+                if( $tempDate->eq($item->class_start) ) {
+                    contiue;
+                } else {
+                    $tempDate = $classStartDate;
+                }
+
                 return [
                     'date' => $classStartDate?->format('d-m-Y'),
                     'expand' => $this->checkClassExpandability($dateHasClasses, (int)$key, $classStartDate?->format('Y-m-d'), $dateForClassChecking),
