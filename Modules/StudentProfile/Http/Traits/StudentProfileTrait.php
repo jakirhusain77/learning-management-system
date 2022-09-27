@@ -392,7 +392,7 @@ trait StudentProfileTrait
 
             $filename =
                 time() .
-                $file->getClientOriginalName() .
+                uniqid() .
                 $student?->id .
                 '.' .
                 $file->getClientOriginalExtension();
