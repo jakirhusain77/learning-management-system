@@ -3511,6 +3511,12 @@ components:
             classStart:
                   type: string
                   example: 2022-02-01 10:15
+            classOver:
+              type: string
+              example: Y  
+              enum:
+                - Y
+                - N
             topic:
               type: array
               items:
