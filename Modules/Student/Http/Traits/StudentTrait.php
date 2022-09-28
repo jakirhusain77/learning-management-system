@@ -1186,7 +1186,7 @@ trait StudentTrait
                 'token' => $student->createToken($student->full_name)
                     ->plainTextToken,
                 'addressRequired' => is_null($student->address) ? 'Y' : 'N',
-                'lms' => $student?->lms_id ?? 'N',
+                'lms' => $student?->lms_id ? 'Y' : 'N',
                 'enrollmentDataRequired' => !is_null($student->date_of_birth)
                     ? 'N'
                     : 'Y',
