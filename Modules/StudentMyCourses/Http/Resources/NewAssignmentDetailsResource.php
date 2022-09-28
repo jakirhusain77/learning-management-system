@@ -51,9 +51,11 @@ class NewAssignmentDetailsResource extends JsonResource
             'resubmit' => $this->getReSubmit($this->id, $this->submit_counter),
             'plag' => $this->getPlag($this->results),
             'resultScore' => $this->getResultScore($this->results),
-            'assignmentCsatRequired' => $this->getCsatRequired(
-                $this->enrollment
+            'assignmentCsatRequired' => is_null(
+                $this->assignment_csat_form?->rating
             )
+                ? 'Y'
+                : 'N'
         ];
     }
 
@@ -218,10 +220,11 @@ class NewAssignmentDetailsResource extends JsonResource
             'enrollment_id',
             $enrollment->id
         )->first();
+
         if ($response) {
             return 'N';
-        } else {
-            return 'Y';
         }
+
+        return 'Y';
     }
 }

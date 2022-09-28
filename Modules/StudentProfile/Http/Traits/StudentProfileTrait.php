@@ -400,7 +400,7 @@ trait StudentProfileTrait
             $file->storeAs('uploads/students/profile/pic', $filename, 's3');
 
             $student->image = Storage::disk('s3')->url(
-                "uploads/students/profile/profile_pic/{$filename}"
+                "uploads/students/profile/pic/{$filename}"
             );
         }
 
