@@ -520,7 +520,7 @@ trait StudentMyCoursesTrait
     {
         $request->validate([
             'rating' => ['required'],
-            'comment' => ['required']
+            'comment' => ['nullable', 'string']
         ]);
         $topic_doc_details = TopicDocDetail::where('id', $note_id)->first();
         if (!$topic_doc_details) {
@@ -551,10 +551,10 @@ trait StudentMyCoursesTrait
         }
 
         $savm = new StudentAssignmentVideoMapping();
-        $savm->student_id = auth()->user('student')->id;
+        $savm->student_id = auth('student')->user()->id;
         $savm->topic_doc_details_id = $topic_doc_details->id;
         $savm->assignment_id = $assignment->id;
-        $savm->comment = $request->comment;
+        $savm->comment = $request->comment ?? null;
         $savm->rating = $request->rating;
         $savm->save();
 

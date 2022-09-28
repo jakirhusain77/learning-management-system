@@ -128,8 +128,8 @@ class StudentAuthController extends Controller
                     'iss' => 'LMS Law Sikho',
                     'iat' => $issuedAt,
                     'exp' => $expire,
-                    'first_name' => auth('student')->user()->first_name,
-                    'last_name' => auth('student')->user()->last_name,
+                    'first_name' => auth('student')->user()?->full_name,
+                    'last_name' => auth('student')->user()?->full_name,
                     'email' => auth('student')->user()->email
                 ],
                 env('LMS_SECRET'),
