@@ -392,13 +392,13 @@ trait StudentProfileTrait
 
             $filename =
                 time() .
-                uniqid() .
+                uniqid('pic', true) .
                 $student?->id .
                 '.' .
                 $file->getClientOriginalExtension();
 
-            //$fileContents = file_get_contents($file->getRealPath());
-            //Storage::disk('s3')->put("uploads/students/profile/profile_pic/{$filename}", $fileContents, 'public');
+            $file->storeAs('uploads/students/profile/pic', $filename, 's3');
+
             $student->image = Storage::disk('s3')->url(
                 "uploads/students/profile/profile_pic/{$filename}"
             );

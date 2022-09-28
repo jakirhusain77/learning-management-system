@@ -1,5 +1,6 @@
 <?php
 
+use Modules\Student\Http\Controllers\StudentController;
 use Modules\StudentAuth\Http\Controllers\NewPasswordController;
 use Modules\StudentAuth\Http\Controllers\PasswordResetController;
 use Modules\StudentAuth\Http\Controllers\StudentAuthController;
@@ -43,6 +44,11 @@ Route::middleware(['json.response'])
                 PasswordResetController::class,
                 'createPassword'
             ])->name('student.forget-password.create-password');
+
+            Route::post('sso-validation', [
+                StudentController::class,
+                'sso_validation'
+            ])->name('students.login-from-admin.sso-validation');
         });
         Route::middleware(['auth:student'])->group(function () {
             Route::get('/lms', [StudentAuthController::class, 'lms'])->name(
