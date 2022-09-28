@@ -31,6 +31,7 @@ class CreateStudentsTable extends Migration
             $table->string('password');
             $table->tinyInteger('status');
             $table->integer('kanboard_id')->nullable();
+            $table->unsignedBigInteger('lms_id')->nullable();
             $table->unsignedBigInteger('forum_id')->nullable();
             $table->string('forum_pass')->nullable();
             $table->string('forum_access_token')->nullable();
