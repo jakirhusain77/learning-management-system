@@ -51,9 +51,11 @@ class NewAssignmentDetailsResource extends JsonResource
             'resubmit' => $this->getReSubmit($this->id, $this->submit_counter),
             'plag' => $this->getPlag($this->results),
             'resultScore' => $this->getResultScore($this->results),
-            'assignmentCsatRequired' => $this->getCsatRequired(
-                $this->enrollment
+            'assignmentCsatRequired' => is_null(
+                $this->assignment_csat_form?->rating
             )
+                ? 'Y'
+                : 'N'
         ];
     }
 
@@ -112,11 +114,14 @@ class NewAssignmentDetailsResource extends JsonResource
             $data[$key]['note'] = $val['note'];
 
             $video_data = StudentAssignmentVideoMapping::query()
-                ->where('topic_doc_details_id', $val['id'])
-                ->where('assignment_id', $student_assignment_id)
-                ->where('student_id', $student_id)
+                ->where(
+                    fn($query) => $query
+                        ->where('topic_doc_details_id', $val['id'])
+                        ->where('assignment_id', $student_assignment_id)
+                        ->where('student_id', $student_id)
+                )
                 ->first();
-            if ($video_data) {
+            if (!is_null($video_data)) {
                 $data[$key]['rating'] = [
                     'rating' => $video_data['rating'],
                     'comment' => $video_data['comment']
@@ -125,18 +130,8 @@ class NewAssignmentDetailsResource extends JsonResource
                 $data[$key]['rating'] = null;
             }
         }
+        
         return $data;
-        $data = [
-            'id' => 1,
-            'title' => 1,
-            'link' => 1,
-            'note' => 1,
-            'rating' => [
-                'rating' => 4,
-                'comment' => 'good'
-            ]
-        ];
-        return [$data];
     }
 
     private function getTag($tags)
@@ -218,10 +213,11 @@ class NewAssignmentDetailsResource extends JsonResource
             'enrollment_id',
             $enrollment->id
         )->first();
+
         if ($response) {
             return 'N';
-        } else {
-            return 'Y';
         }
+
+        return 'Y';
     }
 }

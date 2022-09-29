@@ -485,7 +485,7 @@ trait ForumTrait
             $response = $this->request(
                 '/discussions/bookmarked',
                 'get',
-                auth()->user()->forum_access_token
+                auth('student')->user()->forum_access_token
             )->json();
         } catch (RequestException $e) {
             return $e->getMessage();
@@ -494,7 +494,7 @@ trait ForumTrait
         foreach ($response as $key => $val) {
             $catName = $this->getCategory(
                 $val['categoryID'],
-                auth()->user()->forum_access_token
+                auth('student')->user()->forum_access_token
             );
             $response[$key]['catName'] = $catName['name'];
         }

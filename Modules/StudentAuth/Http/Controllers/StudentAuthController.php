@@ -4,9 +4,9 @@ namespace Modules\StudentAuth\Http\Controllers;
 
 use Exception;
 use Firebase\JWT\JWT;
-use Hash;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 use Modules\Auth\Http\Controllers\AuthController;
@@ -57,7 +57,7 @@ class StudentAuthController extends Controller
 
         if (
             !$student ||
-            !\Illuminate\Support\Facades\Hash::check(
+            !Hash::check(
                 app(AuthController::class)->decrypt(
                     $request->input('password'),
                     env('APP_PASS_PHRASE')
@@ -69,7 +69,7 @@ class StudentAuthController extends Controller
                 'password' => ['Password is incorrect.']
             ]);
         }
-        
+
         vanillaForumAuthentication(
             $student,
             app(AuthController::class)->decrypt(
@@ -85,11 +85,12 @@ class StudentAuthController extends Controller
                 'token' => $student->createToken($student->full_name)
                     ->plainTextToken,
                 'addressRequired' => is_null($student->address) ? 'Y' : 'N',
-                'lms' => 'N',
+                'lms' => $student?->lms_id ? 'Y' : 'N',
                 'enrollmentDataRequired' => !is_null($student->date_of_birth)
                     ? 'N'
                     : 'Y',
                 'profileImage' =>
+                    $student?->image ??
                     'https://images.unsplash.com/photo-1534528741775-53994a69daeb?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxzZWFyY2h8MTl8fHByb2ZpbGV8ZW58MHx8MHx8&auto=format&fit=crop&w=500&q=60',
                 'userInfo' => [
                     'name' => $student->full_name,
@@ -127,8 +128,8 @@ class StudentAuthController extends Controller
                     'iss' => 'LMS Law Sikho',
                     'iat' => $issuedAt,
                     'exp' => $expire,
-                    'first_name' => auth('student')->user()->first_name,
-                    'last_name' => auth('student')->user()->last_name,
+                    'first_name' => auth('student')->user()?->full_name,
+                    'last_name' => auth('student')->user()?->full_name,
                     'email' => auth('student')->user()->email
                 ],
                 env('LMS_SECRET'),
