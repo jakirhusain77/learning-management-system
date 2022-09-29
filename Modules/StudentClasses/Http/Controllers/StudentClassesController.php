@@ -49,7 +49,8 @@ class StudentClassesController extends Controller
                     'status',
                     Classes::ONN
                 )
-            )->whereBetween('class_start', [$startDate, $endDate])
+            )
+            ->whereBetween('class_start', [$startDate, $endDate])
             ->orderBy('class_start')
             ->when(
                 !is_null(request('courseId')),
@@ -179,10 +180,10 @@ class StudentClassesController extends Controller
                         ];
                     })->values()->all()
                 ];
-            }),
+            })->unique('date'),
             'meta' => [
                 'total' => $query->toBase()->getCountForPagination(),
-                'current' => (int) (request('page') ?? 1),
+                'current' => (int)(request('page') ?? 1),
                 'perPage' => $rows
             ]
         ]);
