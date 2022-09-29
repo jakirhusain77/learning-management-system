@@ -5,7 +5,6 @@ namespace Modules\LawSikho\Http\Requests;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules;
-use Modules\Student\Entities\Student;
 
 class StoreStudentRequest extends FormRequest
 {
@@ -17,18 +16,11 @@ class StoreStudentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            // 'full_name' => ['required', 'string', 'max:255'],
-            'email' => ['required', 'email'],
-            // 'email' => ['required', 'email', 'unique:students,email'],
-            // 'phone' => ['required', 'string'],
+            'email' => ['required', 'email', 'unique:students,email'],
             'password' => ['nullable', 'confirmed', Rules\Password::defaults()],
-            // 'status' => [
-            //     'required',
-            //     'integer',
-            //     Rule::in([Student::PENDING, Student::ACTIVE, Student::DISABLED])
-            // ],
             'kanboard_id' => ['nullable', 'integer'],
             'forum_id' => ['nullable', 'integer'],
+            'lms_id' => ['nullable', 'integer'],
             'forum_pass' => ['nullable', 'string'],
             'forum_access_token' => ['nullable', 'string'],
             'forum_token_time' => ['nullable', 'string'],

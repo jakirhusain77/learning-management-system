@@ -72,6 +72,7 @@ trait StudentTrait
                 'kanboard_id' => $request->kanboard_id ?? null,
                 'forum_id' => $request->forum_id ?? null,
                 'forum_pass' => $request->forum_pass ?? null,
+                'lms_id' => $request->lms_id ?? null,
                 'forum_access_token' => $request->forum_access_token ?? null,
                 'forum_token_time' => $request->forum_token_time ?? null,
                 'created_by' => $request->created_by
