@@ -939,7 +939,7 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/AttachmentErrorResponse' 
-  '/assignment/rate-note/{nootId}':
+  '/assignment/{assignmentId}/rate-note/{nootId}':
     post:
       tags:
         - Enrollments
@@ -955,6 +955,11 @@ paths:
           required: true
           schema:
             type: integer  
+        - name: assignmentId
+          in: path
+          required: true
+          schema:
+            type: integer      
       requestBody:
         required: true
         content:
@@ -3639,6 +3644,12 @@ components:
         duration:
               type: string
               example: 30
+        classOver:
+              type: string
+              example: Y  
+              enum:
+                - Y
+                - N      
         classLink:
               type: string
               example: https://us04web.zoom.us/j/3705032656?pwd=YTV
@@ -3648,7 +3659,7 @@ components:
               enum:
               - Y
               - N
-              - NA
+              - P
         course_batch:
           type: array
           items:
