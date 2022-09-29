@@ -49,16 +49,17 @@ trait StudentMyCoursesTrait
     private AssignmentCSATFormReasonsMappingRepositoryInterface $assignmentCSATFormReasonsMappingRepo;
 
     public function __construct(
-        ResultRepositoryInterface $resultRepo,
-        ResultExerciseScoreRepositoryInterface $resultExerciseRepo,
-        StudentAssignmentRepositoryInterface $studentAssignmentRepo,
-        EnrollmentRepositoryInterface $enrollmentRepo,
-        StudentMyCoursesRepositoryInterface $studentMyCoursesRepo,
-        AssignmentCSATFormRepositoryInterface $assignmentCSATFormRepo,
-        AssignmentCSATFormReasonsRepositoryInterface $assignmentCSATFormReasonsRepo,
+        ResultRepositoryInterface                           $resultRepo,
+        ResultExerciseScoreRepositoryInterface              $resultExerciseRepo,
+        StudentAssignmentRepositoryInterface                $studentAssignmentRepo,
+        EnrollmentRepositoryInterface                       $enrollmentRepo,
+        StudentMyCoursesRepositoryInterface                 $studentMyCoursesRepo,
+        AssignmentCSATFormRepositoryInterface               $assignmentCSATFormRepo,
+        AssignmentCSATFormReasonsRepositoryInterface        $assignmentCSATFormReasonsRepo,
         AssignmentCSATFormReasonsMappingRepositoryInterface $assignmentCSATFormReasonsMappingRepo,
-        PackageRepositoryInterface $packageRepo
-    ) {
+        PackageRepositoryInterface                          $packageRepo
+    )
+    {
         $this->enrollmentRepo = $enrollmentRepo;
         $this->resultRepo = $resultRepo;
         $this->studentMyCoursesRepo = $studentMyCoursesRepo;
@@ -261,7 +262,7 @@ trait StudentMyCoursesTrait
                 'total' => $this->studentMyCoursesRepo->getStandAloneEnrollmentsCount(
                     auth()->user()->id
                 ),
-                'current' => (int) (request('page') ?? 1),
+                'current' => (int)(request('page') ?? 1),
                 'perPage' => $total_result_per_page
             ]
         ];
@@ -278,25 +279,17 @@ trait StudentMyCoursesTrait
 
     public function exerciseCalculation($enrollment_id)
     {
-        $data[
-            'total_writing_assignment'
-        ] = $this->studentMyCoursesRepo->getTotalWrittenExercise(
+        $data['total_writing_assignment'] = $this->studentMyCoursesRepo->getTotalWrittenExercise(
             $enrollment_id
         );
-        $data[
-            'total_submitted_writing_assignment'
-        ] = $this->studentMyCoursesRepo->getSubmittedWrittenExercise(
+        $data['total_submitted_writing_assignment'] = $this->studentMyCoursesRepo->getSubmittedWrittenExercise(
             $enrollment_id
         );
 
-        $data[
-            'total_weekly_assignment'
-        ] = $this->studentMyCoursesRepo->getTotalSubjectiveExercise(
+        $data['total_weekly_assignment'] = $this->studentMyCoursesRepo->getTotalSubjectiveExercise(
             $enrollment_id
         );
-        $data[
-            'total_submitted_weekly_assignment'
-        ] = $this->studentMyCoursesRepo->getSubmittedSubjectiveExercise(
+        $data['total_submitted_weekly_assignment'] = $this->studentMyCoursesRepo->getSubmittedSubjectiveExercise(
             $enrollment_id
         );
         /*********************************************************/
@@ -416,9 +409,7 @@ trait StudentMyCoursesTrait
                 ->where('status', Assignment::STATUS_ACTIVE)
                 ->count();
         } else {
-            $data['totalAssignment'] = $data['totalWriAssignment'] = $data[
-                'totalSubAssignment'
-            ] = 0;
+            $data['totalAssignment'] = $data['totalWriAssignment'] = $data['totalSubAssignment'] = 0;
         }
 
         return $data;
@@ -448,7 +439,8 @@ trait StudentMyCoursesTrait
 
     public function get_assignments_related_to_enrollment(
         Enrollment $enrollment
-    ) {
+    )
+    {
         if ($enrollment->student_id !== auth('student')->user()->id) {
             return response()->json(
                 [
@@ -482,81 +474,54 @@ trait StudentMyCoursesTrait
             )
         );
 
-        if (count($data) > 0) {
-            $res = [
-                'status' => 'success',
-                'data' => $data,
-                'meta' => [
-                    'total' => $this->studentMyCoursesRepo->get_assignment_related_to_enrollment_count(
-                        $enrollment->id
-                    ),
-                    'current' => (int) (request('page') ?? 1),
-                    'perPage' => $total_result_per_page,
-                    'course' => $enrollment->course?->course_name,
-                    'batch' => $enrollment->batch?->batch_date
-                ]
-            ];
-        }
-
-        if (count($data) <= 0) {
-            $res = [
-                'status' => 'error',
-                'data' => [],
-                'meta' => [
-                    'total' => $this->studentMyCoursesRepo->get_assignment_related_to_enrollment_count(
-                        $enrollment->id
-                    ),
-                    'current' => (int) (request('page') ?? 1),
-                    'perPage' => $total_result_per_page,
-                    'course' => $enrollment->course?->course_name,
-                    'batch' => $enrollment->batch?->batch_date
-                ]
-            ];
-        }
-        return $res;
+        return response()->json([
+            'status' => 'success',
+            'data' => $data,
+            'meta' => [
+                'total' => $this->studentMyCoursesRepo->get_assignment_related_to_enrollment_count(
+                    $enrollment->id
+                ),
+                'current' => (int)(request('page') ?? 1),
+                'perPage' => $total_result_per_page,
+                'course' => $enrollment->course?->course_name,
+                'batch' => $enrollment->batch?->batch_date
+            ]
+        ]);
     }
 
-    public function rate_note(Request $request, $note_id)
+    public function rate_note(
+        Request           $request,
+        StudentAssignment $studentAssignment,
+        TopicDocDetail    $topicDocDetail
+    )
     {
         $request->validate([
-            'rating' => ['required'],
+            'rating' => ['required', 'integer'],
             'comment' => ['nullable', 'string']
         ]);
-        $topic_doc_details = TopicDocDetail::where('id', $note_id)->first();
-        if (!$topic_doc_details) {
-            return response(
+
+        $student = auth('student')->user();
+
+        if ($studentAssignment->enrollment->student_id !== $student?->id) {
+            return response()->json(
                 [
                     'status' => 'error',
-                    'message' => 'Note rate unsuccessful! Please try again'
+                    'message' => 'Note rate unsuccessful! Please try again',
+                    'data' => null
                 ],
                 422
             );
         }
 
-        $assignment = StudentAssignment::query()
-            ->whereRelation(
-                'assignment',
-                'topic_id',
-                $topic_doc_details->topic_id
-            )
-            ->first();
-        if (!$assignment) {
-            return response(
-                [
-                    'status' => 'error',
-                    'message' => 'Note rate unsuccessful! Please try again'
-                ],
-                422
-            );
-        }
-
-        $savm = new StudentAssignmentVideoMapping();
-        $savm->student_id = auth('student')->user()->id;
-        $savm->topic_doc_details_id = $topic_doc_details->id;
-        $savm->assignment_id = $assignment->id;
-        $savm->comment = $request->comment ?? null;
-        $savm->rating = $request->rating;
-        $savm->save();
+        StudentAssignmentVideoMapping::query()->create([
+            'student_id' => $student?->id,
+            'topic_doc_details_id' => $topicDocDetail->id,
+            'assignment_id' => $studentAssignment->id,
+            'comment' => $request->has('comment')
+                ? $request->input('comment')
+                : null,
+            'rating' => $request->input('rating')
+        ]);
 
         return [
             'status' => 'success',
@@ -574,8 +539,8 @@ trait StudentMyCoursesTrait
             $parent_id == 1 || $parent_id == 2
                 ? 1
                 : ($parent_id == 4 || $parent_id == 5
-                    ? 14
-                    : 8);
+                ? 14
+                : 8);
 
         $res['data'] = AssignmentCSATFormReasons::query()
             ->select('id', 'question as resp')
@@ -600,8 +565,8 @@ trait StudentMyCoursesTrait
             $parent_id == 1 || $parent_id == 2
                 ? 1
                 : ($parent_id == 4 || $parent_id == 5
-                    ? 17
-                    : 12);
+                ? 17
+                : 12);
 
         $res['data'] = EvaluatorCSATFormReason::query()
             ->select('id', 'question as resp')
@@ -737,9 +702,10 @@ trait StudentMyCoursesTrait
     }
 
     public function submitAssignment(
-        Request $request,
+        Request           $request,
         StudentAssignment $studentAssignment
-    ) {
+    )
+    {
         $pragData = $studentAssignment
             ->results()
             ->latest()
@@ -749,7 +715,7 @@ trait StudentMyCoursesTrait
         }
         if (
             $studentAssignment->status ===
-                StudentAssignment::STATUS_SUBMITTED &&
+            StudentAssignment::STATUS_SUBMITTED &&
             $pragData['plagiarism_result'] < 40
         ) {
             return [
@@ -791,13 +757,13 @@ trait StudentMyCoursesTrait
                 $csat = $this->assignmentCSATFormRepo->create([
                     'student_id' => auth()->user()->id, //needs to be dynamic
                     'enrollment_id' =>
-                        $studentAssignment->enrollment_id ?? null,
+                            $studentAssignment->enrollment_id ?? null,
                     'assignment_id' => $studentAssignment->id,
                     'package_id' =>
-                        $studentAssignment->enrollment->package_id ?? null,
+                            $studentAssignment->enrollment->package_id ?? null,
                     'course_id' => $studentAssignment->enrollment->course_id,
                     'batch_id' =>
-                        $studentAssignment->enrollment->batch_id ?? null,
+                            $studentAssignment->enrollment->batch_id ?? null,
                     'rating' => $request->rating,
                     'comment' => $request->desc ?? null
                 ]);
@@ -898,9 +864,7 @@ trait StudentMyCoursesTrait
                             'latest' => Result::ACTIVE,
                             // 'status' => Result::ACTIVE,
                             'evaluator_id' =>
-                                $studentAssignment->enrollment->course[
-                                    'default_evaluator_id'
-                                ], //02-04-2020
+                                $studentAssignment->enrollment->course['default_evaluator_id'], //02-04-2020
                             'bootcamp_id' =>
                                 $studentAssignment->enrollment['bootcamp_id']
                         ];
@@ -950,9 +914,7 @@ trait StudentMyCoursesTrait
                         'status' => Result::ACTIVE,
                         'latest' => Result::ACTIVE,
                         'evaluator_id' =>
-                            $studentAssignment->enrollment->course[
-                                'default_evaluator_id'
-                            ], //02-04-2020
+                            $studentAssignment->enrollment->course['default_evaluator_id'], //02-04-2020
                         'bootcamp_id' =>
                             $studentAssignment->enrollment['bootcamp_id']
                     ];
@@ -1062,9 +1024,10 @@ trait StudentMyCoursesTrait
     }
 
     public function assignmentSubmit(
-        Request $request,
+        Request           $request,
         StudentAssignment $studentAssignment
-    ) {
+    )
+    {
         $request->validate([
             'attachment' => [
                 'required',
@@ -1081,7 +1044,7 @@ trait StudentMyCoursesTrait
         }
         if (
             $studentAssignment->status ===
-                StudentAssignment::STATUS_SUBMITTED &&
+            StudentAssignment::STATUS_SUBMITTED &&
             $pragData['plagiarism_result'] < 40
         ) {
             return response(
@@ -1228,9 +1191,7 @@ trait StudentMyCoursesTrait
                             'latest' => Result::ACTIVE,
                             // 'status' => Result::ACTIVE,
                             'evaluator_id' =>
-                                $studentAssignment->enrollment->course[
-                                    'default_evaluator_id'
-                                ], //02-04-2020
+                                $studentAssignment->enrollment->course['default_evaluator_id'], //02-04-2020
                             'bootcamp_id' =>
                                 $studentAssignment->enrollment['bootcamp_id']
                         ];
@@ -1280,9 +1241,7 @@ trait StudentMyCoursesTrait
                         'status' => Result::ACTIVE,
                         'latest' => Result::ACTIVE,
                         'evaluator_id' =>
-                            $studentAssignment->enrollment->course[
-                                'default_evaluator_id'
-                            ], //02-04-2020
+                            $studentAssignment->enrollment->course['default_evaluator_id'], //02-04-2020
                         'bootcamp_id' =>
                             $studentAssignment->enrollment['bootcamp_id']
                     ];

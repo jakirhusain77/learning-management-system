@@ -3,11 +3,7 @@
 namespace Modules\StudentMyCourses\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
-use Carbon\Carbon;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\Validator;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Class\Entities\Classes;
 use Modules\Class\Entities\ClassOccurranceDate;
@@ -238,23 +234,30 @@ class StudentMyCoursesRepository extends BaseRepository implements
         $count = 15
     ): mixed
     {
-        $status = request('status') ?? null;
-        if ($status != null) {
-            if (in_array("submitted", $status) && in_array("pending", $status)) {
-                $status = [3, 1];
-            }
-            if (in_array("pending", $status)) {
-                $status = [1];
-            }
-            if (in_array("submitted", $status)) {
-                $status = [3];
-            }
-        }
+//        $status = request('status') ?? null;
+//        if ($status != null) {
+//            if (in_array("submitted", $status) && in_array("pending", $status)) {
+//                $status = [3, 1];
+//            }
+//            if (in_array("pending", $status)) {
+//                $status = [1];
+//            }
+//            if (in_array("submitted", $status)) {
+//                $status = [3];
+//            }
+//        }
         return $this->studentAssignmentModel::query()
-            ->when(
-                !is_null($status),
-                fn(Builder $builder) => $builder->whereIn('status', $status)
+//            ->when(
+//                !is_null($status),
+//                fn(Builder $builder) => $builder->whereIn('status', $status)
+//            )
+            ->where(
+                'enrollment_id',
+                $enrollment_id
             )
+            ->where('submit_counter', '<=', StudentAssignment::RESUBMIT_COUNTER)
+            ->where('created_at', '<=', date('Y-m-d H:i:s'))
+            ->where('status', "!=", StudentAssignment::STATUS_DEACTIVE)
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(
@@ -291,27 +294,6 @@ class StudentMyCoursesRepository extends BaseRepository implements
                     }
                 )
             )
-            ->whereRelation(
-                'enrollment',
-                fn(Builder $builder) => $builder->where(
-                    'id',
-                    $enrollment_id
-                )
-            )
-            ->whereRelation(
-                'enrollment',
-                fn(Builder $builder) => $builder->where('status', Enrollment::ACTIVE)
-            )
-            ->whereRelation(
-                'enrollment',
-                fn(Builder $builder) => $builder->where(
-                    'student_id',
-                    auth('student')->user()->id
-                )
-            )
-            ->where('submit_counter', '<=', StudentAssignment::RESUBMIT_COUNTER)
-            ->where('created_at', '<=', date('Y-m-d H:i:s'))
-            ->where('status', "!=", StudentAssignment::STATUS_DEACTIVE)
             ->orderBy('submission_last_date', 'ASC')
             ->offset($offset)
             ->limit($limit)->with($relations)

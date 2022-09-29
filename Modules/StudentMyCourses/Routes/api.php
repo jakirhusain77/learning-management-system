@@ -94,16 +94,16 @@ Route::middleware(['auth:student', 'json.response'])
             StudentMyCoursesController::class,
             'get_all_enrollments'
         ]);
-        Route::post(
-            'enrollments/submit-assignment/{studentAssignment}',
-            [StudentMyCoursesController::class, 'assignmentSubmit']
-        )->name('submit-assignment');
+        Route::post('enrollments/submit-assignment/{studentAssignment}', [
+            StudentMyCoursesController::class,
+            'assignmentSubmit'
+        ])->name('submit-assignment');
         Route::get('/enrollments/{enrollment}/assignments', [
             StudentMyCoursesController::class,
             'get_assignments_related_to_enrollment'
         ])->name('enrollments.assignments.enrollment');
-        Route::post('assignment/rate-note/{note}', [
-            StudentMyCoursesController::class,
-            'rate_note'
-        ])->name('assignment.rate-note');
+        Route::post(
+            'assignment/{student_assignment}/rate-note/{topicDocDetail}',
+            [StudentMyCoursesController::class, 'rate_note']
+        )->name('assignment.rate-note');
     });
