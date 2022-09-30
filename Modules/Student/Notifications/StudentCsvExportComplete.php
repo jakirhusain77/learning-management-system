@@ -16,7 +16,7 @@ class StudentCsvExportComplete extends Notification
      *
      * @return void
      */
-    public function __construct(protected $fileUrl)
+    public function __construct(protected array $data)
     {
         //
     }
@@ -41,9 +41,10 @@ class StudentCsvExportComplete extends Notification
     public function toMail($notifiable)
     {
         return (new MailMessage())
-            ->subject('please check your student filter Csv file')
-            ->line('Please find file in the attachment')
-            ->action('download cvs file', $this->fileUrl);
+            ->subject('Student CSV Export complete')
+            ->view('emails.csv.export.csv_export_completed', [
+                'data' => $this->data
+            ]);
     }
 
     /**

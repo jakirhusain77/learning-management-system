@@ -14,12 +14,12 @@ class StudentCsvDownload implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-   /**
+    /**
      * Create a new job instance.
      *
      * @return void
      */
-    public function __construct(protected User $user, protected $fileUrl)
+    public function __construct(protected User $user, protected array $data)
     {
         //
     }
@@ -31,8 +31,6 @@ class StudentCsvDownload implements ShouldQueue
      */
     public function handle()
     {
-        $this->user->notify(
-            new StudentCsvExportComplete($this->fileUrl)
-        );
+        $this->user->notify(new StudentCsvExportComplete($this->data));
     }
 }

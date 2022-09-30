@@ -33,7 +33,7 @@ class StudentExport implements
      * @return Collection
      */
     public function collection(): Collection
-    {   
+    {
         $data = collect($this->data);
         return Student::query()
             ->when(
@@ -414,10 +414,7 @@ class StudentExport implements
             )
             ->with(['enrollments'])
             ->latest()
-            ->get(); 
-
-
-
+            ->get();
 
         // return $this->studentRepo->allWithSearchWithOutPagination(
         //     $this->data['data'] ?? []
@@ -446,7 +443,7 @@ class StudentExport implements
         $packageArr = [];
 
         $courses = $student->enrollments->map(
-            fn($enrollment) => $enrollment->course->course_name
+            fn($enrollment) => $enrollment?->course?->course_name
         );
         foreach ($courses as $val) {
             $courseArr[] = $val;
@@ -454,7 +451,7 @@ class StudentExport implements
         $Courses = implode(',', $courseArr);
 
         $packages = $student->enrollments->map(
-            fn($enrollment) => $enrollment->package?->name
+            fn($enrollment) => $enrollment?->package?->name
         );
         foreach ($packages as $val) {
             $packageArr[] = $val;

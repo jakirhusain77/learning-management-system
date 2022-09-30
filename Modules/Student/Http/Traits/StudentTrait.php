@@ -949,9 +949,18 @@ trait StudentTrait
             request()?->user()->id .
             '.csv';
 
+        $fileData = [
+            'user_name' => auth()->user()->full_name,
+            'csv_from_listing' => 'Student',
+            'file_name' => $filename,
+            'path' => Storage::disk('s3')->url(
+                "exports/tmp/students/{$filename}"
+            )
+        ];
+
         request()
             ?->user()
-            ?->notify(new StudentCsvExportStarted());
+            ?->notify(new StudentCsvExportStarted($fileData));
 
         $this->excel
             ->queue(
@@ -959,13 +968,8 @@ trait StudentTrait
                 "exports/tmp/students/{$filename}",
                 's3'
             )
-            ->chain([
-                new StudentCsvDownload(
-                    request()?->user(),
-                    Storage::disk('s3')->url("exports/tmp/students/{$filename}")
-                )
-            ]);
-        return apiResponse('', 'Student Csv file exporting started', 'success');
+            ->chain([new StudentCsvDownload(request()?->user(), $fileData)]);
+        return apiResponse('', 'Student Csv file exporting started');
     }
 
     /**
