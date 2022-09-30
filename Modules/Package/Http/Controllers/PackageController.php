@@ -8,10 +8,10 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Modules\Package\Http\Requests\Store;
 use Modules\Package\Http\Requests\Update;
-use Modules\Package\Http\Traits\PackageTrait;
 use Modules\Package\Http\Resources\PackageResource;
 use Modules\Package\Http\Resources\PackageShowResource;
 use Modules\Package\Http\Resources\SearchPackageResource;
+use Modules\Package\Http\Traits\PackageTrait;
 use Modules\Package\Repositories\Interfaces\PackageCourseMappingRepositoryInterface;
 use Modules\Package\Repositories\Interfaces\PackageRepositoryInterface;
 use Throwable;
@@ -44,9 +44,13 @@ class PackageController extends Controller
             $this->packageRepo->allWithSearch(
                 columns: ['*'],
                 relations: [
-                    'courses',
-                    'enrollments'
+                    'enrollments' => function ($query) {
+                        $query
+                            ->select(['id', 'package_id', 'student_id'])
+                            ->groupBy('student_id');
+                    }
                 ],
+                withCount: ['courses'],
                 count: $rows
             )
         )->additional([
@@ -167,7 +171,7 @@ class PackageController extends Controller
             $this->packageRepo->searchPackages()
         )->additional([
             'meta' => [
-                'total' => $this->packageRepo->searchPackagesCount(),
+                'total' => $this->packageRepo->searchPackagesCount()
             ]
         ]);
     }

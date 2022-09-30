@@ -514,14 +514,11 @@ class LiveDataMigrate extends Command
      */
     private function checkCourseCategoryStatus($status): int
     {
-        if ($status === 'A') {
-            return 1;
-        }
         if ($status === 'D') {
-            return 3;
+            return CourseCategory::DEACTIVE;
         }
 
-        return 2;
+        return CourseCategory::ACTIVE;
     }
 
     private function courseCategoryCriteriaMigrate(): void

@@ -11,13 +11,15 @@ interface PackageRepositoryInterface
     /**
      * @param array $columns
      * @param array $relations
+     * @param array $withCount
      * @param int $count
      * @return CursorPaginator
      */
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int $count = 15
+        array $withCount = [],
+        int   $count = 15
     ): CursorPaginator;
 
     /**
@@ -41,7 +43,7 @@ interface PackageRepositoryInterface
         array $columns = ['*'],
         array $relations = []
     ): int;
-    
+
     /**
      * @param int $id
      * @param array $columns
