@@ -29,7 +29,7 @@ class StudentCsvExportComplete extends Notification
      */
     public function via($notifiable)
     {
-        return ['mail'];
+        return ['database', 'mail'];
     }
 
     /**
@@ -41,9 +41,9 @@ class StudentCsvExportComplete extends Notification
     public function toMail($notifiable)
     {
         return (new MailMessage())
-            ->subject('Student Csv file')
-            ->line('Please find the attachment')
-            ->attach($this->fileUrl);
+            ->subject('please check your student filter Csv file')
+            ->line('Please find file in the attachment')
+            ->action('download cvs file', $this->fileUrl);
     }
 
     /**
