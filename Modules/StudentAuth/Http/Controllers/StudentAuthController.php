@@ -129,7 +129,7 @@ class StudentAuthController extends Controller
                     'iat' => $issuedAt,
                     'exp' => $expire,
                     'first_name' => auth('student')->user()?->full_name,
-                    'last_name' => auth('student')->user()?->full_name,
+                    'last_name' => '',
                     'email' => auth('student')->user()->email
                 ],
                 env('LMS_SECRET'),
