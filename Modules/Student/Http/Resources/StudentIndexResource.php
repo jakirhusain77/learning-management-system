@@ -6,7 +6,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use Modules\AssignmentTag\Http\Resources\TagResource;
-use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
 
 class StudentIndexResource extends JsonResource
 {
@@ -14,7 +13,7 @@ class StudentIndexResource extends JsonResource
      * @param Request $request
      * @return array
      */
-    public function toArray($request)
+    public function toArray($request): array
     {
         return [
             $this->merge(
@@ -28,8 +27,9 @@ class StudentIndexResource extends JsonResource
                 ])
             ),
             'last_login' => $this->getLastLogin($this->last_login),
-            // 'enrollment_form_filled' => $this->enrollment_form_filled($this->id),
-            'enrollment_form_filled' => $this->enrollment_form_filled($this->enrollment_form_filled_at),
+            'enrollment_form_filled' => $this->enrollment_form_filled(
+                $this->enrollment_form_filled_at
+            ),
             'courses' => $this->courses($this->enrollments),
             'bootcamp' => $this->bootcamp($this->enrollments),
             'packages' => EnrollmentsForStudentResource::collection(
@@ -40,23 +40,26 @@ class StudentIndexResource extends JsonResource
         ];
     }
 
-    private function getLastLogin($last_login){
-        if(!is_null($last_login)){
+    private function getLastLogin($last_login)
+    {
+        if (!is_null($last_login)) {
             return date('Y-m-d H:i:s', strtotime($last_login));
-        } else{
-            return NULL;
         }
+
+        return null;
     }
 
-    protected function enrollment_form_filled($enrollment_form_filled){
-        // $if_filled = EnrollmentQuestionAnswer::where('student_id', $student_id)->get();
-        // if(count($if_filled) > 0){
-        if(!is_null($enrollment_form_filled)){
-            $res = 'Y';
-        } else{
-            $res = 'N';
+    /**
+     * @param $enrollment_form_filled
+     * @return string
+     */
+    protected function enrollment_form_filled($enrollment_form_filled): string
+    {
+        if (!is_null($enrollment_form_filled)) {
+            return 'Y';
         }
-        return $res;
+
+        return 'N';
     }
 
     protected function courses($list)
@@ -65,29 +68,14 @@ class StudentIndexResource extends JsonResource
         $tree = collect([]);
         // First filter the enrollments where bootcamp is not null
         $enrollments
-        ->where('bootcamp_name',null)
-        ->where('package_id',null)
-        ->map(function ($enrollment) use ($tree) {
-            $tree->push([
-                'course_name' => $enrollment->course->course_name,
-                'course_batch' => $enrollment?->batch?->batch_date
-            ]);
-        });
-
-        return $tree->unique()->all();
-    }
-
-    protected function batch($list)
-    {
-        $enrollments = collect($list);
-        $tree = collect([]);
-        // First filter the enrollments where bootcamp is not null
-        $enrollments->map(function ($enrollment) use ($tree) {
-            $tree->push([
-                'id' => $enrollment?->batch?->id,
-                'batch_date' => $enrollment?->batch?->batch_date
-            ]);
-        });
+            ->where('bootcamp_name', null)
+            ->where('package_id', null)
+            ->map(function ($enrollment) use ($tree) {
+                $tree->push([
+                    'course_name' => $enrollment->course->course_name,
+                    'course_batch' => $enrollment?->batch?->batch_date
+                ]);
+            });
 
         return $tree->unique()->all();
     }
@@ -111,8 +99,8 @@ class StudentIndexResource extends JsonResource
                             [
                                 'course_name' =>
                                     $enrollment->course->course_name,
-                                'course_batch' => $enrollment?->batch
-                                    ?->batch_date
+                                'course_batch' =>
+                                    $enrollment?->batch?->batch_date
                             ]
                         ]
                     ]);
@@ -124,7 +112,8 @@ class StudentIndexResource extends JsonResource
                             $newArray->push([
                                 'course_name' =>
                                     $enrollment->course->course_name,
-                                'course_batch' => $enrollment?->batch?->batch_date
+                                'course_batch' =>
+                                    $enrollment?->batch?->batch_date
                             ]);
                             $newParentArray['courses'] = $newArray
                                 ->unique()
@@ -145,6 +134,24 @@ class StudentIndexResource extends JsonResource
     protected function customizeEnrollments($enrollments): array
     {
         $collection = collect($enrollments);
-        return $collection->whereNotNull('package_id')->unique('package_id')->all();
+        return $collection
+            ->whereNotNull('package_id')
+            ->unique('package_id')
+            ->all();
+    }
+
+    protected function batch($list)
+    {
+        $enrollments = collect($list);
+        $tree = collect([]);
+        // First filter the enrollments where bootcamp is not null
+        $enrollments->map(function ($enrollment) use ($tree) {
+            $tree->push([
+                'id' => $enrollment?->batch?->id,
+                'batch_date' => $enrollment?->batch?->batch_date
+            ]);
+        });
+
+        return $tree->unique()->all();
     }
 }

@@ -114,10 +114,8 @@ class StudentRepository extends BaseRepository implements
                         $builder->whereBetween('created_at', [
                             Carbon::make(
                                 request('enrollment_created_date_from')
-                            )?->subDay(),
-                            Carbon::make(
-                                request('enrollment_created_date_to')
-                            )?->addDay()
+                            ),
+                            Carbon::make(request('enrollment_created_date_to'))
                         ]);
                     }
                 )
@@ -138,10 +136,8 @@ class StudentRepository extends BaseRepository implements
                     [
                         Carbon::make(
                             request('enrollment_form_filled_date_from')
-                        )?->subDay(),
-                        Carbon::make(
-                            request('enrollment_form_filled_date_to')
-                        )?->addDay()
+                        ),
+                        Carbon::make(request('enrollment_form_filled_date_to'))
                     ]
                 )
             )
@@ -427,7 +423,8 @@ class StudentRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->where('status', 1)
             )
             ->when(
-                !is_null(request('enrollment_status')) && request('enrollment_status') == 1,
+                !is_null(request('enrollment_status')) &&
+                    request('enrollment_status') == 1,
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function ($query) {
@@ -521,8 +518,7 @@ class StudentRepository extends BaseRepository implements
             'enrollment_created_date_to' => [
                 'required',
                 'date',
-                'date_format:Y-m-d',
-                'after:enrollment_created_date_from'
+                'date_format:Y-m-d'
             ]
         ])->validate();
 
@@ -544,8 +540,7 @@ class StudentRepository extends BaseRepository implements
             'enrollment_form_filled_date_to' => [
                 'required',
                 'date',
-                'date_format:Y-m-d',
-                'after:enrollment_form_filled_date_from'
+                'date_format:Y-m-d'
             ]
         ])->validate();
 

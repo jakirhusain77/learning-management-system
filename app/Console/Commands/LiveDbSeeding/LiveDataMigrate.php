@@ -1125,7 +1125,6 @@ class LiveDataMigrate extends Command
             'address' => $student->student_address,
             'phone' => $student->student_mobile ?? 918121020023,
             'kanboard_id' => $student->kanboard_id,
-            'enrollment_form_filled_at' => $student->added_date,
             'password' => bcrypt($student->tmp_student_password),
             'forum_id' => $student->forum_id,
             'forum_access_token' => $student->forum_access_token,
@@ -1264,7 +1263,8 @@ class LiveDataMigrate extends Command
                     'city' => $answer->city,
                     'state' => $answer->state,
                     'country' => $answer->country,
-                    'linked_in_link' => $answer->linkedin_profile
+                    'linked_in_link' => $answer->linkedin_profile,
+                    'enrollment_form_filled_at' => $answer->added_date
                 ]);
 
                 $questionsAnswers = DB::connection('staging')
