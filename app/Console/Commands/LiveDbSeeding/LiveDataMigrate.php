@@ -1299,9 +1299,10 @@ class LiveDataMigrate extends Command
                         $data->question
                     );
 
-                    if (!$questionId) {
+                    if (is_null($questionId)) {
                         continue;
                     }
+                    
                     if (Str::substr($data->users_response, 0, 1) === '[') {
                         EnrollmentQuestionAnswer::query()->insert([
                             'user_type' => EnrollmentQuestionAnswer::TYPE_STUDENT,
@@ -1311,22 +1312,20 @@ class LiveDataMigrate extends Command
                             'created_at' => now(),
                             'updated_at' => now()
                         ]);
+                    } else if (Str::contains($data->users_response, '[')) {
+                        EnrollmentQuestionAnswer::query()->create([
+                            'user_type' => EnrollmentQuestionAnswer::TYPE_STUDENT,
+                            'student_id' => $answer->student_id,
+                            'question_id' => $questionId->id,
+                            'answer' => [Str::remove(']', Str::remove('[', $data->users_response))]
+                        ]);
                     } else {
-                        if (Str::contains($data->users_response, '[')) {
-                            EnrollmentQuestionAnswer::query()->create([
-                                'user_type' => EnrollmentQuestionAnswer::TYPE_STUDENT,
-                                'student_id' => $answer->student_id,
-                                'question_id' => $questionId->id,
-                                'answer' => [Str::remove(']', Str::remove('[', $data->users_response))]
-                            ]);
-                        } else {
-                            EnrollmentQuestionAnswer::query()->create([
-                                'user_type' => EnrollmentQuestionAnswer::TYPE_STUDENT,
-                                'student_id' => $answer->student_id,
-                                'question_id' => $questionId->id,
-                                'answer' => [$data->users_response]
-                            ]);
-                        }
+                        EnrollmentQuestionAnswer::query()->create([
+                            'user_type' => EnrollmentQuestionAnswer::TYPE_STUDENT,
+                            'student_id' => $answer->student_id,
+                            'question_id' => $questionId->id,
+                            'answer' => [$data->users_response]
+                        ]);
                     }
                 }
             } catch (QueryException $e) {
