@@ -3,10 +3,8 @@
 namespace Modules\Enrollment\Imports;
 
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 use Maatwebsite\Excel\Concerns\Importable;
 use Maatwebsite\Excel\Concerns\SkipsErrors;
 use Maatwebsite\Excel\Concerns\SkipsFailures;
@@ -72,25 +70,31 @@ class EnrollmentImport implements
                     $row['email']
                 )
             ) {
-                 // check if same course, batch exist for same student
-                $check = Enrollment::where('course_id', $row['course'])->where('batch_id', $row['batch'])->where('student_id', $student->id)->first();
-                if($check){
-                    // return apiResponse('', 'This Student Is Already Enrolled with same batch for this course, Please try with another batch');
-                } else{
-                    $enrollment = $this->createCourseEnrollment($row, $student);
+                // check if same course, batch exist for same student
+                $check = Enrollment::query()
+                    ->where('course_id', $row['course'])
+                    ->where('batch_id', $row['batch'])
+                    ->where('student_id', $student->id)
+                    ->first();
+
+                // if we don't found any enrollment with this course and batch then create the enrollment
+                if (is_null($check)) {
+                    $this->createCourseEnrollment($row, $student);
                 }
             } else {
-                $password = Str::random(8);
-
                 $student = $this->studentRepository->create([
                     'full_name' => $row['full_name'],
                     'reg_code' => $this->studentController->generateRegistrationCode(),
                     'email' => $row['email'],
                     'phone' => $row['phone'],
-                    'password' => Hash::make($password),
+                    'password' => $this->studentController->generatePassword([
+                        'email' => $row['email'],
+                        'full_name' => $row['full_name']
+                    ]),
                     'status' => Student::ACTIVE,
                     'created_by' => $this->authID
                 ]);
+
                 $this->createCourseEnrollment($row, $student);
             }
         }
@@ -118,10 +122,10 @@ class EnrollmentImport implements
 
         //Adding new enrolled student in project group
         $project = Project::query()
-            ->where('course_id',$row['course'])
-            ->where('batch_id',$row['batch'])
+            ->where('course_id', $row['course'])
+            ->where('batch_id', $row['batch'])
             ->first();
-        if($project){
+        if ($project) {
             if (is_null($enrollment->student->kanboard_id)) {
                 $createUserResponse = $this->createUser([
                     'username' => $enrollment->student->email,
@@ -131,14 +135,20 @@ class EnrollmentImport implements
                     'password' => 'lsmentoradmin'
                 ]);
                 $kanboardId = $createUserResponse->json('result');
-                $enrollment->student->update([
-                    'kanboard_id' => $kanboardId
-                ]);
-                $addUser=$this->addGroupMember($project->kan_group_id, $kanboardId);
+                if ($kanboardId !== false) {
+                    $enrollment->student->update([
+                        'kanboard_id' => $kanboardId
+                    ]);
+                    $this->addGroupMember($project->kan_group_id, $kanboardId);
+                }
             } else {
-                $addUser=$this->addGroupMember($project->kan_group_id, $enrollment->student->kanboard_id);
+                $this->addGroupMember(
+                    $project->kan_group_id,
+                    $enrollment->student->kanboard_id
+                );
             }
         }
+
         // sending the mail
         Mail::to($student->email)->queue(
             new EnrollmentCreated($enrollment->fresh())

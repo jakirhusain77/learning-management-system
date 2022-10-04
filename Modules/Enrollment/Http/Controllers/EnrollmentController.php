@@ -265,7 +265,7 @@ class EnrollmentController extends Controller
                 'email' => $request['email'],
                 'phone' => $request['phone'],
                 'password' => $this->studentController->generatePassword(
-                    $request
+                    $request->toArray()
                 ),
                 'status' => Student::ACTIVE,
                 'created_by' => $request['created_by']
@@ -302,7 +302,7 @@ class EnrollmentController extends Controller
                     'email' => $request['email'],
                     'phone' => $request['phone'],
                     'password' => $this->studentController->generatePassword(
-                        $request
+                        $request->toArray()
                     ),
                     'status' => Student::ACTIVE,
                     'created_by' => $request['created_by']
@@ -631,7 +631,7 @@ class EnrollmentController extends Controller
                 'email' => $request['email'],
                 'phone' => $request['phone'],
                 'password' => $this->studentController->generatePassword(
-                    $request
+                    $request->toArray()
                 ),
                 'status' => Student::ACTIVE,
                 'created_by' => $request['created_by']
@@ -719,7 +719,7 @@ class EnrollmentController extends Controller
                     'email' => $request['email'],
                     'phone' => $request['phone'],
                     'password' => $this->studentController->generatePassword(
-                        $request
+                        $request->toArray()
                     ),
                     'status' => Student::ACTIVE,
                     'created_by' => $request['created_by']

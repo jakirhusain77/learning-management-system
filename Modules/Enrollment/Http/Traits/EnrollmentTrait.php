@@ -553,15 +553,13 @@ trait EnrollmentTrait
             $user = auth()->user();
             $file = $request->file('file');
             $fileName =
-                $user->first_name .
+                $user?->first_name .
                 '_' .
-                rand(10000, 50000) .
+                uniqid('imp', false) .
                 '_' .
                 time() .
                 '.' .
                 $file->extension();
-            $type = $file->getClientMimeType();
-            $size = $file->getSize();
 
             $file->storeAs('imports/enrollments', $fileName, 's3');
 
@@ -569,18 +567,22 @@ trait EnrollmentTrait
                 "imports/enrollments/{$fileName}"
             );
 
-            $import = EnrollmentCSVReport::create([
+            EnrollmentCSVReport::create([
                 'user_id' => $user->id,
                 'file_name' => $full_path,
                 'IP' => $_SERVER['REMOTE_ADDR']
             ]);
+
             // call the import function from EnrollmentImport
             $import->import($request->file('file'));
         } catch (ValidationException $e) {
             return $e->failures();
         }
 
-        return $this->apiResponse('', 'Enrollments created by import file');
+        return $this->apiResponse(
+            '',
+            'Enrollments creation started by csv file'
+        );
     }
 
     /**

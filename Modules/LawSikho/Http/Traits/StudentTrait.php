@@ -62,7 +62,7 @@ trait StudentTrait
                 'phone' => $request->phone,
                 'password' => $request->has('password')
                     ? Hash::make($request->password)
-                    : $this->generatePassword($request),
+                    : $this->generatePassword($request->toArray()),
                 'status' => $request->status,
                 'state' => $request->state,
                 'city' => $request->city,

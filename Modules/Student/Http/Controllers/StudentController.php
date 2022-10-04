@@ -130,7 +130,7 @@ class StudentController extends Controller
                 'phone' => $request->phone,
                 'password' => $request->has('password')
                     ? Hash::make($request->password)
-                    : $this->generatePassword($request),
+                    : $this->generatePassword($request->toArray()),
                 'status' => $request->status,
                 'kanboard_id' => $request->kanboard_id ?? null,
                 'forum_id' => $request->forum_id ?? null,
