@@ -1137,7 +1137,7 @@ class LiveDataMigrate extends Command
             'updated_by' => 1,
             'created_at' => $student->added_date,
             'updated_at' => $student->modified_date,
-            'lms_id' => $student->lms_id,
+            'lms_id' => $student->lms_id ?? null,
         ]);
     }
 
