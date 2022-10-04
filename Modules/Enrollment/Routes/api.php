@@ -14,6 +14,12 @@ Route::middleware(['auth:sanctum', 'json.response'])
             EnrollmentController::class,
             'certify'
         ])->name('enrollments.certify');
+
+        Route::post('/enrollments/un-certify', [
+            EnrollmentController::class,
+            'unCertify'
+        ])->name('enrollments.un-certify');
+        
         Route::post('/enrollments/import', [
             EnrollmentController::class,
             'importFile'

@@ -366,6 +366,22 @@ class EnrollmentRepository extends BaseRepository implements
     }
 
     /**
+     * @param array $ids
+     * @return int
+     */
+    public function updateEnrollmentToUnCertifiedStatus(array $ids): int
+    {
+        return $this->model
+            ::query()
+            ->whereIn('id', $ids)
+            ->update([
+                'is_certified' => Enrollment::NOT_CERTIFIED,
+                'certified_by' => null,
+                'certified_datetime' => null
+            ]);
+    }
+
+    /**
      * @param $enrollment_code
      * @return Model|null
      */

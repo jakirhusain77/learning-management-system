@@ -636,6 +636,27 @@ trait EnrollmentTrait
      * @param Request $request
      * @return JsonResponse
      */
+    public function unCertify(Request $request): JsonResponse
+    {
+        $data = Validator::make($request->all(), [
+            'enrollment_ids' => ['required', 'array'],
+            'enrollment_ids.*' => [
+                'required_with:enrollment_ids',
+                'exists:enrollments,id'
+            ]
+        ])->validate();
+
+        $this->enrollmentRepo->updateEnrollmentToUnCertifiedStatus(
+            $data['enrollment_ids']
+        );
+
+        return $this->apiResponse([], 'Enrollments un certified successfully');
+    }
+
+    /**
+     * @param Request $request
+     * @return JsonResponse
+     */
     public function updateCertifiedStatus(Request $request): JsonResponse
     {
         $data = Validator::make($request->all(), [
