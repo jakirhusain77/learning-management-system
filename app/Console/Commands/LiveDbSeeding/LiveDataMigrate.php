@@ -1295,14 +1295,14 @@ class LiveDataMigrate extends Command
 
                 foreach ($questionsAnswers as $data) {
                     $questionId = $questions->firstWhere(
-                        'question', '=',
-                        $data->question
+                        'id', '=',
+                        $data->question_id
                     );
 
                     if (is_null($questionId)) {
                         continue;
                     }
-                    
+
                     if (Str::substr($data->users_response, 0, 1) === '[') {
                         EnrollmentQuestionAnswer::query()->insert([
                             'user_type' => EnrollmentQuestionAnswer::TYPE_STUDENT,
