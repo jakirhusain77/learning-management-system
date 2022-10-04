@@ -16,6 +16,7 @@ use Maatwebsite\Excel\Validators\ValidationException;
 use Modules\Assignment\Entities\Assignment;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\Enrollment\Http\Requests\EnrollmentCsvImportRequest;
 use Modules\Result\Entities\Result;
 use Modules\StudentAssignment\Emails\StudentAssignmentCreated;
 use Modules\StudentAssignment\Emails\StudentAssignmentUpdated;
@@ -75,28 +76,11 @@ trait StudentAssignmentTrait
     }
 
     /**
-     * @param Request $request
+     * @param EnrollmentCsvImportRequest $request
      * @return JsonResponse
      */
-    public function import(Request $request): JsonResponse
+    public function import(EnrollmentCsvImportRequest $request): JsonResponse
     {
-        if (!$request->has('file')) {
-            throw \Illuminate\Validation\ValidationException::withMessages([
-                'file' => 'File is required'
-            ]);
-        }
-        Validator::make(
-            [
-                'file' => $request->file('file'),
-                'extension' => strtolower(
-                    $request->file('file')?->getClientOriginalExtension()
-                )
-            ],
-            [
-                'file' => 'required',
-                'extension' => 'required|in:csv,xlsx'
-            ]
-        );
         try {
             $user = auth()->user();
             $file = $request->file('file');
