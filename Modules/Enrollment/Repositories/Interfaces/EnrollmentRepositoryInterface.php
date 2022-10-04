@@ -3,7 +3,6 @@
 namespace Modules\Enrollment\Repositories\Interfaces;
 
 use Illuminate\Contracts\Pagination\CursorPaginator;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
@@ -138,6 +137,12 @@ interface EnrollmentRepositoryInterface
      * @return int
      */
     public function updateCertifiedStatus(array $ids, int $userId): int;
+
+    /**
+     * @param array $ids
+     * @return int
+     */
+    public function updateEnrollmentToUnCertifiedStatus(array $ids): int;
 
     /**
      * @param $enrollment_code

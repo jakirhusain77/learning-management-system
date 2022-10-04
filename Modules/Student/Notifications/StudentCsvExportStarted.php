@@ -16,7 +16,7 @@ class StudentCsvExportStarted extends Notification implements ShouldQueue
      *
      * @return void
      */
-    public function __construct()
+    public function __construct(protected array $data)
     {
         //
     }
@@ -29,7 +29,7 @@ class StudentCsvExportStarted extends Notification implements ShouldQueue
      */
     public function via($notifiable)
     {
-        return ['mail'];
+        return ['database', 'mail'];
     }
 
     /**
@@ -40,9 +40,11 @@ class StudentCsvExportStarted extends Notification implements ShouldQueue
      */
     public function toMail($notifiable)
     {
-        return (new MailMessage)
-                    ->line('Csv export is started. Please check your inbox after sometime for CSV file')
-                    ->line('Thank you for your patience');
+        return (new MailMessage())
+            ->subject('Student Csv export is started.')
+            ->view('emails.csv.export.csv_export_started', [
+                'data' => $this->data
+            ]);
     }
 
     /**
@@ -54,7 +56,7 @@ class StudentCsvExportStarted extends Notification implements ShouldQueue
     public function toArray($notifiable)
     {
         return [
-            //
+            'title' => 'Student csv export started'
         ];
     }
 }

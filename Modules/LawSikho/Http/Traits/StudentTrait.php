@@ -8,43 +8,30 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Mail;
 use Modules\AssignmentTag\Entities\Tag;
-use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
-use Modules\Enrollment\Entities\EnrollmentQuestion;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
 use Modules\LawSikho\Http\Requests\StoreStudentRequest;
 use Modules\LawSikho\Http\Resources\StudentResource;
-use Modules\LawSikho\Repositories\Interfaces\StudentRepositoryInterface;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
-use Modules\StudentProfile\Entities\KnowAboutLawsikhoQuestion;
-use Modules\StudentProfile\Entities\KnowAboutLawsikhoStudentAnswer;
-use Modules\StudentProfile\Repositories\Interfaces\StudentProfileRepositoryInterface;
 use Str;
 use Throwable;
 
 trait StudentTrait
 {
-
-    public function __construct(
-        protected StudentRepositoryInterface $studentRepo,
-        protected TagRepositoryInterface $tagRepo,
-    ) {
-    }
-
     /**
      * @param StoreStudentRequest $request
      * @return JsonResponse
      * @throws Throwable
      */
-    public function add_student(StoreStudentRequest $request) : JsonResponse
+    public function add_student(StoreStudentRequest $request): JsonResponse
     {
-        if(auth()->user()){
+        if (auth()->user()) {
             $request->request->add(['created_by' => auth()->user()->id]);
-        } else{
+        } else {
             $request->request->add(['created_by' => null]);
         }
         $email = Student::where('email', $request->email)->first();
-        if($email){
+        if ($email) {
             return apiResponse(
                 [
                     'student' => $email
@@ -52,8 +39,12 @@ trait StudentTrait
                 'Student Exist',
                 statusCode: 201
             );
-        } else{
-            if($request->full_name == null || $request->phone == null || $request->status == null){
+        } else {
+            if (
+                $request->full_name == null ||
+                $request->phone == null ||
+                $request->status == null
+            ) {
                 return apiResponse(
                     [
                         'message' => 'Full Name, Phone, Status Can\'t be null'
@@ -71,7 +62,7 @@ trait StudentTrait
                 'phone' => $request->phone,
                 'password' => $request->has('password')
                     ? Hash::make($request->password)
-                    : $this->generatePassword($request),
+                    : $this->generatePassword($request->toArray()),
                 'status' => $request->status,
                 'state' => $request->state,
                 'city' => $request->city,
@@ -81,6 +72,7 @@ trait StudentTrait
                 'kanboard_id' => $request->kanboard_id ?? null,
                 'forum_id' => $request->forum_id ?? null,
                 'forum_pass' => $request->forum_pass ?? null,
+                'lms_id' => $request->lms_id ?? null,
                 'forum_access_token' => $request->forum_access_token ?? null,
                 'forum_token_time' => $request->forum_token_time ?? null,
                 'created_by' => $request->created_by
@@ -155,27 +147,30 @@ trait StudentTrait
     public function check_if_student_filled_enrollment_form(Request $request)
     {
         $student = Student::where('email', $request->email)->first();
-        if($student){
+        if ($student) {
             $student_id = $student->id;
-        } else{
+        } else {
             return [
                 'status' => 2,
-                'data' => "No Student Found",
-                'error'=> null 
+                'data' => 'No Student Found',
+                'error' => null
             ];
         }
-        $if_filled = EnrollmentQuestionAnswer::where('student_id', $student_id)->get();
-        if(count($if_filled) > 0){
+        $if_filled = EnrollmentQuestionAnswer::where(
+            'student_id',
+            $student_id
+        )->get();
+        if (count($if_filled) > 0) {
             $res = [
                 'status' => 1,
-                'data' => "Filled Enrollment Form",
-                'error'=> null 
+                'data' => 'Filled Enrollment Form',
+                'error' => null
             ];
-        } else{
+        } else {
             $res = [
                 'status' => 0,
-                'data' => "Not Filled Enrollment Form" ,
-                'error'=> null
+                'data' => 'Not Filled Enrollment Form',
+                'error' => null
             ];
         }
         return $res;
@@ -185,17 +180,16 @@ trait StudentTrait
     {
         $check = Student::where('email', $request->email)->first();
 
-        if($check){
+        if ($check) {
             return [
                 'res' => 'Y',
                 'message' => 'User Found'
             ];
-        } else{
+        } else {
             return [
                 'res' => 'N',
                 'message' => 'User Not Found'
             ];
         }
     }
-
 }

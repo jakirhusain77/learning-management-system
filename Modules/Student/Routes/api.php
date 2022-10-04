@@ -72,12 +72,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'studentsDashboardData'
         ])->name('students.dashboard.list');
 
-        Route::get('students/login-from-admin/{student_id}', [
+        Route::get('students/login-from-admin/{student}', [
             StudentController::class,
             'loginAsStudent'
         ])->name('students.login-from-admin');
-        Route::post('sso-validation', [
-            StudentController::class,
-            'sso_validation'
-        ])->name('students.login-from-admin.sso-validation');
     });

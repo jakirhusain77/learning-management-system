@@ -29,10 +29,8 @@ class PackageResource extends JsonResource
             'courses' => PackageCourseMappingResource::collection(
                 $this->courses
             ),
-            'courses_count' => $this->courses->count(),
-            'enrollments_count' => $this->enrollments->count(),
-            // 'creator' => $this->creator->only('id', 'first_name', 'last_name'),
-            // 'updater' => $this->updater?->only('id', 'first_name', 'last_name')
+            'courses_count' => $this->courses_count,
+            'enrollments_count' => $this->enrollments->count()
         ];
     }
 }

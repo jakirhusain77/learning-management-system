@@ -4,7 +4,6 @@ namespace Modules\Enrollment\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Maatwebsite\Excel\Excel;
@@ -123,7 +122,8 @@ class EnrollmentController extends Controller
             )
         ) {
             // check if same course, batch exist for same student
-            $check = Enrollment::where('course_id', $request->course_id)
+            $check = Enrollment::query()
+                ->where('course_id', $request->course_id)
                 ->where('batch_id', $request->batch_id)
                 ->where('student_id', $student->id)
                 ->first();
@@ -154,6 +154,7 @@ class EnrollmentController extends Controller
                         Mail::to($student->email)->queue(
                             new EnrollmentCreated($courseEnrollment)
                         );
+
                         return $courseEnrollment;
                     });
                 }
@@ -264,7 +265,7 @@ class EnrollmentController extends Controller
                 'email' => $request['email'],
                 'phone' => $request['phone'],
                 'password' => $this->studentController->generatePassword(
-                    $request
+                    $request->toArray()
                 ),
                 'status' => Student::ACTIVE,
                 'created_by' => $request['created_by']
@@ -301,7 +302,7 @@ class EnrollmentController extends Controller
                     'email' => $request['email'],
                     'phone' => $request['phone'],
                     'password' => $this->studentController->generatePassword(
-                        $request
+                        $request->toArray()
                     ),
                     'status' => Student::ACTIVE,
                     'created_by' => $request['created_by']
@@ -630,7 +631,7 @@ class EnrollmentController extends Controller
                 'email' => $request['email'],
                 'phone' => $request['phone'],
                 'password' => $this->studentController->generatePassword(
-                    $request
+                    $request->toArray()
                 ),
                 'status' => Student::ACTIVE,
                 'created_by' => $request['created_by']
@@ -718,7 +719,7 @@ class EnrollmentController extends Controller
                     'email' => $request['email'],
                     'phone' => $request['phone'],
                     'password' => $this->studentController->generatePassword(
-                        $request
+                        $request->toArray()
                     ),
                     'status' => Student::ACTIVE,
                     'created_by' => $request['created_by']

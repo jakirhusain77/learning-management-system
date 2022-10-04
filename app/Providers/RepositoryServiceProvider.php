@@ -418,7 +418,7 @@ class RepositoryServiceProvider extends ServiceProvider
             StudentFrontendEnrollmentRepositoryInterface::class,
             StudentFrontendEnrollmentRepository::class
         );
-        
+
         $this->app->bind(
             StudentNotificationsRepositoryInterface::class,
             StudentNotificationsRepository::class

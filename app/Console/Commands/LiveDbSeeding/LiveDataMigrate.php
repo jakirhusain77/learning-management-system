@@ -514,14 +514,11 @@ class LiveDataMigrate extends Command
      */
     private function checkCourseCategoryStatus($status): int
     {
-        if ($status === 'A') {
-            return 1;
-        }
         if ($status === 'D') {
-            return 3;
+            return CourseCategory::DEACTIVE;
         }
 
-        return 2;
+        return CourseCategory::ACTIVE;
     }
 
     private function courseCategoryCriteriaMigrate(): void
@@ -1128,7 +1125,6 @@ class LiveDataMigrate extends Command
             'address' => $student->student_address,
             'phone' => $student->student_mobile ?? 918121020023,
             'kanboard_id' => $student->kanboard_id,
-            'enrollment_form_filled_at' => $student->added_date,
             'password' => bcrypt($student->tmp_student_password),
             'forum_id' => $student->forum_id,
             'forum_access_token' => $student->forum_access_token,
@@ -1140,7 +1136,8 @@ class LiveDataMigrate extends Command
             'created_by' => 1,
             'updated_by' => 1,
             'created_at' => $student->added_date,
-            'updated_at' => $student->modified_date
+            'updated_at' => $student->modified_date,
+            'lms_id' => $student->lms_id ?? null,
         ]);
     }
 
@@ -1266,7 +1263,8 @@ class LiveDataMigrate extends Command
                     'city' => $answer->city,
                     'state' => $answer->state,
                     'country' => $answer->country,
-                    'linked_in_link' => $answer->linkedin_profile
+                    'linked_in_link' => $answer->linkedin_profile,
+                    'enrollment_form_filled_at' => $answer->added_date
                 ]);
 
                 $questionsAnswers = DB::connection('staging')
@@ -1297,13 +1295,14 @@ class LiveDataMigrate extends Command
 
                 foreach ($questionsAnswers as $data) {
                     $questionId = $questions->firstWhere(
-                        'question', '=',
-                        $data->question
+                        'id', '=',
+                        $data->question_id
                     );
 
-                    if (!$questionId) {
+                    if (is_null($questionId)) {
                         continue;
                     }
+
                     if (Str::substr($data->users_response, 0, 1) === '[') {
                         EnrollmentQuestionAnswer::query()->insert([
                             'user_type' => EnrollmentQuestionAnswer::TYPE_STUDENT,
@@ -1313,22 +1312,20 @@ class LiveDataMigrate extends Command
                             'created_at' => now(),
                             'updated_at' => now()
                         ]);
+                    } else if (Str::contains($data->users_response, '[')) {
+                        EnrollmentQuestionAnswer::query()->create([
+                            'user_type' => EnrollmentQuestionAnswer::TYPE_STUDENT,
+                            'student_id' => $answer->student_id,
+                            'question_id' => $questionId->id,
+                            'answer' => [Str::remove(']', Str::remove('[', $data->users_response))]
+                        ]);
                     } else {
-                        if (Str::contains($data->users_response, '[')) {
-                            EnrollmentQuestionAnswer::query()->create([
-                                'user_type' => EnrollmentQuestionAnswer::TYPE_STUDENT,
-                                'student_id' => $answer->student_id,
-                                'question_id' => $questionId->id,
-                                'answer' => [Str::remove(']', Str::remove('[', $data->users_response))]
-                            ]);
-                        } else {
-                            EnrollmentQuestionAnswer::query()->create([
-                                'user_type' => EnrollmentQuestionAnswer::TYPE_STUDENT,
-                                'student_id' => $answer->student_id,
-                                'question_id' => $questionId->id,
-                                'answer' => [$data->users_response]
-                            ]);
-                        }
+                        EnrollmentQuestionAnswer::query()->create([
+                            'user_type' => EnrollmentQuestionAnswer::TYPE_STUDENT,
+                            'student_id' => $answer->student_id,
+                            'question_id' => $questionId->id,
+                            'answer' => [$data->users_response]
+                        ]);
                     }
                 }
             } catch (QueryException $e) {

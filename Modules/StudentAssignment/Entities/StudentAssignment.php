@@ -113,6 +113,6 @@ class StudentAssignment extends Model implements HasMedia
      */
     public function assignmentCsatForm(): HasOne
     {
-        return $this->hasOne(AssignmentCSATForm::class, 'assignment_id');
+        return $this->hasOne(AssignmentCSATForm::class, 'assignment_id', 'id');
     }
 }

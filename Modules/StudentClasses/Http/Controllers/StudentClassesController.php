@@ -49,7 +49,8 @@ class StudentClassesController extends Controller
                     'status',
                     Classes::ONN
                 )
-            )->whereBetween('class_start', [$startDate, $endDate])
+            )
+            ->whereBetween('class_start', [$startDate, $endDate])
             ->orderBy('class_start')
             ->when(
                 !is_null(request('courseId')),
@@ -146,6 +147,7 @@ class StudentClassesController extends Controller
                             'classId' => $filteredItem->id, // occurrence id
                             'className' => $filteredItem->classes->class_name, // occurrence -> class -> name
                             'classStart' => $filteredItem->class_start, // occurrence -> class_start
+                            'classOver' => Carbon::make($filteredItem->class_start)->greaterThan(Carbon::now()) ? 'N' : 'Y',
                             'duration' => $filteredItem->classes->duration, // occurrence -> class -> duration
                             'classLink' => $filteredItem->classes->zoom_join_url, // occurrence -> class -> zoom_join_url
                             'attendance' => $filteredItem->classParticipants
@@ -178,10 +180,10 @@ class StudentClassesController extends Controller
                         ];
                     })->values()->all()
                 ];
-            }),
+            })->unique('date'),
             'meta' => [
                 'total' => $query->toBase()->getCountForPagination(),
-                'current' => (int) (request('page') ?? 1),
+                'current' => (int)(request('page') ?? 1),
                 'perPage' => $rows
             ]
         ]);
@@ -232,6 +234,7 @@ class StudentClassesController extends Controller
                 "classId" => $classOccurrenceDate->id,
                 "className" => $classOccurrenceDate->classes->class_name,
                 "classStart" => $classOccurrenceDate->class_start,
+                'classOver' => Carbon::make($classOccurrenceDate->class_start)->greaterThan(Carbon::now()) ? 'N' : 'Y',
                 "topic" => $classOccurrenceDate->classes
                     ->classTopicAndType
                     ->map(function ($topic) {

@@ -323,7 +323,7 @@ trait ClassTrait
 
             $date->setTimezone(new DateTimeZone('UTC'));
 
-            return $date->format('Y-m-d\TG:i:s\Z');
+            return $date->format('Y-m-d\TH:i:s\Z');
         } catch (Exception $e) {
             return '';
         }

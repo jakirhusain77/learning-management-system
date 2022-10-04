@@ -26,15 +26,20 @@ class PackageRepository extends BaseRepository implements
     /**
      * @param array $columns
      * @param array $relations
+     * @param array $withCount
      * @param int $count
      * @return CursorPaginator
      */
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
+        array $withCount = [],
         int $count = 15
     ): CursorPaginator {
-        return $this->searchQuery($relations)->cursorPaginate($count, $columns);
+        return $this->searchQuery($relations, $withCount)->cursorPaginate(
+            $count,
+            $columns
+        );
     }
 
     /**
@@ -45,8 +50,7 @@ class PackageRepository extends BaseRepository implements
     public function allWithSearchWithOutPaginationCount(
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQuery($relations)->count($columns);
     }
 
@@ -57,11 +61,10 @@ class PackageRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchCountWithNextPageCursor(
-        int   $id,
+        int $id,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQuery($relations)
             ->where('id', '>=', $id)
             ->count($columns);
@@ -74,17 +77,16 @@ class PackageRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchCountWithPreviousPageCursor(
-        int   $id,
+        int $id,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQuery($relations)
             ->where('id', '<=', $id)
             ->count($columns);
     }
 
-    private function searchQuery($relations)
+    private function searchQuery($relations, $withCount = [])
     {
         return $this->model
             ::query()
@@ -101,6 +103,7 @@ class PackageRepository extends BaseRepository implements
                 })
             )
             ->with($relations)
+            ->withCount($withCount)
             ->latest('id');
     }
 
@@ -205,7 +208,6 @@ class PackageRepository extends BaseRepository implements
      */
     public function total_package(array $relations = []): mixed
     {
-        return $this->searchQuery($relations)
-            ->count();
+        return $this->searchQuery($relations)->count();
     }
 }

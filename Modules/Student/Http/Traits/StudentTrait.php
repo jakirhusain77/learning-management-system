@@ -2,28 +2,24 @@
 
 namespace Modules\Student\Http\Traits;
 
-use App\Models\User;
+use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
-use Maatwebsite\Excel\Excel;
-use Maatwebsite\Excel\Validators\ValidationException;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Entities\EnrollmentQuestion;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
 use Modules\Package\Entities\Package;
 use Modules\Result\Entities\Result;
-use Modules\Student\Emails\EnrollmentFormDataMail;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
 use Modules\Student\Exports\StudentExport;
@@ -39,7 +35,6 @@ use Modules\Student\Jobs\StudentCsvDownload;
 use Modules\Student\Notifications\StudentCsvExportStarted;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Resources\StudentEnrollmentAssignmentResource;
-use Spatie\Activitylog\Contracts\Activity;
 
 trait StudentTrait
 {
@@ -123,15 +118,15 @@ trait StudentTrait
     }
 
     /**
-     * @param $request
+     * @param array $request
      * @return string
      */
-    public function generatePassword($request): string
+    public function generatePassword(array $request): string
     {
         $password = Str::random(8);
-        Mail::to($request->email)->queue(
+        Mail::to($request['email'])->queue(
             new StudentPasswordGeneration([
-                'full_name' => $request->full_name,
+                'full_name' => $request['full_name'],
                 'password' => $password
             ])
         );
@@ -483,17 +478,6 @@ trait StudentTrait
             ->count();
     }
 
-    private function package_meta($package)
-    {
-        $res = [
-            'package' => [
-                'id' => $package->id ?? null,
-                'name' => $package->name ?? null
-            ]
-        ];
-        return $res;
-    }
-
     /**
      * @param int $bootcamp
      * @param Student $student
@@ -571,6 +555,16 @@ trait StudentTrait
         return $res;
     }
 
+    private function allWithSearchWithOutPaginationCountBootcamp(
+        $student,
+        $bootcamp
+    ) {
+        return $this->show_bootcamp_enrollments_general_query(
+            $student,
+            $bootcamp
+        )->count();
+    }
+
     /**
      * @param $rows
      * @return array
@@ -620,16 +614,6 @@ trait StudentTrait
             'to' => min($totalRecordsCount, $rows),
             'total' => $totalRecordsCount
         ];
-    }
-
-    private function allWithSearchWithOutPaginationCountBootcamp(
-        $student,
-        $bootcamp
-    ) {
-        return $this->show_bootcamp_enrollments_general_query(
-            $student,
-            $bootcamp
-        )->count();
     }
 
     private function allWithSearchCountWithNextPageCursorBootcamp(
@@ -769,6 +753,109 @@ trait StudentTrait
         ];
     }
 
+    private function showStudentEnrollmentAssignmentsCount(
+        Enrollment $enrollment
+    ): int {
+        return $enrollment
+            ->studentAssignments()
+            ->when(!is_null(request('search')), function (Builder $query) {
+                $query->where(
+                    fn(Builder $builder) => $builder
+                        ->whereRelation(
+                            'assignment',
+                            'assignment_code',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereHas(
+                            'assignment',
+                            fn(Builder $builder) => $builder->whereRelation(
+                                'topic',
+                                'title',
+                                'LIKE',
+                                '%' . request('search') . '%'
+                            )
+                        )
+                );
+            })
+            ->count();
+    }
+
+    /**
+     * @param Enrollment $enrollment
+     * @return int
+     */
+    private function total_submitted(Enrollment $enrollment): int
+    {
+        return $enrollment
+            ->studentAssignments()
+            ->where(function ($query) {
+                $query->where('status', StudentAssignment::STATUS_SUBMITTED);
+            })
+            ->when(!is_null(request('search')), function (Builder $query) {
+                $query->where(
+                    fn(Builder $builder) => $builder
+                        ->whereRelation(
+                            'assignment',
+                            'assignment_code',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereHas(
+                            'assignment',
+                            fn(Builder $builder) => $builder->whereRelation(
+                                'topic',
+                                'title',
+                                'LIKE',
+                                '%' . request('search') . '%'
+                            )
+                        )
+                );
+            })
+            ->count();
+    }
+
+    private function total_results($enrollment): int
+    {
+        return Result::query()
+            ->where('latest', Result::ACTIVE)
+            ->where('is_review_done', Result::REVIEW_DONE)
+            ->when(!is_null(request('search')), function (Builder $query) {
+                $query->whereRelation(
+                    'student_assignment',
+                    fn(Builder $query) => $query->where(
+                        fn(Builder $builder) => $builder
+                            ->whereRelation(
+                                'assignment',
+                                'assignment_code',
+                                'LIKE',
+                                '%' . request('search') . '%'
+                            )
+                            ->orWhereHas(
+                                'assignment',
+                                fn(Builder $builder) => $builder->whereRelation(
+                                    'topic',
+                                    'title',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                )
+                            )
+                    )
+                );
+            })
+            ->whereRelation(
+                'student_assignment',
+                fn(Builder $builder) => $builder->whereRelation(
+                    'enrollment',
+                    fn(Builder $builder) => $builder->where(
+                        'id',
+                        $enrollment->id
+                    )
+                )
+            )
+            ->count();
+    }
+
     private function calculateRangeForCursorForEnrollmentAssignments(
         $rows,
         Enrollment $enrollment
@@ -838,113 +925,11 @@ trait StudentTrait
             ->count();
     }
 
-    private function total_results($enrollment): int
-    {
-        return Result::query()
-            ->where('latest', Result::ACTIVE)
-            ->where('is_review_done', Result::REVIEW_DONE)
-            ->when(!is_null(request('search')), function (Builder $query) {
-                $query->whereRelation(
-                    'student_assignment',
-                    fn(Builder $query) => $query->where(
-                        fn(Builder $builder) => $builder
-                            ->whereRelation(
-                                'assignment',
-                                'assignment_code',
-                                'LIKE',
-                                '%' . request('search') . '%'
-                            )
-                            ->orWhereHas(
-                                'assignment',
-                                fn(Builder $builder) => $builder->whereRelation(
-                                    'topic',
-                                    'title',
-                                    'LIKE',
-                                    '%' . request('search') . '%'
-                                )
-                            )
-                    )
-                );
-            })
-            ->whereRelation(
-                'student_assignment',
-                fn(Builder $builder) => $builder->whereRelation(
-                    'enrollment',
-                    fn(Builder $builder) => $builder->where(
-                        'id',
-                        $enrollment->id
-                    )
-                )
-            )
-            ->count();
-    }
-
-    /**
-     * @param Enrollment $enrollment
-     * @return int
-     */
-    private function total_submitted(Enrollment $enrollment): int
-    {
-        return $enrollment
-            ->studentAssignments()
-            ->where(function ($query) {
-                $query->where('status', StudentAssignment::STATUS_SUBMITTED);
-            })
-            ->when(!is_null(request('search')), function (Builder $query) {
-                $query->where(
-                    fn(Builder $builder) => $builder
-                        ->whereRelation(
-                            'assignment',
-                            'assignment_code',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereHas(
-                            'assignment',
-                            fn(Builder $builder) => $builder->whereRelation(
-                                'topic',
-                                'title',
-                                'LIKE',
-                                '%' . request('search') . '%'
-                            )
-                        )
-                );
-            })
-            ->count();
-    }
-
-    private function showStudentEnrollmentAssignmentsCount(
-        Enrollment $enrollment
-    ): int {
-        return $enrollment
-            ->studentAssignments()
-            ->when(!is_null(request('search')), function (Builder $query) {
-                $query->where(
-                    fn(Builder $builder) => $builder
-                        ->whereRelation(
-                            'assignment',
-                            'assignment_code',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereHas(
-                            'assignment',
-                            fn(Builder $builder) => $builder->whereRelation(
-                                'topic',
-                                'title',
-                                'LIKE',
-                                '%' . request('search') . '%'
-                            )
-                        )
-                );
-            })
-            ->count();
-    }
-
     /**
      * @param Request $request
+     * @return JsonResponse
      */
-    public function export(Request $request)
+    public function export(Request $request): JsonResponse
     {
         $data = Validator::make($request->all(), [
             'data' => ['nullable', 'array'],
@@ -957,31 +942,34 @@ trait StudentTrait
             'data.*.options.*' => ['required_with:data', 'string']
         ])->validate();
 
-        $filename = 'Student-' . time() . request()?->user()->id . '.csv';
+        $filename =
+            'Student-' .
+            time() .
+            uniqid('stu', false) .
+            request()?->user()->id .
+            '.csv';
+
+        $fileData = [
+            'user_name' => auth()->user()->full_name,
+            'csv_from_listing' => 'Student',
+            'file_name' => $filename,
+            'path' => Storage::disk('s3')->url(
+                "exports/tmp/students/{$filename}"
+            )
+        ];
 
         request()
             ?->user()
-            ?->notify(new StudentCsvExportStarted());
+            ?->notify(new StudentCsvExportStarted($fileData));
 
         $this->excel
             ->queue(
                 new StudentExport($data),
                 "exports/tmp/students/{$filename}",
-                'public'
+                's3'
             )
-            ->chain([
-                new StudentCsvDownload(
-                    request()?->user(),
-                    asset("storage/exports/tmp/students/{$filename}")
-                )
-            ]);
-        return apiResponse('', 'Student Csv file exporting started', 'success');
-
-        // return $this->excel->download(
-        //     new StudentExport($request),
-        //     'Student.csv',
-        //     Excel::CSV
-        // );
+            ->chain([new StudentCsvDownload(request()?->user(), $fileData)]);
+        return apiResponse('', 'Student Csv file exporting started');
     }
 
     /**
@@ -1166,6 +1154,88 @@ trait StudentTrait
     }
 
     /**
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function sso_validation(Request $request): JsonResponse
+    {
+        $request->validate(['token' => 'required|string']);
+
+        $student = Student::query()
+            ->where('tmp_verification_token', $request->input('token'))
+            ->first();
+
+        if (
+            is_null($student) ||
+            is_null($student?->tmp_verification_token_expire_at) ||
+            $student?->tmp_verification_token_expire_at->lt(now())
+        ) {
+            return response()->json(
+                [
+                    'status' => 'error',
+                    'message' => 'SSO Failed'
+                ],
+                401
+            );
+        }
+
+        vanillaForumAuthentication($student, uniqid('oas', true));
+
+        $student->update(['last_login' => now()]);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'SSO verified',
+            'data' => [
+                'token' => $student->createToken($student->full_name)
+                    ->plainTextToken,
+                'addressRequired' => is_null($student->address) ? 'Y' : 'N',
+                'lms' => $student?->lms_id ? 'Y' : 'N',
+                'enrollmentDataRequired' => !is_null($student->date_of_birth)
+                    ? 'N'
+                    : 'Y',
+                'profileImage' =>
+                    $student?->image ??
+                    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxzZWFyY2h8MTl8fHByb2ZpbGV8ZW58MHx8MHx8&auto=format&fit=crop&w=500&q=60',
+                'userInfo' => [
+                    'name' => $student->full_name,
+                    'email' => $student->email,
+                    'phone' => $student->phone
+                ]
+            ]
+        ]);
+    }
+
+    /**
+     * @param Student $student
+     * @return JsonResponse
+     */
+    public function loginAsStudent(Student $student): JsonResponse
+    {
+        $user = auth()->user();
+
+        activity()
+            ->causedBy($user)
+            ->performedOn($student)
+            ->log("logged in as student id {$student->id}");
+
+        $token =
+            $student->id .
+            Str::random(40) .
+            Str::substr($student->full_name, 0, 2);
+
+        $student->update([
+            'tmp_verification_token' => $token,
+            'tmp_verification_token_expire_at' => now()->addMinutes(5)
+        ]);
+
+        return response()->json([
+            'status' => 'success',
+            'token' => $token
+        ]);
+    }
+
+    /**
      * @param $request
      * @param $student
      * @return void
@@ -1186,32 +1256,6 @@ trait StudentTrait
                     $student->tags()->attach($tag->id, []);
                 }
             }
-        }
-    }
-
-    /**
-     * @param $request
-     * @param $student
-     * @return void
-     */
-    protected function syncTags($request, $student): void
-    {
-        if ($request->has('tags')) {
-            $tagIds = collect([]);
-            foreach ($request->tags as $item) {
-                if ($item['key'] == 0) {
-                    $newTag = $this->tagRepo->create([
-                        'type' => Tag::STUDENT_TAG,
-                        'name' => $item['value'],
-                        'status' => Tag::ACTIVE,
-                        'created_by' => auth()->user()->id
-                    ]);
-                    $tagIds->push($newTag->id);
-                } elseif ($tag = $this->tagRepo->findById($item['key'])) {
-                    $tagIds->push($tag->id);
-                }
-            }
-            $student->tags()->sync($tagIds->all());
         }
     }
 
@@ -1264,115 +1308,40 @@ trait StudentTrait
     //     return $res;
     // }
 
-    public function sso_validation(Request $request)
+    /**
+     * @param $request
+     * @param $student
+     * @return void
+     */
+    protected function syncTags($request, $student): void
     {
-        $student = Student::query()
-            ->where('tmp_verification_token', $request->input('auth-token'))
-            ->first();
-
-        if ($student->tmp_verification_token_expire_at->lt(now())) {
-            return response([
-                'status' => 'error',
-                'message' => 'SSO Failed'
-            ], 401);
+        if ($request->has('tags')) {
+            $tagIds = collect([]);
+            foreach ($request->tags as $item) {
+                if ($item['key'] == 0) {
+                    $newTag = $this->tagRepo->create([
+                        'type' => Tag::STUDENT_TAG,
+                        'name' => $item['value'],
+                        'status' => Tag::ACTIVE,
+                        'created_by' => auth()->user()->id
+                    ]);
+                    $tagIds->push($newTag->id);
+                } elseif ($tag = $this->tagRepo->findById($item['key'])) {
+                    $tagIds->push($tag->id);
+                }
+            }
+            $student->tags()->sync($tagIds->all());
         }
-
-        // if (
-        //     !$student ||
-        //     !\Illuminate\Support\Facades\Hash::check(
-        //         app(AuthController::class)->decrypt(
-        //             $request->input('password'),
-        //             env('APP_PASS_PHRASE')
-        //         ),
-        //         $student->password
-        //     )
-        // ) {
-        //     throw ValidationException::withMessages([
-        //         'password' => ['Password is incorrect.']
-        //     ]);
-        // }
-
-        // vanilla_authenticate(
-        //     $student->email,
-        //     app(AuthController::class)->decrypt(
-        //         $request->input('password'),
-        //         env('APP_PASS_PHRASE')
-        //     ),
-        //     $student->full_name
-        // );
-
-        $user = auth()->user()->id; // for the causer_id
-
-        $forumAthenicate = vanilla_authenticate(
-            $student->email,
-            uniqid(),
-            $student->full_name
-        );
-
-        if ($forumAthenicate) {
-            $msg = 'Forum success login';
-        } else {
-            $msg = 'Forum noy success login';
-        }
-
-        // activity log
-        $std = new User();
-        $activity = activity()
-            ->causedBy($std)
-            ->performedOn($std)
-            ->tap(function (Activity $activity) use ($user) {
-                $activity->causer_id = $user;
-            })
-            ->log("logged_in_as_$student->id");
-
-        $student->update(['last_login' => now()]);
-
-        return 
-            [
-                'status' => 'success',
-                'message' => 'SSO Verified',
-                'addressRequered' => is_null($student->address) ? 'Y' : 'N',
-                'lms' => 'N',
-                'enrollmentDataRequired' => !is_null($student->date_of_birth)
-                    ? 'N'
-                    : 'Y',
-                'profileImage'=> $student->image,
-                'data' => [
-                    'userInfo' => [
-                        'name'=> $student->full_name, 
-                        'email'=> $student->email , 
-                        'phone'=> $student->phone
-                    ]
-                ]
-            ];
     }
 
-    public function loginAsStudent($student_id)
+    private function package_meta($package)
     {
-        $student = Student::query()
-            ->where('id', $student_id)
-            ->first();
-        // return $student;
-
-        if (!$student) {
-            $res = ['status' => 0, 'message' => 'Invalid Login Credentials'];
-        } else {
-            $token =
-                $student->id .
-                Str::random(40) .
-                Str::substr($student->full_name, 0, 2);
-
-            $student->update([
-                'tmp_verification_token' => $token,
-                'tmp_verification_token_expire_at' => now()->addMinutes(5)
-            ]);
-
-            return [
-                'status' => 'success',
-                'token' => $token  
-            ];
-        }
-
+        $res = [
+            'package' => [
+                'id' => $package->id ?? null,
+                'name' => $package->name ?? null
+            ]
+        ];
         return $res;
     }
 }

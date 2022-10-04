@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\Class\Entities\ClassOccurranceDate;
 use Modules\CourseCategory\Entities\CourseCategory;
 use Modules\Notification\Entities\NotificationUser;
+use Modules\Topic\Entities\TopicDocDetail;
 
 class RouteServiceProvider extends ServiceProvider
 {
@@ -54,6 +55,7 @@ class RouteServiceProvider extends ServiceProvider
         Route::model('courseCategory', CourseCategory::class);
         Route::model('classOccurranceDate', ClassOccurranceDate::class);
         Route::model('notificationUser', NotificationUser::class);
+        Route::model('topicDocDetail', TopicDocDetail::class);
     }
 
     /**
