@@ -150,12 +150,12 @@ class StudentAssignmentRepository extends BaseRepository implements
                         'LIKE',
                         request('search') . '%'
                     )
-                    ->orWhereRelation(
-                        'assignment',
-                        'assignment_code',
-                        'LIKE',
-                        request('search') . '%'
-                    )
+                    //                    ->orWhereRelation(
+                    //                        'assignment',
+                    //                        'assignment_code',
+                    //                        'LIKE',
+                    //                        request('search') . '%'
+                    //                    )
                     ->orWhereHas('enrollment', function ($query) {
                         $query->whereRelation(
                             'student',
@@ -164,22 +164,14 @@ class StudentAssignmentRepository extends BaseRepository implements
                             '%' . request('search') . '%'
                         );
                     })
-                    ->orWhereHas('enrollment', function ($query) {
-                        $query->whereRelation(
-                            'course',
-                            'course_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
-                    })
-                    ->orWhereHas('assignment', function ($query) {
-                        $query->whereRelation(
-                            'topic',
-                            'title',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
-                    })
+                //                    ->orWhereHas('assignment', function ($query) {
+                //                        $query->whereRelation(
+                //                            'topic',
+                //                            'title',
+                //                            'LIKE',
+                //                            '%' . request('search') . '%'
+                //                        );
+                //                    })
             )
             ->with($relations)
             ->latest('id');
