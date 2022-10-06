@@ -132,18 +132,11 @@ trait StudentAssignmentTrait
         $data['subject1'] = 'Student Assignment CSV Export Started';
         $data['subject2'] = 'Student Assignment CSV Export file Download';
         $data['file_name'] = $filename;
-        $data['path'] = Storage::disk('s3')->url(
-            "exports/tmp/assignments/{$filename}"
-        );
-
-        StudentAssignmentCSVExportStartedJob::dispatch($data, auth()->user());
+        $fileS3Path = "exports/tmp/assignments/{$filename}";
+        $data['path'] = Storage::disk('s3')->url($fileS3Path);
 
         $this->excel
-            ->queue(
-                new AssignmentExport(),
-                "exports/tmp/assignments/{$filename}",
-                's3'
-            )
+            ->queue(new AssignmentExport(), $fileS3Path, 's3')
             ->chain([new AssignmentCSVDownload(request()?->user(), $data)]);
         return apiResponse(
             '',
