@@ -5,7 +5,6 @@ namespace Modules\User\Repositories\RepositoryClasses;
 use App\Models\User;
 use App\Repositories\RepositoryClasses\BaseRepository;
 use Illuminate\Contracts\Pagination\CursorPaginator;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
@@ -68,6 +67,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
         $limit = request('limit') ?? 10;
         return $this->model
             ::query()
+            ->where('status', '!=', User::USER_DISABLED)
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder

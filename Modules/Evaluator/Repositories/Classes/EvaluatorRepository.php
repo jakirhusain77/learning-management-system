@@ -43,6 +43,7 @@ class EvaluatorRepository extends BaseRepository implements
     {
         return $this->model
             ::query()
+            ->where('status', '!=', User::USER_DISABLED)
             ->when(
                 !is_null(request('evaluator_id')),
                 fn(Builder $builder) => $builder->where(function ($query) {
@@ -123,17 +124,17 @@ class EvaluatorRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->Where(
+                        ->where(
                             'full_name',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
-                        ->OrWhere(
+                        ->orWhere(
                             'first_name',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
-                        ->Where(
+                        ->orWhere(
                             'last_name',
                             'LIKE',
                             '%' . request('search') . '%'
