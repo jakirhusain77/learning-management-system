@@ -61,22 +61,32 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
      * @return Collection
      */
     public function searchUsers(
-        array $columns = ['id', 'last_name', 'first_name']
+        array $columns = ['id', 'last_name', 'first_name', 'status']
     ): Collection {
         $offset = request('offset') ?? 0;
         $limit = request('limit') ?? 10;
+
         return $this->model
             ::query()
             ->where('status', '!=', User::USER_DISABLED)
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder
-                    ->where('id', 'LIKE', '%' . request('search') . '%')
-                    ->orWhere(
-                        'full_name',
-                        'LIKE',
-                        '%' . request('search') . '%'
-                    )
+                fn(Builder $builder) => $builder->where(function (
+                    Builder $query
+                ) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'first_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'last_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
             )
             ->when(
                 !is_null(request('type')) && request('type') === 'evaluator',
