@@ -132,18 +132,11 @@ trait StudentAssignmentTrait
         $data['subject1'] = 'Student Assignment CSV Export Started';
         $data['subject2'] = 'Student Assignment CSV Export file Download';
         $data['file_name'] = $filename;
-        $data['path'] = Storage::disk('s3')->url(
-            "exports/tmp/assignments/{$filename}"
-        );
-
-        StudentAssignmentCSVExportStartedJob::dispatch($data, auth()->user());
+        $fileS3Path = "exports/tmp/assignments/{$filename}";
+        $data['path'] = Storage::disk('s3')->url($fileS3Path);
 
         $this->excel
-            ->queue(
-                new AssignmentExport(),
-                "exports/tmp/assignments/{$filename}",
-                's3'
-            )
+            ->queue(new AssignmentExport(), $fileS3Path, 's3')
             ->chain([new AssignmentCSVDownload(request()?->user(), $data)]);
         return apiResponse(
             '',
@@ -158,7 +151,8 @@ trait StudentAssignmentTrait
      */
     public function destroyMultiple(
         DestroyMultipleRequest $request
-    ): JsonResponse {
+    ): JsonResponse
+    {
         $this->studentAssignmentRepo->deleteMultipleWhereStatusIsNotSubmitted(
             $request->ids
         );
@@ -321,7 +315,8 @@ trait StudentAssignmentTrait
         $request,
         $enrollmentId,
         $assignmentId
-    ): Model {
+    ): Model
+    {
         $studentAssignment = $this->studentAssignmentRepo->create([
             'enrollment_id' => $enrollmentId,
             'assignment_id' => $assignmentId,
@@ -345,8 +340,9 @@ trait StudentAssignmentTrait
      */
     public function submit(
         SubmitStudentAssignmentRequest $request,
-        StudentAssignment $studentAssignment
-    ): JsonResponse {
+        StudentAssignment              $studentAssignment
+    ): JsonResponse
+    {
         $pragData = $studentAssignment
             ->results()
             ->latest()
@@ -357,7 +353,7 @@ trait StudentAssignmentTrait
 
         if (
             $studentAssignment->status ===
-                StudentAssignment::STATUS_SUBMITTED &&
+            StudentAssignment::STATUS_SUBMITTED &&
             $pragData['plagiarism_result'] < 40
         ) {
             return apiResponse(
@@ -380,43 +376,30 @@ trait StudentAssignmentTrait
             $studentAssignment->enrollment->passing_criteria
         );
 
-        if ($_FILES['file']['name'] != '') {
-            // $studentAssignment
-            //     ->addMediaFromRequest('file')
-            //     ->toMediaCollection('student_assignments', 's3');
-            // $newMedia =
-            //     count(
-            //         $studentAssignment->fresh()?->getMedia(
-            //             'student_assignments'
-            //         )
-            //     ) - 1;
-
+        if ($request->hasFile('file')) {
             $file = $request->file('file');
 
             $fileName = auth()->id() . '_' . time() . '.' . $file->extension();
-            $type = $file->getClientMimeType();
-            $size = $file->getSize();
-            // return $type;
-            // $file->storeAs('uploads', $fileName, 'public');
 
-            $file->storeAs('uploads/assignments/submitted', $fileName, 's3');
+            $filePath = 'uploads/assignments/submitted';
+
+            $file->storeAs($filePath, $fileName, 's3');
 
             $data['client_name'] = $file->getClientOriginalName();
             $data['file_ext'] = $file->getClientOriginalExtension();
             $data['file_name'] = $fileName;
-            $data['file_path'] = Storage::disk('s3')->url(
-                'uploads/assignments/submitted/'
+            $fileS3Path = Storage::disk('s3')->url(
+                $filePath . "/{$fileName}"
             );
             $data['file_size'] = $file->getSize();
             $data['file_type'] = $file->getClientMimeType();
-            $data['full_path'] = Storage::disk('s3')->url(
-                "uploads/assignments/submitted/{$fileName}"
-            );
+            $data['full_path'] = $fileS3Path;
             $data['orig_name'] = $file->getClientOriginalName();
 
             $data['raw_name'] = $fileName;
 
             $submit = DB::transaction(function () use (
+                $fileS3Path,
                 $studentAssignment,
                 $fileName,
                 $data,
@@ -455,9 +438,7 @@ trait StudentAssignmentTrait
                             'plagiarism_result' => $pragPer,
                             'plagiarism_result_file' => $pragReference,
                             'submitted_date' => date('Y-m-d H:i:s', time()),
-                            'submitted_file' => Storage::disk('s3')->url(
-                                "/uploads/assignments/submitted/{$fileName}"
-                            ),
+                            'submitted_file' => $fileS3Path,
                             'unicheck_details' => $unicheck_details,
                             'unicheck_file_details' => $unicheck_file_details,
                             'unicheck_check_details' => $unicheck_check_details,
@@ -465,9 +446,7 @@ trait StudentAssignmentTrait
                             'latest' => Result::ACTIVE,
                             // 'status' => Result::ACTIVE,
                             'evaluator_id' =>
-                                $studentAssignment->enrollment->course[
-                                    'default_evaluator_id'
-                                ], //02-04-2020
+                                $studentAssignment->enrollment->course['default_evaluator_id'], //02-04-2020
                             'bootcamp_id' =>
                                 $studentAssignment->enrollment['bootcamp_id']
                         ];
@@ -524,9 +503,7 @@ trait StudentAssignmentTrait
                         'latest' => Result::ACTIVE,
                         'status' => Result::ACTIVE,
                         'evaluator_id' =>
-                            $studentAssignment->enrollment->course[
-                                'default_evaluator_id'
-                            ], //02-04-2020
+                            $studentAssignment->enrollment->course['default_evaluator_id'], //02-04-2020
                         'bootcamp_id' =>
                             $studentAssignment->enrollment['bootcamp_id']
                     ];
@@ -640,9 +617,10 @@ trait StudentAssignmentTrait
      * @throws Throwable
      */
     public function re_submit(
-        Request $request,
+        Request           $request,
         StudentAssignment $studentAssignment
-    ): JsonResponse {
+    ): JsonResponse
+    {
         Validator::make($request->all(), [
             'result_id' => ['required', 'exists:results,id'],
             'reason' => ['required']
@@ -718,7 +696,8 @@ trait StudentAssignmentTrait
     public function getStudentAssignmentResubmissionList(
         $assignment_id,
         $student_id
-    ): JsonResponse {
+    ): JsonResponse
+    {
         $resubmitData = StudentAssignmentResubmissionResource::collection(
             $this->resultRepo->getStudentAssignmentResubmissionList(
                 $assignment_id,
