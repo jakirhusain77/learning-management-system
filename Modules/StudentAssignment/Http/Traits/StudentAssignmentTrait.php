@@ -497,7 +497,7 @@ trait StudentAssignmentTrait
                         'assignment_id' => $studentAssignment->id,
                         'submitted_date' => date('Y-m-d H:i:s', time()),
                         'submitted_file' => Storage::disk('s3')->url(
-                            "/uploads/assignments/submitted/{$fileName}"
+                            "uploads/assignments/submitted/{$fileName}"
                         ),
                         'is_email_sent' => Result::EMAIL_NOT_SENT,
                         'latest' => Result::ACTIVE,
