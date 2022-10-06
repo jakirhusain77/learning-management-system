@@ -5,7 +5,6 @@ namespace Modules\StudentAssignment\Repositories\Classes;
 use App\Repositories\RepositoryClasses\BaseRepository;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\CursorPaginator;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Validator;
@@ -39,15 +38,6 @@ class StudentAssignmentRepository extends BaseRepository implements
         return $this->searchQuery($relations)
             ->select($columns)
             ->cursorPaginate($count, $columns);
-    }
-
-    /**
-     * @param array $relations
-     * @return mixed
-     */
-    public function allWithSearchTotalCount(array $relations = []): mixed
-    {
-        return $this->searchQuery($relations)->count();
     }
 
     protected function searchQuery($relations)
@@ -143,38 +133,91 @@ class StudentAssignmentRepository extends BaseRepository implements
             )
             ->when(
                 request('search') && request('search') !== '',
-                fn(Builder $builder) => $builder
-                    ->whereRelation(
-                        'enrollment',
-                        'enrollment_code',
-                        'LIKE',
-                        request('search') . '%'
-                    )
-                    //                    ->orWhereRelation(
-                    //                        'assignment',
-                    //                        'assignment_code',
-                    //                        'LIKE',
-                    //                        request('search') . '%'
-                    //                    )
-                    ->orWhereHas('enrollment', function ($query) {
-                        $query->whereRelation(
-                            'student',
-                            'full_name',
+                fn(Builder $builder) => $builder->where(
+                    fn(Builder $query) => $query
+                        ->orWhereRelation(
+                            'enrollment',
+                            'enrollment_code',
                             'LIKE',
                             '%' . request('search') . '%'
-                        );
-                    })
-                //                    ->orWhereHas('assignment', function ($query) {
-                //                        $query->whereRelation(
-                //                            'topic',
-                //                            'title',
-                //                            'LIKE',
-                //                            '%' . request('search') . '%'
-                //                        );
-                //                    })
+                        )
+                        //                    ->orWhereRelation(
+                        //                        'assignment',
+                        //                        'assignment_code',
+                        //                        'LIKE',
+                        //                        request('search') . '%'
+                        //                    )
+                        ->orWhereHas('enrollment', function ($query) {
+                            $query->whereRelation(
+                                'student',
+                                'full_name',
+                                'LIKE',
+                                '%' . request('search') . '%'
+                            );
+                        })
+                    //                    ->orWhereHas('assignment', function ($query) {
+                    //                        $query->whereRelation(
+                    //                            'topic',
+                    //                            'title',
+                    //                            'LIKE',
+                    //                            '%' . request('search') . '%'
+                    //                        );
+                    //                    }));
+                )
             )
             ->with($relations)
             ->latest('id');
+    }
+
+    private function checkCourseBatchIds($data): bool
+    {
+        Validator::make(
+            ['ids' => $data],
+            ['ids' => ['array'], 'ids.*' => ['exists:course_batches,id']],
+            [
+                'ids.array' => 'Course batches id should be an array',
+                'ids.*.exists' => 'Id should exist in the course batches'
+            ]
+        )->validate();
+
+        return true;
+    }
+
+    private function checkCourseIds($data): bool
+    {
+        Validator::make(
+            ['ids' => $data],
+            ['ids' => ['array'], 'ids.*' => ['exists:courses,id']],
+            [
+                'ids.array' => 'Course id should be an array',
+                'ids.*.exists' => 'Id should exist in the courses'
+            ]
+        )->validate();
+
+        return true;
+    }
+
+    private function checkTopicIds($data): bool
+    {
+        Validator::make(
+            ['ids' => $data],
+            ['ids' => ['array'], 'ids.*' => ['exists:topics,id']],
+            [
+                'ids.array' => 'Topics id should be an array',
+                'ids.*.exists' => 'Id should exist in the topics'
+            ]
+        )->validate();
+
+        return true;
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchTotalCount(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)->count();
     }
 
     /**
@@ -245,48 +288,6 @@ class StudentAssignmentRepository extends BaseRepository implements
                 });
             })
             ->count();
-    }
-
-    private function checkCourseBatchIds($data): bool
-    {
-        Validator::make(
-            ['ids' => $data],
-            ['ids' => ['array'], 'ids.*' => ['exists:course_batches,id']],
-            [
-                'ids.array' => 'Course batches id should be an array',
-                'ids.*.exists' => 'Id should exist in the course batches'
-            ]
-        )->validate();
-
-        return true;
-    }
-
-    private function checkCourseIds($data): bool
-    {
-        Validator::make(
-            ['ids' => $data],
-            ['ids' => ['array'], 'ids.*' => ['exists:courses,id']],
-            [
-                'ids.array' => 'Course id should be an array',
-                'ids.*.exists' => 'Id should exist in the courses'
-            ]
-        )->validate();
-
-        return true;
-    }
-
-    private function checkTopicIds($data): bool
-    {
-        Validator::make(
-            ['ids' => $data],
-            ['ids' => ['array'], 'ids.*' => ['exists:topics,id']],
-            [
-                'ids.array' => 'Topics id should be an array',
-                'ids.*.exists' => 'Id should exist in the topics'
-            ]
-        )->validate();
-
-        return true;
     }
 
     /**

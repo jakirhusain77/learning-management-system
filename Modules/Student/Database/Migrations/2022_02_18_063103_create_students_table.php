@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
 
 class CreateStudentsTable extends Migration
 {
@@ -16,8 +16,11 @@ class CreateStudentsTable extends Migration
         Schema::create('students', function (Blueprint $table) {
             $table->id();
             $table->string('reg_code')->unique();
-            $table->string('full_name');
-            $table->string('email')->unique();
+            $table->string('full_name')->index();
+            $table
+                ->string('email')
+                ->unique()
+                ->index();
             $table->string('phone');
             $table->date('date_of_birth')->nullable();
             $table->string('gender')->nullable();
@@ -29,7 +32,7 @@ class CreateStudentsTable extends Migration
             $table->string('country')->nullable();
             $table->text('linked_in_link')->nullable();
             $table->string('password');
-            $table->tinyInteger('status');
+            $table->tinyInteger('status')->index();
             $table->integer('kanboard_id')->nullable();
             $table->unsignedBigInteger('lms_id')->nullable();
             $table->unsignedBigInteger('forum_id')->nullable();
