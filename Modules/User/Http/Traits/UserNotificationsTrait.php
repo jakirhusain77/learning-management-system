@@ -19,18 +19,18 @@ trait UserNotificationsTrait
         $rows = request()?->has('rows') ? request('rows') : 15;
         return UserNotificationResource::collection(
             auth()->user()?->notifications()
-            ->when(!is_null(request('search')), function ($query) {
-                $query->where('data', 'LIKE', '%' . request('search') . '%');
-            })
-            ->latest('created_at')
-            ->cursorPaginate($rows)
+                ->when(!is_null(request('search')), function ($query) {
+                    $query->where('data', 'LIKE', request('search') . '%');
+                })
+                ->latest('created_at')
+                ->cursorPaginate($rows)
         )->additional([
             'meta' => [
                 'total' => auth()->user()?->notifications()
-                ->when(!is_null(request('search')), function ($query) {
-                    $query->where('data', 'LIKE', '%' . request('search') . '%');
-                })
-                ->count(),
+                    ->when(!is_null(request('search')), function ($query) {
+                        $query->where('data', 'LIKE', request('search') . '%');
+                    })
+                    ->count(),
                 'range' => $this->calculateRangeForsCursor($rows)
             ]
         ]);
@@ -43,10 +43,10 @@ trait UserNotificationsTrait
     public function calculateRangeForsCursor($rows): array
     {
         $totalRecordsCount = auth()->user()?->notifications()
-                ->when(!is_null(request('search')), function ($query) {
-                    $query->where('data', 'LIKE', '%' . request('search') . '%');
-                })
-                ->count();
+            ->when(!is_null(request('search')), function ($query) {
+                $query->where('data', 'LIKE', request('search') . '%');
+            })
+            ->count();
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
@@ -55,7 +55,7 @@ trait UserNotificationsTrait
             if ($cursor->_pointsToNextItems === true) {
                 $totalBeforeCursor = auth()->user()?->notifications()
                     ->when(!is_null(request('search')), function ($query) {
-                        $query->where('data', 'LIKE', '%' . request('search') . '%');
+                        $query->where('data', 'LIKE', request('search') . '%');
                     })->where('created_at', '>=', $cursor->created_at)
                     ->count();
                 return [
@@ -66,10 +66,10 @@ trait UserNotificationsTrait
             }
 
             $totalAfterCursor = auth()->user()?->notifications()
-                    ->when(!is_null(request('search')), function ($query) {
-                        $query->where('data', 'LIKE', '%' . request('search') . '%');
-                    })->where('created_at', '<=', $cursor->created_at)
-                    ->count();
+                ->when(!is_null(request('search')), function ($query) {
+                    $query->where('data', 'LIKE', request('search') . '%');
+                })->where('created_at', '<=', $cursor->created_at)
+                ->count();
             return [
                 'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
                 'to' => $totalRecordsCount - $totalAfterCursor,

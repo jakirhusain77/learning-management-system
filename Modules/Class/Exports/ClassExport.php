@@ -22,11 +22,11 @@ class ClassExport implements
 
     public function __construct()
     {
-        
+
     }
 
     /**
-     * 
+     *
      * @return Collection
      */
     public function collection(): Collection
@@ -40,7 +40,7 @@ class ClassExport implements
                             'classes',
                             'class_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereHas(
                             'classes',
@@ -48,7 +48,7 @@ class ClassExport implements
                                 'classExpert',
                                 'expert_name',
                                 'LIKE',
-                                '%' . request('search') . '%'
+                                request('search') . '%'
                             )
                         )
                         ->orWhereHas(
@@ -57,7 +57,7 @@ class ClassExport implements
                                 'classHost',
                                 'host_name',
                                 'LIKE',
-                                '%' . request('search') . '%'
+                                request('search') . '%'
                             )
                         )
                         ->orWhereHas(
@@ -66,7 +66,7 @@ class ClassExport implements
                                 'classTopicAndType',
                                 'topic',
                                 'LIKE',
-                                '%' . request('search') . '%'
+                                request('search') . '%'
                             )
                         )
                         ->orWhereHas(
@@ -77,7 +77,7 @@ class ClassExport implements
                                     'course',
                                     'course_name',
                                     'LIKE',
-                                    '%' . request('search') . '%'
+                                    request('search') . '%'
                                 )
                             )
                         );
@@ -171,7 +171,7 @@ class ClassExport implements
                     date('Y-m-d H:i:s')
                 )
             )
-            ->orderBy('class_start','DESC')
+            ->orderBy('class_start', 'DESC')
             ->latest()
             ->get();
     }
@@ -187,59 +187,59 @@ class ClassExport implements
             'Topic',
             'Start Times',
             'Created At'
-           
+
         ];
     }
 
     public function map($occurrence): array
-    {   
+    {
         $courseBatch = '';
         $experts = [];
         $hosts = [];
         $topics = [];
         $types = [];
         $class_starts = [];
-        $course =$occurrence->classes->classCourse->map(fn($classCourse) => $classCourse->course->course_name)->toArray();
-        $batch =$occurrence->classes->classCourse->map(fn($classCourse) =>  $classCourse->classCourseBatch->map(fn($classCourseBatch) => $classCourseBatch->batch->batch_date))->toArray();
-        
-        foreach($course as $key => $val){
+        $course = $occurrence->classes->classCourse->map(fn($classCourse) => $classCourse->course->course_name)->toArray();
+        $batch = $occurrence->classes->classCourse->map(fn($classCourse) => $classCourse->classCourseBatch->map(fn($classCourseBatch) => $classCourseBatch->batch->batch_date))->toArray();
+
+        foreach ($course as $key => $val) {
             $courseBatch .= $val;
             $courseBatch .= " (";
-            foreach($batch[$key] as $bat){
-                $courseBatch .= $bat.", ";
+            foreach ($batch[$key] as $bat) {
+                $courseBatch .= $bat . ", ";
             }
-            $courseBatch = substr($courseBatch,0,-2);
+            $courseBatch = substr($courseBatch, 0, -2);
             $courseBatch .= "), ";
         }
-        $courseBatch = substr($courseBatch,0,-2);
+        $courseBatch = substr($courseBatch, 0, -2);
 
-        $expert = $occurrence->classes->classExpert->map(fn($classExpert)=> $classExpert->only('expert_name'))->toArray();
-        foreach($expert as $val){
+        $expert = $occurrence->classes->classExpert->map(fn($classExpert) => $classExpert->only('expert_name'))->toArray();
+        foreach ($expert as $val) {
             $experts[] = $val['expert_name'];
         }
-        $experts = implode(',',$experts);
+        $experts = implode(',', $experts);
 
-        $host = $occurrence->classes->classHost->map(fn($classHost)=> $classHost->only('host_name'))->toArray();
-        foreach($host as $val){
+        $host = $occurrence->classes->classHost->map(fn($classHost) => $classHost->only('host_name'))->toArray();
+        foreach ($host as $val) {
             $hosts[] = $val['host_name'];
         }
-        $hosts = implode(',',$hosts);
+        $hosts = implode(',', $hosts);
 
-        $topicType = $occurrence->classes->classTopicAndType->map(fn($classTopicAndType)=> $classTopicAndType->only('type','topic'))->toArray();
-        foreach($topicType as $val){
+        $topicType = $occurrence->classes->classTopicAndType->map(fn($classTopicAndType) => $classTopicAndType->only('type', 'topic'))->toArray();
+        foreach ($topicType as $val) {
             $topics[] = $val['topic'];
             $types[] = $val['type'];
         }
-        $topics = implode(',',$topics);
-        $types = implode(',',$types);
+        $topics = implode(',', $topics);
+        $types = implode(',', $types);
 
-        $class_start = $occurrence->classes->classOccurranceDate->map(fn($classOccurranceDate)=> $classOccurranceDate->only('class_start'))->toArray();
-        foreach($class_start as $val){
+        $class_start = $occurrence->classes->classOccurranceDate->map(fn($classOccurranceDate) => $classOccurranceDate->only('class_start'))->toArray();
+        foreach ($class_start as $val) {
             $class_starts[] = $val['class_start'];
         }
-        $class_starts = implode(',',$class_starts);
+        $class_starts = implode(',', $class_starts);
 
-        
+
         return [
             $occurrence->classes->class_name,
             $courseBatch,

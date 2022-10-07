@@ -60,7 +60,7 @@ class NotificationController extends Controller
                         'notification',
                         'title',
                         'LIKE',
-                        '%' . request('search') . '%'
+                        request('search') . '%'
                     );
                 })
             )

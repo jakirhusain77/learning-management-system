@@ -31,8 +31,9 @@ class AssignmentRepository extends BaseRepository implements
      */
     public function allWithSearch(
         array $columns = ['*'],
-        int $count = 15
-    ): CursorPaginator {
+        int   $count = 15
+    ): CursorPaginator
+    {
         return $this->searchQuery()->cursorPaginate($count, $columns);
     }
 
@@ -57,8 +58,8 @@ class AssignmentRepository extends BaseRepository implements
     {
         return count($this->searchQuery()->get($columns));
     }
-       
-/**
+
+    /**
      * @param int $id
      * @param array $columns
      * @param array $relations
@@ -74,8 +75,8 @@ class AssignmentRepository extends BaseRepository implements
             ->where('id', '>=', $id)
             ->get($columns));
     }
-    
-/**
+
+    /**
      * @param int $id
      * @param array $columns
      * @param array $relations
@@ -98,18 +99,18 @@ class AssignmentRepository extends BaseRepository implements
             ::query()
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query){
+                fn(Builder $builder) => $builder->where(function ($query) {
                     $query->whereRelation(
                         'topic',
                         'title',
                         'LIKE',
-                        '%' . request('search') . '%'
+                        request('search') . '%'
                     )
-                    ->orWhere(
-                        'assignment_code',
-                        'LIKE',
-                        '%' . request('search') . '%'
-                    );
+                        ->orWhere(
+                            'assignment_code',
+                            'LIKE',
+                            request('search') . '%'
+                        );
                 })
             )
             ->where('course_id', request('course_id'))
@@ -139,5 +140,5 @@ class AssignmentRepository extends BaseRepository implements
             ->get(['id', 'course_id', 'topic_id']);
     }
 
-    
+
 }

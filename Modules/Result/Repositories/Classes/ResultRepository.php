@@ -311,7 +311,7 @@ class ResultRepository extends BaseRepository implements
                                     'topic',
                                     'title',
                                     'LIKE',
-                                    '%' . request('search') . '%'
+                                    request('search') . '%'
                                 )
                             )
                         )
@@ -321,7 +321,7 @@ class ResultRepository extends BaseRepository implements
                                 'assignment',
                                 'topic_id',
                                 'LIKE',
-                                '%' . request('search') . '%'
+                                request('search') . '%'
                             )
                         )
                         ->orWhereHas(
@@ -330,7 +330,7 @@ class ResultRepository extends BaseRepository implements
                                 'assignment',
                                 'assignment_code',
                                 'LIKE',
-                                '%' . request('search') . '%'
+                                request('search') . '%'
                             )
                         )
                         ->orWhereHas(
@@ -339,7 +339,7 @@ class ResultRepository extends BaseRepository implements
                                 'enrollment',
                                 'enrollment_code',
                                 'LIKE',
-                                '%' . request('search') . '%'
+                                request('search') . '%'
                             )
                         )
                         ->orWhere('assignment_id', request('search'));
@@ -625,7 +625,7 @@ class ResultRepository extends BaseRepository implements
                                     'topic',
                                     'title',
                                     'LIKE',
-                                    '%' . request('search') . '%'
+                                    request('search') . '%'
                                 )
                             )
                         )
@@ -635,7 +635,7 @@ class ResultRepository extends BaseRepository implements
                                 'assignment',
                                 'topic_id',
                                 'LIKE',
-                                '%' . request('search') . '%'
+                                request('search') . '%'
                             )
                         )
                         ->orWhereHas(
@@ -644,7 +644,7 @@ class ResultRepository extends BaseRepository implements
                                 'enrollment',
                                 'enrollment_code',
                                 'LIKE',
-                                '%' . request('search') . '%'
+                                request('search') . '%'
                             )
                         );
                 })

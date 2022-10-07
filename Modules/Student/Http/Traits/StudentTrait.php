@@ -681,7 +681,7 @@ trait StudentTrait
                             'assignment',
                             'assignment_code',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereHas(
                             'assignment',
@@ -689,7 +689,7 @@ trait StudentTrait
                                 'topic',
                                 'title',
                                 'LIKE',
-                                '%' . request('search') . '%'
+                                request('search') . '%'
                             )
                         )
                 );
@@ -765,7 +765,7 @@ trait StudentTrait
                             'assignment',
                             'assignment_code',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereHas(
                             'assignment',
@@ -773,7 +773,7 @@ trait StudentTrait
                                 'topic',
                                 'title',
                                 'LIKE',
-                                '%' . request('search') . '%'
+                                request('search') . '%'
                             )
                         )
                 );
@@ -799,7 +799,7 @@ trait StudentTrait
                             'assignment',
                             'assignment_code',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereHas(
                             'assignment',
@@ -807,7 +807,7 @@ trait StudentTrait
                                 'topic',
                                 'title',
                                 'LIKE',
-                                '%' . request('search') . '%'
+                                request('search') . '%'
                             )
                         )
                 );
@@ -829,7 +829,7 @@ trait StudentTrait
                                 'assignment',
                                 'assignment_code',
                                 'LIKE',
-                                '%' . request('search') . '%'
+                                request('search') . '%'
                             )
                             ->orWhereHas(
                                 'assignment',
@@ -837,7 +837,7 @@ trait StudentTrait
                                     'topic',
                                     'title',
                                     'LIKE',
-                                    '%' . request('search') . '%'
+                                    request('search') . '%'
                                 )
                             )
                     )

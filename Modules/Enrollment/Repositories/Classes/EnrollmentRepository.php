@@ -186,31 +186,31 @@ class EnrollmentRepository extends BaseRepository implements
                         ->where(
                             'enrollment_code',
                             'like',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereRelation(
                             'student',
                             'full_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereRelation(
                             'student',
                             'email',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereRelation(
                             'student',
                             'phone',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereRelation(
                             'package',
                             'name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                 })
             )
@@ -408,11 +408,11 @@ class EnrollmentRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->where('id', 'LIKE', request('search') . '%')
                         ->orWhere(
                             'enrollment_code',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                 })
             )
@@ -434,11 +434,11 @@ class EnrollmentRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->where('id', 'LIKE', request('search') . '%')
                         ->orWhere(
                             'enrollment_code',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                 })
             )
@@ -531,11 +531,11 @@ class EnrollmentRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->where('id', 'LIKE', request('search') . '%')
                         ->orWhere(
                             'bootcamp_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                 })
             )
@@ -560,11 +560,11 @@ class EnrollmentRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->where('id', 'LIKE', request('search') . '%')
                         ->orWhere(
                             'bootcamp_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                 })
             )

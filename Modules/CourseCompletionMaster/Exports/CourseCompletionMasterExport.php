@@ -22,15 +22,14 @@ class CourseCompletionMasterExport implements
 
     public function __construct()
     {
-        
     }
 
     /**
-     * 
+     *
      * @return Collection
      */
     public function collection(): Collection
-    {   
+    {
         return Enrollment::query()
             ->where('status', Enrollment::ACTIVE)
             ->whereNotNull('batch_id')
@@ -57,16 +56,18 @@ class CourseCompletionMasterExport implements
             )
             ->when(
                 !is_null(request('course_category')),
-                fn(Builder $builder) => $builder->whereHas(
-                    'course',
-                    function (Builder $builder) {
-                        $builder->whereIn('course_category_id', request('course_category'));
-                    }
-                )
+                fn(Builder $builder) => $builder->whereHas('course', function (
+                    Builder $builder
+                ) {
+                    $builder->whereIn(
+                        'course_category_id',
+                        request('course_category')
+                    );
+                })
             )
             ->when(
                 !is_null(request('max_percent')) &&
-                !is_null(request('min_percent')),
+                    !is_null(request('min_percent')),
                 fn(Builder $builder) => $builder->whereBetween(
                     'current_percent',
                     [request('min_percent'), request('max_percent')]
@@ -74,11 +75,11 @@ class CourseCompletionMasterExport implements
             )
             ->when(
                 !is_null(request('start_date')) &&
-                !is_null(request('end_date')),
-                fn(Builder $builder) => $builder->whereBetween(
-                    'created_at',
-                    [request('start_date') . " 00:00:00", request('end_date') . ' 23:59:59']
-                )
+                    !is_null(request('end_date')),
+                fn(Builder $builder) => $builder->whereBetween('created_at', [
+                    request('start_date') . ' 00:00:00',
+                    request('end_date') . ' 23:59:59'
+                ])
             )
             ->when(
                 !is_null(request('student_id')),
@@ -94,31 +95,31 @@ class CourseCompletionMasterExport implements
                         ->where(
                             'enrollment_code',
                             'like',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereRelation(
                             'student',
                             'full_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereRelation(
                             'student',
                             'email',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereRelation(
                             'student',
                             'phone',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereRelation(
                             'package',
                             'name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                 })
             )
@@ -135,19 +136,17 @@ class CourseCompletionMasterExport implements
             'Student Phone',
             'Course',
             'Batch',
-            'Passing Percentage',
+            'Passing Percentage'
             // 'Other',
             // 'Comment',
             // 'Reasons',
             // 'Created Date'
-           
         ];
     }
 
     public function map($courseCompletionMaster): array
-    {   
+    {
         return [
-
             $courseCompletionMaster->enrollment_code,
             $courseCompletionMaster->student->full_name,
             $courseCompletionMaster->student->email,
@@ -156,7 +155,6 @@ class CourseCompletionMasterExport implements
             $courseCompletionMaster->course->course_name,
             $courseCompletionMaster->batch->batch_date,
             $courseCompletionMaster->current_percent
-
         ];
     }
 }

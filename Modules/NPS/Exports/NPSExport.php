@@ -22,15 +22,15 @@ class NPSExport implements
 
     public function __construct()
     {
-        
+
     }
 
     /**
-     * 
+     *
      * @return Collection
      */
     public function collection(): Collection
-    {   
+    {
         return NPSForm::query()
             ->when(
                 !is_null(request('search')),
@@ -40,31 +40,31 @@ class NPSExport implements
                             'student',
                             'full_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereRelation(
                             'student',
                             'email',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereRelation(
                             'student',
                             'phone',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereRelation(
                             'course',
                             'course_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereRelation(
                             'batch',
                             'batch_date',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                 })
             )
@@ -81,7 +81,7 @@ class NPSExport implements
                     'reason',
                     '=',
                     'Y'
-                    // request('reasons')
+                // request('reasons')
                 )
             )
             ->when(
@@ -89,7 +89,7 @@ class NPSExport implements
                 fn(Builder $builder) => $builder->whereBetween(
                     'rating',
                     [
-                        request('down_rating'), 
+                        request('down_rating'),
                         request('up_rating')
                     ]
                 )
@@ -114,10 +114,9 @@ class NPSExport implements
                         'Y-m-d',
                         strtotime('-' . request('current_date_range') . ' day')
                     ),
-                    date('Y-m-d')." 23:59:59"
+                    date('Y-m-d') . " 23:59:59"
                 ])
             )
-
             ->when(
                 !is_null(request('course_batch_id')),
                 fn(Builder $builder) => $builder->whereIn(
@@ -158,18 +157,19 @@ class NPSExport implements
             'Suggestion',
             'Reasons',
             'Created Date'
-           
+
         ];
     }
 
     public function map($nps): array
-    {   $data = [];
-        $reasons =$nps->NPSFormReasonsMapping->map(fn($NPSFormReasonsMapping) => $NPSFormReasonsMapping->NPSFormReason->question);
-        foreach($reasons as $reason){
-            $data[] = $reason; 
+    {
+        $data = [];
+        $reasons = $nps->NPSFormReasonsMapping->map(fn($NPSFormReasonsMapping) => $NPSFormReasonsMapping->NPSFormReason->question);
+        foreach ($reasons as $reason) {
+            $data[] = $reason;
         }
         $data1 = implode(',', $data);
-        
+
         return [
             $nps->student->full_name,
             $nps->survey_type,

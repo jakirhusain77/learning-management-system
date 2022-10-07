@@ -30,8 +30,9 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int $count = 15
-    ): CursorPaginator {
+        int   $count = 15
+    ): CursorPaginator
+    {
         return $this->searchQuery($relations)->cursorPaginate($count, $columns);
     }
 
@@ -62,7 +63,8 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
      */
     public function searchUsers(
         array $columns = ['id', 'last_name', 'first_name', 'status']
-    ): Collection {
+    ): Collection
+    {
         $offset = request('offset') ?? 0;
         $limit = request('limit') ?? 10;
 
@@ -75,16 +77,16 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
                     Builder $query
                 ) {
                     $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->where('id', 'LIKE', request('search') . '%')
                         ->orWhere(
                             'first_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhere(
                             'last_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                 })
             )
@@ -94,12 +96,12 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             )
             ->when(
                 !is_null(request('type')) &&
-                    request('type') === 'student-coach',
+                request('type') === 'student-coach',
                 fn(Builder $builder) => $builder->role('student coach')
             )
             ->when(
                 !is_null(request('type')) &&
-                    request('type') === 'writing-coach',
+                request('type') === 'writing-coach',
                 fn(Builder $builder) => $builder->role('writing coach')
             )
             ->when(
@@ -112,12 +114,12 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             )
             ->when(
                 !is_null(request('type')) &&
-                    request('type') === 'placements-team',
+                request('type') === 'placements-team',
                 fn(Builder $builder) => $builder->role('placements team')
             )
             ->when(
                 !is_null(request('type')) &&
-                    request('type') === 'freelancing-team',
+                request('type') === 'freelancing-team',
                 fn(Builder $builder) => $builder->role('freelancing team')
             )
             ->offset($offset)
@@ -136,11 +138,11 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder
-                    ->where('id', 'LIKE', '%' . request('search') . '%')
+                    ->where('id', 'LIKE', request('search') . '%')
                     ->orWhere(
                         'full_name',
                         'LIKE',
-                        '%' . request('search') . '%'
+                        request('search') . '%'
                     )
             )
             ->when(
@@ -149,12 +151,12 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             )
             ->when(
                 !is_null(request('type')) &&
-                    request('type') === 'student-coach',
+                request('type') === 'student-coach',
                 fn(Builder $builder) => $builder->role('student coach')
             )
             ->when(
                 !is_null(request('type')) &&
-                    request('type') === 'writing-coach',
+                request('type') === 'writing-coach',
                 fn(Builder $builder) => $builder->role('writing coach')
             )
             ->when(
@@ -167,12 +169,12 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             )
             ->when(
                 !is_null(request('type')) &&
-                    request('type') === 'placements-team',
+                request('type') === 'placements-team',
                 fn(Builder $builder) => $builder->role('placements team')
             )
             ->when(
                 !is_null(request('type')) &&
-                    request('type') === 'freelancing-team',
+                request('type') === 'freelancing-team',
                 fn(Builder $builder) => $builder->role('freelancing team')
             )
             ->count();
@@ -184,7 +186,8 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
      */
     public function searchUsersWithArray(
         array $columns = ['id', 'first_name', 'last_name']
-    ): Collection {
+    ): Collection
+    {
         return $this->model
             ::query()
             ->when(
@@ -200,12 +203,12 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             )
             ->when(
                 !is_null(request('type')) &&
-                    request('type') === 'student-coach',
+                request('type') === 'student-coach',
                 fn(Builder $builder) => $builder->role('student coach')
             )
             ->when(
                 !is_null(request('type')) &&
-                    request('type') === 'writing-coach',
+                request('type') === 'writing-coach',
                 fn(Builder $builder) => $builder->role('writing coach')
             )
             ->when(
@@ -218,12 +221,12 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             )
             ->when(
                 !is_null(request('type')) &&
-                    request('type') === 'placements-team',
+                request('type') === 'placements-team',
                 fn(Builder $builder) => $builder->role('placements team')
             )
             ->when(
                 !is_null(request('type')) &&
-                    request('type') === 'freelancing-team',
+                request('type') === 'freelancing-team',
                 fn(Builder $builder) => $builder->role('freelancing team')
             )
             ->get($columns);
@@ -237,7 +240,8 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
     public function allUsersWithAnArray(
         array $array,
         array $columns
-    ): \Illuminate\Database\Eloquent\Collection {
+    ): \Illuminate\Database\Eloquent\Collection
+    {
         return $this->model
             ::query()
             ->whereIn('id', $array)
@@ -270,31 +274,31 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
                     Builder $query
                 ) {
                     $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->where('id', 'LIKE', request('search') . '%')
                         ->orWhere(
                             'email',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhere(
                             'title',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhere(
                             'first_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhere(
                             'last_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhere(
                             'full_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                 })
             )
@@ -336,31 +340,31 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
                     Builder $query
                 ) {
                     $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->where('id', 'LIKE', request('search') . '%')
                         ->orWhere(
                             'email',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhere(
                             'title',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhere(
                             'first_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhere(
                             'last_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhere(
                             'full_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                 })
             )
@@ -401,31 +405,31 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
                     Builder $query
                 ) {
                     $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->where('id', 'LIKE', request('search') . '%')
                         ->orWhere(
                             'email',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhere(
                             'title',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhere(
                             'first_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhere(
                             'last_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhere(
                             'full_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                 })
             )
@@ -462,7 +466,8 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
     public function allWithSearchWithOutPaginationCount(
         array $columns = ['*'],
         array $relations = []
-    ): int {
+    ): int
+    {
         return $this->searchQuery($relations)->count($columns);
     }
 
@@ -473,10 +478,11 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
      * @return int
      */
     public function allWithSearchCountWithNextPageCursor(
-        int $id,
+        int   $id,
         array $columns = ['*'],
         array $relations = []
-    ): int {
+    ): int
+    {
         return $this->searchQuery($relations)
             ->where('id', '>=', $id)
             ->count($columns);
@@ -489,10 +495,11 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
      * @return int
      */
     public function allWithSearchCountWithPreviousPageCursor(
-        int $id,
+        int   $id,
         array $columns = ['*'],
         array $relations = []
-    ): int {
+    ): int
+    {
         return $this->searchQuery($relations)
             ->where('id', '<=', $id)
             ->count($columns);

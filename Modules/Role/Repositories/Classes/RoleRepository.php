@@ -61,12 +61,8 @@ class RoleRepository extends BaseRepository implements RoleRepositoryInterface
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
-                        ->orWhere(
-                            'name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
+                        ->where('id', 'LIKE', request('search') . '%')
+                        ->orWhere('name', 'LIKE', request('search') . '%');
                 })
             )
             ->when(
@@ -93,12 +89,8 @@ class RoleRepository extends BaseRepository implements RoleRepositoryInterface
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where('status', '=', 1)
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
-                        ->orWhere(
-                            'name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
+                        ->where('id', 'LIKE', request('search') . '%')
+                        ->orWhere('name', 'LIKE', request('search') . '%');
                 })
             )
             ->limit(10)

@@ -9,7 +9,7 @@ use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
 use Modules\StudentDegree\Repositories\Interfaces\StudentDegreeRepositoryInterface;
 
 class StudentDegreeRepository extends BaseRepository implements
-StudentDegreeRepositoryInterface    
+    StudentDegreeRepositoryInterface
 {
     /**
      * UserRepository constructor.
@@ -26,8 +26,9 @@ StudentDegreeRepositoryInterface
      * @return Collection
      */
     public function searchStudentDegree(
-        array $columns = ['id', 'user_type', 'student_id', 'question_id', 'answer','is_other']
-    ): Collection {
+        array $columns = ['id', 'user_type', 'student_id', 'question_id', 'answer', 'is_other']
+    ): Collection
+    {
         return $this->model
             ->query()
             ->WhereRelation(
@@ -43,7 +44,7 @@ StudentDegreeRepositoryInterface
                         ->where(
                             'answer',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                 })
             )
@@ -67,7 +68,7 @@ StudentDegreeRepositoryInterface
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('answer', 'LIKE', '%' . request('search') . '%');
+                        ->where('answer', 'LIKE', request('search') . '%');
                 })
             )
             ->select('answer')
@@ -95,7 +96,7 @@ StudentDegreeRepositoryInterface
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('answer', 'LIKE', '%' . request('search') . '%');
+                        ->where('answer', 'LIKE', request('search') . '%');
                 })
             )
             ->select('answer')

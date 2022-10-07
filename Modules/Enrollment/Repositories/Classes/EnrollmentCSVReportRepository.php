@@ -33,8 +33,9 @@ class EnrollmentCSVReportRepository extends BaseRepository implements
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int $count = 15
-    ): CursorPaginator {
+        int   $count = 15
+    ): CursorPaginator
+    {
         return $this->searchQuery($relations)->cursorPaginate($count, $columns);
     }
 
@@ -58,7 +59,7 @@ class EnrollmentCSVReportRepository extends BaseRepository implements
                         'user',
                         'full_name',
                         'LIKE',
-                        '%' . request('search') . '%'
+                        request('search') . '%'
                     );
                 })
             )
@@ -74,7 +75,8 @@ class EnrollmentCSVReportRepository extends BaseRepository implements
     public function allWithSearchWithOutPaginationCount(
         array $columns = ['*'],
         array $relations = []
-    ): int {
+    ): int
+    {
         return $this->searchQuery($relations)->count($columns);
     }
 
@@ -85,10 +87,11 @@ class EnrollmentCSVReportRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchCountWithNextPageCursor(
-        int $id,
+        int   $id,
         array $columns = ['*'],
         array $relations = []
-    ): int {
+    ): int
+    {
         return $this->searchQuery($relations)
             ->where('id', '>=', $id)
             ->count($columns);
@@ -101,10 +104,11 @@ class EnrollmentCSVReportRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchCountWithPreviousPageCursor(
-        int $id,
+        int   $id,
         array $columns = ['*'],
         array $relations = []
-    ): int {
+    ): int
+    {
         return $this->searchQuery($relations)
             ->where('id', '<=', $id)
             ->count($columns);
@@ -118,7 +122,8 @@ class EnrollmentCSVReportRepository extends BaseRepository implements
     public function allWithSearchWithOutPagination(
         array $columns = ['*'],
         array $relations = []
-    ): Collection {
+    ): Collection
+    {
         return $this->searchQuery($relations)->get($columns);
     }
 }

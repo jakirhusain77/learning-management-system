@@ -23,7 +23,6 @@ class EvaluatorExport implements
 
     public function __construct()
     {
-        
     }
 
     /**
@@ -36,21 +35,9 @@ class EvaluatorExport implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->Where(
-                            'full_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->OrWhere(
-                            'first_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->Where(
-                            'last_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
+                        ->Where('full_name', 'LIKE', request('search') . '%')
+                        ->OrWhere('first_name', 'LIKE', request('search') . '%')
+                        ->Where('last_name', 'LIKE', request('search') . '%');
                 })
             )
             ->when(
@@ -159,25 +146,23 @@ class EvaluatorExport implements
         return [
             $evaluator->full_name,
             count($evaluator->evaluator_results),
-            count($evaluator->evaluator_results->where('is_email_sent', '=', 0)->whereBetween(
-                'submitted_date', [
-                    date(
-                        'Y-m-d',
-                        strtotime('-' . 7 . ' day')
-                    ),
-                    date('Y-m-d') . " 23:59:59"
-                ]
-            )),
-            count($evaluator->evaluator_results->where(
-                'submitted_date',
-                '<=',
-                date(
-                    'Y-m-d',
-                    strtotime(
-                        '-' . 7 . ' day'
+            count(
+                $evaluator->evaluator_results
+                    ->where('is_email_sent', '=', 0)
+                    ->whereBetween('submitted_date', [
+                        date('Y-m-d', strtotime('-' . 7 . ' day')),
+                        date('Y-m-d') . ' 23:59:59'
+                    ])
+            ),
+            count(
+                $evaluator->evaluator_results
+                    ->where(
+                        'submitted_date',
+                        '<=',
+                        date('Y-m-d', strtotime('-' . 7 . ' day')) . ' 23:59:59'
                     )
-                ) . ' 23:59:59'
-            )->where('is_email_sent', '=', 0))
+                    ->where('is_email_sent', '=', 0)
+            )
             // $evaluatorCSAT->student->full_name,
             // $evaluatorCSAT->evaluator->full_name,
             // $evaluatorCSAT->rating,

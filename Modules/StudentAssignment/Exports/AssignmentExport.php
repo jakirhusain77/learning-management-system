@@ -37,7 +37,7 @@ class AssignmentExport implements
         return StudentAssignment::query()
             ->when(
                 !is_null(request('course_batch_id')) &&
-                    $this->checkCourseBatchIds(request('course_batch_id')),
+                $this->checkCourseBatchIds(request('course_batch_id')),
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollment',
                     function (Builder $query) {
@@ -49,7 +49,7 @@ class AssignmentExport implements
             )
             ->when(
                 !is_null(request('course_id')) &&
-                    $this->checkCourseIds(request('course_id')),
+                $this->checkCourseIds(request('course_id')),
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollment',
                     function (Builder $query) {
@@ -61,7 +61,7 @@ class AssignmentExport implements
             )
             ->when(
                 !is_null(request('topic_id')) &&
-                    $this->checkTopicIds(request('topic_id')),
+                $this->checkTopicIds(request('topic_id')),
                 fn(Builder $builder) => $builder->whereHas(
                     'assignment',
                     function (Builder $query) {
@@ -88,8 +88,8 @@ class AssignmentExport implements
             )
             ->when(
                 request('date_to') &&
-                    request('date_to') !== '' &&
-                    !request('date_from'),
+                request('date_to') !== '' &&
+                !request('date_from'),
                 fn(Builder $builder) => $builder->where(
                     'created_at',
                     '<',
@@ -123,7 +123,7 @@ class AssignmentExport implements
                             'student',
                             'full_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                     })
                     ->orWhereHas('enrollment', function ($query) {
@@ -131,7 +131,7 @@ class AssignmentExport implements
                             'course',
                             'course_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                     })
                     ->orWhereHas('assignment', function ($query) {
@@ -139,7 +139,7 @@ class AssignmentExport implements
                             'topic',
                             'title',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                     })
             )
@@ -183,7 +183,7 @@ class AssignmentExport implements
             $studentAssignment->assignment->topic->title,
             $studentAssignment->enrollment->batch?->batch_date,
             $studentAssignment->created_at,
-            $studentAssignment->results->first()->submitted_date ?? '',
+                $studentAssignment->results->first()->submitted_date ?? '',
             $status
         ];
     }
@@ -192,7 +192,8 @@ class AssignmentExport implements
         $status,
         $submitCounter,
         $submission_last_date
-    ): string {
+    ): string
+    {
         if (
             $submitCounter === 0 &&
             now()->gt(Carbon::make($submission_last_date))

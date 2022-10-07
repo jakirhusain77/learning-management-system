@@ -36,21 +36,21 @@ class CountryRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('short', 'LIKE', '%' . request('search') . '%')
+                        ->where('short', 'LIKE', request('search') . '%')
                         ->orWhere(
                             'common_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhere(
                             'common_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhere(
                             'phone_code',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                 })
             )
@@ -63,30 +63,29 @@ class CountryRepository extends BaseRepository implements
      * @param array $columns
      * @return int
      */
-    public function countryCount(
-        array $columns = []
-    ): int {
+    public function countryCount(array $columns = []): int
+    {
         return $this->model
             ->query()
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('short', 'LIKE', '%' . request('search') . '%')
+                        ->where('short', 'LIKE', request('search') . '%')
                         ->orWhere(
                             'common_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhere(
                             'common_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhere(
                             'phone_code',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                 })
             )

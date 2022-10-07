@@ -26,7 +26,8 @@ class InternationalEnrollmentBooksExport implements
 
     public function __construct(
         // private EnrollmentRepositoryInterface $enrollmentRepo
-    ) {
+    )
+    {
     }
 
     public function collection()
@@ -56,8 +57,8 @@ class InternationalEnrollmentBooksExport implements
             )
             ->when(
                 request('date_to') &&
-                    request('date_to') !== '' &&
-                    !request('date_from'),
+                request('date_to') !== '' &&
+                !request('date_from'),
                 fn(Builder $builder) => $builder->where(
                     'created_at',
                     '<',
@@ -94,7 +95,7 @@ class InternationalEnrollmentBooksExport implements
             )
             ->when(
                 !is_null(request('enrollment_type')) &&
-                    request('enrollment_type') == Enrollment::NORMAL_ENROLLMENT,
+                request('enrollment_type') == Enrollment::NORMAL_ENROLLMENT,
                 fn(Builder $builder) => $builder
                     ->whereNull('package_id')
                     ->whereNull('bootcamp_id')
@@ -102,8 +103,8 @@ class InternationalEnrollmentBooksExport implements
             )
             ->when(
                 !is_null(request('enrollment_type')) &&
-                    request('enrollment_type') ==
-                        Enrollment::PACKAGE_ENROLLMENT,
+                request('enrollment_type') ==
+                Enrollment::PACKAGE_ENROLLMENT,
                 fn(Builder $builder) => $builder
                     ->whereNotNull('package_id')
                     ->whereNull('batch_id')
@@ -112,8 +113,8 @@ class InternationalEnrollmentBooksExport implements
             )
             ->when(
                 !is_null(request('enrollment_type')) &&
-                    request('enrollment_type') ==
-                        Enrollment::PACKAGE_BATCH_ENROLLMENT,
+                request('enrollment_type') ==
+                Enrollment::PACKAGE_BATCH_ENROLLMENT,
                 fn(Builder $builder) => $builder
                     ->whereNotNull('package_id')
                     ->whereNotNull('batch_id')
@@ -122,8 +123,8 @@ class InternationalEnrollmentBooksExport implements
             )
             ->when(
                 !is_null(request('enrollment_type')) &&
-                    request('enrollment_type') ==
-                        Enrollment::BOOTCAMP_ENROLLMENT,
+                request('enrollment_type') ==
+                Enrollment::BOOTCAMP_ENROLLMENT,
                 fn(Builder $builder) => $builder
                     ->whereNull('package_id')
                     ->whereNotNull('bootcamp_id')
@@ -136,31 +137,31 @@ class InternationalEnrollmentBooksExport implements
                         ->where(
                             'enrollment_code',
                             'like',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereRelation(
                             'student',
                             'full_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereRelation(
                             'student',
                             'email',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereRelation(
                             'student',
                             'phone',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereRelation(
                             'package',
                             'name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                 })
             )

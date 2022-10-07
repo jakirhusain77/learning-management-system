@@ -31,8 +31,9 @@ class CourseFaqRepository extends BaseRepository implements
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int $count = 15
-    ): CursorPaginator {
+        int   $count = 15
+    ): CursorPaginator
+    {
         return $this->searchQuery($relations)->cursorPaginate($count, $columns);
     }
 
@@ -48,7 +49,7 @@ class CourseFaqRepository extends BaseRepository implements
     {
         return $this->searchQuery($relations)->count($columns);
     }
-       
+
     /**
      * @param int $id
      * @param array $columns
@@ -65,7 +66,7 @@ class CourseFaqRepository extends BaseRepository implements
             ->where('id', '>=', $id)
             ->count($columns);
     }
-    
+
     /**
      * @param int $id
      * @param array $columns
@@ -91,16 +92,16 @@ class CourseFaqRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->where('id', 'LIKE', request('search') . '%')
                         ->orWhere(
                             'question',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhere(
                             'answer',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                 })
             )
@@ -115,10 +116,11 @@ class CourseFaqRepository extends BaseRepository implements
      * @return CursorPaginator
      */
     public function searchSpecificCourseFaqs(
-        int $courseId,
+        int   $courseId,
         array $columns = ['*'],
-        int $count = 15
-    ): CursorPaginator {
+        int   $count = 15
+    ): CursorPaginator
+    {
         return $this->searchQueryForSpecificCourse($courseId)->cursorPaginate(
             $count,
             $columns
@@ -140,14 +142,14 @@ class CourseFaqRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchWithOutPaginationCourseFaqsCount(
-        int $courseId,
+        int   $courseId,
         array $columns = ['*'],
         array $relations = []
     ): int
     {
         return $this->searchQueryForSpecificCourse($courseId)->count($columns);
     }
-       
+
     /**
      * @param int $id
      * @param array $columns
@@ -155,7 +157,7 @@ class CourseFaqRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchCountCourseFaqsWithNextPageCursor(
-        int $courseId,
+        int   $courseId,
         int   $id,
         array $columns = ['*'],
         array $relations = []
@@ -165,7 +167,7 @@ class CourseFaqRepository extends BaseRepository implements
             ->where('id', '>=', $id)
             ->count($columns);
     }
-    
+
     /**
      * @param int $id
      * @param array $columns
@@ -173,7 +175,7 @@ class CourseFaqRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchCountCourseFaqsWithPreviousPageCursor(
-        int $courseId,
+        int   $courseId,
         int   $id,
         array $columns = ['*'],
         array $relations = []
@@ -193,16 +195,16 @@ class CourseFaqRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->where('id', 'LIKE', request('search') . '%')
                         ->orWhere(
                             'question',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhere(
                             'answer',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                 })
             )

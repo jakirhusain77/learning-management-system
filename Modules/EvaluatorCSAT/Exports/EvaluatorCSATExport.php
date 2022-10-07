@@ -39,19 +39,19 @@ class EvaluatorCSATExport implements
                             'student',
                             'full_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereRelation(
                             'student',
                             'email',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereRelation(
                             'evaluator',
                             'full_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                 })
             )
@@ -63,7 +63,7 @@ class EvaluatorCSATExport implements
                             'evaluator',
                             'id',
                             'LIKE',
-                            '%' . request('evaluator_id') . '%'
+                            request('evaluator_id') . '%'
                         );
                 })
             )
@@ -73,17 +73,17 @@ class EvaluatorCSATExport implements
                     'result',
                     function ($query) {
                         $query->whereHas(
-                            'student_assignment', 
+                            'student_assignment',
                             function ($query) {
                                 $query->whereHas('enrollment', function ($query) {
-                                    $query->whereHas('batch', function($query){
+                                    $query->whereHas('batch', function ($query) {
                                         $query->whereIn('id', request('batch_id'));
                                     });
                                 });
                             }
                         );
                     }
-                   
+
                 )
             )
             ->when(
@@ -92,7 +92,7 @@ class EvaluatorCSATExport implements
                     'result',
                     function ($query) {
                         $query->whereHas(
-                            'student_assignment', 
+                            'student_assignment',
                             function ($query) {
                                 $query->whereHas('enrollment', function ($query) {
                                     $query->whereRelation(
@@ -105,7 +105,7 @@ class EvaluatorCSATExport implements
                             }
                         );
                     }
-                   
+
                 )
             )
             ->when(
@@ -114,17 +114,17 @@ class EvaluatorCSATExport implements
                     'result',
                     function ($query) {
                         $query->whereHas(
-                            'student_assignment', 
+                            'student_assignment',
                             function ($query) {
                                 $query->whereHas('enrollment', function ($query) {
-                                    $query->whereHas('course', function($query){
+                                    $query->whereHas('course', function ($query) {
                                         $query->whereIn('id', request('course_id'));
                                     });
                                 });
                             }
                         );
                     }
-                   
+
                 )
             )
             ->when(
@@ -132,7 +132,7 @@ class EvaluatorCSATExport implements
                 fn(Builder $builder) => $builder->whereBetween(
                     'rating',
                     [
-                        request('down_rating'), 
+                        request('down_rating'),
                         request('up_rating')
                     ]
                 )
@@ -157,7 +157,7 @@ class EvaluatorCSATExport implements
                         'Y-m-d',
                         strtotime('-' . request('current_date_range') . ' day')
                     ),
-                    date('Y-m-d')." 23:59:59"
+                    date('Y-m-d') . " 23:59:59"
                 ])
             )
             ->with(['student'])
@@ -182,11 +182,11 @@ class EvaluatorCSATExport implements
     }
 
     public function map($evaluatorCSAT): array
-    {   
+    {
         $data = [];
-        $reasons =$evaluatorCSAT->evaluatorCSATFormReasonMaping->map(fn($evaluatorCSATFormReasonMaping) => $evaluatorCSATFormReasonMaping->evaluatorCSATFormReason->question);
-        foreach($reasons as $reason){
-            $data[] = $reason; 
+        $reasons = $evaluatorCSAT->evaluatorCSATFormReasonMaping->map(fn($evaluatorCSATFormReasonMaping) => $evaluatorCSATFormReasonMaping->evaluatorCSATFormReason->question);
+        foreach ($reasons as $reason) {
+            $data[] = $reason;
         }
         $data1 = implode(',', $data);
 

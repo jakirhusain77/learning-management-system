@@ -13,7 +13,7 @@ use Modules\ClassCSAT\Entities\ClassCSATForm;
 use Modules\ClassCSAT\Repositories\Interfaces\ClassCSATFormRepositoryInterface;
 
 class ClassCSATFormRepository extends BaseRepository implements
-ClassCSATFormRepositoryInterface
+    ClassCSATFormRepositoryInterface
 {
     /**
      * UserRepository constructor.
@@ -34,8 +34,9 @@ ClassCSATFormRepositoryInterface
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int $count = 15
-    ): CursorPaginator {
+        int   $count = 15
+    ): CursorPaginator
+    {
         return $this->searchQuery($relations)->cursorPaginate($count, $columns);
     }
 
@@ -51,7 +52,7 @@ ClassCSATFormRepositoryInterface
     {
         return $this->searchQuery($relations)->count($columns);
     }
-       
+
     /**
      * @param int $id
      * @param array $columns
@@ -68,7 +69,7 @@ ClassCSATFormRepositoryInterface
             ->where('id', '>=', $id)
             ->count($columns);
     }
-    
+
     /**
      * @param int $id
      * @param array $columns
@@ -107,7 +108,7 @@ ClassCSATFormRepositoryInterface
                             'student',
                             'full_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereHas(
                             'class_occurance_date',
@@ -120,7 +121,7 @@ ClassCSATFormRepositoryInterface
                                         fn(Builder $query) => $query->where(
                                             'course_name',
                                             'LIKE',
-                                            '%' . request('search') . '%'
+                                            request('search') . '%'
 
                                         )
                                     )
@@ -138,7 +139,7 @@ ClassCSATFormRepositoryInterface
                                         fn(Builder $query) => $query->where(
                                             'name',
                                             'LIKE',
-                                            '%' . request('search') . '%'
+                                            request('search') . '%'
 
                                         )
                                     )
@@ -158,7 +159,7 @@ ClassCSATFormRepositoryInterface
                                             fn(Builder $query) => $query->where(
                                                 'batch_date',
                                                 'LIKE',
-                                                '%' . request('search') . '%'
+                                                request('search') . '%'
                                             )
                                         )
                                     )
@@ -251,7 +252,7 @@ ClassCSATFormRepositoryInterface
                 fn(Builder $builder) => $builder->whereBetween(
                     'rating',
                     [
-                        request('down_rating'), 
+                        request('down_rating'),
                         request('up_rating')
                     ]
                 )
@@ -276,7 +277,7 @@ ClassCSATFormRepositoryInterface
                         'Y-m-d',
                         strtotime('-' . request('current_date_range') . ' day')
                     ),
-                    date('Y-m-d')." 23:59:59"
+                    date('Y-m-d') . " 23:59:59"
                 ])
             )
             ->where('status', ClassCSATForm::ACTIVE)
@@ -293,7 +294,8 @@ ClassCSATFormRepositoryInterface
     public function graphSearch(
         array $columns = ['*'],
         array $relations = []
-    ): mixed {
+    ): mixed
+    {
         return $this->searchQuery($relations)->get($columns);
     }
 
@@ -303,13 +305,13 @@ ClassCSATFormRepositoryInterface
      * Display a listing of the resource.
      * @return mixed
      */
-    public function checkIfDuplicate($student_id,$class_date_relation_id): mixed
+    public function checkIfDuplicate($student_id, $class_date_relation_id): mixed
     {
         return $this->model
             ::query()
-                ->where('student_id', $student_id)
-                ->where('class_date_relation_id', $class_date_relation_id)
-                ->count();
+            ->where('student_id', $student_id)
+            ->where('class_date_relation_id', $class_date_relation_id)
+            ->count();
 
     }
 
@@ -319,7 +321,8 @@ ClassCSATFormRepositoryInterface
      */
     public function searchClass(
         array $columns = ['id', 'class_name']
-    ): Collection {
+    ): Collection
+    {
         $offset = request('offset') ?? 0;
         $limit = request('limit') ?? 10;
         return Classes::query()
@@ -327,11 +330,11 @@ ClassCSATFormRepositoryInterface
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->where('id', 'LIKE', request('search') . '%')
                         ->orWhere(
                             'class_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                 })
             )
@@ -346,17 +349,18 @@ ClassCSATFormRepositoryInterface
      */
     public function searchClassCount(
         array $columns = []
-    ): int {
+    ): int
+    {
         return Classes::query()
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->where('id', 'LIKE', request('search') . '%')
                         ->orWhere(
                             'class_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                 })
             )

@@ -23,7 +23,7 @@ class ClassDetailsExport implements
     private ClassRepositoryInterface $classRepo;
     private $class_occurrence_id;
 
-    public function __construct(ClassRepositoryInterface $classRepo,$class_id,$date)
+    public function __construct(ClassRepositoryInterface $classRepo, $class_id, $date)
     {
         $this->classRepo = $classRepo;
         $this->class_id = $class_id;
@@ -31,11 +31,11 @@ class ClassDetailsExport implements
     }
 
     /**
-     * 
+     *
      * @return Collection
      */
     public function collection(): Collection
-    {   
+    {
         return ClassParticipants
             ::query()
             ->where('class_id', $this->class_id)
@@ -67,14 +67,14 @@ class ClassDetailsExport implements
                             'student',
                             'full_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
 
                         )
                         ->orWhereRelation(
                             'student',
                             'email',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
 
                         );
                 })
@@ -99,7 +99,7 @@ class ClassDetailsExport implements
     }
 
     public function map($class): array
-    {   
+    {
         return [
             $class->id,
             $class->student->full_name,
@@ -108,7 +108,7 @@ class ClassDetailsExport implements
             $class->join_time,
             $class->duration,
             $class->filled_up_csat,
-            $class->classDate 
+            $class->classDate
         ];
     }
 }
