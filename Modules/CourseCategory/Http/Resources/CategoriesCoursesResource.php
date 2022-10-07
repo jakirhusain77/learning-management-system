@@ -37,7 +37,7 @@ class CategoriesCoursesResource extends JsonResource
                     if ($value['student_assignments_count'] !== 0) {
                         return ($value['submitted_assignments_count'] /
                             $value['student_assignments_count']) *
-                            100 >
+                            100 >=
                             40;
                     }
                 })
@@ -49,7 +49,7 @@ class CategoriesCoursesResource extends JsonResource
                         if ($value['student_assignments_count'] !== 0) {
                             return ($value['submitted_assignments_count'] /
                                 $value['student_assignments_count']) *
-                                100 >
+                                100 >=
                                 40;
                         }
                     })
