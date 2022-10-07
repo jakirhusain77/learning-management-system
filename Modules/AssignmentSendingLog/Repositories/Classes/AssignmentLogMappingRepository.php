@@ -10,7 +10,7 @@ use Modules\AssignmentSendingLog\Entities\AssignmentLogMapping;
 use Modules\AssignmentSendingLog\Repositories\Interfaces\AssignmentLogMappingRepositoryInterface;
 
 class AssignmentLogMappingRepository extends BaseRepository implements
-AssignmentLogMappingRepositoryInterface
+    AssignmentLogMappingRepositoryInterface
 {
     /**
      * Assignment Repository constructor.
@@ -21,7 +21,8 @@ AssignmentLogMappingRepositoryInterface
     {
         parent::__construct($model);
     }
-        /** 
+
+    /**
      * @param array|string[] $columns
      * @param array $relations
      * @param int $count
@@ -34,8 +35,10 @@ AssignmentLogMappingRepositoryInterface
         array $relations = [],
         int $count = 15
     ): CursorPaginator {
-        return $this->searchQueryNew($relations,$assignment_log_id)->cursorPaginate($count, $columns);
-
+        return $this->searchQueryNew(
+            $relations,
+            $assignment_log_id
+        )->cursorPaginate($count, $columns);
     }
 
     /**
@@ -47,11 +50,12 @@ AssignmentLogMappingRepositoryInterface
         $assingment_log_id,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
-        return $this->searchQueryNew($relations, $assingment_log_id)->count($columns);
+    ): int {
+        return $this->searchQueryNew($relations, $assingment_log_id)->count(
+            $columns
+        );
     }
-       
+
     /**
      * @param int $id
      * @param array $columns
@@ -60,16 +64,15 @@ AssignmentLogMappingRepositoryInterface
      */
     public function allWithSearchCountWithNextPageCursor(
         $assingment_log_id,
-        int   $id,
+        int $id,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQueryNew($relations, $assingment_log_id)
             ->where('id', '>=', $id)
             ->count($columns);
     }
-    
+
     /**
      * @param int $id
      * @param array $columns
@@ -78,11 +81,10 @@ AssignmentLogMappingRepositoryInterface
      */
     public function allWithSearchCountWithPreviousPageCursor(
         $assingment_log_id,
-        int   $id,
+        int $id,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQueryNew($relations, $assingment_log_id)
             ->where('id', '<=', $id)
             ->count($columns);
@@ -93,13 +95,14 @@ AssignmentLogMappingRepositoryInterface
      * @param array $relations
      * @return mixed
      */
-    public function getStudentListTotal($assignment_log_id, array $relations = []): mixed
-    {
-        return $this->searchQueryNew($relations,$assignment_log_id)->count();
+    public function getStudentListTotal(
+        $assignment_log_id,
+        array $relations = []
+    ): mixed {
+        return $this->searchQueryNew($relations, $assignment_log_id)->count();
     }
 
-
-     /** 
+    /**
      * @param array|string[] $columns
      * @param array $relations
      * @param int $count
@@ -110,13 +113,13 @@ AssignmentLogMappingRepositoryInterface
         $assignment_log_id,
         array $columns = ['*'],
         array $relations = []
-    ): mixed{
-        return $this->searchQueryNew($relations,$assignment_log_id)
-        ->where('sent_status','LIKE','Sent')
-        ->count();
+    ): mixed {
+        return $this->searchQueryNew($relations, $assignment_log_id)
+            ->where('sent_status', 'LIKE', 'Sent')
+            ->count();
     }
 
-     /** 
+    /**
      * @param array|string[] $columns
      * @param array $relations
      * @param int $count
@@ -127,47 +130,30 @@ AssignmentLogMappingRepositoryInterface
         $assignment_log_id,
         array $columns = ['*'],
         array $relations = []
-    ): mixed{
-        return $this->searchQueryNew($relations,$assignment_log_id)
-        ->where('sent_status','LIKE','Not Sent')
-        ->count();
+    ): mixed {
+        return $this->searchQueryNew($relations, $assignment_log_id)
+            ->where('sent_status', 'LIKE', 'Not Sent')
+            ->count();
     }
 
-    private function searchQueryNew($relations,$id)
+    private function searchQueryNew($relations, $id)
     {
-        
         return $this->model
             ::query()
-            ->where(
-                'assignment_log_id',
-                $id
-            )
+            ->where('assignment_log_id', $id)
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where(
-                            'student_name',
-                            'LIKE',
-                            '%'.request('search').'%'
-
-                        )
-                        ->orWhere(
-                            'sent_status',
-                            'LIKE',
-                            request('search')
-
-                        )
+                        ->where('student_name', 'LIKE', request('search') . '%')
                         ->orWhere(
                             'student_email',
                             'LIKE',
-                            "'%".request('search')."%'"
-
+                            request('search') . '%'
                         );
                 })
             )
             ->with($relations)
             ->latest('id');
     }
-   
 }
