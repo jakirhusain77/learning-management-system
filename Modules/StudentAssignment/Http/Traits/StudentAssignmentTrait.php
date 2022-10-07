@@ -92,8 +92,6 @@ trait StudentAssignmentTrait
                 time() .
                 '.' .
                 $file->extension();
-            $type = $file->getClientMimeType();
-            $size = $file->getSize();
 
             $file->storeAs('imports/assignments', $fileName, 's3');
 
@@ -151,8 +149,7 @@ trait StudentAssignmentTrait
      */
     public function destroyMultiple(
         DestroyMultipleRequest $request
-    ): JsonResponse
-    {
+    ): JsonResponse {
         $this->studentAssignmentRepo->deleteMultipleWhereStatusIsNotSubmitted(
             $request->ids
         );
@@ -315,8 +312,7 @@ trait StudentAssignmentTrait
         $request,
         $enrollmentId,
         $assignmentId
-    ): Model
-    {
+    ): Model {
         $studentAssignment = $this->studentAssignmentRepo->create([
             'enrollment_id' => $enrollmentId,
             'assignment_id' => $assignmentId,
@@ -340,9 +336,8 @@ trait StudentAssignmentTrait
      */
     public function submit(
         SubmitStudentAssignmentRequest $request,
-        StudentAssignment              $studentAssignment
-    ): JsonResponse
-    {
+        StudentAssignment $studentAssignment
+    ): JsonResponse {
         $pragData = $studentAssignment
             ->results()
             ->latest()
@@ -353,7 +348,7 @@ trait StudentAssignmentTrait
 
         if (
             $studentAssignment->status ===
-            StudentAssignment::STATUS_SUBMITTED &&
+                StudentAssignment::STATUS_SUBMITTED &&
             $pragData['plagiarism_result'] < 40
         ) {
             return apiResponse(
@@ -388,9 +383,7 @@ trait StudentAssignmentTrait
             $data['client_name'] = $file->getClientOriginalName();
             $data['file_ext'] = $file->getClientOriginalExtension();
             $data['file_name'] = $fileName;
-            $fileS3Path = Storage::disk('s3')->url(
-                $filePath . "/{$fileName}"
-            );
+            $fileS3Path = Storage::disk('s3')->url($filePath . "/{$fileName}");
             $data['file_size'] = $file->getSize();
             $data['file_type'] = $file->getClientMimeType();
             $data['full_path'] = $fileS3Path;
@@ -446,7 +439,9 @@ trait StudentAssignmentTrait
                             'latest' => Result::ACTIVE,
                             // 'status' => Result::ACTIVE,
                             'evaluator_id' =>
-                                $studentAssignment->enrollment->course['default_evaluator_id'], //02-04-2020
+                                $studentAssignment->enrollment->course[
+                                    'default_evaluator_id'
+                                ], //02-04-2020
                             'bootcamp_id' =>
                                 $studentAssignment->enrollment['bootcamp_id']
                         ];
@@ -503,7 +498,9 @@ trait StudentAssignmentTrait
                         'latest' => Result::ACTIVE,
                         'status' => Result::ACTIVE,
                         'evaluator_id' =>
-                            $studentAssignment->enrollment->course['default_evaluator_id'], //02-04-2020
+                            $studentAssignment->enrollment->course[
+                                'default_evaluator_id'
+                            ], //02-04-2020
                         'bootcamp_id' =>
                             $studentAssignment->enrollment['bootcamp_id']
                     ];
@@ -617,10 +614,9 @@ trait StudentAssignmentTrait
      * @throws Throwable
      */
     public function re_submit(
-        Request           $request,
+        Request $request,
         StudentAssignment $studentAssignment
-    ): JsonResponse
-    {
+    ): JsonResponse {
         Validator::make($request->all(), [
             'result_id' => ['required', 'exists:results,id'],
             'reason' => ['required']
@@ -696,8 +692,7 @@ trait StudentAssignmentTrait
     public function getStudentAssignmentResubmissionList(
         $assignment_id,
         $student_id
-    ): JsonResponse
-    {
+    ): JsonResponse {
         $resubmitData = StudentAssignmentResubmissionResource::collection(
             $this->resultRepo->getStudentAssignmentResubmissionList(
                 $assignment_id,
