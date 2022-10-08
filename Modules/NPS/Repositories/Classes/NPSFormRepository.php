@@ -230,8 +230,7 @@ class NPSFormRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->where(
                     'reason',
                     '=',
-                    'Y'
-                // request('reasons')
+                    request('has_reason')
                 )
             )
             ->when(
