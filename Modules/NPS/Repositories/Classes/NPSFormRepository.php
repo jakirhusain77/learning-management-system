@@ -226,8 +226,7 @@ class NPSFormRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->where(
                     'reason',
                     '=',
-                    'Y'
-                    // request('reasons')
+                    request('reasons')
                 )
             )
             ->when(
