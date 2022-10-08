@@ -396,26 +396,10 @@ class StudentRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where('id', '=', request('search'))
-                        ->orWhere(
-                            'reg_code',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'full_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'email',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'phone',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
+                        ->orWhere('reg_code', 'LIKE', request('search') . '%')
+                        ->orWhere('full_name', 'LIKE', request('search') . '%')
+                        ->orWhere('email', 'LIKE', request('search') . '%')
+                        ->orWhere('phone', 'LIKE', request('search') . '%');
                 })
             )
             ->when(
@@ -642,13 +626,9 @@ class StudentRepository extends BaseRepository implements
             ->when(
                 request('search') && request('search') !== '',
                 fn(Builder $builder) => $builder
-                    ->where('id', 'LIKE', '%' . request('search') . '%')
-                    ->orWhere(
-                        'full_name',
-                        'LIKE',
-                        '%' . request('search') . '%'
-                    )
-                    ->orWhere('reg_code', 'LIKE', '%' . request('search') . '%')
+                    ->where('id', 'LIKE', request('search') . '%')
+                    ->orWhere('full_name', 'LIKE', request('search') . '%')
+                    ->orWhere('reg_code', 'LIKE', request('search') . '%')
             )
             ->limit(10)
             ->get($columns);
@@ -671,14 +651,11 @@ class StudentRepository extends BaseRepository implements
                     Builder $query
                 ) {
                     $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
-                        ->orWhere(
-                            'full_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
+                        ->where('id', 'LIKE', request('search') . '%')
+                        ->orWhere('full_name', 'LIKE', request('search') . '%');
                 })
             )
+            ->latest('id')
             ->offset($offset)
             ->limit($limit)
             ->get($columns);
@@ -698,12 +675,8 @@ class StudentRepository extends BaseRepository implements
                     Builder $query
                 ) {
                     $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
-                        ->orWhere(
-                            'full_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
+                        ->where('id', 'LIKE', request('search') . '%')
+                        ->orWhere('full_name', 'LIKE', request('search') . '%');
                 })
             )
             ->count();

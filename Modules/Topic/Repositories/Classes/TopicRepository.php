@@ -31,8 +31,9 @@ class TopicRepository extends BaseRepository implements TopicRepositoryInterface
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int $count = 15
-    ): CursorPaginator {
+        int   $count = 15
+    ): CursorPaginator
+    {
         return $this->searchQuery($relations)->cursorPaginate($count, $columns);
     }
 
@@ -92,7 +93,7 @@ class TopicRepository extends BaseRepository implements TopicRepositoryInterface
                 fn(Builder $builder) => $builder->where(
                     'title',
                     'LIKE',
-                    '%' . request('search') . '%'
+                    request('search') . '%'
                 )
             )
             ->with($relations)
@@ -112,8 +113,8 @@ class TopicRepository extends BaseRepository implements TopicRepositoryInterface
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder
-                    ->where('id', 'LIKE', '%' . request('search') . '%')
-                    ->orWhere('title', 'LIKE', '%' . request('search') . '%')
+                    ->where('id', 'LIKE', request('search') . '%')
+                    ->orWhere('title', 'LIKE', request('search') . '%')
             )
             ->offset($offset)
             ->limit($limit)
@@ -131,8 +132,8 @@ class TopicRepository extends BaseRepository implements TopicRepositoryInterface
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder
-                    ->where('id', 'LIKE', '%' . request('search') . '%')
-                    ->orWhere('title', 'LIKE', '%' . request('search') . '%')
+                    ->where('id', 'LIKE', request('search') . '%')
+                    ->orWhere('title', 'LIKE', request('search') . '%')
             )
             ->count();
     }
@@ -143,7 +144,8 @@ class TopicRepository extends BaseRepository implements TopicRepositoryInterface
      */
     public function searchTopicsWithArray(
         array $columns = ['id', 'title']
-    ): Collection {
+    ): Collection
+    {
         return $this->model
             ::query()
             ->when(
@@ -169,7 +171,7 @@ class TopicRepository extends BaseRepository implements TopicRepositoryInterface
                 fn(Builder $builder) => $builder->where(
                     'title',
                     'LIKE',
-                    '%' . request('search') . '%'
+                    request('search') . '%'
                 )
             )
             ->with($relations)

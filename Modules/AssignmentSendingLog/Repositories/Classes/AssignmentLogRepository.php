@@ -3,14 +3,13 @@
 namespace Modules\AssignmentSendingLog\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Contracts\Pagination\CursorPaginator;
-use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Modules\AssignmentSendingLog\Entities\AssignmentLog;
 use Modules\AssignmentSendingLog\Repositories\Interfaces\AssignmentLogRepositoryInterface;
 
 class AssignmentLogRepository extends BaseRepository implements
-AssignmentLogRepositoryInterface
+    AssignmentLogRepositoryInterface
 {
     /**
      * Assignment Repository constructor.
@@ -44,11 +43,10 @@ AssignmentLogRepositoryInterface
     public function allWithSearchWithOutPaginationCount(
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQuery($relations)->count($columns);
     }
-       
+
     /**
      * @param int $id
      * @param array $columns
@@ -56,16 +54,15 @@ AssignmentLogRepositoryInterface
      * @return int
      */
     public function allWithSearchCountWithNextPageCursor(
-        int   $id,
+        int $id,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQuery($relations)
             ->where('id', '>=', $id)
             ->count($columns);
     }
-    
+
     /**
      * @param int $id
      * @param array $columns
@@ -73,17 +70,14 @@ AssignmentLogRepositoryInterface
      * @return int
      */
     public function allWithSearchCountWithPreviousPageCursor(
-        int   $id,
+        int $id,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQuery($relations)
             ->where('id', '<=', $id)
             ->count($columns);
     }
-
-    
 
     private function searchQuery($relations)
     {
@@ -91,15 +85,21 @@ AssignmentLogRepositoryInterface
             ::query()
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
+                fn(Builder $builder) => $builder->where(function (
+                    Builder $query
+                ) {
                     $query
-                        ->where(
-                            'id',
-                            request('search')
+                        ->whereRelation(
+                            'assignmentLogMapping.enrollment.course',
+                            'course_name',
+                            'LIKE',
+                            request('search') . '%'
                         )
-                        ->orWhere(
-                            'process_id',
-                            request('search')
+                        ->orWhereRelation(
+                            'assignmentLogMapping.enrollment.batch',
+                            'batch_date',
+                            'LIKE',
+                            request('search') . '%'
                         );
                 })
             )
@@ -113,7 +113,6 @@ AssignmentLogRepositoryInterface
      */
     public function total_record(array $relations = []): mixed
     {
-        return $this->searchQuery($relations)
-            ->count();
+        return $this->searchQuery($relations)->count();
     }
 }

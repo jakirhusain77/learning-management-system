@@ -23,6 +23,7 @@ class AssignmentCSATFormRepository extends BaseRepository implements
     {
         parent::__construct($model);
     }
+
     /**
      * @param array|string[] $columns
      * @param array $relations
@@ -32,8 +33,9 @@ class AssignmentCSATFormRepository extends BaseRepository implements
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int $count = 15
-    ): CursorPaginator {
+        int   $count = 15
+    ): CursorPaginator
+    {
         return $this->searchQuery($relations)->cursorPaginate($count, $columns);
     }
 
@@ -49,7 +51,7 @@ class AssignmentCSATFormRepository extends BaseRepository implements
     {
         return $this->searchQuery($relations)->count($columns);
     }
-       
+
     /**
      * @param int $id
      * @param array $columns
@@ -66,7 +68,7 @@ class AssignmentCSATFormRepository extends BaseRepository implements
             ->where('id', '>=', $id)
             ->count($columns);
     }
-    
+
     /**
      * @param int $id
      * @param array $columns
@@ -102,7 +104,8 @@ class AssignmentCSATFormRepository extends BaseRepository implements
     public function graphSearch(
         array $columns = ['*'],
         array $relations = []
-    ): mixed {
+    ): mixed
+    {
         return $this->searchQuery($relations)->get($columns);
     }
 
@@ -119,7 +122,8 @@ class AssignmentCSATFormRepository extends BaseRepository implements
         $assignment_id,
         $enrollment_id = null,
         $package_id = null
-    ): mixed {
+    ): mixed
+    {
         if ($enrollment_id !== null) {
             return $this->model
                 ::query()
@@ -150,31 +154,31 @@ class AssignmentCSATFormRepository extends BaseRepository implements
                             'student',
                             'full_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereRelation(
                             'student',
                             'email',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereRelation(
                             'course',
                             'course_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereRelation(
                             'batch',
                             'batch_date',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                 })
             )
             ->when(
                 !is_null(request('down_rating')) &&
-                    !is_null(request('up_rating')),
+                !is_null(request('up_rating')),
                 fn(Builder $builder) => $builder->whereBetween('rating', [
                     request('down_rating'),
                     request('up_rating')
@@ -203,7 +207,6 @@ class AssignmentCSATFormRepository extends BaseRepository implements
                     date('Y-m-d') . ' 23:59:59'
                 ])
             )
-
             ->when(
                 !is_null(request('course_batch_id')),
                 fn(Builder $builder) => $builder->whereIn(

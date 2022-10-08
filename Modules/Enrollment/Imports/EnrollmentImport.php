@@ -15,6 +15,7 @@ use Maatwebsite\Excel\Concerns\WithChunkReading;
 use Maatwebsite\Excel\Concerns\WithHeadingRow;
 use Modules\Enrollment\Emails\EnrollmentCreated;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\Enrollment\Entities\EnrollmentCSVReport;
 use Modules\Enrollment\Http\Traits\EnrollmentTrait;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\ProjectManagement\Entities\Project;
@@ -32,21 +33,14 @@ class EnrollmentImport implements
 {
     use Importable, SkipsErrors, SkipsFailures, EnrollmentTrait, kanboardTrait;
 
-    private StudentRepositoryInterface $studentRepository;
-    private EnrollmentRepositoryInterface $enrollmentRepo;
-    private int $authID;
-    private StudentController $studentController;
-
     public function __construct(
-        $authID,
-        StudentRepositoryInterface $studentRepository,
-        EnrollmentRepositoryInterface $enrollmentRepo,
-        StudentController $studentController
+        private int $authID,
+        private string $importedFileS3Path,
+        private $ip,
+        private StudentRepositoryInterface $studentRepository,
+        private EnrollmentRepositoryInterface $enrollmentRepo,
+        private StudentController $studentController
     ) {
-        $this->studentRepository = $studentRepository;
-        $this->enrollmentRepo = $enrollmentRepo;
-        $this->authID = $authID;
-        $this->studentController = $studentController;
     }
 
     /**
@@ -62,6 +56,7 @@ class EnrollmentImport implements
             '*.batch' => ['required', 'exists:course_batches,id'],
             '*.reference_package' => ['nullable', 'exists:packages,id']
         ])->validate();
+        $creationCount = 0;
         foreach ($collection as $row) {
             // checking if the email exists in students table
             if (
@@ -80,6 +75,7 @@ class EnrollmentImport implements
                 // if we don't found any enrollment with this course and batch then create the enrollment
                 if (is_null($check)) {
                     $this->createCourseEnrollment($row, $student);
+                    $creationCount++;
                 }
             } else {
                 $student = $this->studentRepository->create([
@@ -96,7 +92,16 @@ class EnrollmentImport implements
                 ]);
 
                 $this->createCourseEnrollment($row, $student);
+                $creationCount++;
             }
+        }
+
+        if ($creationCount > 0) {
+            EnrollmentCSVReport::query()->create([
+                'user_id' => $this->authID,
+                'file_name' => $this->importedFileS3Path,
+                'IP' => $this->ip
+            ]);
         }
     }
 
@@ -105,6 +110,7 @@ class EnrollmentImport implements
         $enrollment = $this->enrollmentRepo->create([
             'course_id' => $row['course'],
             'reference_package' => $row['reference_package'] ?? null,
+            'type' => Enrollment::NORMAL_ENROLLMENT,
             'student_id' => $student->id,
             'status' => Enrollment::ACTIVE,
             'is_certified' => Enrollment::NOT_CERTIFIED,
@@ -160,6 +166,6 @@ class EnrollmentImport implements
      */
     public function chunkSize(): int
     {
-        return 1000;
+        return 200;
     }
 }

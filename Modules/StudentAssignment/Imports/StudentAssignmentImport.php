@@ -94,6 +94,15 @@ class StudentAssignmentImport implements
             '*.tags' => ['required']
         ])->validate();
 
+        $assignmentLog = AssignmentLog::query()->create([
+            'process_id' => time(),
+            'assignment_type' => AssignmentLog::CSV,
+            'server_request' => json_encode($_SERVER),
+            'csv_file_location' => $this->full_path,
+            'created_by' => auth()->user()->id,
+            'created_at' => now()
+        ]);
+
         foreach ($collection as $row) {
             $enrollment = $this->enrollmentRepo->find(
                 'enrollment_code',
@@ -101,101 +110,68 @@ class StudentAssignmentImport implements
             );
 
             // check for deactive student
-            $student_status = $this->check_for_deactive_student($enrollment->student_id);
-            if($student_status == 0){
+            $student_status = $this->check_for_deactive_student(
+                $enrollment?->student_id
+            );
+
+            if ($student_status == 0) {
                 continue;
             }
-
 
             // If we found a topic then
             if ($topic = $this->topicRepo->find('title', $row['topic'])) {
                 /** checking If same topic assignment Already exists for specific enrollment */
 
-                $checkEnrollmentTopic = $this->studentAssignmentRepo->checkEnrollmentTopic($enrollment->id,$topic->id);
-                if($checkEnrollmentTopic){
-                    $assignmentLog = new AssignmentLog();
-                    $assignmentLog->process_id = time();
-                    $assignmentLog->assignment_type = 'N';
-                    $assignmentLog->server_request = json_encode($_SERVER);
-                    $assignmentLog->csv_file_location = $this->full_path;
-                    $assignmentLog->created_by = auth()->user()->id;
-                    $assignmentLog->created_at = date('Y-m-d H:i:s');
-                    $assignmentLog->save();
-
+                $checkEnrollmentTopic = $this->studentAssignmentRepo->checkEnrollmentTopic(
+                    $enrollment?->id,
+                    $topic->id
+                );
+                if ($checkEnrollmentTopic) {
                     $assignmentLogMapping = new AssignmentLogMapping();
-                    $assignmentLogMapping->assignment_log_id = $assignmentLog->id;
+                    $assignmentLogMapping->assignment_log_id =
+                        $assignmentLog->id;
                     $assignmentLogMapping->enrollment_id = $enrollment->id;
-                    $assignmentLogMapping->student_name = $enrollment->student->full_name;
-                    $assignmentLogMapping->student_email = $enrollment->student->email;
+                    $assignmentLogMapping->student_name =
+                        $enrollment->student->full_name;
+                    $assignmentLogMapping->student_email =
+                        $enrollment->student->email;
                     $assignmentLogMapping->student_id = $enrollment->student_id;
-                    $assignmentLogMapping->sent_status = AssignmentLog::NOT_SENT;
-                    $assignmentLogMapping->created_at =  date('Y-m-d H:i:s');
-                    $assignmentLogMapping->save();    
+                    $assignmentLogMapping->sent_status =
+                        AssignmentLog::NOT_SENT;
+                    $assignmentLogMapping->created_at = date('Y-m-d H:i:s');
+                    $assignmentLogMapping->save();
 
                     continue;
                 }
 
-                $assignmentLog = new AssignmentLog();
-                $assignmentLog->process_id = time();
-                $assignmentLog->assignment_type = 'N';
-                $assignmentLog->server_request = json_encode($_SERVER);
-                $assignmentLog->csv_file_location = $this->full_path;
-                $assignmentLog->created_by = auth()->user()->id;
-                $assignmentLog->created_at = date('Y-m-d H:i:s');
-                $assignmentLog->save();
-
                 $assignment = $this->process($enrollment, $topic, $row);
 
-                $assignmentLogMapping = new AssignmentLogMapping();
-                $assignmentLogMapping->assignment_log_id = $assignmentLog->id;
-                $assignmentLogMapping->enrollment_id = $enrollment->id;
-                $assignmentLogMapping->assignment_id = $assignment['assignment_id'];
-                $assignmentLogMapping->student_name = $enrollment->student->full_name;
-                $assignmentLogMapping->student_email = $enrollment->student->email;
-                $assignmentLogMapping->student_id = $enrollment->student_id;
-                $assignmentLogMapping->assignment_code = $assignment['assignment_code'];
-                $assignmentLogMapping->assignment_type = $assignment['assignment_type'];
-                $assignmentLogMapping->sent_status = AssignmentLog::SENT;
-                $assignmentLogMapping->created_at =  date('Y-m-d H:i:s');
-                $assignmentLogMapping->save();
-            } else{
+                $this->getAssignmentLogMapping(
+                    $assignmentLog,
+                    $enrollment,
+                    $assignment
+                );
+            } else {
                 // If we didn't find a topic then
                 $topic = $this->topicRepo->create([
                     'title' => $row['topic'],
                     'created_by' => $this->authId
                 ]);
 
-                $assignmentLog = new AssignmentLog();
-                $assignmentLog->process_id = time();
-                $assignmentLog->assignment_type = 'N';
-                $assignmentLog->server_request = json_encode($_SERVER);
-                $assignmentLog->csv_file_location = $this->full_path;
-                $assignmentLog->created_by = auth()->user()->id;
-                $assignmentLog->created_at = date('Y-m-d H:i:s');
-                $assignmentLog->save();
-
                 $assignment = $this->process($enrollment, $topic, $row);
 
-                $assignmentLogMapping = new AssignmentLogMapping();
-                $assignmentLogMapping->assignment_log_id = $assignmentLog->id;
-                $assignmentLogMapping->enrollment_id = $enrollment->id;
-                $assignmentLogMapping->assignment_id = $assignment['assignment_id'];
-                $assignmentLogMapping->student_name = $enrollment->student->full_name;
-                $assignmentLogMapping->student_email = $enrollment->student->email;
-                $assignmentLogMapping->student_id = $enrollment->student_id;
-                $assignmentLogMapping->assignment_code = $assignment['assignment_code'];
-                $assignmentLogMapping->assignment_type = $assignment['assignment_type'];
-                $assignmentLogMapping->sent_status = AssignmentLog::SENT;
-                $assignmentLogMapping->created_at =  date('Y-m-d H:i:s');
-                $assignmentLogMapping->save();
+                $this->getAssignmentLogMapping(
+                    $assignmentLog,
+                    $enrollment,
+                    $assignment
+                );
             }
-
         }
     }
 
-    private function check_for_deactive_student($student_id){
-        $student = Student::find($student_id);
-        return $student->status;
+    private function check_for_deactive_student($student_id)
+    {
+        return Student::find($student_id)->status;
     }
 
     private function process($enrollment, $topic, $row): array
@@ -242,10 +218,34 @@ class StudentAssignmentImport implements
             return [
                 'assignment_id' => $assignment->id,
                 'assignment_code' => 'AL-' . $enrollment->course_id,
-                'assignment_type' => $row['type'],
+                'assignment_type' => $row['type']
             ];
-
         });
+    }
+
+    /**
+     * @param $assignmentLog
+     * @param $enrollment
+     * @param $assignment
+     * @return AssignmentLogMapping
+     */
+    private function getAssignmentLogMapping(
+        $assignmentLog,
+        $enrollment,
+        $assignment
+    ): AssignmentLogMapping {
+        return AssignmentLogMapping::query()->create([
+            'assignment_log_id' => $assignmentLog->id,
+            'enrollment_id' => $enrollment->id,
+            'assignment_id' => $assignment['assignment_id'],
+            'student_name' => $enrollment->student->full_name,
+            'student_email' => $enrollment->student->email,
+            'student_id' => $enrollment->student_id,
+            'assignment_code' => $assignment['assignment_code'],
+            'assignment_type' => $assignment['assignment_type'],
+            'sent_status' => AssignmentLog::SENT,
+            'created_at' => now()
+        ]);
     }
 
     /**

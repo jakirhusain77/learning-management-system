@@ -44,7 +44,7 @@ class StudentExport implements
             )
             ->when(
                 !is_null(request('course_id')) &&
-                    $this->checkCourseIds(request('course_id')),
+                $this->checkCourseIds(request('course_id')),
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function (Builder $builder) {
@@ -85,15 +85,15 @@ class StudentExport implements
             })
             ->when(
                 !is_null(request('enrollment_created_date_from')) &&
-                    !is_null(request('enrollment_created_date_to')) &&
-                    $this->checkEnrollmentDate([
-                        'enrollment_created_date_to' => request(
-                            'enrollment_created_date_to'
-                        ),
-                        'enrollment_created_date_from' => request(
-                            'enrollment_created_date_from'
-                        )
-                    ]),
+                !is_null(request('enrollment_created_date_to')) &&
+                $this->checkEnrollmentDate([
+                    'enrollment_created_date_to' => request(
+                        'enrollment_created_date_to'
+                    ),
+                    'enrollment_created_date_from' => request(
+                        'enrollment_created_date_from'
+                    )
+                ]),
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function (Builder $builder) {
@@ -110,15 +110,15 @@ class StudentExport implements
             )
             ->when(
                 !is_null(request('enrollment_form_filled_date_from')) &&
-                    !is_null(request('enrollment_form_filled_date_to')) &&
-                    $this->checkEnrollmentFormFilledDate([
-                        'enrollment_form_filled_date_to' => request(
-                            'enrollment_form_filled_date_to'
-                        ),
-                        'enrollment_form_filled_date_from' => request(
-                            'enrollment_form_filled_date_from'
-                        )
-                    ]),
+                !is_null(request('enrollment_form_filled_date_to')) &&
+                $this->checkEnrollmentFormFilledDate([
+                    'enrollment_form_filled_date_to' => request(
+                        'enrollment_form_filled_date_to'
+                    ),
+                    'enrollment_form_filled_date_from' => request(
+                        'enrollment_form_filled_date_from'
+                    )
+                ]),
                 fn(Builder $builder) => $builder->whereBetween(
                     'enrollment_form_filled_at',
                     [
@@ -389,22 +389,22 @@ class StudentExport implements
                         ->orWhere(
                             'reg_code',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhere(
                             'full_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhere(
                             'email',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhere(
                             'phone',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                 })
             )

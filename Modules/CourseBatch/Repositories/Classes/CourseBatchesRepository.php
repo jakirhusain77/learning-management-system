@@ -32,8 +32,9 @@ class CourseBatchesRepository extends BaseRepository implements
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int $count = 15
-    ): CursorPaginator {
+        int   $count = 15
+    ): CursorPaginator
+    {
         return $this->searchQuery($relations)->cursorPaginate($count, $columns);
     }
 
@@ -48,7 +49,7 @@ class CourseBatchesRepository extends BaseRepository implements
                         ->where(
                             'batch_date',
                             'like',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhere('id', request('search'));
                 })
@@ -72,7 +73,8 @@ class CourseBatchesRepository extends BaseRepository implements
     public function allWithSearchWithOutPaginationCount(
         array $columns = ['*'],
         array $relations = []
-    ): int {
+    ): int
+    {
         return $this->searchQuery($relations)->count($columns);
     }
 
@@ -83,10 +85,11 @@ class CourseBatchesRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchCountWithNextPageCursor(
-        int $id,
+        int   $id,
         array $columns = ['*'],
         array $relations = []
-    ): int {
+    ): int
+    {
         return $this->searchQuery($relations)
             ->where('id', '>=', $id)
             ->count($columns);
@@ -99,10 +102,11 @@ class CourseBatchesRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchCountWithPreviousPageCursor(
-        int $id,
+        int   $id,
         array $columns = ['*'],
         array $relations = []
-    ): int {
+    ): int
+    {
         return $this->searchQuery($relations)
             ->where('id', '<=', $id)
             ->count($columns);
@@ -114,7 +118,8 @@ class CourseBatchesRepository extends BaseRepository implements
      */
     public function searchBatches(
         array $columns = ['id', 'batch_date']
-    ): Collection {
+    ): Collection
+    {
         $offset = request('offset') ?? 0;
         $limit = request('limit') ?? 10;
         return $this->model
@@ -123,11 +128,11 @@ class CourseBatchesRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->where('id', 'LIKE', request('search') . '%')
                         ->orWhere(
                             'batch_date',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                 })
             )
@@ -148,11 +153,11 @@ class CourseBatchesRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->where('id', 'LIKE', request('search') . '%')
                         ->orWhere(
                             'batch_date',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                 })
             )
@@ -165,7 +170,8 @@ class CourseBatchesRepository extends BaseRepository implements
      */
     public function searchBatchesWithArray(
         array $columns = ['id', 'batch_date']
-    ): Collection {
+    ): Collection
+    {
         return $this->model
             ::query()
             ->when(

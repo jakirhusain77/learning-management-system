@@ -34,8 +34,8 @@ class JobRoleRepository extends BaseRepository implements
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder
-                    ->where('id', 'LIKE', '%' . request('search') . '%')
-                    ->orWhere('title', 'LIKE', '%' . request('search') . '%')
+                    ->where('id', 'LIKE', request('search') . '%')
+                    ->orWhere('title', 'LIKE', request('search') . '%')
             )
             ->offset($offset)
             ->limit($limit)
@@ -53,8 +53,8 @@ class JobRoleRepository extends BaseRepository implements
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder
-                    ->where('id', 'LIKE', '%' . request('search') . '%')
-                    ->orWhere('title', 'LIKE', '%' . request('search') . '%')
+                    ->where('id', 'LIKE', request('search') . '%')
+                    ->orWhere('title', 'LIKE', request('search') . '%')
             )
             ->count();
     }

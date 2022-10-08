@@ -264,7 +264,7 @@ class ResultExport implements
                                     'topic',
                                     'title',
                                     'LIKE',
-                                    '%' . request('search') . '%'
+                                    request('search') . '%'
                                 )
                             )
                         )
@@ -274,7 +274,7 @@ class ResultExport implements
                                 'assignment',
                                 'topic_id',
                                 'LIKE',
-                                '%' . request('search') . '%'
+                                request('search') . '%'
                             )
                         )
                         ->orWhereHas(
@@ -283,7 +283,7 @@ class ResultExport implements
                                 'assignment',
                                 'assignment_code',
                                 'LIKE',
-                                '%' . request('search') . '%'
+                                request('search') . '%'
                             )
                         )
                         ->orWhereHas(
@@ -292,7 +292,7 @@ class ResultExport implements
                                 'enrollment',
                                 'enrollment_code',
                                 'LIKE',
-                                '%' . request('search') . '%'
+                                request('search') . '%'
                             )
                         )
                         ->orWhere('assignment_id', request('search'));

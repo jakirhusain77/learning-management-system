@@ -22,15 +22,15 @@ class AssignmentCSATExport implements
 
     public function __construct()
     {
-        
+
     }
 
     /**
-     * 
+     *
      * @return Collection
      */
     public function collection(): Collection
-    {   
+    {
         return AssignmentCSATForm::query()
             ->when(
                 !is_null(request('search')),
@@ -40,31 +40,31 @@ class AssignmentCSATExport implements
                             'student',
                             'full_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereRelation(
                             'student',
                             'email',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereRelation(
                             'course',
                             'course_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereRelation(
                             'batch',
                             'batch_date',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                 })
             )
             ->when(
                 !is_null(request('down_rating')) &&
-                    !is_null(request('up_rating')),
+                !is_null(request('up_rating')),
                 fn(Builder $builder) => $builder->whereBetween('rating', [
                     request('down_rating'),
                     request('up_rating')
@@ -93,7 +93,6 @@ class AssignmentCSATExport implements
                     date('Y-m-d') . ' 23:59:59'
                 ])
             )
-
             ->when(
                 !is_null(request('course_batch_id')),
                 fn(Builder $builder) => $builder->whereIn(
@@ -131,18 +130,19 @@ class AssignmentCSATExport implements
             'Comment',
             'Reasons',
             'Created Date'
-           
+
         ];
     }
 
     public function map($csat): array
-    {   $data = [];
-        $reasons =$csat->assignmentCSATFormReasonsMapping->map(fn($assignmentCSATFormReasonsMapping) => $assignmentCSATFormReasonsMapping->assignmentCSATFormReasons->question);
-        foreach($reasons as $reason){
-            $data[] = $reason; 
+    {
+        $data = [];
+        $reasons = $csat->assignmentCSATFormReasonsMapping->map(fn($assignmentCSATFormReasonsMapping) => $assignmentCSATFormReasonsMapping->assignmentCSATFormReasons->question);
+        foreach ($reasons as $reason) {
+            $data[] = $reason;
         }
         $data1 = implode(',', $data);
-        
+
         return [
             $csat->student->full_name,
             $csat->rating,

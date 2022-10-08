@@ -124,21 +124,9 @@ class EvaluatorRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where(
-                            'full_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'first_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'last_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
+                        ->where('full_name', 'LIKE', request('search') . '%')
+                        ->orWhere('first_name', 'LIKE', request('search') . '%')
+                        ->orWhere('last_name', 'LIKE', request('search') . '%');
                 })
             )
             ->with($relations)

@@ -162,17 +162,17 @@ class CourseRepository extends BaseRepository implements
                     Builder $query
                 ) {
                     $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->where('id', 'LIKE', request('search') . '%')
                         ->orWhere(
                             'course_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereRelation(
                             'category',
                             'category_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                 })
             )
@@ -207,17 +207,17 @@ class CourseRepository extends BaseRepository implements
                     Builder $query
                 ) {
                     $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->where('id', 'LIKE', request('search') . '%')
                         ->orWhere(
                             'course_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereRelation(
                             'category',
                             'category_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                 })
             )
@@ -256,11 +256,11 @@ class CourseRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->where('id', 'LIKE', request('search') . '%')
                         ->orWhere(
                             'course_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                 })
             )
@@ -281,11 +281,11 @@ class CourseRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->where('id', 'LIKE', request('search') . '%')
                         ->orWhere(
                             'course_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                 })
             )
@@ -333,7 +333,7 @@ class CourseRepository extends BaseRepository implements
      * @return CursorPaginator
      */
     public function coursesWithAssignmentCount(
-        int $count = 15,
+        int   $count = 15,
         array $columns = ['id', 'status', 'course_name', 'duration_days']
     ): CursorPaginator
     {
@@ -352,7 +352,7 @@ class CourseRepository extends BaseRepository implements
     {
         return $this->coursesWithAssignmentCountQuery($relations)->count($columns);
     }
-       
+
     /**
      * @param int $id
      * @param array $columns
@@ -369,7 +369,7 @@ class CourseRepository extends BaseRepository implements
             ->where('id', '>=', $id)
             ->count($columns);
     }
-    
+
     /**
      * @param int $id
      * @param array $columns
@@ -387,7 +387,8 @@ class CourseRepository extends BaseRepository implements
             ->count($columns);
     }
 
-    private function coursesWithAssignmentCountQuery(){
+    private function coursesWithAssignmentCountQuery()
+    {
         return $this->model
             ::query()
             ->when(
@@ -395,7 +396,7 @@ class CourseRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->where(
                     'course_name',
                     'LIKE',
-                    '%' . request('search') . '%'
+                    request('search') . '%'
                 )
             )
             ->with([
@@ -421,7 +422,7 @@ class CourseRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->where(
                     'course_name',
                     'LIKE',
-                    '%' . request('search') . '%'
+                    request('search') . '%'
                 )
             )
             ->with([

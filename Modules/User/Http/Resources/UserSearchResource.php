@@ -18,7 +18,8 @@ class UserSearchResource extends JsonResource
             $this->merge(
                 Arr::except(parent::toArray($request), [
                     'first_name',
-                    'last_name'
+                    'last_name',
+                    'status'
                 ])
             ),
             'full_name' => $this->first_name . '' . $this->last_name

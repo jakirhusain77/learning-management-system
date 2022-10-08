@@ -26,7 +26,7 @@ class NPSFormRepository extends BaseRepository implements
     }
 
     /**
-    * @param array|string[] $columns
+     * @param array|string[] $columns
      * @param array $relations
      * @param int $count
      * @return LengthAwarePaginator
@@ -34,7 +34,7 @@ class NPSFormRepository extends BaseRepository implements
     public function getList(
         array $columns = ['*'],
         array $relations = [],
-        int $count = 3
+        int   $count = 3
     ): LengthAwarePaginator
     {
         return $this->model
@@ -68,7 +68,8 @@ class NPSFormRepository extends BaseRepository implements
         $survey_type,
         $course_id,
         $batch_id
-    ): mixed {
+    ): mixed
+    {
         return $this->model
             ::query()
             ->where('student_id', $id)
@@ -87,8 +88,9 @@ class NPSFormRepository extends BaseRepository implements
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int $count = 15
-    ): CursorPaginator {
+        int   $count = 15
+    ): CursorPaginator
+    {
         return $this->searchQuery($relations)->cursorPaginate($count, $columns);
     }
 
@@ -104,7 +106,7 @@ class NPSFormRepository extends BaseRepository implements
     {
         return $this->searchQuery($relations)->count($columns);
     }
-       
+
     /**
      * @param int $id
      * @param array $columns
@@ -121,7 +123,7 @@ class NPSFormRepository extends BaseRepository implements
             ->where('id', '>=', $id)
             ->count($columns);
     }
-    
+
     /**
      * @param int $id
      * @param array $columns
@@ -157,7 +159,8 @@ class NPSFormRepository extends BaseRepository implements
     public function allWithoutPaginationSearch(
         array $columns = ['*'],
         array $relations = []
-    ): mixed{
+    ): mixed
+    {
         return $this->searchQuery($relations)->get($columns);
     }
 
@@ -170,7 +173,8 @@ class NPSFormRepository extends BaseRepository implements
     public function graphSearch(
         array $columns = ['*'],
         array $relations = []
-    ): mixed {
+    ): mixed
+    {
         return $this->searchQuery($relations)->get($columns);
     }
 
@@ -186,31 +190,31 @@ class NPSFormRepository extends BaseRepository implements
                             'student',
                             'full_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereRelation(
                             'student',
                             'email',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereRelation(
                             'student',
                             'phone',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereRelation(
                             'course',
                             'course_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereRelation(
                             'batch',
                             'batch_date',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         );
                 })
             )
@@ -226,7 +230,7 @@ class NPSFormRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->where(
                     'reason',
                     '=',
-                    request('reasons')
+                    request('has_reason')
                 )
             )
             ->when(
@@ -234,7 +238,7 @@ class NPSFormRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->whereBetween(
                     'rating',
                     [
-                        request('down_rating'), 
+                        request('down_rating'),
                         request('up_rating')
                     ]
                 )
@@ -259,10 +263,9 @@ class NPSFormRepository extends BaseRepository implements
                         'Y-m-d',
                         strtotime('-' . request('current_date_range') . ' day')
                     ),
-                    date('Y-m-d')." 23:59:59"
+                    date('Y-m-d') . " 23:59:59"
                 ])
             )
-
             ->when(
                 !is_null(request('course_batch_id')),
                 fn(Builder $builder) => $builder->whereIn(
@@ -295,74 +298,74 @@ class NPSFormRepository extends BaseRepository implements
     {
         $lms = '"lms_mcq":"Y"';
         return Enrollment::query()
-                ->when(
-                    !is_null(request('course_id')),
-                    fn(Builder $builder) => $builder->whereIn(
-                        'course_id',
-                        request('course_id')
-                    )
+            ->when(
+                !is_null(request('course_id')),
+                fn(Builder $builder) => $builder->whereIn(
+                    'course_id',
+                    request('course_id')
                 )
-                ->when(
-                    !is_null(request('course_batch_id')),
-                    fn(Builder $builder) => $builder->whereIn(
-                        'batch_id',
-                        request('course_batch_id')
-                    )
+            )
+            ->when(
+                !is_null(request('course_batch_id')),
+                fn(Builder $builder) => $builder->whereIn(
+                    'batch_id',
+                    request('course_batch_id')
                 )
-                ->where('package_id', '=', null)
-                ->where('completed', 1)
-                ->where('passing_criteria', 'LIKE', '%' . $lms . '%')
-                ->where('mcq_completed', 1)
-                ->count();
+            )
+            ->where('package_id', '=', null)
+            ->where('completed', 1)
+            ->where('passing_criteria', 'LIKE', '%' . $lms . '%')
+            ->where('mcq_completed', 1)
+            ->count();
     }
 
     public function historical_date_range(): mixed
     {
-        if(!is_null(request('historical_date_range'))){
+        if (!is_null(request('historical_date_range'))) {
             $end1 = request('historical_date_range');
-            if($end1 == '7'){
-                $cend = date('Y-m-d', strtotime("-".$end1." day") );            
-            } elseif($end1 == '30')  {
-                $cend = date('Y-m-d', strtotime("-".$end1." day") );           
-            } elseif($end1 == '90')  {
-                $cend = date('Y-m-d', strtotime("-".$end1." day") );            
-            } elseif($end1 == '180')  {
-                $cend = date('Y-m-d', strtotime("-".$end1." day") );            
-            } elseif($end1 == '360')  {
-                $cend = date('Y-m-d', strtotime("-".$end1." day") );            
+            if ($end1 == '7') {
+                $cend = date('Y-m-d', strtotime("-" . $end1 . " day"));
+            } elseif ($end1 == '30') {
+                $cend = date('Y-m-d', strtotime("-" . $end1 . " day"));
+            } elseif ($end1 == '90') {
+                $cend = date('Y-m-d', strtotime("-" . $end1 . " day"));
+            } elseif ($end1 == '180') {
+                $cend = date('Y-m-d', strtotime("-" . $end1 . " day"));
+            } elseif ($end1 == '360') {
+                $cend = date('Y-m-d', strtotime("-" . $end1 . " day"));
             } else {
-                $cend = date("Y-m-d");    
+                $cend = date("Y-m-d");
             }
         } else {
             $cend = date("Y-m-d");
         }
 
         return Enrollment::query()
-                ->when(
-                    !is_null($cend),
-                    fn(Builder $builder) => $builder->whereHas(
-                        'first_assignment_send_log',
-                        fn(Builder $builder) => $builder->where(
-                            'first_assignment_send_at',
-                            '<',
-                            $cend
-                        )
+            ->when(
+                !is_null($cend),
+                fn(Builder $builder) => $builder->whereHas(
+                    'first_assignment_send_log',
+                    fn(Builder $builder) => $builder->where(
+                        'first_assignment_send_at',
+                        '<',
+                        $cend
                     )
                 )
-                ->when(
-                    !is_null(request('course_id')),
-                    fn(Builder $builder) => $builder->whereIn(
-                        'course_id',
-                        request('course_id')
-                    )
+            )
+            ->when(
+                !is_null(request('course_id')),
+                fn(Builder $builder) => $builder->whereIn(
+                    'course_id',
+                    request('course_id')
                 )
-                ->when(
-                    !is_null(request('course_batch_id')),
-                    fn(Builder $builder) => $builder->whereIn(
-                        'batch_id',
-                        request('course_batch_id')
-                    )
+            )
+            ->when(
+                !is_null(request('course_batch_id')),
+                fn(Builder $builder) => $builder->whereIn(
+                    'batch_id',
+                    request('course_batch_id')
                 )
-                ->count();
+            )
+            ->count();
     }
 }

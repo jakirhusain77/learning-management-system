@@ -90,11 +90,17 @@ trait CourseTrait
         }
 
         return CourseFaqResource::collection(
-            $course->faqs()->latest('id')->cursorPaginate(1)
+            $course
+                ->faqs()
+                ->latest('id')
+                ->cursorPaginate(1)
         )->additional([
             'meta' => [
                 'total' => 2,
-                'range' => $this->calculateRangeForCourseFaqCursor($rows, $course)
+                'range' => $this->calculateRangeForCourseFaqCursor(
+                    $rows,
+                    $course
+                )
             ]
         ]);
     }
@@ -103,8 +109,10 @@ trait CourseTrait
      * @param $rows
      * @return array
      */
-    public function calculateRangeForCourseFaqCursor($rows, Course $course): mixed
-    {
+    public function calculateRangeForCourseFaqCursor(
+        $rows,
+        Course $course
+    ): mixed {
         $totalRecordsCount = $course->faqs()->count();
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
@@ -112,7 +120,11 @@ trait CourseTrait
                 return abort(500, 'Cursor value tempered');
             }
             if ($cursor->_pointsToNextItems === true) {
-                $totalBeforeCursor = $course->faqs()->latest('id')->where('id', '>=', $cursor->id)->count();
+                $totalBeforeCursor = $course
+                    ->faqs()
+                    ->latest('id')
+                    ->where('id', '>=', $cursor->id)
+                    ->count();
                 // $totalBeforeCursor = $this->courseRepo->allWithSearchCountWithNextPageCursor(
                 //     $cursor->id,
                 //     ['*']
@@ -124,7 +136,10 @@ trait CourseTrait
                 ];
             }
 
-            $totalAfterCursor = $course->faqs()->where('id', '<=', $cursor->id)->count();
+            $totalAfterCursor = $course
+                ->faqs()
+                ->where('id', '<=', $cursor->id)
+                ->count();
             // $totalAfterCursor = $this->courseRepo->allWithSearchCountWithPreviousPageCursor(
             //     $cursor->id,
             //     ['*']
@@ -184,7 +199,9 @@ trait CourseTrait
         )->additional([
             'meta' => [
                 'total' => $this->courseRepo->coursesWithAssignmentCountTotal(),
-                'range' => $this->calculateRangeForCursorForCourseIndexForAssignmentLibrary($rows)
+                'range' => $this->calculateRangeForCursorForCourseIndexForAssignmentLibrary(
+                    $rows
+                )
             ]
         ]);
     }
@@ -193,8 +210,9 @@ trait CourseTrait
      * @param $rows
      * @return array
      */
-    public function calculateRangeForCursorForCourseIndexForAssignmentLibrary($rows): array
-    {
+    public function calculateRangeForCursorForCourseIndexForAssignmentLibrary(
+        $rows
+    ): array {
         $totalRecordsCount = $this->courseRepo->allWithSearchWithOutPaginationCountForCourseIndexForAssignmentLibrary();
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
@@ -406,25 +424,149 @@ trait CourseTrait
         $total = $this->batchesPerformanceGetCount($batchIds);
 
         return CourseBatchesResource::collection(
-            $this->batchesPerformanceGetValue($batchIds, $rows)
+            $this->batchesPerformanceGetValue($batchIds, $rows, $course->id)
         )->additional([
             'meta' => [
                 'total' => $total,
-                'range' => $this->calculateRangeForCursorForBatchesPerformance($rows, $batchIds)
+                'range' => $this->calculateRangeForCursorForBatchesPerformance(
+                    $rows,
+                    $batchIds
+                )
             ]
         ]);
     }
 
-    private function batchesPerformanceGetValue($batchIds, $rows){
-        return $this->batchesPerformanceGeneralQuery($batchIds)->cursorPaginate($rows);
-    }
-
-    private function batchesPerformanceGetCount($batchIds){
+    private function batchesPerformanceGetCount($batchIds)
+    {
         return $this->batchesPerformanceGeneralQuery($batchIds)->count();
     }
 
-    private function calculateRangeForCursorForBatchesPerformance($rows, $batchIds){
-        $totalRecordsCount = $this->allWithSearchWithOutPaginationCountBatchesPerformance($batchIds);
+    private function batchesPerformanceGeneralQuery($batchIds, $courseId)
+    {
+        return CourseBatch::query()
+            ->select(['id', 'batch_date'])
+            ->whereIn('id', $batchIds)
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(
+                    'batch_date',
+                    'LIKE',
+                    request('search') . '%'
+                )
+            )
+            ->with([
+                'enrollments' => function (Builder $query) use ($courseId) {
+                    $query
+                        ->where('course_id', '=', $courseId)
+                        ->select(['course_id', 'batch_id'])
+                        ->withCount([
+                            'studentAssignments',
+                            'studentAssignments as submitted_assignments_count' => function (
+                                $query
+                            ) {
+                                $query
+                                    ->where(
+                                        'student_assignments.status',
+                                        '=',
+                                        StudentAssignment::STATUS_SUBMITTED
+                                    )
+                                    ->orWhere(
+                                        'student_assignments.status',
+                                        '=',
+                                        StudentAssignment::STATUS_EVALUATED
+                                    );
+                            },
+                            'studentAssignments as un_submitted_assignments_count' => function (
+                                $query
+                            ) {
+                                $query->where(
+                                    'student_assignments.status',
+                                    '=',
+                                    StudentAssignment::STATUS_ACTIVE
+                                );
+                            }
+                        ]);
+                }
+            ])
+            ->withCount([
+                'enrollments' => function (Builder $query) use ($courseId) {
+                    $query->where('course_id', '=', $courseId);
+                },
+                'student_assignments' => function (Builder $query) use (
+                    $courseId
+                ) {
+                    $query->whereRelation(
+                        'enrollment',
+                        'course_id',
+                        '=',
+                        $courseId
+                    );
+                },
+                'student_assignments as submitted_student_assignments' => function (
+                    Builder $query
+                ) use ($courseId) {
+                    $query
+                        ->whereRelation(
+                            'enrollment',
+                            'course_id',
+                            '=',
+                            $courseId
+                        )
+                        ->where(
+                            'student_assignments.status',
+                            '=',
+                            StudentAssignment::STATUS_SUBMITTED
+                        )
+                        ->orWhere(
+                            'student_assignments.status',
+                            '=',
+                            StudentAssignment::STATUS_EVALUATED
+                        );
+                },
+                'enrollments as number_of_students_submitted_assignments' => function (
+                    Builder $query
+                ) use ($courseId) {
+                    $query
+                        ->where('course_id', '=', $courseId)
+                        ->whereRelation(
+                            'studentAssignments',
+                            'status',
+                            '=',
+                            StudentAssignment::STATUS_SUBMITTED
+                        )
+                        ->orWhereRelation(
+                            'studentAssignments',
+                            'status',
+                            '=',
+                            StudentAssignment::STATUS_EVALUATED
+                        );
+                },
+                'enrollments as number_of_students_who_have_student_assignments' => function (
+                    Builder $query
+                ) use ($courseId) {
+                    $query
+                        ->where('course_id', '=', $courseId)
+                        ->whereHas('studentAssignments');
+                }
+            ])
+            ->latest('id');
+    }
+
+    private function batchesPerformanceGetValue($batchIds, $rows, $courseId)
+    {
+        return $this->batchesPerformanceGeneralQuery(
+            $batchIds,
+            $courseId
+        )->cursorPaginate($rows);
+    }
+
+    private function calculateRangeForCursorForBatchesPerformance(
+        $rows,
+        $batchIds
+    ) {
+        $totalRecordsCount = $this->allWithSearchWithOutPaginationCountBatchesPerformance(
+            $batchIds
+        );
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
@@ -461,108 +603,28 @@ trait CourseTrait
         ];
     }
 
-    private function allWithSearchWithOutPaginationCountBatchesPerformance($batchIds){
+    private function allWithSearchWithOutPaginationCountBatchesPerformance(
+        $batchIds
+    ) {
         return $this->batchesPerformanceGeneralQuery($batchIds)->count();
     }
 
-    private function allWithSearchCountWithNextPageCursorBatchesPerformance($id, $batchIds){
+    private function allWithSearchCountWithNextPageCursorBatchesPerformance(
+        $id,
+        $batchIds
+    ) {
         return $this->batchesPerformanceGeneralQuery($batchIds)
             ->where('id', '>=', $id)
             ->count();
     }
 
-    private function allWithSearchCountWithPreviousPageCursorBatchesPerformance($id, $batchIds){
+    private function allWithSearchCountWithPreviousPageCursorBatchesPerformance(
+        $id,
+        $batchIds
+    ) {
         return $this->batchesPerformanceGeneralQuery($batchIds)
             ->where('id', '<=', $id)
             ->count();
-    }
-
-    private function batchesPerformanceGeneralQuery($batchIds)
-    {
-        return CourseBatch::query()
-            ->select(['id', 'batch_date'])
-            ->whereIn('id', $batchIds)
-            ->when(
-                !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(
-                    'batch_date',
-                    'LIKE',
-                    request('search') . '%'
-                )
-            )
-            ->with([
-                'enrollments' => function ($query) {
-                    $query->select(['batch_id'])->withCount([
-                        'studentAssignments',
-                        'studentAssignments as submitted_assignments_count' => function (
-                            $query
-                        ) {
-                            $query
-                                ->where(
-                                    'student_assignments.status',
-                                    '=',
-                                    StudentAssignment::STATUS_SUBMITTED
-                                )
-                                ->orWhere(
-                                    'student_assignments.status',
-                                    '=',
-                                    StudentAssignment::STATUS_EVALUATED
-                                );
-                        },
-                        'studentAssignments as un_submitted_assignments_count' => function (
-                            $query
-                        ) {
-                            $query->where(
-                                'student_assignments.status',
-                                '=',
-                                StudentAssignment::STATUS_ACTIVE
-                            );
-                        }
-                    ]);
-                }
-            ])
-            ->withCount([
-                'enrollments',
-                'student_assignments',
-                'student_assignments as submitted_student_assignments' => function (
-                    Builder $query
-                ) {
-                    $query
-                        ->where(
-                            'student_assignments.status',
-                            '=',
-                            StudentAssignment::STATUS_SUBMITTED
-                        )
-                        ->orWhere(
-                            'student_assignments.status',
-                            '=',
-                            StudentAssignment::STATUS_EVALUATED
-                        );
-                },
-                'enrollments as number_of_students_submitted_assignments' => function (
-                    Builder $query
-                ) {
-                    $query
-                        ->whereRelation(
-                            'studentAssignments',
-                            'status',
-                            '=',
-                            StudentAssignment::STATUS_SUBMITTED
-                        )
-                        ->orWhereRelation(
-                            'studentAssignments',
-                            'status',
-                            '=',
-                            StudentAssignment::STATUS_EVALUATED
-                        );
-                },
-                'enrollments as number_of_students_who_have_student_assignments' => function (
-                    Builder $query
-                ) {
-                    $query->whereHas('studentAssignments');
-                }
-            ])
-            ->latest('id');
     }
 
     /**

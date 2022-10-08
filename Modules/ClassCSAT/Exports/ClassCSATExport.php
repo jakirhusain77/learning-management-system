@@ -22,15 +22,15 @@ class ClassCSATExport implements
 
     public function __construct()
     {
-        
+
     }
 
     /**
-     * 
+     *
      * @return Collection
      */
     public function collection(): Collection
-    {   
+    {
         return ClassCSATForm::query()
             ->when(
                 !is_null(request('search')),
@@ -40,7 +40,7 @@ class ClassCSATExport implements
                             'student',
                             'full_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            request('search') . '%'
                         )
                         ->orWhereHas(
                             'class_occurance_date',
@@ -53,7 +53,7 @@ class ClassCSATExport implements
                                         fn(Builder $query) => $query->where(
                                             'course_name',
                                             'LIKE',
-                                            '%' . request('search') . '%'
+                                            request('search') . '%'
 
                                         )
                                     )
@@ -71,7 +71,7 @@ class ClassCSATExport implements
                                         fn(Builder $query) => $query->where(
                                             'name',
                                             'LIKE',
-                                            '%' . request('search') . '%'
+                                            request('search') . '%'
 
                                         )
                                     )
@@ -91,7 +91,7 @@ class ClassCSATExport implements
                                             fn(Builder $query) => $query->where(
                                                 'batch_date',
                                                 'LIKE',
-                                                '%' . request('search') . '%'
+                                                request('search') . '%'
                                             )
                                         )
                                     )
@@ -184,7 +184,7 @@ class ClassCSATExport implements
                 fn(Builder $builder) => $builder->whereBetween(
                     'rating',
                     [
-                        request('down_rating'), 
+                        request('down_rating'),
                         request('up_rating')
                     ]
                 )
@@ -209,7 +209,7 @@ class ClassCSATExport implements
                         'Y-m-d',
                         strtotime('-' . request('current_date_range') . ' day')
                     ),
-                    date('Y-m-d')." 23:59:59"
+                    date('Y-m-d') . " 23:59:59"
                 ])
             )
             ->latest()
@@ -228,18 +228,19 @@ class ClassCSATExport implements
             'Comment',
             'Reasons',
             'Created Date'
-           
+
         ];
     }
 
     public function map($csat): array
-    {   $data = [];
-        $reasons =$csat->classCSATFormReasonMaping->map(fn($classCSATFormReasonMaping) => $classCSATFormReasonMaping->classCSATFormReason->question);
-        foreach($reasons as $reason){
-            $data[] = $reason; 
+    {
+        $data = [];
+        $reasons = $csat->classCSATFormReasonMaping->map(fn($classCSATFormReasonMaping) => $classCSATFormReasonMaping->classCSATFormReason->question);
+        foreach ($reasons as $reason) {
+            $data[] = $reason;
         }
         $data1 = implode(',', $data);
-        
+
         return [
             $csat->student->full_name,
             $csat->rating,

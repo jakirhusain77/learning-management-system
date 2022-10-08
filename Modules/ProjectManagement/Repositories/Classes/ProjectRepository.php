@@ -35,8 +35,9 @@ class ProjectRepository extends BaseRepository implements
     public function allWithFilters(
         array $columns = ['*'],
         array $relations = [],
-        int $count = 15
-    ): CursorPaginator {
+        int   $count = 15
+    ): CursorPaginator
+    {
         return $this->searchQuery($relations)->cursorPaginate($count, $columns);
     }
 
@@ -72,7 +73,7 @@ class ProjectRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->where(
                     'name',
                     'LIKE',
-                    '%' . request('search') . '%'
+                    request('search') . '%'
                 )
             )
             ->where('status', Project::STATUS_ACTIVE)
@@ -88,7 +89,8 @@ class ProjectRepository extends BaseRepository implements
     public function allWithFiltersWithOutPaginationCount(
         array $columns = ['*'],
         array $relations = []
-    ): int {
+    ): int
+    {
         return $this->searchQuery($relations)->count($columns);
     }
 
@@ -99,10 +101,11 @@ class ProjectRepository extends BaseRepository implements
      * @return int
      */
     public function allWithFiltersCountWithNextPageCursor(
-        int $id,
+        int   $id,
         array $columns = ['*'],
         array $relations = []
-    ): int {
+    ): int
+    {
         return $this->searchQuery($relations)
             ->where('id', '>=', $id)
             ->count($columns);
@@ -115,10 +118,11 @@ class ProjectRepository extends BaseRepository implements
      * @return int
      */
     public function allWithFiltersCountWithPreviousPageCursor(
-        int $id,
+        int   $id,
         array $columns = ['*'],
         array $relations = []
-    ): int {
+    ): int
+    {
         return $this->searchQuery($relations)
             ->where('id', '<=', $id)
             ->count($columns);
@@ -132,7 +136,8 @@ class ProjectRepository extends BaseRepository implements
     public function projectWithSpecificCourseAndBatch(
         $courseId,
         $batchId
-    ): ?Model {
+    ): ?Model
+    {
         return $this->model
             ::query()
             ->where('course_id', $courseId)
@@ -160,7 +165,8 @@ class ProjectRepository extends BaseRepository implements
     public function checkDuplicateProjectNameEdit(
         $projectId,
         $projectName
-    ): mixed {
+    ): mixed
+    {
         return $this->model
             ::query()
             ->where('name', $projectName)

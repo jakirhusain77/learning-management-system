@@ -297,7 +297,7 @@ trait StudentNotificationsTrait
                 fn(Builder $builder) => $builder->where(
                     'title',
                     'like',
-                    '%' . request('searchVal') . '%'
+                    request('searchVal') . '%'
                 )
             )
             ->orderBy('id', 'DESC')
@@ -330,7 +330,7 @@ trait StudentNotificationsTrait
                 fn(Builder $builder) => $builder->where(
                     'title',
                     'like',
-                    '%' . request('searchVal') . '%'
+                    request('searchVal') . '%'
                 )
             )
             ->orderBy('id', 'DESC')

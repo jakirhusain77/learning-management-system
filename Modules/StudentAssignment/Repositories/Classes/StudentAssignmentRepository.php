@@ -5,7 +5,6 @@ namespace Modules\StudentAssignment\Repositories\Classes;
 use App\Repositories\RepositoryClasses\BaseRepository;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\CursorPaginator;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Validator;
@@ -34,20 +33,12 @@ class StudentAssignmentRepository extends BaseRepository implements
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int $count = 15
-    ): CursorPaginator {
+        int   $count = 15
+    ): CursorPaginator
+    {
         return $this->searchQuery($relations)
             ->select($columns)
             ->cursorPaginate($count, $columns);
-    }
-
-    /**
-     * @param array $relations
-     * @return mixed
-     */
-    public function allWithSearchTotalCount(array $relations = []): mixed
-    {
-        return $this->searchQuery($relations)->count();
     }
 
     protected function searchQuery($relations)
@@ -56,7 +47,7 @@ class StudentAssignmentRepository extends BaseRepository implements
             ::query()
             ->when(
                 !is_null(request('course_batch_id')) &&
-                    $this->checkCourseBatchIds(request('course_batch_id')),
+                $this->checkCourseBatchIds(request('course_batch_id')),
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollment',
                     function (Builder $query) {
@@ -68,7 +59,7 @@ class StudentAssignmentRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('course_id')) &&
-                    $this->checkCourseIds(request('course_id')),
+                $this->checkCourseIds(request('course_id')),
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollment',
                     function (Builder $query) {
@@ -80,7 +71,7 @@ class StudentAssignmentRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('topic_id')) &&
-                    $this->checkTopicIds(request('topic_id')),
+                $this->checkTopicIds(request('topic_id')),
                 fn(Builder $builder) => $builder->whereHas(
                     'assignment',
                     function (Builder $query) {
@@ -107,8 +98,8 @@ class StudentAssignmentRepository extends BaseRepository implements
             )
             ->when(
                 request('date_to') &&
-                    request('date_to') !== '' &&
-                    !request('date_from'),
+                request('date_to') !== '' &&
+                !request('date_from'),
                 fn(Builder $builder) => $builder->where(
                     'created_at',
                     '<',
@@ -117,8 +108,8 @@ class StudentAssignmentRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('status')) &&
-                    request('status') != 6 &&
-                    request('status') != 2,
+                request('status') != 6 &&
+                request('status') != 2,
                 fn(Builder $builder) => $builder->where(
                     'status',
                     request('status')
@@ -143,108 +134,40 @@ class StudentAssignmentRepository extends BaseRepository implements
             )
             ->when(
                 request('search') && request('search') !== '',
-                fn(Builder $builder) => $builder
-                    ->whereRelation(
-                        'enrollment',
-                        'enrollment_code',
-                        'LIKE',
-                        request('search') . '%'
-                    )
-                    //                    ->orWhereRelation(
-                    //                        'assignment',
-                    //                        'assignment_code',
-                    //                        'LIKE',
-                    //                        request('search') . '%'
-                    //                    )
-                    ->orWhereHas('enrollment', function ($query) {
-                        $query->whereRelation(
-                            'student',
-                            'full_name',
+                fn(Builder $builder) => $builder->where(
+                    fn(Builder $query) => $query
+                        ->orWhereRelation(
+                            'enrollment',
+                            'enrollment_code',
                             'LIKE',
-                            '%' . request('search') . '%'
-                        );
-                    })
+                            request('search') . '%'
+                        )
+                        //                    ->orWhereRelation(
+                        //                        'assignment',
+                        //                        'assignment_code',
+                        //                        'LIKE',
+                        //                        request('search') . '%'
+                        //                    )
+                        ->orWhereHas('enrollment', function ($query) {
+                            $query->whereRelation(
+                                'student',
+                                'full_name',
+                                'LIKE',
+                                request('search') . '%'
+                            );
+                        })
                 //                    ->orWhereHas('assignment', function ($query) {
                 //                        $query->whereRelation(
                 //                            'topic',
                 //                            'title',
                 //                            'LIKE',
-                //                            '%' . request('search') . '%'
+                //                            request('search') . '%'
                 //                        );
-                //                    })
+                //                    }));
+                )
             )
             ->with($relations)
             ->latest('id');
-    }
-
-    /**
-     * @param array $columns
-     * @param array $relations
-     * @return int
-     */
-    public function allWithSearchWithOutPaginationCount(
-        array $columns = ['*'],
-        array $relations = []
-    ): int {
-        return $this->searchQuery($relations)->count($columns);
-    }
-
-    /**
-     * @param int $id
-     * @param array $columns
-     * @param array $relations
-     * @return int
-     */
-    public function allWithSearchCountWithNextPageCursor(
-        int $id,
-        array $columns = ['*'],
-        array $relations = []
-    ): int {
-        return $this->searchQuery($relations)
-            ->where('id', '>=', $id)
-            ->count($columns);
-    }
-
-    /**
-     * @param int $id
-     * @param array $columns
-     * @param array $relations
-     * @return int
-     */
-    public function allWithSearchCountWithPreviousPageCursor(
-        int $id,
-        array $columns = ['*'],
-        array $relations = []
-    ): int {
-        return $this->searchQuery($relations)
-            ->where('id', '<=', $id)
-            ->count($columns);
-    }
-
-    /**
-     * @param $enrollment_id
-     * @param $topic_id
-     * @param array $columns
-     * @param array $relations
-     * @return mixed
-     */
-    public function checkEnrollmentTopic(
-        $enrollment_id,
-        $topic_id,
-        array $columns = ['*'],
-        array $relations = []
-    ): mixed {
-        return $this->model
-            ::query()
-            ->where('enrollment_id', $enrollment_id)
-            ->whereHas('assignment', function (Builder $query) use ($topic_id) {
-                $query->whereHas('topic', function (Builder $query) use (
-                    $topic_id
-                ) {
-                    $query->where('id', $topic_id);
-                });
-            })
-            ->count();
     }
 
     private function checkCourseBatchIds($data): bool
@@ -290,6 +213,89 @@ class StudentAssignmentRepository extends BaseRepository implements
     }
 
     /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchTotalCount(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)->count();
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQuery($relations)->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQuery($relations)
+            ->where('id', '>=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQuery($relations)
+            ->where('id', '<=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param $enrollment_id
+     * @param $topic_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function checkEnrollmentTopic(
+        $enrollment_id,
+        $topic_id,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed
+    {
+        return $this->model
+            ::query()
+            ->where('enrollment_id', $enrollment_id)
+            ->whereHas('assignment', function (Builder $query) use ($topic_id) {
+                $query->whereHas('topic', function (Builder $query) use (
+                    $topic_id
+                ) {
+                    $query->where('id', $topic_id);
+                });
+            })
+            ->count();
+    }
+
+    /**
      * @param array $columns
      * @param array $relations
      * @return Collection
@@ -297,7 +303,8 @@ class StudentAssignmentRepository extends BaseRepository implements
     public function allWithSearchWithOutPagination(
         array $columns = ['*'],
         array $relations = []
-    ): Collection {
+    ): Collection
+    {
         return $this->searchQuery($relations)->get($columns);
     }
 
@@ -358,7 +365,8 @@ class StudentAssignmentRepository extends BaseRepository implements
      */
     public function totalStudentAssignmentsForLastSpecificDaysWhereStatusIsBacklog(
         int $days
-    ): int {
+    ): int
+    {
         return $this->model
             ::query()
             ->whereDate('submission_last_date', '<', today()->addDays(7))
@@ -375,7 +383,8 @@ class StudentAssignmentRepository extends BaseRepository implements
      */
     public function totalStudentAssignmentsForLastSpecificDaysWhereStatusIsPending(
         int $days
-    ): int {
+    ): int
+    {
         return $this->model
             ::query()
             ->where('status', StudentAssignment::STATUS_ACTIVE)
@@ -392,7 +401,8 @@ class StudentAssignmentRepository extends BaseRepository implements
      */
     public function totalStudentAssignmentsForLastSpecificDaysWhereStatusIsSubmitted(
         int $days
-    ): int {
+    ): int
+    {
         return $this->model
             ::query()
             ->where('status', StudentAssignment::STATUS_SUBMITTED)
@@ -409,7 +419,8 @@ class StudentAssignmentRepository extends BaseRepository implements
      */
     public function totalStudentAssignmentsForLastSpecificDaysWhereStatusIsEvaluated(
         int $days
-    ): int {
+    ): int
+    {
         return $this->model
             ::query()
             ->where('status', StudentAssignment::STATUS_EVALUATED)
@@ -437,9 +448,9 @@ class StudentAssignmentRepository extends BaseRepository implements
     public function totalStudentAssignmentsWhereStatusIsSubmittedAndEvaluated(): int
     {
         return $this->model
-            ::query()
-            ->where('status', StudentAssignment::STATUS_SUBMITTED)
-            ->count(['id']) +
+                ::query()
+                ->where('status', StudentAssignment::STATUS_SUBMITTED)
+                ->count(['id']) +
             $this->model
                 ::query()
                 ->where('status', StudentAssignment::STATUS_EVALUATED)
