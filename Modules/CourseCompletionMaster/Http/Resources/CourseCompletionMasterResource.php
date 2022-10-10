@@ -51,7 +51,8 @@ class CourseCompletionMasterResource extends JsonResource
                 $this->batch_id
             )?->id,
             'mcq_valid' => $this->mcqValid($this->passing_criteria) ?? 'N',
-            'completed' => $this->completed ? 'Y' : 'N',
+            // 'completed' => $this->completed ? 'Y' : 'N',
+            'completed' => $this->getCompleted($this->completed, $this->mcq_completed, $this->passing_criteria),
             // 'written_done_by_student' => app(
             //     CourseCompletionMasterController::class
             // )->getWrittenDoneByStudent($this->student->id, $this->id),
@@ -95,6 +96,25 @@ class CourseCompletionMasterResource extends JsonResource
         ];
     }
 
+    private function getCompleted($completed, $mcq_completed, $passing_criteria){
+        if($passing_criteria){
+            $passing_criteria_decode = json_decode($passing_criteria);
+            $passing_criteria = $passing_criteria_decode[0]->lms_mcq;
+        } else{
+            $passing_criteria = 'N';
+        }
+
+        if ($completed == 1 && $mcq_completed == 0 && $passing_criteria == 1) {
+            return 'Student has completed pass criteria,Check LMS MCQ status & Confirm';
+        } elseif ($completed == 1 && $mcq_completed == 0 && $passing_criteria == 1) {
+            return 'Completed';
+        }  elseif ($completed == 1 && $mcq_completed == 0 && $passing_criteria == 0) {
+            return 'Completed';
+        } else {
+            return 'Not Completed';
+        }
+    }
+
     private function get_enrollment_type($enrollment)
     {
         if($enrollment->type == Enrollment::PACKAGE_BATCH_ENROLLMENT){
@@ -134,7 +154,7 @@ class CourseCompletionMasterResource extends JsonResource
             $data .= 'Current percentage of written score is '.$writtenPassingPercent.'% where as the passing critera is '.$writtenePassingCriteria.'%.<br>';
         }
 
-        if($writtenOutOf > 0 || $subjectiveOutOf > 0){
+        if($writtenOutOf > 0 && $subjectiveOutOf > 0){
             $data .= 'Current percentage of total score is '.$totalGotPercent.'% where as the passing critera is '.$totalPassPercent.'%';
         }
 
