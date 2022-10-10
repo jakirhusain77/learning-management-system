@@ -49,7 +49,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'studentAssignmentsDashboardData'
         ])->name('student-assignments.dashboard.list');
 
-        Route::post('bypass-large-csv-set', [
+        Route::post('request-large-csv-set', [
             StudentAssignmentController::class,
             'bypass_large_csv_set'
         ])->name('bypass.large.csv.set');
