@@ -441,7 +441,7 @@ class StudentAssignmentController extends Controller
         
         return [
             'data' => 'CSV Export Request Send to the Admin',
-            'message' => 'Success',
+            'message' => 'CSV Export Request Send to the Admin',
             'status' => 'success'
         ];
     }
