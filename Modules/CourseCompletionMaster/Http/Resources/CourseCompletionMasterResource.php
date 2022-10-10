@@ -154,7 +154,7 @@ class CourseCompletionMasterResource extends JsonResource
             $data .= 'Current percentage of written score is '.$writtenPassingPercent.'% where as the passing critera is '.$writtenePassingCriteria.'%.<br>';
         }
 
-        if($writtenOutOf > 0 || $subjectiveOutOf > 0){
+        if($writtenOutOf > 0 && $subjectiveOutOf > 0){
             $data .= 'Current percentage of total score is '.$totalGotPercent.'% where as the passing critera is '.$totalPassPercent.'%';
         }
 
