@@ -104,11 +104,11 @@ class CourseCompletionMasterResource extends JsonResource
             $passing_criteria = 'N';
         }
 
-        if ($completed == 1 && $mcq_completed == 0 && $passing_criteria == 1) {
+        if ($completed == 1 && $mcq_completed == 0 && ($passing_criteria == 1 || $passing_criteria == 'Y')) {
             return 'Student has completed pass criteria,Check LMS MCQ status & Confirm';
-        } elseif ($completed == 1 && $mcq_completed == 0 && $passing_criteria == 1) {
+        } elseif ($completed == 1 && $mcq_completed == 1 && ($passing_criteria == 1 || $passing_criteria == 'Y')) {
             return 'Completed';
-        }  elseif ($completed == 1 && $mcq_completed == 0 && $passing_criteria == 0) {
+        }  elseif ($completed == 1 && $mcq_completed == 0 && ($passing_criteria == 0 || $passing_criteria == 'N')) {
             return 'Completed';
         } else {
             return 'Not Completed';
