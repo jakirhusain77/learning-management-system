@@ -430,7 +430,8 @@ trait CourseTrait
                 'total' => $total,
                 'range' => $this->calculateRangeForCursorForBatchesPerformance(
                     $rows,
-                    $batchIds
+                    $batchIds,
+                    $course->id
                 )
             ]
         ]);
@@ -568,10 +569,12 @@ trait CourseTrait
 
     private function calculateRangeForCursorForBatchesPerformance(
         $rows,
-        $batchIds
+        $batchIds,
+        $courseId
     ) {
         $totalRecordsCount = $this->allWithSearchWithOutPaginationCountBatchesPerformance(
-            $batchIds
+            $batchIds,
+            $courseId
         );
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
@@ -582,7 +585,7 @@ trait CourseTrait
                 $totalBeforeCursor = $this->allWithSearchCountWithNextPageCursorBatchesPerformance(
                     $cursor->id,
                     $batchIds,
-                    ['*']
+                    $courseId
                 );
                 return [
                     'from' => $totalBeforeCursor + 1,
@@ -594,7 +597,7 @@ trait CourseTrait
             $totalAfterCursor = $this->allWithSearchCountWithPreviousPageCursorBatchesPerformance(
                 $cursor->id,
                 $batchIds,
-                ['*']
+                $courseId
             );
             return [
                 'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
@@ -610,25 +613,31 @@ trait CourseTrait
     }
 
     private function allWithSearchWithOutPaginationCountBatchesPerformance(
-        $batchIds
+        $batchIds,
+        $courseId
     ) {
-        return $this->batchesPerformanceGeneralQuery($batchIds)->count();
+        return $this->batchesPerformanceGeneralQuery(
+            $batchIds,
+            $courseId
+        )->count();
     }
 
     private function allWithSearchCountWithNextPageCursorBatchesPerformance(
         $id,
-        $batchIds
+        $batchIds,
+        $courseId
     ) {
-        return $this->batchesPerformanceGeneralQuery($batchIds)
+        return $this->batchesPerformanceGeneralQuery($batchIds, $courseId)
             ->where('id', '>=', $id)
             ->count();
     }
 
     private function allWithSearchCountWithPreviousPageCursorBatchesPerformance(
         $id,
-        $batchIds
+        $batchIds,
+        $courseId
     ) {
-        return $this->batchesPerformanceGeneralQuery($batchIds)
+        return $this->batchesPerformanceGeneralQuery($batchIds, $courseId)
             ->where('id', '<=', $id)
             ->count();
     }
