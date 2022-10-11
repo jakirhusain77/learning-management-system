@@ -31,7 +31,9 @@ use Modules\Enrollment\Imports\EnrollmentImport;
 use Modules\Enrollment\Jobs\EnrollmentBookCSVDownload;
 use Modules\Enrollment\Jobs\EnrollmentBookCSVExportStartedJob;
 use Modules\Enrollment\Jobs\EnrollmentCsvDownload;
+use Modules\Enrollment\Jobs\InternationalEnrollmentBookCSVDownload;
 use Modules\Enrollment\Jobs\PackageEnrollmentStudentAssignments;
+use Modules\Enrollment\Jobs\RegularEnrollmentBookCSVDownload;
 use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 
@@ -375,30 +377,9 @@ trait EnrollmentTrait
 
     public function exportBooksList()
     {
-        $filename =
-            'enrollments-book-' . time() . request()?->user()->id . '.csv';
-
-        $data['user_name'] = auth()->user()->full_name;
-        $data['csv_from_listing'] = 'Enrollments Book';
-        $data['subject1'] = 'Enrollments Book CSV Export Started';
-        $data['subject2'] = 'Enrollments Book CSV Export file Download';
-        $data['file_name'] = $filename;
-        $data['path'] = Storage::disk('s3')->url(
-            "exports/tmp/enrollments-book/{$filename}"
-        );
-
-        EnrollmentBookCSVExportStartedJob::dispatch($data, auth()->user());
 
         if (request()?->has('type') && request('type') === 'international') {
-            $this->excel
-                ->queue(
-                    new InternationalEnrollmentBooksExport(),
-                    "exports/tmp/enrollments-book/{$filename}",
-                    's3'
-                )
-                ->chain([
-                    new EnrollmentBookCSVDownload(request()?->user(), $data)
-                ]);
+            InternationalEnrollmentBookCSVDownload::dispatchSync(request()?->user());
             return apiResponse(
                 '',
                 'Assignment Csv file exporting started',
@@ -406,13 +387,7 @@ trait EnrollmentTrait
             );
         }
 
-        $this->excel
-            ->queue(
-                new EnrollmentBooksExport(),
-                "exports/tmp/enrollments-book/{$filename}",
-                's3'
-            )
-            ->chain([new EnrollmentBookCSVDownload(request()?->user(), $data)]);
+        RegularEnrollmentBookCSVDownload::dispatchSync(request()?->user());
         return apiResponse(
             '',
             'Assignment Csv file exporting started',
