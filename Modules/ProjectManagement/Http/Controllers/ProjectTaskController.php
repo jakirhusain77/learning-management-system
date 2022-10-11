@@ -117,6 +117,18 @@ class ProjectTaskController extends Controller
     public function show(Project $project, $taskId): JsonResponse
     {
         $response = $this->getTask($taskId)->json('result');
+        $category_name = null;
+        if($response){
+            if ($response['category_id'] > 0) {
+                $kdGetCatName = [
+                    'category_id' => $response['category_id']
+                ];
+                $getkdCatName = $this->getCategory($kdGetCatName);
+                $category_name =
+                    $getkdCatName['result']['name'];
+            }
+        }
+        $response = Arr::add($response, 'category_name', $category_name);
         $comments = $this->getAllComments($taskId)->json('result');
         $taskFilesResponse = collect(
             $this->getAllTaskFiles($taskId)->json('result')
@@ -140,6 +152,7 @@ class ProjectTaskController extends Controller
                 $adminFiles->push($file);
             }
         });
+        // $task = Arr::add($response, 'category_name', $category_name);
         $task = Arr::add($response, 'comments', $comments);
         $task = Arr::add(
             $task,
