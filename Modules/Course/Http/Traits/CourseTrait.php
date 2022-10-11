@@ -421,7 +421,7 @@ trait CourseTrait
             $rows = (int) request('rows');
         }
 
-        $total = $this->batchesPerformanceGetCount($batchIds);
+        $total = $this->batchesPerformanceGetCount($batchIds, $course->id);
 
         return CourseBatchesResource::collection(
             $this->batchesPerformanceGetValue($batchIds, $rows, $course->id)
@@ -436,9 +436,17 @@ trait CourseTrait
         ]);
     }
 
-    private function batchesPerformanceGetCount($batchIds)
+    /**
+     * @param $batchIds
+     * @param $courseID
+     * @return int
+     */
+    private function batchesPerformanceGetCount($batchIds, $courseID): int
     {
-        return $this->batchesPerformanceGeneralQuery($batchIds)->count();
+        return $this->batchesPerformanceGeneralQuery(
+            $batchIds,
+            $courseID
+        )->count();
     }
 
     private function batchesPerformanceGeneralQuery($batchIds, $courseId)
