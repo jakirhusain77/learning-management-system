@@ -252,29 +252,27 @@ class RegularEnrollmentBookCSVDownload implements ShouldQueue
                     if ($books->count() > 0) {
                         foreach ($books as $book) {
                             $data[] = [
-                                'order_date' => today()->format('Y-m-d'),
-                                'order_no' => '',
-                                'student_id' => $enrollment->student->id,
-                                'student_name' =>
-                                    $enrollment->student->full_name,
-                                'email' => $enrollment->student->email,
-                                'contact' => $enrollment->student->phone,
-                                'course_type' => 'Normal Course',
-                                'batch' => $enrollment->batch?->batch_date,
-                                'course_bootcamp' =>
-                                    $enrollment->course->course_name,
-                                'bootcamp_id' => null,
-                                'sku' => $book->sku,
-                                'book_name' => $book->name,
-                                'address' => $enrollment->student->address,
-                                'city' => is_null($enrollment->student->city)
+                                today()->format('Y-m-d'),
+                                '',
+                                $enrollment->student->id,
+                                $enrollment->student->full_name,
+                                $enrollment->student->email,
+                                $enrollment->student->phone,
+                                'Normal Course',
+                                $enrollment->batch?->batch_date,
+                                $enrollment->course->course_name,
+                                // null,
+                                $book->sku,
+                                $book->name,
+                                $enrollment->student->address,
+                                is_null($enrollment->student->city)
                                     ? ''
                                     : $enrollment->student->city,
-                                'state' => is_null($enrollment->student->state)
+                                is_null($enrollment->student->state)
                                     ? ''
                                     : $enrollment->student->state,
-                                'country' => $enrollment->student->country,
-                                'pin_code' => $enrollment->student->pin_code
+                                $enrollment->student->country,
+                                $enrollment->student->pin_code
                             ];
                         }
                     }
@@ -300,32 +298,31 @@ class RegularEnrollmentBookCSVDownload implements ShouldQueue
                                 ->all();
                             if ($collection->count() < $books->count()) {
                                 $data[] = [
-                                    'order_date' => today()->format('Y-m-d'),
-                                    'order_no' => '',
-                                    'student_id' => $enrollment->student->id,
-                                    'student_name' =>
-                                        $enrollment->student->full_name,
-                                    'email' => $enrollment->student->email,
-                                    'contact' => $enrollment->student->phone,
-                                    'course_type' => 'Bootcamp',
-                                    'batch' => $enrollment->batch?->batch_date,
-                                    'course_bootcamp' => $book->bootcamp_name,
-                                    'bootcamp_id' => $book->bootcamp_id,
-                                    'sku' => $book->sku,
-                                    'book_name' => $book->book_name,
-                                    'address' => $enrollment->student->address,
-                                    'city' => is_null(
+                                    today()->format('Y-m-d'),
+                                    '',
+                                    $enrollment->student->id,
+                                    $enrollment->student->full_name,
+                                    $enrollment->student->email,
+                                    $enrollment->student->phone,
+                                    'Bootcamp',
+                                    $enrollment->batch?->batch_date,
+                                    $book->bootcamp_name,
+                                    // $book->bootcamp_id,
+                                    $book->sku,
+                                    $book->book_name,
+                                    $enrollment->student->address,
+                                    is_null(
                                         $enrollment->student->city
                                     )
                                         ? ''
                                         : $enrollment->student->city,
-                                    'state' => is_null(
+                                    is_null(
                                         $enrollment->student->state
                                     )
                                         ? ''
                                         : $enrollment->student->state,
-                                    'country' => $enrollment->student->country,
-                                    'pin_code' => $enrollment->student->pin_code
+                                    $enrollment->student->country,
+                                    $enrollment->student->pin_code
                                 ];
                             }
                         }
