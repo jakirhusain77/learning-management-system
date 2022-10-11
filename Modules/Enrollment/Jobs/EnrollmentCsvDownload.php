@@ -4,13 +4,12 @@ namespace Modules\Enrollment\Jobs;
 
 use App\Models\User;
 use Illuminate\Bus\Queueable;
-use Illuminate\Queue\SerializesModels;
-use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Mail;
 use Modules\Enrollment\Emails\EnrollmentCSVCompletedMail;
-use Modules\Enrollment\Notifications\EnrollmentCsvExportComplete;
 
 class EnrollmentCsvDownload implements ShouldQueue
 {
@@ -33,6 +32,8 @@ class EnrollmentCsvDownload implements ShouldQueue
      */
     public function handle()
     {
-        Mail::to($this->user->email)->queue(new EnrollmentCSVCompletedMail(data: $this->data));
+        Mail::to($this->user->email)->queue(
+            new EnrollmentCSVCompletedMail(data: $this->data)
+        );
     }
 }

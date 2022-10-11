@@ -463,7 +463,7 @@ trait CourseTrait
                 )
             )
             ->with([
-                'enrollments' => function (Builder $query) use ($courseId) {
+                'enrollments' => function ($query) use ($courseId) {
                     $query
                         ->where('course_id', '=', $courseId)
                         ->select(['course_id', 'batch_id'])
@@ -497,12 +497,10 @@ trait CourseTrait
                 }
             ])
             ->withCount([
-                'enrollments' => function (Builder $query) use ($courseId) {
+                'enrollments' => function ($query) use ($courseId) {
                     $query->where('course_id', '=', $courseId);
                 },
-                'student_assignments' => function (Builder $query) use (
-                    $courseId
-                ) {
+                'student_assignments' => function ($query) use ($courseId) {
                     $query->whereRelation(
                         'enrollment',
                         'course_id',
@@ -511,7 +509,7 @@ trait CourseTrait
                     );
                 },
                 'student_assignments as submitted_student_assignments' => function (
-                    Builder $query
+                    $query
                 ) use ($courseId) {
                     $query
                         ->whereRelation(
@@ -532,7 +530,7 @@ trait CourseTrait
                         );
                 },
                 'enrollments as number_of_students_submitted_assignments' => function (
-                    Builder $query
+                    $query
                 ) use ($courseId) {
                     $query
                         ->where('course_id', '=', $courseId)
@@ -550,7 +548,7 @@ trait CourseTrait
                         );
                 },
                 'enrollments as number_of_students_who_have_student_assignments' => function (
-                    Builder $query
+                    $query
                 ) use ($courseId) {
                     $query
                         ->where('course_id', '=', $courseId)
