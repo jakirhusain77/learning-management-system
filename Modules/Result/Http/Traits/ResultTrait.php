@@ -17,6 +17,7 @@ use Modules\Result\Exports\ResultExport;
 use Modules\Result\Http\Resources\EvaluatorDetailsResource;
 use Modules\Result\Http\Resources\ResultCourseEvaluatorMappingResourse;
 use Modules\Result\Jobs\ResultCSVDownload;
+use Modules\Result\Jobs\ResultCSVExport;
 use Modules\Result\Jobs\ResultCSVExportStarted;
 use Modules\Result\Jobs\ResultZipDownloadJob;
 use Modules\Result\Notifications\ResultEvaluated;
@@ -68,22 +69,7 @@ trait ResultTrait
 
     public function export()
     {
-        $filename = 'results-' . time() . request()?->user()->id . '.csv';
-
-        $data['user_name'] = auth()->user()->full_name;
-        $data['csv_from_listing'] = 'Result';
-        $data['subject1'] = 'Result CSV Export Started';
-        $data['subject2'] = 'Result CSV Export file Download';
-        $data['file_name'] = $filename;
-        $data['path'] = Storage::disk('s3')->url(
-            "exports/tmp/results/{$filename}"
-        );
-
-        ResultCSVExportStarted::dispatch($data, auth()->user());
-
-        $this->excel
-            ->queue(new ResultExport(), "exports/tmp/results/{$filename}", 's3')
-            ->chain([new ResultCSVDownload(request()?->user(), $data)]);
+        ResultCSVExport::dispatchSync(request()?->user());
         return apiResponse('', 'Result Csv file exporting started', 'success');
     }
 
