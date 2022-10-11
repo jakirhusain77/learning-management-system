@@ -179,6 +179,12 @@ return [
         'production' => [
             'supervisor-1' => [
                 'maxProcesses' => 10,
+                'connection' => 'redis',
+                'queue' => ['default'],
+                'balance' => 'auto',
+                'memory' => 1048,
+                'tries' => 3,
+                'nice' => 0,
                 'balanceMaxShift' => 1,
                 'balanceCooldown' => 3
             ]
@@ -186,12 +192,24 @@ return [
 
         'local' => [
             'supervisor-1' => [
-                'maxProcesses' => 3
+                'connection' => 'redis',
+                'queue' => ['default'],
+                'balance' => 'auto',
+                'maxProcesses' => 10,
+                'memory' => 1048,
+                'tries' => 3,
+                'nice' => 0
             ]
         ],
         'staging' => [
             'supervisor-1' => [
-                'maxProcesses' => 3
+                'connection' => 'redis',
+                'queue' => ['default'],
+                'balance' => 'auto',
+                'maxProcesses' => 1,
+                'memory' => 1048,
+                'tries' => 3,
+                'nice' => 0
             ]
         ]
     ]
