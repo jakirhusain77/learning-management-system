@@ -17,9 +17,11 @@ use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\Result\Repositories\Interfaces\ResultExerciseScoreRepositoryInterface;
 use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
+use Modules\StudentAssignment\Emails\BypassLargeData;
 use Modules\StudentAssignment\Emails\StudentAssignmentUpdated;
 use Modules\StudentAssignment\Entities\FirstAssignmentSendLog;
 use Modules\StudentAssignment\Entities\StudentAssignment;
+use Modules\StudentAssignment\Http\Requests\BypassLargeDataSetRequest;
 use Modules\StudentAssignment\Http\Requests\StoreRequest;
 use Modules\StudentAssignment\Http\Requests\UpdateRequest;
 use Modules\StudentAssignment\Http\Resources\StudentAssignmentResource;
@@ -420,5 +422,27 @@ class StudentAssignmentController extends Controller
         }
         $studentAssignment->delete();
         return apiResponse([], 'Student Assignment deleted successfully');
+    }
+
+    public function bypass_large_csv_set(BypassLargeDataSetRequest $request)
+    {
+        $data = [
+            'user_name' => auth()->user()->full_name,
+            'email' => auth()->user()->email,
+            'component' => $request->component,
+            'comment' => $request->comment,
+            'subject2' => 'Large CSV Export Request'
+        ];
+        $admin_user = ['sultanul@lawsikho.in', 'dipanajan@lawsikho.in'];
+        $admin = ['sudeep@ipleaders.in', 'sudeep@lawsikho.in'];
+        Mail::to($admin_user)
+            ->cc($admin)
+            ->send(new BypassLargeData(data: $data));
+        
+        return [
+            'data' => 'CSV Export Request Send to the Admin',
+            'message' => 'CSV Export Request Send to the Admin',
+            'status' => 'success'
+        ];
     }
 }
