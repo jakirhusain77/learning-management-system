@@ -21,7 +21,6 @@ use Modules\CourseCriteria\Entities\CourseCriteria;
 use Modules\Enrollment\Emails\PackageEnrollmentCreated;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Exports\EnrollmentBooksExport;
-use Modules\Enrollment\Exports\EnrollmentExport;
 use Modules\Enrollment\Exports\InternationalEnrollmentBooksExport;
 use Modules\Enrollment\Http\Requests\EnrollmentCsvImportRequest;
 use Modules\Enrollment\Http\Requests\StoreBatchRequest;
@@ -102,14 +101,16 @@ trait EnrollmentTrait
                     'subjectiveTotalMark' =>
                         '' .
                         $courseCriteria['minimum_exercises'] *
-                        $courseCriteria['each_exercises_marks'] .
+                            $courseCriteria['each_exercises_marks'] .
                         '',
                     'minSubjectiveAssignment' =>
                         '' .
                         ceil(
                             ($courseCriteria['minimum_exercises'] *
-                                $courseCriteria['min_attempt_exercises_percent']) /
-                            100
+                                $courseCriteria[
+                                    'min_attempt_exercises_percent'
+                                ]) /
+                                100
                         ) .
                         '',
                     'minSubjectiveAssignmentPercent' =>
@@ -123,7 +124,7 @@ trait EnrollmentTrait
                     'writtenTotalMarks' =>
                         '' .
                         $courseCriteria['no_writing_assignments'] *
-                        $courseCriteria['writing_assignments_marks'] .
+                            $courseCriteria['writing_assignments_marks'] .
                         '',
                     'lms_mcq' => '' . $courseCriteria['lms_mcq'] . '',
                     'minTotalPassPercent' =>
@@ -140,7 +141,7 @@ trait EnrollmentTrait
                         ($courseCriteria['minimum_exercises'] *
                             $courseCriteria['each_exercises_marks'] *
                             $courseCriteria['min_attempt_exercises_percent']) /
-                        100 .
+                            100 .
                         '',
                     'added_date' => $courseCriteria['created_at'],
                     'modified_date' => $courseCriteria['updated_at']
@@ -164,51 +165,75 @@ trait EnrollmentTrait
                             '',
                         'perSubMarks' =>
                             '' .
-                            $fetchCourseCategoryCriteria['each_exercises_marks'] .
+                            $fetchCourseCategoryCriteria[
+                                'each_exercises_marks'
+                            ] .
                             '',
                         'subjectiveTotalMark' =>
                             '' .
                             $fetchCourseCategoryCriteria['minimum_exercises'] *
-                            $fetchCourseCategoryCriteria['each_exercises_marks'] .
+                                $fetchCourseCategoryCriteria[
+                                    'each_exercises_marks'
+                                ] .
                             '',
                         'minSubjectiveAssignment' =>
                             '' .
                             ceil(
-                                ($fetchCourseCategoryCriteria['minimum_exercises'] *
-                                    $fetchCourseCategoryCriteria['min_attempt_exercises_percent']) /
-                                100
+                                ($fetchCourseCategoryCriteria[
+                                    'minimum_exercises'
+                                ] *
+                                    $fetchCourseCategoryCriteria[
+                                        'min_attempt_exercises_percent'
+                                    ]) /
+                                    100
                             ) .
                             '',
                         'minSubjectiveAssignmentPercent' =>
                             '' .
-                            $fetchCourseCategoryCriteria['min_attempt_exercises_percent'] .
+                            $fetchCourseCategoryCriteria[
+                                'min_attempt_exercises_percent'
+                            ] .
                             '',
                         'totalWrittenAssignment' =>
                             '' .
-                            $fetchCourseCategoryCriteria['no_writing_assignments'] .
+                            $fetchCourseCategoryCriteria[
+                                'no_writing_assignments'
+                            ] .
                             '',
                         'perWriMarkrs' =>
                             '' .
-                            $fetchCourseCategoryCriteria['writing_assignments_marks'] .
+                            $fetchCourseCategoryCriteria[
+                                'writing_assignments_marks'
+                            ] .
                             '',
                         'writtenTotalMarks' =>
                             '' .
-                            $fetchCourseCategoryCriteria['no_writing_assignments'] *
-                            $fetchCourseCategoryCriteria['writing_assignments_marks'] .
+                            $fetchCourseCategoryCriteria[
+                                'no_writing_assignments'
+                            ] *
+                                $fetchCourseCategoryCriteria[
+                                    'writing_assignments_marks'
+                                ] .
                             '',
                         'lms_mcq' =>
                             '' . $fetchCourseCategoryCriteria['lms_mcq'] . '',
                         'minTotalPassPercent' =>
                             '' .
-                            $fetchCourseCategoryCriteria['pass_marks_needed_percent'] .
+                            $fetchCourseCategoryCriteria[
+                                'pass_marks_needed_percent'
+                            ] .
                             '',
                         'wittenPassPercent' =>
                             '' .
-                            $fetchCourseCategoryCriteria['pass_marks_needed_percent'] .
+                            $fetchCourseCategoryCriteria[
+                                'pass_marks_needed_percent'
+                            ] .
                             '',
                         'subjectivePassPercent' =>
                             '' .
-                            $fetchCourseCategoryCriteria['pass_marks_needed_percent'] .
+                            $fetchCourseCategoryCriteria[
+                                'pass_marks_needed_percent'
+                            ] .
                             '',
                         'pass_marks_needed' =>
                             '' .
@@ -221,9 +246,13 @@ trait EnrollmentTrait
                         'subTotalMarksForPass' =>
                             '' .
                             ($fetchCourseCategoryCriteria['minimum_exercises'] *
-                                $fetchCourseCategoryCriteria['each_exercises_marks'] *
-                                $fetchCourseCategoryCriteria['min_attempt_exercises_percent']) /
-                            100 .
+                                $fetchCourseCategoryCriteria[
+                                    'each_exercises_marks'
+                                ] *
+                                $fetchCourseCategoryCriteria[
+                                    'min_attempt_exercises_percent'
+                                ]) /
+                                100 .
                             '',
                         'added_date' =>
                             $fetchCourseCategoryCriteria['created_at'],
@@ -244,9 +273,8 @@ trait EnrollmentTrait
      */
     public function createCourseEnrollment(
         StoreEnrollmentRequest $request,
-                               $student
-    ): Model
-    {
+        $student
+    ): Model {
         $pass_criteria = $this->make_passing_criteria($request['course_id']);
 
         $is_passing_condition_added = $pass_criteria !== 'null' ? 1 : null;
@@ -336,8 +364,7 @@ trait EnrollmentTrait
         $enrollment_with_order_id,
         $student,
         $request
-    )
-    {
+    ) {
         $enrollment = Enrollment::where(
             'ls_order_id',
             $enrollment_with_order_id->ls_order_id
@@ -359,33 +386,32 @@ trait EnrollmentTrait
         int $enrollmentId,
         int $courseId,
         int $batchId
-    ): string
-    {
+    ): string {
         return 'LS/' . $courseId . '/' . $batchId . '/' . $enrollmentId;
     }
 
     public function export()
     {
-        EnrollmentCsvDownload::dispatch(request()?->user());
+        EnrollmentCsvDownload::dispatchSync(request()?->user());
 
-//        $filename = 'enrollments-' . time() . request()?->user()->id . '.csv';
-//
-//        $data['user_name'] = auth()->user()->full_name;
-//        $data['csv_from_listing'] = 'Enrollment';
-//        $data['subject1'] = 'Enrollment CSV Export Started';
-//        $data['subject2'] = 'Enrollment CSV Export file Download';
-//        $data['file_name'] = $filename;
-//        $data['path'] = Storage::disk('s3')->url(
-//            "exports/tmp/enrollments/{$filename}"
-//        );
-//
-//        $this->excel
-//            ->queue(
-//                new EnrollmentExport(),
-//                "exports/tmp/enrollments/{$filename}",
-//                's3'
-//            )
-//            ->chain([new EnrollmentCsvDownload(request()?->user(), $data)]);
+        //        $filename = 'enrollments-' . time() . request()?->user()->id . '.csv';
+        //
+        //        $data['user_name'] = auth()->user()->full_name;
+        //        $data['csv_from_listing'] = 'Enrollment';
+        //        $data['subject1'] = 'Enrollment CSV Export Started';
+        //        $data['subject2'] = 'Enrollment CSV Export file Download';
+        //        $data['file_name'] = $filename;
+        //        $data['path'] = Storage::disk('s3')->url(
+        //            "exports/tmp/enrollments/{$filename}"
+        //        );
+        //
+        //        $this->excel
+        //            ->queue(
+        //                new EnrollmentExport(),
+        //                "exports/tmp/enrollments/{$filename}",
+        //                's3'
+        //            )
+        //            ->chain([new EnrollmentCsvDownload(request()?->user(), $data)]);
         return apiResponse('', 'Enrollment Csv file exporting started');
     }
 
@@ -503,8 +529,7 @@ trait EnrollmentTrait
      */
     public function importFile(
         EnrollmentCsvImportRequest $request
-    ): JsonResponse
-    {
+    ): JsonResponse {
         $user = auth()->user();
         $file = $request->file('file');
         $fileName =
@@ -805,8 +830,7 @@ trait EnrollmentTrait
      */
     public function storePackageEnrollment(
         StorePackageEnrollmentRequest $request
-    ): JsonResponse
-    {
+    ): JsonResponse {
         $request->request->add(['created_by' => auth()->user()->id]);
 
         // Getting all the course that are associated with the Package
@@ -854,8 +878,7 @@ trait EnrollmentTrait
         $request,
         $courseId,
         $packageId
-    ): void
-    {
+    ): void {
         $pass_criteria = $this->make_passing_criteria($courseId);
 
         $is_passing_condition_added = $pass_criteria !== 'null' ? 1 : null;
@@ -902,8 +925,7 @@ trait EnrollmentTrait
         int $enrollmentId,
         int $courseId,
         int $batchId
-    ): string
-    {
+    ): string {
         return 'LS/BWAP/' . $courseId . '/' . $batchId . '/' . $enrollmentId;
     }
 
@@ -913,10 +935,9 @@ trait EnrollmentTrait
      * @return JsonResponse
      */
     public function updateMcq(
-        Request    $request,
+        Request $request,
         Enrollment $enrollment
-    ): JsonResponse
-    {
+    ): JsonResponse {
         $data = Validator::make($request->all(), [
             'mcq_score' => ['required', 'numeric', 'min:1', 'max:100'],
             'mcq_completed' => [

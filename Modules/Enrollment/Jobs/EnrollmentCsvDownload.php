@@ -77,7 +77,7 @@ class EnrollmentCsvDownload implements ShouldQueue
 
         $storageInstance->put($filePath, $writer->getContent());
 
-        $data['path'] = $storageInstance->url($filename);
+        $data['path'] = $storageInstance->url($filePath);
 
         Mail::to($this->user->email)->send(
             new EnrollmentCSVCompletedMail(data: $data)
