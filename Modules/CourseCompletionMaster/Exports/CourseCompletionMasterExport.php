@@ -151,7 +151,6 @@ class CourseCompletionMasterExport implements
             $courseCompletionMaster->student->full_name,
             $courseCompletionMaster->student->email,
             $courseCompletionMaster->student->phone,
-            $courseCompletionMaster->student->phone,
             $courseCompletionMaster->course->course_name,
             $courseCompletionMaster->batch->batch_date,
             $courseCompletionMaster->current_percent
