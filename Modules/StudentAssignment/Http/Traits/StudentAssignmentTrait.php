@@ -8,10 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Redis;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
-use Maatwebsite\Excel\Excel;
 use Maatwebsite\Excel\Validators\ValidationException;
 use Modules\Assignment\Entities\Assignment;
 use Modules\AssignmentTag\Entities\Tag;
@@ -21,14 +19,12 @@ use Modules\Result\Entities\Result;
 use Modules\StudentAssignment\Emails\StudentAssignmentCreated;
 use Modules\StudentAssignment\Emails\StudentAssignmentUpdated;
 use Modules\StudentAssignment\Entities\StudentAssignment;
-use Modules\StudentAssignment\Exports\AssignmentExport;
 use Modules\StudentAssignment\Http\Requests\DestroyMultipleRequest;
 use Modules\StudentAssignment\Http\Requests\SubmitStudentAssignmentRequest;
 use Modules\StudentAssignment\Http\Requests\UpdateMultipleRequest;
 use Modules\StudentAssignment\Http\Resources\StudentAssignmentResubmissionResource;
 use Modules\StudentAssignment\Imports\StudentAssignmentImport;
 use Modules\StudentAssignment\Jobs\AssignmentCSVDownload;
-use Modules\StudentAssignment\Jobs\StudentAssignmentCSVExportStartedJob;
 use Modules\StudentMyCourses\Http\Controllers\StudentMyCoursesController;
 use Throwable;
 
@@ -123,26 +119,13 @@ trait StudentAssignmentTrait
         return apiResponse('', 'Assignments created by import file');
     }
 
-    public function export()
+    /**
+     * @return JsonResponse
+     */
+    public function export(): JsonResponse
     {
-        $filename = 'assignments-' . time() . request()?->user()->id . '.csv';
-
-        $data['user_name'] = auth()->user()->full_name;
-        $data['csv_from_listing'] = 'Student Assignment';
-        $data['subject1'] = 'Student Assignment CSV Export Started';
-        $data['subject2'] = 'Student Assignment CSV Export file Download';
-        $data['file_name'] = $filename;
-        $fileS3Path = "exports/tmp/assignments/{$filename}";
-        $data['path'] = Storage::disk('s3')->url($fileS3Path);
-
-        $this->excel
-            ->queue(new AssignmentExport(), $fileS3Path, 's3')
-            ->chain([new AssignmentCSVDownload(request()?->user(), $data)]);
-        return apiResponse(
-            '',
-            'Assignment Csv file exporting started',
-            'success'
-        );
+        AssignmentCSVDownload::dispatch(request()?->user());
+        return apiResponse('', 'Assignment Csv file exporting started');
     }
 
     /**
