@@ -33,9 +33,8 @@ class StudentAssignmentRepository extends BaseRepository implements
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int   $count = 15
-    ): CursorPaginator
-    {
+        int $count = 15
+    ): CursorPaginator {
         return $this->searchQuery($relations)
             ->select($columns)
             ->cursorPaginate($count, $columns);
@@ -46,8 +45,7 @@ class StudentAssignmentRepository extends BaseRepository implements
         return $this->model
             ::query()
             ->when(
-                !is_null(request('course_batch_id')) &&
-                $this->checkCourseBatchIds(request('course_batch_id')),
+                !is_null(request('course_batch_id')),
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollment',
                     function (Builder $query) {
@@ -58,8 +56,7 @@ class StudentAssignmentRepository extends BaseRepository implements
                 )
             )
             ->when(
-                !is_null(request('course_id')) &&
-                $this->checkCourseIds(request('course_id')),
+                !is_null(request('course_id')),
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollment',
                     function (Builder $query) {
@@ -70,8 +67,7 @@ class StudentAssignmentRepository extends BaseRepository implements
                 )
             )
             ->when(
-                !is_null(request('topic_id')) &&
-                $this->checkTopicIds(request('topic_id')),
+                !is_null(request('topic_id')),
                 fn(Builder $builder) => $builder->whereHas(
                     'assignment',
                     function (Builder $query) {
@@ -98,8 +94,8 @@ class StudentAssignmentRepository extends BaseRepository implements
             )
             ->when(
                 request('date_to') &&
-                request('date_to') !== '' &&
-                !request('date_from'),
+                    request('date_to') !== '' &&
+                    !request('date_from'),
                 fn(Builder $builder) => $builder->where(
                     'created_at',
                     '<',
@@ -108,8 +104,8 @@ class StudentAssignmentRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('status')) &&
-                request('status') != 6 &&
-                request('status') != 2,
+                    request('status') != 6 &&
+                    request('status') != 2,
                 fn(Builder $builder) => $builder->where(
                     'status',
                     request('status')
@@ -156,14 +152,14 @@ class StudentAssignmentRepository extends BaseRepository implements
                                 request('search') . '%'
                             );
                         })
-                //                    ->orWhereHas('assignment', function ($query) {
-                //                        $query->whereRelation(
-                //                            'topic',
-                //                            'title',
-                //                            'LIKE',
-                //                            request('search') . '%'
-                //                        );
-                //                    }));
+                    //                    ->orWhereHas('assignment', function ($query) {
+                    //                        $query->whereRelation(
+                    //                            'topic',
+                    //                            'title',
+                    //                            'LIKE',
+                    //                            request('search') . '%'
+                    //                        );
+                    //                    }));
                 )
             )
             ->with($relations)
@@ -229,8 +225,7 @@ class StudentAssignmentRepository extends BaseRepository implements
     public function allWithSearchWithOutPaginationCount(
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQuery($relations)->count($columns);
     }
 
@@ -241,11 +236,10 @@ class StudentAssignmentRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchCountWithNextPageCursor(
-        int   $id,
+        int $id,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQuery($relations)
             ->where('id', '>=', $id)
             ->count($columns);
@@ -258,11 +252,10 @@ class StudentAssignmentRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchCountWithPreviousPageCursor(
-        int   $id,
+        int $id,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQuery($relations)
             ->where('id', '<=', $id)
             ->count($columns);
@@ -280,8 +273,7 @@ class StudentAssignmentRepository extends BaseRepository implements
         $topic_id,
         array $columns = ['*'],
         array $relations = []
-    ): mixed
-    {
+    ): mixed {
         return $this->model
             ::query()
             ->where('enrollment_id', $enrollment_id)
@@ -303,8 +295,7 @@ class StudentAssignmentRepository extends BaseRepository implements
     public function allWithSearchWithOutPagination(
         array $columns = ['*'],
         array $relations = []
-    ): Collection
-    {
+    ): Collection {
         return $this->searchQuery($relations)->get($columns);
     }
 
@@ -365,8 +356,7 @@ class StudentAssignmentRepository extends BaseRepository implements
      */
     public function totalStudentAssignmentsForLastSpecificDaysWhereStatusIsBacklog(
         int $days
-    ): int
-    {
+    ): int {
         return $this->model
             ::query()
             ->whereDate('submission_last_date', '<', today()->addDays(7))
@@ -383,8 +373,7 @@ class StudentAssignmentRepository extends BaseRepository implements
      */
     public function totalStudentAssignmentsForLastSpecificDaysWhereStatusIsPending(
         int $days
-    ): int
-    {
+    ): int {
         return $this->model
             ::query()
             ->where('status', StudentAssignment::STATUS_ACTIVE)
@@ -401,8 +390,7 @@ class StudentAssignmentRepository extends BaseRepository implements
      */
     public function totalStudentAssignmentsForLastSpecificDaysWhereStatusIsSubmitted(
         int $days
-    ): int
-    {
+    ): int {
         return $this->model
             ::query()
             ->where('status', StudentAssignment::STATUS_SUBMITTED)
@@ -419,8 +407,7 @@ class StudentAssignmentRepository extends BaseRepository implements
      */
     public function totalStudentAssignmentsForLastSpecificDaysWhereStatusIsEvaluated(
         int $days
-    ): int
-    {
+    ): int {
         return $this->model
             ::query()
             ->where('status', StudentAssignment::STATUS_EVALUATED)
@@ -448,9 +435,9 @@ class StudentAssignmentRepository extends BaseRepository implements
     public function totalStudentAssignmentsWhereStatusIsSubmittedAndEvaluated(): int
     {
         return $this->model
-                ::query()
-                ->where('status', StudentAssignment::STATUS_SUBMITTED)
-                ->count(['id']) +
+            ::query()
+            ->where('status', StudentAssignment::STATUS_SUBMITTED)
+            ->count(['id']) +
             $this->model
                 ::query()
                 ->where('status', StudentAssignment::STATUS_EVALUATED)

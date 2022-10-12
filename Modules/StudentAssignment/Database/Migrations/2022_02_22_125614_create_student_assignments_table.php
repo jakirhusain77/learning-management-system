@@ -28,7 +28,8 @@ class CreateStudentAssignmentsTable extends Migration
             $table->integer('submit_counter')->default(4);
             $table
                 ->integer('status')
-                ->default(StudentAssignment::STATUS_ACTIVE);
+                ->default(StudentAssignment::STATUS_ACTIVE)
+                ->index();
             $table->integer('number_of_exercises');
             $table->boolean('mandatory')->default(true);
             $table
