@@ -385,21 +385,26 @@ trait EnrollmentTrait
 
     public function exportBooksList()
     {
+        $request = request();
         if (request()?->has('type') && request('type') === 'international') {
-            InternationalEnrollmentBookCSVDownload::dispatchSync(
-                request()?->user()
+            InternationalEnrollmentBookCSVDownload::dispatch(
+                $request?->user(),
+                $request?->all()
             );
             return apiResponse(
                 '',
-                'Assignment Csv file exporting started',
+                'International Enrollment Book Csv file exporting started',
                 'success'
             );
         }
 
-        RegularEnrollmentBookCSVDownload::dispatchSync(request()?->user());
+        RegularEnrollmentBookCSVDownload::dispatch(
+            $request?->user(),
+            $request?->all()
+        );
         return apiResponse(
             '',
-            'Assignment Csv file exporting started',
+            'Enrollment Book Csv file exporting started',
             'success'
         );
     }

@@ -13,8 +13,11 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\LazyCollection;
 use League\Csv\CannotInsertRecord;
 use League\Csv\Writer;
 use Modules\Assignment\Entities\Assignment;
@@ -31,7 +34,7 @@ class ResultCSVExport implements ShouldQueue
      *
      * @return void
      */
-    public function __construct(protected User $user)
+    public function __construct(protected User $user, protected array $request)
     {
         //
     }
@@ -46,7 +49,8 @@ class ResultCSVExport implements ShouldQueue
     {
         $filename = 'results-' . time() . $this->user->id . '.csv';
 
-        $filePath = "exports/tmp/results/{$filename}";
+        // $filePath = "exports/tmp/results/{$filename}";
+        $fileS3Path = "exports/tmp/results";
 
         $data = [
             'user_name' => $this->user->full_name,
@@ -58,41 +62,94 @@ class ResultCSVExport implements ShouldQueue
 
         $storageInstance = Storage::disk('s3');
 
-        $storageInstance->put($filePath, '');
+        $localFileName = public_path("assets/{$filename}");
 
-        $fileContent = $storageInstance->get($filePath);
+        $handle = fopen($localFileName, 'w');
 
-        $results = $this->getResults();
-        try {
-            $writer = Writer::createFromString($fileContent);
-            $writer->insertOne([
-                'Enrollment Code',
-                'Student Name',
-                'Course Name',
-                'Batch',
-                'Assignment No',
-                'Exercise Type',
-                'Topic',
-                'Plagiarism',
-                'Submitted Date',
-                'Evaluator',
-                'Evaluation Date'
+        fputcsv($handle, [
+            'Enrollment Code',
+            'Student Name',
+            'Course Name',
+            'Batch',
+            'Assignment No',
+            'Exercise Type',
+            'Topic',
+            'Plagiarism',
+            'Submitted Date',
+            'Evaluator',
+            'Evaluation Date'
+        ]);
+
+        $this->getResults()->each(function($result) use ($handle){
+            fputcsv($handle, [
+                $result->student_assignment->enrollment->enrollment_code,
+                $result->student->full_name,
+                $result->student_assignment->enrollment->course->course_name,
+                $result->student_assignment->enrollment->batch->batch_date ?? null,
+                $result->student_assignment->assignment->assignment_code,
+                $result->student_assignment->assignment->assignment_type === 0
+                    ? 'Subjective'
+                    : 'Written',
+                $result->student_assignment->assignment->topic->title ?? null,
+                $result->plagiarism_result,
+                $result->submitted_date,
+                $result->evaluator->first_name ?? null . ' ' . $result->evaluator->last_name,
+                $result->evaluation_date
             ]);
-            $writer->insertAll($results);
-        } catch (CannotInsertRecord $e) {
-            echo 'exception writer';
-        }
+        });
 
-        $storageInstance->put($filePath, $writer->getContent());
+        $storageInstance->putFileAs(
+            $fileS3Path,
+            new \Illuminate\Http\File($localFileName),
+            $filename
+        );
 
-        $data['path'] = $storageInstance->url($filePath);
+        $data['path'] = $storageInstance->url($fileS3Path . '/' . $filename);
+
+        File::delete($localFileName);
 
         Mail::to($this->user->email)->send(
             new EnrollmentCSVCompletedMail(data: $data)
         );
+
+        // $storageInstance->put($filePath, '');
+
+        // $fileContent = $storageInstance->get($filePath);
+
+        // $results = $this->getResults();
+        // try {
+        //     $writer = Writer::createFromString($fileContent);
+        //     $writer->insertOne([
+        //         'Enrollment Code',
+        //         'Student Name',
+        //         'Course Name',
+        //         'Batch',
+        //         'Assignment No',
+        //         'Exercise Type',
+        //         'Topic',
+        //         'Plagiarism',
+        //         'Submitted Date',
+        //         'Evaluator',
+        //         'Evaluation Date'
+        //     ]);
+        //     $writer->insertAll($results);
+        // } catch (CannotInsertRecord $e) {
+        //     echo 'exception writer';
+        // }
+
+        // $storageInstance->put($filePath, $writer->getContent());
+
+        // $data['path'] = $storageInstance->url($filePath);
+
+        // Mail::to($this->user->email)->send(
+        //     new EnrollmentCSVCompletedMail(data: $data)
+        // );
     }
 
-    private function getResults()
+    /**
+     * @return LazyCollection
+     */
+    private function getResults(): LazyCollection
     {
         return Result::query()
             ->where('latest', Result::ACTIVE)
@@ -116,17 +173,17 @@ class ResultCSVExport implements ShouldQueue
             //         ->where('plagiarism_result', '>=', 40);
             // })
             ->when(
-                !is_null(request('evaluator')),
+                Arr::has($this->request, 'evaluator'),
                 fn(Builder $builder) => $builder->where(
                     'evaluator_id',
-                    request('evaluator')
+                    $this->request['evaluator']
                 )
             )
             ->when(
-                !is_null(request('evaluation_status')) &&
-                    $this->checkEvaluationStatus(request('evaluation_status')),
+                Arr::has($this->request, 'evaluation_status') &&
+                    $this->checkEvaluationStatus($this->request['evaluation_status']),
                 function (Builder $builder) {
-                    if (request('evaluation_status') === 'Evaluation OverDue') {
+                    if ($this->request['evaluation_status'] === 'Evaluation OverDue') {
                         $builder
                             ->where('status', '=', Result::ACTIVE)
                             ->whereDate(
@@ -135,7 +192,7 @@ class ResultCSVExport implements ShouldQueue
                                 now()->format('Y-m-d')
                             );
                     } elseif (
-                        request('evaluation_status') === 'Evaluation Due'
+                        $this->request['evaluation_status'] === 'Evaluation Due'
                     ) {
                         $builder
                             ->where('status', '=', Result::ACTIVE)
@@ -145,22 +202,22 @@ class ResultCSVExport implements ShouldQueue
                                 now()->format('Y-m-d')
                             );
                     } elseif (
-                        request('evaluation_status') === 'Evaluation Completed'
+                        $this->request['evaluation_status'] === 'Evaluation Completed'
                     ) {
                         $builder->where('status', '=', Result::EVALUATED);
                     }
                 }
             )
             ->when(
-                request('student'),
+                Arr::has($this->request, 'student'),
                 fn(Builder $builder) => $builder->where(
                     'student_id',
                     '=',
-                    request('student')
+                    $this->request['student']
                 )
             )
             ->when(
-                !is_null(request('course_id')),
+                Arr::has($this->request, 'course_id'),
                 fn(Builder $builder) => $builder->where(
                     fn(Builder $query) => $query->whereHas(
                         'student_assignment',
@@ -170,7 +227,7 @@ class ResultCSVExport implements ShouldQueue
                                     'course',
                                     'id',
                                     '=',
-                                    request('course_id')
+                                    $this->request['course_id']
                                 );
                             });
                         }
@@ -178,8 +235,8 @@ class ResultCSVExport implements ShouldQueue
                 )
             )
             ->when(
-                !is_null(request('assignment_type')) &&
-                    $this->checkAssignmentType(request('assignment_type')),
+                Arr::has($this->request, 'assignment_type') &&
+                    $this->checkAssignmentType($this->request['assignment_type']),
                 fn(Builder $builder) => $builder->where(
                     fn(Builder $query) => $query->whereHas(
                         'student_assignment',
@@ -188,15 +245,15 @@ class ResultCSVExport implements ShouldQueue
                                 'assignment',
                                 'assignment_type',
                                 '=',
-                                request('assignment_type')
+                                $this->request['assignment_type']
                             );
                         }
                     )
                 )
             )
             ->when(
-                !is_null(request('batch_ids')) &&
-                    $this->checkBatchIds(request('batch_ids')),
+                Arr::has($this->request, 'batch_ids') &&
+                    $this->checkBatchIds($this->request['batch_ids']),
                 fn(Builder $builder) => $builder->where(
                     fn(Builder $query) => $query->whereHas(
                         'student_assignment',
@@ -208,7 +265,7 @@ class ResultCSVExport implements ShouldQueue
                                     'batch',
                                     fn(Builder $query) => $query->whereIn(
                                         'id',
-                                        request('batch_ids')
+                                        $this->request['batch_ids']
                                     )
                                 );
                             });
@@ -217,25 +274,25 @@ class ResultCSVExport implements ShouldQueue
                 )
             )
             ->when(
-                request('student') && request('student') !== '',
+                Arr::has($this->request, 'student') && $this->request['student'] !== '',
                 fn(Builder $builder) => $builder->whereRelation(
                     'student',
                     'id',
                     '=',
-                    request('student')
+                    $this->request['student']
                 )
             )
-            ->when(!is_null(request('submitted_date_from')), function (
+            ->when(Arr::has($this->request, 'submitted_date_from'), function (
                 Builder $builder
             ) {
                 $submittedDateFrom = Carbon::make(
-                    request('submitted_date_from')
+                    $this->request['submitted_date_from']
                 )
                     ?->subDay()
                     ->format('Y-m-d');
-                if (!is_null(request('submitted_date_to'))) {
+                if (Arr::has($this->request, 'submitted_date_to')) {
                     $submittedDateTo = Carbon::make(
-                        request('submitted_date_to')
+                        $this->request['submitted_date_to']
                     )
                         ?->addDay()
                         ->format('Y-m-d');
@@ -252,27 +309,27 @@ class ResultCSVExport implements ShouldQueue
                 );
             })
             ->when(
-                !is_null(request('submitted_date_to')) &&
-                    !request('submitted_date_from'),
+                Arr::has($this->request, 'submitted_date_to') &&
+                    !Arr::has($this->request, 'submitted_date_from'),
                 fn(Builder $builder) => $builder->where(
                     'submitted_date',
                     '<',
-                    Carbon::make(request('submitted_date_to'))
+                    Carbon::make($this->request['submitted_date_to'])
                         ?->addDay()
                         ->format('Y-m-d')
                 )
             )
-            ->when(!is_null(request('evaluation_date_from')), function (
+            ->when(Arr::has($this->request, 'evaluation_date_from'), function (
                 Builder $builder
             ) {
                 $submittedDateFrom = Carbon::make(
-                    request('evaluation_date_from')
+                    $this->request['evaluation_date_from']
                 )
                     ?->subDay()
                     ->format('Y-m-d');
-                if (!is_null(request('evaluation_date_to'))) {
+                if (Arr::has($this->request, 'evaluation_date_to')) {
                     $submittedDateTo = Carbon::make(
-                        request('evaluation_date_to')
+                        $this->request['evaluation_date_to']
                     )
                         ?->addDay()
                         ->format('Y-m-d');
@@ -289,18 +346,18 @@ class ResultCSVExport implements ShouldQueue
                 );
             })
             ->when(
-                !is_null(request('evaluation_date_to')) &&
-                    !request('evaluation_date_from'),
+                Arr::has($this->request, 'evaluation_date_to') &&
+                    !Arr::has($this->request, 'evaluation_date_from'),
                 fn(Builder $builder) => $builder->where(
                     'evaluation_date',
                     '<',
-                    Carbon::make(request('evaluation_date_to'))
+                    Carbon::make($this->request['evaluation_date_to'])
                         ?->addDays()
                         ->format('Y-m-d')
                 )
             )
             ->when(
-                request('search') && request('search') !== '',
+                Arr::has($this->request, 'search') && $this->request['search'] !== '',
                 fn(Builder $builder) => $builder->where(function (
                     Builder $query
                 ) {
@@ -309,13 +366,13 @@ class ResultCSVExport implements ShouldQueue
                             'student',
                             'full_name',
                             'LIKE',
-                            request('search') . '%'
+                            $this->request['search'] . '%'
                         )
                         ->orWhereRelation(
                             'student',
                             'email',
                             'LIKE',
-                            request('search') . '%'
+                            $this->request['search'] . '%'
                         )
                         ->orWhereHas(
                             'student_assignment',
@@ -325,7 +382,7 @@ class ResultCSVExport implements ShouldQueue
                                     'topic',
                                     'title',
                                     'LIKE',
-                                    request('search') . '%'
+                                    $this->request['search'] . '%'
                                 )
                             )
                         )
@@ -335,7 +392,7 @@ class ResultCSVExport implements ShouldQueue
                                 'assignment',
                                 'topic_id',
                                 'LIKE',
-                                request('search') . '%'
+                                $this->request['search'] . '%'
                             )
                         )
                         ->orWhereHas(
@@ -344,7 +401,7 @@ class ResultCSVExport implements ShouldQueue
                                 'assignment',
                                 'assignment_code',
                                 'LIKE',
-                                request('search') . '%'
+                                $this->request['search'] . '%'
                             )
                         )
                         ->orWhereHas(
@@ -353,32 +410,33 @@ class ResultCSVExport implements ShouldQueue
                                 'enrollment',
                                 'enrollment_code',
                                 'LIKE',
-                                request('search') . '%'
+                                $this->request['search'] . '%'
                             )
                         )
-                        ->orWhere('assignment_id', request('search'));
+                        ->orWhere('assignment_id', $this->request['search']);
                 })
             )
             ->with(['evaluator', 'student_assignment', 'student'])
-            ->latest()
-            ->get()
-            ->map(function ($item) {
-                return [
-                    $item['student_assignment']['enrollment']['enrollment_code'],
-                    $item['student']['full_name'],
-                    $item['student_assignment']['enrollment']['course']['course_name'],
-                    $item['student_assignment']['enrollment']['batch']['batch_date'] ?? null,
-                    $item['student_assignment']['assignment']['assignment_code'],
-                    $item['student_assignment']['assignment']['assignment_type'] === 0
-                        ? 'Subjective'
-                        : 'Written',
-                    $item['student_assignment']['assignment']['topic']['title'] ?? null,
-                    $item['plagiarism_result'],
-                    $item['submitted_date'],
-                    $item['evaluator']['first_name'] ?? null . ' ' . $item['evaluator']['last_name'],
-                    $item['evaluation_date']
-                ];
-            });
+            ->latest('id')
+            ->lazy();
+            // ->get()
+            // ->map(function ($item) {
+            //     return [
+            //         $item['student_assignment']['enrollment']['enrollment_code'],
+            //         $item['student']['full_name'],
+            //         $item['student_assignment']['enrollment']['course']['course_name'],
+            //         $item['student_assignment']['enrollment']['batch']['batch_date'] ?? null,
+            //         $item['student_assignment']['assignment']['assignment_code'],
+            //         $item['student_assignment']['assignment']['assignment_type'] === 0
+            //             ? 'Subjective'
+            //             : 'Written',
+            //         $item['student_assignment']['assignment']['topic']['title'] ?? null,
+            //         $item['plagiarism_result'],
+            //         $item['submitted_date'],
+            //         $item['evaluator']['first_name'] ?? null . ' ' . $item['evaluator']['last_name'],
+            //         $item['evaluation_date']
+            //     ];
+            // });
     }
 
     private function checkEvaluationStatus($data): bool
