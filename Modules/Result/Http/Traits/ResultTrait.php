@@ -69,7 +69,12 @@ trait ResultTrait
 
     public function export()
     {
-        ResultCSVExport::dispatchSync(request()?->user());
+        $request = request();
+
+        ResultCSVExport::dispatch(
+            $request?->user(),
+            $request?->all()
+        );
         return apiResponse('', 'Result Csv file exporting started', 'success');
     }
 
