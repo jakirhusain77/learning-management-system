@@ -102,7 +102,7 @@ trait StudentAssignmentTrait
                 $this->enrollmentRepo,
                 $this->assignmentRepo,
                 $this->studentAssignmentRepo,
-                $this->tagRepo,
+                $this->tagRepo
             );
 
             // $full_path = Storage::disk('s3')->url(
@@ -138,7 +138,11 @@ trait StudentAssignmentTrait
      */
     public function export(): JsonResponse
     {
-        AssignmentCSVDownload::dispatch(request()?->user());
+        $request = request();
+        AssignmentCSVDownload::dispatch(
+            $request?->user(),
+            $request->all()
+        )->onQueue('default_long');
         return apiResponse('', 'Assignment Csv file exporting started');
     }
 

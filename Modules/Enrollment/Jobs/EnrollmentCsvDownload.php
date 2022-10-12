@@ -130,7 +130,7 @@ class EnrollmentCsvDownload implements ShouldQueue
             ->when(
                 Arr::has($this->request, 'date_to') &&
                     $this->request['date_to'] !== '' &&
-                    !Arr::has('date_from'),
+                    !Arr::has($this->request, 'date_from'),
                 fn(Builder $builder) => $builder->where(
                     'created_at',
                     '<',
