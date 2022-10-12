@@ -45,7 +45,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
         kanboardTrait;
 
     public function __construct(
-        private $user,
+        private int $id,
         private $fileExtension,
         private $fileS3Url,
         private $importFileContent,
@@ -132,7 +132,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
             'assignment_type' => AssignmentLog::CSV,
             'server_request' => json_encode($_SERVER),
             'csv_file_location' => $this->fileS3Url,
-            'created_by' => auth()->user()->id,
+            'created_by' => $this->id,
             'created_at' => now()
         ]);
 
@@ -190,7 +190,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
                 // If we didn't find a topic then
                 $topic = $this->topicRepo->create([
                     'title' => $row['Topic'],
-                    'created_by' => $this->user->id
+                    'created_by' => $this->id
                 ]);
 
                 $assignment = $this->process($enrollment, $topic, $row);
@@ -216,7 +216,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
                 'assignment_download_file' => $row['Download'],
                 'plagiarism' => $row['Plagiarism'],
                 'word_count' => $row['Word Count'],
-                'created_by' => $this->user->id
+                'created_by' => $this->id
             ]);
             $tags = explode(',', $row['Tags']);
 
@@ -239,7 +239,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
                             $row['Last Date']
                         ),
                 'number_of_exercises' => $row['Exercises'],
-                'created_by' => $this->user->id
+                'created_by' => $this->id
             ]);
 
             Mail::to($studentAssignment->enrollment->student->email)->queue(
@@ -275,7 +275,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
             'assignment_code' => $assignment['assignment_code'],
             'assignment_type' => $assignment['assignment_type'],
             'sent_status' => AssignmentLog::SENT,
-            // 'created_at' => now()
+            'created_at' => now()
         ]);
     }
 
