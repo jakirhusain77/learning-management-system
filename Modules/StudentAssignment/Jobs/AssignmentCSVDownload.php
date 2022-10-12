@@ -9,14 +9,13 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
-use League\Csv\CannotInsertRecord;
-use League\Csv\Writer;
 use Modules\StudentAssignment\Emails\StudentAssignmentCSVCompletedMail;
 use Modules\StudentAssignment\Entities\StudentAssignment;
-use Modules\StudentAssignment\Notifications\AssignmentCSVExportCompleted;
 
 class AssignmentCSVDownload implements ShouldQueue
 {
@@ -27,7 +26,7 @@ class AssignmentCSVDownload implements ShouldQueue
      *
      * @return void
      */
-    public function __construct(protected User $user)
+    public function __construct(protected User $user, protected array $request)
     {
         //
     }
@@ -41,7 +40,7 @@ class AssignmentCSVDownload implements ShouldQueue
             $this->user->id .
             '.csv';
 
-        $filePath = "exports/tmp/assignments/{$filename}";
+        $fileS3Path = 'exports/tmp/assignments';
 
         $data = [
             'user_name' => $this->user->full_name,
@@ -50,27 +49,14 @@ class AssignmentCSVDownload implements ShouldQueue
             'subject2' => 'Student Assignment CSV Export file Download',
             'file_name' => $filename
         ];
+
         $storageInstance = Storage::disk('s3');
 
-        $storageInstance->put($filePath, '');
+        $localFileName = public_path("assets/{$filename}");
 
-        $fileContent = $storageInstance->get($filePath);
+        $handle = fopen($localFileName, 'w');
 
-        $writer = $this->putAssignmentsToCSV($fileContent);
-
-        $storageInstance->put($filePath, $writer->getContent());
-
-        $data['path'] = $storageInstance->url($filePath);
-
-        Mail::to($this->user->email)->send(
-            new StudentAssignmentCSVCompletedMail(data: $data)
-        );
-    }
-
-    private function putAssignmentsToCSV($fileContent)
-    {
-        $writer = Writer::createFromString($fileContent);
-        $writer->insertOne([
+        fputcsv($handle, [
             'Enrollment Code',
             'Student Name',
             'Course Name',
@@ -80,49 +66,90 @@ class AssignmentCSVDownload implements ShouldQueue
             'Submitted Date',
             'Status'
         ]);
-        StudentAssignment::query()
+
+        $this->getAssignments()->each(function ($assignment) use ($handle) {
+            $status = $this->checkTheStatus(
+                $assignment->status,
+                $assignment->submit_counter,
+                $assignment->submission_last_date
+            );
+
+            fputcsv($handle, [
+                $assignment->enrollment->enrollment_code,
+                $assignment->enrollment->student->full_name,
+                $assignment->enrollment->course->course_name,
+                $assignment->assignment->topic->title,
+                $assignment->enrollment->batch?->batch_date,
+                $assignment->created_at,
+                $assignment->results->first()->submitted_date ?? '',
+                $status
+            ]);
+        });
+
+        $storageInstance->putFileAs(
+            $fileS3Path,
+            new \Illuminate\Http\File($localFileName),
+            $filename
+        );
+
+        $data['path'] = $storageInstance->url($fileS3Path . '/' . $filename);
+
+        File::delete($localFileName);
+
+        Mail::to($this->user->email)->send(
+            new StudentAssignmentCSVCompletedMail(data: $data)
+        );
+    }
+
+    private function getAssignments()
+    {
+        return StudentAssignment::query()
             ->when(
-                !is_null(request('course_batch_id')) &&
-                    $this->checkCourseBatchIds(request('course_batch_id')),
+                Arr::has($this->request, 'course_batch_id'),
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollment',
                     function (Builder $query) {
                         $query->whereHas('batch', function (Builder $query) {
-                            $query->whereIn('id', request('course_batch_id'));
+                            $query->whereIn(
+                                'id',
+                                $this->request['course_batch_id']
+                            );
                         });
                     }
                 )
             )
             ->when(
-                !is_null(request('course_id')) &&
-                    $this->checkCourseIds(request('course_id')),
+                Arr::has($this->request, 'course_id'),
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollment',
                     function (Builder $query) {
                         $query->whereHas('course', function (Builder $query) {
-                            $query->whereIn('id', request('course_id'));
+                            $query->whereIn('id', $this->request['course_id']);
                         });
                     }
                 )
             )
             ->when(
-                !is_null(request('topic_id')) &&
-                    $this->checkTopicIds(request('topic_id')),
+                Arr::has($this->request, 'topic_id'),
                 fn(Builder $builder) => $builder->whereHas(
                     'assignment',
                     function (Builder $query) {
                         $query->whereHas('topic', function (Builder $query) {
-                            $query->whereIn('id', request('topic_id'));
+                            $query->whereIn('id', $this->request['topic_id']);
                         });
                     }
                 )
             )
             ->when(
-                request('date_from') && request('date_from') !== '',
+                Arr::has($this->request, 'date_from') &&
+                    $this->request['date_from'] !== '',
                 function (Builder $builder) {
-                    $dateFrom = Carbon::make(request('date_from'));
-                    if (request('date_to') && request('date_to') !== '') {
-                        $dateTo = Carbon::make(request('date_to'));
+                    $dateFrom = Carbon::make($this->request['date_from']);
+                    if (
+                        Arr::has($this->request, 'date_to') &&
+                        $this->request['date_to'] !== ''
+                    ) {
+                        $dateTo = Carbon::make($this->request['date_to']);
                         return $builder->whereBetween('created_at', [
                             $dateFrom,
                             $dateTo?->addDays()
@@ -133,61 +160,61 @@ class AssignmentCSVDownload implements ShouldQueue
                 }
             )
             ->when(
-                request('date_to') &&
-                    request('date_to') !== '' &&
-                    !request('date_from'),
+                Arr::has($this->request, 'date_to') &&
+                    $this->request['date_to'] !== '' &&
+                    !Arr::has($this->request, 'date_from'),
                 fn(Builder $builder) => $builder->where(
                     'created_at',
                     '<',
-                    Carbon::make(request('date_to'))->addDays()
+                    Carbon::make($this->request['date_to'])?->addDays()
                 )
             )
             ->when(
-                !is_null(request('status')) && request('status') != 6,
+                Arr::has($this->request, 'status') &&
+                    $this->request['status'] != 6 &&
+                    $this->request['status'] != 2,
                 fn(Builder $builder) => $builder->where(
                     'status',
-                    request('status')
+                    $this->request['status']
                 )
             )
             ->when(
-                !is_null(request('status')) && request('status') == 6,
+                Arr::has($this->request, 'status') &&
+                    $this->request['status'] == 2,
+                fn(Builder $builder) => $builder
+                    ->where('status', '!=', 5)
+                    ->where('status', '!=', 3)
+                    ->where(function ($query) {
+                        return $query
+                            ->where('submit_counter', '!=', 0)
+                            ->where('submission_last_date', '>', date('Y-m-d'));
+                    })
+            )
+            ->when(
+                Arr::has($this->request, 'status') &&
+                    $this->request['status'] == 6,
                 fn(Builder $builder) => $builder
                     ->where('submission_last_date', '<', date('Y-m-d'))
                     ->where('submit_counter', 0)
             )
             ->when(
-                request('search') && request('search') !== '',
-                fn(Builder $builder) => $builder
-                    ->whereRelation(
-                        'enrollment',
-                        'enrollment_code',
-                        'LIKE',
-                        request('search') . '%'
-                    )
-                    ->orWhereHas('enrollment', function ($query) {
-                        $query->whereRelation(
-                            'student',
+                Arr::has($this->request, 'search') &&
+                    $this->request['search'] !== '',
+                fn(Builder $builder) => $builder->where(
+                    fn(Builder $query) => $query
+                        ->orWhereRelation(
+                            'enrollment',
+                            'enrollment_code',
+                            'LIKE',
+                            $this->request['search'] . '%'
+                        )
+                        ->orWhereRelation(
+                            'enrollment.student',
                             'full_name',
                             'LIKE',
-                            request('search') . '%'
-                        );
-                    })
-                    ->orWhereHas('enrollment', function ($query) {
-                        $query->whereRelation(
-                            'course',
-                            'course_name',
-                            'LIKE',
-                            request('search') . '%'
-                        );
-                    })
-                    ->orWhereHas('assignment', function ($query) {
-                        $query->whereRelation(
-                            'topic',
-                            'title',
-                            'LIKE',
-                            request('search') . '%'
-                        );
-                    })
+                            $this->request['search'] . '%'
+                        )
+                )
             )
             ->with([
                 'enrollment',
@@ -197,31 +224,8 @@ class AssignmentCSVDownload implements ShouldQueue
                     ->latest()
                     ->take(1)
             ])
-            ->latest()
-            ->lazy()
-            ->each(function ($row) use ($writer) {
-                try {
-                    $status = $this->checkTheStatus(
-                        $row->status,
-                        $row->submit_counter,
-                        $row->submission_last_date
-                    );
-                    $writer->insertOne([
-                        $row->enrollment->enrollment_code,
-                        $row->enrollment->student->full_name,
-                        $row->enrollment->course->course_name,
-                        $row->assignment->topic->title,
-                        $row->enrollment->batch?->batch_date,
-                        $row->created_at,
-                        $row->results->first()->submitted_date ?? '',
-                        $status
-                    ]);
-                } catch (CannotInsertRecord $e) {
-                    echo 'exception writer';
-                }
-            });
-
-        return $writer;
+            ->latest('id')
+            ->lazy();
     }
 
     private function checkTheStatus(
