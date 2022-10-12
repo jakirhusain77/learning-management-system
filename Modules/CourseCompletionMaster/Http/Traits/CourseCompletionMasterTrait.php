@@ -120,7 +120,11 @@ trait CourseCompletionMasterTrait
 
     public function export()
     {
-        CourseCompletionMasterCSVExport::dispatchSync(request()?->user());
+        $request = request();
+        CourseCompletionMasterCSVExport::dispatch(
+            $request?->user(),
+            $request?->all()
+        );
         return apiResponse('', 'Course Completion Master Csv file exporting started','success');
     }
 

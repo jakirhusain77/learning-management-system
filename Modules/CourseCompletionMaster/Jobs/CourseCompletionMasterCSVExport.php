@@ -11,6 +11,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use League\Csv\CannotInsertRecord;
@@ -28,7 +30,7 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
      *
      * @return void
      */
-    public function __construct(protected User $user)
+    public function __construct(protected User $user, protected array $request)
     {
         //
     }
@@ -43,7 +45,8 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
     {
         $filename = 'course-completion-master-' . time() . $this->user->id . '.csv';
 
-        $filePath = "exports/tmp/course-completion-master/{$filename}";
+        // $filePath = "exports/tmp/course-completion-master/{$filename}";
+        $fileS3Path = 'exports/tmp/course-completion-master';
 
         $data = [
             'user_name' => $this->user->full_name,
@@ -55,30 +58,66 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
 
         $storageInstance = Storage::disk('s3');
 
-        $storageInstance->put($filePath, '');
+        $localFileName = public_path("assets/{$filename}");
 
-        $fileContent = $storageInstance->get($filePath);
+        $handle = fopen($localFileName, 'w');
 
-        $course_completion_master = $this->getCourseCompletionMaster();
-        try {
-            $writer = Writer::createFromString($fileContent);
-            $writer->insertOne([
-                'Enrollment Code',
-                'Student Name',
-                'Student Email',
-                'Student Phone',
-                'Course',
-                'Batch',
-                'Passing Percentage'
+        fputcsv($handle, [
+            'Enrollment Code',
+            'Student Name',
+            'Student Email',
+            'Student Phone',
+            'Course',
+            'Batch',
+            'Passing Percentage'
+        ]);
+
+        $this->getCourseCompletionMaster()->each(function ($ccm) use ($handle) {
+            fputcsv($handle, [
+                $ccm->enrollment_code,
+                $ccm->student->full_name,
+                $ccm->student->email,
+                $ccm->student->phone,
+                $ccm->course->course_name,
+                $ccm->batch->batch_date,
+                $ccm->current_percent
             ]);
-            $writer->insertAll($course_completion_master);
-        } catch (CannotInsertRecord $e) {
-            echo 'exception writer';
-        }
+        });
 
-        $storageInstance->put($filePath, $writer->getContent());
+        $storageInstance->putFileAs(
+            $fileS3Path,
+            new \Illuminate\Http\File($localFileName),
+            $filename
+        );
 
-        $data['path'] = $storageInstance->url($filePath);
+        $data['path'] = $storageInstance->url($fileS3Path . '/' . $filename);
+
+        File::delete($localFileName);
+
+        // $storageInstance->put($filePath, '');
+
+        // $fileContent = $storageInstance->get($filePath);
+
+        // $course_completion_master = $this->getCourseCompletionMaster();
+        // try {
+        //     $writer = Writer::createFromString($fileContent);
+        //     $writer->insertOne([
+        //         'Enrollment Code',
+        //         'Student Name',
+        //         'Student Email',
+        //         'Student Phone',
+        //         'Course',
+        //         'Batch',
+        //         'Passing Percentage'
+        //     ]);
+        //     $writer->insertAll($course_completion_master);
+        // } catch (CannotInsertRecord $e) {
+        //     echo 'exception writer';
+        // }
+
+        // $storageInstance->put($filePath, $writer->getContent());
+
+        // $data['path'] = $storageInstance->url($filePath);
 
         Mail::to($this->user->email)->send(
             new CourseCompletionMasterCSVCompletedMail(data: $data)
@@ -91,107 +130,96 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             ->where('status', Enrollment::ACTIVE)
             ->whereNotNull('batch_id')
             ->when(
-                !is_null(request('course_batch_id')),
+                Arr::has($this->request, 'course_batch_id'),
                 fn(Builder $builder) => $builder->whereIn(
                     'batch_id',
-                    request('course_batch_id')
+                    $this->request['course_batch_id']
                 )
             )
             ->when(
-                !is_null(request('course_id')),
+                Arr::has($this->request, 'course_id'),
                 fn(Builder $builder) => $builder->whereIn(
                     'course_id',
-                    request('course_id')
+                    $this->request['course_id']
                 )
             )
             ->when(
-                !is_null(request('enrollment_code')),
+                Arr::has($this->request, 'enrollment_code'),
                 fn(Builder $builder) => $builder->whereIn(
                     'enrollment_code',
-                    request('enrollment_code')
+                    $this->request['enrollment_code']
                 )
             )
             ->when(
-                !is_null(request('course_category')),
+                Arr::has($this->request, 'course_category'),
                 fn(Builder $builder) => $builder->whereHas('course', function (
                     Builder $builder
                 ) {
                     $builder->whereIn(
                         'course_category_id',
-                        request('course_category')
+                        $this->request['course_category']
                     );
                 })
             )
             ->when(
-                !is_null(request('max_percent')) &&
-                    !is_null(request('min_percent')),
+                Arr::has($this->request, 'max_percent') &&
+                    Arr::has($this->request, 'min_percent'),
                 fn(Builder $builder) => $builder->whereBetween(
                     'current_percent',
-                    [request('min_percent'), request('max_percent')]
+                    [$this->request['min_percent'], $this->request['max_percent']]
                 )
             )
             ->when(
-                !is_null(request('start_date')) &&
-                    !is_null(request('end_date')),
+                Arr::has($this->request, 'start_date') &&
+                    Arr::has($this->request, 'end_date'),
                 fn(Builder $builder) => $builder->whereBetween('created_at', [
-                    request('start_date') . ' 00:00:00',
-                    request('end_date') . ' 23:59:59'
+                    $this->request['start_date'] . ' 00:00:00',
+                    $this->request['end_date'] . ' 23:59:59'
                 ])
             )
             ->when(
-                !is_null(request('student_id')),
+                Arr::has($this->request, 'student_id'),
                 fn(Builder $builder) => $builder->whereIn(
                     'student_id',
-                    request('student_id')
+                    $this->request['student_id']
                 )
             )
             ->when(
-                !is_null(request('search')),
+                Arr::has($this->request, 'search'),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where(
                             'enrollment_code',
                             'like',
-                            request('search') . '%'
+                            $this->request['search'] . '%'
                         )
                         ->orWhereRelation(
                             'student',
                             'full_name',
                             'LIKE',
-                            request('search') . '%'
+                            $this->request['search'] . '%'
                         )
                         ->orWhereRelation(
                             'student',
                             'email',
                             'LIKE',
-                            request('search') . '%'
+                            $this->request['search'] . '%'
                         )
                         ->orWhereRelation(
                             'student',
                             'phone',
                             'LIKE',
-                            request('search') . '%'
+                            $this->request['search'] . '%'
                         )
                         ->orWhereRelation(
                             'package',
                             'name',
                             'LIKE',
-                            request('search') . '%'
+                            $this->request['search'] . '%'
                         );
                 })
             )
             ->latest()
-            ->get()
-            ->map(function ($item) {
-                return [
-                    $item['enrollment_code'],
-                    $item['student']['full_name'],
-                    $item['student']['email'],
-                    $item['student']['phone'],
-                    $item['course']['course_name'],
-                    $item['batch']['batch_date'],
-                    $item['current_percent']
-                ];
-            });
+            ->lazy();
     }
 }
