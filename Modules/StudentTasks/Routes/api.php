@@ -5,13 +5,13 @@ use Modules\StudentTasks\Http\Controllers\StudentTasksController;
 Route::middleware(['auth:student', 'json.response'])
     ->prefix('student/v1')
     ->group(function () {
-        Route::get('/task/{course}/{package}', [
+        Route::get('/task/{course}/{project}', [
             StudentTasksController::class,
             'index'
         ])
             ->name('student.tasks.index')
             ->where('course', '[0-9]+')
-            ->where('package', '[0-9]+');
+            ->where('project', '[0-9]+');
 
         Route::get('/default-course-project', [
             StudentTasksController::class,
