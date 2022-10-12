@@ -131,10 +131,14 @@ class ProjectTaskController extends Controller
             }
             // get user
             $user = $this->getUser($response['creator_id'])->json('result');
-            $creator_name = $user['name'];
+            if($user){
+                $creator_name = $user['name'];
+            }
 
             $assignee = $this->getUser($response['owner_id'])->json('result');
-            $assignee_name = $assignee['name'];
+            if($assignee){
+                $assignee_name = $assignee['name'];
+            }
         }
         $response = Arr::add($response, 'category_name', $category_name);
         $response = Arr::add($response, 'creator_name', $creator_name);
