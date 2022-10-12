@@ -94,6 +94,7 @@ trait StudentAssignmentTrait
 
             StudentAssignmentCsvImport::dispatchSync(
                 $user,
+                $file->getClientOriginalExtension(),
                 Storage::disk('s3')->url("imports/assignments/{$fileName}"),
                 $file->getContent(),
                 $request->getClientIp(),

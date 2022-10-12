@@ -13,7 +13,9 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
 use League\Csv\Reader;
+use Modules\Assignment\Entities\Assignment;
 use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
 use Modules\AssignmentSendingLog\Entities\AssignmentLog;
 use Modules\AssignmentSendingLog\Entities\AssignmentLogMapping;
@@ -44,6 +46,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
 
     public function __construct(
         private $user,
+        private $fileExtension,
         private $fileS3Url,
         private $importFileContent,
         private $ip,
@@ -86,28 +89,41 @@ class StudentAssignmentCsvImport implements ShouldQueue
                     $reader->fetchColumnByName('Word Count')
                 )->toArray(),
                 'download' => collect(
-                    $reader->fetchColumnByName('Course')
+                    $reader->fetchColumnByName('Download')
                 )->toArray(),
                 'type' => collect(
-                    $reader->fetchColumnByName('Reference Package')
+                    $reader->fetchColumnByName('Type')
                 )->toArray(),
                 'last_date' => collect(
                     $reader->fetchColumnByName('Last Date')
                 )->toArray(),
                 'exercises' => collect(
-                    $reader->fetchColumnByName('Reference Package')
+                    $reader->fetchColumnByName('Exercises')
                 )->toArray(),
                 'tags' => collect(
-                    $reader->fetchColumnByName('Reference Package')
+                    $reader->fetchColumnByName('Tags')
                 )->toArray()
             ],
             [
-                'email.*' => ['required', 'email'],
-                'full_name.*' => ['required', 'string', 'max:255'],
-                'phone.*' => ['required'],
-                'course.*' => ['required', 'exists:courses,id'],
-                'batch.*' => ['required', 'exists:course_batches,id'],
-                'reference_package.*' => ['nullable', 'exists:packages,id']
+                'enrollment_code.*' => [
+                    'required',
+                    'string',
+                    'exists:enrollments,enrollment_code'
+                ],
+                'topic.*' => ['required', 'string'],
+                'plagiarism.*' => 'required|in:0,1',
+                'word_count.*' => 'required|integer',
+                'download.*' => 'nullable|url',
+                'type.*' => [
+                    'required',
+                    Rule::in([
+                        Assignment::TYPE_SUBJECTIVE,
+                        Assignment::TYPE_WRITTEN
+                    ])
+                ],
+                'last_date.*' => ['required'],
+                'exercises.*' => ['required', 'numeric', 'min:1', 'max:10'],
+                'tags.*' => ['required']
             ]
         )->validate();
 
@@ -115,7 +131,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
             'process_id' => time(),
             'assignment_type' => AssignmentLog::CSV,
             'server_request' => json_encode($_SERVER),
-            'csv_file_location' => $this->full_path,
+            'csv_file_location' => $this->fileS3Url,
             'created_by' => auth()->user()->id,
             'created_at' => now()
         ]);
@@ -124,7 +140,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
         foreach ($reader->getRecords() as $row) {
             $enrollment = $this->enrollmentRepo->find(
                 'enrollment_code',
-                $row['enrollment_code']
+                $row['Enrollment Code']
             );
 
             // check for deactive student
@@ -137,7 +153,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
             }
 
             // If we found a topic then
-            if ($topic = $this->topicRepo->find('title', $row['topic'])) {
+            if ($topic = $this->topicRepo->find('title', $row['Topic'])) {
                 /** checking If same topic assignment Already exists for specific enrollment */
 
                 $checkEnrollmentTopic = $this->studentAssignmentRepo->checkEnrollmentTopic(
@@ -173,8 +189,8 @@ class StudentAssignmentCsvImport implements ShouldQueue
             } else {
                 // If we didn't find a topic then
                 $topic = $this->topicRepo->create([
-                    'title' => $row['topic'],
-                    'created_by' => $this->authId
+                    'title' => $row['Topic'],
+                    'created_by' => $this->user->id
                 ]);
 
                 $assignment = $this->process($enrollment, $topic, $row);
@@ -195,14 +211,14 @@ class StudentAssignmentCsvImport implements ShouldQueue
             $assignment = $this->assignmentRepo->create([
                 'course_id' => $enrollment->course_id,
                 'assignment_code' => 'AL-' . $enrollment->course_id,
-                'assignment_type' => $row['type'],
+                'assignment_type' => $row['Type'],
                 'topic_id' => $topic->id,
-                'assignment_download_file' => $row['download'],
-                'plagiarism' => $row['plagiarism'],
-                'word_count' => $row['word_count'],
-                'created_by' => $this->authId
+                'assignment_download_file' => $row['Download'],
+                'plagiarism' => $row['Plagiarism'],
+                'word_count' => $row['Word Count'],
+                'created_by' => $this->user->id
             ]);
-            $tags = explode(',', $row['tags']);
+            $tags = explode(',', $row['Tags']);
 
             foreach ($tags as $tag) {
                 if ($this->tagRepo->findById($tag)) {
@@ -216,14 +232,14 @@ class StudentAssignmentCsvImport implements ShouldQueue
                 'submission_last_date' =>
                     $this->fileExtension === 'xlsx'
                         ? Carbon::instance(
-                            Date::excelToDateTimeObject($row['last_date'])
+                            Date::excelToDateTimeObject($row['Last Date'])
                         )
                         : DateTime::createFromFormat(
                             'd/m/Y',
-                            $row['last_date']
+                            $row['Last Date']
                         ),
-                'number_of_exercises' => $row['exercises'],
-                'created_by' => $this->authId
+                'number_of_exercises' => $row['Exercises'],
+                'created_by' => $this->user->id
             ]);
 
             Mail::to($studentAssignment->enrollment->student->email)->queue(
@@ -233,7 +249,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
             return [
                 'assignment_id' => $assignment->id,
                 'assignment_code' => 'AL-' . $enrollment->course_id,
-                'assignment_type' => $row['type']
+                'assignment_type' => $row['Type']
             ];
         });
     }
@@ -259,7 +275,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
             'assignment_code' => $assignment['assignment_code'],
             'assignment_type' => $assignment['assignment_type'],
             'sent_status' => AssignmentLog::SENT,
-            'created_at' => now()
+            // 'created_at' => now()
         ]);
     }
 
@@ -269,5 +285,10 @@ class StudentAssignmentCsvImport implements ShouldQueue
     public function chunkSize(): int
     {
         return 1000;
+    }
+
+    private function check_for_deactive_student($student_id)
+    {
+        return Student::find($student_id)->status;
     }
 }
