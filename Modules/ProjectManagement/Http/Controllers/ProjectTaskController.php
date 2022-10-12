@@ -118,6 +118,8 @@ class ProjectTaskController extends Controller
     {
         $response = $this->getTask($taskId)->json('result');
         $category_name = null;
+        $creator_name = null;
+        $assignee_name = null;
         if($response){
             if ($response['category_id'] > 0) {
                 $kdGetCatName = [
@@ -127,8 +129,20 @@ class ProjectTaskController extends Controller
                 $category_name =
                     $getkdCatName['result']['name'];
             }
+            // get user
+            $user = $this->getUser($response['creator_id'])->json('result');
+            if($user){
+                $creator_name = $user['name'];
+            }
+
+            $assignee = $this->getUser($response['owner_id'])->json('result');
+            if($assignee){
+                $assignee_name = $assignee['name'];
+            }
         }
         $response = Arr::add($response, 'category_name', $category_name);
+        $response = Arr::add($response, 'creator_name', $creator_name);
+        $response = Arr::add($response, 'assignee_name', $assignee_name);
         $comments = $this->getAllComments($taskId)->json('result');
         $taskFilesResponse = collect(
             $this->getAllTaskFiles($taskId)->json('result')
