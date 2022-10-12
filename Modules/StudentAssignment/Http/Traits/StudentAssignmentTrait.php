@@ -24,6 +24,7 @@ use Modules\StudentAssignment\Http\Requests\SubmitStudentAssignmentRequest;
 use Modules\StudentAssignment\Http\Requests\UpdateMultipleRequest;
 use Modules\StudentAssignment\Http\Resources\StudentAssignmentResubmissionResource;
 use Modules\StudentAssignment\Imports\StudentAssignmentImport;
+use Modules\StudentAssignment\Jobs\StudentAssignmentCsvImport;
 use Modules\StudentAssignment\Jobs\AssignmentCSVDownload;
 use Modules\StudentMyCourses\Http\Controllers\StudentMyCoursesController;
 use Throwable;
@@ -91,30 +92,43 @@ trait StudentAssignmentTrait
 
             $file->storeAs('imports/assignments', $fileName, 's3');
 
-            $full_path = Storage::disk('s3')->url(
-                "imports/assignments/{$fileName}"
+            StudentAssignmentCsvImport::dispatch(
+                $user->id,
+                $file->getClientOriginalExtension(),
+                Storage::disk('s3')->url("imports/assignments/{$fileName}"),
+                $file->getContent(),
+                $request->getClientIp(),
+                $this->topicRepo,
+                $this->enrollmentRepo,
+                $this->assignmentRepo,
+                $this->studentAssignmentRepo,
+                $this->tagRepo,
             );
-        } catch (ValidationException $e) {
-            return $e->failures();
-        }
-        $import = new StudentAssignmentImport(
-            auth()->user()->id,
-            $request->file->getClientOriginalExtension() === 'txt'
-                ? 'csv'
-                : $request->file->getClientOriginalExtension(),
-            $this->topicRepo,
-            $this->enrollmentRepo,
-            $this->assignmentRepo,
-            $this->studentAssignmentRepo,
-            $this->tagRepo,
-            $full_path
-        );
 
-        try {
-            $import->import($request->file('file'));
+            // $full_path = Storage::disk('s3')->url(
+            //     "imports/assignments/{$fileName}"
+            // );
         } catch (ValidationException $e) {
             return $e->failures();
         }
+        // $import = new StudentAssignmentImport(
+        //     auth()->user()->id,
+        //     $request->file->getClientOriginalExtension() === 'txt'
+        //         ? 'csv'
+        //         : $request->file->getClientOriginalExtension(),
+        //     $this->topicRepo,
+        //     $this->enrollmentRepo,
+        //     $this->assignmentRepo,
+        //     $this->studentAssignmentRepo,
+        //     $this->tagRepo,
+        //     $full_path
+        // );
+
+        // try {
+        //     $import->import($request->file('file'));
+        // } catch (ValidationException $e) {
+        //     return $e->failures();
+        // }
 
         return apiResponse('', 'Assignments created by import file');
     }
