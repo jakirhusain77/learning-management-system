@@ -139,7 +139,7 @@ trait StudentAssignmentTrait
     public function export(): JsonResponse
     {
         $request = request();
-        AssignmentCSVDownload::dispatchSync($request?->user(), $request->all());
+        AssignmentCSVDownload::dispatch($request?->user(), $request->all());
         return apiResponse('', 'Assignment Csv file exporting started');
     }
 
