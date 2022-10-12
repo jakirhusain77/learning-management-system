@@ -407,9 +407,10 @@ trait EnrollmentTrait
 
     public function exportBooksList()
     {
-
         if (request()?->has('type') && request('type') === 'international') {
-            InternationalEnrollmentBookCSVDownload::dispatchSync(request()?->user());
+            InternationalEnrollmentBookCSVDownload::dispatchSync(
+                request()?->user()
+            );
             return apiResponse(
                 '',
                 'Assignment Csv file exporting started',
@@ -691,7 +692,8 @@ trait EnrollmentTrait
                                 $enrollment,
                                 $dbEnrollment->course->id,
                                 $request['batch_id']
-                            )
+                            ),
+                            'enrollment_code_created_at' => now()
                         ]);
                     }
                 }
