@@ -204,7 +204,7 @@ trait StudentProfileTrait
             ];
         } else {
             $res = [
-                'data' => null,
+                'data' => [],
                 'error' => 'No Data Found',
                 'status' => 'error'
             ];
