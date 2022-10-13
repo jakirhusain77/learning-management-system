@@ -31,6 +31,7 @@ class EvaluatorExport implements
     public function collection(): Collection
     {
         return User::query()
+            ->where('status', '!=', User::USER_DISABLED)
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
