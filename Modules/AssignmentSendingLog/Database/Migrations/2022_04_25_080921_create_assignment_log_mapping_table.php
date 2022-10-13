@@ -24,7 +24,7 @@ class CreateAssignmentLogMappingTable extends Migration
             $table
                 ->foreignId('assignment_id')
                 ->nullable()
-                ->constrained('student_assignments')
+                ->constrained('assignments')
                 ->cascadeOnDelete();
             $table
                 ->foreignId('enrollment_id')

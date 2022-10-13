@@ -50,6 +50,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
         private $fileS3Url,
         private $importFileContent,
         private $ip,
+        private $serverRequest,
         private TopicRepositoryInterface $topicRepo,
         private EnrollmentRepositoryInterface $enrollmentRepo,
         private AssignmentRepositoryInterface $assignmentRepo,
@@ -100,9 +101,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
                 'exercises' => collect(
                     $reader->fetchColumnByName('Exercises')
                 )->toArray(),
-                'tags' => collect(
-                    $reader->fetchColumnByName('Tags')
-                )->toArray()
+                'tags' => collect($reader->fetchColumnByName('Tags'))->toArray()
             ],
             [
                 'enrollment_code.*' => [
@@ -130,7 +129,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
         $assignmentLog = AssignmentLog::query()->create([
             'process_id' => time(),
             'assignment_type' => AssignmentLog::CSV,
-            'server_request' => json_encode($_SERVER),
+            'server_request' => $this->serverRequest,
             'csv_file_location' => $this->fileS3Url,
             'created_by' => $this->id,
             'created_at' => now()
@@ -144,11 +143,9 @@ class StudentAssignmentCsvImport implements ShouldQueue
             );
 
             // check for deactive student
-            $student_status = $this->check_for_deactive_student(
-                $enrollment?->student_id
-            );
-
-            if ($student_status == 0) {
+            if (
+                $this->check_for_deactive_student($enrollment?->student_id) == 0
+            ) {
                 continue;
             }
 
@@ -242,7 +239,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
                 'created_by' => $this->id
             ]);
 
-            Mail::to($studentAssignment->enrollment->student->email)->queue(
+            Mail::to($studentAssignment->enrollment->student->email)->send(
                 new StudentAssignmentCreated($studentAssignment)
             );
 
