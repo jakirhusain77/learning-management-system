@@ -264,9 +264,10 @@ class EnrollmentController extends Controller
                 'reg_code' => $this->studentController->generateRegistrationCode(),
                 'email' => $request['email'],
                 'phone' => $request['phone'],
-                'password' => $this->studentController->generatePassword(
-                    $request->toArray()
-                ),
+                'password' => $this->studentController->generatePassword([
+                    'full_name' => $request->input('name'),
+                    'email' => $request->input('email')
+                ]),
                 'status' => Student::ACTIVE,
                 'created_by' => $request['created_by']
             ]);
@@ -301,9 +302,10 @@ class EnrollmentController extends Controller
                     'reg_code' => $this->studentController->generateRegistrationCode(),
                     'email' => $request['email'],
                     'phone' => $request['phone'],
-                    'password' => $this->studentController->generatePassword(
-                        $request->toArray()
-                    ),
+                    'password' => $this->studentController->generatePassword([
+                        'full_name' => $request->input('name'),
+                        'email' => $request->input('email')
+                    ]),
                     'status' => Student::ACTIVE,
                     'created_by' => $request['created_by']
                 ]);
@@ -630,9 +632,10 @@ class EnrollmentController extends Controller
                 'reg_code' => $this->studentController->generateRegistrationCode(),
                 'email' => $request['email'],
                 'phone' => $request['phone'],
-                'password' => $this->studentController->generatePassword(
-                    $request->toArray()
-                ),
+                'password' => $this->studentController->generatePassword([
+                    'full_name' => $request->input('name'),
+                    'email' => $request->input('email')
+                ]),
                 'status' => Student::ACTIVE,
                 'created_by' => $request['created_by']
             ]);
@@ -718,9 +721,10 @@ class EnrollmentController extends Controller
                     'reg_code' => $this->studentController->generateRegistrationCode(),
                     'email' => $request['email'],
                     'phone' => $request['phone'],
-                    'password' => $this->studentController->generatePassword(
-                        $request->toArray()
-                    ),
+                    'password' => $this->studentController->generatePassword([
+                        'full_name' => $request->input('name'),
+                        'email' => $request->input('email')
+                    ]),
                     'status' => Student::ACTIVE,
                     'created_by' => $request['created_by']
                 ]);
