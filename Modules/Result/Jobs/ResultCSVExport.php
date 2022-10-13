@@ -64,6 +64,9 @@ class ResultCSVExport implements ShouldQueue
 
         $localFileName =  storage_path("tmp/{$filename}");
 
+        echo $localFileName;
+        exit;
+
         $handle = fopen($localFileName, 'w');
 
         fputcsv($handle, [
