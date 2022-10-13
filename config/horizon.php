@@ -196,7 +196,7 @@ return [
                 'connection' => 'redis',
                 'queue' => ['default'],
                 'balance' => 'simple',
-                'maxProcesses' => 10,
+                'maxProcesses' => 2,
                 'timeout' => 1200,
                 'memory' => 1048,
                 'tries' => 3,
@@ -219,7 +219,16 @@ return [
                 'maxProcesses' => 1,
                 'memory' => 1048,
                 'tries' => 3,
+                'timeout' => 300,
                 'nice' => 0
+            ],
+            'supervisor-long-running' => [
+                'connection' => 'redis-long-running',
+                'queue' => 'default_long',
+                'balance' => 'simple',
+                'processes' => 1,
+                'tries' => 2,
+                'timeout' => 900 // Timeout after 15 minutes
             ]
         ]
     ]

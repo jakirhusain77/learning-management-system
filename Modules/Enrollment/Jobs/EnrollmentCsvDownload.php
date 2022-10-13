@@ -52,7 +52,7 @@ class EnrollmentCsvDownload implements ShouldQueue
 
         $storageInstance = Storage::disk('s3');
 
-        $localFileName = public_path("assets/{$filename}");
+        $localFileName = storage_path("tmp/{$filename}");
 
         $handle = fopen($localFileName, 'w');
 
