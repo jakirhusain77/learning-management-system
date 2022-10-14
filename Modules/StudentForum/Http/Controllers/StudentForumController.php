@@ -523,9 +523,15 @@ class StudentForumController extends Controller
         );
 
         if ($data->status() === 200) {
+            if($validated['bookmark'] == true){
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Discussion Bookmarked successfully'
+                ]);
+            }
             return response()->json([
                 'status' => 'success',
-                'message' => 'Discussion Bookmarked successfully'
+                'message' => 'Bookmark Removed Successfully'
             ]);
         }
 
