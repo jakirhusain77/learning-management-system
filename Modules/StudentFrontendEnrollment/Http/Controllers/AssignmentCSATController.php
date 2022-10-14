@@ -58,7 +58,7 @@ class AssignmentCSATController extends Controller
                 'course_id' => $studentAssignment->enrollment->course_id,
                 'batch_id' => $studentAssignment->enrollment->batch_id,
                 'rating' => $request->input('rating'),
-                'comment' => $request->input('description')
+                'comment' => $request->input('comment')
             ]);
 
             foreach ($request->input('reasons') as $reason) {
