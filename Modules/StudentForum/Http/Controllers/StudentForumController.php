@@ -19,7 +19,7 @@ class StudentForumController extends Controller
      */
     public function indexDiscussion(): JsonResponse
     {
-        $rows = 15;
+        $rows = 10;
         if (request()?->has('rows')) {
             $rows = (int) request('rows');
         }
