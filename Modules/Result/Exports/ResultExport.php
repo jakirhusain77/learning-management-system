@@ -136,22 +136,11 @@ class ResultExport implements
             ->when(
                 !is_null(request('batch_ids')) &&
                     $this->checkBatchIds(request('batch_ids')),
-                fn(Builder $builder) => $builder->where(
-                    fn(Builder $query) => $query->whereHas(
-                        'student_assignment',
-                        function (Builder $query) {
-                            $query->whereHas('enrollment', function (
-                                Builder $query
-                            ) {
-                                $query->whereHas(
-                                    'batch',
-                                    fn(Builder $query) => $query->whereIn(
-                                        'id',
-                                        request('batch_ids')
-                                    )
-                                );
-                            });
-                        }
+                fn(Builder $builder) => $builder->whereRelation(
+                    'student_assignment.enrollment.batch',
+                    fn(Builder $query) => $query->whereIn(
+                        'id',
+                        request('batch_ids')
                     )
                 )
             )
