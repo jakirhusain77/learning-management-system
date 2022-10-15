@@ -203,7 +203,7 @@ class ResultCSVExport implements ShouldQueue
                     ) {
                         $builder
                             ->where('status', '=', Result::ACTIVE)
-                            ->whereDate(
+                            ->where(
                                 'evaluation_due_date',
                                 '>',
                                 now()->format('Y-m-d')

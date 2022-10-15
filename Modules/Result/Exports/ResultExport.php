@@ -63,7 +63,7 @@ class ResultExport implements
             )
             ->when(
                 !is_null(request('evaluation_status')) &&
-                $this->checkEvaluationStatus(request('evaluation_status')),
+                    $this->checkEvaluationStatus(request('evaluation_status')),
                 function (Builder $builder) {
                     if (request('evaluation_status') === 'Evaluation OverDue') {
                         $builder
@@ -78,7 +78,7 @@ class ResultExport implements
                     ) {
                         $builder
                             ->where('status', '=', Result::ACTIVE)
-                            ->whereDate(
+                            ->where(
                                 'evaluation_due_date',
                                 '>',
                                 now()->format('Y-m-d')
@@ -118,7 +118,7 @@ class ResultExport implements
             )
             ->when(
                 !is_null(request('assignment_type')) &&
-                $this->checkAssignmentType(request('assignment_type')),
+                    $this->checkAssignmentType(request('assignment_type')),
                 fn(Builder $builder) => $builder->where(
                     fn(Builder $query) => $query->whereHas(
                         'student_assignment',
@@ -135,7 +135,7 @@ class ResultExport implements
             )
             ->when(
                 !is_null(request('batch_ids')) &&
-                $this->checkBatchIds(request('batch_ids')),
+                    $this->checkBatchIds(request('batch_ids')),
                 fn(Builder $builder) => $builder->where(
                     fn(Builder $query) => $query->whereHas(
                         'student_assignment',
@@ -190,7 +190,7 @@ class ResultExport implements
             })
             ->when(
                 !is_null(request('submitted_date_to')) &&
-                !request('submitted_date_from'),
+                    !request('submitted_date_from'),
                 fn(Builder $builder) => $builder->where(
                     'submitted_date',
                     '<',
@@ -225,7 +225,7 @@ class ResultExport implements
             })
             ->when(
                 !is_null(request('evaluation_date_to')) &&
-                !request('evaluation_date_from'),
+                    !request('evaluation_date_from'),
                 fn(Builder $builder) => $builder->where(
                     'evaluation_date',
                     '<',
