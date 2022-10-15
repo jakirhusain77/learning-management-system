@@ -169,9 +169,7 @@ class ResultExport implements
             ) {
                 $submittedDateFrom = Carbon::make(
                     request('submitted_date_from')
-                )
-                    ?->subDay()
-                    ->format('Y-m-d');
+                )?->format('Y-m-d');
                 if (!is_null(request('submitted_date_to'))) {
                     $submittedDateTo = Carbon::make(
                         request('submitted_date_to')
@@ -206,9 +204,7 @@ class ResultExport implements
             ) {
                 $submittedDateFrom = Carbon::make(
                     request('evaluation_date_from')
-                )
-                    ?->subDay()
-                    ->format('Y-m-d');
+                )?->format('Y-m-d');
                 if (!is_null(request('evaluation_date_to'))) {
                     $submittedDateTo = Carbon::make(
                         request('evaluation_date_to')
