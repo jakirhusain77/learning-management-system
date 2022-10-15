@@ -139,7 +139,9 @@ class StudentRepository extends BaseRepository implements
                         Carbon::make(
                             request('enrollment_form_filled_date_from')
                         ),
-                        Carbon::make(request('enrollment_form_filled_date_to'))
+                        Carbon::make(
+                            request('enrollment_form_filled_date_to')
+                        )?->addDay()
                     ]
                 )
             )

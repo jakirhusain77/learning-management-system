@@ -124,7 +124,7 @@ class StudentExport implements
                     [
                         Carbon::make(
                             request('enrollment_form_filled_date_from')
-                        )?->subDay(),
+                        ),
                         Carbon::make(
                             request('enrollment_form_filled_date_to')
                         )?->addDay()
