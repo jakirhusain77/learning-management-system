@@ -44,7 +44,7 @@ class StudentExport implements
             )
             ->when(
                 !is_null(request('course_id')) &&
-                $this->checkCourseIds(request('course_id')),
+                    $this->checkCourseIds(request('course_id')),
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function (Builder $builder) {
@@ -85,22 +85,22 @@ class StudentExport implements
             })
             ->when(
                 !is_null(request('enrollment_created_date_from')) &&
-                !is_null(request('enrollment_created_date_to')) &&
-                $this->checkEnrollmentDate([
-                    'enrollment_created_date_to' => request(
-                        'enrollment_created_date_to'
-                    ),
-                    'enrollment_created_date_from' => request(
-                        'enrollment_created_date_from'
-                    )
-                ]),
-                fn(Builder $builder) => $builder->whereHas(
+                    !is_null(request('enrollment_created_date_to')) &&
+                    $this->checkEnrollmentDate([
+                        'enrollment_created_date_to' => request(
+                            'enrollment_created_date_to'
+                        ),
+                        'enrollment_created_date_from' => request(
+                            'enrollment_created_date_from'
+                        )
+                    ]),
+                fn(Builder $builder) => $builder->whereRelation(
                     'enrollments',
                     function (Builder $builder) {
                         $builder->whereBetween('created_at', [
                             Carbon::make(
                                 request('enrollment_created_date_from')
-                            )?->subDay(),
+                            ),
                             Carbon::make(
                                 request('enrollment_created_date_to')
                             )?->addDay()
@@ -110,15 +110,15 @@ class StudentExport implements
             )
             ->when(
                 !is_null(request('enrollment_form_filled_date_from')) &&
-                !is_null(request('enrollment_form_filled_date_to')) &&
-                $this->checkEnrollmentFormFilledDate([
-                    'enrollment_form_filled_date_to' => request(
-                        'enrollment_form_filled_date_to'
-                    ),
-                    'enrollment_form_filled_date_from' => request(
-                        'enrollment_form_filled_date_from'
-                    )
-                ]),
+                    !is_null(request('enrollment_form_filled_date_to')) &&
+                    $this->checkEnrollmentFormFilledDate([
+                        'enrollment_form_filled_date_to' => request(
+                            'enrollment_form_filled_date_to'
+                        ),
+                        'enrollment_form_filled_date_from' => request(
+                            'enrollment_form_filled_date_from'
+                        )
+                    ]),
                 fn(Builder $builder) => $builder->whereBetween(
                     'enrollment_form_filled_at',
                     [
@@ -386,26 +386,10 @@ class StudentExport implements
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where('id', '=', request('search'))
-                        ->orWhere(
-                            'reg_code',
-                            'LIKE',
-                            request('search') . '%'
-                        )
-                        ->orWhere(
-                            'full_name',
-                            'LIKE',
-                            request('search') . '%'
-                        )
-                        ->orWhere(
-                            'email',
-                            'LIKE',
-                            request('search') . '%'
-                        )
-                        ->orWhere(
-                            'phone',
-                            'LIKE',
-                            request('search') . '%'
-                        );
+                        ->orWhere('reg_code', 'LIKE', request('search') . '%')
+                        ->orWhere('full_name', 'LIKE', request('search') . '%')
+                        ->orWhere('email', 'LIKE', request('search') . '%')
+                        ->orWhere('phone', 'LIKE', request('search') . '%');
                 })
             )
             ->when(
