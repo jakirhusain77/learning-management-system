@@ -6,11 +6,13 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
+use Modules\Assignment\Entities\Assignment;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Package\Entities\Package;
 use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\ProjectManagement\Http\Traits\ProjectTaskTrait;
+use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentFrontendEnrollment\Http\Resources\BootcampEnrollmentsResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\EnrollmentBootcampResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\EnrollmentPackagesResource;
@@ -440,24 +442,32 @@ class StudentFrontendEnrollmentController extends Controller
             $min_written_percen = null;
         }
         $result = [
-            'pendingSubjectiveExersise' =>
-                $this->getTotalAssignment(
-                    $enrollment->id,
-                    'total_weekly_assignment'
-                ) -
-                $this->getTotalAssignment(
-                    $enrollment->id,
-                    'total_submitted_weekly_assignment'
-                ),
-            'pendingWrittenExersise' =>
-                $this->getTotalAssignment(
-                    $enrollment->id,
-                    'total_writing_assignment'
-                ) -
-                $this->getTotalAssignment(
-                    $enrollment->id,
-                    'total_submitted_writing_assignment'
-                ),
+            // 'pendingSubjectiveExersise' =>
+            //     $this->getTotalAssignment(
+            //         $enrollment->id,
+            //         'total_weekly_assignment'
+            //     ) -
+            //     $this->getTotalAssignment(
+            //         $enrollment->id,
+            //         'total_submitted_weekly_assignment'
+            //     ),
+            // 'pendingWrittenExersise' =>
+            //     $this->getTotalAssignment(
+            //         $enrollment->id,
+            //         'total_writing_assignment'
+            //     ) -
+            //     $this->getTotalAssignment(
+            //         $enrollment->id,
+            //         'total_submitted_writing_assignment'
+            //     ),
+            'pendingSubjectiveExersise' => $this->pendingAssignments(
+                $enrollment->id,
+                'subjective'
+            ),
+            'pendingWrittenExersise' => $this->pendingAssignments(
+                $enrollment->id,
+                'written'
+            ),
             'SubjectiveExersiseToPass' => $min_subjective_percen,
             'WrittenExersiseToPass' => $min_written_percen
         ];
@@ -466,6 +476,41 @@ class StudentFrontendEnrollmentController extends Controller
             'status' => 'success',
             'data' => $result
         ];
+    }
+
+    private function pendingAssignments($id, $var){
+        if($var == 'subjective'){
+            return StudentAssignment::query()
+                ->whereRelation(
+                    'assignment',
+                    fn(Builder $builder) => $builder->where(
+                        'assignment_type',
+                        Assignment::TYPE_SUBJECTIVE
+                    )
+                )
+                ->where('enrollment_id', $id)
+                ->where(function($query){
+                    $query->where('status', StudentAssignment::STATUS_ACTIVE)
+                        ->orWhere('status', StudentAssignment::STATUS_PENDING);
+                })
+                ->sum('number_of_exercises');
+        }
+        if($var == 'written'){
+            return StudentAssignment::query()
+                ->whereRelation(
+                    'assignment',
+                    fn(Builder $builder) => $builder->where(
+                        'assignment_type',
+                        Assignment::TYPE_WRITTEN
+                    )
+                )
+                ->where('enrollment_id', $id)
+                ->where(function($query){
+                    $query->where('status', StudentAssignment::STATUS_ACTIVE)
+                        ->orWhere('status', StudentAssignment::STATUS_PENDING);
+                })
+                ->sum('number_of_exercises');
+        }
     }
 
     private function getTotalAssignment($id, $var)
