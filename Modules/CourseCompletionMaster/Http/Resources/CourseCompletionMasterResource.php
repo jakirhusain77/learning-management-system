@@ -184,7 +184,7 @@ class CourseCompletionMasterResource extends JsonResource
     private function mcqValid($passing_criteria)
     {
         $criteria = json_decode($passing_criteria, true);
-        if (isset($criteria[0]['lms_mcq']) && $criteria[0]['lms_mcq'] == 'Y') {
+        if (isset($criteria[0]['lms_mcq']) && ($criteria[0]['lms_mcq'] == 'Y' || $criteria[0]['lms_mcq'] == 1)) {
             return 'Y';
         }
     }
