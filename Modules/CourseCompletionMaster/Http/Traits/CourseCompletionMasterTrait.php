@@ -499,7 +499,9 @@ trait CourseCompletionMasterTrait
                 'certificate_file' => $uploaded_file
             ]);
 
-        return $pdf->stream($fileName);
+        return apiResponse([], $uploaded_file);
+
+        // return $pdf->stream($fileName);
     }
 
     public function getClassDetailsForListing(
