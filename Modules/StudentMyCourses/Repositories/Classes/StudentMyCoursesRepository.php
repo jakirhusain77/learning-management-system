@@ -245,7 +245,7 @@ class StudentMyCoursesRepository extends BaseRepository implements
                 'status.*' => ['required_with:status', 'in:submitted,pending,backlog,result,feature assignment', 'string']
             ]
         )->validate();
-        $status = $validated['status'];
+        $status = request('status');
 
         return $this->studentAssignmentModel::query()
             ->where(
@@ -274,7 +274,7 @@ class StudentMyCoursesRepository extends BaseRepository implements
                     )->when(in_array('backlog', $status, true),
                         function (Builder $builder) {
                             $builder->orWhere('status', StudentAssignment::STATUS_ACTIVE)
-                                ->orWhere('submission_last_date', '>', now());
+                                ->where('submission_last_date', '>', now());
                         }
                     )
                 )
