@@ -10,6 +10,7 @@ use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Modules\Class\Notifications\ClassCreated;
 use Modules\Class\Emails\ClassCreateMail;
 use Modules\Class\Entities\ClassCourseBatch;
 use Modules\Class\Entities\ClassCourseMapping;
@@ -442,6 +443,11 @@ class ClassController extends Controller
                 return apiResponse([], 'No Record Found');
             }
         }
+
+        // $result->student->notify(new ClassCreated()); // this notification will be for the students.
+        auth()
+            ->user()
+            ?->notify(new ClassCreated());
 
         return apiResponse(
             $class,
