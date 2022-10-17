@@ -100,17 +100,41 @@ class PasswordResetController extends Controller
             return apiResponse('', 'Token invalid.', 'error', 422);
         }
 
-        // Send password changed email to student
-        Mail::to($student->email)->queue(new StudentPasswordChange());
+        // Decrypt both passwords and confirm that both are same
+
+        $key = env('APP_PASS_PHRASE'); // random key generated for checking with frontend & backend
+        $password = app(AuthController::class)->decrypt(
+            $request->input('password'),
+            $key
+        );
+        $new_confirm_password = app(AuthController::class)->decrypt(
+            $request->input('password_confirmation'),
+            $key
+        );
+
+        if ($password != $new_confirm_password) {
+            return response()->json(
+                [
+                    'status' => 'error',
+                    'message' => 'Form Validation failed',
+                    'data' => [
+                        'errors' => [
+                            'password' => [
+                                "The password confirmation doesn't match"
+                            ]
+                        ]
+                    ]
+                ],
+                422
+            );
+        }
 
         $student->update([
-            'password' => Hash::make(
-                app(AuthController::class)->decrypt(
-                    $request->input('password'),
-                    env('APP_PASS_PHRASE')
-                )
-            )
+            'password' => Hash::make($password)
         ]);
+
+        // Send password changed email to student
+        Mail::to($student->email)->queue(new StudentPasswordChange());
 
         return apiResponse([], 'Password created successfully');
     }
