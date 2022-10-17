@@ -489,6 +489,16 @@ trait CourseCompletionMasterTrait
 
         Storage::disk('s3')->put('uploads/enrollments/certificates/'.$fileName, $pdf->output());
 
+        $uploaded_file = Storage::disk('s3')->url(
+            "uploads/enrollments/certificates/{$fileName}"
+        );
+
+        $enrollment = Enrollment::query()
+            ->where('id', $enrollment->id)
+            ->update([
+                'certificate_file' => $uploaded_file
+            ]);
+
         return $pdf->stream($fileName);
     }
 
