@@ -437,9 +437,15 @@ class StudentFrontendEnrollmentController extends Controller
         if (isset($pass_criteria)) {
             $min_subjective_percen = $pass_criteria[0]->subjectivePassPercent;
             $min_written_percen = $pass_criteria[0]->wittenPassPercent;
+            $totalExercise = $pass_criteria[0]->totalExercise;
+            $totalWrittenAssignment = $pass_criteria[0]->totalWrittenAssignment;
+            $minSubjectiveAssignment = $pass_criteria[0]->minSubjectiveAssignment;
         } else {
             $min_subjective_percen = null;
             $min_written_percen = null;
+            $totalExercise = null;
+            $totalWrittenAssignment = null;
+            $minSubjectiveAssignment = null;
         }
         $result = [
             // 'pendingSubjectiveExersise' =>
@@ -468,14 +474,45 @@ class StudentFrontendEnrollmentController extends Controller
                 $enrollment->id,
                 'written'
             ),
-            'SubjectiveExersiseToPass' => $min_subjective_percen,
-            'WrittenExersiseToPass' => $min_written_percen
+            // 'SubjectiveExersiseToPass' => $min_subjective_percen,
+            // 'WrittenExersiseToPass' => $min_written_percen
+            'SubjectiveExersiseToPass' => $this->completeAssignmentMarks(
+                $totalExercise,
+                $totalWrittenAssignment,
+                $minSubjectiveAssignment,
+                'subjective'
+            ),
+            'WrittenExersiseToPass' => $this->completeAssignmentMarks(
+                $totalExercise,
+                $totalWrittenAssignment,
+                $minSubjectiveAssignment,
+                'written'
+            )
         ];
 
         return [
             'status' => 'success',
             'data' => $result
         ];
+    }
+
+    private function completeAssignmentMarks(
+        $totalExercise,
+        $totalWrittenAssignment,
+        $minSubjectiveAssignment,
+        $var
+    ){
+        if($var == 'subjective'){
+            if($minSubjectiveAssignment){
+                return $minSubjectiveAssignment;
+            }
+            return $totalExercise;
+        }
+        if($var == 'written'){
+            if($totalWrittenAssignment){
+                return $totalWrittenAssignment;
+            }
+        }
     }
 
     private function pendingAssignments($id, $var){
