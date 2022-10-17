@@ -17,6 +17,7 @@ use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\Result\Repositories\Interfaces\ResultExerciseScoreRepositoryInterface;
 use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
+use Modules\StudentAssignment\Notifications\StudentAssignmentCreated;
 use Modules\StudentAssignment\Emails\BypassLargeData;
 use Modules\StudentAssignment\Emails\StudentAssignmentUpdated;
 use Modules\StudentAssignment\Entities\FirstAssignmentSendLog;
@@ -239,6 +240,12 @@ class StudentAssignmentController extends Controller
                         $fasl->status = FirstAssignmentSendLog::status_1;
                         $fasl->save();
                     }
+
+                    // save notification
+                    // $result->student->notify(new StudentAssignmentCreated()); // this notification will be for the students.
+                    auth()
+                        ->user()
+                        ?->notify(new StudentAssignmentCreated());
                 }
             });
             return apiResponse(
