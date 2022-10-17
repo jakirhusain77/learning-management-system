@@ -2,6 +2,7 @@
 
 namespace App\Console;
 
+use App\Console\Commands\EnrollmentsNationalBooksDispatch;
 use App\Console\Commands\PruneExpiredTokens;
 use App\Console\Commands\SyncClassParticipants;
 use App\Console\Commands\SyncDashboardApiData;
@@ -20,12 +21,17 @@ class Kernel extends ConsoleKernel
     {
         $schedule
             ->command(SyncClassParticipants::class)
-            ->timezone(env('app_timezone'))
+            ->timezone(env('APP_TIMEZONE'))
             ->dailyAt('23:30');
+
+        $schedule
+            ->command(EnrollmentsNationalBooksDispatch::class)
+            ->timezone(env('APP_TIMEZONE'))
+            ->dailyAt('00:30');
 
         //        $schedule
         //            ->command(SyncDashboardApiData::class)
-        //            ->timezone(env('app_timezone'))
+        //            ->timezone(env('APP_TIMEZONE'))
         //            ->everyTwoMinutes();
 
         $schedule->command(PruneExpiredTokens::class)->everyMinute();

@@ -125,7 +125,7 @@ class ResultRepository extends BaseRepository implements
                     ) {
                         $builder
                             ->where('status', '=', Result::ACTIVE)
-                            ->whereDate(
+                            ->where(
                                 'evaluation_due_date',
                                 '>',
                                 now()->format('Y-m-d')
@@ -183,22 +183,11 @@ class ResultRepository extends BaseRepository implements
             ->when(
                 !is_null(request('batch_ids')) &&
                     $this->checkBatchIds(request('batch_ids')),
-                fn(Builder $builder) => $builder->where(
-                    fn(Builder $query) => $query->whereHas(
-                        'student_assignment',
-                        function (Builder $query) {
-                            $query->whereHas('enrollment', function (
-                                Builder $query
-                            ) {
-                                $query->whereHas(
-                                    'batch',
-                                    fn(Builder $query) => $query->whereIn(
-                                        'id',
-                                        request('batch_ids')
-                                    )
-                                );
-                            });
-                        }
+                fn(Builder $builder) => $builder->whereRelation(
+                    'student_assignment.enrollment.batch',
+                    fn(Builder $query) => $query->whereIn(
+                        'id',
+                        request('batch_ids')
                     )
                 )
             )
@@ -216,14 +205,12 @@ class ResultRepository extends BaseRepository implements
             ) {
                 $submittedDateFrom = Carbon::make(
                     request('submitted_date_from')
-                )
-                    // ?->subDay()
-                    ->format('Y-m-d');
+                )?->format('Y-m-d');
                 if (!is_null(request('submitted_date_to'))) {
                     $submittedDateTo = Carbon::make(
                         request('submitted_date_to')
                     )
-                        // ?->addDay()
+                        ?->addDay()
                         ->format('Y-m-d');
                     return $builder->whereBetween('submitted_date', [
                         $submittedDateFrom,
@@ -251,27 +238,25 @@ class ResultRepository extends BaseRepository implements
             ->when(!is_null(request('evaluation_date_from')), function (
                 Builder $builder
             ) {
-                $submittedDateFrom = Carbon::make(
+                $EvaluationDateFrom = Carbon::make(
                     request('evaluation_date_from')
-                )
-                    // ?->subDay()
-                    ->format('Y-m-d');
+                )?->format('Y-m-d');
                 if (!is_null(request('evaluation_date_to'))) {
-                    $submittedDateTo = Carbon::make(
+                    $evaluationDateTo = Carbon::make(
                         request('evaluation_date_to')
                     )
-                        // ?->addDay()
+                        ?->addDay()
                         ->format('Y-m-d');
                     return $builder->whereBetween('evaluation_date', [
-                        $submittedDateFrom,
-                        $submittedDateTo
+                        $EvaluationDateFrom,
+                        $evaluationDateTo
                     ]);
                 }
 
                 return $builder->where(
                     'evaluation_date',
                     '>',
-                    $submittedDateFrom
+                    $EvaluationDateFrom
                 );
             })
             ->when(
@@ -457,7 +442,7 @@ class ResultRepository extends BaseRepository implements
                     ) {
                         $builder
                             ->where('status', '=', Result::ACTIVE)
-                            ->whereDate(
+                            ->where(
                                 'evaluation_due_date',
                                 '>',
                                 now()->format('Y-m-d')
@@ -497,22 +482,11 @@ class ResultRepository extends BaseRepository implements
             ->when(
                 !is_null(request('batch_ids')) &&
                     $this->checkBatchIds(request('batch_ids')),
-                fn(Builder $builder) => $builder->where(
-                    fn(Builder $query) => $query->whereHas(
-                        'student_assignment',
-                        function (Builder $query) {
-                            $query->whereHas('enrollment', function (
-                                Builder $query
-                            ) {
-                                $query->whereHas(
-                                    'batch',
-                                    fn(Builder $query) => $query->whereIn(
-                                        'id',
-                                        request('batch_ids')
-                                    )
-                                );
-                            });
-                        }
+                fn(Builder $builder) => $builder->whereRelation(
+                    'student_assignment.enrollment.batch',
+                    fn(Builder $query) => $query->whereIn(
+                        'id',
+                        request('batch_ids')
                     )
                 )
             )
@@ -530,9 +504,7 @@ class ResultRepository extends BaseRepository implements
             ) {
                 $submittedDateFrom = Carbon::make(
                     request('submitted_date_from')
-                )
-                    ?->subDay()
-                    ->format('Y-m-d');
+                )?->format('Y-m-d');
                 if (!is_null(request('submitted_date_to'))) {
                     $submittedDateTo = Carbon::make(
                         request('submitted_date_to')
@@ -565,27 +537,25 @@ class ResultRepository extends BaseRepository implements
             ->when(!is_null(request('evaluation_date_from')), function (
                 Builder $builder
             ) {
-                $submittedDateFrom = Carbon::make(
+                $EvaluationDateFrom = Carbon::make(
                     request('evaluation_date_from')
-                )
-                    ?->subDay()
-                    ->format('Y-m-d');
+                )?->format('Y-m-d');
                 if (!is_null(request('evaluation_date_to'))) {
-                    $submittedDateTo = Carbon::make(
+                    $evaluationDateTo = Carbon::make(
                         request('evaluation_date_to')
                     )
                         ?->addDay()
                         ->format('Y-m-d');
                     return $builder->whereBetween('evaluation_date', [
-                        $submittedDateFrom,
-                        $submittedDateTo
+                        $EvaluationDateFrom,
+                        $evaluationDateTo
                     ]);
                 }
 
                 return $builder->where(
                     'evaluation_date',
                     '>',
-                    $submittedDateFrom
+                    $EvaluationDateFrom
                 );
             })
             ->when(

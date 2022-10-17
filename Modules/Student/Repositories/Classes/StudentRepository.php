@@ -108,14 +108,16 @@ class StudentRepository extends BaseRepository implements
                             'enrollment_created_date_from'
                         )
                     ]),
-                fn(Builder $builder) => $builder->whereHas(
+                fn(Builder $builder) => $builder->whereRelation(
                     'enrollments',
                     function (Builder $builder) {
                         $builder->whereBetween('created_at', [
                             Carbon::make(
                                 request('enrollment_created_date_from')
                             ),
-                            Carbon::make(request('enrollment_created_date_to'))
+                            Carbon::make(
+                                request('enrollment_created_date_to')
+                            )?->addDay()
                         ]);
                     }
                 )
@@ -137,7 +139,9 @@ class StudentRepository extends BaseRepository implements
                         Carbon::make(
                             request('enrollment_form_filled_date_from')
                         ),
-                        Carbon::make(request('enrollment_form_filled_date_to'))
+                        Carbon::make(
+                            request('enrollment_form_filled_date_to')
+                        )?->addDay()
                     ]
                 )
             )

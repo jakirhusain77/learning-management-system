@@ -3,7 +3,6 @@
 namespace Modules\StudentAuth\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
-
 use Illuminate\Validation\Rules;
 
 class CreateNewPasswordRequest extends FormRequest
@@ -31,7 +30,8 @@ class CreateNewPasswordRequest extends FormRequest
                 'string',
                 'exists:students,tmp_verification_token'
             ],
-            'password' => ['required', 'confirmed', Rules\Password::defaults()]
+            'password' => ['required', Rules\Password::defaults()],
+            'password_confirmation' => ['required', Rules\Password::defaults()]
         ];
     }
 
@@ -44,5 +44,4 @@ class CreateNewPasswordRequest extends FormRequest
             'token.exists' => 'Token invalid.'
         ];
     }
-
 }
