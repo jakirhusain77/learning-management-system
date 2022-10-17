@@ -72,10 +72,10 @@ class StandAloneEnrollmentResource extends JsonResource
     private function getCourseComplition($enrollment_id){
         $enrollment = Enrollment::where('id', $enrollment_id)->first();
         return [
-            'progressPercentage' => null,
+            'progressPercentage' => $enrollment->current_percent,
             'complete' => ($enrollment->completed == 0) ? 'N' : 'Y',
             'completeAt' => $enrollment->completed_at,
-            'certificateFile' => $enrollment->certificate_file,
+            'certificateFile' => $enrollment->certificate_file ?? null,
             'requestForCertificate' => ($enrollment->request_for_certificate == 0) ? 'N' : 'Y',
             'mcqValid' => $this->getMcqValid($enrollment->passing_criteria)
         ];
