@@ -60,7 +60,7 @@ interface StudentMyCoursesRepositoryInterface
         array $relations = []
     ): mixed;
 
-        /**
+    /**
      * @param $enrolment_id
      * @param array $columns
      * @param array $relations
@@ -72,7 +72,7 @@ interface StudentMyCoursesRepositoryInterface
         array $relations = []
     ): mixed;
 
-        /**
+    /**
      * @param $enrolment_id
      * @param array $columns
      * @param array $relations
@@ -84,7 +84,7 @@ interface StudentMyCoursesRepositoryInterface
         array $relations = []
     ): mixed;
 
-     /**
+    /**
      * @param $enrolment_id
      * @param array $columns
      * @param array $relations
@@ -95,7 +95,6 @@ interface StudentMyCoursesRepositoryInterface
         array $columns = ['*'],
         array $relations = []
     ): mixed;
-
 
     /**
      * @param $student_id
@@ -110,7 +109,7 @@ interface StudentMyCoursesRepositoryInterface
         $count = 15
     ): mixed;
 
-     /**
+    /**
      * @param $student_id
      * @param $$course_id
      * @param $package_id
@@ -123,7 +122,7 @@ interface StudentMyCoursesRepositoryInterface
         $package_id,
         $course_id,
         array $columns = ['*'],
-        array $relations = [],
+        array $relations = []
     ): mixed;
 
     /**
@@ -136,7 +135,7 @@ interface StudentMyCoursesRepositoryInterface
     public function getPackageCourseMapping(
         $package_id,
         array $columns = ['*'],
-        array $relations = [],
+        array $relations = []
     ): mixed;
 
     /**
@@ -154,8 +153,11 @@ interface StudentMyCoursesRepositoryInterface
 
     /**
      * @param $enrollment_id
+     * @param $limit
+     * @param $offset
      * @param array $columns
      * @param array $relations
+     * @param int $count
      * @return mixed
      */
     public function get_assignment_related_to_enrollment(
@@ -164,24 +166,20 @@ interface StudentMyCoursesRepositoryInterface
         $offset,
         array $columns = ['*'],
         array $relations = [],
-        $count = 15
+        int $count = 15
     ): mixed;
 
     /**
      * @param $enrollment_id
      * @return mixed
      */
-    public function get_course_related_to_enrollment(
-        $enrollment_id,
-    ): mixed;
+    public function get_course_related_to_enrollment($enrollment_id): mixed;
 
     /**
      * @param $enrollment_id
      * @return mixed
      */
-    public function get_batch_related_to_enrollment(
-        $enrollment_id,
-    ): mixed;
+    public function get_batch_related_to_enrollment($enrollment_id): mixed;
 
     /**
      * @param $enrollment_id
@@ -196,7 +194,7 @@ interface StudentMyCoursesRepositoryInterface
         $count = 15
     ): mixed;
 
-     /**
+    /**
      * @param $student_id
      * @param $assignment_id
      * @param array $columns
@@ -209,5 +207,4 @@ interface StudentMyCoursesRepositoryInterface
         array $columns = ['*'],
         array $relations = []
     ): mixed;
-
 }

@@ -4,6 +4,7 @@ namespace Modules\StudentMyCourses\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Support\Facades\Validator;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Class\Entities\Classes;
 use Modules\Class\Entities\ClassOccurranceDate;
@@ -221,8 +222,11 @@ class StudentMyCoursesRepository extends BaseRepository implements
 
     /**
      * @param $enrollment_id
+     * @param $limit
+     * @param $offset
      * @param array $columns
      * @param array $relations
+     * @param int $count
      * @return mixed
      */
     public function get_assignment_related_to_enrollment(
@@ -231,26 +235,19 @@ class StudentMyCoursesRepository extends BaseRepository implements
         $offset,
         array $columns = ['*'],
         array $relations = [],
-        $count = 15
+        int $count = 15
     ): mixed
     {
-//        $status = request('status') ?? null;
-//        if ($status != null) {
-//            if (in_array("submitted", $status) && in_array("pending", $status)) {
-//                $status = [3, 1];
-//            }
-//            if (in_array("pending", $status)) {
-//                $status = [1];
-//            }
-//            if (in_array("submitted", $status)) {
-//                $status = [3];
-//            }
-//        }
+        $validated = Validator::make(
+            request()?->all(),
+            [
+                'status' => ['nullable', 'array'],
+                'status.*' => ['required_with:status', 'in:submitted,pending,backlog,result,feature assignment', 'string']
+            ]
+        )->validate();
+        $status = $validated['status'];
+
         return $this->studentAssignmentModel::query()
-//            ->when(
-//                !is_null($status),
-//                fn(Builder $builder) => $builder->whereIn('status', $status)
-//            )
             ->where(
                 'enrollment_id',
                 $enrollment_id
@@ -258,6 +255,30 @@ class StudentMyCoursesRepository extends BaseRepository implements
             ->where('submit_counter', '<=', StudentAssignment::RESUBMIT_COUNTER)
             ->where('created_at', '<=', date('Y-m-d H:i:s'))
             ->where('status', "!=", StudentAssignment::STATUS_DEACTIVE)
+            ->when(
+                !is_null($status),
+                fn(Builder $builder) => $builder->where(
+                    fn(Builder $builder) => $builder->when(in_array('submitted', $status, true),
+                        function (Builder $builder) {
+                            $builder->orWhere('status', StudentAssignment::STATUS_SUBMITTED);
+
+                        }
+                    )->when(in_array('pending', $status, true),
+                        function (Builder $builder) {
+                            $builder->orWhere('status', StudentAssignment::STATUS_ACTIVE);
+                        }
+                    )->when(in_array('result', $status, true),
+                        function (Builder $builder) {
+                            $builder->orWhere('status', StudentAssignment::STATUS_EVALUATED);
+                        }
+                    )->when(in_array('backlog', $status, true),
+                        function (Builder $builder) {
+                            $builder->orWhere('status', StudentAssignment::STATUS_ACTIVE)
+                                ->orWhere('submission_last_date', '>', now());
+                        }
+                    )
+                )
+            )
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(
@@ -294,6 +315,7 @@ class StudentMyCoursesRepository extends BaseRepository implements
                     }
                 )
             )
+            ->with(['assignmentCsatForm', 'creator', 'assignment.topic'])
             ->orderBy('submission_last_date', 'ASC')
             ->offset($offset)
             ->limit($limit)->with($relations)
