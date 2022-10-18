@@ -499,7 +499,14 @@ trait CourseCompletionMasterTrait
                 'certificate_file' => $uploaded_file
             ]);
 
-        return apiResponse([], $uploaded_file);
+        return [
+            'data' => [
+                'download_file' => $uploaded_file
+            ],
+            'message' => 'Certificate Generated Successfully',
+            'status' => 'success'
+        ];
+        // return apiResponse([], $uploaded_file);
 
         // return $pdf->stream($fileName);
     }
