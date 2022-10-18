@@ -29,15 +29,15 @@ class StandAloneEnrollmentResource extends JsonResource
             'batch' => $this->getBatch($this->batch),
             'courseComplition' => $this->getCourseComplition($this->id),
             'exercise' => [
-                'total' => $this->getTotalAssignment($this->id,'given_assignment'),
+                'total' => $this->written_assignments_exercise_count + $this->subjective_assignments_exercise_count,
                 'written' => $this->totalWittenExercisesCompleted(
                     $this->student_id,
                     $this->id,
                     $this->bootcamp_id
-                ) ."/". $this->getTotalAssignment($this->id,'total_writing_assignment'),
+                ) ."/". $this->written_assignments_exercise_count,
                 'subjective' => app(
                     CourseCompletionMasterController::class
-                )->getSubjectiDoneByStudent($this->student->id, $this->id) ."/". $this->getTotalAssignment($this->id,'total_weekly_assignment'),
+                )->getSubjectiDoneByStudent($this->student->id, $this->id) ."/". $this->subjective_assignments_exercise_count,
             ]
         ];
     }
