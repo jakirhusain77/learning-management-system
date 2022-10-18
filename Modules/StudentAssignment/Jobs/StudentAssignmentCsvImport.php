@@ -23,6 +23,7 @@ use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 use Modules\Enrollment\Emails\EnrollmentCreated;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Entities\EnrollmentCSVReport;
+use Modules\StudentAssignment\Notifications\StudentAssignmentCreated as StudentAssignmentCreatedNotification;
 use Modules\Enrollment\Http\Traits\EnrollmentTrait;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\ProjectManagement\Entities\Project;
@@ -183,6 +184,12 @@ class StudentAssignmentCsvImport implements ShouldQueue
                     $enrollment,
                     $assignment
                 );
+
+                // save notification
+                // $result->student->notify(new StudentAssignmentCreatedNotification()); // this notification will be for the students.
+                auth()
+                    ->user()
+                    ?->notify(new StudentAssignmentCreatedNotification());
             } else {
                 // If we didn't find a topic then
                 $topic = $this->topicRepo->create([
@@ -198,6 +205,12 @@ class StudentAssignmentCsvImport implements ShouldQueue
                     $enrollment,
                     $assignment
                 );
+
+                // save notification
+                // $result->student->notify(new StudentAssignmentCreatedNotification()); // this notification will be for the students.
+                auth()
+                    ->user()
+                    ?->notify(new StudentAssignmentCreatedNotification());
             }
         }
     }
