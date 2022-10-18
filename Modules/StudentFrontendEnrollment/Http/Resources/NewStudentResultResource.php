@@ -5,15 +5,8 @@ namespace Modules\StudentFrontendEnrollment\Http\Resources;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Arr;
-use Illuminate\Support\Facades\URL;
 use JsonSerializable;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
-use Modules\Result\Entities\CourseFeaturedAssignmentMapping;
-use Modules\Result\Entities\Result;
-use Modules\Result\Entities\StudentResultVideoMapping;
-use Modules\StudentAssignment\Entities\StudentAssignment;
-use Modules\Topic\Entities\Topic;
 
 class NewStudentResultResource extends JsonResource
 {
@@ -27,7 +20,7 @@ class NewStudentResultResource extends JsonResource
     {
         return [
             'resultId' => $this->id,
-            'feadbackFile' => URL::to('/storage/' . $this->feedback_file),
+            'feadbackFile' => $this->feedback_file,
             'videoFeedback' => null,
             'waived' => 1,
             'markDeduction' => 1,
@@ -36,7 +29,8 @@ class NewStudentResultResource extends JsonResource
                 $this->evaluator_id,
                 $this->id
             ),
-            'SubmissionDate' => $this->student_assignment->submission_last_date ?? null,
+            'SubmissionDate' =>
+                $this->student_assignment->submission_last_date ?? null,
             'plag' => [
                 'score' => $this->plagiarism_result,
                 'file' => $this->plagiarism_result_file
@@ -47,11 +41,18 @@ class NewStudentResultResource extends JsonResource
             ],
             'assignment' => [
                 'assignmentId' => $this->student_assignment->id,
-                'assignmentCode' => $this->student_assignment->assignment->assignment_code,
+                'assignmentCode' =>
+                    $this->student_assignment->assignment->assignment_code,
                 'topic' => $this->student_assignment->assignment->topic->title,
-                'assignmentType' => ($this->student_assignment->assignment->assignment_type == 0) ? 'subjective' : 'written',
-                'questionLink' => $this->student_assignment->assignment->assignment_download_file,
-                'SubmissionLastDate' => $this->student_assignment->submission_last_date
+                'assignmentType' =>
+                    $this->student_assignment->assignment->assignment_type == 0
+                        ? 'subjective'
+                        : 'written',
+                'questionLink' =>
+                    $this->student_assignment->assignment
+                        ->assignment_download_file,
+                'SubmissionLastDate' =>
+                    $this->student_assignment->submission_last_date
             ],
             'resultScore' => $this->getResultScore($this->resultExerciseScores),
             'evaluator' => [
@@ -62,10 +63,11 @@ class NewStudentResultResource extends JsonResource
         ];
     }
 
-    private function getResultScore($resultExerciseScores){
+    private function getResultScore($resultExerciseScores)
+    {
         $result = [];
-        if(count($resultExerciseScores) > 0){
-            foreach($resultExerciseScores as $value){
+        if (count($resultExerciseScores) > 0) {
+            foreach ($resultExerciseScores as $value) {
                 array_push($result, [
                     'id' => $value->id,
                     'serialNumber' => $value->serial_number,
@@ -86,6 +88,4 @@ class NewStudentResultResource extends JsonResource
             ->count();
         return $data > 0 ? 'N' : 'Y';
     }
-
-    
 }
