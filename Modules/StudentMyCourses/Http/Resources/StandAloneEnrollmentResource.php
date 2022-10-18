@@ -8,6 +8,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use JsonSerializable;
 use Modules\Assignment\Entities\Assignment;
+use Modules\CourseCompletionMaster\Http\Controllers\CourseCompletionMasterController;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\StudentMyCourses\Http\Controllers\StudentMyCoursesController;
 
@@ -29,10 +30,41 @@ class StandAloneEnrollmentResource extends JsonResource
             'courseComplition' => $this->getCourseComplition($this->id),
             'exercise' => [
                 'total' => $this->getTotalAssignment($this->id,'given_assignment'),
-                'written' => $this->getTotalAssignment($this->id,'total_submitted_writing_assignment') ."/". $this->getTotalAssignment($this->id,'total_writing_assignment'),
-                'subjective' => $this->getTotalAssignment($this->id,'total_submitted_weekly_assignment') ."/". $this->getTotalAssignment($this->id,'total_weekly_assignment'),
+                'written' => $this->totalWittenExercisesCompleted(
+                    $this->student_id,
+                    $this->id,
+                    $this->bootcamp_id
+                ) ."/". $this->getTotalAssignment($this->id,'total_writing_assignment'),
+                'subjective' => app(
+                    CourseCompletionMasterController::class
+                )->getSubjectiDoneByStudent($this->student->id, $this->id) ."/". $this->getTotalAssignment($this->id,'total_weekly_assignment'),
             ]
         ];
+    }
+
+    private function totalWittenExercisesCompleted(
+        $student_id,
+        $enrollment_id,
+        $bootcamp_id
+    ) {
+        $data = 0;
+        if ($bootcamp_id !== null) {
+            $data = app(
+                CourseCompletionMasterController::class
+            )->getWrittenDoneByStudent(
+                $student_id,
+                $enrollment_id,
+                $bootcamp_id
+            );
+
+            return $data;
+        }
+
+        $data = app(
+            CourseCompletionMasterController::class
+        )->getWrittenDoneByStudent($student_id, $enrollment_id);
+
+        return $data;
     }
 
     private function getTotalAssignment($id,$var){
