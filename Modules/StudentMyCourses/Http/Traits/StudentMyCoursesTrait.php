@@ -1127,6 +1127,7 @@ trait StudentMyCoursesTrait
             $file = $request->file('attachment');
 
             $fileName = auth()->id() . '_' . time() . '.' . $file->extension();
+            $filePath = 'uploads/assignments/submitted';
             $type = $file->getClientMimeType();
             $size = $file->getSize();
             // return $type;
@@ -1137,6 +1138,7 @@ trait StudentMyCoursesTrait
             $data['client_name'] = $file->getClientOriginalName();
             $data['file_ext'] = $file->getClientOriginalExtension();
             $data['file_name'] = $fileName;
+            $fileS3Path = Storage::disk('s3')->url($filePath . "/{$fileName}");
             $data['file_path'] = Storage::disk('s3')->url(
                 'uploads/assignments/submitted/'
             );
@@ -1150,6 +1152,7 @@ trait StudentMyCoursesTrait
             $data['raw_name'] = $fileName;
 
             $submit = DB::transaction(function () use (
+                $fileS3Path,
                 $studentAssignment,
                 $fileName,
                 $data,
@@ -1181,9 +1184,10 @@ trait StudentMyCoursesTrait
                             'plagiarism_result' => $pragPer,
                             'plagiarism_result_file' => $pragReference,
                             'submitted_date' => date('Y-m-d H:i:s', time()),
-                            'submitted_file' => asset(
-                                'storage/uploads/' . $fileName
-                            ),
+                            // 'submitted_file' => asset(
+                            //     'storage/uploads/' . $fileName
+                            // ),
+                            'submitted_file' => $fileS3Path,
                             'unicheck_details' => $unicheck_details,
                             'unicheck_file_details' => $unicheck_file_details,
                             'unicheck_check_details' => $unicheck_check_details,
@@ -1236,7 +1240,10 @@ trait StudentMyCoursesTrait
                         'student_id' => auth()->user()->id,
                         'assignment_id' => $studentAssignment->id,
                         'submitted_date' => date('Y-m-d H:i:s', time()),
-                        'submitted_file' => $fileName,
+                        // 'submitted_file' => $fileName,
+                        'submitted_file' => Storage::disk('s3')->url(
+                            "uploads/assignments/submitted/{$fileName}"
+                        ),
                         'is_email_sent' => Result::EMAIL_NOT_SENT,
                         'status' => Result::ACTIVE,
                         'latest' => Result::ACTIVE,
