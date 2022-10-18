@@ -5,6 +5,7 @@ namespace Modules\StudentMyCourses\Http\Resources;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\Assignment\Entities\Assignment;
 use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
 use Modules\Result\Entities\Result;
 use Modules\Result\Entities\ResultExerciseScore;
@@ -31,7 +32,11 @@ class NewAssignmentDetailsResource extends JsonResource
             'questionLink' => $this->assignment->assignment_download_file,
             'numberOfExersise' => $this->number_of_exercises,
             'minimumWord' => $this->assignment->word_count,
-            'featureAssignmentLink' => null,
+            'featureAssignmentLink' => $this->getFeatureAssignmentLink(
+                $this,
+                $this->results,
+                $this->assignment
+            ),
             'assignmentType' =>
                 $this->assignment->assignment_type == 0
                     ? 'subjective'
@@ -57,6 +62,43 @@ class NewAssignmentDetailsResource extends JsonResource
                 ? 'Y'
                 : 'N'
         ];
+    }
+
+    private function getFeatureAssignmentLink($student_assignment, $result, $assignment){
+        $feature_assignment_link = null;
+        if($result){
+            foreach($result as $value){
+                if($value->feature_assignment == 1){
+                    $feature_assignment_link = $value->submitted_file;
+                }
+            }
+        }
+        if($assignment){
+            $topic_id = $assignment->topic_id;
+            $course_id = $assignment->course_id;
+
+            $getAssignmentTableData = Assignment::where('course_id', $course_id)->where('topic_id', $topic_id)->get();
+            if(count($getAssignmentTableData)>0){
+                foreach($getAssignmentTableData as $value){
+                    if($value->studentAssignments){
+                        foreach($value->studentAssignments as $value){
+                            $result = $value->results;
+                            foreach($result as $value){
+                                if($value->feature_assignment == 1){
+                                    $feature_assignment_link = $value->submitted_file;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        return $feature_assignment_link;
+        // if($feature_assignment == 1){
+        //     return $student_assignment->results->submitted_file;
+        // } else{
+        //     return null;
+        // }
     }
 
     /**
