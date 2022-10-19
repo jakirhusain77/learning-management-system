@@ -222,14 +222,14 @@ class TaskController extends Controller
         $final_comment = [];
         if (count($comments) > 0) {
             foreach ($comments as $value) {
-                array_push($final_comment, [
+                $final_comment[] = [
                     'id' => $value['id'],
                     'date_creation' => $value['date_creation'],
                     'task_id' => $value['task_id'],
                     'user_id' => $value['user_id'],
                     'username' => $value['name'],
                     'comment' => $value['comment']
-                ]);
+                ];
             }
         }
 
@@ -269,9 +269,9 @@ class TaskController extends Controller
             'data' => $task,
             'status' => 'success',
             'meta' => [
-                'course' => 'M&A Course',
-                'batch' => 'DEC-01-2022',
-                'project' => $project_name
+                'course' => $project->course->course_name,
+                'batch' => $project->batch->batch_date,
+                'project' => $project->name
             ]
         ];
     }
