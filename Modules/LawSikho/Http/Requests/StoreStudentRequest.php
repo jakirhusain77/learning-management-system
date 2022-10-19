@@ -16,8 +16,17 @@ class StoreStudentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'email' => ['required', 'email', 'unique:students,email'],
+            // 'full_name' => ['required', 'string', 'max:255'],
+            'email' => ['required', 'email'],
+            // 'email' => ['required', 'email', 'unique:students,email'],
+            // 'phone' => ['required', 'string'],
             'password' => ['nullable', 'confirmed', Rules\Password::defaults()],
+            // 'status' => [
+            //     'required',
+            //     'integer',
+            //     Rule::in([Student::PENDING, Student::ACTIVE, Student::DISABLED])
+            // ],
+            // 'email' => ['required', 'email', 'unique:students,email'],
             'kanboard_id' => ['nullable', 'integer'],
             'forum_id' => ['nullable', 'integer'],
             'lms_id' => ['nullable', 'integer'],

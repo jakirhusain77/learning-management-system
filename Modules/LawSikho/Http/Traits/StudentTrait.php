@@ -64,11 +64,11 @@ trait StudentTrait
                     ? Hash::make($request->password)
                     : $this->generatePassword($request->toArray()),
                 'status' => $request->status,
-                'state' => $request->state,
-                'city' => $request->city,
-                'address' => $request->address,
-                'pin_code' => $request->zipcode,
-                'country' => $request->country,
+                'state' => $request->state ?? null,
+                'city' => $request->city ?? null,
+                'address' => $request->address ?? null,
+                'pin_code' => $request->zipcode ?? null,
+                'country' => $request->country ?? null,
                 'kanboard_id' => $request->kanboard_id ?? null,
                 'forum_id' => $request->forum_id ?? null,
                 'forum_pass' => $request->forum_pass ?? null,
@@ -176,7 +176,7 @@ trait StudentTrait
         return $res;
     }
 
-    public function check_student(StoreStudentRequest $request)
+    public function check_student(Request $request)
     {
         $check = Student::where('email', $request->email)->first();
 
