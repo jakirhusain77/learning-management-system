@@ -114,7 +114,8 @@ trait StudentTrait
         Mail::to($request->email)->queue(
             new StudentPasswordGeneration([
                 'full_name' => $request->full_name,
-                'password' => $password
+                'password' => $password,
+                'email' => $request->email
             ])
         );
         return Hash::make($password);

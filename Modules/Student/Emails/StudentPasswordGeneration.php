@@ -31,6 +31,7 @@ class StudentPasswordGeneration extends Mailable
     {
         return $this->markdown('emails.students.password-generated', [
             'full_name' => $this->data['full_name'],
+            'email' => $this->data['email'],
             'password' => $this->data['password']
         ]);
     }
