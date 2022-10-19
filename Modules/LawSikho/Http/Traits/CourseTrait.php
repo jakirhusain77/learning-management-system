@@ -8,6 +8,10 @@ use Modules\Course\Entities\Course;
 use Modules\Course\Http\Requests\Update;
 use Modules\Course\Http\Resources\CourseResource;
 use Modules\CourseCategory\Entities\CourseCategory;
+use Modules\LawSikho\Http\Requests\UpdateCourseRequest;
+use Modules\LawSikho\Repositories\Interfaces\StudentRepositoryInterface;
+use Str;
+use Throwable;
 use Modules\LawSikho\Http\Resources\BootcampWrittenCourseResource;
 
 trait CourseTrait
@@ -34,7 +38,7 @@ trait CourseTrait
         ]);
     }
 
-    public function update_course(Update $request)
+    public function update_course(UpdateCourseRequest $request)
     {
         if (auth()->user()) {
             $request->request->add(['updated_by' => auth()->user()->id]);
