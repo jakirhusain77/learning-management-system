@@ -106,7 +106,7 @@ class ProjectManagementController extends Controller
 
             // Creating the Kanboard Project
             $createGroupResponse = $this->createGroup(
-                $request->get('name') . '-User-Group',
+                $request->get('name') . '-User-Group-'.uniqid("kanboardGroup", false),
                 $request->get('course_id') . '-' . $request->get('batch_id')
             );
 
