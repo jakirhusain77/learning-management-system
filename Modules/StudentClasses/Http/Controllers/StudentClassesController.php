@@ -180,7 +180,7 @@ class StudentClassesController extends Controller
                         ];
                     })->values()->all()
                 ];
-            })->unique('date'),
+            })->unique('date')->values()->all(),
             'meta' => [
                 'total' => $query->toBase()->getCountForPagination(),
                 'current' => (int)(request('page') ?? 1),
