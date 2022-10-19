@@ -59,7 +59,11 @@ class RegularEnrollmentBookCSVDownload implements ShouldQueue
 
         $storageInstance = Storage::disk('s3');
 
-        $localFileName =  storage_path("tmp/{$filename}");
+        if (!File::exists(storage_path() . '/tmp')) {
+            File::makeDirectory(storage_path() . '/tmp', force: true);
+        }
+
+        $localFileName = storage_path("tmp/{$filename}");
 
         $handle = fopen($localFileName, 'w');
 
@@ -82,7 +86,7 @@ class RegularEnrollmentBookCSVDownload implements ShouldQueue
             'Pin Code'
         ]);
 
-        foreach($this->getEnrollments() as $value){
+        foreach ($this->getEnrollments() as $value) {
             fputcsv($handle, $value);
         }
 
@@ -147,7 +151,7 @@ class RegularEnrollmentBookCSVDownload implements ShouldQueue
             )
             ->when(
                 Arr::has($this->request, 'date_from') &&
-                    $this->request['date_from'] !== '',
+                $this->request['date_from'] !== '',
                 function (Builder $builder) {
                     $dateFrom = Carbon::make($this->request['date_from']);
                     if (
@@ -166,8 +170,8 @@ class RegularEnrollmentBookCSVDownload implements ShouldQueue
             )
             ->when(
                 Arr::has($this->request, 'date_to') &&
-                    $this->request['date_to'] !== '' &&
-                    !Arr::has($this->request, 'date_from'),
+                $this->request['date_to'] !== '' &&
+                !Arr::has($this->request, 'date_from'),
                 fn(Builder $builder) => $builder->where(
                     'created_at',
                     '<',
@@ -204,8 +208,8 @@ class RegularEnrollmentBookCSVDownload implements ShouldQueue
             )
             ->when(
                 Arr::has($this->request, 'enrollment_type') &&
-                    $this->request['enrollment_type'] ==
-                        Enrollment::NORMAL_ENROLLMENT,
+                $this->request['enrollment_type'] ==
+                Enrollment::NORMAL_ENROLLMENT,
                 fn(Builder $builder) => $builder
                     ->whereNull('package_id')
                     ->whereNull('bootcamp_id')
@@ -213,8 +217,8 @@ class RegularEnrollmentBookCSVDownload implements ShouldQueue
             )
             ->when(
                 Arr::has($this->request, 'enrollment_type') &&
-                    $this->request['enrollment_type'] ==
-                        Enrollment::PACKAGE_ENROLLMENT,
+                $this->request['enrollment_type'] ==
+                Enrollment::PACKAGE_ENROLLMENT,
                 fn(Builder $builder) => $builder
                     ->whereNotNull('package_id')
                     ->whereNull('batch_id')
@@ -223,8 +227,8 @@ class RegularEnrollmentBookCSVDownload implements ShouldQueue
             )
             ->when(
                 Arr::has($this->request, 'enrollment_type') &&
-                    $this->request['enrollment_type'] ==
-                        Enrollment::PACKAGE_BATCH_ENROLLMENT,
+                $this->request['enrollment_type'] ==
+                Enrollment::PACKAGE_BATCH_ENROLLMENT,
                 fn(Builder $builder) => $builder
                     ->whereNotNull('package_id')
                     ->whereNotNull('batch_id')
@@ -233,8 +237,8 @@ class RegularEnrollmentBookCSVDownload implements ShouldQueue
             )
             ->when(
                 Arr::has($this->request, 'enrollment_type') &&
-                    $this->request['enrollment_type'] ==
-                        Enrollment::BOOTCAMP_ENROLLMENT,
+                $this->request['enrollment_type'] ==
+                Enrollment::BOOTCAMP_ENROLLMENT,
                 fn(Builder $builder) => $builder
                     ->whereNull('package_id')
                     ->whereNotNull('bootcamp_id')

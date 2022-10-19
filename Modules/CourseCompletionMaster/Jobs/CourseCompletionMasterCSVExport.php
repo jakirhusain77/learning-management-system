@@ -43,7 +43,8 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
      */
     public function handle(): void
     {
-        $filename = 'course-completion-master-' . time() . $this->user->id . '.csv';
+        $filename =
+            'course-completion-master-' . time() . $this->user->id . '.csv';
 
         // $filePath = "exports/tmp/course-completion-master/{$filename}";
         $fileS3Path = 'exports/tmp/course-completion-master';
@@ -58,7 +59,11 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
 
         $storageInstance = Storage::disk('s3');
 
-        $localFileName =  storage_path("tmp/{$filename}");
+        if (!File::exists(storage_path() . '/tmp')) {
+            File::makeDirectory(storage_path() . '/tmp', force: true);
+        }
+
+        $localFileName = storage_path("tmp/{$filename}");
 
         $handle = fopen($localFileName, 'w');
 
@@ -166,7 +171,10 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
                     Arr::has($this->request, 'min_percent'),
                 fn(Builder $builder) => $builder->whereBetween(
                     'current_percent',
-                    [$this->request['min_percent'], $this->request['max_percent']]
+                    [
+                        $this->request['min_percent'],
+                        $this->request['max_percent']
+                    ]
                 )
             )
             ->when(

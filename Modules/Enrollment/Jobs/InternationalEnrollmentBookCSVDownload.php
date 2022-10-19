@@ -61,7 +61,11 @@ class InternationalEnrollmentBookCSVDownload implements ShouldQueue
 
         $storageInstance = Storage::disk('s3');
 
-        $localFileName =  storage_path("tmp/{$filename}");
+        if (!File::exists(storage_path() . '/tmp')) {
+            File::makeDirectory(storage_path() . '/tmp', force: true);
+        }
+
+        $localFileName = storage_path("tmp/{$filename}");
 
         $handle = fopen($localFileName, 'w');
 
@@ -84,7 +88,7 @@ class InternationalEnrollmentBookCSVDownload implements ShouldQueue
             'Pin Code'
         ]);
 
-        foreach($this->getEnrollments() as $value){
+        foreach ($this->getEnrollments() as $value) {
             fputcsv($handle, $value);
         }
 
@@ -363,14 +367,10 @@ class InternationalEnrollmentBookCSVDownload implements ShouldQueue
                                     $book->sku,
                                     $book->book_name,
                                     $enrollment->student->address,
-                                    is_null(
-                                        $enrollment->student->city
-                                    )
+                                    is_null($enrollment->student->city)
                                         ? ''
                                         : $enrollment->student->city,
-                                    is_null(
-                                        $enrollment->student->state
-                                    )
+                                    is_null($enrollment->student->state)
                                         ? ''
                                         : $enrollment->student->state,
                                     $enrollment->student->country,

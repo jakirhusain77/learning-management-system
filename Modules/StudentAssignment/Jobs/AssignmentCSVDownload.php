@@ -52,7 +52,11 @@ class AssignmentCSVDownload implements ShouldQueue
 
         $storageInstance = Storage::disk('s3');
 
-        $localFileName =  storage_path("tmp/{$filename}");
+        if (!File::exists(storage_path() . '/tmp')) {
+            File::makeDirectory(storage_path() . '/tmp', force: true);
+        }
+        
+        $localFileName = storage_path("tmp/{$filename}");
 
         $handle = fopen($localFileName, 'w');
 
@@ -221,8 +225,7 @@ class AssignmentCSVDownload implements ShouldQueue
                 'assignment',
                 'results' => fn($query) => $query
                     ->select(['id', 'assignment_id', 'submitted_date'])
-                    ->latest()
-                    ->take(1)
+                    ->latest('id')
             ])
             ->latest('id')
             ->lazy();

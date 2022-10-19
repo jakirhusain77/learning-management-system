@@ -62,6 +62,10 @@ class ResultCSVExport implements ShouldQueue
 
         $storageInstance = Storage::disk('s3');
 
+        if (!File::exists(storage_path() . '/tmp')) {
+            File::makeDirectory(storage_path() . '/tmp', force: true);
+        }
+
         $localFileName = storage_path("tmp/{$filename}");
 
         $handle = fopen($localFileName, 'w');
@@ -85,17 +89,17 @@ class ResultCSVExport implements ShouldQueue
                 $result->student_assignment->enrollment->enrollment_code,
                 $result->student->full_name,
                 $result->student_assignment->enrollment->course->course_name,
-                $result->student_assignment->enrollment->batch->batch_date ??
-                null,
+                    $result->student_assignment->enrollment->batch->batch_date ??
+                    null,
                 $result->student_assignment->assignment->assignment_code,
                 $result->student_assignment->assignment->assignment_type === 0
                     ? 'Subjective'
                     : 'Written',
-                $result->student_assignment->assignment->topic->title ?? null,
+                    $result->student_assignment->assignment->topic->title ?? null,
                 $result->plagiarism_result,
                 $result->submitted_date,
-                $result->evaluator->first_name ??
-                null . ' ' . $result->evaluator->last_name,
+                    $result->evaluator->first_name ??
+                    null . ' ' . $result->evaluator->last_name,
                 $result->evaluation_date
             ]);
         });
@@ -183,9 +187,9 @@ class ResultCSVExport implements ShouldQueue
             )
             ->when(
                 Arr::has($this->request, 'evaluation_status') &&
-                    $this->checkEvaluationStatus(
-                        $this->request['evaluation_status']
-                    ),
+                $this->checkEvaluationStatus(
+                    $this->request['evaluation_status']
+                ),
                 function (Builder $builder) {
                     if (
                         $this->request['evaluation_status'] ===
@@ -244,9 +248,9 @@ class ResultCSVExport implements ShouldQueue
             )
             ->when(
                 Arr::has($this->request, 'assignment_type') &&
-                    $this->checkAssignmentType(
-                        $this->request['assignment_type']
-                    ),
+                $this->checkAssignmentType(
+                    $this->request['assignment_type']
+                ),
                 fn(Builder $builder) => $builder->where(
                     fn(Builder $query) => $query->whereHas(
                         'student_assignment',
@@ -263,7 +267,7 @@ class ResultCSVExport implements ShouldQueue
             )
             ->when(
                 Arr::has($this->request, 'batch_ids') &&
-                    $this->checkBatchIds($this->request['batch_ids']),
+                $this->checkBatchIds($this->request['batch_ids']),
                 fn(Builder $builder) => $builder->where(
                     fn(Builder $query) => $query->whereHas(
                         'student_assignment',
@@ -285,7 +289,7 @@ class ResultCSVExport implements ShouldQueue
             )
             ->when(
                 Arr::has($this->request, 'student') &&
-                    $this->request['student'] !== '',
+                $this->request['student'] !== '',
                 fn(Builder $builder) => $builder->whereRelation(
                     'student',
                     'id',
@@ -319,7 +323,7 @@ class ResultCSVExport implements ShouldQueue
             })
             ->when(
                 Arr::has($this->request, 'submitted_date_to') &&
-                    !Arr::has($this->request, 'submitted_date_from'),
+                !Arr::has($this->request, 'submitted_date_from'),
                 fn(Builder $builder) => $builder->where(
                     'submitted_date',
                     '<',
@@ -354,7 +358,7 @@ class ResultCSVExport implements ShouldQueue
             })
             ->when(
                 Arr::has($this->request, 'evaluation_date_to') &&
-                    !Arr::has($this->request, 'evaluation_date_from'),
+                !Arr::has($this->request, 'evaluation_date_from'),
                 fn(Builder $builder) => $builder->where(
                     'evaluation_date',
                     '<',
@@ -365,7 +369,7 @@ class ResultCSVExport implements ShouldQueue
             )
             ->when(
                 Arr::has($this->request, 'search') &&
-                    $this->request['search'] !== '',
+                $this->request['search'] !== '',
                 fn(Builder $builder) => $builder->where(function (
                     Builder $query
                 ) {
