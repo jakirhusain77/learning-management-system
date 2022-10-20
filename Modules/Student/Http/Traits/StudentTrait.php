@@ -1197,7 +1197,7 @@ trait StudentTrait
                     : 'Y',
                 'profileImage' =>
                     $student?->image ??
-                    'https://images.unsplash.com/photo-1534528741775-53994a69daeb?ixlib=rb-1.2.1&ixid=MnwxMjA3fDB8MHxzZWFyY2h8MTl8fHByb2ZpbGV8ZW58MHx8MHx8&auto=format&fit=crop&w=500&q=60',
+                    'https://assignment-portal-uat.s3.ap-south-1.amazonaws.com/system/student/profile/profile.png',
                 'userInfo' => [
                     'name' => $student->full_name,
                     'email' => $student->email,
