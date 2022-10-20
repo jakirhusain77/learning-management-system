@@ -209,8 +209,8 @@ class NewAssignmentDetailsResource extends JsonResource
             if ($counter) {
                 return [
                     'counter' => $submit_counter,
-                    'reason' => $counter->feedback_to_student,
-                    'feedback' => $counter->feedback_to_student
+                    'reason' => $counter->reason,
+                    'feedback' => $counter->resubmission_feedback
                 ];
             }
         }
