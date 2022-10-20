@@ -51,11 +51,11 @@ trait EnrollmentTrait
             Log::info('from tarak bhai response:' . $request->hidUserImage);
             $student_id = $student->id;
         } else{
-            return [
-                'status' => 1,
+            return response([
+                'status' => 'error',
                 'error' => null,
                 'data' => 'No Record Found'
-            ];
+            ], 422);
         }
         // know about lawsikho
         $know_about_lawsikho = $request->know_abt_lawsikho;
@@ -151,7 +151,7 @@ trait EnrollmentTrait
             }
         }
         return [
-            'status' => 1,
+            'status' => 'success',
             'error' => null,
             'data' => 'Data Submitted'
         ];
