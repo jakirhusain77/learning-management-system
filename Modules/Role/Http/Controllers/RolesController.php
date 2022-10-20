@@ -66,7 +66,8 @@ class RolesController extends Controller
     {
         $request->request->add([
             'created_by' => auth()->user()->id,
-            'updated_by' => auth()->user()->id
+            'updated_by' => auth()->user()->id,
+            'guard_name' => 'sanctum'
         ]);
 
         $role = DB::transaction(function ($result) use ($request) {
