@@ -230,6 +230,27 @@ return [
                 'tries' => 2,
                 'timeout' => 900 // Timeout after 15 minutes
             ]
+        ],
+        'uat' => [
+            'supervisor-1' => [
+                'connection' => 'redis',
+                'queue' => ['default'],
+                'balance' => 'auto',
+                'maxProcesses' => 1,
+                'memory' => 1048,
+                'tries' => 3,
+                'timeout' => 300,
+                'nice' => 0
+            ],
+            'supervisor-long-running' => [
+                'connection' => 'redis-long-running',
+                'queue' => 'default_long',
+                'balance' => 'simple',
+                'maxProcesses' => 1,
+                'memory' => 1048,
+                'tries' => 2,
+                'timeout' => 900 // Timeout after 15 minutes
+            ]
         ]
     ]
 ];
