@@ -51,6 +51,10 @@ class EnrollmentsNationalBooksDispatch extends Command
 
         $storageInstance = Storage::disk('s3');
 
+        if (!File::exists(storage_path() . '/tmp')) {
+            File::makeDirectory(storage_path() . '/tmp', force: true);
+        }
+
         $localFileName = storage_path("tmp/{$filename}");
 
         $handle = fopen($localFileName, 'w');
