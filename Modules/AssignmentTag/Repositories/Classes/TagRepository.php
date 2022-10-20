@@ -62,7 +62,7 @@ class TagRepository extends BaseRepository implements TagRepositoryInterface
                         ->orWhere(
                             'name',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         );
                 })
             )
