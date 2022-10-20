@@ -10,6 +10,8 @@ use Mail;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
 use Modules\LawSikho\Http\Requests\StoreStudentRequest;
+use Modules\LawSikho\Http\Requests\UpdateLMSIDRequest;
+use Modules\LawSikho\Http\Requests\UpdateStudentAddressRequest;
 use Modules\LawSikho\Http\Resources\StudentResource;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
@@ -89,6 +91,40 @@ trait StudentTrait
             'Student created successfully',
             statusCode: 201
         );
+    }
+
+    public function update_student_address(UpdateStudentAddressRequest $request)
+    {
+        $student = Student::where('email', $request->email)->first();
+        if($student){
+            $student = Student::find($student->id);
+            $student->address = $request->address;
+            $student->city = $request->city;
+            $student->country = $request->country;
+            $student->pin_code = $request->zip_code;
+            $student->state = $request->state ?? null;
+            $student->save();
+
+            if($student){
+                return [
+                    'status' => 'success',
+                    'error' => null,
+                    'data' => 'Address Updated'
+                ];
+            } else{
+                return [
+                    'status' => 'error',
+                    'error' => null,
+                    'data' => 'Address Not Updated'
+                ];
+            }
+        } else{
+            return response([
+                'status' => 'error',
+                'error' => null,
+                'data' => 'No Record Found'
+            ], 422);
+        }
     }
 
     /**
@@ -216,6 +252,36 @@ trait StudentTrait
                 'status' => 'error',
                 'message' => 'User Not Found'
             ];
+        }
+    }
+
+    public function update_lms(UpdateLMSIDRequest $request)
+    {
+        $student = Student::where('email', $request->email)->first();
+        if($student){
+            $student = Student::find($student->id);
+            $student->lms_id = $request->lms_id;
+            $student->save();
+
+            if($student){
+                return [
+                    'status' => 'success',
+                    'error' => null,
+                    'message' => 'LMS ID Updated'
+                ];
+            } else{
+                return [
+                    'status' => 'error',
+                    'error' => null,
+                    'message' => 'LMS ID Not Updated'
+                ];
+            }
+        } else{
+            return response([
+                'status' => 'error',
+                'error' => null,
+                'message' => 'No Record Found'
+            ], 422);
         }
     }
 }

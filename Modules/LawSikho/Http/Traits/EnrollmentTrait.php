@@ -50,6 +50,7 @@ trait EnrollmentTrait
             $student = Student::find($student->id);
             $student->date_of_birth = $request->birthday ? date('Y-m-d-d', strtotime($request->birthday)) : null;
             $student->linked_in_link = $request->linkedin_profile ?? null;
+            $student->father_name = $request->father_name ?? null;
             $student->gender = $gender;
             date_default_timezone_set("Asia/Kolkata");
             $student->enrollment_form_filled_at = date('Y-m-d H:i:s');
