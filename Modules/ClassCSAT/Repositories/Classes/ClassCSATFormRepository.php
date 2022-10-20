@@ -240,10 +240,12 @@ class ClassCSATFormRepository extends BaseRepository implements
                 !is_null(request('class_id')),
                 fn(Builder $query) => $query->whereHas(
                     'class_occurance_date',
-                    fn(Builder $query) => $query->whereRelation(
+                    fn(Builder $query) => $query->whereHas(
                         'classes',
-                        'id',
-                        request('class_id')
+                        fn(Builder $query) => $query->where(
+                            'id',
+                            request('class_id')
+                        )
                     )
                 )
             )
@@ -334,7 +336,7 @@ class ClassCSATFormRepository extends BaseRepository implements
                         ->orWhere(
                             'class_name',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         );
                 })
             )
@@ -360,7 +362,7 @@ class ClassCSATFormRepository extends BaseRepository implements
                         ->orWhere(
                             'class_name',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         );
                 })
             )

@@ -20,6 +20,7 @@ use Modules\LawSikho\Http\Resources\StudentResource;
 use Modules\LawSikho\Repositories\Interfaces\StudentRepositoryInterface;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
+use Illuminate\Support\Facades\Storage;
 use Modules\StudentProfile\Entities\KnowAboutLawsikhoQuestion;
 use Modules\StudentProfile\Entities\KnowAboutLawsikhoStudentAnswer;
 use Modules\StudentProfile\Repositories\Interfaces\StudentProfileRepositoryInterface;
@@ -36,17 +37,18 @@ trait FileTrait
             $type = $file->getClientMimeType();
             $size = $file->getSize();
 
-            $file->storeAs('uploads/student/photo/', $fileName, 'public');
+            $file->storeAs('uploads/students/photo/', $fileName, 's3');
 
             $data['client_name'] = $file->getClientOriginalName();
             $data['file_ext'] = $file->getClientOriginalExtension();
             $data['file_name'] = $fileName;
-            $data['file_path'] = asset('storage/uploads/student/photo/');
+            $data['file_path'] = Storage::disk('s3')->url("uploads/students/photo/{$fileName}");
             $data['file_size'] = $file->getSize();
             $data['file_type'] = $file->getClientMimeType();
             $data['full_path'] = asset(
                 'storage/uploads/student/photo/' . $fileName
             );
+            $data['full_path'] = Storage::disk('s3')->url("uploads/students/photo/{$fileName}");
             $data['orig_name'] = $file->getClientOriginalName();
 
             $data['raw_name'] = $fileName;
@@ -63,17 +65,15 @@ trait FileTrait
             $type = $file->getClientMimeType();
             $size = $file->getSize();
 
-            $file->storeAs('uploads/student/id/', $fileName, 'public');
+            $file->storeAs('uploads/students/id/', $fileName, 's3');
 
             $data['client_name'] = $file->getClientOriginalName();
             $data['file_ext'] = $file->getClientOriginalExtension();
             $data['file_name'] = $fileName;
-            $data['file_path'] = asset('storage/uploads/student/id/');
+            $data['file_path'] = Storage::disk('s3')->url("uploads/students/id/{$fileName}");
             $data['file_size'] = $file->getSize();
             $data['file_type'] = $file->getClientMimeType();
-            $data['full_path'] = asset(
-                'storage/uploads/student/id/' . $fileName
-            );
+            $data['full_path'] = Storage::disk('s3')->url("uploads/students/id/{$fileName}");
             $data['orig_name'] = $file->getClientOriginalName();
 
             $data['raw_name'] = $fileName;
@@ -90,17 +90,15 @@ trait FileTrait
             $type = $file->getClientMimeType();
             $size = $file->getSize();
 
-            $file->storeAs('uploads/student/cv/', $fileName, 'public');
+            $file->storeAs('uploads/students/cv/', $fileName, 's3');
 
             $data['client_name'] = $file->getClientOriginalName();
             $data['file_ext'] = $file->getClientOriginalExtension();
             $data['file_name'] = $fileName;
-            $data['file_path'] = asset('storage/uploads/student/cv/');
+            $data['file_path'] = Storage::disk('s3')->url("uploads/students/cv/{$fileName}");
             $data['file_size'] = $file->getSize();
             $data['file_type'] = $file->getClientMimeType();
-            $data['full_path'] = asset(
-                'storage/uploads/student/cv/' . $fileName
-            );
+            $data['full_path'] = Storage::disk('s3')->url("uploads/students/cv/{$fileName}");
             $data['orig_name'] = $file->getClientOriginalName();
 
             $data['raw_name'] = $fileName;

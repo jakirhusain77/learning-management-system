@@ -496,7 +496,10 @@ trait CourseCompletionMasterTrait
         $enrollment = Enrollment::query()
             ->where('id', $enrollment->id)
             ->update([
-                'certificate_file' => $uploaded_file
+                'certificate_file' => $uploaded_file,
+                'is_certified' => Enrollment::CERTIFIED,
+                'certified_by' => auth()->user()->id,
+                'certified_datetime' => now()
             ]);
 
         return [
