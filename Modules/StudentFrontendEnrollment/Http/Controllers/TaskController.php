@@ -162,11 +162,10 @@ class TaskController extends Controller
     }
 
     /**
-     * @param Project $project
      * @param $taskId
      * @return mixed
      */
-    public function show_task(Project $project, $taskId): mixed
+    public function show_task($taskId): mixed
     {
         try {
             $response = $this->getTask($taskId)->json('result');
@@ -187,6 +186,10 @@ class TaskController extends Controller
                 ];
                 $getkdProjectName = $this->getProject($kdGetProjectName);
                 $project_name = $getkdProjectName['result']['name'];
+
+                $project = Project::query()
+                    ->where('kan_project_id', $response['project_id'])
+                    ->firstOrFail();
             }
         } catch (RequestException $e) {
             return [
