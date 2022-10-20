@@ -16,6 +16,10 @@ Route::middleware(['json.response'])
             LawSikhoController::class,
             'update_student_address'
         ])->name('lawsikho.update_student_address');
+        Route::get('/get-student-address', [
+            LawSikhoController::class,
+            'get_student_address'
+        ])->name('lawsikho.get_student_address');
         Route::get('/check-student', [
             LawSikhoController::class,
             'check_student'
