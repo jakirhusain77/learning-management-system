@@ -131,9 +131,7 @@ class ProjectTaskController extends Controller
             }
             // get user
             $user = $this->getUser($response['creator_id'])->json('result');
-            if($user){
-                $creator_name = $user['name'];
-            }
+            $creator_name = $user['name'] ?? "Admin";
 
             $assignee = $this->getUser($response['owner_id'])->json('result');
             if($assignee){
