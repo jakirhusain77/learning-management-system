@@ -193,4 +193,29 @@ trait StudentTrait
             ];
         }
     }
+
+    public function check_lms(Request $request)
+    {
+        $student = Student::where('email', $request->email)->first();
+
+        if ($student) {
+            if(!is_null($student->lms_id)){
+                return [
+                    'status' => 'success',
+                    'lms_id' => $student->lms_id,
+                    'message' => 'LMS ID FOUND!'
+                ];
+            } else{
+                return [
+                    'status' => 'error',
+                    'message' => 'LMS ID NOT FOUND!'
+                ];
+            }
+        } else {
+            return [
+                'status' => 'error',
+                'message' => 'User Not Found'
+            ];
+        }
+    }
 }
