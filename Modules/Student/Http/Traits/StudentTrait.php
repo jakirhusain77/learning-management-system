@@ -1192,7 +1192,7 @@ trait StudentTrait
                     ->plainTextToken,
                 'addressRequired' => is_null($student->address) ? 'Y' : 'N',
                 'lms' => $student?->lms_id ? 'Y' : 'N',
-                'enrollmentDataRequired' => !is_null($student->date_of_birth)
+                'enrollmentDataRequired' => $student->enrollment_form_filled_at
                     ? 'N'
                     : 'Y',
                 'profileImage' =>
