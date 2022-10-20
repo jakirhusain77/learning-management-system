@@ -39,10 +39,21 @@ trait EnrollmentTrait
         // insert student data
         $student = Student::where('email', $request->email)->first();
         if($student){
+            $gender = null;
+            if($request->gender == 0){
+                $gender = "male";
+            } elseif($request->gender == 1){
+                $gender = "female";
+            } else{
+                $gender = "others";
+            }
             $student = Student::find($student->id);
             $student->date_of_birth = $request->birthday ? date('Y-m-d-d', strtotime($request->birthday)) : null;
             $student->linked_in_link = $request->linkedin_profile ?? null;
-            $student->gender = $request->gender ?? null;
+            $student->father_name = $request->father_name ?? null;
+            $student->gender = $gender;
+            date_default_timezone_set("Asia/Kolkata");
+            $student->enrollment_form_filled_at = date('Y-m-d H:i:s');
             $student->cv_title = $request->hidUserImageCV ? $request->hidUserImageCV : null;
             $student->id_image = $request->hidUserImageIdProof ? $request->hidUserImageIdProof : null;
             $student->image = $request->hidUserImage ? $request->hidUserImage : null;

@@ -132,7 +132,8 @@ class EvaluatorRepository extends BaseRepository implements
             ->with($relations)
             ->with('roles')
             ->whereHas('roles', function ($q) {
-                $q->where('name', 'evaluator');
+                $q->where('name', 'evaluator')
+                    ->orWhere('name', 'admin');
             })
             ->latest('id');
     }
