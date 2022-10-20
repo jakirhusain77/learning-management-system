@@ -97,9 +97,9 @@ class CourseCompletionMasterResource extends JsonResource
     }
 
     private function getCompleted($completed, $mcq_completed, $passing_criteria){
-        if($passing_criteria){
+        if(!is_null($passing_criteria)){
             $passing_criteria_decode = json_decode($passing_criteria);
-            $passing_criteria = $passing_criteria_decode[0]->lms_mcq;
+            $passing_criteria = $passing_criteria_decode[0]->lms_mcq ?? 'N';
         } else{
             $passing_criteria = 'N';
         }
