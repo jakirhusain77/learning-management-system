@@ -600,19 +600,9 @@ trait StudentAssignmentTrait
     ): JsonResponse {
         Validator::make($request->all(), [
             'result_id' => ['required', 'exists:results,id'],
-            'reason' => ['required']
+            'reason' => ['required'],
+            'feedback' => ['required', 'string']
         ])->validate();
-
-        // if (
-        //     !auth()->user()?->hasRole('super-admin') &&
-        //     !auth()->user()?->hasRole('admin')
-        // ) {
-        //     return apiResponse(
-        //         [],
-        //         'Only Admin / Super Admin can mark For resubmission',
-        //         403
-        //     );
-        // }
 
         if (
             $studentAssignment->status !== StudentAssignment::STATUS_SUBMITTED
