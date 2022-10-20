@@ -16,6 +16,10 @@ Route::middleware(['json.response'])
             LawSikhoController::class,
             'check_student'
         ])->name('lawsikho.check_student');
+        Route::get('/check-lms', [
+            LawSikhoController::class,
+            'check_lms'
+        ])->name('lawsikho.check_lms');
 
         /** Course */
         Route::post('add-course', [
