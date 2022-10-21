@@ -52,21 +52,12 @@ class StudentTaskCreationJob implements ShouldQueue
             Mail::to($user['email'])->send(new TaskCreated($this->data));
 
             if (array_key_exists('fileName', $this->data)) {
-
-                $taskFile = $this->createTaskFile(
+                $this->createTaskFile(
                     $this->data['project_id'],
                     $response->json('result'),
                     $this->data['fileName'],
                     $this->data['fileContent']
-                )->json('result');
-
-                if ($taskFile !== false) {
-                    ProjectTaskStudentFiles::query()->create([
-                        'student_id' => $student,
-                        'file_id' => $taskFile,
-                        'file_name' => $this->data['fileName']
-                    ]);
-                }
+                );
             }
         }
 
