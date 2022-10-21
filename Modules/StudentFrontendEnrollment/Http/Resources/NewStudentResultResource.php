@@ -35,10 +35,7 @@ class NewStudentResultResource extends JsonResource
                 'score' => $this->plagiarism_result,
                 'file' => $this->plagiarism_result_file
             ],
-            'evaluationVideoRate' => [
-                'rating' => 1,
-                'comment' => 1
-            ],
+            'evaluationVideoRate' => $this->getVideoRating($this->studentResultVideoMapping),
             'assignment' => [
                 'assignmentId' => $this->student_assignment->id,
                 'assignmentCode' =>
@@ -61,6 +58,16 @@ class NewStudentResultResource extends JsonResource
                 'phone' => $this->evaluator->phone
             ]
         ];
+    }
+
+    private function getVideoRating($studentResultVideoMapping){
+        if(count($studentResultVideoMapping)>0){
+            return [
+                'rating' => $studentResultVideoMapping[0]->rating_value,
+                'comment' => $studentResultVideoMapping[0]->comment
+            ];
+        }
+        return null;
     }
 
     private function getResultScore($resultExerciseScores)
