@@ -333,7 +333,7 @@ class StudentClassesController extends Controller
                             )
                         )
                     )
-                    ->groupBy(['class_start'])
+                    ->groupByRaw('date(class_start)')
                     ->get('class_start')->pluck('class_start')
             ]
         );
