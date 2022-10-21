@@ -15,7 +15,7 @@ class PersonalInformationRequest extends FormRequest
             'city' => ['required'],
             'country' => ['required'],
             'pincode' => ['required'],
-            'profileImage' => ['required', 'mimes:png,jpg,jpeg', 'max:10240']
+            'profileImage' => ['nullable', 'mimes:png,jpg,jpeg', 'max:10240']
         ];
     }
 
