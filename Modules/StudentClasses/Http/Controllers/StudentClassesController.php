@@ -30,12 +30,6 @@ class StudentClassesController extends Controller
         $startDate = $date?->startOfMonth()->format('Y-m-d');
         $endDate = $date?->endOfMonth()->addDay()->format('Y-m-d');
 
-
-        $rows = 15;
-        if (request()?->has('rows')) {
-            $rows = (int)request('rows');
-        }
-
         $query = ClassOccurranceDate::query()
             ->whereRelation(
                 'classParticipants',
@@ -124,7 +118,7 @@ class StudentClassesController extends Controller
                 ]
             );
 
-        $data = collect($query->paginate($rows)->items());
+        $data = collect($query->get());
 
         $dateHasClasses = $data->filter(function ($item) use ($dateForClassChecking) {
                 return Carbon::make($item['class_start'])?->format('Y-m-d') === $dateForClassChecking;
@@ -182,9 +176,9 @@ class StudentClassesController extends Controller
                 ];
             })->unique('date')->values()->all(),
             'meta' => [
-                'total' => $query->toBase()->getCountForPagination(),
-                'current' => (int)(request('page') ?? 1),
-                'perPage' => $rows
+                'total' => 0,
+                'current' => 1,
+                'perPage' => 0
             ]
         ]);
     }
