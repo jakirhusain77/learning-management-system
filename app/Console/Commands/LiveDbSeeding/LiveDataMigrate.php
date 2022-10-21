@@ -411,6 +411,7 @@ class LiveDataMigrate extends Command
                 ? str_replace($userExplodedNames[0], '', $user->full_name)
                 : '',
             'full_name' => $user->full_name,
+            'edmingle_id' => $user->lms_id,
             'email' => $user->email,
             'calendly_link' => $user->calendly_link == '' ? null : $user->calendly_link,
             'country_id' => 91,
