@@ -2,14 +2,15 @@
 
 namespace Modules\StudentFrontendEnrollment\Http\Controllers;
 
-use Arr;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Http;
 use Modules\Course\Entities\Course;
 use Modules\ProjectManagement\Entities\Project;
+use Modules\ProjectManagement\Entities\ProjectTaskStudentFiles;
 use Modules\ProjectManagement\Http\Requests\Tasks\StoreTaskCommentStudentRequest;
 use Modules\ProjectManagement\Http\Requests\Tasks\UpdateProjectTaskRequest;
 use Modules\ProjectManagement\Http\Requests\Tasks\UpdateTaskColumnFrontendRequest;
@@ -164,6 +165,7 @@ class TaskController extends Controller
     /**
      * @param $taskId
      * @return mixed
+     * @throws RequestException
      */
     public function show_task($taskId): mixed
     {
@@ -208,19 +210,28 @@ class TaskController extends Controller
             ];
         }
 
-        $params = [
-            'jsonrpc' => '2.0',
-            'method' => 'getAllTaskFiles',
-            'id' => time(),
-            'params' => ['task_id' => $taskId]
-        ];
+        $taskFilesResponse = collect(
+            $this->getAllTaskFiles($taskId)->json('result')
+        );
 
-        $attachments = Http::withBasicAuth(
-            env('KANBOARD_USERNAME'),
-            env('KANBOARD_SECRET')
-        )->post('http://kanboard.lawsikho.in/jsonrpc.php', $params);
-
-        $attachments = json_decode($attachments)->result;
+        $adminFiles = collect();
+        $studentFiles = collect();
+        $taskFilesResponse->map(function ($file) use (
+            $studentFiles,
+            $adminFiles
+        ) {
+            if (
+                !is_null(
+                    ProjectTaskStudentFiles::query()
+                        ->where('file_name', '=', $file['name'])
+                        ->first()
+                )
+            ) {
+                $studentFiles->push($file);
+            } else {
+                $adminFiles->push($file);
+            }
+        });
 
         $final_comment = [];
         if (count($comments) > 0) {
@@ -244,8 +255,16 @@ class TaskController extends Controller
         $task = Arr::add($task, 'status', 'Ready');
         $task = Arr::add($task, 'project_name', $project_name);
         $task = Arr::add($task, 'comment', $final_comment);
-        $task = Arr::add($task, 'admin_attachments', $attachments);
-        $task = Arr::add($task, 'student_attachments', $attachments);
+        $task = Arr::add(
+            $task,
+            'admin_attachments',
+            $adminFiles->values()->all()
+        );
+        $task = Arr::add(
+            $task,
+            'student_attachments',
+            $studentFiles->values()->all()
+        );
         $task = Arr::only($task, [
             'id',
             'title',
@@ -268,7 +287,7 @@ class TaskController extends Controller
             'student_attachments'
         ]);
 
-        return [
+        return response()->json([
             'data' => $task,
             'status' => 'success',
             'meta' => [
@@ -276,7 +295,7 @@ class TaskController extends Controller
                 'batch' => $project->batch->batch_date,
                 'project' => $project->name
             ]
-        ];
+        ]);
     }
 
     public function taskColumnChange(

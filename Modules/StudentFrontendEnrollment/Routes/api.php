@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
 use Modules\AssignmentCSAT\Http\Controllers\AssignmentCSATController as ControllersAssignmentCSATController;
 use Modules\StudentFrontendEnrollment\Http\Controllers\AssignmentCSATController;
 use Modules\StudentFrontendEnrollment\Http\Controllers\ClassCSATController;
