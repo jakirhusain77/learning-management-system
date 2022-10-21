@@ -370,7 +370,7 @@ trait StudentProfileTrait
             );
         }
 
-        if ($request->has('status')) {
+        if ($request->has('state')) {
             $student->update(['state' => $request->state]);
         }
 
