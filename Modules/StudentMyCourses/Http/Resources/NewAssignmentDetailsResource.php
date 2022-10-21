@@ -218,19 +218,36 @@ class NewAssignmentDetailsResource extends JsonResource
 
     private function getPlag($results)
     {
-        if (count($results) > 0) {
+        $count = $results->count();
+        if ($count > 0) {
             $old_val = [];
             foreach ($results as $value) {
-                array_push($old_val, [
-                    'score' => $value->plagiarism_result,
-                    'file' => $value->plagiarism_result_file
-                ]);
+                if (
+                    !is_null($value->plagiarism_result) &&
+                    !is_null($value->plagiarism_result_file)
+                ) {
+                    $old_val[] = [
+                        'score' => $value->plagiarism_result,
+                        'file' => $value->plagiarism_result_file
+                    ];
+                }
             }
-            return [
-                'score' => $results[0]->plagiarism_result,
-                'file' => $results[0]->plagiarism_result_file,
-                'oldflag' => $old_val
-            ];
+
+            $values = collect($old_val);
+
+            $first = $values->first();
+
+            if ($values->count() > 1) {
+                return [
+                    'score' => $first['score'],
+                    'file' => $first['file'],
+                    'oldflag' => $values
+                        ->slice(1)
+                        ->values()
+                        ->all()
+                ];
+            }
+            return $first;
         }
     }
 

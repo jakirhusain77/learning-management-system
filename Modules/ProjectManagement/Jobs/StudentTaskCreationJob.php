@@ -12,6 +12,7 @@ use Illuminate\Support\Facades\Mail;
 use Modules\ProjectManagement\Emails\Tasks\TaskAddedMailToAdmin;
 use Modules\ProjectManagement\Emails\Tasks\TaskCreated;
 use Modules\ProjectManagement\Entities\Project;
+use Modules\ProjectManagement\Entities\ProjectTaskStudentFiles;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\ProjectManagement\Jobs\Tasks\SendEmailsToMentorsOnTaskCreation;
 use Modules\ProjectManagement\Notifications\ProjectTaskCreationCompleted;
@@ -49,7 +50,6 @@ class StudentTaskCreationJob implements ShouldQueue
             $user = $this->getUser($student)->json('result');
 
             Mail::to($user['email'])->send(new TaskCreated($this->data));
-
 
             if (array_key_exists('fileName', $this->data)) {
                 $this->createTaskFile(
