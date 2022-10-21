@@ -1,47 +1,63 @@
 <?php
 
-/**** Course Images **********************
-// Create connection
-$lawsikhoDb = mysqli_connect('192.46.212.145', 'sadmin', '#LSdb051','ls_ecomm_v3');
-if ( !$lawsikhoDb ) {
-  die("Connection failed: Lawsikho" . mysqli_connect_error());
-}
-
-$assignmentPortalDB = mysqli_connect('172.105.35.166', 'devuat', '4UzJV54a$z#gs6K','AssignmentPortalUAT');
-if ( !$assignmentPortalDB ) {
-  die("Connection failed: AssignmentPotal" . mysqli_connect_error());
-}
-
-$sql = "SELECT * FROM tbl_course_plan_type_mapping WHERE status = 'A' GROUP BY course_id";
-$result = mysqli_query($lawsikhoDb , $sql);
-
-
-if ( mysqli_num_rows($result) > 0 ) {
-  while($row = mysqli_fetch_assoc($result)) {
-    //print_r($row['course_id']);
-
-  	$course_id = $row['course_id'];
-  	$ap_id = $row['assignment_portal_course_id'];
-    $sql2 = "SELECT * FROM tbl_course_banner WHERE status = 'A' AND course_id = $course_id GROUP BY course_id";
-    //echo $sql2;
-	$result2 = mysqli_query($lawsikhoDb , $sql2);
-
-	echo $ap_id . " : ";
-	if ( mysqli_num_rows($result2) > 0 ) {
-		while($row2 = mysqli_fetch_assoc($result2)) {
-			//echo $row2['image_name'] ."\n";
-			if($row2['image_name']){
-				$courseImagePath = "https://lawsikho.com/uploads/banner/thumbs/" .$row2['image_name'] ;
-				$sql3 = "UPDATE courses SET image_path = '".$courseImagePath ."' WHERE id = $ap_id";
-				echo mysqli_query($assignmentPortalDB , $sql3);
-			}
-		}
-	}
-	echo "\n";
-  }
-} else {
-  echo "0 results";
-}
-
-mysqli_close($lawsikhoDb);
 /*********************** End Course Images ***********************/
+
+/**
+ * Edmingle
+ */
+
+function edmingleMigration()
+{
+    $assignmentPortalDB = mysqli_connect(
+        '172.105.35.166',
+        'devuat',
+        '4UzJV54a$z#gs6K',
+        'AssignmentPortalUAT'
+    );
+    if (!$assignmentPortalDB) {
+        die('Connection failed: AssignmentPotal' . mysqli_connect_error());
+    }
+
+    $sql = 'SELECT * FROM students WHERE status = 1';
+    $result = mysqli_query($assignmentPortalDB, $sql);
+
+    if (mysqli_num_rows($result) > 0) {
+        while ($row = mysqli_fetch_assoc($result)) {
+            if ($row['email']) {
+                $curl = curl_init();
+
+                curl_setopt_array($curl, [
+                    CURLOPT_URL =>
+                        'https://lawsikho.edmingle.com/nuSource/api/v1/organization/students?search=' .
+                        $row['email'],
+                    CURLOPT_RETURNTRANSFER => true,
+                    CURLOPT_ENCODING => '',
+                    CURLOPT_MAXREDIRS => 10,
+                    CURLOPT_TIMEOUT => 0,
+                    CURLOPT_FOLLOWLOCATION => true,
+                    CURLOPT_HTTP_VERSION => CURL_HTTP_VERSION_1_1,
+                    CURLOPT_CUSTOMREQUEST => 'GET',
+                    CURLOPT_HTTPHEADER => [
+                        'apikey: c2c1d8a92d91cd58e3ef7e17f262229a',
+                        'ORGID: 792'
+                    ]
+                ]);
+
+                $response = curl_exec($curl);
+
+                curl_close($curl);
+                $vals = (array) json_decode($response);
+                if ((array) $vals['students']) {
+                    $details = (array) $vals['students'][0];
+
+                    $detailss = (array) $vals['page_context'];
+                    if ($detailss['total_rows'] != '0') {
+                        $sql3 = "UPDATE students SET lms_id = {$details['user_id']}  WHERE id = {$result['id']}";
+                        echo mysqli_query($assignmentPortalDB, $sql3);
+                        die();
+                    }
+                }
+            }
+        }
+    }
+}
