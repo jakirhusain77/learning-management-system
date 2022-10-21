@@ -601,7 +601,7 @@ trait StudentAssignmentTrait
         Validator::make($request->all(), [
             'result_id' => ['required', 'exists:results,id'],
             'reason' => ['required'],
-            'feedback' => ['required', 'string']
+            'feedback' => ['string']
         ])->validate();
 
         if (
@@ -633,7 +633,7 @@ trait StudentAssignmentTrait
             $this->resultRepo->update($request['result_id'], [
                 'status' => Result::RESUBMIT,
                 'reason' => $reason,
-                'resubmission_feedback' => $request['feedback']
+                'resubmission_feedback' => $request['feedback'] ?? null
             ]);
 
             $updateArr['status'] = StudentAssignment::STATUS_ACTIVE;
