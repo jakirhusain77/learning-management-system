@@ -1290,8 +1290,7 @@ trait StudentMyCoursesTrait
                                 $resultScoreArray = [
                                     'result_id' => $result->id,
                                     'serial_number' => $i + 1,
-                                    'full_marks' =>
-                                        $passign_criteria[0]->perSubMarks
+                                    'full_marks' => ($passign_criteria[0]->perSubMarks > 0) ? $passign_criteria[0]->perSubMarks : 10
                                 ];
                                 $this->resultExerciseRepo->create(
                                     $resultScoreArray
@@ -1311,8 +1310,7 @@ trait StudentMyCoursesTrait
                                 $resultScoreArray = [
                                     'result_id' => $result->id,
                                     'serial_number' => $i + 1,
-                                    'full_marks' =>
-                                        $passign_criteria[0]->perWriMarkrs
+                                    'full_marks' => ($passign_criteria[0]->perWriMarkrs > 0) ? $passign_criteria[0]->perWriMarkrs : 10
                                 ];
                                 $this->resultExerciseRepo->create(
                                     $resultScoreArray
