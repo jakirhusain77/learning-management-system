@@ -34,6 +34,8 @@ class StudentResource extends JsonResource
                     'gender'
                 ])
             ),
+            'cv' => $this->cv_title,
+            'documents' => $this->id_image
             // 'creator' => $this->creator?->only('id', 'first_name', 'last_name'),
             // 'updater' => $this->updater?->only('id', 'first_name', 'last_name')
         ];
