@@ -9,13 +9,14 @@ class PersonalInformationRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'name' => ['required'],
+            'name' => ['required', 'string', 'max:200'],
             'phone' => ['required'],
-            'address' => ['required'],
-            'city' => ['required'],
-            'country' => ['required'],
-            'pincode' => ['required'],
-            'profileImage' => ['required', 'mimes:png,jpg,jpeg', 'max:10240']
+            'address' => ['required', 'string'],
+            'city' => ['required', 'string'],
+            'country' => ['required', 'string'],
+            'pincode' => ['required', 'integer'],
+            'status' => ['nullable', 'string'],
+            'profileImage' => ['nullable', 'mimes:png,jpg,jpeg', 'max:10240']
         ];
     }
 

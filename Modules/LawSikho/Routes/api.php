@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
 use Modules\Course\Http\Controllers\CourseController;
 use Modules\Enrollment\Http\Controllers\EnrollmentController;
 use Modules\LawSikho\Http\Controllers\LawSikhoController;
@@ -16,6 +17,10 @@ Route::middleware(['json.response'])
             LawSikhoController::class,
             'update_student_address'
         ])->name('lawsikho.update_student_address');
+        Route::get('/get-student-address', [
+            LawSikhoController::class,
+            'get_student_address'
+        ])->name('lawsikho.get_student_address');
         Route::get('/check-student', [
             LawSikhoController::class,
             'check_student'
@@ -30,10 +35,9 @@ Route::middleware(['json.response'])
         ])->name('lawsikho.update_lms');
 
         /** Course */
-        Route::post('add-course', [
-            CourseController::class,
-            'store'
-        ])->name('lawsikho.add_course');
+        Route::post('add-course', [CourseController::class, 'store'])->name(
+            'lawsikho.add_course'
+        );
         Route::post('course_update', [
             LawSikhoController::class,
             'update_course'
@@ -72,10 +76,6 @@ Route::middleware(['json.response'])
             EnrollmentController::class,
             'store_from_lawsikho'
         ])->name('lawsikho.bootcamp_course_enrollment');
-        // Route::post('bootcamp-course-enrollment', [
-        //     LawSikhoController::class,
-        //     'bootcamp_course_enrollment'
-        // ])->name('lawsikho.bootcamp_course_enrollment');
 
         /** Store Files */
         Route::post('store-photo', [
@@ -86,10 +86,9 @@ Route::middleware(['json.response'])
             LawSikhoController::class,
             'store_id_proof'
         ])->name('lawsikho.store_id_proof');
-        Route::post('store-cv', [
-            LawSikhoController::class,
-            'store_cv'
-        ])->name('lawsikho.store_cv');
+        Route::post('store-cv', [LawSikhoController::class, 'store_cv'])->name(
+            'lawsikho.store_cv'
+        );
 
         /** Store Enrollment Form Data */
         Route::post('store-enrollment-form', [

@@ -32,6 +32,7 @@ class ResultResource extends JsonResource
                     'id',
                     'waive_marks',
                     'feedback_file',
+                    'feedback_link',
                     'submitted_file',
                     'feature_assignment',
                     'plagiarism_result',

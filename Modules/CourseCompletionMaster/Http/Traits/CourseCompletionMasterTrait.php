@@ -355,11 +355,8 @@ trait CourseCompletionMasterTrait
                 if (
                     $countWris >= $minWri &&
                     $countSubs >= $minSub &&
-                    ($totalWriScore * 100) / $criteria[0]->writtenTotalMarks >=
-                        $criteria[0]->wittenPassPercent &&
-                    ($totalSubScore * 100) /
-                        $criteria[0]->subjectiveTotalMark >=
-                        $criteria[0]->subjectivePassPercent
+                    ($criteria[0]->writtenTotalMarks != 0 ? ((($totalWriScore * 100) / $criteria[0]->writtenTotalMarks) >= $criteria[0]->wittenPassPercent ? true : false) : true) &&
+                    ($criteria[0]->subjectiveTotalMark != 0 ? ((($totalSubScore * 100) / $criteria[0]->subjectiveTotalMark) >= $criteria[0]->subjectivePassPercent ? true : false) : true)
                 ) {
                     if (
                         ($totalScore * 100) / $criteria[0]->totalMarks >=
@@ -372,14 +369,11 @@ trait CourseCompletionMasterTrait
                 } else {
                     $complete = 0;
                 }
-                $writotalPercent =
-                    ($totalWriScore * 100) / $criteria[0]->writtenTotalMarks;
+                $writotalPercent = $criteria[0]->writtenTotalMarks ? ($totalWriScore * 100) / $criteria[0]->writtenTotalMarks : 0;
             } else {
                 if (
                     $countSubs >= $minSub &&
-                    ($totalSubScore * 100) /
-                        $criteria[0]->subjectiveTotalMark >=
-                        $criteria[0]->subjectivePassPercent
+                    ($criteria[0]->subjectiveTotalMark != 0 ? ((($totalSubScore * 100) / $criteria[0]->subjectiveTotalMark) >= $criteria[0]->subjectivePassPercent ? true : false) : false)
                 ) {
                     if (
                         ($totalScore * 100) / $criteria[0]->totalMarks >=
@@ -396,8 +390,7 @@ trait CourseCompletionMasterTrait
             }
             $percent = ($totalScore * 100) / $criteria[0]->totalMarks;
 
-            $subPassPercent =
-                ($totalSubScore * 100) / $criteria[0]->subjectiveTotalMark;
+            $subPassPercent = $criteria[0]->subjectiveTotalMark != 0 ? ($totalSubScore * 100) / $criteria[0]->subjectiveTotalMark : 0;
 
             if ($complete = 1) {
                 if (is_null($enrollment->completed_at)) {

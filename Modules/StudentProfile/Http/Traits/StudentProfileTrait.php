@@ -35,10 +35,7 @@ trait StudentProfileTrait
         return $answers->map(function ($ans) {
             $q = EnrollmentQuestion::where('id', $ans->question_id)->first();
 
-            return [
-                'question' => $q->question,
-                'answer' => $ans->answer
-            ];
+            return ['question' => $q->question, 'answer' => $ans->answer];
         });
     }
 
@@ -139,17 +136,10 @@ trait StudentProfileTrait
             'knwabtLawsikho' => $know_about_lawsikho,
             'qstnAns' => $question_answer
         ];
-        $final_array = [
-            'details' => $details,
-            'responseCode' => 1
-        ];
+        $final_array = ['details' => $details, 'responseCode' => 1];
 
         // final result
-        $res = [
-            'status' => 1,
-            'data' => $final_array,
-            'error' => null
-        ];
+        $res = ['status' => 1, 'data' => $final_array, 'error' => null];
 
         return $res;
     }
@@ -198,10 +188,7 @@ trait StudentProfileTrait
 
         // final result
         if ($question_answer) {
-            $res = [
-                'status' => 'success',
-                'data' => $question_answer
-            ];
+            $res = ['status' => 'success', 'data' => $question_answer];
         } else {
             $res = [
                 'data' => [],
@@ -225,11 +212,7 @@ trait StudentProfileTrait
         ])->first();
 
         if ($logged_student) {
-            $res = [
-                'data' => true,
-                'error' => null,
-                'status' => 1
-            ];
+            $res = ['data' => true, 'error' => null, 'status' => 1];
         } else {
             $res = [
                 'data' => null,
@@ -251,11 +234,7 @@ trait StudentProfileTrait
         }
 
         if ($countries) {
-            $res = [
-                'data' => $country_array,
-                'error' => null,
-                'status' => 1
-            ];
+            $res = ['data' => $country_array, 'error' => null, 'status' => 1];
         } else {
             $res = [
                 'data' => null,
@@ -277,10 +256,7 @@ trait StudentProfileTrait
         }
 
         if ($countries) {
-            $res = [
-                'status' => 'success',
-                'data' => $country_array
-            ];
+            $res = ['status' => 'success', 'data' => $country_array];
         } else {
             $res = [
                 'data' => null,
@@ -302,11 +278,7 @@ trait StudentProfileTrait
         }
 
         if ($states) {
-            $res = [
-                'data' => $state_array,
-                'error' => null,
-                'status' => 1
-            ];
+            $res = ['data' => $state_array, 'error' => null, 'status' => 1];
         } else {
             $res = [
                 'data' => null,
@@ -328,10 +300,7 @@ trait StudentProfileTrait
         }
 
         if ($states) {
-            $res = [
-                'status' => 'success',
-                'data' => $state_array
-            ];
+            $res = ['status' => 'success', 'data' => $state_array];
         } else {
             $res = [
                 'data' => null,
@@ -353,11 +322,7 @@ trait StudentProfileTrait
         $student->pin_code = $request->zipcode;
         $student->save();
 
-        $res = [
-            'data' => true,
-            'error' => null,
-            'status' => 1
-        ];
+        $res = ['data' => true, 'error' => null, 'status' => 1];
         return $res;
     }
 
@@ -405,14 +370,18 @@ trait StudentProfileTrait
             );
         }
 
-        $student->full_name = $request->name;
-        $student->phone = $request->phone;
-        $student->address = $request->address;
-        $student->country = $request->country;
-        $student->city = $request->city;
-        $student->state = $request->state ?: null;
-        $student->pin_code = $request->pincode;
-        $student->save();
+        if ($request->has('state')) {
+            $student->update(['state' => $request->state]);
+        }
+
+        $student->update([
+            'full_name' => $request->name,
+            'phone' => $request->phone,
+            'address' => $request->address,
+            'country' => $request->country,
+            'city' => $request->city,
+            'pin_code' => $request->pincode
+        ]);
 
         return response()->json([
             'message' => 'Profile updated successful',
@@ -435,11 +404,7 @@ trait StudentProfileTrait
                 ];
                 // array_push($final_array, $details);
             }
-            $res = [
-                'status' => 1,
-                'data' => $details,
-                'error' => null
-            ];
+            $res = ['status' => 1, 'data' => $details, 'error' => null];
         }
 
         if (count($data) <= 0) {
@@ -467,11 +432,7 @@ trait StudentProfileTrait
                 ];
                 array_push($final_array, $details);
             }
-            $res = [
-                'status' => 1,
-                'data' => $final_array,
-                'error' => null
-            ];
+            $res = ['status' => 1, 'data' => $final_array, 'error' => null];
         }
 
         if (count($data) <= 0) {

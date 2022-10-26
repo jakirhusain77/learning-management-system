@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
 use Modules\StudentTasks\Http\Controllers\StudentTasksController;
 
 Route::middleware(['auth:student', 'json.response'])
@@ -48,11 +49,6 @@ Route::middleware(['auth:student', 'json.response'])
             StudentTasksController::class,
             'getAllComments'
         ])->name('student.get-comments');
-
-        // Route::get('/student/tasks/get-list/{course_id}/{batch_id}', [
-        //     StudentTasksController::class,
-        //     'index'
-        // ])->name('student.get-list');
 
         Route::apiResource('student/tasks', 'StudentTasksController');
     });

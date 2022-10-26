@@ -507,8 +507,7 @@ trait StudentAssignmentTrait
                                 $resultScoreArray = [
                                     'result_id' => $result->id,
                                     'serial_number' => $i + 1,
-                                    'full_marks' =>
-                                        $passign_criteria[0]->perSubMarks
+                                    'full_marks' => ($passign_criteria[0]->perSubMarks > 0) ? $passign_criteria[0]->perSubMarks : 10
                                 ];
                                 $this->resultExerciseRepo->create(
                                     $resultScoreArray
@@ -528,8 +527,7 @@ trait StudentAssignmentTrait
                                 $resultScoreArray = [
                                     'result_id' => $result->id,
                                     'serial_number' => $i + 1,
-                                    'full_marks' =>
-                                        $passign_criteria[0]->perWriMarkrs
+                                    'full_marks' => ($passign_criteria[0]->perWriMarkrs > 0) ? $passign_criteria[0]->perWriMarkrs : 10
                                 ];
                                 $this->resultExerciseRepo->create(
                                     $resultScoreArray
@@ -600,19 +598,9 @@ trait StudentAssignmentTrait
     ): JsonResponse {
         Validator::make($request->all(), [
             'result_id' => ['required', 'exists:results,id'],
-            'reason' => ['required']
+            'reason' => ['required'],
+            'feedback' => ['string']
         ])->validate();
-
-        // if (
-        //     !auth()->user()?->hasRole('super-admin') &&
-        //     !auth()->user()?->hasRole('admin')
-        // ) {
-        //     return apiResponse(
-        //         [],
-        //         'Only Admin / Super Admin can mark For resubmission',
-        //         403
-        //     );
-        // }
 
         if (
             $studentAssignment->status !== StudentAssignment::STATUS_SUBMITTED
@@ -643,7 +631,7 @@ trait StudentAssignmentTrait
             $this->resultRepo->update($request['result_id'], [
                 'status' => Result::RESUBMIT,
                 'reason' => $reason,
-                'resubmission_feedback' => $request['feedback']
+                'resubmission_feedback' => $request['feedback'] ?? null
             ]);
 
             $updateArr['status'] = StudentAssignment::STATUS_ACTIVE;

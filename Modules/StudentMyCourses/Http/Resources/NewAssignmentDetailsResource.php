@@ -57,15 +57,18 @@ class NewAssignmentDetailsResource extends JsonResource
             'plag' => $this->getPlag($this->results),
             'resultScore' => $this->getResultScore($this->results),
             'assignmentCsatRequired' => is_null(
-                $this->assignmentCsatRequired?->rating
+                $this->assignmentCsatForm?->rating
             )
                 ? 'Y'
                 : 'N'
         ];
     }
 
-    private function getFeatureAssignmentLink($student_assignment, $result, $assignment)
-    {
+    private function getFeatureAssignmentLink(
+        $student_assignment,
+        $result,
+        $assignment
+    ) {
         $feature_assignment_link = null;
         if ($result) {
             foreach ($result as $value) {
@@ -78,7 +81,9 @@ class NewAssignmentDetailsResource extends JsonResource
             $topic_id = $assignment->topic_id;
             $course_id = $assignment->course_id;
 
-            $getAssignmentTableData = Assignment::where('course_id', $course_id)->where('topic_id', $topic_id)->get();
+            $getAssignmentTableData = Assignment::where('course_id', $course_id)
+                ->where('topic_id', $topic_id)
+                ->get();
             if (count($getAssignmentTableData) > 0) {
                 foreach ($getAssignmentTableData as $value) {
                     if ($value->studentAssignments) {
@@ -86,7 +91,8 @@ class NewAssignmentDetailsResource extends JsonResource
                             $result = $value->results;
                             foreach ($result as $value) {
                                 if ($value->feature_assignment == 1) {
-                                    $feature_assignment_link = $value->submitted_file;
+                                    $feature_assignment_link =
+                                        $value->submitted_file;
                                 }
                             }
                         }
@@ -112,8 +118,7 @@ class NewAssignmentDetailsResource extends JsonResource
         $status,
         $submitCounter,
         $submission_last_date
-    ): string
-    {
+    ): string {
         if ($status === StudentAssignment::STATUS_SUBMITTED) {
             return 'submitted';
         }
@@ -144,8 +149,7 @@ class NewAssignmentDetailsResource extends JsonResource
         $topic_id,
         $student_id,
         $student_assignment_id
-    )
-    {
+    ) {
         $datas = TopicDocDetail::query()
             ->where('topic_id', $topic_id)
             ->get()
@@ -205,8 +209,8 @@ class NewAssignmentDetailsResource extends JsonResource
             if ($counter) {
                 return [
                     'counter' => $submit_counter,
-                    'reason' => $counter->feedback_to_student,
-                    'feedback' => $counter->feedback_to_student
+                    'reason' => $counter->reason,
+                    'feedback' => $counter->resubmission_feedback
                 ];
             }
         }
@@ -214,19 +218,36 @@ class NewAssignmentDetailsResource extends JsonResource
 
     private function getPlag($results)
     {
-        if (count($results) > 0) {
+        $count = $results->count();
+        if ($count > 0) {
             $old_val = [];
             foreach ($results as $value) {
-                array_push($old_val, [
-                    'score' => $value->plagiarism_result,
-                    'file' => $value->plagiarism_result_file
-                ]);
+                if (
+                    !is_null($value->plagiarism_result) &&
+                    !is_null($value->plagiarism_result_file)
+                ) {
+                    $old_val[] = [
+                        'score' => $value->plagiarism_result,
+                        'file' => $value->plagiarism_result_file
+                    ];
+                }
             }
-            return [
-                'score' => $results[0]->plagiarism_result,
-                'file' => $results[0]->plagiarism_result_file,
-                'oldflag' => $old_val
-            ];
+
+            $values = collect($old_val);
+
+            $first = $values->first();
+
+            if ($values->count() > 1) {
+                return [
+                    'score' => $first['score'],
+                    'file' => $first['file'],
+                    'oldflag' => $values
+                        ->slice(1)
+                        ->values()
+                        ->all()
+                ];
+            }
+            return $first;
         }
     }
 

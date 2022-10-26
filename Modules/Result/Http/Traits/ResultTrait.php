@@ -143,7 +143,7 @@ trait ResultTrait
                     'result_id' => $result->id,
                     'obtain_marks' => null,
                     'serial_number' => $i + 1,
-                    'full_marks' => $request['total_marks']
+                    'full_marks' => ($request['total_marks'] > 0) ? $request['total_marks'] : 10
                 ]);
             }
             if (

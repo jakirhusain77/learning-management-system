@@ -399,9 +399,8 @@ class StudentRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', '=', request('search'))
-                        ->orWhere('reg_code', 'LIKE', request('search') . '%')
-                        ->orWhere('full_name', 'LIKE', request('search') . '%')
+                        ->where('reg_code', 'LIKE', request('search') . '%')
+                        ->orWhere('full_name', 'LIKE', '%' . request('search') . '%')
                         ->orWhere('email', 'LIKE', request('search') . '%')
                         ->orWhere('phone', 'LIKE', request('search') . '%');
                 })

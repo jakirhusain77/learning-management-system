@@ -127,6 +127,30 @@ trait StudentTrait
         }
     }
 
+    public function get_student_address(Request $request)
+    {
+        $student = Student::where('email', $request->email)->first();
+        if($student){
+            return [
+                'status' => 'success',
+                'error' => null,
+                'data' => [
+                    'address'   => $student->address,
+                    'city'      => $student->city,
+                    'country'   => $student->country,
+                    'zip_code'  => $student->pin_code,
+                    'state'     => $student->state
+                ]
+            ];
+        } else{
+            return response([
+                'status' => 'error',
+                'error' => null,
+                'data' => 'No Record Found'
+            ], 422);
+        }
+    }
+
     /**
      * @return string
      */
