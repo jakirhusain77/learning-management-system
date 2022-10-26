@@ -2,6 +2,7 @@
 
 namespace Modules\StudentMyCourses\Http\Traits;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -24,6 +25,8 @@ use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
 use Modules\StudentDashboard\Http\Resources\PackageCourseCountResource;
+use Modules\StudentFrontendEnrollment\Http\Resources\EnrollmentBootcampResource;
+use Modules\StudentFrontendEnrollment\Http\Resources\EnrollmentPackagesResource;
 use Modules\StudentMyCourses\Emails\CertificateRequestMail;
 use Modules\StudentMyCourses\Http\Resources\AllEnrollmentListingResource;
 use Modules\StudentMyCourses\Http\Resources\AssignmentsDetailsResource;
@@ -233,6 +236,109 @@ trait StudentMyCoursesTrait
             ];
         }
         return $res;
+    }
+
+    public function all_enrollments()
+    {
+        // regular course
+        $total_result_per_page = 20;
+        if (!is_null(request('page'))) {
+            $count =
+                request('page') * $total_result_per_page -
+                $total_result_per_page;
+            $offset = $count;
+        } else {
+            $offset = 0;
+        }
+        $data = StandAloneEnrollmentResource::collection(
+            $this->studentMyCoursesRepo->getStandAloneEnrollments(
+                auth()->user()->id,
+                $total_result_per_page,
+                $offset
+            )
+        );
+
+        // package
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int)request('rows');
+        }
+
+        $query = auth('student')
+            ->user()
+            ?->enrollments()
+            ->where('type', '=', Enrollment::PACKAGE_ENROLLMENT)
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function (
+                    Builder $query
+                ) {
+                    $query
+                        ->orWhereRelation(
+                            'package',
+                            'id',
+                            'LIKE',
+                            request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'package',
+                            'name',
+                            'LIKE',
+                            request('search') . '%'
+                        );
+                })
+            )
+            ->select(['id', 'package_id'])
+            ->with([
+                'package' => function ($query) {
+                    $query->select(['id', 'name'])->withCount('courses');
+                }
+            ])
+            ->groupBy(['package_id']);
+
+        // bootcamp
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int)request('rows');
+        }
+
+        $queryy = auth('student')
+            ->user()
+            ?->enrollments()
+            ->where('type', '=', Enrollment::BOOTCAMP_ENROLLMENT)
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($queryy) {
+                    $queryy
+                        ->where(
+                            'bootcamp_id',
+                            'LIKE',
+                            request('search') . '%'
+                        )
+                        ->orWhere(
+                            'bootcamp_name',
+                            'LIKE',
+                            request('search') . '%'
+                        );
+                })
+            )
+            ->select(['id', 'bootcamp_id', 'bootcamp_name', 'student_id'])
+            ->groupBy(['bootcamp_id']);
+
+        return [
+            'status' => 'success',
+            'course' => $data,
+            'package' => EnrollmentPackagesResource::collection(
+                $query->paginate($rows)
+            )
+                ->response()
+                ->getData()->data,
+            'bootcamp' => EnrollmentBootcampResource::collection(
+                $queryy->paginate($rows)
+            )
+                ->response()
+                ->getData()->data
+        ];
     }
 
     public function get_all_enrollments()
