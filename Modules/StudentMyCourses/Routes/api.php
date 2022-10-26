@@ -91,6 +91,10 @@ Route::middleware(['auth:student', 'json.response'])
 Route::middleware(['auth:student', 'json.response'])
     ->prefix('student/v1')
     ->group(function () {
+        Route::get('enrollments', [
+            StudentMyCoursesController::class,
+            'all_enrollments'
+        ]);
         Route::get('enrollments/course', [
             StudentMyCoursesController::class,
             'get_all_enrollments'

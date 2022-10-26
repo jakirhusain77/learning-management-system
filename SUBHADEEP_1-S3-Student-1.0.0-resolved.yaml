@@ -539,7 +539,29 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/EditProfileErrorResponse'              
+                $ref: '#/components/schemas/EditProfileErrorResponse' 
+  '/enrollments':
+    get:
+      tags:
+        - Enrollments
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true 
+        - name: search
+          in: query
+          schema:
+            type: string  
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EnrollmentData' 
   '/course':
     get:
       tags:
@@ -3667,7 +3689,25 @@ components:
         package:
           type: array
           items:
-            $ref: '#/components/schemas/packageFilterData'     
+            $ref: '#/components/schemas/packageFilterData'  
+    EnrollmentData:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success        
+        course:
+          type: array
+          items:
+            $ref: '#/components/schemas/CourseResponse'
+        bootcamp:
+          type: array
+          items:
+            $ref: '#/components/schemas/PackageResponse' 
+        library:
+          type: array
+          items:
+            $ref: '#/components/schemas/BootcampResponse'    
     CourseData:
       type: object
       properties:
