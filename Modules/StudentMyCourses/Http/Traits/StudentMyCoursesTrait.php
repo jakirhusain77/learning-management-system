@@ -328,7 +328,7 @@ trait StudentMyCoursesTrait
         return [
             'status' => 'success',
             'course' => $data,
-            'package' => EnrollmentPackagesResource::collection(
+            'library' => EnrollmentPackagesResource::collection(
                 $query->paginate($rows)
             )
                 ->response()
