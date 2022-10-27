@@ -519,34 +519,22 @@ trait CourseTrait
                             '=',
                             $courseId
                         )
-                        ->where(
-                            'student_assignments.status',
-                            '=',
-                            StudentAssignment::STATUS_SUBMITTED
-                        )
-                        ->orWhere(
-                            'student_assignments.status',
-                            '=',
+                        ->whereIn('student_assignments.status', [
+                            StudentAssignment::STATUS_SUBMITTED,
                             StudentAssignment::STATUS_EVALUATED
-                        );
+                        ]);
                 },
                 'enrollments as number_of_students_submitted_assignments' => function (
-                    $query
+                    Builder $query
                 ) use ($courseId) {
                     $query
                         ->where('course_id', '=', $courseId)
-                        ->whereRelation(
-                            'studentAssignments',
-                            'status',
-                            '=',
-                            StudentAssignment::STATUS_SUBMITTED
-                        )
-                        ->orWhereRelation(
-                            'studentAssignments',
-                            'status',
-                            '=',
-                            StudentAssignment::STATUS_EVALUATED
-                        );
+                        ->whereHas('studentAssignments', function ($query) {
+                            $query->whereIn('status', [
+                                StudentAssignment::STATUS_SUBMITTED,
+                                StudentAssignment::STATUS_EVALUATED
+                            ]);
+                        });
                 },
                 'enrollments as number_of_students_who_have_student_assignments' => function (
                     $query
