@@ -49,19 +49,19 @@ class BootcampEnrollmentsResource extends JsonResource
             'exercise' => [
                 'total' => $this->total_exercises ?? 0,
                 'written' =>
-                    $this->written_assignments_exercise_count .
-                    '/' .
                     $this->totalWittenExercisesCompleted(
                         $this->student_id,
                         $this->id,
                         $this->bootcamp_id
-                    ),
+                    ) . 
+                    '/' . 
+                    $this->written_assignments_exercise_count,
                 'subjective' =>
-                    $this->subjective_assignments_exercise_count .
-                    '/' .
                     app(
                         CourseCompletionMasterController::class
-                    )->getSubjectiDoneByStudent($this->student->id, $this->id)
+                    )->getSubjectiDoneByStudent($this->student->id, $this->id) . 
+                    '/' . 
+                    $this->subjective_assignments_exercise_count
             ]
         ];
     }
