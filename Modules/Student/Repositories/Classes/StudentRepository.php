@@ -88,6 +88,24 @@ class StudentRepository extends BaseRepository implements
                     }
                 )
             )
+            ->when(
+                !is_null(request('is_batch_associated')) && request('is_batch_associated') == 'Y',
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function(Builder $builder){
+                        $builder->whereNotNull('batch_id');
+                    }
+                )
+            )
+            ->when(
+                !is_null(request('is_batch_associated')) && request('is_batch_associated') == 'N',
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function(Builder $builder){
+                        $builder->whereNull('batch_id');
+                    }
+                )
+            )
             ->when(!is_null(request('enrollment_form_filled')), function (
                 Builder $builder
             ) {
