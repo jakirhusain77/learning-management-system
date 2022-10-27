@@ -176,6 +176,14 @@ class CourseCompletionMasterRepository extends BaseRepository implements
                 )
             )
             ->when(
+                !is_null(request('course_expiry_start_date')) &&
+                !is_null(request('course_expiry_end_date')),
+                fn(Builder $builder) => $builder->whereBetween(
+                    'course_expiry_date',
+                    [request('course_expiry_start_date') . " 00:00:00", request('course_expiry_end_date') . ' 23:59:59']
+                )
+            )
+            ->when(
                 !is_null(request('student_id')),
                 fn(Builder $builder) => $builder->whereIn(
                     'student_id',
