@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
 use Modules\CourseCategory\Http\Controllers\CourseCategoryController;
 
 Route::middleware(['auth:sanctum', 'json.response'])
