@@ -253,7 +253,7 @@ class StudentMyCoursesRepository extends BaseRepository implements
                 $enrollment_id
             )
             ->where('submit_counter', '<=', StudentAssignment::RESUBMIT_COUNTER)
-            ->where('created_at', '<=', date('Y-m-d H:i:s'))
+            // ->where('created_at', '<=', date('Y-m-d H:i:s'))
             ->where('status', "!=", StudentAssignment::STATUS_DEACTIVE)
             ->when(
                 !is_null($status),
