@@ -649,87 +649,15 @@ trait CourseTrait
     public function batchesPerformanceTotal(
         Course $course
     ): JsonResponse|AnonymousResourceCollection {
-        $batches = CourseBatch::query()
-            ->select(['id', 'batch_date'])
-            ->whereIn(
-                'id',
-                $course
-                    ->enrollments()
-                    ->pluck('batch_id')
-                    ->unique()
-            )
-            ->when(
-                !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(
-                    'batch_date',
-                    'LIKE',
-                    request('search') . '%'
-                )
-            )
-            ->withCount([
-                'enrollments',
-                'enrollments as number_of_students_submitted_assignments' => function (
-                    Builder $query
-                ) {
-                    $query
-                        ->whereRelation(
-                            'studentAssignments',
-                            'status',
-                            '=',
-                            StudentAssignment::STATUS_SUBMITTED
-                        )
-                        ->orWhereRelation(
-                            'studentAssignments',
-                            'status',
-                            '=',
-                            StudentAssignment::STATUS_EVALUATED
-                        );
-                },
-                'student_assignments',
-                'student_assignments as submitted_student_assignments_count' => function (
-                    $query
-                ) {
-                    $query->where(
-                        'student_assignments.status',
-                        '=',
-                        StudentAssignment::STATUS_SUBMITTED
-                    );
-                }
-            ])
-            ->with([
-                'enrollments' => function ($query) {
-                    $query
-                        ->select(['package_id', 'batch_id', 'course_id'])
-                        ->withCount([
-                            'studentAssignments',
-                            'studentAssignments as submitted_assignments_count' => function (
-                                $query
-                            ) {
-                                $query
-                                    ->where(
-                                        'student_assignments.status',
-                                        '=',
-                                        StudentAssignment::STATUS_SUBMITTED
-                                    )
-                                    ->orWhere(
-                                        'student_assignments.status',
-                                        '=',
-                                        StudentAssignment::STATUS_EVALUATED
-                                    );
-                            },
-                            'studentAssignments as un_submitted_assignments_count' => function (
-                                $query
-                            ) {
-                                $query->where(
-                                    'student_assignments.status',
-                                    '=',
-                                    StudentAssignment::STATUS_ACTIVE
-                                );
-                            }
-                        ]);
-                }
-            ])
-            ->get();
+        $batchIds = $course
+            ->enrollments()
+            ->pluck('batch_id')
+            ->unique();
+
+        $batches = $this->batchesPerformanceGeneralQuery(
+            $batchIds,
+            $course->id
+        )->get();
 
         return apiResponse([
             'total_number_of_students' => $batches->sum('enrollments_count'),

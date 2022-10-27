@@ -293,14 +293,9 @@ class CourseCategoryController extends Controller
     public function coursesPerformanceTotal(
         CourseCategory $category
     ): JsonResponse {
-        $rows = 10;
-        if (request()?->has('rows')) {
-            $rows = (int) request('rows');
-        }
-
         $courses = $this->searchAndFilterQueryForCoursePerformance(
             $category
-        )->paginate($rows, ['id', 'course_name']);
+        )->get(['id', 'course_name']);
 
         return apiResponse([
             'total_number_of_students' => $courses->sum('enrollments_count'),
