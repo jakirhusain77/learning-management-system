@@ -25,6 +25,8 @@ class StudentClassesController extends Controller
             'date' => ['required', 'date', 'date_format:d-m-Y']
         ]);
 
+        $student = auth('student')->user();
+
         $date = Carbon::make($request->input('date'));
         $dateForClassChecking = $date?->format('Y-m-d');
         $startDate = $date?->startOfMonth()->format('Y-m-d');
@@ -35,15 +37,15 @@ class StudentClassesController extends Controller
                 'classParticipants',
                 'student_id',
                 '=',
-                auth('student')->user()->id
+                $student->id
             )
-            ->whereRelation(
-                'classes',
-                fn(Builder $builder) => $builder->where(
-                    'status',
-                    Classes::ONN
-                )
-            )
+            ->whereHas('classes', function (Builder $builder) use ($student) {
+                $builder->where('status', Classes::ONN)->whereHas('classCourse', function (Builder $builder) use ($student) {
+                    $builder->whereIn('course_id', $student->enrollments()->pluck('course_id')->unique()->values()->toArray())->whereHas('classCourseBatch', function (Builder $builder) use ($student) {
+                        $builder->whereIn('batch_id', $student->enrollments()->whereNotNull('batch_id')->pluck('batch_id')->unique()->values()->toArray());
+                    });
+                });
+            })
             ->whereBetween('class_start', [$startDate, $endDate])
             ->orderBy('class_start')
             ->when(
