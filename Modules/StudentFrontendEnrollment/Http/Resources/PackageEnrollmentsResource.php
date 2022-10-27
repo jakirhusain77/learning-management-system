@@ -48,20 +48,20 @@ class PackageEnrollmentsResource extends JsonResource
             ]),
             'exercise' => [
                 'total' => $this->total_exercises ?? 0,
-                'written' =>
-                    $this->written_assignments_exercise_count .
-                    '/' .
+                'written' => 
                     $this->totalWittenExercisesCompleted(
                         $this->student_id,
                         $this->id,
                         $this->bootcamp_id
-                    ),
-                'subjective' =>
-                    $this->subjective_assignments_exercise_count .
+                    ) . 
                     '/' .
+                    $this->written_assignments_exercise_count,
+                'subjective' =>
                     app(
                         CourseCompletionMasterController::class
-                    )->getSubjectiDoneByStudent($this->student->id, $this->id)
+                    )->getSubjectiDoneByStudent($this->student->id, $this->id) . 
+                    '/' . 
+                    $this->subjective_assignments_exercise_count
             ]
         ];
     }
