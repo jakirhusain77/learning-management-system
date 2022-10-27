@@ -232,7 +232,7 @@ trait CourseCompletionMasterTrait
                     $wriPassPercent =
                         ($totalWriScore * 100) / $writtenTotalMarks;
 
-                    if ($complete = 1) {
+                    if ($complete == 1) {
                         if (is_null($enrollment->completed_at)) {
                             $update = $this->enrollmentRepo->update(
                                 $enrollment->id,
@@ -355,8 +355,8 @@ trait CourseCompletionMasterTrait
                 if (
                     $countWris >= $minWri &&
                     $countSubs >= $minSub &&
-                    ($criteria[0]->writtenTotalMarks != 0 ? ((($totalWriScore * 100) / $criteria[0]->writtenTotalMarks) >= $criteria[0]->wittenPassPercent ? true : false) : true) &&
-                    ($criteria[0]->subjectiveTotalMark != 0 ? ((($totalSubScore * 100) / $criteria[0]->subjectiveTotalMark) >= $criteria[0]->subjectivePassPercent ? true : false) : true)
+                    ($criteria[0]->writtenTotalMarks != 0 ? ((($totalWriScore * 100) / $criteria[0]->writtenTotalMarks) >= $criteria[0]->wittenPassPercent ? true : false) : false) &&
+                    ($criteria[0]->subjectiveTotalMark != 0 ? ((($totalSubScore * 100) / $criteria[0]->subjectiveTotalMark) >= $criteria[0]->subjectivePassPercent ? true : false) : false)
                 ) {
                     if (
                         ($totalScore * 100) / $criteria[0]->totalMarks >=
@@ -392,13 +392,15 @@ trait CourseCompletionMasterTrait
 
             $subPassPercent = $criteria[0]->subjectiveTotalMark != 0 ? ($totalSubScore * 100) / $criteria[0]->subjectiveTotalMark : 0;
 
-            if ($complete = 1) {
+            if ($complete == 1) {
                 if (is_null($enrollment->completed_at)) {
                     $update = $this->enrollmentRepo->update($enrollment->id, [
                         'completed_at' => date('Y-m-d H:i:s')
                     ]);
                 }
             }
+
+            
 
             $update = $this->enrollmentRepo->update($enrollment->id, [
                 'current_percent' =>
