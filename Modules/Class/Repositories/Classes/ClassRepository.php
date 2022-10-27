@@ -577,6 +577,82 @@ class ClassRepository extends BaseRepository implements
                         );
                 })
             )
+            ->when(
+                !is_null(request('min_date')) && !is_null(request('max_date')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'classes',
+                    fn(Builder $builder) => $builder->whereBetween(
+                        'created_at', [
+                            date('Y-m-d', strtotime(request('min_date'))) . ' 00:00:00',
+                            date('Y-m-d', strtotime(request('max_date'))) . ' 23:59:59'
+                        ]
+                    )
+                )
+            )
+            ->when(
+                !is_null(request('status')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'classes',
+                    fn(Builder $builder) => $builder->where(
+                        'status',
+                        request('status')
+                    )
+                )
+            )
+            ->when(
+                !is_null(request('course_id')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'classes',
+                    fn(Builder $builder) => $builder->WhereHas(
+                        'classCourse',
+                        fn(Builder $builder) => $builder->whereRelation(
+                            'course',
+                            fn(Builder $builder) => $builder->whereIn(
+                                'id',
+                                request('course_id')
+                            )
+                        )
+                    )
+                )
+            )
+            ->when(
+                !is_null(request('package_id')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'classes',
+                    fn(Builder $builder) => $builder->WhereHas(
+                        'classPackage',
+                        fn(Builder $builder) => $builder->whereRelation(
+                            'package',
+                            fn(Builder $builder) => $builder->whereIn(
+                                'id',
+                                request('package_id')
+                            )
+                        )
+                    )
+                )
+            )
+            ->when(
+                !is_null(request('batch_id')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'classes',
+                    fn(Builder $query) => $query->whereHas(
+                        'classCourse',
+                        function (Builder $query) {
+                            $query->whereHas('classCourseBatch', function (
+                                Builder $query
+                            ) {
+                                $query->whereHas(
+                                    'batch',
+                                    fn(Builder $query) => $query->whereIn(
+                                        'id',
+                                        request('batch_id')
+                                    )
+                                );
+                            });
+                        }
+                    )
+                )
+            )
             ->with($relations)
             ->latest();
     }
