@@ -194,9 +194,25 @@ class NewPasswordController extends Controller
                 $message = 'Password Updated successfully';
             } else {
                 $message = 'Password Same as Before';
+                return apiResponse(
+                    data: [
+                        'message' => $message,
+                    ],
+                    message: $message,
+                    status: 'error',
+                    statusCode: 422
+                );
             }
         } else {
             $message = 'Current Password Doesn\'t match';
+            return apiResponse(
+                data: [
+                    'message' => $message,
+                ],
+                message: $message,
+                status: 'error',
+                statusCode: 422
+            );
         }
 
         return $this->apiResponse(
