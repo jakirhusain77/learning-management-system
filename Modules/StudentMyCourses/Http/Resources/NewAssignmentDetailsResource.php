@@ -139,10 +139,7 @@ class NewAssignmentDetailsResource extends JsonResource
 
     private function getTopic($topic)
     {
-        return [
-            'id' => $topic->id,
-            'name' => $topic->title
-        ];
+        return ['id' => $topic->id, 'name' => $topic->title];
     }
 
     private function getNoteDetails(
@@ -247,7 +244,7 @@ class NewAssignmentDetailsResource extends JsonResource
                         ->all()
                 ];
             }
-            return $first;
+            return !is_null($value->plagiarism_result) ? $first : null;
         }
     }
 
