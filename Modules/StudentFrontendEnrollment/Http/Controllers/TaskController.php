@@ -193,6 +193,17 @@ class TaskController extends Controller
                     ->where('kan_project_id', $response['project_id'])
                     ->firstOrFail();
             }
+
+            // task status
+            $task_status = null;
+            if($response['column_id']){
+                $column_data = $this->getColumn(
+                    $response['column_id']
+                )->json();
+                if($column_data['result']['title']){
+                    $task_status = $column_data['result']['title'];
+                }
+            }
         } catch (RequestException $e) {
             return [
                 'status' => 1,
@@ -248,11 +259,11 @@ class TaskController extends Controller
         }
 
         $task = Arr::add($response, 'category_name', $category_name);
-        $task = Arr::add($task, 'course_id', 1);
-        $task = Arr::add($task, 'course_name', 'Test Course');
-        $task = Arr::add($task, 'batch_id', 1);
-        $task = Arr::add($task, 'batch_name', 'Test Batch');
-        $task = Arr::add($task, 'status', 'Ready');
+        $task = Arr::add($task, 'course_id', $project->course_id);
+        $task = Arr::add($task, 'course_name', $project->course->course_name);
+        $task = Arr::add($task, 'batch_id', $project->batch_id);
+        $task = Arr::add($task, 'batch_name', $project->batch->batch_date);
+        $task = Arr::add($task, 'status', $task_status);
         $task = Arr::add($task, 'project_name', $project_name);
         $task = Arr::add($task, 'comment', $final_comment);
         $task = Arr::add(
