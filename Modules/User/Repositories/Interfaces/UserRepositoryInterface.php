@@ -21,6 +21,12 @@ interface UserRepositoryInterface
     ): CursorPaginator;
 
     /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchRoles(array $columns = ['id', 'name']): Collection;
+
+    /**
      * @param array $relations
      * @return mixed
      */

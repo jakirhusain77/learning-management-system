@@ -45,5 +45,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('get-lms', [
             UserController::class, 'get_lms'
         ])->name('get-lms');
+        Route::get('search/roles', [
+            UserController::class,
+            'search_roles'
+        ]);
         Route::apiResource('users', 'UserController');
     });
