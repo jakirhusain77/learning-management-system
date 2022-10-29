@@ -419,16 +419,17 @@ class EnrollmentController extends Controller
             )
         ) {
             // check if same course, batch exist for same student
-            $check = Enrollment::where('course_id', $request->course_id)
-                ->where('batch_id', $request->batch_id)
-                ->where('student_id', $student->id)
-                ->first();
-            if ($check) {
-                return apiResponse(
-                    '',
-                    'This Student Is Already Enrolled with same batch for this course, Please try with another batch'
-                );
-            }
+            // batch will come from lawsikho after 2/3 months. Don't Delete! 30.10.22
+            // $check = Enrollment::where('course_id', $request->course_id)
+            //     ->where('batch_id', $request->batch_id)
+            //     ->where('student_id', $student->id)
+            //     ->first();
+            // if ($check) {
+            //     return apiResponse(
+            //         '',
+            //         'This Student Is Already Enrolled with same batch for this course, Please try with another batch'
+            //     );
+            // }
 
             if (is_array($request->course_id)) {
                 // bootcamp course enrollment
