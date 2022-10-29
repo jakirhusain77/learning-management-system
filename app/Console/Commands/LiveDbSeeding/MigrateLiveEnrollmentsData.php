@@ -593,7 +593,7 @@ class MigrateLiveEnrollmentsData extends Command
 
             'feedback_file' => $result->feedback_file_name,
             'feedback_file_original_name' => $result->org_feedback_file_name,
-            'feedback_link' => $result->org_student_file,
+            'feedback_link' => $result->video_feedback_to_student,
             'evaluation_date' => $result->mail_notification,
             'is_email_sent' => $this->checkResultEmailStatus(
                 $result->is_email_sent
