@@ -9,6 +9,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Validator;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\Student\Entities\Student;
 use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 use Modules\StudentAssignment\Entities\StudentAssignment;
@@ -89,22 +90,27 @@ class StudentRepository extends BaseRepository implements
                 )
             )
             ->when(
-                !is_null(request('is_batch_associated')) && request('is_batch_associated') == 'Y',
+                !is_null(request('is_batch_associated')) &&
+                    request('is_batch_associated') == 'Y',
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
-                    function(Builder $builder){
+                    function (Builder $builder) {
                         $builder->whereNotNull('batch_id');
                     }
                 )
             )
             ->when(
-                !is_null(request('is_batch_associated')) && request('is_batch_associated') == 'N',
-                fn(Builder $builder) => $builder->whereHas(
-                    'enrollments',
-                    function(Builder $builder){
-                        $builder->whereNull('batch_id');
-                    }
-                )
+                !is_null(request('is_batch_associated')) &&
+                    request('is_batch_associated') == 'N',
+                fn(Builder $builder) => $builder
+                    ->whereHas('enrollments')
+                    ->whereNotIn(
+                        'students.id',
+                        Enrollment::query()
+                            ->select('student_id')
+                            ->distinct()
+                            ->whereNotNull('batch_id')
+                    )
             )
             ->when(!is_null(request('enrollment_form_filled')), function (
                 Builder $builder
@@ -418,7 +424,11 @@ class StudentRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where('reg_code', 'LIKE', request('search') . '%')
-                        ->orWhere('full_name', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'full_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
                         ->orWhere('email', 'LIKE', request('search') . '%')
                         ->orWhere('phone', 'LIKE', request('search') . '%');
                 })
@@ -648,7 +658,11 @@ class StudentRepository extends BaseRepository implements
                 request('search') && request('search') !== '',
                 fn(Builder $builder) => $builder
                     ->where('id', 'LIKE', request('search') . '%')
-                    ->orWhere('full_name', 'LIKE', '%' . request('search') . '%')
+                    ->orWhere(
+                        'full_name',
+                        'LIKE',
+                        '%' . request('search') . '%'
+                    )
                     ->orWhere('email', 'LIKE', request('search') . '%')
                     ->orWhere('reg_code', 'LIKE', request('search') . '%')
             )

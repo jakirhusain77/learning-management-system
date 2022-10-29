@@ -152,6 +152,6 @@ class StudentIndexResource extends JsonResource
             ]);
         });
 
-        return $tree->unique()->all();
+        return !is_null($list) ? $tree->unique()->all() : null;
     }
 }
