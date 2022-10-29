@@ -26,25 +26,25 @@ class StudentMyCoursesController extends Controller
                     ?->enrollments()
                     ->where('status', '!=', Enrollment::PENDING)
                     ->when(
-                        !is_null(request('forProject')) && request('forProject') == 'N',
-                        fn(Builder $builder) => $builder
-                            ->where(
-                                'batch_id',
-                                null
-                            )
-                            ->where(
-                                'package_id',
-                                '!=',
-                                null
-                            )
+                        !is_null(request('forProject')) &&
+                            request('forProject') == 'N',
+                        fn(Builder $builder) => $builder->whereNull(
+                            'package_id'
+                        )
                     )
                     ->when(
-                        !is_null(request('forProject')) && request('forProject') == 'Y',
+                        !is_null(request('forProject')) &&
+                            request('forProject') == 'Y',
                         fn(Builder $builder) => $builder->whereHas(
                             'course',
-                            function(Builder $query){
-                                $query->whereHas('projects', function(Builder $query){
-                                    $query->whereColumn('projects.course_id', 'enrollments.course_id');
+                            function (Builder $query) {
+                                $query->whereHas('projects', function (
+                                    Builder $query
+                                ) {
+                                    $query->whereColumn(
+                                        'projects.course_id',
+                                        'enrollments.course_id'
+                                    );
                                 });
                             }
                         )
