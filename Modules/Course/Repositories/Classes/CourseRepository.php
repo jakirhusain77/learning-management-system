@@ -194,26 +194,6 @@ class CourseRepository extends BaseRepository implements
             ::query()
             ->where('course_type', Course::BOOTCAMP_COURSE)
             ->when(
-                !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function (
-                    Builder $query
-                ) {
-                    $query
-                        ->where('id', 'LIKE', request('search') . '%')
-                        ->orWhere(
-                            'course_name',
-                            'LIKE',
-                            request('search') . '%'
-                        )
-                        ->orWhereRelation(
-                            'category',
-                            'category_name',
-                            'LIKE',
-                            request('search') . '%'
-                        );
-                })
-            )
-            ->when(
                 !is_null(request('status')),
                 fn(Builder $builder) => $builder->where(
                     'status',
@@ -226,6 +206,26 @@ class CourseRepository extends BaseRepository implements
                     'course_category_id',
                     request('course_category')
                 )
+            )
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function (
+                    Builder $query
+                ) {
+                    $query
+                        ->where('id', 'LIKE', request('search') . '%')
+                        ->orWhere(
+                            'course_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'category',
+                            'category_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
             )
             ->withCount(['enrollments', 'assignments'])
             ->with($relations)
