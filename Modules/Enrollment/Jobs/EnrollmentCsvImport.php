@@ -108,15 +108,26 @@ class EnrollmentCsvImport implements ShouldQueue
      */
     public function createCourseEnrollment($row, $student): void
     {
-        $enrollment = $this->enrollmentRepo->create([
-            'course_id' => $row['Course'],
-            'reference_package' => $row['Reference Package'] ?? null,
-            'type' => Enrollment::NORMAL_ENROLLMENT,
-            'student_id' => $student->id,
-            'status' => Enrollment::ACTIVE,
-            'is_certified' => Enrollment::NOT_CERTIFIED,
-            'created_by' => $this->user->id
-        ]);
+        if($row['Reference Package'] != ''){
+            $enrollment = $this->enrollmentRepo->create([
+                'course_id' => $row['Course'],
+                'reference_package' => $row['Reference Package'],
+                'type' => Enrollment::NORMAL_ENROLLMENT,
+                'student_id' => $student->id,
+                'status' => Enrollment::ACTIVE,
+                'is_certified' => Enrollment::NOT_CERTIFIED,
+                'created_by' => $this->user->id
+            ]);
+        } else{
+            $enrollment = $this->enrollmentRepo->create([
+                'course_id' => $row['Course'],
+                'type' => Enrollment::NORMAL_ENROLLMENT,
+                'student_id' => $student->id,
+                'status' => Enrollment::ACTIVE,
+                'is_certified' => Enrollment::NOT_CERTIFIED,
+                'created_by' => $this->user->id
+            ]);
+        }
 
         $this->enrollmentRepo->update($enrollment->id, [
             'batch_id' => $row['Batch'],
