@@ -1302,6 +1302,7 @@ trait StudentMyCoursesTrait
                             'plagiarism_result' => $pragPer,
                             'plagiarism_result_file' => $pragReference,
                             'submitted_date' => date('Y-m-d H:i:s', time()),
+                            'evaluation_due_date' => date('Y-m-d H:i:s', strtotime('+7 days')),
                             // 'submitted_file' => asset(
                             //     'storage/uploads/' . $fileName
                             // ),
@@ -1360,6 +1361,7 @@ trait StudentMyCoursesTrait
                         'student_id' => auth()->user()->id,
                         'assignment_id' => $studentAssignment->id,
                         'submitted_date' => date('Y-m-d H:i:s', time()),
+                        'evaluation_due_date' => date('Y-m-d H:i:s', strtotime('+7 days')),
                         // 'submitted_file' => $fileName,
                         'submitted_file' => Storage::disk('s3')->url(
                             "uploads/assignments/submitted/{$fileName}"

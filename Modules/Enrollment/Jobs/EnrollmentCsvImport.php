@@ -47,47 +47,6 @@ class EnrollmentCsvImport implements ShouldQueue
 
         $reader->setHeaderOffset(0);
 
-        Validator::make(
-            ['header' => $reader->getHeader()],
-            [
-                'header.*' => [
-                    'required',
-                    'in:Course,Full Name,Email,Phone,Batch,Reference Package'
-                ]
-            ]
-        )->validate();
-
-        Validator::make(
-            [
-                'email' => collect(
-                    $reader->fetchColumnByName('Email')
-                )->toArray(),
-                'full_name' => collect(
-                    $reader->fetchColumnByName('Full Name')
-                )->toArray(),
-                'phone' => collect(
-                    $reader->fetchColumnByName('Phone')
-                )->toArray(),
-                'batch' => collect(
-                    $reader->fetchColumnByName('Batch')
-                )->toArray(),
-                'course' => collect(
-                    $reader->fetchColumnByName('Course')
-                )->toArray(),
-                'reference_package' => collect(
-                    $reader->fetchColumnByName('Reference Package')
-                )->toArray()
-            ],
-            [
-                'email.*' => ['required', 'email'],
-                'full_name.*' => ['required', 'string', 'max:255'],
-                'phone.*' => ['required'],
-                'course.*' => ['required', 'exists:courses,id'],
-                'batch.*' => ['required', 'exists:course_batches,id'],
-                'reference_package.*' => ['nullable', 'exists:packages,id']
-            ]
-        )->validate();
-
         $creationCount = 0;
         foreach ($reader->getRecords() as $row) {
             // checking if the email exists in students table
@@ -149,15 +108,26 @@ class EnrollmentCsvImport implements ShouldQueue
      */
     public function createCourseEnrollment($row, $student): void
     {
-        $enrollment = $this->enrollmentRepo->create([
-            'course_id' => $row['Course'],
-            'reference_package' => $row['Reference Package'] ?? null,
-            'type' => Enrollment::NORMAL_ENROLLMENT,
-            'student_id' => $student->id,
-            'status' => Enrollment::ACTIVE,
-            'is_certified' => Enrollment::NOT_CERTIFIED,
-            'created_by' => $this->user->id
-        ]);
+        if($row['Reference Package'] != ''){
+            $enrollment = $this->enrollmentRepo->create([
+                'course_id' => $row['Course'],
+                'reference_package' => $row['Reference Package'],
+                'type' => Enrollment::NORMAL_ENROLLMENT,
+                'student_id' => $student->id,
+                'status' => Enrollment::ACTIVE,
+                'is_certified' => Enrollment::NOT_CERTIFIED,
+                'created_by' => $this->user->id
+            ]);
+        } else{
+            $enrollment = $this->enrollmentRepo->create([
+                'course_id' => $row['Course'],
+                'type' => Enrollment::NORMAL_ENROLLMENT,
+                'student_id' => $student->id,
+                'status' => Enrollment::ACTIVE,
+                'is_certified' => Enrollment::NOT_CERTIFIED,
+                'created_by' => $this->user->id
+            ]);
+        }
 
         $this->enrollmentRepo->update($enrollment->id, [
             'batch_id' => $row['Batch'],

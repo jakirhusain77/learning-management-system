@@ -288,6 +288,12 @@ class ResultRepository extends BaseRepository implements
                             'LIKE',
                             request('search') . '%'
                         )
+                        ->orWhereRelation(
+                            'student_assignment',
+                            'id',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
                         ->orWhereHas(
                             'student_assignment',
                             fn(Builder $builder) => $builder->whereHas(

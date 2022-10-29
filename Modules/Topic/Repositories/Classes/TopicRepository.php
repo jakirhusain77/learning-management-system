@@ -133,7 +133,7 @@ class TopicRepository extends BaseRepository implements TopicRepositoryInterface
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder
                     ->where('id', 'LIKE', request('search') . '%')
-                    ->orWhere('title', 'LIKE', request('search') . '%')
+                    ->orWhere('title', 'LIKE', '%' . request('search') . '%')
             )
             ->count();
     }
