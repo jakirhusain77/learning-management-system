@@ -132,6 +132,10 @@ class StudentAssignmentRepository extends BaseRepository implements
                 request('search') && request('search') !== '',
                 fn(Builder $builder) => $builder->where(
                     fn(Builder $query) => $query
+                        ->where(
+                            'id',
+                            request('search')
+                        )
                         ->orWhereRelation(
                             'enrollment',
                             'enrollment_code',
