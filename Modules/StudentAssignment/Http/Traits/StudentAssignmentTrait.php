@@ -412,6 +412,7 @@ trait StudentAssignmentTrait
                             'plagiarism_result' => $pragPer,
                             'plagiarism_result_file' => $pragReference,
                             'submitted_date' => date('Y-m-d H:i:s', time()),
+                            'evaluation_due_date' => date('Y-m-d H:i:s', strtotime('+7 days')),
                             'submitted_file' => $fileS3Path,
                             'unicheck_details' => $unicheck_details,
                             'unicheck_file_details' => $unicheck_file_details,
@@ -472,6 +473,7 @@ trait StudentAssignmentTrait
                             $studentAssignment->enrollment->student_id,
                         'assignment_id' => $studentAssignment->id,
                         'submitted_date' => date('Y-m-d H:i:s', time()),
+                        'evaluation_due_date' => date('Y-m-d H:i:s', strtotime('+7 days')),
                         'submitted_file' => Storage::disk('s3')->url(
                             "uploads/assignments/submitted/{$fileName}"
                         ),
