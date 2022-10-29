@@ -443,6 +443,52 @@ trait EnrollmentTrait
         EnrollmentCsvImportRequest $request
     ): JsonResponse {
         $file = $request->file('file');
+
+        $reader = Reader::createFromString($file->getContent());
+
+        $reader->setHeaderOffset(0);
+
+        Validator::make(
+            ['header' => $reader->getHeader()],
+            [
+                'header.*' => [
+                    'required',
+                    'in:Course,Full Name,Email,Phone,Batch,Reference Package'
+                ]
+            ]
+        )->validate();
+
+        Validator::make(
+            [
+                'email' => collect(
+                    $reader->fetchColumnByName('Email')
+                )->toArray(),
+                'full_name' => collect(
+                    $reader->fetchColumnByName('Full Name')
+                )->toArray(),
+                'phone' => collect(
+                    $reader->fetchColumnByName('Phone')
+                )->toArray(),
+                'batch' => collect(
+                    $reader->fetchColumnByName('Batch')
+                )->toArray(),
+                'course' => collect(
+                    $reader->fetchColumnByName('Course')
+                )->toArray(),
+                'reference_package' => collect(
+                    $reader->fetchColumnByName('Reference Package')
+                )->toArray()
+            ],
+            [
+                'email.*' => ['required', 'email'],
+                'full_name.*' => ['required', 'string', 'max:255'],
+                'phone.*' => ['required'],
+                'course.*' => ['required', 'exists:courses,id'],
+                'batch.*' => ['required', 'exists:course_batches,id'],
+                'reference_package.*' => ['nullable', 'exists:packages,id']
+            ]
+        )->validate();
+        
         $user = auth()->user();
         $fileName =
             $user?->first_name .

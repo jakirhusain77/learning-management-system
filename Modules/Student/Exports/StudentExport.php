@@ -67,11 +67,14 @@ class StudentExport implements
                 !is_null(request('batch_id')),
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
-                    function ($query) {
-                        $query->whereHas('batch', function ($query) {
-                            $query->whereIn('id', request('batch_id'));
-                        });
+                    function(Builder $builder) {
+                        $builder->whereIn('batch_id', request('batch_id'));
                     }
+                    // function ($query) {
+                    //     $query->whereHas('batch', function ($query) {
+                    //         $query->whereIn('id', request('batch_id'));
+                    //     });
+                    // }
                 )
             )
             ->when(!is_null(request('enrollment_form_filled')), function (
