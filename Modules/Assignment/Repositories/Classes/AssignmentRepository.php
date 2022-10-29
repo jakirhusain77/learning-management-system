@@ -31,9 +31,8 @@ class AssignmentRepository extends BaseRepository implements
      */
     public function allWithSearch(
         array $columns = ['*'],
-        int   $count = 15
-    ): CursorPaginator
-    {
+        int $count = 15
+    ): CursorPaginator {
         return $this->searchQuery()->cursorPaginate($count, $columns);
     }
 
@@ -54,8 +53,7 @@ class AssignmentRepository extends BaseRepository implements
     public function allWithSearchWithOutPaginationCount(
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return count($this->searchQuery()->get($columns));
     }
 
@@ -66,14 +64,15 @@ class AssignmentRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchCountWithNextPageCursor(
-        int   $id,
+        int $id,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
-        return count($this->searchQuery()
-            ->where('id', '>=', $id)
-            ->get($columns));
+    ): int {
+        return count(
+            $this->searchQuery()
+                ->where('id', '>=', $id)
+                ->get($columns)
+        );
     }
 
     /**
@@ -83,14 +82,15 @@ class AssignmentRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchCountWithPreviousPageCursor(
-        int   $id,
+        int $id,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
-        return count($this->searchQuery()
-            ->where('id', '<=', $id)
-            ->get($columns));
+    ): int {
+        return count(
+            $this->searchQuery()
+                ->where('id', '<=', $id)
+                ->get($columns)
+        );
     }
 
     private function searchQuery()
@@ -100,16 +100,17 @@ class AssignmentRepository extends BaseRepository implements
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
-                    $query->whereRelation(
-                        'topic',
-                        'title',
-                        'LIKE',
-                        request('search') . '%'
-                    )
+                    $query
+                        ->whereRelation(
+                            'topic',
+                            'title',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
                         ->orWhere(
                             'assignment_code',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         );
                 })
             )
@@ -136,9 +137,10 @@ class AssignmentRepository extends BaseRepository implements
      */
     public function total_assignment(array $relations = []): mixed
     {
-        return $this->searchQuery($relations)
-            ->get(['id', 'course_id', 'topic_id']);
+        return $this->searchQuery($relations)->get([
+            'id',
+            'course_id',
+            'topic_id'
+        ]);
     }
-
-
 }
