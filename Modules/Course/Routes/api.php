@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
 use Modules\Course\Http\Controllers\BootcampCourseController;
 use Modules\Course\Http\Controllers\CourseController;
 

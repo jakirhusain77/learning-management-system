@@ -32,9 +32,8 @@ class CourseCategoryRepository extends BaseRepository implements
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int   $count = 15
-    ): CursorPaginator
-    {
+        int $count = 15
+    ): CursorPaginator {
         return $this->searchQuery($relations)->cursorPaginate($count, $columns);
     }
 
@@ -43,21 +42,21 @@ class CourseCategoryRepository extends BaseRepository implements
         return $this->model
             ::query()
             ->when(
-                !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
-                    $query->where(
-                        'category_name',
-                        'like',
-                        request('search') . '%'
-                    );
-                })
-            )
-            ->when(
                 !is_null(request('status')),
                 fn(Builder $builder) => $builder->where(
                     'status',
                     request('status')
                 )
+            )
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query->where(
+                        'category_name',
+                        'like',
+                        '%' . request('search') . '%'
+                    );
+                })
             )
             ->with($relations)
             ->latest('id');
@@ -71,8 +70,7 @@ class CourseCategoryRepository extends BaseRepository implements
     public function allWithSearchWithOutPaginationCount(
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQuery($relations)->count($columns);
     }
 
@@ -83,11 +81,10 @@ class CourseCategoryRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchCountWithNextPageCursor(
-        int   $id,
+        int $id,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQuery($relations)
             ->where('id', '>=', $id)
             ->count($columns);
@@ -100,11 +97,10 @@ class CourseCategoryRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchCountWithPreviousPageCursor(
-        int   $id,
+        int $id,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQuery($relations)
             ->where('id', '<=', $id)
             ->count($columns);
@@ -116,8 +112,7 @@ class CourseCategoryRepository extends BaseRepository implements
      */
     public function searchCourseCategories(
         array $columns = ['id', 'category_name']
-    ): Collection
-    {
+    ): Collection {
         $offset = request('offset') ?? 0;
         $limit = request('limit') ?? 10;
         return $this->model
@@ -168,8 +163,7 @@ class CourseCategoryRepository extends BaseRepository implements
      */
     public function searchCourseCategoriesWithArray(
         array $columns = ['id', 'category_name']
-    ): Collection
-    {
+    ): Collection {
         return $this->model
             ::query()
             ->when(

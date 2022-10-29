@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
 use Modules\Assignment\Http\Controllers\AssignmentController;
 use Modules\Assignment\Http\Controllers\BootcampAssignmentController;
 
