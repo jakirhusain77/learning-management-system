@@ -95,7 +95,7 @@ class PackageRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where('id', '=', request('search'))
-                        ->orWhere('name', 'LIKE', request('search') . '%');
+                        ->orWhere('name', 'LIKE', '%' . request('search') . '%');
                 })
             )
             ->with($relations)
@@ -118,7 +118,7 @@ class PackageRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where('id', 'LIKE', request('search') . '%')
-                        ->orWhere('name', 'LIKE', request('search') . '%');
+                        ->orWhere('name', 'LIKE', '%' . request('search') . '%');
                 })
             )
             ->offset($offset)
@@ -139,7 +139,7 @@ class PackageRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where('id', 'LIKE', request('search') . '%')
-                        ->orWhere('name', 'LIKE', request('search') . '%');
+                        ->orWhere('name', 'LIKE', '%' . request('search') . '%');
                 })
             )
             ->count();
@@ -178,7 +178,7 @@ class PackageRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where('id', 'LIKE', request('search') . '%')
-                        ->orWhere('name', 'LIKE', request('search') . '%');
+                        ->orWhere('name', 'LIKE', '%' . request('search') . '%');
                 })
             )
             ->whereHas('courses')
