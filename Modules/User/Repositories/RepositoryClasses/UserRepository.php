@@ -7,6 +7,7 @@ use App\Repositories\RepositoryClasses\BaseRepository;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
+use Modules\Role\Entities\Role;
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 
 class UserRepository extends BaseRepository implements UserRepositoryInterface
@@ -375,6 +376,24 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             ->with(['roles'])
             ->with($relations)
             ->latest('id');
+    }
+
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchRoles(array $columns = ['id', 'name']): Collection
+    {
+        return Role
+            ::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->whereIn(
+                    'id',
+                    request('search')
+                )
+            )
+            ->get($columns);
     }
 
     /**
