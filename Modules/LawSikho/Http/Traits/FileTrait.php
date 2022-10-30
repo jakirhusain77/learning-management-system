@@ -84,26 +84,29 @@ trait FileTrait
 
     public function store_cv(StoreCVRequest $request)
     {
-        if($_FILES['cv']['name'] != ''){
-            $file = $request->file('cv');
-            $fileName = rand(10000, 50000) . '_' . time() . '.' . $file->extension();
-            $type = $file->getClientMimeType();
-            $size = $file->getSize();
-
-            $file->storeAs('uploads/students/cv/', $fileName, 's3');
-
-            $data['client_name'] = $file->getClientOriginalName();
-            $data['file_ext'] = $file->getClientOriginalExtension();
-            $data['file_name'] = $fileName;
-            $data['file_path'] = Storage::disk('s3')->url("uploads/students/cv/{$fileName}");
-            $data['file_size'] = $file->getSize();
-            $data['file_type'] = $file->getClientMimeType();
-            $data['full_path'] = Storage::disk('s3')->url("uploads/students/cv/{$fileName}");
-            $data['orig_name'] = $file->getClientOriginalName();
-
-            $data['raw_name'] = $fileName;
+        $data = null;
+        if($request->file('cv')){
+            if($_FILES['cv']['name'] != ''){
+                $file = $request->file('cv');
+                $fileName = rand(10000, 50000) . '_' . time() . '.' . $file->extension();
+                $type = $file->getClientMimeType();
+                $size = $file->getSize();
+    
+                $file->storeAs('uploads/students/cv/', $fileName, 's3');
+    
+                $data['client_name'] = $file->getClientOriginalName();
+                $data['file_ext'] = $file->getClientOriginalExtension();
+                $data['file_name'] = $fileName;
+                $data['file_path'] = Storage::disk('s3')->url("uploads/students/cv/{$fileName}");
+                $data['file_size'] = $file->getSize();
+                $data['file_type'] = $file->getClientMimeType();
+                $data['full_path'] = Storage::disk('s3')->url("uploads/students/cv/{$fileName}");
+                $data['orig_name'] = $file->getClientOriginalName();
+    
+                $data['raw_name'] = $fileName;
+            }
         }
-        Log::info('from sultanul: ' . $data['full_path']);
+        // Log::info('from sultanul: ' . $data['full_path']);
         return $data;
     }
 }
