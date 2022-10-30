@@ -41,7 +41,7 @@ class BootcampEnrollmentsResource extends JsonResource
                     : 'N'),
                 'completeAt' => $this->completed_at,
                 'certificateFile' => $this->certificate_file,
-                'requestForCertificate' => ($this->request_for_certificate = 1
+                'requestForCertificate' => ($this->request_for_certificate == 1
                     ? 'Y'
                     : 'N'),
                 'mcqValid' => $this->mcqValid($this->passing_criteria) ?? 'N'
