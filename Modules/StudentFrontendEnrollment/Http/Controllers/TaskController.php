@@ -163,6 +163,27 @@ class TaskController extends Controller
     }
 
     /**
+     * @param $fileId
+     * @return JsonResponse
+     */
+    public function download_attachment($fileId): JsonResponse
+    {
+        try {
+            $response = $this->downloadTaskFile($fileId);
+        } catch (RequestException $e) {
+            return apiResponse(
+                '',
+                'kanboard downloadTaskFile api is giving error',
+                500
+            );
+        }
+        return apiResponse(
+            ['file' => $response->json('result')],
+            'Task file downloaded successfully'
+        );
+    }
+
+    /**
      * @param $taskId
      * @return mixed
      * @throws RequestException
