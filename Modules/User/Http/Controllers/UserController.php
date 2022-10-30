@@ -68,6 +68,14 @@ class UserController extends Controller
     }
 
     /**
+     * @return JsonResponse
+     */
+    public function search_roles(): JsonResponse
+    {
+        return apiResponse($this->userRepository->searchRoles());
+    }
+
+    /**
      * StoreAndUpdate a newly created resource in storage.
      *
      * @param Store $request

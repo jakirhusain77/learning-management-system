@@ -344,6 +344,29 @@ trait kanboardTrait
     }
 
     /**
+     * Project Columns Methods
+     */
+    /**
+     * @param $projectId
+     * @return PromiseInterface|Response
+     * @throws RequestException
+     */
+    public function getColumn($columnId): PromiseInterface|Response
+    {
+        $reqData = [
+            'jsonrpc' => '2.0',
+            'method' => 'getColumn',
+            'id' => time(),
+            'params' => [$columnId]
+        ];
+        $response = $this->post($reqData);
+        if ($response->failed()) {
+            $response->throw()->json();
+        }
+        return $response;
+    }
+
+    /**
      * @param $name
      * @param $projectId
      * @return PromiseInterface|Response
