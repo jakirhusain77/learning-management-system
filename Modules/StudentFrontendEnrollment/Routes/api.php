@@ -265,6 +265,10 @@ Route::middleware(['auth:student', 'json.response'])
             TaskController::class,
             'show_task'
         ])->name('student.projects.tasks.show');
+        Route::get('/task/{fileId}/download_attachment', [
+            TaskController::class,
+            'download_attachment'
+        ])->name('student.projects.tasks.download_attachment');
         Route::post('/task/{taskId}/comment', [
             TaskController::class,
             'add_task_comment_student'
