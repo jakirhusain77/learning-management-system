@@ -9,7 +9,7 @@ class StoreCVRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'cv' => ['required', 'mimes:doc,docx,pdf', 'max:10240']
+            'cv' => ['mimes:doc,docx,pdf', 'max:10240']
         ];
     }
 
