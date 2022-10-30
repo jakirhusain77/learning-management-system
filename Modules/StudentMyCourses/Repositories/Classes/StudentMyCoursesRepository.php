@@ -381,7 +381,39 @@ class StudentMyCoursesRepository extends BaseRepository implements
         $count = 15
     ): mixed
     {
+        $validated = Validator::make(
+            request()?->all(),
+            [
+                'status' => ['nullable', 'array'],
+                'status.*' => ['required_with:status', 'in:submitted,pending,backlog,result,feature assignment', 'string']
+            ]
+        )->validate();
+        $status = request('status');
         return $this->studentAssignmentModel::query()
+            ->when(
+                !is_null($status),
+                fn(Builder $builder) => $builder->where(
+                    fn(Builder $builder) => $builder->when(in_array('submitted', $status, true),
+                        function (Builder $builder) {
+                            $builder->orWhere('status', StudentAssignment::STATUS_SUBMITTED);
+
+                        }
+                    )->when(in_array('pending', $status, true),
+                        function (Builder $builder) {
+                            $builder->orWhere('status', StudentAssignment::STATUS_ACTIVE);
+                        }
+                    )->when(in_array('result', $status, true),
+                        function (Builder $builder) {
+                            $builder->orWhere('status', StudentAssignment::STATUS_EVALUATED);
+                        }
+                    )->when(in_array('backlog', $status, true),
+                        function (Builder $builder) {
+                            $builder->orWhere('status', StudentAssignment::STATUS_ACTIVE)
+                                ->where('submission_last_date', '>', now());
+                        }
+                    )
+                )
+            )
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(

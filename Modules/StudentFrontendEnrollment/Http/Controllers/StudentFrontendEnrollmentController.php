@@ -433,19 +433,63 @@ class StudentFrontendEnrollmentController extends Controller
                 422
             );
         }
+        // CHECK IF BOOTCAMP ENROLLMENT
+        $bootcamp_enrollment = Enrollment::where('id', $enrollment->id)->first();
+        $writing_course_enrollment = null;
+        if($bootcamp_enrollment->bootcamp_id != null){
+            $bootcamp_id = $bootcamp_enrollment->bootcamp_id;
+            $writing_course_enrollment = Enrollment::query()
+                                        ->when(
+                                            $bootcamp_id,
+                                            fn(Builder $builder) => $builder->whereRelation(
+                                                'course',
+                                                fn(Builder $builder) => $builder->whereRelation(
+                                                    'category',
+                                                    'course_category_id',
+                                                    8
+                                                )
+                                            )
+                                        )
+                                        ->where('student_id', $enrollment->student_id)
+                                        ->where('bootcamp_id', $enrollment->bootcamp_id)
+                                        ->first();
+        }
+
         $pass_criteria = json_decode($enrollment->passing_criteria);
         if (isset($pass_criteria)) {
-            $min_subjective_percen = $pass_criteria[0]->subjectivePassPercent;
-            $min_written_percen = $pass_criteria[0]->wittenPassPercent;
-            $totalExercise = $pass_criteria[0]->totalExercise;
-            $totalWrittenAssignment = $pass_criteria[0]->totalWrittenAssignment;
-            $minSubjectiveAssignment = $pass_criteria[0]->minSubjectiveAssignment;
+            if($writing_course_enrollment != null){
+                $writing_pass_criteria = json_decode($writing_course_enrollment->passing_criteria);
+                if(isset($writing_pass_criteria)){
+                    $min_subjective_percen = $pass_criteria[0]->subjectivePassPercent;
+                    $min_written_percen = $writing_pass_criteria[0]->wittenPassPercent;
+                    $totalExercise = $pass_criteria[0]->totalExercise;
+                    $totalWrittenAssignment = $writing_pass_criteria[0]->totalWrittenAssignment;
+                    $minSubjectiveAssignment = $pass_criteria[0]->minSubjectiveAssignment;
+                }
+            } else{
+                $min_subjective_percen = $pass_criteria[0]->subjectivePassPercent;
+                $min_written_percen = $pass_criteria[0]->wittenPassPercent;
+                $totalExercise = $pass_criteria[0]->totalExercise;
+                $totalWrittenAssignment = $pass_criteria[0]->totalWrittenAssignment;
+                $minSubjectiveAssignment = $pass_criteria[0]->minSubjectiveAssignment;
+            }
         } else {
             $min_subjective_percen = null;
             $min_written_percen = null;
             $totalExercise = null;
             $totalWrittenAssignment = null;
             $minSubjectiveAssignment = null;
+        }
+        if($writing_course_enrollment != null){
+            $pendingWrittenExercise = $this->pendingAssignments(
+                $writing_course_enrollment->id,
+                'written'
+            );
+        } else{
+            $pendingWrittenExercise = $this->pendingAssignments(
+                $enrollment->id,
+                'written'
+            );
         }
         $result = [
             // 'pendingSubjectiveExersise' =>
@@ -470,10 +514,7 @@ class StudentFrontendEnrollmentController extends Controller
                 $enrollment->id,
                 'subjective'
             ),
-            'pendingWrittenExersise' => $this->pendingAssignments(
-                $enrollment->id,
-                'written'
-            ),
+            'pendingWrittenExersise' => $pendingWrittenExercise,
             // 'SubjectiveExersiseToPass' => $min_subjective_percen,
             // 'WrittenExersiseToPass' => $min_written_percen
             'SubjectiveExersiseToPass' => $this->completeAssignmentMarks(
@@ -503,7 +544,7 @@ class StudentFrontendEnrollmentController extends Controller
         $var
     ){
         if($var == 'subjective'){
-            if($minSubjectiveAssignment){
+            if($minSubjectiveAssignment >=0){
                 return $minSubjectiveAssignment;
             }
             return $totalExercise;
