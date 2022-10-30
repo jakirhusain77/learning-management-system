@@ -400,13 +400,24 @@ class StudentForumController extends Controller
             'status' => 'success',
             'data' => $data
                 ->map(function ($item) {
+                    $student = auth('student')->user();
+                    $catName = $this->getCategory(
+                        $item['categoryID'],
+                        $student?->forum_access_token
+                    );
+                    if($catName){
+                        $category_name = $catName['name'];
+                    } else{
+                        $category_name = null;
+                    }
                     return [
                         'discussionID' => $item['discussionID'],
                         'type' => $item['type'],
                         'name' => $item['name'],
                         'body' => $item['excerpt'],
                         'categoryID' => $item['categoryID'],
-                        'catName' => $item['category']['name'] ?? null,
+                        // 'catName' => $item['category']['name'] ?? null,
+                        'catName' => $category_name ?? null,
                         'bookmarked' => $item['bookmarked'],
                         'countComments' => $item['countComments'],
                         'dateInserted' => $item['dateInserted'],
