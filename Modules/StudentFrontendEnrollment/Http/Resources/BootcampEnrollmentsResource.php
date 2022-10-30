@@ -36,7 +36,7 @@ class BootcampEnrollmentsResource extends JsonResource
             ],
             'courseCompletion' => [
                 'progressPercentage' => $this->current_percent,
-                'complete' => ($this->completed = Enrollment::COMPLETED
+                'complete' => ($this->completed == Enrollment::COMPLETED
                     ? 'Y'
                     : 'N'),
                 'completeAt' => $this->completed_at,
