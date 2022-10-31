@@ -305,7 +305,7 @@ class ClassController extends Controller
                         ->select('student_id')
                         ->where('package_id', $request->package_id)
                         ->get();
-                    foreach ($students->toArray() as $student) {
+                    foreach ($students->unique()->values()->toArray() as $student) {
                         $participants = new ClassParticipants();
                         $participants->student_id = $student['student_id'];
                         $participants->class_id = $class->id;
