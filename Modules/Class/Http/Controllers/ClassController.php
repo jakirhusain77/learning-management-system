@@ -214,7 +214,7 @@ class ClassController extends Controller
                     $occurrence->save();
 
                     $class_csat_occurrence = ClassOccurranceDate::find($occurrence->id);
-                    $class_csat_occurrence->csat_link = "https://assignment-portal-student-staging.lawsikho.in/class-csat/" . base64_encode($occurrence->id);
+                    $class_csat_occurrence->csat_link = env('APP_URL') . "/class-csat/" . base64_encode($occurrence->id);
                     $class_csat_occurrence->save();
 
                     if ($request->data) {
@@ -275,7 +275,7 @@ class ClassController extends Controller
                 $occurrence->save();
 
                 $class_csat_occurrence = ClassOccurranceDate::find($occurrence->id);
-                $class_csat_occurrence->csat_link = "https://assignment-portal-student-staging.lawsikho.in/class-csat/" . base64_encode($occurrence->id);
+                $class_csat_occurrence->csat_link = env('APP_URL') . "/class-csat/" . base64_encode($occurrence->id);
                 $class_csat_occurrence->save();
 
                 if ($request->data) {
@@ -597,7 +597,7 @@ class ClassController extends Controller
                     $occurrence->save();
 
                     $class_csat_occurrence = ClassOccurranceDate::find($occurrence->id);
-                    $class_csat_occurrence->csat_link = "https://assignment-portal-student-staging.lawsikho.in/class-csat/" . base64_encode($occurrence->id);
+                    $class_csat_occurrence->csat_link = env('APP_URL') . "/class-csat/" . base64_encode($occurrence->id);
                     $class_csat_occurrence->save();
 
                     if (!empty($courses->toArray())) {
@@ -661,7 +661,7 @@ class ClassController extends Controller
                 $occurrence->save();
 
                 $class_csat_occurrence = ClassOccurranceDate::find($occurrence->id);
-                $class_csat_occurrence->csat_link = "https://assignment-portal-student-staging.lawsikho.in/class-csat/" . base64_encode($occurrence->id);
+                $class_csat_occurrence->csat_link = env('APP_URL') . "/class-csat/" . base64_encode($occurrence->id);
                 $class_csat_occurrence->save();
 
                 if (!empty($courses->toArray())) {
