@@ -365,7 +365,12 @@ class StudentTasksController extends Controller
         $project_id = $task['project_id'];
 
         $studentFileName =
-            Str::random(8) . '_' . uniqid('task_file', false) . time();
+            Str::random(8) .
+            '_' .
+            uniqid('task_file', false) .
+            time() .
+            '.' .
+            $request->file('attachment')?->getClientOriginalExtension();
 
         $createFileResponse = $this->createTaskFile(
             $project_id,

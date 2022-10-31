@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
 use Modules\ProjectManagement\Http\Controllers\ProjectColumnsController;
 use Modules\ProjectManagement\Http\Controllers\ProjectManagementController;
 use Modules\ProjectManagement\Http\Controllers\ProjectTaskController;
@@ -40,7 +41,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'storeTaskFile'
         ])->name('projects.tasks.files.store');
 
-        Route::post('/projects/tasks/files/{fileId}', [
+        Route::get('/projects/tasks/files/{fileId}', [
             ProjectTaskController::class,
             'downloadTaskFiles'
         ])->name('projects.tasks.files.download');

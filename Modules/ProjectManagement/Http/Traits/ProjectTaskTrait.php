@@ -4,8 +4,10 @@ namespace Modules\ProjectManagement\Http\Traits;
 
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Facades\File;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\ProjectManagement\Entities\Project;
+use Modules\ProjectManagement\Entities\ProjectTaskStudentFiles;
 use Modules\ProjectManagement\Http\Requests\Tasks\StoreCourseCompletionTaskRequest;
 use Modules\ProjectManagement\Http\Requests\Tasks\StoreTaskCommentRequest;
 use Modules\ProjectManagement\Http\Requests\Tasks\StoreTaskCommentStudentRequest;
@@ -15,6 +17,7 @@ use Modules\ProjectManagement\Http\Requests\Tasks\UpdateTaskColumnFrontendReques
 use Modules\ProjectManagement\Jobs\StudentTaskCreationJob;
 use Modules\ProjectManagement\Jobs\Tasks\SendEmailsToMentorsOnTaskCommentAdded;
 use Modules\ProjectManagement\Jobs\Tasks\SendEmailsToStudentsOnTaskCommentAdded;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 trait ProjectTaskTrait
 {
@@ -29,9 +32,10 @@ trait ProjectTaskTrait
      */
     public function changeTaskColumn(
         UpdateTaskColumnRequest $request,
-        Project $project,
-        $taskId
-    ): JsonResponse {
+        Project                 $project,
+                                $taskId
+    ): JsonResponse
+    {
         $this->moveTaskPosition(
             $taskId,
             $project->kan_project_id,
@@ -49,9 +53,10 @@ trait ProjectTaskTrait
      */
     public function changeTaskColumnFromFrontend(
         UpdateTaskColumnFrontendRequest $request,
-        Project $project,
-        $taskId
-    ): JsonResponse {
+        Project                         $project,
+                                        $taskId
+    ): JsonResponse
+    {
         $this->moveTaskPosition(
             $taskId,
             $project->kan_project_id,
@@ -87,9 +92,10 @@ trait ProjectTaskTrait
      */
     public function storeComment(
         StoreTaskCommentRequest $request,
-        Project $project,
-        $taskId
-    ): JsonResponse {
+        Project                 $project,
+                                $taskId
+    ): JsonResponse
+    {
         try {
             $task = $this->getTask($taskId)->json('result');
         } catch (RequestException $e) {
@@ -124,9 +130,10 @@ trait ProjectTaskTrait
      */
     public function storeCommentStudent(
         StoreTaskCommentStudentRequest $request,
-        Project $project,
-        $taskId
-    ): JsonResponse {
+        Project                        $project,
+                                       $taskId
+    ): JsonResponse
+    {
         try {
             $task = $this->getTask($taskId)->json('result');
         } catch (RequestException $e) {
@@ -160,8 +167,9 @@ trait ProjectTaskTrait
      */
     private function sendEmailsToMentorsAndStudentsOnTaskCommentAddition(
         Project $project,
-        $task
-    ): void {
+                $task
+    ): void
+    {
         SendEmailsToMentorsOnTaskCommentAdded::dispatchIf(
             $project->mentors()->count() > 0,
             $project,
@@ -179,9 +187,10 @@ trait ProjectTaskTrait
      */
     public function storeTaskFile(
         StoreTaskFileRequest $request,
-        Project $project,
-        $taskId
-    ): JsonResponse {
+        Project              $project,
+                             $taskId
+    ): JsonResponse
+    {
         try {
             $response = $this->createTaskFile(
                 $project->kan_project_id,
@@ -200,7 +209,7 @@ trait ProjectTaskTrait
         $this->projectTaskStudentFilesRepo->create([
             'student_id' => auth()->user()->id,
             'file_id' => $response->json('result'),
-            'file_name' => $request->file('file')?->getClientOriginalName()
+            'file_name' => time() . '_' . uniqid('task_file', false) . '.' . $request->file('file')?->getClientOriginalExtension()
         ]);
 
         return apiResponse('', 'Task file added successfully');
@@ -208,9 +217,9 @@ trait ProjectTaskTrait
 
     /**
      * @param $fileId
-     * @return JsonResponse
+     * @return JsonResponse|BinaryFileResponse
      */
-    public function downloadTaskFiles($fileId): JsonResponse
+    public function downloadTaskFiles($fileId): BinaryFileResponse|JsonResponse
     {
         try {
             $response = $this->downloadTaskFile($fileId);
@@ -221,10 +230,25 @@ trait ProjectTaskTrait
                 500
             );
         }
-        return apiResponse(
-            ['file' => $response->json('result')],
-            'Task file downloaded successfully'
+
+        $fileName = ProjectTaskStudentFiles::query()
+            ->where('file_id', $fileId)
+            ->first();
+
+        if (!File::exists(storage_path() . '/tmp')) {
+            File::makeDirectory(storage_path() . '/tmp', force: true);
+        }
+
+        $localFileName = storage_path("tmp/{$fileName}");
+
+        file_put_contents(
+            $localFileName,
+            base64_decode($response->json('result'))
         );
+        return response()
+            ->download($localFileName)
+            ->deleteFileAfterSend(true);
+
     }
 
     /**
@@ -253,8 +277,9 @@ trait ProjectTaskTrait
      */
     public function storeCourseCompletionTask(
         StoreCourseCompletionTaskRequest $request,
-        Enrollment $enrollment
-    ): JsonResponse {
+        Enrollment                       $enrollment
+    ): JsonResponse
+    {
         $project = $this->projectRepository->projectWithSpecificCourseAndBatch(
             $enrollment->course_id,
             $enrollment->batch_id

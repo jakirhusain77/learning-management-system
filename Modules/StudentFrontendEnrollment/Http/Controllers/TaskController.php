@@ -7,6 +7,7 @@ use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Http;
 use Modules\Course\Entities\Course;
 use Modules\ProjectManagement\Entities\Project;
@@ -16,6 +17,7 @@ use Modules\ProjectManagement\Http\Requests\Tasks\UpdateProjectTaskRequest;
 use Modules\ProjectManagement\Http\Requests\Tasks\UpdateTaskColumnFrontendRequest;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\ProjectManagement\Http\Traits\ProjectTaskTrait;
+use Symfony\Component\HttpFoundation\BinaryFileResponse;
 
 class TaskController extends Controller
 {
@@ -164,9 +166,9 @@ class TaskController extends Controller
 
     /**
      * @param $fileId
-     * @return JsonResponse
+     * @return JsonResponse|BinaryFileResponse
      */
-    public function download_attachment($fileId): JsonResponse
+    public function download_attachment($fileId)
     {
         try {
             $response = $this->downloadTaskFile($fileId);
@@ -177,10 +179,24 @@ class TaskController extends Controller
                 500
             );
         }
-        return apiResponse(
-            ['file' => $response->json('result')],
-            'Task file downloaded successfully'
+
+        $fileName = ProjectTaskStudentFiles::query()
+            ->where('file_id', $fileId)
+            ->first();
+
+        if (!File::exists(storage_path() . '/tmp')) {
+            File::makeDirectory(storage_path() . '/tmp', force: true);
+        }
+
+        $localFileName = storage_path("tmp/{$fileName}");
+
+        file_put_contents(
+            $localFileName,
+            base64_decode($response->json('result'))
         );
+        return response()
+            ->download($localFileName)
+            ->deleteFileAfterSend(true);
     }
 
     /**
