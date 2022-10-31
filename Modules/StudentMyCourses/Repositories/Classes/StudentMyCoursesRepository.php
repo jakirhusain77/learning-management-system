@@ -274,7 +274,7 @@ class StudentMyCoursesRepository extends BaseRepository implements
                     )->when(in_array('backlog', $status, true),
                         function (Builder $builder) {
                             $builder->orWhere('status', StudentAssignment::STATUS_ACTIVE)
-                                ->where('submission_last_date', '>', now());
+                                ->where('submission_last_date', '<', now());
                         }
                     )
                 )
@@ -409,7 +409,7 @@ class StudentMyCoursesRepository extends BaseRepository implements
                     )->when(in_array('backlog', $status, true),
                         function (Builder $builder) {
                             $builder->orWhere('status', StudentAssignment::STATUS_ACTIVE)
-                                ->where('submission_last_date', '>', now());
+                                ->where('submission_last_date', '<', now());
                         }
                     )
                 )
