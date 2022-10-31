@@ -77,7 +77,10 @@ class CourseCompletionMasterResource extends JsonResource
             // 'total_pass_percent' =>
             //     $this->totalPassPercent($this->passing_criteria) ?? 0,
             'class_details' => app(CourseCompletionMasterController::class)->getClassDetailsForListing($this->student_id,$this->course_id,$this->batch_id),
-            'more_info' => $this->moreTips( 
+            'more_info' => $this->moreTips(
+                $this->id,
+                $this->student_id,
+                $this->bootcamp_id,
                 app(CourseCompletionMasterController::class)->getSubjectiDoneByStudent($this->student->id, $this->id),
                 $this->totalWittenExercisesCompleted($this->student_id, $this->id,$this->bootcamp_id),
                 $this->subjectiveOutOf($this->passing_criteria) ?? 0,
@@ -130,6 +133,9 @@ class CourseCompletionMasterResource extends JsonResource
     }
 
     private function moreTips(
+        $enrollment_id,
+        $student_id,
+        $bootcamp_id,
         $subjectiveDoneByStudent,
         $writtenDoneByStudent,
         $subjectiveOutOf,
@@ -142,20 +148,59 @@ class CourseCompletionMasterResource extends JsonResource
         $totalPassPercent
         )
     {
+        // CHECK IF BOOTCAMP ENROLLMENT
+        $bootcamp_enrollment = Enrollment::where('id', $enrollment_id)->first();
+        $writing_course_enrollment = null;
+        if($bootcamp_enrollment->bootcamp_id != null){
+            $bootcamp_id = $bootcamp_enrollment->bootcamp_id;
+            $writing_course_enrollment = Enrollment::query()
+                                        ->when(
+                                            $bootcamp_id,
+                                            fn(Builder $builder) => $builder->whereRelation(
+                                                'course',
+                                                fn(Builder $builder) => $builder->whereRelation(
+                                                    'category',
+                                                    'course_category_id',
+                                                    8
+                                                )
+                                            )
+                                        )
+                                        ->where('student_id', $student_id)
+                                        ->where('bootcamp_id', $bootcamp_id)
+                                        ->first();
+        }
+        if($writing_course_enrollment){
+            $writing_pass_criteria = $writing_course_enrollment->passing_criteria;
+            if(isset($writing_pass_criteria)){
+                $writtenOutOf = $this->writtenOutOf($writing_pass_criteria) ?? 0;
+                $writtenDoneByStudent = $this->totalWittenExercisesCompleted($writing_course_enrollment->student_id, $writing_course_enrollment->id,$writing_course_enrollment->bootcamp_id);
+                $writtenPassingPercent = $writing_course_enrollment->written_passing_percent ?? 0;
+                $writtenePassingCriteria = $this->writtenPassPercent($writing_pass_criteria) ?? 0;
+                $totalGotPercent = $this->totalGotPercent(
+                    $this->subjective_passing_percent,
+                    $writing_course_enrollment->written_passing_percent
+                );
+            } else{
+                $writtenOutOf = null;
+                $writtenDoneByStudent = null;
+                $writtenPassingPercent = null;
+                $writtenePassingCriteria = null;
+            }
+        }
         $data= '';
 
         if($subjectiveOutOf > 0){
-            $data .= 'Subjective exercise completed '.$subjectiveDoneByStudent.'. Where as the passsing criteria need to submit '.$subjectiveOutOf.'<br>';
-            $data .= 'Current percentage of total score is '.$subjectivePassingPercent.'% where as the passing critera is '.$subjectivePassingCriteria.'%.<br>';
+            $data .= 'Subjective exercises completed '.$subjectiveDoneByStudent.'. Where as the passing criteria need to submit '.$subjectiveOutOf.'<br>';
+            $data .= 'Current percentage of total score is '.$subjectivePassingPercent.'% where as the passing criteria is '.$subjectivePassingCriteria.'%.<br>';
         }
 
         if($writtenOutOf > 0){
-            $data .= 'Written exercise completed '.$writtenDoneByStudent.'. Where as the passsing criteria need to submit '.$writtenOutOf.'<br>';
-            $data .= 'Current percentage of written score is '.$writtenPassingPercent.'% where as the passing critera is '.$writtenePassingCriteria.'%.<br>';
+            $data .= 'Written exercise completed '.$writtenDoneByStudent.'. Where as the passing criteria need to submit '.$writtenOutOf.'<br>';
+            $data .= 'Current percentage of written score is '.$writtenPassingPercent.'% where as the passing criteria is '.$writtenePassingCriteria.'%.<br>';
         }
 
         if($writtenOutOf > 0 && $subjectiveOutOf > 0){
-            $data .= 'Current percentage of total score is '.$totalGotPercent.'% where as the passing critera is '.$totalPassPercent.'%';
+            $data .= 'Current percentage of total score is '.$totalGotPercent.'% where as the passing criteria is '.$totalPassPercent.'%';
         }
 
         return $data;
