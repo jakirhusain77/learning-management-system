@@ -92,11 +92,10 @@ class ClassController extends Controller
     }
 
     /**
-     * @param StoreAssignmentRequest $request
-     * @return mixed
-     * @throws Throwable
+     * @param StoreClassRequest $request
+     * @return JsonResponse
      */
-    public function store(StoreClassRequest $request): mixed
+    public function store(StoreClassRequest $request): JsonResponse
     {
 
         $courses = $batches = [];
@@ -121,7 +120,7 @@ class ClassController extends Controller
                 'status',
                 Classes::ONN
             )
-            ->count();;
+            ->count();
 
         if ($check_data && $check_data > 0) {
             return apiResponse(
@@ -141,7 +140,7 @@ class ClassController extends Controller
 
             if ($request->class_end) {
                 $key = 'end_date_time';
-                $val =  $this->__IsttoUtcZoomTimeFormat(date("Y-m-d H:i:s", strtotime(($request->class_end))));
+                $val = $this->__IsttoUtcZoomTimeFormat(date("Y-m-d H:i:s", strtotime(($request->class_end))));
             } else {
                 $key = 'end_times';
                 $val = $request->end_times;
@@ -228,8 +227,6 @@ class ClassController extends Controller
                                 foreach ($students->toArray() as $student) {
                                     $participants = new ClassParticipants();
                                     $participants->student_id = $student['student_id'];
-                                    // $participants->name = $student['full_name'];
-                                    // $participants->email = $student['email'];
                                     $participants->class_id = $class->id;
                                     $participants->timeMappingId = $occurrence->id;
                                     $participants->zoom_meetng_id = $zoom_meet_det['id'];
@@ -311,8 +308,6 @@ class ClassController extends Controller
                     foreach ($students->toArray() as $student) {
                         $participants = new ClassParticipants();
                         $participants->student_id = $student['student_id'];
-                        // $participants->name = $student['full_name'];
-                        // $participants->email = $student['email'];
                         $participants->class_id = $class->id;
                         $participants->timeMappingId = $occurrence->id;
                         $participants->zoom_meetng_id = $zoom_meet_det['id'];
@@ -323,6 +318,7 @@ class ClassController extends Controller
                 }
             }
             if ($request->data) {
+                $courses = collect($course)->unique()->values()->toArray();
                 foreach ($courses as $key => $val) {
                     $course = new ClassCourseMapping();
                     $course->class_id = $class->id;
@@ -517,7 +513,7 @@ class ClassController extends Controller
 
             if ($request->class_end) {
                 $key = 'end_date_time';
-                $val =  $this->__IsttoUtcZoomTimeFormat(date("Y-m-d H:i:s", strtotime(($request->class_end))));
+                $val = $this->__IsttoUtcZoomTimeFormat(date("Y-m-d H:i:s", strtotime(($request->class_end))));
             } else {
                 $key = 'end_times';
                 $val = $request->end_times;
