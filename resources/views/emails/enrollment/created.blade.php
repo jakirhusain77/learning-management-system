@@ -270,7 +270,9 @@
                                                 <!-- !!!#numResult#!!!	<br /> -->
                                                 User ID : {{$enrollment->student->email}} <br />
                                                 Course : {{$enrollment->course->course_name}}<br />
+                                                <?php if($enrollment->batch): ?>
                                                 Batch : {{$enrollment->batch?->batch_date}}
+                                                <?php endif; ?>
                                             </td>
                                         </tr>
                                     </table>
