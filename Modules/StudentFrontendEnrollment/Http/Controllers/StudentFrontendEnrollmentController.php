@@ -462,14 +462,20 @@ class StudentFrontendEnrollmentController extends Controller
                 if(isset($writing_pass_criteria)){
                     $min_subjective_percen = $pass_criteria[0]->subjectivePassPercent;
                     $min_written_percen = $writing_pass_criteria[0]->wittenPassPercent;
-                    $totalExercise = $pass_criteria[0]->totalExercise;
+                    $totalExercise = $pass_criteria[0]->totalExercise >=0 ? $pass_criteria[0]->totalExercise : "0";
                     $totalWrittenAssignment = $writing_pass_criteria[0]->totalWrittenAssignment;
                     $minSubjectiveAssignment = $pass_criteria[0]->minSubjectiveAssignment;
+                } else{
+                    $min_subjective_percen = null;
+                    $min_written_percen = null;
+                    $totalExercise = null;
+                    $totalWrittenAssignment = null;
+                    $minSubjectiveAssignment = null;
                 }
             } else{
                 $min_subjective_percen = $pass_criteria[0]->subjectivePassPercent;
                 $min_written_percen = $pass_criteria[0]->wittenPassPercent;
-                $totalExercise = $pass_criteria[0]->totalExercise;
+                $totalExercise = $pass_criteria[0]->totalExercise >=0 ? $pass_criteria[0]->totalExercise : "0";
                 $totalWrittenAssignment = $pass_criteria[0]->totalWrittenAssignment;
                 $minSubjectiveAssignment = $pass_criteria[0]->minSubjectiveAssignment;
             }

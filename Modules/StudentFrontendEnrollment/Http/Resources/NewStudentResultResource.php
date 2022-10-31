@@ -23,7 +23,7 @@ class NewStudentResultResource extends JsonResource
             'feadbackFile' => $this->feedback_file,
             'videoFeedback' => $this->feedback_link,
             'waived' => $this->waive_marks,
-            'markDeduction' => null,
+            'markDeduction' => $this->waive_marks,
             'evaluationCsatEligible' => $this->checkCsat(
                 $this->student_id,
                 $this->evaluator_id,
