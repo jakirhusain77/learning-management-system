@@ -24,6 +24,7 @@ class NPSFormResource extends JsonResource
                 Arr::only(parent::toArray($request), [
                     'id',
                     'suggestions',
+                    'experience',
                     'survey_type',
                     'rating',
                     'created_at'
