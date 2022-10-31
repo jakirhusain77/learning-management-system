@@ -119,14 +119,21 @@ class StudentTasksController extends Controller
             ?->enrollments()
             ->get(['id', 'course_id', 'batch_id']);
 
-        $project = Project::query()
+        $projects = Project::query()
             ->whereIn(
                 'course_id',
                 $enrollments->unique('course_id')->pluck('course_id')
             )
-            ->whereIn('batch_id', $enrollments->pluck('batch_id'))
             ->with(['course'])
             ->orderByDesc('id')
+            ->get();
+
+        $batches = $enrollments->pluck('batch_id')->toArray();
+
+        $project = $projects
+            ->filter(function ($value) use ($batches) {
+                return in_array($value->batch_id, $batches, false);
+            })
             ->first();
 
         if ($project) {
