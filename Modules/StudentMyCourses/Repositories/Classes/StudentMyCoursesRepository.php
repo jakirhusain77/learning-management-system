@@ -261,11 +261,12 @@ class StudentMyCoursesRepository extends BaseRepository implements
                     fn(Builder $builder) => $builder->when(in_array('submitted', $status, true),
                         function (Builder $builder) {
                             $builder->orWhere('status', StudentAssignment::STATUS_SUBMITTED);
-
                         }
                     )->when(in_array('pending', $status, true),
                         function (Builder $builder) {
-                            $builder->orWhere('status', StudentAssignment::STATUS_ACTIVE);
+                            $builder->orWhere(function ($builder) {
+                                $builder->where('status', StudentAssignment::STATUS_ACTIVE)->whereDate('submission_last_date', '>=', today());
+                            });
                         }
                     )->when(in_array('result', $status, true),
                         function (Builder $builder) {
@@ -273,8 +274,9 @@ class StudentMyCoursesRepository extends BaseRepository implements
                         }
                     )->when(in_array('backlog', $status, true),
                         function (Builder $builder) {
-                            $builder->orWhere('status', StudentAssignment::STATUS_ACTIVE)
-                                ->where('submission_last_date', '<', now());
+                            $builder->orWhere(function ($builder) {
+                                $builder->where('status', StudentAssignment::STATUS_ACTIVE)->whereDate('submission_last_date', '<', today());
+                            });
                         }
                     )
                 )
