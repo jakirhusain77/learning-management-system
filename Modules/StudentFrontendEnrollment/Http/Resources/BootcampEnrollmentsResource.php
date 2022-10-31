@@ -3,6 +3,7 @@
 namespace Modules\StudentFrontendEnrollment\Http\Resources;
 
 use Illuminate\Contracts\Support\Arrayable;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use JsonSerializable;
@@ -34,6 +35,7 @@ class BootcampEnrollmentsResource extends JsonResource
                 'batchId' => $this->batch?->id,
                 'batchName' => $this->batch?->batch_date
             ],
+            'writtenAssignment' => $this->getWrittenAssignment($this),
             'courseCompletion' => [
                 'progressPercentage' => $this->current_percent,
                 'complete' => ($this->completed == Enrollment::COMPLETED
@@ -64,5 +66,42 @@ class BootcampEnrollmentsResource extends JsonResource
                     $this->subjective_assignments_exercise_count
             ]
         ];
+    }
+
+    // CHECK IF BOOTCAMP WRITTEN
+    private function getWrittenAssignment($enrollment){
+        // CHECK IF BOOTCAMP ENROLLMENT
+        $bootcamp_enrollment = Enrollment::where('id', $enrollment->id)->first();
+        $writing_course_enrollment = null;
+        if($bootcamp_enrollment->bootcamp_id != null){
+            $bootcamp_id = $bootcamp_enrollment->bootcamp_id;
+            $writing_course_enrollment = Enrollment::query()
+                                        ->when(
+                                            $bootcamp_id,
+                                            fn(Builder $builder) => $builder->whereRelation(
+                                                'course',
+                                                fn(Builder $builder) => $builder->whereRelation(
+                                                    'category',
+                                                    'course_category_id',
+                                                    8
+                                                )
+                                            )
+                                        )
+                                        ->where('student_id', $enrollment->student_id)
+                                        ->where('bootcamp_id', $enrollment->bootcamp_id)
+                                        ->first();
+            if($writing_course_enrollment != null){
+                if($writing_course_enrollment->id == $enrollment->id){
+                    return 'Y';
+                } else{
+                    return 'N';
+                }
+            } else{ 
+                return 'N';
+            }
+        } else{
+            return 'N';
+        }
+
     }
 }
