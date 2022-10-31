@@ -294,20 +294,25 @@ class StudentClassesController extends Controller
 
     public function scheduleDate()
     {
+        $student = auth('student')->user();
+
+        $studentBatches = $student->enrollments()->select(['student_id', 'batch_id'])->whereNotNull('batch_id');
+
         return response()->json(['status' => 'success',
-                'data' => ClassOccurranceDate::query()->whereRelation(
-                    'classParticipants',
-                    'student_id',
-                    '=',
-                    auth('student')->user()->id
-                )
+                'data' => ClassOccurranceDate::query()
                     ->whereRelation(
-                        'classes',
-                        fn(Builder $builder) => $builder->where(
-                            'status',
-                            Classes::ONN
-                        )
-                    )->when(
+                        'classParticipants',
+                        'student_id',
+                        '=',
+                        $student->id
+                    )
+                    ->whereHas('classes', function (Builder $builder) use ($studentBatches, $student) {
+                        $builder->where('status', Classes::ONN)->whereHas('classCourse', function (Builder $builder) use ($studentBatches, $student) {
+                            $builder->whereIn('course_id', $student->enrollments()->pluck('course_id')->unique()->values()->toArray())->whereHas('classCourseBatch', function (Builder $builder) use ($studentBatches) {
+                                $builder->whereIn('batch_id', $studentBatches->pluck('batch_id')->unique()->values()->toArray());
+                            });
+                        });
+                    })->when(
                         !is_null(request('courseId')),
                         fn(Builder $builder) => $builder->whereHas(
                             'classes',
