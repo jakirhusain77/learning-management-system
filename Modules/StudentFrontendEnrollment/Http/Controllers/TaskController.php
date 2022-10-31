@@ -171,6 +171,23 @@ class TaskController extends Controller
     public function download_attachment($fileId)
     {
         try {
+            $fileResponse = $this->getTaskFile($fileId);
+        } catch (RequestException $e) {
+            return apiResponse(
+                '',
+                'kanboard getTaskFile api is giving error',
+                500
+            );
+        }
+
+        if ($fileResponse->json('result') === false) {
+            return response()->json([
+                'status' => 'error',
+                'message' => 'File not found'
+            ]);
+        }
+
+        try {
             $response = $this->downloadTaskFile($fileId);
         } catch (RequestException $e) {
             return apiResponse(
@@ -180,9 +197,7 @@ class TaskController extends Controller
             );
         }
 
-        $fileName = ProjectTaskStudentFiles::query()
-            ->where('file_id', $fileId)
-            ->first();
+        $fileName = $fileResponse->json('result')->name;
 
         if (!File::exists(storage_path() . '/tmp')) {
             File::makeDirectory(storage_path() . '/tmp', force: true);

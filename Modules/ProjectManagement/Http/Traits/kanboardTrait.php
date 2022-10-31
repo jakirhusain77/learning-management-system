@@ -267,26 +267,27 @@ trait kanboardTrait
         return $response;
     }
 
-    public function getCategory($params = array())
+    public function getCategory($params = [])
     {
-        $reqData = array(
-            "jsonrpc" => "2.0",
-            "method" => "getCategory",
-            "id" => time(),
-            "params" => $params
-        );
+        $reqData = [
+            'jsonrpc' => '2.0',
+            'method' => 'getCategory',
+            'id' => time(),
+            'params' => $params
+        ];
         $response = $this->post($reqData);
 
         return $response;
     }
 
-    public function getProject($params = array()){
-        $reqData = array(
-            "jsonrpc" => "2.0",
-            "method" => "getProjectById",
-            "id" => time(),
-            "params" => $params
-        );
+    public function getProject($params = [])
+    {
+        $reqData = [
+            'jsonrpc' => '2.0',
+            'method' => 'getProjectById',
+            'id' => time(),
+            'params' => $params
+        ];
         $response = $this->post($reqData);
 
         return $response;
@@ -656,6 +657,26 @@ trait kanboardTrait
      * @return PromiseInterface|Response
      * @throws RequestException
      */
+    public function getTaskFile($taskId): PromiseInterface|Response
+    {
+        $reqData = [
+            'jsonrpc' => '2.0',
+            'method' => 'getTaskFile',
+            'id' => time(),
+            'params' => [$taskId]
+        ];
+        $response = $this->post($reqData);
+        if ($response->failed()) {
+            $response->throw()->json();
+        }
+        return $response;
+    }
+
+    /**
+     * @param $taskId
+     * @return PromiseInterface|Response
+     * @throws RequestException
+     */
     public function removeAllTaskFiles($taskId): PromiseInterface|Response
     {
         $reqData = [
@@ -764,16 +785,14 @@ trait kanboardTrait
         return $response;
     }
 
-
-
-    public function isGroupMember($params = array())
+    public function isGroupMember($params = [])
     {
-        $reqData = array(
-            "jsonrpc" => "2.0",
-            "method" => "isGroupMember",
-            "id" => time(),
-            "params" => $params
-        );
+        $reqData = [
+            'jsonrpc' => '2.0',
+            'method' => 'isGroupMember',
+            'id' => time(),
+            'params' => $params
+        ];
         $response = $this->post($reqData);
         if ($response->failed()) {
             $response->throw()->json();
