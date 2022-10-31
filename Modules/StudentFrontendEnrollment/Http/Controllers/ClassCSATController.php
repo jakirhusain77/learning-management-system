@@ -23,7 +23,21 @@ class ClassCSATController extends Controller
     public function classCSATFormReason($classCode): JsonResponse
     {
         $classId = base64_decode($classCode);
-        $class = ClassOccurranceDate::query()->findOrFail($classId);
+
+        $class = ClassOccurranceDate::query()
+            ->whereRelation(
+                'classParticipants',
+                'student_id',
+                '=', auth('student')->user()->id
+            )->where('id', $classId)
+            ->first();
+
+        if (!$class) {
+            return response()->json([
+                "status" => "error",
+                "message" => "Student doesn't belongs in this class"
+            ]);
+        }
 
         return response()->json([
             "status" => "success",
