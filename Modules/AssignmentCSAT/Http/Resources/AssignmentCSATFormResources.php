@@ -73,8 +73,8 @@ class AssignmentCSATFormResources extends JsonResource
     }
 
     // get assignment id
-    private function getAssignment($result){
-        $topic = $this->assignment?->topic?->only('title');
+    private function getAssignment($student_assignment){
+        $topic = $student_assignment->assignment?->topic?->only('title');
         return $topic;
         $assignmnet = Assignment::where('id', $result->assignment_id)->first();
         $topic = Topic::where('id', $assignmnet->topic_id)->first();
