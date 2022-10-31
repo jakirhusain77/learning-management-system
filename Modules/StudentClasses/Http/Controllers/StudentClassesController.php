@@ -27,6 +27,8 @@ class StudentClassesController extends Controller
 
         $student = auth('student')->user();
 
+        $studentBatches = $student->enrollments()->select(['student_id', 'batch_id'])->whereNotNull('batch_id');
+
         $date = Carbon::make($request->input('date'));
         $dateForClassChecking = $date?->format('Y-m-d');
         $startDate = $date?->startOfMonth()->format('Y-m-d');
@@ -39,10 +41,10 @@ class StudentClassesController extends Controller
                 '=',
                 $student->id
             )
-            ->whereHas('classes', function (Builder $builder) use ($student) {
-                $builder->where('status', Classes::ONN)->whereHas('classCourse', function (Builder $builder) use ($student) {
-                    $builder->whereIn('course_id', $student->enrollments()->pluck('course_id')->unique()->values()->toArray())->whereHas('classCourseBatch', function (Builder $builder) use ($student) {
-                        $builder->whereIn('batch_id', $student->enrollments()->whereNotNull('batch_id')->pluck('batch_id')->unique()->values()->toArray());
+            ->whereHas('classes', function (Builder $builder) use ($studentBatches, $student) {
+                $builder->where('status', Classes::ONN)->whereHas('classCourse', function (Builder $builder) use ($studentBatches, $student) {
+                    $builder->whereIn('course_id', $student->enrollments()->pluck('course_id')->unique()->values()->toArray())->whereHas('classCourseBatch', function (Builder $builder) use ($studentBatches) {
+                        $builder->whereIn('batch_id', $studentBatches->pluck('batch_id')->unique()->values()->toArray());
                     });
                 });
             })
@@ -129,7 +131,7 @@ class StudentClassesController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'data' => $data->map(function ($item, $key) use ($dateHasClasses, $data, $dateForClassChecking) {
+            'data' => $data->map(function ($item, $key) use ($studentBatches, $dateHasClasses, $data, $dateForClassChecking) {
                 $classStartDate = Carbon::make($item->class_start);
                 return [
                     'date' => $classStartDate?->format('d-m-Y'),
@@ -138,7 +140,7 @@ class StudentClassesController extends Controller
                     // filter all classes with the class_start
                     'classes' => $data->filter(function ($value) use ($classStartDate) {
                         return Carbon::make($value['class_start'])?->format('Y-m-d') === $classStartDate?->format('Y-m-d');
-                    })->map(function ($filteredItem) {
+                    })->map(function ($filteredItem) use ($studentBatches) {
                         return [
                             'classId' => $filteredItem->id, // occurrence id
                             'className' => $filteredItem->classes->class_name, // occurrence -> class -> name
@@ -150,18 +152,21 @@ class StudentClassesController extends Controller
                                 ->where('student_id', auth('student')->user()->id)
                                 ->first()->is_attended,
                             'course_batch' => $filteredItem->classes->classCourse
-                                ->map(function ($course) {
+                                ->map(function ($course) use ($studentBatches) {
                                     return [
                                         'courseId' => $course->course->id,
                                         'courseName' => $course->course->course_name,
                                         'batch' => $course->classCourseBatch
-                                            ->map(function ($batch) {
+                                            ->filter(function ($batch) use ($studentBatches) {
+                                                return $studentBatches->get()->contains(function ($key) use ($batch) {
+                                                    return $key->batch_id === $batch->batch->id;
+                                                });
+                                            })->map(function ($batch) {
                                                 return [
                                                     'batchId' => $batch->batch->id,
                                                     'batchName' => $batch->batch->batch_date
                                                 ];
                                             })
-                                            ->toArray()
                                     ];
                                 })
                                 ->toArray(),

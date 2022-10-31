@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
 use Modules\StudentClasses\Http\Controllers\StudentClassesController;
 use Modules\StudentDashboard\Http\Controllers\StudentDashboardController;
 
