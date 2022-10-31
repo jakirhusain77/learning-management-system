@@ -217,11 +217,9 @@ class TaskController extends Controller
 
             // task status
             $task_status = null;
-            if($response['column_id']){
-                $column_data = $this->getColumn(
-                    $response['column_id']
-                )->json();
-                if($column_data['result']['title']){
+            if ($response['column_id']) {
+                $column_data = $this->getColumn($response['column_id'])->json();
+                if ($column_data['result']['title']) {
                     $task_status = $column_data['result']['title'];
                 }
             }
@@ -432,24 +430,39 @@ class TaskController extends Controller
                         ->where('student_id', auth()->user()->id)
                 )
             )
-            ->where('course_id', $course->id)
             ->get();
-        $result = [];
-        if (count($projects)) {
-            foreach ($projects as $value) {
-                array_push($result, [
-                    'id' => $value->id,
-                    'name' => $value->name
-                ]);
-            }
+
+        $batches = auth('student')
+            ->user()
+            ?->enrollments()
+            ->whereNotNull('batch_id')
+            ->get(['id', 'course_id', 'batch_id'])
+            ->pluck('batch_id')
+            ->unique()
+            ->values()
+            ->toArray();
+
+        $results = $projects
+            ->filter(function ($value) use ($batches) {
+                return in_array($value->batch_id, $batches, false);
+            })
+            ->map(
+                fn($item) => [
+                    'id' => $item->id,
+                    'name' => $item->name
+                ]
+            );
+
+        if ($results->count() > 0) {
             return [
                 'status' => 'success',
-                'data' => $result
+                'data' => $results->values()
             ];
         }
+
         return [
             'status' => 'error',
-            'data' => $result
+            'data' => []
         ];
     }
 

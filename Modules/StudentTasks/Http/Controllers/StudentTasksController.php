@@ -128,7 +128,10 @@ class StudentTasksController extends Controller
             ->orderByDesc('id')
             ->get();
 
-        $batches = $enrollments->pluck('batch_id')->toArray();
+        $batches = $enrollments
+            ->whereNotNull('batch_id')
+            ->pluck('batch_id')
+            ->toArray();
 
         $project = $projects
             ->filter(function ($value) use ($batches) {
