@@ -278,6 +278,10 @@ class StudentMyCoursesRepository extends BaseRepository implements
                                 $builder->where('status', StudentAssignment::STATUS_ACTIVE)->whereDate('submission_last_date', '<', today());
                             });
                         }
+                    )->when(in_array('feature assignment', $status, true),
+                        function (Builder $builder) {
+                            $builder->orWhereRelation('results', 'feature_assignment', '=', 1);
+                        }
                     )
                 )
             )
