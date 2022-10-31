@@ -197,7 +197,7 @@ class TaskController extends Controller
             );
         }
 
-        $fileName = $fileResponse->json('result')->name;
+        $fileName = $fileResponse->json('result')['name'];
 
         if (!File::exists(storage_path() . '/tmp')) {
             File::makeDirectory(storage_path() . '/tmp', force: true);
