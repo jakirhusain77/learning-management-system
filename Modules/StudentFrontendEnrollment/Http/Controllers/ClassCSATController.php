@@ -158,7 +158,7 @@ class ClassCSATController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'message' => 'Csat submit successfully'
+            'message' => 'Class Rating Successfully'
         ]);
     }
 }
