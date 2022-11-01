@@ -119,7 +119,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
     Route::middleware(['json.response'])
     ->prefix('v1')
     ->group(function () {
-        Route::post('/projects/tasks/files/{fileId}', [
+        Route::get('/projects/tasks/files/{fileId}', [
             ProjectTaskController::class,
             'downloadTaskFiles'
         ])->name('projects.tasks.files.download');
