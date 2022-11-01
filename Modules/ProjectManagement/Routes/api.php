@@ -41,11 +41,6 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'storeTaskFile'
         ])->name('projects.tasks.files.store');
 
-        Route::get('/projects/tasks/files/{fileId}', [
-            ProjectTaskController::class,
-            'downloadTaskFiles'
-        ])->name('projects.tasks.files.download');
-
         Route::delete('/projects/tasks/{id}/files/{fileId}', [
             ProjectTaskController::class,
             'deleteTaskFile'
@@ -120,3 +115,13 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
         Route::apiResource('projects', 'ProjectManagementController');
     });
+
+    Route::middleware(['json.response'])
+    ->prefix('v1')
+    ->group(function () {
+        Route::post('/projects/tasks/files/{fileId}', [
+            ProjectTaskController::class,
+            'downloadTaskFiles'
+        ])->name('projects.tasks.files.download');
+    });
+    
