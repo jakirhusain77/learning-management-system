@@ -70,7 +70,7 @@ class AssignmentCSATController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'message' => 'Csat submit successfully'
+            'message' => 'Assignment Rating Successfully'
         ]);
     }
 }
