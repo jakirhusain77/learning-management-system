@@ -288,9 +288,27 @@ class TaskController extends Controller
                         ->first()
                 )
             ) {
-                $studentFiles->push($file);
+                $studentFiles->push([
+                    'id' => $file['id'],
+                    'name' => $file['name'],
+                    'path' => route(
+                        'student.projects.tasks.download_attachment',
+                        $file['id']
+                    ),
+                    'uploadBy' => $file['user_name'],
+                    'date' => $file['date']
+                ]);
             } else {
-                $adminFiles->push($file);
+                $adminFiles->push([
+                    'id' => $file['id'],
+                    'name' => $file['name'],
+                    'path' => route(
+                        'student.projects.tasks.download_attachment',
+                        $file['id']
+                    ),
+                    'uploadBy' => $file['user_name'],
+                    'date' => $file['date']
+                ]);
             }
         });
 
