@@ -27,6 +27,7 @@ class CourseCompletionMasterResource extends JsonResource
                     'id',
                     'current_percent',
                     'is_certified',
+                    'course_expiry_date',
                     'bootcamp_name',
                     'mcq_completed',
                     'mcq_score',
@@ -36,6 +37,8 @@ class CourseCompletionMasterResource extends JsonResource
                 ])
             ),
             'enrollment_type' => $this->get_enrollment_type($this),
+            'created_at' => $this->created_at->format('Y-m-d H:i:s'),
+            'enrollment_at' => $this->enrollment_code_created_at,
             'student' => $this->student->only(
                 'id',
                 'full_name',
