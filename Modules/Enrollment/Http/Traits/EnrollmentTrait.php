@@ -307,6 +307,7 @@ trait EnrollmentTrait
                 'status' => Enrollment::ACTIVE,
                 'is_certified' => Enrollment::NOT_CERTIFIED,
                 'course_expiry_date' => $expiry_date,
+                'enrollment_code_created_at' => now(),
                 'ls_order_id' => $request['ls_order_id'] ?? null,
                 'created_by' => $request['created_by'] ?? null
             ]);
@@ -670,6 +671,7 @@ trait EnrollmentTrait
                             'status' => Enrollment::ACTIVE,
                             'is_certified' => Enrollment::NOT_CERTIFIED,
                             'course_expiry_date' => $expiry_date,
+                            'enrollment_code_created_at' => now(),
                             'created_by' => auth()->user()->id
                         ]);
 
