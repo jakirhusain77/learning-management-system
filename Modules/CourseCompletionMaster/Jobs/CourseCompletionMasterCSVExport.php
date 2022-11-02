@@ -74,7 +74,12 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             'Student Phone',
             'Course',
             'Batch',
-            'Passing Percentage'
+            'Passing Percentage',
+            'Status',
+            'More Info',
+            'Enrollment Added At',
+            'Enrollment Code Created',
+            'Enrollment Expire At'
         ]);
 
         $this->getCourseCompletionMaster()->each(function ($ccm) use ($handle) {
@@ -85,7 +90,12 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
                 $ccm->student->phone,
                 $ccm->course->course_name,
                 $ccm->batch->batch_date,
-                $ccm->current_percent
+                $ccm->current_percent,
+                null,
+                null,
+                $ccm->created_at,
+                $ccm->enrollment_code_created_at,
+                $ccm->course_expiry_date
             ]);
         });
 
@@ -184,6 +194,14 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
                     $this->request['start_date'] . ' 00:00:00',
                     $this->request['end_date'] . ' 23:59:59'
                 ])
+            )
+            ->when(
+                !is_null(request('course_expiry_start_date')) &&
+                !is_null(request('course_expiry_end_date')),
+                fn(Builder $builder) => $builder->whereBetween(
+                    'course_expiry_date',
+                    [request('course_expiry_start_date') . " 00:00:00", request('course_expiry_end_date') . ' 23:59:59']
+                )
             )
             ->when(
                 Arr::has($this->request, 'student_id'),
