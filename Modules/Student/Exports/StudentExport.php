@@ -427,7 +427,6 @@ class StudentExport implements
 
     public function map($student): array
     {
-        $request = $this->data;
         $courseArr = [];
         $packageArr = [];
         $bootcampArr = [];
