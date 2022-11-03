@@ -57,6 +57,7 @@ trait StudentProfileTrait
                 'email' => $student?->email,
                 'regCode' => $student?->reg_code,
                 'phone' => $student?->phone,
+                'linkedin_link' => $student?->linked_in_link,
                 'address' => $student?->address,
                 'pincode' => $student?->pin_code,
                 'city' => $student?->city,

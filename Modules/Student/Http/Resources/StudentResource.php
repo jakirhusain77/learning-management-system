@@ -34,6 +34,7 @@ class StudentResource extends JsonResource
                     'gender'
                 ])
             ),
+            'linkedin_link' => $this->linked_in_link,
             'cv' => $this->cv_title,
             'documents' => $this->id_image,
             'image' => $this->image
