@@ -420,6 +420,7 @@ class StudentExport implements
             'Status',
             'Courses',
             'Packages',
+            'Bootcamp',
             'enrollment_form_filled'
         ];
     }
@@ -428,6 +429,7 @@ class StudentExport implements
     {
         $courseArr = [];
         $packageArr = [];
+        $bootcampArr = [];
 
         $courses = $student->enrollments->map(
             fn($enrollment) => $enrollment?->course?->course_name
@@ -444,6 +446,14 @@ class StudentExport implements
             $packageArr[] = $val;
         }
         $Packages = implode(',', $packageArr);
+        $bootcamps = $student->enrollments->map(
+            fn($enrollment) => $enrollment?->bootcamp_name
+        );
+        foreach($bootcamps as $val){
+            $bootcampArr[] = $val;
+        }
+        $Bootcamp = implode(',', $bootcampArr);
+        $enrollment_form_filled = $student->enrollment_form_filled_at != null ? 'Y' : 'N';
         return [
             $student->id,
             $student->full_name,
@@ -454,7 +464,8 @@ class StudentExport implements
             $student->status,
             $Courses,
             $Packages,
-            'N'
+            $Bootcamp,
+            $enrollment_form_filled
         ];
     }
 
