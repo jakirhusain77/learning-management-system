@@ -157,6 +157,7 @@ class ClassController extends Controller
                     'waiting_room' => true,
                     "host_video" => $request->host_video ? 1 : 0,
                     "mute_upon_entry" => $request->mute_upon_entry ? 1 : 0,
+                    "request_permission_to_unmute_participants" => $request->request_permission_to_unmute_participants ? true : false,
                     "auto_recording" => $request->auto_recording ?? null,
                     "approval_type" => 0,
                     "registration_type" => 1,
@@ -178,7 +179,6 @@ class ClassController extends Controller
             $zoom_meeting_details = \Zoom::user()->find($zoom_uid[0]->user_id)->meetings()->save($meeting);
             $zoom_meet_det = $zoom_meeting_details->toArray();
             Log::info($zoom_meet_det);
-
             $class = $this->classRepo->create([
                 'class_name' => $request->class_name,
                 'duration' => $request->duration,
@@ -191,6 +191,7 @@ class ClassController extends Controller
                 'zoom_password' => $zoom_meet_det['password'],
                 'zoom_host_video' => $zoom_meet_det['settings']['host_video'] ? 1 : 0,
                 'zoom_mute_upon_entry' => $zoom_meet_det['settings']['mute_upon_entry'] ? 1 : 0,
+                'request_permission_to_unmute_participants' => $zoom_meet_det['settings']['request_permission_to_unmute_participants'] ? true : false,
                 'zoom_auto_recording' => $zoom_meet_det['settings']['auto_recording'] ?? null,
                 'zoom_account' => $request->zoom_account_id,
                 'RecurrenceData' => $request->class_type == 8 ? json_encode($recurrence_data) : null,
@@ -535,6 +536,7 @@ class ClassController extends Controller
                 'waiting_room' => true,
                 "host_video" => $request->host_video ? 1 : 0,
                 "mute_upon_entry" => $request->mute_upon_entry ? 1 : 0,
+                "request_permission_to_unmute_participants" => $request->request_permission_to_unmute_participants ? true : false,
                 "auto_recording" => $request->auto_recording ?? null,
                 "approval_type" => 0,
                 "registration_type" => 1,
@@ -560,6 +562,7 @@ class ClassController extends Controller
                 'zoom_password' => $update_class['password'],
                 'zoom_host_video' => $request['host_video'] ? 1 : 0,
                 'zoom_mute_upon_entry' => $request['mute_upon_entry'] ? 1 : 0,
+                'request_permission_to_unmute_participants' => $request['request_permission_to_unmute_participants'] ? true : false,
                 'zoom_auto_recording' => $request['auto_recording'] ?? 'none',
                 'RecurrenceData' => $request->class_type == 8 ? json_encode($recurrence_data) : null,
                 'updated_by' => auth()->user()->id

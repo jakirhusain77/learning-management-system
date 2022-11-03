@@ -28,6 +28,7 @@ class CreateClassesTable extends Migration
             $table->tinyInteger('schedule_changed')->default(0);
             $table->tinyInteger('zoom_host_video')->nullable();
             $table->tinyInteger('zoom_mute_upon_entry')->nullable();
+            $table->tinyInteger('request_permission_to_unmute_participants')->nullable();
             $table->string('zoom_auto_recording')->nullable();
             $table->integer('zoom_account')->nullable();    //This would be a foreign key of ZoomApiConfig table
             $table->text('RecurrenceData')->nullable();
