@@ -50,7 +50,8 @@
 
     "autoload": {
         "exclude-from-classmap": [
-            "vendor\\macsidigital\\laravel-api-client\\src\\Support\\Resource.php"
+            "vendor\\macsidigital\\laravel-api-client\\src\\Support\\Resource.php",
+            "vendor\\macsidigital\\laravel-zoom\\src\\Requests\\StoreMeetingSetting.php"
         ],
         "psr-4": {
             "App\\": "app/",
@@ -64,7 +65,8 @@
             "app/Overrides/Resource.php",
             "app/Helpers/notification.php",
             "app/Helpers/unicheck_helper.php",
-            "app/Helpers/vanillaforum_helper.php"
+            "app/Helpers/vanillaforum_helper.php",
+            "app/Overrides/StoreMeetingSetting.php"
         ]
     },
     "autoload-dev": {
