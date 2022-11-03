@@ -93,6 +93,15 @@ class StudentRepository extends BaseRepository implements
                 )
             )
             ->when(
+                !is_null(request('bootcamp_name')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function(Builder $builder){
+                        $builder->whereIn('bootcamp_id', request('bootcamp_name'));
+                    }
+                )
+            )
+            ->when(
                 !is_null(request('is_batch_associated')) &&
                     request('is_batch_associated') == 'Y',
                 fn(Builder $builder) => $builder->whereHas(
