@@ -70,7 +70,8 @@ class ResultCSVExport implements ShouldQueue
 
         $handle = fopen($localFileName, 'w');
 
-        fputcsv($handle, [
+        // DYNAMIC HEADER
+        $headers = [
             'Enrollment Code',
             'Student Name',
             'Course Name',
@@ -81,11 +82,29 @@ class ResultCSVExport implements ShouldQueue
             'Plagiarism',
             'Submitted Date',
             'Evaluator',
-            'Evaluation Date'
-        ]);
+            'Evaluation Date',
+            'Mark Deduction'
+        ];
+
+        // CHECK MAX SCORES NUMBER FOR RESULT TABLE
+        $exercise_count = [];
+        foreach($this->getResults() as $result){
+            $exercise = $result->resultExerciseScores;
+            $exercise_count[] = count($exercise);
+        }
+        $max_count = max($exercise_count);
+        if($max_count > 0){
+            $scores = [];
+            for($i=1;$i<=$max_count;$i++){
+                $headers[] = 'Score - ' . $i;
+            }
+        }
+
+        fputcsv($handle, $headers);
 
         $this->getResults()->each(function ($result) use ($handle) {
-            fputcsv($handle, [
+
+            $output = [
                 $result->student_assignment->enrollment->enrollment_code,
                 $result->student->full_name,
                 $result->student_assignment->enrollment->course->course_name,
@@ -100,8 +119,17 @@ class ResultCSVExport implements ShouldQueue
                 $result->submitted_date,
                     $result->evaluator->first_name ??
                     null . ' ' . $result->evaluator->last_name,
-                $result->evaluation_date
-            ]);
+                $result->evaluation_date,
+                $result->waive_marks
+                
+            ];
+
+            // GET RESULT EXERCISES SCORE & PUT IT IN CSV'S COLUMN
+            foreach($result->resultExerciseScores as $score){
+                $output[] = $score->obtain_marks;
+            }
+
+            fputcsv($handle, $output);
         });
 
         $storageInstance->putFileAs(
@@ -428,7 +456,7 @@ class ResultCSVExport implements ShouldQueue
                         ->orWhere('assignment_id', $this->request['search']);
                 })
             )
-            ->with(['evaluator', 'student_assignment', 'student'])
+            ->with(['evaluator', 'student_assignment', 'student', 'resultExerciseScores'])
             ->latest('id')
             ->lazy();
         // ->get()
