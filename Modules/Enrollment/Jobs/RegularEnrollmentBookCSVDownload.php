@@ -143,6 +143,15 @@ class RegularEnrollmentBookCSVDownload implements ShouldQueue
     {
         $enrollments = Enrollment::query()
             ->when(
+                !Arr::has($this->request, 'type'),
+                fn(Builder $builder) => $builder->whereRelation(
+                    'student',
+                    'country',
+                    'LIKE',
+                    '%' . 'india' . '%'
+                )
+            )
+            ->when(
                 Arr::has($this->request, 'course_batch_id'),
                 fn(Builder $builder) => $builder->whereIn(
                     'batch_id',
