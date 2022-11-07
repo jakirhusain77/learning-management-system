@@ -357,7 +357,7 @@ class StudentTasksController extends Controller
         $task_id
     ): JsonResponse {
         $request->validate([
-            'attachment' => 'required|mimes:pdf,doc,docx|max:20480'
+            'attachment' => 'required|file|mimes:pdf,doc,docx|max:20480'
         ]);
 
         // get Project Id
