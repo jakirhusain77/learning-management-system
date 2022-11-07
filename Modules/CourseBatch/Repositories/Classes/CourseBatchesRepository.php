@@ -49,7 +49,7 @@ class CourseBatchesRepository extends BaseRepository implements
                         ->where(
                             'batch_date',
                             'like',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhere('id', request('search'));
                 })
@@ -128,11 +128,11 @@ class CourseBatchesRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', 'LIKE', request('search') . '%')
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
                         ->orWhere(
                             'batch_date',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         );
                 })
             )
@@ -153,11 +153,11 @@ class CourseBatchesRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', 'LIKE', request('search') . '%')
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
                         ->orWhere(
                             'batch_date',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         );
                 })
             )

@@ -116,19 +116,19 @@ class StudentMyCoursesRepository extends BaseRepository implements
                         ->where(
                             'enrollment_code',
                             'like',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
                             'course',
                             'course_name',
                             'like',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
                             'batch',
                             'batch_date',
                             'like',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         );
                 })
             )
@@ -164,19 +164,19 @@ class StudentMyCoursesRepository extends BaseRepository implements
                         ->where(
                             'enrollment_code',
                             'like',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
                             'course',
                             'course_name',
                             'like',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
                             'batch',
                             'batch_date',
                             'like',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         );
                 })
             )
@@ -294,20 +294,20 @@ class StudentMyCoursesRepository extends BaseRepository implements
                                 'enrollment',
                                 'enrollment_code',
                                 'LIKE',
-                                request('search') . '%'
+                                '%' . request('search') . '%'
                             )
                             ->orWhereRelation(
                                 'assignment',
                                 'assignment_code',
                                 'LIKE',
-                                request('search') . '%'
+                                '%' . request('search') . '%'
                             )
                             ->orWhereRelation('enrollment', function ($query) {
                                 $query->whereRelation(
                                     'course',
                                     'course_name',
                                     'LIKE',
-                                    request('search') . '%'
+                                    '%' . request('search') . '%'
                                 );
                             })
                             ->orWhereRelation('assignment', function ($query) {
@@ -315,7 +315,7 @@ class StudentMyCoursesRepository extends BaseRepository implements
                                     'topic',
                                     'title',
                                     'LIKE',
-                                    request('search') . '%'
+                                    '%' . request('search') . '%'
                                 );
                             });
                     }
@@ -429,20 +429,20 @@ class StudentMyCoursesRepository extends BaseRepository implements
                                 'enrollment',
                                 'enrollment_code',
                                 'LIKE',
-                                request('search') . '%'
+                                '%' . request('search') . '%'
                             )
                             ->orWhereRelation(
                                 'assignment',
                                 'assignment_code',
                                 'LIKE',
-                                request('search') . '%'
+                                '%' . request('search') . '%'
                             )
                             ->orWhereRelation('enrollment', function ($query) {
                                 $query->whereRelation(
                                     'course',
                                     'course_name',
                                     'LIKE',
-                                    request('search') . '%'
+                                    '%' . request('search') . '%'
                                 );
                             })
                             ->orWhereRelation('assignment', function ($query) {
@@ -450,7 +450,7 @@ class StudentMyCoursesRepository extends BaseRepository implements
                                     'topic',
                                     'title',
                                     'LIKE',
-                                    request('search') . '%'
+                                    '%' . request('search') . '%'
                                 );
                             });
                     }

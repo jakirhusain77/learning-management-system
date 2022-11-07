@@ -39,7 +39,8 @@ class StudentRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): CursorPaginator {
+    ): CursorPaginator
+    {
         return $this->searchQuery($data, $relations)->cursorPaginate(
             $count,
             $columns
@@ -59,7 +60,7 @@ class StudentRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('course_id')) &&
-                    $this->checkCourseIds(request('course_id')),
+                $this->checkCourseIds(request('course_id')),
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function (Builder $builder) {
@@ -82,28 +83,28 @@ class StudentRepository extends BaseRepository implements
                 !is_null(request('batch_id')),
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
-                    function(Builder $builder){
+                    function (Builder $builder) {
                         $builder->whereIn('batch_id', request('batch_id'));
                     }
-                    // function ($query) {
-                    //     $query->whereHas('batch', function ($query) {
-                    //         $query->whereIn('id', request('batch_id'));
-                    //     });
-                    // }
+                // function ($query) {
+                //     $query->whereHas('batch', function ($query) {
+                //         $query->whereIn('id', request('batch_id'));
+                //     });
+                // }
                 )
             )
             ->when(
                 !is_null(request('bootcamp_name')),
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
-                    function(Builder $builder){
+                    function (Builder $builder) {
                         $builder->whereIn('bootcamp_id', request('bootcamp_name'));
                     }
                 )
             )
             ->when(
                 !is_null(request('is_batch_associated')) &&
-                    request('is_batch_associated') == 'Y',
+                request('is_batch_associated') == 'Y',
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function (Builder $builder) {
@@ -113,7 +114,7 @@ class StudentRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('is_batch_associated')) &&
-                    request('is_batch_associated') == 'N',
+                request('is_batch_associated') == 'N',
                 fn(Builder $builder) => $builder
                     ->whereHas('enrollments')
                     ->whereNotIn(
@@ -135,15 +136,15 @@ class StudentRepository extends BaseRepository implements
             })
             ->when(
                 !is_null(request('enrollment_created_date_from')) &&
-                    !is_null(request('enrollment_created_date_to')) &&
-                    $this->checkEnrollmentDate([
-                        'enrollment_created_date_to' => request(
-                            'enrollment_created_date_to'
-                        ),
-                        'enrollment_created_date_from' => request(
-                            'enrollment_created_date_from'
-                        )
-                    ]),
+                !is_null(request('enrollment_created_date_to')) &&
+                $this->checkEnrollmentDate([
+                    'enrollment_created_date_to' => request(
+                        'enrollment_created_date_to'
+                    ),
+                    'enrollment_created_date_from' => request(
+                        'enrollment_created_date_from'
+                    )
+                ]),
                 fn(Builder $builder) => $builder->whereRelation(
                     'enrollments',
                     function (Builder $builder) {
@@ -160,15 +161,15 @@ class StudentRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('enrollment_form_filled_date_from')) &&
-                    !is_null(request('enrollment_form_filled_date_to')) &&
-                    $this->checkEnrollmentFormFilledDate([
-                        'enrollment_form_filled_date_to' => request(
-                            'enrollment_form_filled_date_to'
-                        ),
-                        'enrollment_form_filled_date_from' => request(
-                            'enrollment_form_filled_date_from'
-                        )
-                    ]),
+                !is_null(request('enrollment_form_filled_date_to')) &&
+                $this->checkEnrollmentFormFilledDate([
+                    'enrollment_form_filled_date_to' => request(
+                        'enrollment_form_filled_date_to'
+                    ),
+                    'enrollment_form_filled_date_from' => request(
+                        'enrollment_form_filled_date_from'
+                    )
+                ]),
                 fn(Builder $builder) => $builder->whereBetween(
                     'enrollment_form_filled_at',
                     [
@@ -435,14 +436,14 @@ class StudentRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('reg_code', 'LIKE', request('search') . '%')
+                        ->where('reg_code', 'LIKE', '%' . request('search') . '%')
                         ->orWhere(
                             'full_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            '%' . '%' . request('search') . '%'
                         )
-                        ->orWhere('email', 'LIKE', request('search') . '%')
-                        ->orWhere('phone', 'LIKE', request('search') . '%');
+                        ->orWhere('email', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere('phone', 'LIKE', '%' . request('search') . '%');
                 })
             )
             ->when(
@@ -451,7 +452,7 @@ class StudentRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('enrollment_status')) &&
-                    request('enrollment_status') == 1,
+                request('enrollment_status') == 1,
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function ($query) {
@@ -473,7 +474,8 @@ class StudentRepository extends BaseRepository implements
         $data,
         array $columns = ['*'],
         array $relations = []
-    ): int {
+    ): int
+    {
         return $this->searchQuery($data, $relations)->count($columns);
     }
 
@@ -489,7 +491,8 @@ class StudentRepository extends BaseRepository implements
         int $id,
         array $columns = ['*'],
         array $relations = []
-    ): int {
+    ): int
+    {
         return $this->searchQuery($data, $relations)
             ->where('id', '>=', $id)
             ->count($columns);
@@ -507,7 +510,8 @@ class StudentRepository extends BaseRepository implements
         int $id,
         array $columns = ['*'],
         array $relations = []
-    ): int {
+    ): int
+    {
         return $this->searchQuery($data, $relations)
             ->where('id', '<=', $id)
             ->count($columns);
@@ -609,7 +613,8 @@ class StudentRepository extends BaseRepository implements
         $data,
         array $columns = ['*'],
         array $relations = []
-    ): Collection {
+    ): Collection
+    {
         return $this->searchQuery($data, $relations)->get($columns);
     }
 
@@ -631,7 +636,8 @@ class StudentRepository extends BaseRepository implements
     public function allWithSearchActiveCount(
         $data,
         array $relations = []
-    ): mixed {
+    ): mixed
+    {
         return $this->searchQuery($data, $relations)
             ->where('status', Student::ACTIVE)
             ->count();
@@ -645,7 +651,8 @@ class StudentRepository extends BaseRepository implements
     public function allWithSearchDeactiveCount(
         $data,
         array $relations = []
-    ): mixed {
+    ): mixed
+    {
         $pendingStudent = $this->searchQuery($data, $relations)
             ->where('status', Student::PENDING)
             ->count();
@@ -663,20 +670,21 @@ class StudentRepository extends BaseRepository implements
      */
     public function searchStudentsWithCustomResponse(
         array $columns = ['id', 'full_name', 'email', 'phone', 'reg_code']
-    ): Collection {
+    ): Collection
+    {
         return $this->model
             ::query()
             ->when(
                 request('search') && request('search') !== '',
                 fn(Builder $builder) => $builder
-                    ->where('id', 'LIKE', request('search') . '%')
+                    ->where('id', 'LIKE', '%' . request('search') . '%')
                     ->orWhere(
                         'full_name',
                         'LIKE',
-                        '%' . request('search') . '%'
+                        '%' . '%' . request('search') . '%'
                     )
-                    ->orWhere('email', 'LIKE', request('search') . '%')
-                    ->orWhere('reg_code', 'LIKE', request('search') . '%')
+                    ->orWhere('email', 'LIKE', '%' . request('search') . '%')
+                    ->orWhere('reg_code', 'LIKE', '%' . request('search') . '%')
             )
             ->limit(10)
             ->get($columns);
@@ -688,7 +696,8 @@ class StudentRepository extends BaseRepository implements
      */
     public function searchStudents(
         array $columns = ['id', 'full_name']
-    ): Collection {
+    ): Collection
+    {
         $offset = request('offset') ?? 0;
         $limit = request('limit') ?? 10;
         return $this->model
@@ -699,8 +708,8 @@ class StudentRepository extends BaseRepository implements
                     Builder $query
                 ) {
                     $query
-                        ->where('id', 'LIKE', request('search') . '%')
-                        ->orWhere('full_name', 'LIKE', request('search') . '%');
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere('full_name', 'LIKE', '%' . request('search') . '%');
                 })
             )
             ->latest('id')
@@ -723,8 +732,8 @@ class StudentRepository extends BaseRepository implements
                     Builder $query
                 ) {
                     $query
-                        ->where('id', 'LIKE', request('search') . '%')
-                        ->orWhere('full_name', 'LIKE', request('search') . '%');
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere('full_name', 'LIKE', '%' . request('search') . '%');
                 })
             )
             ->count();
@@ -736,7 +745,8 @@ class StudentRepository extends BaseRepository implements
      */
     public function searchStudentsWithArray(
         array $columns = ['id', 'full_name']
-    ): Collection {
+    ): Collection
+    {
         return $this->model
             ::query()
             ->when(

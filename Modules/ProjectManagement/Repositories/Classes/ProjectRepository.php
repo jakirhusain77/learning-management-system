@@ -73,7 +73,7 @@ class ProjectRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->where(
                     'name',
                     'LIKE',
-                    request('search') . '%'
+                    '%' . request('search') . '%'
                 )
             )
             ->where('status', Project::STATUS_ACTIVE)

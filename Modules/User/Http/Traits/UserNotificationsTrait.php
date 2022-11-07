@@ -20,7 +20,7 @@ trait UserNotificationsTrait
         return UserNotificationResource::collection(
             auth()->user()?->notifications()
                 ->when(!is_null(request('search')), function ($query) {
-                    $query->where('data', 'LIKE', request('search') . '%');
+                    $query->where('data', 'LIKE', '%' . request('search') . '%');
                 })
                 ->latest('created_at')
                 ->cursorPaginate($rows)
@@ -28,7 +28,7 @@ trait UserNotificationsTrait
             'meta' => [
                 'total' => auth()->user()?->notifications()
                     ->when(!is_null(request('search')), function ($query) {
-                        $query->where('data', 'LIKE', request('search') . '%');
+                        $query->where('data', 'LIKE', '%' . request('search') . '%');
                     })
                     ->count(),
                 'range' => $this->calculateRangeForsCursor($rows)
@@ -44,7 +44,7 @@ trait UserNotificationsTrait
     {
         $totalRecordsCount = auth()->user()?->notifications()
             ->when(!is_null(request('search')), function ($query) {
-                $query->where('data', 'LIKE', request('search') . '%');
+                $query->where('data', 'LIKE', '%' . request('search') . '%');
             })
             ->count();
         if (request()?->has('cursor')) {
@@ -55,7 +55,7 @@ trait UserNotificationsTrait
             if ($cursor->_pointsToNextItems === true) {
                 $totalBeforeCursor = auth()->user()?->notifications()
                     ->when(!is_null(request('search')), function ($query) {
-                        $query->where('data', 'LIKE', request('search') . '%');
+                        $query->where('data', 'LIKE', '%' . request('search') . '%');
                     })->where('created_at', '>=', $cursor->created_at)
                     ->count();
                 return [
@@ -67,7 +67,7 @@ trait UserNotificationsTrait
 
             $totalAfterCursor = auth()->user()?->notifications()
                 ->when(!is_null(request('search')), function ($query) {
-                    $query->where('data', 'LIKE', request('search') . '%');
+                    $query->where('data', 'LIKE', '%' . request('search') . '%');
                 })->where('created_at', '<=', $cursor->created_at)
                 ->count();
             return [

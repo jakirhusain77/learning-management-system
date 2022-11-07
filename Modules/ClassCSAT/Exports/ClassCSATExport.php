@@ -40,7 +40,7 @@ class ClassCSATExport implements
                             'student',
                             'full_name',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhereHas(
                             'class_occurance_date',
@@ -53,7 +53,7 @@ class ClassCSATExport implements
                                         fn(Builder $query) => $query->where(
                                             'course_name',
                                             'LIKE',
-                                            request('search') . '%'
+                                            '%' . request('search') . '%'
 
                                         )
                                     )
@@ -71,7 +71,7 @@ class ClassCSATExport implements
                                         fn(Builder $query) => $query->where(
                                             'name',
                                             'LIKE',
-                                            request('search') . '%'
+                                            '%' . request('search') . '%'
 
                                         )
                                     )
@@ -91,7 +91,7 @@ class ClassCSATExport implements
                                             fn(Builder $query) => $query->where(
                                                 'batch_date',
                                                 'LIKE',
-                                                request('search') . '%'
+                                                '%' . request('search') . '%'
                                             )
                                         )
                                     )

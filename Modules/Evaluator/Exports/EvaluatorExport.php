@@ -36,9 +36,9 @@ class EvaluatorExport implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->Where('full_name', 'LIKE', request('search') . '%')
-                        ->OrWhere('first_name', 'LIKE', request('search') . '%')
-                        ->Where('last_name', 'LIKE', request('search') . '%');
+                        ->Where('full_name', 'LIKE', '%' . request('search') . '%')
+                        ->OrWhere('first_name', 'LIKE', '%' . request('search') . '%')
+                        ->Where('last_name', 'LIKE', '%' . request('search') . '%');
                 })
             )
             ->when(
@@ -102,8 +102,8 @@ class EvaluatorExport implements
             )
             ->when(
                 request('date_to') &&
-                    request('date_to') !== '' &&
-                    !request('date_from'),
+                request('date_to') !== '' &&
+                !request('date_from'),
                 fn(Builder $builder) => $builder->where(
                     'created_at',
                     '<',

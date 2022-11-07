@@ -34,8 +34,9 @@ class EvaluatorRepository extends BaseRepository implements
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int $count = 15
-    ): CursorPaginator {
+        int   $count = 15
+    ): CursorPaginator
+    {
         return $this->searchQuery($relations)->cursorPaginate($count, $columns);
     }
 
@@ -105,8 +106,8 @@ class EvaluatorRepository extends BaseRepository implements
             )
             ->when(
                 request('date_to') &&
-                    request('date_to') !== '' &&
-                    !request('date_from'),
+                request('date_to') !== '' &&
+                !request('date_from'),
                 fn(Builder $builder) => $builder->where(
                     'created_at',
                     '<',
@@ -124,9 +125,9 @@ class EvaluatorRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('full_name', 'LIKE', request('search') . '%')
-                        ->orWhere('first_name', 'LIKE', request('search') . '%')
-                        ->orWhere('last_name', 'LIKE', request('search') . '%');
+                        ->where('full_name', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere('first_name', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere('last_name', 'LIKE', '%' . request('search') . '%');
                 })
             )
             ->with($relations)
@@ -146,7 +147,8 @@ class EvaluatorRepository extends BaseRepository implements
     public function allWithSearchWithOutPaginationCount(
         array $columns = ['*'],
         array $relations = []
-    ): int {
+    ): int
+    {
         return $this->searchQuery($relations)->count($columns);
     }
 
@@ -157,10 +159,11 @@ class EvaluatorRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchCountWithNextPageCursor(
-        int $id,
+        int   $id,
         array $columns = ['*'],
         array $relations = []
-    ): int {
+    ): int
+    {
         return $this->searchQuery($relations)
             ->where('id', '>=', $id)
             ->count($columns);
@@ -173,10 +176,11 @@ class EvaluatorRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchCountWithPreviousPageCursor(
-        int $id,
+        int   $id,
         array $columns = ['*'],
         array $relations = []
-    ): int {
+    ): int
+    {
         return $this->searchQuery($relations)
             ->where('id', '<=', $id)
             ->count($columns);
@@ -195,7 +199,8 @@ class EvaluatorRepository extends BaseRepository implements
     public function allWithSearchWithOutPagination(
         array $columns = ['*'],
         array $relations = []
-    ): Collection {
+    ): Collection
+    {
         return $this->searchQuery($relations)->get($columns);
     }
 

@@ -59,9 +59,10 @@ trait CourseCategoryTrait
      */
     public function calculateCoursePerformanceRangeForCursor(
         CourseCategory $category,
-        $totalRecordsCount,
-        $rows
-    ): array {
+                       $totalRecordsCount,
+                       $rows
+    ): array
+    {
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
@@ -104,7 +105,8 @@ trait CourseCategoryTrait
      */
     protected function searchAndFilterQueryForCoursePerformance(
         CourseCategory $category
-    ): mixed {
+    ): mixed
+    {
         return $category
             ->courses()
             ->select(['id', 'course_name'])
@@ -113,7 +115,7 @@ trait CourseCategoryTrait
                 fn(Builder $builder) => $builder->where(
                     'course_name',
                     'LIKE',
-                    request('search') . '%'
+                    '%' . request('search') . '%'
                 )
             )
             ->with([

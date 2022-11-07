@@ -58,11 +58,11 @@ class TagRepository extends BaseRepository implements TagRepositoryInterface
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', 'LIKE', request('search') . '%')
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
                         ->orWhere(
                             'name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            '%' . '%' . request('search') . '%'
                         );
                 })
             )
