@@ -626,9 +626,9 @@ class ClassController extends Controller
                     }
 
                     if (!empty($package->toArray())) {
-                        foreach ($package->toArray() as $val) {
+                        foreach ($package->toArray() as $package_val) {
                             $students = Enrollment::query()
-                                ->where('package_id', $val['package_id'])
+                                ->where('package_id', $package_val['package_id'])
                                 ->get();
                             foreach ($students->toArray() as $student) {
                                 $participants = new ClassParticipants();
