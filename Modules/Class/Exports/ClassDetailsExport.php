@@ -67,14 +67,14 @@ class ClassDetailsExport implements
                             'student',
                             'full_name',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
 
                         )
                         ->orWhereRelation(
                             'student',
                             'email',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
 
                         );
                 })

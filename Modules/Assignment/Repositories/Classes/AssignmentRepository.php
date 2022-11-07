@@ -105,12 +105,12 @@ class AssignmentRepository extends BaseRepository implements
                             'topic',
                             'title',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            '%' . '%' . request('search') . '%'
                         )
                         ->orWhere(
                             'assignment_code',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            '%' . '%' . request('search') . '%'
                         );
                 })
             )

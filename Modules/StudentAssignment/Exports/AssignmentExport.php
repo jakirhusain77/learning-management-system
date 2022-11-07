@@ -116,14 +116,14 @@ class AssignmentExport implements
                         'enrollment',
                         'enrollment_code',
                         'LIKE',
-                        request('search') . '%'
+                        '%' . request('search') . '%'
                     )
                     ->orWhereHas('enrollment', function ($query) {
                         $query->whereRelation(
                             'student',
                             'full_name',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         );
                     })
                     ->orWhereHas('enrollment', function ($query) {
@@ -131,7 +131,7 @@ class AssignmentExport implements
                             'course',
                             'course_name',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         );
                     })
                     ->orWhereHas('assignment', function ($query) {
@@ -139,7 +139,7 @@ class AssignmentExport implements
                             'topic',
                             'title',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         );
                     })
             )
@@ -183,7 +183,7 @@ class AssignmentExport implements
             $studentAssignment->assignment->topic->title,
             $studentAssignment->enrollment->batch?->batch_date,
             $studentAssignment->created_at,
-                $studentAssignment->results->first()->submitted_date ?? '',
+            $studentAssignment->results->first()->submitted_date ?? '',
             $status
         ];
     }

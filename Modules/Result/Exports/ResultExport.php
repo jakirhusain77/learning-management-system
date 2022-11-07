@@ -63,7 +63,7 @@ class ResultExport implements
             )
             ->when(
                 !is_null(request('evaluation_status')) &&
-                    $this->checkEvaluationStatus(request('evaluation_status')),
+                $this->checkEvaluationStatus(request('evaluation_status')),
                 function (Builder $builder) {
                     if (request('evaluation_status') === 'Evaluation OverDue') {
                         $builder
@@ -118,7 +118,7 @@ class ResultExport implements
             )
             ->when(
                 !is_null(request('assignment_type')) &&
-                    $this->checkAssignmentType(request('assignment_type')),
+                $this->checkAssignmentType(request('assignment_type')),
                 fn(Builder $builder) => $builder->where(
                     fn(Builder $query) => $query->whereHas(
                         'student_assignment',
@@ -135,7 +135,7 @@ class ResultExport implements
             )
             ->when(
                 !is_null(request('batch_ids')) &&
-                    $this->checkBatchIds(request('batch_ids')),
+                $this->checkBatchIds(request('batch_ids')),
                 fn(Builder $builder) => $builder->whereRelation(
                     'student_assignment.enrollment.batch',
                     fn(Builder $query) => $query->whereIn(
@@ -179,7 +179,7 @@ class ResultExport implements
             })
             ->when(
                 !is_null(request('submitted_date_to')) &&
-                    !request('submitted_date_from'),
+                !request('submitted_date_from'),
                 fn(Builder $builder) => $builder->where(
                     'submitted_date',
                     '<',
@@ -214,7 +214,7 @@ class ResultExport implements
             })
             ->when(
                 !is_null(request('evaluation_date_to')) &&
-                    !request('evaluation_date_from'),
+                !request('evaluation_date_from'),
                 fn(Builder $builder) => $builder->where(
                     'evaluation_date',
                     '<',
@@ -233,13 +233,13 @@ class ResultExport implements
                             'student',
                             'full_name',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
                             'student',
                             'email',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhereHas(
                             'student_assignment',
@@ -249,7 +249,7 @@ class ResultExport implements
                                     'topic',
                                     'title',
                                     'LIKE',
-                                    request('search') . '%'
+                                    '%' . request('search') . '%'
                                 )
                             )
                         )
@@ -259,7 +259,7 @@ class ResultExport implements
                                 'assignment',
                                 'topic_id',
                                 'LIKE',
-                                request('search') . '%'
+                                '%' . request('search') . '%'
                             )
                         )
                         ->orWhereHas(
@@ -268,7 +268,7 @@ class ResultExport implements
                                 'assignment',
                                 'assignment_code',
                                 'LIKE',
-                                request('search') . '%'
+                                '%' . request('search') . '%'
                             )
                         )
                         ->orWhereHas(
@@ -277,7 +277,7 @@ class ResultExport implements
                                 'enrollment',
                                 'enrollment_code',
                                 'LIKE',
-                                request('search') . '%'
+                                '%' . request('search') . '%'
                             )
                         )
                         ->orWhere('assignment_id', request('search'));

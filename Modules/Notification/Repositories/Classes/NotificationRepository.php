@@ -165,7 +165,7 @@ class NotificationRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder
                     ->where(function ($query) {
                         return $query
-                            ->where('full_name', 'LIKE', request('search') . '%')
+                            ->where('full_name', 'LIKE', '%' . request('search') . '%')
                             ->orWhere('email', request('search'))
                             ->orWhere('phone', request('search'))
                             ->orWhere('reg_code', request('search'))
@@ -244,22 +244,22 @@ class NotificationRepository extends BaseRepository implements
     //                         $query->Where(
     //                             'full_name',
     //                             'LIKE',
-    //                             request('search') . '%'
+    //                             '%' . request('search') . '%'
     //                         )
     //                         ->OrWhere(
     //                             'email',
     //                             'LIKE',
-    //                             request('search') . '%'
+    //                             '%' . request('search') . '%'
     //                         )
     //                         ->OrWhere(
     //                             'phone',
     //                             'LIKE',
-    //                             request('search') . '%'
+    //                             '%' . request('search') . '%'
     //                         )
     //                         ->OrWhere(
     //                             'reg_code',
     //                             'LIKE',
-    //                             request('search') . '%'
+    //                             '%' . request('search') . '%'
     //                         );
     //                     });
     //                 }
@@ -297,16 +297,16 @@ class NotificationRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', 'LIKE', request('search') . '%')
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
                         ->orWhere(
                             'colour',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhere(
                             'title',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         );
                 })
             )
@@ -328,16 +328,16 @@ class NotificationRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', 'LIKE', request('search') . '%')
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
                         ->orWhere(
                             'colour',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhere(
                             'title',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         );
                 })
             )
@@ -357,11 +357,11 @@ class NotificationRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', 'LIKE', request('search') . '%')
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
                         ->orWhere(
                             'title',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         );
                 })
             )
@@ -379,18 +379,18 @@ class NotificationRepository extends BaseRepository implements
                     ->where(
                         'title',
                         'LIKE',
-                        request('search') . '%'
+                        '%' . request('search') . '%'
                     )
                     ->orWhere(
                         'content',
                         'LIKE',
-                        request('search') . '%'
+                        '%' . request('search') . '%'
                     )
                     ->orWhereRelation(
                         'category',
                         'title',
                         'LIKE',
-                        request('search') . '%'
+                        '%' . request('search') . '%'
                     )
                     ->orWhereHas(
                         'course_notification',
@@ -398,7 +398,7 @@ class NotificationRepository extends BaseRepository implements
                             'courses',
                             'course_name',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                     )
                     ->orWhereHas(
@@ -407,7 +407,7 @@ class NotificationRepository extends BaseRepository implements
                             'batches',
                             'batch_date',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                     )
                     ->orWhereHas(
@@ -416,7 +416,7 @@ class NotificationRepository extends BaseRepository implements
                             'notification_channel',
                             'title',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                     )
             )
