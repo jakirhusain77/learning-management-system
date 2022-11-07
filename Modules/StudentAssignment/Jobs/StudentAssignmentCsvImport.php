@@ -66,66 +66,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
 
         $reader->setHeaderOffset(0);
 
-        Validator::make(
-            ['header' => $reader->getHeader()],
-            [
-                'header.*' => [
-                    'required',
-                    'in:Enrollment Code,Topic,Plagiarism,Last Date,Word Count,Download,Type,Tags,Exercises'
-                ]
-            ]
-        )->validate();
-
-        Validator::make(
-            [
-                'enrollment_code' => collect(
-                    $reader->fetchColumnByName('Enrollment Code')
-                )->toArray(),
-                'topic' => collect(
-                    $reader->fetchColumnByName('Topic')
-                )->toArray(),
-                'plagiarism' => collect(
-                    $reader->fetchColumnByName('Plagiarism')
-                )->toArray(),
-                'word_count' => collect(
-                    $reader->fetchColumnByName('Word Count')
-                )->toArray(),
-                'download' => collect(
-                    $reader->fetchColumnByName('Download')
-                )->toArray(),
-                'type' => collect(
-                    $reader->fetchColumnByName('Type')
-                )->toArray(),
-                'last_date' => collect(
-                    $reader->fetchColumnByName('Last Date')
-                )->toArray(),
-                'exercises' => collect(
-                    $reader->fetchColumnByName('Exercises')
-                )->toArray(),
-                'tags' => collect($reader->fetchColumnByName('Tags'))->toArray()
-            ],
-            [
-                'enrollment_code.*' => [
-                    'required',
-                    'string',
-                    'exists:enrollments,enrollment_code'
-                ],
-                'topic.*' => ['required', 'string'],
-                'plagiarism.*' => 'required|in:0,1',
-                'word_count.*' => 'required|integer',
-                'download.*' => 'nullable|url',
-                'type.*' => [
-                    'required',
-                    Rule::in([
-                        Assignment::TYPE_SUBJECTIVE,
-                        Assignment::TYPE_WRITTEN
-                    ])
-                ],
-                'last_date.*' => ['required'],
-                'exercises.*' => ['required', 'numeric', 'min:1', 'max:10'],
-                'tags.*' => ['required']
-            ]
-        )->validate();
+        
 
         $assignmentLog = AssignmentLog::query()->create([
             'process_id' => time(),
