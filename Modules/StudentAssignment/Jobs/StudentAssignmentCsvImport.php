@@ -66,8 +66,6 @@ class StudentAssignmentCsvImport implements ShouldQueue
 
         $reader->setHeaderOffset(0);
 
-        
-
         $assignmentLog = AssignmentLog::query()->create([
             'process_id' => time(),
             'assignment_type' => AssignmentLog::CSV,

@@ -63,38 +63,9 @@ class PermissionsController extends Controller
             return $this->apiResponse([], 'User Not Found', 'error', 404);
         }
         $permissions = $user->getAllPermissions();
-        // $a = [];
-        // foreach($permissions as $k){
-        //     $a[] = $k->name;
-        // }
-        // return $a;
+        
         $data = [];
         $result_object = new stdClass();
-        // foreach($permissions as $val){
-        //     if(!is_null($val->parent_id)){
-        //         $result = Permission::where('id', $val->parent_id)->first();
-        //         $result_object->{$result->name} = $val->name;
-        //         $data[] = $val->name;
-        //     }
-        // }
-        // return $result_object;
-        // return $data;
-
-        // foreach($permissions as $permission){
-        //     // $data[] = $permission->name;
-        //     if($permission->parent_id === NULL){
-        //         $permis = Permission::where('parent_id', $permission->id)->get();
-        //         $permission_value = [];
-        //         foreach($permis as $value){
-        //             array_push($permission_value, $value->name);
-        //         }
-        //         $result_object->{$permission->name} = $permission_value;
-        //     }
-        // }
-        // return $this->apiResponse(['permissions' => $result_object]);
-
-        // $permission_value = [];
-        // return $permissions;
         foreach($permissions as $value){
             if($value->parent_id === NULL){
                 $permis = Permission::where('parent_id', $value->id)->get();
@@ -113,15 +84,12 @@ class PermissionsController extends Controller
                 if(!property_exists($result_object, $parent->name)){
                     $result_object->{$parent->name} = [$value->name];
                 } else{
-                    // return $parent->name;
-                    // return $result_object->{$parent->name};
                     if(in_array($value->name, $result_object->{$parent->name})){
 
                     } else{
                         array_push($result_object->{$parent->name}, $value->name);
                     }
                 }
-                // $data[] = $value->name;
             }
         }
 
@@ -130,66 +98,24 @@ class PermissionsController extends Controller
             $lms = 'lms';
             $result_object->{$lms} = [$lms];
         }
-        return $this->apiResponse(['permissions' => $result_object]);
-        return $result_object;
-        return $result_object;
-        return $data;
 
-
-
-        foreach($permissions as $permission){
-            // $data[] = $permission->name;
-            if($permission->parent_id === NULL){
-                $permis = Permission::where('parent_id', $permission->id)->get();
-                $permission_value = [];
-                foreach($permis as $value){
-                    array_push($permission_value, $value->name);
+        // add endpoint for parent route
+        $url = '';
+        if(!empty($result_object)){
+            foreach($result_object as $key => $value){
+                $endpoint = Permission::where('name', $key)->first();
+                $url = $endpoint->display_endpoint;
+                if(!is_null($url)){
+                    $url = $endpoint->display_endpoint;
+                    break;
                 }
-                $result_object->{$permission->name} = $permission_value;
-            } else{
-                $permission_name = strtok($permission->name, '.');
-                if(!property_exists($result_object, $permission_name)){
-                    $permis = Permission::where('id', $permission->parent_id)->first();
-                    // $permis2 = DB::table('role_has_permissions')->where('permission_id', $permis->id)->first();
-                    // $res = Permission::where('id', $permis2->permission_id)->first();
-                    $permis2 = Permission::where('parent_id', $permission->parent_id)->get();
-                    $permission_value = [];
-                    // return $permis2;
-                    // array_push($permission_value, $permis2->name);
-                    foreach($permis2 as $value){
-                        array_push($permission_value, $value->name);
-                    }
-                    $result_object->{$permis->name} = $permission_value;
-                } else{
-                    $permis = Permission::where('id', $permission->parent_id)->first();
-                    // $permis2 = DB::table('role_has_permissions')->where('permission_id', $permis->id)->first();
-                    $permis2 = Permission::where('parent_id', $permission->parent_id)->get();
-
-                    $permission_value = [];
-                    // array_push($permission_value, $permis2->name);
-                    foreach($permis2 as $value){
-                        array_push($permission_value, $value->name);
-                    }
-                    $result_object->{$permis->name} = $permission_value;
-                }
-                // $parent = Permission::where('name', 'like', 'users.%')->where('parent_id', '!=', null)->first();
-                // return $parent;
-                // $data[] = $parent->name;
-                // $permis = Permission::where('parent_id', $parent->id)->get();
-                // $permission_value = [];
-                // foreach($permis as $value){
-                //     array_push($permission_value, $value->name);
-                // }
-                // $result_object->{$permission->name} = $permission_value;
+                // array_push($result_object->{$key}, $endpoint->display_endpoint);
             }
         }
-        return $result_object;
-        return $this->apiResponse(['permissions' => $result_object]);
-
-        // old code
-        $permissions = $user->getAllPermissions()->map(function ($permission){
-            return $permission->name;
-        });
-        return $this->apiResponse(['permissions' => $permissions]);
+        return $this->apiResponse(
+            [
+                'permissions'   => $result_object,
+                'redirect_url'  => $url
+            ]);
     }
 }
