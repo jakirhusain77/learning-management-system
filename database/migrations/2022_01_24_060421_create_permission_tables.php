@@ -38,6 +38,7 @@ class CreatePermissionTables extends Migration
                 ->cascadeOnDelete();
             $table->string('name'); // For MySQL 8.0 use string('name', 125);
             $table->string('display_name')->nullable();
+            $table->string('display_endpoint')->nullable();
             $table->text('description')->nullable();
             $table->string('guard_name'); // For MySQL 8.0 use string('guard_name', 125);
             $table->timestamps();
