@@ -534,7 +534,7 @@ trait EnrollmentTrait
      * @param Request $request
      * @return JsonResponse
      */
-    public function activate(Request $request): mixed
+    public function activate(Request $request): JsonResponse
     {
         $data = Validator::make($request->all(), [
             'ids' => ['required', 'array'],
