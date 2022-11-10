@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
 use Modules\Enrollment\Http\Controllers\EnrollmentController;
 use Modules\Enrollment\Http\Controllers\EnrollmentCSVReportController;
 
@@ -19,7 +20,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
             EnrollmentController::class,
             'unCertify'
         ])->name('enrollments.un-certify');
-        
+
         Route::post('/enrollments/import', [
             EnrollmentController::class,
             'importFile'

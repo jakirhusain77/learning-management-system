@@ -44,7 +44,8 @@ class User extends Authenticatable
     public const USER_PENDING = 3;
     public const USER_APPROVED = 1;
     public const USER_DISABLED = 0;
-
+    public const USER_CSV_EXPORT_NOTIFICATION = 1;
+    
     protected string $guard_name = 'sanctum';
 
     /**
