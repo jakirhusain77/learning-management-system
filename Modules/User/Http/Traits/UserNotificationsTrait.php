@@ -3,8 +3,6 @@
 namespace Modules\User\Http\Traits;
 
 use App\Models\User;
-use Illuminate\Contracts\Pagination\CursorPaginator;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\User\Http\Resources\UserNotificationResource;
 use Illuminate\Http\JsonResponse;
@@ -18,17 +16,29 @@ trait UserNotificationsTrait
     {
         $rows = request()?->has('rows') ? request('rows') : 15;
         return UserNotificationResource::collection(
-            auth()->user()?->notifications()
+            auth()
+                ->user()
+                ?->notifications()
                 ->when(!is_null(request('search')), function ($query) {
-                    $query->where('data', 'LIKE', '%' . request('search') . '%');
+                    $query->where(
+                        'data',
+                        'LIKE',
+                        '%' . request('search') . '%'
+                    );
                 })
                 ->latest('created_at')
                 ->cursorPaginate($rows)
         )->additional([
             'meta' => [
-                'total' => auth()->user()?->notifications()
+                'total' => auth()
+                    ->user()
+                    ?->notifications()
                     ->when(!is_null(request('search')), function ($query) {
-                        $query->where('data', 'LIKE', '%' . request('search') . '%');
+                        $query->where(
+                            'data',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
                     })
                     ->count(),
                 'range' => $this->calculateRangeForsCursor($rows)
@@ -42,7 +52,9 @@ trait UserNotificationsTrait
      */
     public function calculateRangeForsCursor($rows): array
     {
-        $totalRecordsCount = auth()->user()?->notifications()
+        $totalRecordsCount = auth()
+            ->user()
+            ?->notifications()
             ->when(!is_null(request('search')), function ($query) {
                 $query->where('data', 'LIKE', '%' . request('search') . '%');
             })
@@ -53,10 +65,17 @@ trait UserNotificationsTrait
                 return abort(500, 'Cursor value tempered');
             }
             if ($cursor->_pointsToNextItems === true) {
-                $totalBeforeCursor = auth()->user()?->notifications()
+                $totalBeforeCursor = auth()
+                    ->user()
+                    ?->notifications()
                     ->when(!is_null(request('search')), function ($query) {
-                        $query->where('data', 'LIKE', '%' . request('search') . '%');
-                    })->where('created_at', '>=', $cursor->created_at)
+                        $query->where(
+                            'data',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                    })
+                    ->where('created_at', '>=', $cursor->created_at)
                     ->count();
                 return [
                     'from' => $totalBeforeCursor + 1,
@@ -65,10 +84,17 @@ trait UserNotificationsTrait
                 ];
             }
 
-            $totalAfterCursor = auth()->user()?->notifications()
+            $totalAfterCursor = auth()
+                ->user()
+                ?->notifications()
                 ->when(!is_null(request('search')), function ($query) {
-                    $query->where('data', 'LIKE', '%' . request('search') . '%');
-                })->where('created_at', '<=', $cursor->created_at)
+                    $query->where(
+                        'data',
+                        'LIKE',
+                        '%' . request('search') . '%'
+                    );
+                })
+                ->where('created_at', '<=', $cursor->created_at)
                 ->count();
             return [
                 'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
@@ -89,7 +115,9 @@ trait UserNotificationsTrait
      */
     public function undReadNotifications(): JsonResponse
     {
-        $notifications = auth()->user()?->unreadNotifications();
+        $notifications = auth()
+            ->user()
+            ?->unreadNotifications();
         return apiResponse([
             'notifications' => $notifications
                 ->limit(5)
@@ -104,7 +132,9 @@ trait UserNotificationsTrait
      */
     public function markAsReadAll(): JsonResponse
     {
-        auth()->user()?->unreadNotifications->markAsRead();
+        auth()
+            ->user()
+            ?->unreadNotifications->markAsRead();
         return apiResponse('', 'Notifications marked as read');
     }
 
@@ -114,7 +144,9 @@ trait UserNotificationsTrait
      */
     public function markSingleAsRead($id): JsonResponse
     {
-        $notifications = auth()->user()?->unreadNotifications()
+        $notifications = auth()
+            ->user()
+            ?->unreadNotifications()
             ->where('id', $id)
             ->where('notifiable_type', User::class)
             ->get();
