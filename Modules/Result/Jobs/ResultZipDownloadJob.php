@@ -65,6 +65,6 @@ class ResultZipDownloadJob implements ShouldQueue
         unlink($path);
 
         Mail::to($this->user)->queue(new ResultZipDownload($s3Url));
-        $this->user->notify(new ResultZipCompleted());
+        $this->user->notify(new ResultZipCompleted($s3Url));
     }
 }
