@@ -2,6 +2,7 @@
 
 namespace Modules\Enrollment\Http\Traits;
 
+use App\Models\DeactivatingComment;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -533,16 +534,39 @@ trait EnrollmentTrait
      * @param Request $request
      * @return JsonResponse
      */
-    public function activate(Request $request): JsonResponse
+    public function activate(Request $request): mixed
     {
         $data = Validator::make($request->all(), [
             'ids' => ['required', 'array'],
-            'ids.*' => ['required', 'exists:enrollments,id']
+            'ids.*' => ['required', 'exists:enrollments,id'],
+            'comment' => ['required', 'max:100']
         ])->validate();
 
         $this->enrollmentRepo->activate($data['ids']);
 
+        // STORE WHO IS ACTIVATING THE ENROLLMENT WITH COMMENT
+        foreach($data['ids'] as $value){
+            $dea_comment = new DeactivatingComment();
+            $dea_comment->comment = $data['comment'];
+            $dea_comment->status = DeactivatingComment::ACTIVE;
+            $dea_comment->created_by = auth()->user()->id;
+            $dea_comment->commentable_type = 'Modules\Enrollment\Entities\Enrollment';
+            $dea_comment->commentable_id = $value;
+            $dea_comment->save();
+        }
+
         return $this->apiResponse([], 'Enrollment activated successfully');
+    }
+
+    public function deactivate_comment($enrollment_id, $data)
+    {
+        $dea_comment = new DeactivatingComment();
+        $dea_comment->comment = $data['comment'];
+        $dea_comment->status = $data['status'];
+        $dea_comment->created_by = $data['updated_by'];
+        $dea_comment->commentable_type = 'Modules\Enrollment\Entities\Enrollment';
+        $dea_comment->commentable_id = $enrollment_id;
+        $dea_comment->save();
     }
 
     /**

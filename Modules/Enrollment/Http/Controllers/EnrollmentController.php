@@ -809,6 +809,9 @@ class EnrollmentController extends Controller
             $request->only('status', 'updated_by')
         );
 
+        // DEACTIVATING COMMENT
+        $this->deactivate_comment($enrollment->id, $request->only('status', 'comment', 'updated_by'));
+
         Mail::to($enrollment->student->email)->queue(
             new EnrollmentUpdated($request->get('status'))
         );
