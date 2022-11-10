@@ -213,7 +213,7 @@ class ResultResource extends JsonResource
     private function checkTheStatus(mixed $status, $submitted_date)
     {
         if (
-            $status === Result::ACTIVE &&
+            ($status === Result::ACTIVE || $status === Result::RESUBMIT) &&
             now()->gt(Carbon::make($submitted_date)?->addDays(7))
         ) {
             return 'Backlog';
