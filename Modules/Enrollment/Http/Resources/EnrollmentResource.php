@@ -2,6 +2,7 @@
 
 namespace Modules\Enrollment\Http\Resources;
 
+use App\Models\User;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -58,8 +59,26 @@ class EnrollmentResource extends JsonResource
 
             'subjective_exercises_completed' => app(
                 CourseCompletionMasterController::class
-            )->getSubjectiDoneByStudent($this->student->id, $this->id)
+            )->getSubjectiDoneByStudent($this->student->id, $this->id),
+            'comments' => $this->getComments($this->comments),
         ];
+    }
+
+    private function getComments($comments){
+        if($comments->count() > 0){
+            $final_array = [];
+            foreach($comments as $value){
+                $user = User::find($value->created_by);
+                $final_array[] = [
+                    'id' => $value->id,
+                    'comment_by' => $user->full_name,
+                    'comment' => $value->comment,
+                    'comment_type' => $value->status == 1 ? 'Active' : 'Deactive',
+                    'created_at' => $value->created_at->format('Y-m-d H:i:s'),
+                ];
+            }
+            return $final_array;
+        }
     }
 
     private function checkType($type, $package, $bootcampId)

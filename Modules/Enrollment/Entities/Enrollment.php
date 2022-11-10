@@ -2,6 +2,7 @@
 
 namespace Modules\Enrollment\Entities;
 
+use App\Models\DeactivatingComment;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -171,5 +172,10 @@ class Enrollment extends Model
     public function first_assignment_send_log(): HasOne
     {
         return $this->hasOne(FirstAssignmentSendLog::class, 'enrollment_id');
+    }
+
+    public function comments()
+    {
+        return $this->morphMany(DeactivatingComment::class, 'commentable');
     }
 }
