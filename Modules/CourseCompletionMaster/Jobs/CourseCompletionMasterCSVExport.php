@@ -3,7 +3,6 @@
 namespace Modules\CourseCompletionMaster\Jobs;
 
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Contracts\Queue\ShouldQueue;
@@ -15,10 +14,8 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
-use League\Csv\CannotInsertRecord;
-use League\Csv\Writer;
 use Modules\CourseCompletionMaster\Emails\CourseCompletionMasterCSVCompletedMail;
-use Modules\Enrollment\Emails\EnrollmentCSVCompletedMail;
+use Modules\CourseCompletionMaster\Notifications\CourseCompletionMasterCsvExportingCompletedNotification;
 use Modules\Enrollment\Entities\Enrollment;
 
 class CourseCompletionMasterCSVExport implements ShouldQueue
@@ -105,34 +102,16 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             $filename
         );
 
-        $data['path'] = $storageInstance->url($fileS3Path . '/' . $filename);
+        $s3FileUrl = $storageInstance->url($fileS3Path . '/' . $filename);
+        $data['path'] = $s3FileUrl;
 
         File::delete($localFileName);
 
-        // $storageInstance->put($filePath, '');
-
-        // $fileContent = $storageInstance->get($filePath);
-
-        // $course_completion_master = $this->getCourseCompletionMaster();
-        // try {
-        //     $writer = Writer::createFromString($fileContent);
-        //     $writer->insertOne([
-        //         'Enrollment Code',
-        //         'Student Name',
-        //         'Student Email',
-        //         'Student Phone',
-        //         'Course',
-        //         'Batch',
-        //         'Passing Percentage'
-        //     ]);
-        //     $writer->insertAll($course_completion_master);
-        // } catch (CannotInsertRecord $e) {
-        //     echo 'exception writer';
-        // }
-
-        // $storageInstance->put($filePath, $writer->getContent());
-
-        // $data['path'] = $storageInstance->url($filePath);
+        $this->user->notifyNow(
+            new CourseCompletionMasterCsvExportingCompletedNotification(
+                $s3FileUrl
+            )
+        );
 
         Mail::to($this->user->email)->send(
             new CourseCompletionMasterCSVCompletedMail(data: $data)
@@ -197,10 +176,13 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             )
             ->when(
                 !is_null(request('course_expiry_start_date')) &&
-                !is_null(request('course_expiry_end_date')),
+                    !is_null(request('course_expiry_end_date')),
                 fn(Builder $builder) => $builder->whereBetween(
                     'course_expiry_date',
-                    [request('course_expiry_start_date') . " 00:00:00", request('course_expiry_end_date') . ' 23:59:59']
+                    [
+                        request('course_expiry_start_date') . ' 00:00:00',
+                        request('course_expiry_end_date') . ' 23:59:59'
+                    ]
                 )
             )
             ->when(

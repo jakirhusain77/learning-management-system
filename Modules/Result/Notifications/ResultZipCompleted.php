@@ -16,7 +16,7 @@ class ResultZipCompleted extends Notification
      *
      * @return void
      */
-    public function __construct()
+    public function __construct(protected $fileLink)
     {
         //
     }
@@ -57,7 +57,7 @@ class ResultZipCompleted extends Notification
         return [
             'title' => 'Results zipping completed',
             'description' => 'Results zipping completed',
-            'data' => []
+            'fileLink' => $this->fileLink
         ];
     }
 }

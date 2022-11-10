@@ -2,26 +2,20 @@
 
 namespace Modules\CourseCompletionMaster\Http\Traits;
 
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
-use Modules\CourseCategoryCriteria\Repositories\Interfaces\CourseCategoryCriteriaRepositoryInterface;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Maatwebsite\Excel\Excel;
 use Modules\Course\Entities\Course;
-use Modules\CourseCompletionMaster\Jobs\CourseCompletionMasterCSVExport;
+use Modules\CourseCategoryCriteria\Repositories\Interfaces\CourseCategoryCriteriaRepositoryInterface;
 use Modules\CourseCompletionMaster\Emails\CourseCompletionEmail;
-use Modules\CourseCompletionMaster\Exports\CourseCompletionMasterExport;
 use Modules\CourseCompletionMaster\Http\Requests\SendEmailRequest;
-use Modules\CourseCompletionMaster\Jobs\CourseCompletionMasterCSVDownload;
-use Modules\CourseCompletionMaster\Jobs\CourseCompletionMasterCSVExportStartedJob;
+use Modules\CourseCompletionMaster\Jobs\CourseCompletionMasterCSVExport;
 use Modules\CourseCompletionMaster\Repositories\Interfaces\CourseCompletionMasterRepositoryInterface;
 use Modules\CourseCriteria\Repositories\Interfaces\CourseCriteriaRepositoryInterface;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
-use Modules\Result\Entities\Result;
-use stdClass;
+use PDF;
 
 trait CourseCompletionMasterTrait
 {
@@ -118,14 +112,21 @@ trait CourseCompletionMasterTrait
         return 0;
     }
 
-    public function export()
+    /**
+     * @return JsonResponse
+     */
+    public function export(): JsonResponse
     {
         $request = request();
         CourseCompletionMasterCSVExport::dispatch(
             $request?->user(),
             $request?->all()
         );
-        return apiResponse('', 'Course Completion Master Csv file exporting started','success');
+        return apiResponse(
+            '',
+            'Course Completion Master Csv file exporting started',
+            'success'
+        );
     }
 
     /**
@@ -355,8 +356,20 @@ trait CourseCompletionMasterTrait
                 if (
                     $countWris >= $minWri &&
                     $countSubs >= $minSub &&
-                    ($criteria[0]->writtenTotalMarks != 0 ? ((($totalWriScore * 100) / $criteria[0]->writtenTotalMarks) >= $criteria[0]->wittenPassPercent ? true : false) : false) &&
-                    ($criteria[0]->subjectiveTotalMark != 0 ? ((($totalSubScore * 100) / $criteria[0]->subjectiveTotalMark) >= $criteria[0]->subjectivePassPercent ? true : false) : false)
+                    ($criteria[0]->writtenTotalMarks != 0
+                        ? (($totalWriScore * 100) /
+                            $criteria[0]->writtenTotalMarks >=
+                        $criteria[0]->wittenPassPercent
+                            ? true
+                            : false)
+                        : false) &&
+                    ($criteria[0]->subjectiveTotalMark != 0
+                        ? (($totalSubScore * 100) /
+                            $criteria[0]->subjectiveTotalMark >=
+                        $criteria[0]->subjectivePassPercent
+                            ? true
+                            : false)
+                        : false)
                 ) {
                     if (
                         ($totalScore * 100) / $criteria[0]->totalMarks >=
@@ -369,11 +382,19 @@ trait CourseCompletionMasterTrait
                 } else {
                     $complete = 0;
                 }
-                $writotalPercent = $criteria[0]->writtenTotalMarks ? ($totalWriScore * 100) / $criteria[0]->writtenTotalMarks : 0;
+                $writotalPercent = $criteria[0]->writtenTotalMarks
+                    ? ($totalWriScore * 100) / $criteria[0]->writtenTotalMarks
+                    : 0;
             } else {
                 if (
                     $countSubs >= $minSub &&
-                    ($criteria[0]->subjectiveTotalMark != 0 ? ((($totalSubScore * 100) / $criteria[0]->subjectiveTotalMark) >= $criteria[0]->subjectivePassPercent ? true : false) : false)
+                    ($criteria[0]->subjectiveTotalMark != 0
+                        ? (($totalSubScore * 100) /
+                            $criteria[0]->subjectiveTotalMark >=
+                        $criteria[0]->subjectivePassPercent
+                            ? true
+                            : false)
+                        : false)
                 ) {
                     if (
                         ($totalScore * 100) / $criteria[0]->totalMarks >=
@@ -390,7 +411,10 @@ trait CourseCompletionMasterTrait
             }
             $percent = ($totalScore * 100) / $criteria[0]->totalMarks;
 
-            $subPassPercent = $criteria[0]->subjectiveTotalMark != 0 ? ($totalSubScore * 100) / $criteria[0]->subjectiveTotalMark : 0;
+            $subPassPercent =
+                $criteria[0]->subjectiveTotalMark != 0
+                    ? ($totalSubScore * 100) / $criteria[0]->subjectiveTotalMark
+                    : 0;
 
             if ($complete == 1) {
                 if (is_null($enrollment->completed_at)) {
@@ -399,8 +423,6 @@ trait CourseCompletionMasterTrait
                     ]);
                 }
             }
-
-            
 
             $update = $this->enrollmentRepo->update($enrollment->id, [
                 'current_percent' =>
@@ -478,11 +500,14 @@ trait CourseCompletionMasterTrait
             'student_image' => ''
         ];
 
-        $fileName = $enrollment->student->id . '_' . time().'.pdf';
+        $fileName = $enrollment->student->id . '_' . time() . '.pdf';
 
-        $pdf = \PDF::loadView('certificate', $data);
+        $pdf = PDF::loadView('certificate', $data);
 
-        Storage::disk('s3')->put('uploads/enrollments/certificates/'.$fileName, $pdf->output());
+        Storage::disk('s3')->put(
+            'uploads/enrollments/certificates/' . $fileName,
+            $pdf->output()
+        );
 
         $uploaded_file = Storage::disk('s3')->url(
             "uploads/enrollments/certificates/{$fileName}"
