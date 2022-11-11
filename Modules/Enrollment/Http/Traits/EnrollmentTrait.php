@@ -7,7 +7,6 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -16,26 +15,20 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use League\Csv\Reader;
-use Maatwebsite\Excel\Validators\ValidationException;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\Course\Entities\Course;
 use Modules\CourseCategoryCriteria\Entities\CourseCategoryCriteria;
 use Modules\CourseCriteria\Entities\CourseCriteria;
 use Modules\Enrollment\Emails\PackageEnrollmentCreated;
 use Modules\Enrollment\Entities\Enrollment;
-use Modules\Enrollment\Exports\EnrollmentBooksExport;
-use Modules\Enrollment\Exports\InternationalEnrollmentBooksExport;
 use Modules\Enrollment\Http\Requests\EnrollmentCsvImportRequest;
 use Modules\Enrollment\Http\Requests\StoreBatchRequest;
 use Modules\Enrollment\Http\Requests\StoreEnrollmentRequest;
 use Modules\Enrollment\Http\Requests\StorePackageEnrollmentRequest;
 use Modules\Enrollment\Http\Resources\SearchEnrollmentResource;
-use Modules\Enrollment\Imports\EnrollmentImport;
-use Modules\Enrollment\Jobs\EnrollmentBookCSVDownload;
-use Modules\Enrollment\Jobs\EnrollmentBookCSVExportStartedJob;
 use Modules\Enrollment\Jobs\EnrollmentCsvDownload;
-use Modules\Enrollment\Jobs\InternationalEnrollmentBookCSVDownload;
 use Modules\Enrollment\Jobs\EnrollmentCsvImport;
+use Modules\Enrollment\Jobs\InternationalEnrollmentBookCSVDownload;
 use Modules\Enrollment\Jobs\PackageEnrollmentStudentAssignments;
 use Modules\Enrollment\Jobs\RegularEnrollmentBookCSVDownload;
 use Modules\ProjectManagement\Entities\Project;
@@ -300,7 +293,11 @@ trait EnrollmentTrait
                 'reference_package' => $request['reference_package'] ?? null,
                 'bootcamp_id' => $request['bootcamp_id'] ?? null,
                 'bootcamp_name' => $request['bootcamp_name'] ?? null,
-                'type' => (!is_null($request['bootcamp_id']) && !is_null($request['bootcamp_name'])) ? Enrollment::BOOTCAMP_ENROLLMENT : Enrollment::NORMAL_ENROLLMENT,
+                'type' =>
+                    !is_null($request['bootcamp_id']) &&
+                    !is_null($request['bootcamp_name'])
+                        ? Enrollment::BOOTCAMP_ENROLLMENT
+                        : Enrollment::NORMAL_ENROLLMENT,
                 'batch_id' => $request['batch_id'],
                 'passing_criteria' => $pass_criteria,
                 'is_passing_condition_added' => $is_passing_condition_added,
@@ -357,7 +354,11 @@ trait EnrollmentTrait
             'reference_package' => $request['reference_package'] ?? null,
             'bootcamp_id' => $request['bootcamp_id'] ?? null,
             'bootcamp_name' => $request['bootcamp_name'] ?? null,
-            'type' => (!is_null($request['bootcamp_id']) && !is_null($request['bootcamp_name'])) ? Enrollment::BOOTCAMP_ENROLLMENT : Enrollment::NORMAL_ENROLLMENT,
+            'type' =>
+                !is_null($request['bootcamp_id']) &&
+                !is_null($request['bootcamp_name'])
+                    ? Enrollment::BOOTCAMP_ENROLLMENT
+                    : Enrollment::NORMAL_ENROLLMENT,
             'passing_criteria' => $pass_criteria,
             'is_passing_condition_added' => $is_passing_condition_added,
             'student_id' => $student->id,
@@ -490,7 +491,7 @@ trait EnrollmentTrait
                 'reference_package.*' => ['nullable', 'exists:packages,id']
             ]
         )->validate();
-        
+
         $user = auth()->user();
         $fileName =
             $user?->first_name .
@@ -545,12 +546,13 @@ trait EnrollmentTrait
         $this->enrollmentRepo->activate($data['ids']);
 
         // STORE WHO IS ACTIVATING THE ENROLLMENT WITH COMMENT
-        foreach($data['ids'] as $value){
+        foreach ($data['ids'] as $value) {
             $dea_comment = new DeactivatingComment();
             $dea_comment->comment = $data['comment'];
             $dea_comment->status = DeactivatingComment::ACTIVE;
             $dea_comment->created_by = auth()->user()->id;
-            $dea_comment->commentable_type = 'Modules\Enrollment\Entities\Enrollment';
+            $dea_comment->commentable_type =
+                'Modules\Enrollment\Entities\Enrollment';
             $dea_comment->commentable_id = $value;
             $dea_comment->save();
         }
@@ -564,7 +566,8 @@ trait EnrollmentTrait
         $dea_comment->comment = $data['comment'];
         $dea_comment->status = $data['status'];
         $dea_comment->created_by = $data['updated_by'];
-        $dea_comment->commentable_type = 'Modules\Enrollment\Entities\Enrollment';
+        $dea_comment->commentable_type =
+            'Modules\Enrollment\Entities\Enrollment';
         $dea_comment->commentable_id = $enrollment_id;
         $dea_comment->save();
     }
@@ -646,6 +649,14 @@ trait EnrollmentTrait
         foreach ($request->enrollment_ids as $enrollment) {
             $dbEnrollment = $this->enrollmentRepo->findById($enrollment);
             if ($dbEnrollment !== null) {
+                // get course_expiry_date
+                $duration_days_count = Course::query()
+                    ->where('id', $dbEnrollment->course_id)
+                    ->first();
+                $expiry_date = Carbon::now()->addDays(
+                    $duration_days_count->duration_days
+                );
+
                 if ($dbEnrollment->package_id) {
                     //check if Package is eligable for adding batch
                     if (
@@ -666,15 +677,6 @@ trait EnrollmentTrait
                     if ($check) {
                         continue;
                     }
-
-                    // get course_expiry_date
-                    $duration_days_count = Course::where(
-                        'id',
-                        $dbEnrollment->course_id
-                    )->first();
-                    $expiry_date = Carbon::now()->addDays(
-                        $duration_days_count->duration_days
-                    );
                     $packageBatchEnrollment = DB::transaction(function () use (
                         $request,
                         $dbEnrollment,
@@ -685,6 +687,7 @@ trait EnrollmentTrait
                             'batch_id' => $request->batch_id,
                             'package_id' => $dbEnrollment->package_id,
                             'student_id' => $dbEnrollment->student_id,
+                            'batch_assigned_by' => auth()->user()->id,
                             'type' => Enrollment::PACKAGE_BATCH_ENROLLMENT,
                             'batch_assigning_eligibility' =>
                                 Enrollment::NOT_ELIGIBLE,
@@ -695,6 +698,7 @@ trait EnrollmentTrait
                             'status' => Enrollment::ACTIVE,
                             'is_certified' => Enrollment::NOT_CERTIFIED,
                             'course_expiry_date' => $expiry_date,
+                            'enrollment_expire_at' => $expiry_date,
                             'enrollment_code_created_at' => now(),
                             'created_by' => auth()->user()->id
                         ]);
@@ -714,7 +718,7 @@ trait EnrollmentTrait
                                 Enrollment::NOT_ELIGIBLE
                         ]);
 
-                        //Adding new enrolled student in project group
+                        //Adding new enrolled student in project management group
                         $project = Project::query()
                             ->where('course_id', $newEnrollment->course_id)
                             ->where('batch_id', $request->batch_id)
@@ -769,6 +773,8 @@ trait EnrollmentTrait
                     } else {
                         $this->enrollmentRepo->update($enrollment, [
                             'batch_id' => $request['batch_id'],
+                            'batch_assigned_by' => auth()->user()->id,
+                            'enrollment_expire_at' => $expiry_date,
                             'enrollment_code' => $this->generateEnrollmentCodeForCourse(
                                 $enrollment,
                                 $dbEnrollment->course->id,
@@ -799,7 +805,6 @@ trait EnrollmentTrait
                 'total' => $this->enrollmentRepo->searchEnrollmentsCount()
             ]
         ]);
-        return $this->apiResponse($this->enrollmentRepo->searchEnrollments());
     }
 
     /**
