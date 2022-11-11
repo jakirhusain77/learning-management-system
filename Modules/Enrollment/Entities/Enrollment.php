@@ -143,6 +143,14 @@ class Enrollment extends Model
     }
 
     /**
+     * @return BelongsTo
+     */
+    public function batchAssigner(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'batch_assigned_by');
+    }
+
+    /**
      * @return HasMany
      */
     public function npsform(): HasMany
@@ -178,4 +186,5 @@ class Enrollment extends Model
     {
         return $this->morphMany(DeactivatingComment::class, 'commentable');
     }
+
 }

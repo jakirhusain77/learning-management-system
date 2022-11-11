@@ -30,13 +30,25 @@ class EnrollmentResource extends JsonResource
                     'bootcamp_name',
                     'course_expiry_date',
                     'batch_assigning_eligibility',
+                    'enrollment_expire_at',
                     'total_exercises',
                     'is_certified',
+                    'enrollment_code_created_at',
                     'id'
                 ])
             ),
             'created_at' => $this->created_at->format('Y-m-d H:i:s'),
             'course' => $this->course?->only('course_name'),
+            'batch_assigner' => $this->batchAssigner?->only([
+                'id',
+                'first_name',
+                'last_name'
+            ]),
+            'creator' => $this->creator?->only([
+                'id',
+                'first_name',
+                'last_name'
+            ]),
             'package' => $this->package?->only('name'),
             'enrollment_at' => $this->enrollment_code_created_at,
             'type' => $this->checkType(
@@ -60,21 +72,23 @@ class EnrollmentResource extends JsonResource
             'subjective_exercises_completed' => app(
                 CourseCompletionMasterController::class
             )->getSubjectiDoneByStudent($this->student->id, $this->id),
-            'comments' => $this->getComments($this->comments),
+            'comments' => $this->getComments($this->comments)
         ];
     }
 
-    private function getComments($comments){
-        if($comments->count() > 0){
+    private function getComments($comments)
+    {
+        if ($comments->count() > 0) {
             $final_array = [];
-            foreach($comments as $value){
+            foreach ($comments as $value) {
                 $user = User::find($value->created_by);
                 $final_array[] = [
                     'id' => $value->id,
                     'comment_by' => $user->full_name,
                     'comment' => $value->comment,
-                    'comment_type' => $value->status == 1 ? 'Active' : 'Deactive',
-                    'created_at' => $value->created_at->format('Y-m-d H:i:s'),
+                    'comment_type' =>
+                        $value->status == 1 ? 'Active' : 'Deactive',
+                    'created_at' => $value->created_at->format('Y-m-d H:i:s')
                 ];
             }
             return $final_array;

@@ -50,7 +50,15 @@ class EnrollmentController extends Controller
         return EnrollmentResource::collection(
             $this->enrollmentRepo->allWithSearch(
                 ['*'],
-                ['course', 'referencePackage', 'package', 'batch', 'student'],
+                [
+                    'course',
+                    'referencePackage',
+                    'package',
+                    'batch',
+                    'student',
+                    'creator',
+                    'batchAssigner'
+                ],
                 $rows
             )
         )->additional([
@@ -810,7 +818,10 @@ class EnrollmentController extends Controller
         );
 
         // DEACTIVATING COMMENT
-        $this->deactivate_comment($enrollment->id, $request->only('status', 'comment', 'updated_by'));
+        $this->deactivate_comment(
+            $enrollment->id,
+            $request->only('status', 'comment', 'updated_by')
+        );
 
         Mail::to($enrollment->student->email)->queue(
             new EnrollmentUpdated($request->get('status'))
