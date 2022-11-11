@@ -848,6 +848,52 @@ trait EnrollmentTrait
     }
 
     /**
+     * @param StorePackageEnrollmentRequest $request
+     * @return JsonResponse
+     */
+    public function store_package_enrollment_from_lawsikho(
+        StorePackageEnrollmentRequest $request
+    ): mixed
+    {
+        $request->request->add(['created_by' => auth()->user() ? auth()->user()->id : null]);
+
+        // Getting all the course that are associated with the Package
+
+        $packageCourses = $this->packageCourseMappingRepo->coursesWithSpecificPackage(
+            $request['package_id']
+        );
+
+        foreach ($packageCourses as $course) {
+            $this->createPackageEnrollment(
+                $request,
+                $course->course_id,
+                $request['package_id']
+            );
+        }
+
+        if (count($packageCourses) > 0) {
+            // get enrollment data
+            $enrollment = Enrollment::where('student_id', $request->student_id)
+                ->whereNotNull('package_id')
+                ->whereNull('batch_id')
+                ->whereNull('bootcamp_id')
+                ->whereNull('bootcamp_name')
+                ->orderBy('id', 'DESC')
+                ->first();
+
+            Mail::to($enrollment->fresh()->student->email)->queue(
+                new PackageEnrollmentCreated($enrollment->fresh())
+            );
+        }
+
+        return $this->apiResponse(
+            [],
+            'Package Enrollments created successfully',
+            statusCode: 201
+        );
+    }
+
+    /**
      * @param $request
      * @param $courseId
      * @param $packageId
@@ -876,7 +922,8 @@ trait EnrollmentTrait
         $this->enrollmentRepo->update($enrollment->id, [
             'enrollment_code' => $this->generateEnrollmentCodeForPackage(
                 $enrollment->id
-            )
+            ),
+            'enrollment_code_created_at' => now(),
         ]);
 
         PackageEnrollmentStudentAssignments::dispatch(

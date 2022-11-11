@@ -67,7 +67,7 @@ Route::middleware(['json.response'])
             'check_if_student_filled_enrollment_form'
         ])->name('lawsikho.check_if_student_filled_enrollment_form');
 
-        /** Single Course Enrollment */
+        /** Store Enrollment */
         Route::post('single-course-enrollment', [
             EnrollmentController::class,
             'store_from_lawsikho'
@@ -76,6 +76,10 @@ Route::middleware(['json.response'])
             EnrollmentController::class,
             'store_from_lawsikho'
         ])->name('lawsikho.bootcamp_course_enrollment');
+        Route::post('package-enrollment-lawsikho', [
+            EnrollmentController::class,
+            'store_package_enrollment_from_lawsikho'
+        ])->name('lawsikho.package_enrollment_lawsikho');
 
         /** Store Files */
         Route::post('store-photo', [
