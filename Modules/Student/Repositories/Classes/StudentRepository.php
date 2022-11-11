@@ -160,6 +160,28 @@ class StudentRepository extends BaseRepository implements
                 )
             )
             ->when(
+                !is_null(request('student_created_date_from')) &&
+                !is_null(request('student_created_date_to')) &&
+                $this->checkStudentDate([
+                    'student_created_date_to' => request(
+                        'student_created_date_to'
+                    ),
+                    'student_created_date_from' => request(
+                        'student_created_date_from'
+                    )
+                ]),
+                fn(Builder $builder) => $builder->whereBetween(
+                    'created_at',[
+                        Carbon::make(
+                            request('student_created_date_from')
+                        ),
+                        Carbon::make(
+                            request('student_created_date_to')
+                        )?->addDay()
+                    ]
+                )
+            )
+            ->when(
                 !is_null(request('enrollment_form_filled_date_from')) &&
                 !is_null(request('enrollment_form_filled_date_to')) &&
                 $this->checkEnrollmentFormFilledDate([
@@ -547,6 +569,28 @@ class StudentRepository extends BaseRepository implements
                 'date_format:Y-m-d'
             ],
             'enrollment_created_date_to' => [
+                'required',
+                'date',
+                'date_format:Y-m-d'
+            ]
+        ])->validate();
+
+        return true;
+    }
+
+    /**
+     * @param $data
+     * @return bool
+     */
+    private function checkStudentDate($data): bool
+    {
+        $validated = Validator::make($data, [
+            'student_created_date_from' => [
+                'required',
+                'date',
+                'date_format:Y-m-d'
+            ],
+            'student_created_date_to' => [
                 'required',
                 'date',
                 'date_format:Y-m-d'
