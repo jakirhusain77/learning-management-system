@@ -108,7 +108,6 @@ class ClassController extends Controller
         $end_time = date('Y-m-d H:i:s', strtotime("+$durationMin minutes", strtotime($start_time)));
 
         $check_data = ClassOccurranceDate::query()
-            ->whereBetween('class_start', [$start_time, $end_time])
             ->whereBetween('class_end', [$start_time, $end_time])
             ->whereRelation(
                 'classes',
