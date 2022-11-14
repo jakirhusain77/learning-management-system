@@ -40,13 +40,13 @@ class ResultResource extends JsonResource
                 ])
             ),
             'submitted_date' => Carbon::make($this->submitted_date)?->format(
-                'Y-m-d h:i:s a'
+                'Y-m-d G:i:s'
             ),
             'evaluation_due_date' => Carbon::make(
                 $this->evaluation_due_date
-            )?->format('Y-m-d h:i:s a'),
+            )?->format('Y-m-d G:i:s'),
             'evaluation_date' => Carbon::make($this->evaluation_date)?->format(
-                'Y-m-d h:i:s a'
+                'Y-m-d G:i:s'
             ),
             'evaluation_due_date_backlog' => $this->getIfDueDateBackLog(
                 $this->evaluation_due_date,
