@@ -72,10 +72,10 @@ trait StudentTrait
                 ['*']
             );
             return [
-                'from' => max(
-                    $totalRecordsCount - ($rows + $totalAfterCursor - 1),
-                    0
-                ),
+                'from' =>
+                    $totalRecordsCount - ($rows + $totalAfterCursor - 1) > 0
+                        ? $totalRecordsCount - ($rows + $totalAfterCursor - 1)
+                        : 1,
                 'to' => $totalRecordsCount - $totalAfterCursor,
                 'total' => $totalRecordsCount
             ];
