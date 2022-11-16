@@ -33,9 +33,8 @@ class StudentAssignmentRepository extends BaseRepository implements
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int   $count = 15
-    ): CursorPaginator
-    {
+        int $count = 15
+    ): CursorPaginator {
         return $this->searchQuery($relations)
             ->select($columns)
             ->cursorPaginate($count, $columns);
@@ -95,8 +94,8 @@ class StudentAssignmentRepository extends BaseRepository implements
             )
             ->when(
                 request('date_to') &&
-                request('date_to') !== '' &&
-                !request('date_from'),
+                    request('date_to') !== '' &&
+                    !request('date_from'),
                 fn(Builder $builder) => $builder->where(
                     'created_at',
                     '<',
@@ -105,8 +104,8 @@ class StudentAssignmentRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('status')) &&
-                request('status') != 6 &&
-                request('status') != 2,
+                    request('status') != 6 &&
+                    request('status') != 2,
                 fn(Builder $builder) => $builder->where(
                     'status',
                     request('status')
@@ -133,10 +132,7 @@ class StudentAssignmentRepository extends BaseRepository implements
                 request('search') && request('search') !== '',
                 fn(Builder $builder) => $builder->where(
                     fn(Builder $query) => $query
-                        ->where(
-                            'id',
-                            request('search')
-                        )
+                        ->where('id', request('search'))
                         ->orWhereRelation(
                             'enrollment',
                             'enrollment_code',
@@ -153,6 +149,275 @@ class StudentAssignmentRepository extends BaseRepository implements
             )
             ->with($relations)
             ->latest('id');
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchTotalCount(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)->count();
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->where('id', '>=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->where('id', '<=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param $enrollment_id
+     * @param $topic_id
+     * @param array $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function checkEnrollmentTopic(
+        $enrollment_id,
+        $topic_id,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed {
+        return $this->model
+            ::query()
+            ->where('enrollment_id', $enrollment_id)
+            ->whereHas('assignment', function (Builder $query) use ($topic_id) {
+                $query->whereHas('topic', function (Builder $query) use (
+                    $topic_id
+                ) {
+                    $query->where('id', $topic_id);
+                });
+            })
+            ->count();
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return Collection
+     */
+    public function allWithSearchWithOutPagination(
+        array $columns = ['*'],
+        array $relations = []
+    ): Collection {
+        return $this->searchQuery($relations)->get($columns);
+    }
+
+    /**
+     * @param array $ids
+     * @return int
+     */
+    public function deleteMultipleWhereStatusIsNotSubmitted(array $ids): int
+    {
+        return $this->model
+            ::query()
+            ->where('status', '!=', StudentAssignment::STATUS_SUBMITTED)
+            ->whereIn('id', $ids)
+            ->delete();
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchSubmittedCount(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->where(
+                fn($builder) => $builder
+                    ->where('status', StudentAssignment::STATUS_SUBMITTED)
+                    ->orWhere('status', StudentAssignment::STATUS_EVALUATED)
+            )
+            ->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchCreatedCount(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->where('status', '!=', StudentAssignment::STATUS_DEACTIVE)
+            ->count();
+    }
+
+    /**
+     * @param int $days
+     * @return int
+     */
+    public function totalStudentAssignmentsForLastSpecificDays(int $days): int
+    {
+        return $this->model
+            ::query()
+            ->whereBetween('created_at', [
+                today()->subDays($days),
+                today()->addDays(1)
+            ])
+            ->count(['id']);
+    }
+
+    /**
+     * @param int $days
+     * @return int
+     */
+    public function totalStudentAssignmentsForLastSpecificDaysWhereStatusIsBacklog(
+        int $days
+    ): int {
+        return $this->model
+            ::query()
+            ->whereDate('submission_last_date', '<', today()->addDays(7))
+            ->whereBetween('created_at', [
+                today()->subDays($days),
+                today()->addDays(1)
+            ])
+            ->count();
+    }
+
+    /**
+     * @param int $days
+     * @return int
+     */
+    public function totalStudentAssignmentsForLastSpecificDaysWhereStatusIsPending(
+        int $days
+    ): int {
+        return $this->model
+            ::query()
+            ->where('status', StudentAssignment::STATUS_ACTIVE)
+            ->whereBetween('created_at', [
+                today()->subDays($days),
+                today()->addDays(1)
+            ])
+            ->count(['id']);
+    }
+
+    /**
+     * @param int $days
+     * @return int
+     */
+    public function totalStudentAssignmentsForLastSpecificDaysWhereStatusIsSubmitted(
+        int $days
+    ): int {
+        return $this->model
+            ::query()
+            ->where('status', StudentAssignment::STATUS_SUBMITTED)
+            ->whereBetween('created_at', [
+                today()->subDays($days),
+                today()->addDays(1)
+            ])
+            ->count(['id']);
+    }
+
+    /**
+     * @param int $days
+     * @return int
+     */
+    public function totalStudentAssignmentsForLastSpecificDaysWhereStatusIsEvaluated(
+        int $days
+    ): int {
+        return $this->model
+            ::query()
+            ->where('status', StudentAssignment::STATUS_EVALUATED)
+            ->whereBetween('created_at', [
+                today()->subDays($days),
+                today()->addDays(1)
+            ])
+            ->count(['id']);
+    }
+
+    /**
+     * @return int
+     */
+    public function totalStudentAssignmentsWhereStatusIsPending(): int
+    {
+        return $this->model
+            ::query()
+            ->where('status', StudentAssignment::STATUS_ACTIVE)
+            ->count(['id']);
+    }
+
+    /**
+     * @return int
+     */
+    public function totalStudentAssignmentsWhereStatusIsSubmittedAndEvaluated(): int
+    {
+        return $this->model
+            ::query()
+            ->where('status', StudentAssignment::STATUS_SUBMITTED)
+            ->count(['id']) +
+            $this->model
+                ::query()
+                ->where('status', StudentAssignment::STATUS_EVALUATED)
+                ->count(['id']);
+    }
+
+    /**
+     * @return int
+     */
+    public function totalStudentAssignmentsWhereStatusIsSubmitted(): int
+    {
+        return $this->model
+            ::query()
+            ->where('status', StudentAssignment::STATUS_SUBMITTED)
+            ->count(['id']);
+    }
+
+    /**
+     * @return int
+     */
+    public function totalStudentAssignmentsWhereStatusIsEvaluated(): int
+    {
+        return $this->model
+            ::query()
+            ->where('status', StudentAssignment::STATUS_EVALUATED)
+            ->count(['id']);
+    }
+
+    /**
+     * @return int
+     */
+    public function totalStudentAssignments(): int
+    {
+        return $this->model::all()->count();
     }
 
     private function checkCourseBatchIds($data): bool
@@ -195,280 +460,5 @@ class StudentAssignmentRepository extends BaseRepository implements
         )->validate();
 
         return true;
-    }
-
-    /**
-     * @param array $relations
-     * @return mixed
-     */
-    public function allWithSearchTotalCount(array $relations = []): mixed
-    {
-        return $this->searchQuery($relations)->count();
-    }
-
-    /**
-     * @param array $columns
-     * @param array $relations
-     * @return int
-     */
-    public function allWithSearchWithOutPaginationCount(
-        array $columns = ['*'],
-        array $relations = []
-    ): int
-    {
-        return $this->searchQuery($relations)->count($columns);
-    }
-
-    /**
-     * @param int $id
-     * @param array $columns
-     * @param array $relations
-     * @return int
-     */
-    public function allWithSearchCountWithNextPageCursor(
-        int   $id,
-        array $columns = ['*'],
-        array $relations = []
-    ): int
-    {
-        return $this->searchQuery($relations)
-            ->where('id', '>=', $id)
-            ->count($columns);
-    }
-
-    /**
-     * @param int $id
-     * @param array $columns
-     * @param array $relations
-     * @return int
-     */
-    public function allWithSearchCountWithPreviousPageCursor(
-        int   $id,
-        array $columns = ['*'],
-        array $relations = []
-    ): int
-    {
-        return $this->searchQuery($relations)
-            ->where('id', '<=', $id)
-            ->count($columns);
-    }
-
-    /**
-     * @param $enrollment_id
-     * @param $topic_id
-     * @param array $columns
-     * @param array $relations
-     * @return mixed
-     */
-    public function checkEnrollmentTopic(
-        $enrollment_id,
-        $topic_id,
-        array $columns = ['*'],
-        array $relations = []
-    ): mixed
-    {
-        return $this->model
-            ::query()
-            ->where('enrollment_id', $enrollment_id)
-            ->whereHas('assignment', function (Builder $query) use ($topic_id) {
-                $query->whereHas('topic', function (Builder $query) use (
-                    $topic_id
-                ) {
-                    $query->where('id', $topic_id);
-                });
-            })
-            ->count();
-    }
-
-    /**
-     * @param array $columns
-     * @param array $relations
-     * @return Collection
-     */
-    public function allWithSearchWithOutPagination(
-        array $columns = ['*'],
-        array $relations = []
-    ): Collection
-    {
-        return $this->searchQuery($relations)->get($columns);
-    }
-
-    /**
-     * @param array $ids
-     * @return int
-     */
-    public function deleteMultipleWhereStatusIsNotSubmitted(array $ids): int
-    {
-        return $this->model
-            ::query()
-            ->where('status', '!=', StudentAssignment::STATUS_SUBMITTED)
-            ->whereIn('id', $ids)
-            ->delete();
-    }
-
-    /**
-     * @param array $relations
-     * @return mixed
-     */
-    public function allWithSearchSubmittedCount(array $relations = []): mixed
-    {
-        return $this->searchQuery($relations)
-            ->where('status', StudentAssignment::STATUS_SUBMITTED)
-            ->orWhere('status', StudentAssignment::STATUS_EVALUATED)
-            ->count();
-    }
-
-    /**
-     * @param array $relations
-     * @return mixed
-     */
-    public function allWithSearchCreatedCount(array $relations = []): mixed
-    {
-        return $this->searchQuery($relations)
-            ->where('status', '!=', StudentAssignment::STATUS_DEACTIVE)
-            ->count();
-    }
-
-    /**
-     * @param int $days
-     * @return int
-     */
-    public function totalStudentAssignmentsForLastSpecificDays(int $days): int
-    {
-        return $this->model
-            ::query()
-            ->whereBetween('created_at', [
-                today()->subDays($days),
-                today()->addDays(1)
-            ])
-            ->count(['id']);
-    }
-
-    /**
-     * @param int $days
-     * @return int
-     */
-    public function totalStudentAssignmentsForLastSpecificDaysWhereStatusIsBacklog(
-        int $days
-    ): int
-    {
-        return $this->model
-            ::query()
-            ->whereDate('submission_last_date', '<', today()->addDays(7))
-            ->whereBetween('created_at', [
-                today()->subDays($days),
-                today()->addDays(1)
-            ])
-            ->count();
-    }
-
-    /**
-     * @param int $days
-     * @return int
-     */
-    public function totalStudentAssignmentsForLastSpecificDaysWhereStatusIsPending(
-        int $days
-    ): int
-    {
-        return $this->model
-            ::query()
-            ->where('status', StudentAssignment::STATUS_ACTIVE)
-            ->whereBetween('created_at', [
-                today()->subDays($days),
-                today()->addDays(1)
-            ])
-            ->count(['id']);
-    }
-
-    /**
-     * @param int $days
-     * @return int
-     */
-    public function totalStudentAssignmentsForLastSpecificDaysWhereStatusIsSubmitted(
-        int $days
-    ): int
-    {
-        return $this->model
-            ::query()
-            ->where('status', StudentAssignment::STATUS_SUBMITTED)
-            ->whereBetween('created_at', [
-                today()->subDays($days),
-                today()->addDays(1)
-            ])
-            ->count(['id']);
-    }
-
-    /**
-     * @param int $days
-     * @return int
-     */
-    public function totalStudentAssignmentsForLastSpecificDaysWhereStatusIsEvaluated(
-        int $days
-    ): int
-    {
-        return $this->model
-            ::query()
-            ->where('status', StudentAssignment::STATUS_EVALUATED)
-            ->whereBetween('created_at', [
-                today()->subDays($days),
-                today()->addDays(1)
-            ])
-            ->count(['id']);
-    }
-
-    /**
-     * @return int
-     */
-    public function totalStudentAssignmentsWhereStatusIsPending(): int
-    {
-        return $this->model
-            ::query()
-            ->where('status', StudentAssignment::STATUS_ACTIVE)
-            ->count(['id']);
-    }
-
-    /**
-     * @return int
-     */
-    public function totalStudentAssignmentsWhereStatusIsSubmittedAndEvaluated(): int
-    {
-        return $this->model
-                ::query()
-                ->where('status', StudentAssignment::STATUS_SUBMITTED)
-                ->count(['id']) +
-            $this->model
-                ::query()
-                ->where('status', StudentAssignment::STATUS_EVALUATED)
-                ->count(['id']);
-    }
-
-    /**
-     * @return int
-     */
-    public function totalStudentAssignmentsWhereStatusIsSubmitted(): int
-    {
-        return $this->model
-            ::query()
-            ->where('status', StudentAssignment::STATUS_SUBMITTED)
-            ->count(['id']);
-    }
-
-    /**
-     * @return int
-     */
-    public function totalStudentAssignmentsWhereStatusIsEvaluated(): int
-    {
-        return $this->model
-            ::query()
-            ->where('status', StudentAssignment::STATUS_EVALUATED)
-            ->count(['id']);
-    }
-
-    /**
-     * @return int
-     */
-    public function totalStudentAssignments(): int
-    {
-        return $this->model::all()->count();
     }
 }
