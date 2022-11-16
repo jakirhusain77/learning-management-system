@@ -32,6 +32,7 @@ use Modules\Student\Jobs\CreateEnrollmentFormDataCSV;
 use Modules\Student\Jobs\EnrollmentFormCSVDownload;
 use Modules\Student\Jobs\EnrollmentFormCSVExportStarted;
 use Modules\Student\Jobs\StudentCsvDownload;
+use Modules\Student\Jobs\StudentCSVDownloadStart;
 use Modules\Student\Notifications\StudentCsvExportStarted;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Resources\StudentEnrollmentAssignmentResource;
@@ -952,9 +953,9 @@ trait StudentTrait
 
     /**
      * @param Request $request
-     * @return JsonResponse
+     * @return 
      */
-    public function export(Request $request): JsonResponse
+    public function export(Request $request)
     {
         $data = Validator::make($request->all(), [
             'data' => ['nullable', 'array'],
@@ -966,6 +967,10 @@ trait StudentTrait
             'data.*.options' => ['required_with:data', 'array'],
             'data.*.options.*' => ['required_with:data', 'string']
         ])->validate();
+
+        StudentCSVDownloadStart::dispatch($request?->user(), $request?->all(), $data['data'] ?? []);
+
+        return apiResponse('', 'Student Csv file exporting started');
 
         $filename =
             'Student-' .
@@ -989,7 +994,7 @@ trait StudentTrait
 
         $this->excel
             ->queue(
-                new StudentExport($data),
+                new StudentExport($data, $request->all()),
                 "exports/tmp/students/{$filename}",
                 's3'
             )

@@ -22,10 +22,12 @@ class StudentExport implements
     use Exportable;
 
     protected $data;
+    protected $hello;
 
-    public function __construct($data)
+    public function __construct($data, $hello)
     {
         $this->data = $data;
+        $this->hello = $hello;
     }
 
     /**
@@ -421,7 +423,7 @@ class StudentExport implements
             'Courses',
             'Packages',
             'Bootcamp',
-            'enrollment_form_filled'
+            'enrollment_form_filled',
         ];
     }
 
@@ -465,7 +467,7 @@ class StudentExport implements
             $Courses,
             $Packages,
             $Bootcamp,
-            $enrollment_form_filled
+            $enrollment_form_filled,
         ];
     }
 
