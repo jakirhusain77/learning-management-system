@@ -3,12 +3,7 @@
 namespace Modules\Evaluator\Http\Traits;
 
 use Illuminate\Support\Facades\Cache;
-use Illuminate\Support\Facades\Storage;
-use Maatwebsite\Excel\Excel;
-use Modules\Evaluator\Exports\EvaluatorExport;
-use Modules\Evaluator\Jobs\EvaluatorCsvDownload;
-use Modules\Evaluator\Jobs\EvaluatorCSVDownloadStart;
-use Modules\Evaluator\Jobs\EvaluatorCSVExportStarted;
+use Modules\Evaluator\Jobs\EvaluatorCSVDownloadExport;
 
 trait EvaluatorTrait
 {
@@ -57,7 +52,7 @@ trait EvaluatorTrait
     {
         $request = request();
 
-        EvaluatorCSVDownloadStart::dispatch($request?->user(), $request?->all());
+        EvaluatorCSVDownloadExport::dispatch($request?->user(), $request?->all());
 
         return apiResponse('', 'Evaluator Csv file exporting started', 'success');
     }
