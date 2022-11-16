@@ -932,9 +932,9 @@ trait StudentTrait
 
     /**
      * @param Request $request
-     * @return 
+     * @return JsonResponse
      */
-    public function export(Request $request)
+    public function export(Request $request): JsonResponse
     {
         $data = Validator::make($request->all(), [
             'data' => ['nullable', 'array'],
@@ -949,35 +949,6 @@ trait StudentTrait
 
         StudentCSVDownloadStart::dispatch($request?->user(), $request?->all(), $data['data'] ?? []);
 
-        return apiResponse('', 'Student Csv file exporting started');
-
-        $filename =
-            'Student-' .
-            time() .
-            uniqid('stu', false) .
-            request()?->user()->id .
-            '.csv';
-
-        $fileData = [
-            'user_name' => auth()->user()->full_name,
-            'csv_from_listing' => 'Student',
-            'file_name' => $filename,
-            'path' => Storage::disk('s3')->url(
-                "exports/tmp/students/{$filename}"
-            )
-        ];
-
-        request()
-            ?->user()
-            ?->notify(new StudentCsvExportStarted($fileData));
-
-        $this->excel
-            ->queue(
-                new StudentExport($data, $request->all()),
-                "exports/tmp/students/{$filename}",
-                's3'
-            )
-            ->chain([new StudentCsvDownload(request()?->user(), $fileData)]);
         return apiResponse('', 'Student Csv file exporting started');
     }
 
