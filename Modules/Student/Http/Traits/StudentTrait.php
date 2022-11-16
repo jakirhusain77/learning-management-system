@@ -32,6 +32,7 @@ use Modules\Student\Jobs\CreateEnrollmentFormDataCSV;
 use Modules\Student\Jobs\EnrollmentFormCSVDownload;
 use Modules\Student\Jobs\EnrollmentFormCSVExportStarted;
 use Modules\Student\Jobs\StudentCsvDownload;
+use Modules\Student\Jobs\StudentCSVDownloadStart;
 use Modules\Student\Notifications\StudentCsvExportStarted;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Resources\StudentEnrollmentAssignmentResource;
@@ -946,33 +947,8 @@ trait StudentTrait
             'data.*.options.*' => ['required_with:data', 'string']
         ])->validate();
 
-        $filename =
-            'Student-' .
-            time() .
-            uniqid('stu', false) .
-            request()?->user()->id .
-            '.csv';
+        StudentCSVDownloadStart::dispatch($request?->user(), $request?->all(), $data['data'] ?? []);
 
-        $fileData = [
-            'user_name' => auth()->user()->full_name,
-            'csv_from_listing' => 'Student',
-            'file_name' => $filename,
-            'path' => Storage::disk('s3')->url(
-                "exports/tmp/students/{$filename}"
-            )
-        ];
-
-        request()
-            ?->user()
-            ?->notify(new StudentCsvExportStarted($fileData));
-
-        $this->excel
-            ->queue(
-                new StudentExport($data),
-                "exports/tmp/students/{$filename}",
-                's3'
-            )
-            ->chain([new StudentCsvDownload(request()?->user(), $fileData)]);
         return apiResponse('', 'Student Csv file exporting started');
     }
 
