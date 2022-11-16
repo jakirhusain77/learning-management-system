@@ -57,7 +57,7 @@ trait EvaluatorTrait
     {
         $request = request();
 
-        EvaluatorCSVDownloadStart::dispatchSync($request?->user(), $request?->all());
+        EvaluatorCSVDownloadStart::dispatch($request?->user(), $request?->all());
 
         return apiResponse('', 'Evaluator Csv file exporting started', 'success');
     }
