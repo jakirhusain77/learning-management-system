@@ -177,7 +177,7 @@ trait ClassTrait
     {
         $request = request();
 
-        ClassCSVDownloadExport::dispatchSync($request?->user(), $request?->all());
+        ClassCSVDownloadExport::dispatch($request?->user(), $request?->all());
 
         return apiResponse('', 'Class Csv file exporting started', 'success');
     }
