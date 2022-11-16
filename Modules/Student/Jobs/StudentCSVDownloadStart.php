@@ -116,7 +116,10 @@ class StudentCSVDownloadStart implements ShouldQueue
                 $Courses = '';
                 foreach($this->request['course_id'] as $value){
                     $course = Course::where('id', $value)->first();
-                    $courseArr[] = $course->course_name;
+                    $enrollment = Enrollment::where('course_id', $value)->where('student_id', $student->id)->first();
+                    if($enrollment){
+                        $courseArr[] = $course->course_name;
+                    }
                 }
                 $Courses = implode(',', $courseArr);
             }

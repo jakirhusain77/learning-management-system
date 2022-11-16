@@ -41,7 +41,7 @@ class StudentCSVCompletedNotification extends Notification
         return [
             'title' => 'Student CSV exporting completed',
             'fileLink' => $this->fileLink,
-            'type' => 1
+            'type' => User::USER_CSV_EXPORT_NOTIFICATION
         ];
     }
 }
