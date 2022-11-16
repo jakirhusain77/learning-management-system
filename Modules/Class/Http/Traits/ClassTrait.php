@@ -11,10 +11,7 @@ use Modules\Class\Entities\Classes;
 use Modules\Class\Entities\ClassOccurranceDate;
 use Modules\Class\Entities\ZoomUsers;
 use Modules\Class\Exports\ClassDetailsExport;
-use Modules\Class\Exports\ClassExport;
-use Modules\Class\Jobs\ClassCSVDownload;
-use Modules\Class\Jobs\ClassCSVDownloadStart;
-use Modules\Class\Jobs\ClassCSVExportStarted;
+use Modules\Class\Jobs\ClassCSVDownloadExport;
 use Modules\Class\Jobs\SyncClassParticipants;
 use Modules\Class\Repositories\Interfaces\ClassRepositoryInterface;
 use Modules\Class\Jobs\ClassDetailsCSVExportStarted;
@@ -180,7 +177,7 @@ trait ClassTrait
     {
         $request = request();
 
-        ClassCSVDownloadStart::dispatch($request?->user(), $request?->all());
+        ClassCSVDownloadExport::dispatchSync($request?->user(), $request?->all());
 
         return apiResponse('', 'Class Csv file exporting started', 'success');
     }
