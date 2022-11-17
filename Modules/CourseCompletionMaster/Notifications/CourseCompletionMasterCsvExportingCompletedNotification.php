@@ -15,7 +15,7 @@ class CourseCompletionMasterCsvExportingCompletedNotification extends Notificati
      *
      * @return void
      */
-    public function __construct(protected $fileLink)
+    public function __construct(protected $fileLink, protected $user)
     {
         //
     }
@@ -40,9 +40,17 @@ class CourseCompletionMasterCsvExportingCompletedNotification extends Notificati
     public function toArray(mixed $notifiable): array
     {
         return [
-            'title' => 'CourseCompletionMaster CSV exporting completed',
-            'fileLink' => $this->fileLink,
-            'type' => User::USER_CSV_EXPORT_NOTIFICATION
+            'title'         => 'CourseCompletionMaster CSV exporting completed',
+            'description'   => 'CourseCompletionMaster CSV exporting completed',
+            'action_by'     => [
+                'name'  => $this->user->full_name,
+                'email' => $this->user->email,
+                'phone' => $this->user->phone
+            ],
+            'fileLink'      => $this->fileLink,
+            'action_at'     => date('Y-m-d H:i:s'),
+            'color'         => '',
+            'type'          => 'Course Completion Master'
         ];
     }
 }
