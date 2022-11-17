@@ -18,8 +18,9 @@ class StudentAssignmentCreated extends Notification
      */
     public function __construct(
         protected User $user,
-        protected int $enrollmentId
-    ) {
+        protected int  $enrollmentId
+    )
+    {
     }
 
     /**
@@ -62,12 +63,12 @@ class StudentAssignmentCreated extends Notification
                 $this->enrollmentId,
             'color' => '',
             'type' => 'Assignment',
-            'actioned_by' => [
+            'action_by' => [
                 'name' => $this->user->full_name,
                 'email' => $this->user->email,
                 'phone' => $this->user->phone
             ],
-            'actioned_at' => now()
+            'action_at' => now()
         ];
     }
 }

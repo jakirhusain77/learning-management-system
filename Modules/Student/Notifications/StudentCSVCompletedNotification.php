@@ -45,12 +45,12 @@ class StudentCSVCompletedNotification extends Notification
             'color' => '',
             'fileLink' => $this->fileLink,
             'type' => 'Student',
-            'actioned_by' => [
+            'action_by' => [
                 'name' => $this->user->full_name,
                 'email' => $this->user->email,
                 'phone' => $this->user->phone
             ],
-            'actioned_at' => now()
+            'action_at' => now()
         ];
     }
 }

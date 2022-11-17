@@ -227,12 +227,13 @@ class ProjectTaskController extends Controller
                 'project_id' => $project->kan_project_id
             ]);
 
-            // Notify admin that task creation is started
-            User::query()
-                ->first()
-                ?->notify(new ProjectTaskCreationStarted());
+            //            //             Notify admin that task creation is started
+            //            User::query()
+            //                ->first()
+            //                ?->notify(new ProjectTaskCreationStarted());
 
             StudentTaskCreationJob::dispatch(
+                auth()->user(),
                 $request->except(['attachment']),
                 $project
             );
@@ -269,12 +270,13 @@ class ProjectTaskController extends Controller
                 'project_id' => $project->kan_project_id
             ]);
 
-            // Notify admin user that task creation is started
-            auth()
-                ->user()
-                ?->notify(new ProjectTaskCreationStarted());
+            //            // Notify admin user that task creation is started
+            //            auth()
+            //                ->user()
+            //                ?->notify(new ProjectTaskCreationStarted());
 
             StudentTaskCreationJob::dispatch(
+                auth()->user(),
                 $request->except(['attachment']),
                 $project
             );
