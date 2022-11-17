@@ -104,7 +104,7 @@ class RegularEnrollmentBookCSVDownload implements ShouldQueue
         File::delete($localFileName);
 
         $this->user->notifyNow(
-            new EnrollmentBookCsvExportingCompleted($s3FileUrl)
+            new EnrollmentBookCsvExportingCompleted($this->user, $s3FileUrl)
         );
 
         // $storageInstance->put($filePath, '');

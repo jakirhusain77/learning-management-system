@@ -18,6 +18,7 @@ use Modules\ProjectManagement\Http\Traits\ProjectTrait;
 use Modules\ProjectManagement\Jobs\ProjectGroupStudentMappingJob;
 use Modules\ProjectManagement\Jobs\SendEmailsToMentorsOnProjectUpdate;
 use Modules\ProjectManagement\Jobs\SendEmailsToStudentsOnProjectUpdate;
+use Modules\ProjectManagement\Notifications\ProjectCreate;
 use Modules\ProjectManagement\Repositories\Interfaces\ProjectCategoryRepositoryInterface;
 use Modules\ProjectManagement\Repositories\Interfaces\ProjectMentorRepositoryInterface;
 use Modules\ProjectManagement\Repositories\Interfaces\ProjectRepositoryInterface;
@@ -146,8 +147,12 @@ class ProjectManagementController extends Controller
                 $createGroupResponse->json('result'),
                 $this->enrollmentRepo);
 
+            // CREATE NOTIFICATION
+            auth()->user()?->notify(new ProjectCreate(auth()->user(), $project['name']));
+
             return $project;
         });
+
 
         return $this->apiResponse(
             [
