@@ -16,7 +16,7 @@ class ClassCreated extends Notification
      *
      * @return void
      */
-    public function __construct()
+    public function __construct(protected string $class_name, protected string $user)
     {
         //
     }
@@ -55,9 +55,11 @@ class ClassCreated extends Notification
     public function toArray($notifiable)
     {
         return [
-            'title' => 'Class Created',
-            'description' => 'Class Created',
-            'data' => []
+            'title'         => 'Class Created',
+            'description'   => "Class Created With Title Of $this->class_name",
+            'action_by'     => $this->user,
+            'action_at'     => now(),
+            'data'          => []
         ];
     }
 }

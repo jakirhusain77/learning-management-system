@@ -443,7 +443,7 @@ class ClassController extends Controller
         // $result->student->notify(new ClassCreated()); // this notification will be for the students.
         auth()
             ->user()
-            ?->notify(new ClassCreated());
+            ?->notify(new ClassCreated($class->class_name, auth()->user()->full_name));
 
         return apiResponse(
             $class,
