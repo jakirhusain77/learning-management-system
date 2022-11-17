@@ -15,7 +15,7 @@ class ClassCSVCompletedNotification extends Notification
      *
      * @return void
      */
-    public function __construct(protected $fileLink)
+    public function __construct(protected $fileLink, protected $user)
     {
     }
 
@@ -39,9 +39,17 @@ class ClassCSVCompletedNotification extends Notification
     public function toArray($notifiable)
     {
         return [
-            'title' => 'Class CSV exporting completed',
+            'title'         => 'Class CSV Exporting Completed',
+            'description'   => 'Class CSV Exporting Completed',
+            'action_by'     => [
+                'name'  => $this->user->full_name,
+                'email' => $this->user->email,
+                'phone' => $this->user->phone
+            ],
             'fileLink' => $this->fileLink,
-            'type' => User::USER_CSV_EXPORT_NOTIFICATION
+            'action_at'     => date('Y-m-d H:i:s'),
+            'color'         => '',
+            'type'          => 'Class'
         ];
     }
 }

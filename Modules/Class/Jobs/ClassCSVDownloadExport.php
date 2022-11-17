@@ -142,7 +142,7 @@ class ClassCSVDownloadExport implements ShouldQueue
         File::delete($localFileName);
 
         $this->user->notifyNow(
-            new ClassCSVCompletedNotification($s3FileUrl)
+            new ClassCSVCompletedNotification($s3FileUrl, $this->user)
         );
         
         Mail::to($this->user->email)->send(
