@@ -16,7 +16,7 @@ class ResultEvaluated extends Notification
      *
      * @return void
      */
-    public function __construct()
+    public function __construct(protected int $student_assignment_id, protected string $user)
     {
         //
     }
@@ -56,7 +56,9 @@ class ResultEvaluated extends Notification
     {
         return [
             'title' => 'Results evaluated',
-            'description' => 'Results evaluated',
+            'description' => "Result Evaluated For Student Assignment ID Of $this->student_assignment_id",
+            'action_by' => $this->user,
+            'action_at' => now(),
             'data' => []
         ];
     }
