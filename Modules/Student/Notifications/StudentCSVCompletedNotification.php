@@ -15,7 +15,7 @@ class StudentCSVCompletedNotification extends Notification
      *
      * @return void
      */
-    public function __construct(protected $fileLink)
+    public function __construct(protected User $user, protected $fileLink)
     {
     }
 
@@ -40,8 +40,17 @@ class StudentCSVCompletedNotification extends Notification
     {
         return [
             'title' => 'Student CSV exporting completed',
+            'description' =>
+                'Student csv export completed, Find the link below.',
+            'color' => '',
             'fileLink' => $this->fileLink,
-            'type' => User::USER_CSV_EXPORT_NOTIFICATION
+            'type' => 'Student',
+            'actioned_by' => [
+                'name' => $this->user->full_name,
+                'email' => $this->user->email,
+                'phone' => $this->user->phone
+            ],
+            'actioned_at' => now()
         ];
     }
 }

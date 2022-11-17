@@ -18,9 +18,7 @@ use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\LazyCollection;
 use Modules\Course\Entities\Course;
-use Modules\Enrollment\Emails\EnrollmentCSVCompletedMail;
 use Modules\Enrollment\Entities\Enrollment;
-use Modules\Enrollment\Notifications\EnrollmentCsvCompletedNotification;
 use Modules\Student\Emails\StudentCSVCompletedMail;
 use Modules\Student\Entities\Student;
 use Modules\Student\Notifications\StudentCSVCompletedNotification;
@@ -34,8 +32,11 @@ class StudentCSVDownloadStart implements ShouldQueue
      *
      * @return void
      */
-    public function __construct(protected User $user, protected array $request, protected array $data)
-    {
+    public function __construct(
+        protected User $user,
+        protected array $request,
+        protected array $data
+    ) {
     }
 
     /**
@@ -108,16 +109,19 @@ class StudentCSVDownloadStart implements ShouldQueue
                 $bootcampArr[] = $val;
             }
             $Bootcamp = implode(',', $bootcampArr);
-            $enrollment_form_filled = $student->enrollment_form_filled_at != null ? 'Y' : 'N';
+            $enrollment_form_filled =
+                $student->enrollment_form_filled_at != null ? 'Y' : 'N';
 
             // CHECK FOR SPECIFIC COURSE
-            if(Arr::has($this->request, 'course_id')){
+            if (Arr::has($this->request, 'course_id')) {
                 $courseArr = [];
                 $Courses = '';
-                foreach($this->request['course_id'] as $value){
+                foreach ($this->request['course_id'] as $value) {
                     $course = Course::where('id', $value)->first();
-                    $enrollment = Enrollment::where('course_id', $value)->where('student_id', $student->id)->first();
-                    if($enrollment){
+                    $enrollment = Enrollment::where('course_id', $value)
+                        ->where('student_id', $student->id)
+                        ->first();
+                    if ($enrollment) {
                         $courseArr[] = $course->course_name;
                     }
                 }
@@ -151,9 +155,9 @@ class StudentCSVDownloadStart implements ShouldQueue
         File::delete($localFileName);
 
         $this->user->notifyNow(
-            new StudentCSVCompletedNotification($s3FileUrl)
+            new StudentCSVCompletedNotification($this->user, $s3FileUrl)
         );
-        
+
         Mail::to($this->user->email)->send(
             new StudentCSVCompletedMail(data: $data)
         );
@@ -174,11 +178,14 @@ class StudentCSVDownloadStart implements ShouldQueue
             )
             ->when(
                 Arr::has($this->request, 'course_id') &&
-                $this->checkCourseIds($this->request['course_id']),
+                    $this->checkCourseIds($this->request['course_id']),
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function (Builder $builder) {
-                        $builder->whereIn('course_id', $this->request['course_id']);
+                        $builder->whereIn(
+                            'course_id',
+                            $this->request['course_id']
+                        );
                     }
                 )
             )
@@ -198,31 +205,37 @@ class StudentCSVDownloadStart implements ShouldQueue
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function (Builder $builder) {
-                        $builder->whereIn('batch_id', $this->request['batch_id']);
+                        $builder->whereIn(
+                            'batch_id',
+                            $this->request['batch_id']
+                        );
                     }
-                // function ($query) {
-                //     $query->whereHas('batch', function ($query) {
-                //         $query->whereIn('id', request('batch_id'));
-                //     });
-                // }
+                    // function ($query) {
+                    //     $query->whereHas('batch', function ($query) {
+                    //         $query->whereIn('id', request('batch_id'));
+                    //     });
+                    // }
                 )
             )
-            ->when(Arr::has($this->request, 'enrollment_form_filled'), function (
-                Builder $builder
-            ) {
-                if ($this->request['enrollment_form_filled'] === 'Yes') {
-                    $builder->whereNotNull('enrollment_form_filled_at');
-                } else {
-                    $builder->whereNull('enrollment_form_filled_at');
+            ->when(
+                Arr::has($this->request, 'enrollment_form_filled'),
+                function (Builder $builder) {
+                    if ($this->request['enrollment_form_filled'] === 'Yes') {
+                        $builder->whereNotNull('enrollment_form_filled_at');
+                    } else {
+                        $builder->whereNull('enrollment_form_filled_at');
+                    }
                 }
-            })
+            )
             ->when(
                 Arr::has($this->request, 'enrollment_created_date_from') &&
-                Arr::has($this->request, 'enrollment_created_date_to') &&
-                $this->checkEnrollmentDate([
-                    'enrollment_created_date_to' => $this->request['enrollment_created_date_to'],
-                    'enrollment_created_date_from' => $this->request['enrollment_created_date_from']
-                ]),
+                    Arr::has($this->request, 'enrollment_created_date_to') &&
+                    $this->checkEnrollmentDate([
+                        'enrollment_created_date_to' =>
+                            $this->request['enrollment_created_date_to'],
+                        'enrollment_created_date_from' =>
+                            $this->request['enrollment_created_date_from']
+                    ]),
                 fn(Builder $builder) => $builder->whereRelation(
                     'enrollments',
                     function (Builder $builder) {
@@ -239,11 +252,16 @@ class StudentCSVDownloadStart implements ShouldQueue
             )
             ->when(
                 Arr::has($this->request, 'enrollment_form_filled_date_from') &&
-                Arr::has($this->request, 'enrollment_form_filled_date_to') &&
-                $this->checkEnrollmentFormFilledDate([
-                    'enrollment_form_filled_date_to' => $this->request['enrollment_form_filled_date_to'],
-                    'enrollment_form_filled_date_from' => $this->request['enrollment_form_filled_date_from']
-                ]),
+                    Arr::has(
+                        $this->request,
+                        'enrollment_form_filled_date_to'
+                    ) &&
+                    $this->checkEnrollmentFormFilledDate([
+                        'enrollment_form_filled_date_to' =>
+                            $this->request['enrollment_form_filled_date_to'],
+                        'enrollment_form_filled_date_from' =>
+                            $this->request['enrollment_form_filled_date_from']
+                    ]),
                 fn(Builder $builder) => $builder->whereBetween(
                     'enrollment_form_filled_at',
                     [
@@ -511,14 +529,31 @@ class StudentCSVDownloadStart implements ShouldQueue
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where('id', '=', $this->request['search'])
-                        ->orWhere('reg_code', 'LIKE', '%' . $this->request['search'] . '%')
-                        ->orWhere('full_name', 'LIKE', '%' . $this->request['search'] . '%')
-                        ->orWhere('email', 'LIKE', '%' . $this->request['search'] . '%')
-                        ->orWhere('phone', 'LIKE', '%' . $this->request['search'] . '%');
+                        ->orWhere(
+                            'reg_code',
+                            'LIKE',
+                            '%' . $this->request['search'] . '%'
+                        )
+                        ->orWhere(
+                            'full_name',
+                            'LIKE',
+                            '%' . $this->request['search'] . '%'
+                        )
+                        ->orWhere(
+                            'email',
+                            'LIKE',
+                            '%' . $this->request['search'] . '%'
+                        )
+                        ->orWhere(
+                            'phone',
+                            'LIKE',
+                            '%' . $this->request['search'] . '%'
+                        );
                 })
             )
             ->when(
-                Arr::has($this->request, 'is_active') && $this->request['is_active'] == 1,
+                Arr::has($this->request, 'is_active') &&
+                    $this->request['is_active'] == 1,
                 fn(Builder $builder) => $builder->where('status', 1)
             )
             ->with(['enrollments'])
