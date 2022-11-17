@@ -100,6 +100,12 @@ interface StudentAssignmentRepositoryInterface
      * @param array $relations
      * @return mixed
      */
+    public function allWithSearchOnlySubmittedCount(array $relations = []): mixed;
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
     public function allWithSearchCreatedCount(array $relations = []): mixed;
 
     /**

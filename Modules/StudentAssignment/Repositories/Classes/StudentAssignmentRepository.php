@@ -274,6 +274,20 @@ class StudentAssignmentRepository extends BaseRepository implements
      * @param array $relations
      * @return mixed
      */
+    public function allWithSearchOnlySubmittedCount(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->where(
+                fn($builder) => $builder
+                    ->where('status', StudentAssignment::STATUS_SUBMITTED)
+            )
+            ->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
     public function allWithSearchCreatedCount(array $relations = []): mixed
     {
         return $this->searchQuery($relations)

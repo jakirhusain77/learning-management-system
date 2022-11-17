@@ -119,7 +119,8 @@ class StudentAssignmentController extends Controller
         )->additional([
             'meta' => [
                 'total' => $this->studentAssignmentRepo->allWithSearchTotalCount(),
-                'submitted_assignment' => $this->studentAssignmentRepo->allWithSearchSubmittedCount(),
+                'submitted_assignment' => $this->studentAssignmentRepo->allWithSearchOnlySubmittedCount(),
+                'submitted_evaluated_assignment' => $this->studentAssignmentRepo->allWithSearchSubmittedCount(),
                 'created_assignment' => $this->studentAssignmentRepo->allWithSearchCreatedCount(),
                 'range' => $this->calculateRangeForCursor($rows)
             ]
