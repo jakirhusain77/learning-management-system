@@ -10,14 +10,14 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use League\Csv\Reader;
 use Maatwebsite\Excel\Validators\ValidationException;
 use Modules\Assignment\Entities\Assignment;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Http\Requests\EnrollmentCsvImportRequest;
 use Modules\Result\Entities\Result;
-use League\Csv\Reader;
-use Illuminate\Validation\Rule;
 use Modules\StudentAssignment\Emails\StudentAssignmentCreated;
 use Modules\StudentAssignment\Emails\StudentAssignmentUpdated;
 use Modules\StudentAssignment\Entities\StudentAssignment;
@@ -121,7 +121,9 @@ trait StudentAssignmentTrait
                     'exercises' => collect(
                         $reader->fetchColumnByName('Exercises')
                     )->toArray(),
-                    'tags' => collect($reader->fetchColumnByName('Tags'))->toArray()
+                    'tags' => collect(
+                        $reader->fetchColumnByName('Tags')
+                    )->toArray()
                 ],
                 [
                     'enrollment_code.*' => [
@@ -185,7 +187,7 @@ trait StudentAssignmentTrait
     {
         $request = request();
         AssignmentCSVDownload::dispatch(
-            $request?->user(),
+            auth()?->user(),
             $request->all()
         )->onQueue('default_long');
         return apiResponse('', 'Assignment Csv file exporting started');
@@ -197,8 +199,7 @@ trait StudentAssignmentTrait
      */
     public function destroyMultiple(
         DestroyMultipleRequest $request
-    ): JsonResponse
-    {
+    ): JsonResponse {
         $this->studentAssignmentRepo->deleteMultipleWhereStatusIsNotSubmitted(
             $request->ids
         );
@@ -361,8 +362,7 @@ trait StudentAssignmentTrait
         $request,
         $enrollmentId,
         $assignmentId
-    ): Model
-    {
+    ): Model {
         $studentAssignment = $this->studentAssignmentRepo->create([
             'enrollment_id' => $enrollmentId,
             'assignment_id' => $assignmentId,
@@ -394,9 +394,8 @@ trait StudentAssignmentTrait
      */
     public function submit(
         SubmitStudentAssignmentRequest $request,
-        StudentAssignment              $studentAssignment
-    ): JsonResponse
-    {
+        StudentAssignment $studentAssignment
+    ): JsonResponse {
         $pragData = $studentAssignment
             ->results()
             ->latest()
@@ -407,7 +406,7 @@ trait StudentAssignmentTrait
 
         if (
             $studentAssignment->status ===
-            StudentAssignment::STATUS_SUBMITTED &&
+                StudentAssignment::STATUS_SUBMITTED &&
             $pragData['plagiarism_result'] < 40
         ) {
             return apiResponse(
@@ -490,7 +489,10 @@ trait StudentAssignmentTrait
                             'plagiarism_result' => $pragPer,
                             'plagiarism_result_file' => $pragReference,
                             'submitted_date' => date('Y-m-d H:i:s', time()),
-                            'evaluation_due_date' => date('Y-m-d H:i:s', strtotime('+7 days')),
+                            'evaluation_due_date' => date(
+                                'Y-m-d H:i:s',
+                                strtotime('+7 days')
+                            ),
                             'submitted_file' => $fileS3Path,
                             'unicheck_details' => $unicheck_details,
                             'unicheck_file_details' => $unicheck_file_details,
@@ -499,7 +501,9 @@ trait StudentAssignmentTrait
                             'latest' => Result::ACTIVE,
                             // 'status' => Result::ACTIVE,
                             'evaluator_id' =>
-                                $studentAssignment->enrollment->course['default_evaluator_id'], //02-04-2020
+                                $studentAssignment->enrollment->course[
+                                    'default_evaluator_id'
+                                ], //02-04-2020
                             'bootcamp_id' =>
                                 $studentAssignment->enrollment['bootcamp_id']
                         ];
@@ -549,7 +553,10 @@ trait StudentAssignmentTrait
                             $studentAssignment->enrollment->student_id,
                         'assignment_id' => $studentAssignment->id,
                         'submitted_date' => date('Y-m-d H:i:s', time()),
-                        'evaluation_due_date' => date('Y-m-d H:i:s', strtotime('+7 days')),
+                        'evaluation_due_date' => date(
+                            'Y-m-d H:i:s',
+                            strtotime('+7 days')
+                        ),
                         'submitted_file' => Storage::disk('s3')->url(
                             "uploads/assignments/submitted/{$fileName}"
                         ),
@@ -557,7 +564,9 @@ trait StudentAssignmentTrait
                         'latest' => Result::ACTIVE,
                         'status' => Result::ACTIVE,
                         'evaluator_id' =>
-                            $studentAssignment->enrollment->course['default_evaluator_id'], //02-04-2020
+                            $studentAssignment->enrollment->course[
+                                'default_evaluator_id'
+                            ], //02-04-2020
                         'bootcamp_id' =>
                             $studentAssignment->enrollment['bootcamp_id']
                     ];
@@ -583,7 +592,10 @@ trait StudentAssignmentTrait
                                 $resultScoreArray = [
                                     'result_id' => $result->id,
                                     'serial_number' => $i + 1,
-                                    'full_marks' => ($passign_criteria[0]->perSubMarks > 0) ? $passign_criteria[0]->perSubMarks : 10
+                                    'full_marks' =>
+                                        $passign_criteria[0]->perSubMarks > 0
+                                            ? $passign_criteria[0]->perSubMarks
+                                            : 10
                                 ];
                                 $this->resultExerciseRepo->create(
                                     $resultScoreArray
@@ -603,7 +615,10 @@ trait StudentAssignmentTrait
                                 $resultScoreArray = [
                                     'result_id' => $result->id,
                                     'serial_number' => $i + 1,
-                                    'full_marks' => ($passign_criteria[0]->perWriMarkrs > 0) ? $passign_criteria[0]->perWriMarkrs : 10
+                                    'full_marks' =>
+                                        $passign_criteria[0]->perWriMarkrs > 0
+                                            ? $passign_criteria[0]->perWriMarkrs
+                                            : 10
                                 ];
                                 $this->resultExerciseRepo->create(
                                     $resultScoreArray
@@ -669,10 +684,9 @@ trait StudentAssignmentTrait
      * @throws Throwable
      */
     public function re_submit(
-        Request           $request,
+        Request $request,
         StudentAssignment $studentAssignment
-    ): JsonResponse
-    {
+    ): JsonResponse {
         Validator::make($request->all(), [
             'result_id' => ['required', 'exists:results,id'],
             'reason' => ['required'],
@@ -738,8 +752,7 @@ trait StudentAssignmentTrait
     public function getStudentAssignmentResubmissionList(
         $assignment_id,
         $student_id
-    ): JsonResponse
-    {
+    ): JsonResponse {
         $resubmitData = StudentAssignmentResubmissionResource::collection(
             $this->resultRepo->getStudentAssignmentResubmissionList(
                 $assignment_id,
