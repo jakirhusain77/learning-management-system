@@ -2,6 +2,7 @@
 
 namespace Modules\ProjectManagement\Jobs;
 
+use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
@@ -30,8 +31,11 @@ class StudentTaskCreationJob implements ShouldQueue
      *
      * @return void
      */
-    public function __construct(protected array $data, private Project $project)
-    {
+    public function __construct(
+        protected User $user,
+        protected array $data,
+        private Project $project
+    ) {
     }
 
     /**
@@ -72,8 +76,8 @@ class StudentTaskCreationJob implements ShouldQueue
         );
 
         // Notify admin user that task creation is completed
-        auth()
-            ->user()
-            ?->notify(new ProjectTaskCreationCompleted());
+        $this->user->notify(
+            new ProjectTaskCreationCompleted($this->user, $this->project->name)
+        );
     }
 }

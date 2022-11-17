@@ -99,20 +99,20 @@ class TaskController extends Controller
                     'data' => $data,
                     'status' => 1
                 ];
-            } else {
-                return [
-                    'status' => 1,
-                    'data' => [],
-                    'error' => "Don't have kanboard project access."
-                ];
             }
-        } else {
+
             return [
                 'status' => 1,
                 'data' => [],
-                'error' => "Don't have kanboard access."
+                'error' => "Don't have kanboard project access."
             ];
         }
+
+        return [
+            'status' => 1,
+            'data' => [],
+            'error' => "Don't have kanboard access."
+        ];
     }
 
     /**

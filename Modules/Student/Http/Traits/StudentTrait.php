@@ -22,7 +22,6 @@ use Modules\Package\Entities\Package;
 use Modules\Result\Entities\Result;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
-use Modules\Student\Exports\StudentExport;
 use Modules\Student\Exports\StudentExportWithEnrollmentForm;
 use Modules\Student\Http\Resources\SearchStudentResource;
 use Modules\Student\Http\Resources\StudentCustomSearchResource;
@@ -31,9 +30,7 @@ use Modules\Student\Http\Resources\StudentResource;
 use Modules\Student\Jobs\CreateEnrollmentFormDataCSV;
 use Modules\Student\Jobs\EnrollmentFormCSVDownload;
 use Modules\Student\Jobs\EnrollmentFormCSVExportStarted;
-use Modules\Student\Jobs\StudentCsvDownload;
 use Modules\Student\Jobs\StudentCSVDownloadStart;
-use Modules\Student\Notifications\StudentCsvExportStarted;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Resources\StudentEnrollmentAssignmentResource;
 
@@ -947,7 +944,11 @@ trait StudentTrait
             'data.*.options.*' => ['required_with:data', 'string']
         ])->validate();
 
-        StudentCSVDownloadStart::dispatch($request?->user(), $request?->all(), $data['data'] ?? []);
+        StudentCSVDownloadStart::dispatch(
+            $request?->user(),
+            $request?->all(),
+            $data['data'] ?? []
+        );
 
         return apiResponse('', 'Student Csv file exporting started');
     }

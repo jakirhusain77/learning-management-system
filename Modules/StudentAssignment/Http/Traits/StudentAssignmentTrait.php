@@ -94,7 +94,7 @@ trait StudentAssignmentTrait
                     ]
                 ]
             )->validate();
-    
+
             Validator::make(
                 [
                     'enrollment_code' => collect(
@@ -159,7 +159,7 @@ trait StudentAssignmentTrait
             $file->storeAs('imports/assignments', $fileName, 's3');
 
             StudentAssignmentCsvImport::dispatch(
-                $user?->id,
+                $user,
                 $file->getClientOriginalExtension(),
                 Storage::disk('s3')->url("imports/assignments/{$fileName}"),
                 $file->getContent(),
@@ -197,7 +197,8 @@ trait StudentAssignmentTrait
      */
     public function destroyMultiple(
         DestroyMultipleRequest $request
-    ): JsonResponse {
+    ): JsonResponse
+    {
         $this->studentAssignmentRepo->deleteMultipleWhereStatusIsNotSubmitted(
             $request->ids
         );
@@ -360,7 +361,8 @@ trait StudentAssignmentTrait
         $request,
         $enrollmentId,
         $assignmentId
-    ): Model {
+    ): Model
+    {
         $studentAssignment = $this->studentAssignmentRepo->create([
             'enrollment_id' => $enrollmentId,
             'assignment_id' => $assignmentId,
@@ -372,6 +374,14 @@ trait StudentAssignmentTrait
         Mail::to($studentAssignment->enrollment->student->email)->queue(
             new StudentAssignmentCreated($studentAssignment)
         );
+        auth()
+            ->user()
+            ?->notify(
+                new \Modules\StudentAssignment\Notifications\StudentAssignmentCreated(
+                    auth()->user(),
+                    $enrollmentId
+                )
+            );
 
         return $studentAssignment;
     }
@@ -384,8 +394,9 @@ trait StudentAssignmentTrait
      */
     public function submit(
         SubmitStudentAssignmentRequest $request,
-        StudentAssignment $studentAssignment
-    ): JsonResponse {
+        StudentAssignment              $studentAssignment
+    ): JsonResponse
+    {
         $pragData = $studentAssignment
             ->results()
             ->latest()
@@ -396,7 +407,7 @@ trait StudentAssignmentTrait
 
         if (
             $studentAssignment->status ===
-                StudentAssignment::STATUS_SUBMITTED &&
+            StudentAssignment::STATUS_SUBMITTED &&
             $pragData['plagiarism_result'] < 40
         ) {
             return apiResponse(
@@ -488,9 +499,7 @@ trait StudentAssignmentTrait
                             'latest' => Result::ACTIVE,
                             // 'status' => Result::ACTIVE,
                             'evaluator_id' =>
-                                $studentAssignment->enrollment->course[
-                                    'default_evaluator_id'
-                                ], //02-04-2020
+                                $studentAssignment->enrollment->course['default_evaluator_id'], //02-04-2020
                             'bootcamp_id' =>
                                 $studentAssignment->enrollment['bootcamp_id']
                         ];
@@ -548,9 +557,7 @@ trait StudentAssignmentTrait
                         'latest' => Result::ACTIVE,
                         'status' => Result::ACTIVE,
                         'evaluator_id' =>
-                            $studentAssignment->enrollment->course[
-                                'default_evaluator_id'
-                            ], //02-04-2020
+                            $studentAssignment->enrollment->course['default_evaluator_id'], //02-04-2020
                         'bootcamp_id' =>
                             $studentAssignment->enrollment['bootcamp_id']
                     ];
@@ -662,9 +669,10 @@ trait StudentAssignmentTrait
      * @throws Throwable
      */
     public function re_submit(
-        Request $request,
+        Request           $request,
         StudentAssignment $studentAssignment
-    ): JsonResponse {
+    ): JsonResponse
+    {
         Validator::make($request->all(), [
             'result_id' => ['required', 'exists:results,id'],
             'reason' => ['required'],
@@ -730,7 +738,8 @@ trait StudentAssignmentTrait
     public function getStudentAssignmentResubmissionList(
         $assignment_id,
         $student_id
-    ): JsonResponse {
+    ): JsonResponse
+    {
         $resubmitData = StudentAssignmentResubmissionResource::collection(
             $this->resultRepo->getStudentAssignmentResubmissionList(
                 $assignment_id,

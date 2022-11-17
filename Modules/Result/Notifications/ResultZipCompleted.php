@@ -2,10 +2,10 @@
 
 namespace Modules\Result\Notifications;
 
+use App\Models\User;
 use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Notifications\Notification;
 
 class ResultZipCompleted extends Notification
 {
@@ -16,7 +16,7 @@ class ResultZipCompleted extends Notification
      *
      * @return void
      */
-    public function __construct(protected $fileLink)
+    public function __construct(protected User $user, protected $fileLink)
     {
         //
     }
@@ -36,7 +36,7 @@ class ResultZipCompleted extends Notification
      * Get the mail representation of the notification.
      *
      * @param mixed $notifiable
-     * @return \Illuminate\Notifications\Messages\MailMessage
+     * @return MailMessage
      */
     public function toMail($notifiable)
     {
@@ -56,8 +56,16 @@ class ResultZipCompleted extends Notification
     {
         return [
             'title' => 'Results zipping completed',
-            'description' => 'Results zipping completed',
-            'fileLink' => $this->fileLink
+            'description' => 'Results zipping completed, Find the link below.',
+            'color' => '',
+            'fileLink' => $this->fileLink,
+            'type' => 'Results',
+            'action_by' => [
+                'name' => $this->user->full_name,
+                'email' => $this->user->email,
+                'phone' => $this->user->phone
+            ],
+            'action_at' => now()
         ];
     }
 }
