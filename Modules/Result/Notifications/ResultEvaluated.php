@@ -58,7 +58,6 @@ class ResultEvaluated extends Notification
             'title'         => 'Results evaluated',
             'description'   => "Result Evaluated For Student Assignment ID Of $this->student_assignment_id",
             'action_by'     => [
-                // 'name' => $this->user
                 'name'  => $this->user->full_name,
                 'email' => $this->user->email,
                 'phone' => $this->user->phone

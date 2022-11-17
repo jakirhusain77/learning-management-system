@@ -16,7 +16,7 @@ class ClassUpdated extends Notification
      *
      * @return void
      */
-    public function __construct(protected string $class_name, protected string $user)
+    public function __construct(protected string $class_name, protected $user)
     {
         //
     }
@@ -57,9 +57,13 @@ class ClassUpdated extends Notification
         return [
             'title'         => 'Class Updated',
             'description'   => "Class Updated With Title Of $this->class_name",
-            'action_by'     => $this->user,
+            'action_by'     => [
+                'name'  => $this->user->full_name,
+                'email' => $this->user->email,
+                'phone' => $this->user->phone
+            ],
             'action_at'     => now(),
-            'data'          => []
+            'color'         => ''
         ];
     }
 }
