@@ -148,6 +148,7 @@ class StudentAssignmentController extends Controller
             ) {
                 foreach ($request['enrollment_ids'] as $id) {
                     $enrollment = $this->enrollmentRepo->find('id', $id);
+
                     /** checking If same topic assignment Already exists for specific enrollment */
 
                     $checkEnrollmentTopic = $this->studentAssignmentRepo->checkEnrollmentTopic(
@@ -220,7 +221,7 @@ class StudentAssignmentController extends Controller
                     $assignmentLogMapping->assignment_type =
                         $assignment->assignment_type;
                     $assignmentLogMapping->sent_status = AssignmentLog::SENT;
-                    $assignmentLogMapping->created_at = date('Y-m-d H:i:s');
+                    $assignmentLogMapping->created_at = now();
                     $assignmentLogMapping->save();
 
                     $check_if_enrollment_exist = StudentAssignment::where(
@@ -241,12 +242,6 @@ class StudentAssignmentController extends Controller
                         $fasl->status = FirstAssignmentSendLog::status_1;
                         $fasl->save();
                     }
-
-                    // save notification
-                    // $result->student->notify(new StudentAssignmentCreated()); // this notification will be for the students.
-                    auth()
-                        ->user()
-                        ?->notify(new StudentAssignmentCreated());
                 }
             });
             return apiResponse(
@@ -446,7 +441,7 @@ class StudentAssignmentController extends Controller
         Mail::to($admin_user)
             ->cc($admin)
             ->send(new BypassLargeData(data: $data));
-        
+
         return [
             'data' => 'CSV Export Request Send to the Admin',
             'message' => 'CSV Export Request Send to the Admin',

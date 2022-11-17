@@ -2,6 +2,7 @@
 
 namespace Modules\Result\Jobs;
 
+use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Queue\InteractsWithQueue;
@@ -20,11 +21,12 @@ class ResultZipDownloadJob implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     private ResultRepositoryInterface $resultRepo;
-    private $user;
+    private User $user;
 
-    public function __construct($user, ResultRepositoryInterface $resultRepo)
-    {
-        //
+    public function __construct(
+        User $user,
+        ResultRepositoryInterface $resultRepo
+    ) {
         $this->resultRepo = $resultRepo;
         $this->user = $user;
     }
@@ -64,7 +66,7 @@ class ResultZipDownloadJob implements ShouldQueue
         );
         unlink($path);
 
-        Mail::to($this->user)->queue(new ResultZipDownload($s3Url));
-        $this->user->notify(new ResultZipCompleted($s3Url));
+        Mail::to($this->user)->send(new ResultZipDownload($s3Url));
+        $this->user->notifyNow(new ResultZipCompleted($this->user, $s3Url));
     }
 }
