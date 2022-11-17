@@ -29,6 +29,7 @@ use Modules\Class\Http\Resources\ClassResource;
 use Modules\Class\Http\Resources\ZoomResource;
 use Modules\Class\Http\Traits\ClassTrait;
 use Modules\Class\Jobs\ClassMailJob;
+use Modules\Class\Notifications\ClassUpdated;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Student\Entities\Student;
 use PhpParser\Builder\Class_;
@@ -808,6 +809,10 @@ class ClassController extends Controller
                 return apiResponse([], 'No Record Found');
             }
         }
+
+        auth()
+            ->user()
+            ?->notify(new ClassUpdated($new_class['class_name'], auth()->user()->full_name));
 
 
         return apiResponse($classes, 'Class updated successfully');
