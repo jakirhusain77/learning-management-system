@@ -16,7 +16,7 @@ class ResultEvaluated extends Notification
      *
      * @return void
      */
-    public function __construct(protected int $student_assignment_id, protected string $user)
+    public function __construct(protected int $student_assignment_id, protected $user)
     {
         //
     }
@@ -55,11 +55,16 @@ class ResultEvaluated extends Notification
     public function toArray($notifiable)
     {
         return [
-            'title' => 'Results evaluated',
-            'description' => "Result Evaluated For Student Assignment ID Of $this->student_assignment_id",
-            'action_by' => $this->user,
-            'action_at' => now(),
-            'data' => []
+            'title'         => 'Results evaluated',
+            'description'   => "Result Evaluated For Student Assignment ID Of $this->student_assignment_id",
+            'action_by'     => [
+                // 'name' => $this->user
+                'name'  => $this->user->full_name,
+                'email' => $this->user->email,
+                'phone' => $this->user->phone
+            ],
+            'action_at'     => now(),
+            'color'         => ''
         ];
     }
 }
