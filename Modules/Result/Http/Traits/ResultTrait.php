@@ -461,10 +461,10 @@ trait ResultTrait
             new ResultSendMail(data: $data)
         );
 
-        $result->student->notify(new ResultEvaluated($result->assignment_id, auth()->user()->full_name));
+        $result->student->notify(new ResultEvaluated($result->assignment_id, auth()->user()));
         auth()
             ->user()
-            ?->notify(new ResultEvaluated($result->assignment_id, auth()->user()->full_name));
+            ?->notify(new ResultEvaluated($result->assignment_id, auth()->user()));
         $result->update([
             'is_email_sent' => Result::EMAIL_SENT,
             'is_review_done' => Result::REVIEW_DONE,

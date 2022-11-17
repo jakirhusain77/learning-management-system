@@ -444,7 +444,7 @@ class ClassController extends Controller
         // $result->student->notify(new ClassCreated()); // this notification will be for the students.
         auth()
             ->user()
-            ?->notify(new ClassCreated($class->class_name, auth()->user()->full_name));
+            ?->notify(new ClassCreated($class->class_name, auth()->user()));
 
         return apiResponse(
             $class,
@@ -812,7 +812,7 @@ class ClassController extends Controller
 
         auth()
             ->user()
-            ?->notify(new ClassUpdated($new_class['class_name'], auth()->user()->full_name));
+            ?->notify(new ClassUpdated($new_class['class_name'], auth()->user()));
 
 
         return apiResponse($classes, 'Class updated successfully');
