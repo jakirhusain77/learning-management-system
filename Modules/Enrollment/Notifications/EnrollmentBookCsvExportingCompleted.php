@@ -40,8 +40,8 @@ class EnrollmentBookCsvExportingCompleted extends Notification
     public function toArray(mixed $notifiable): array
     {
         return [
-            'title'         => 'CSV Exporting Completed',
-            'description'   => 'Enrollment Book CSV Export Completed',
+            'title'         => 'Enrollment Book CSV Exporting Completed',
+            'description'   => 'Enrollment Book CSV Exporting Completed',
             'action_by'     => [
                 'name'  => $this->user->full_name,
                 'email' => $this->user->email,
