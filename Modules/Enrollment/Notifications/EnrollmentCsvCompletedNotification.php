@@ -48,7 +48,7 @@ class EnrollmentCsvCompletedNotification extends Notification
             ],
             'action_at'     => date('Y-m-d H:i:s'),
             'fileLink'      => $this->fileLink,
-            'type'          => 'Enrollment CSV',
+            'type'          => 'Enrollment',
             'color'         => ''
         ];
     }
