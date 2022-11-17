@@ -103,7 +103,10 @@ class AssignmentCSVDownload implements ShouldQueue
         File::delete($localFileName);
 
         $this->user->notifyNow(
-            new StudentAssignmentCsvCompletedNotification($s3FileUrl)
+            new StudentAssignmentCsvCompletedNotification(
+                $this->user,
+                $s3FileUrl
+            )
         );
 
         Mail::to($this->user->email)->send(
