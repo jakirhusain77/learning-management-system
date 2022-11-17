@@ -62,8 +62,9 @@ class ClassCreated extends Notification
                 'email' => $this->user->email,
                 'phone' => $this->user->phone
             ],
-            'action_at'     => now(),
-            'color'         => ''
+            'action_at'     => date('Y-m-d H:i:s'),
+            'color'         => '',
+            'type'          => 'Class'
         ];
     }
 }
