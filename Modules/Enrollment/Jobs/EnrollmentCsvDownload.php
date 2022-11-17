@@ -97,7 +97,7 @@ class EnrollmentCsvDownload implements ShouldQueue
         File::delete($localFileName);
 
         $this->user->notifyNow(
-            new EnrollmentCsvCompletedNotification($s3FileUrl)
+            new EnrollmentCsvCompletedNotification($s3FileUrl, $this->user)
         );
         
         Mail::to($this->user->email)->send(
