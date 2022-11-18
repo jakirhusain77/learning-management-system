@@ -142,8 +142,8 @@ class EnrollmentController extends Controller
                 );
             }
 
+            // Check if multiple course ids are passed as array
             if (is_array($request->course_id)) {
-                // if course id passed as array
                 foreach ($request->course_id as $value) {
                     $request->request->add(['course_id' => $value]);
                     $enrollment = DB::transaction(function () use (
