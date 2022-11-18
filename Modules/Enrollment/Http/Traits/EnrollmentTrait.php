@@ -1242,7 +1242,10 @@ trait EnrollmentTrait
             'batch_id' => 'nullable|exists:course_batches,id|integer'
         ]);
 
-        if ($enrollment->batch_id === null && is_null($validated['batch_id'])) {
+        if (
+            $enrollment->batch_id === null &&
+            array_key_exists('batch_id', $validated) === false
+        ) {
             return apiResponse(
                 '',
                 'Selected enrollment does not have a batch associated',
