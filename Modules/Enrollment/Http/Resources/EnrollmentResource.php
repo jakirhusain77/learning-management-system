@@ -57,7 +57,7 @@ class EnrollmentResource extends JsonResource
                 $this->bootcamp_id
             ),
             'reference_package' => $this->referencePackage?->only('name'),
-            'batch' => $this->batch?->only('batch_date'),
+            'batch' => $this->batch?->only('batch_date', 'id'),
             'student' => $this->student->only('full_name', 'email', 'phone'),
             'witten_exercises' => $this->written_assignments_exercise_count,
             'subjective_exercises' =>
