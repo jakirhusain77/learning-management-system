@@ -4,6 +4,7 @@ namespace Modules\Enrollment\Http\Traits;
 
 use App\Models\DeactivatingComment;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -269,6 +270,7 @@ trait EnrollmentTrait
      * @param StoreEnrollmentRequest $request
      * @param $student
      * @return Model
+     * @throws RequestException
      */
     public function createCourseEnrollment(
         StoreEnrollmentRequest $request,
@@ -375,15 +377,13 @@ trait EnrollmentTrait
         $student,
         $request
     ) {
-        $enrollment = Enrollment::where(
-            'ls_order_id',
-            $enrollment_with_order_id->ls_order_id
-        )->update([
-            'student_id' => $student->id,
-            'batch_id' => $request->batch_id
-        ]);
-        $enrollment = Enrollment::find($enrollment_with_order_id->id);
-        return $enrollment;
+        Enrollment::query()
+            ->where('ls_order_id', $enrollment_with_order_id->ls_order_id)
+            ->update([
+                'student_id' => $student->id,
+                'batch_id' => $request->batch_id
+            ]);
+        return Enrollment::query()->find($enrollment_with_order_id->id);
     }
 
     /**
@@ -858,9 +858,10 @@ trait EnrollmentTrait
      */
     public function store_package_enrollment_from_lawsikho(
         StorePackageEnrollmentRequest $request
-    ): mixed
-    {
-        $request->request->add(['created_by' => auth()->user() ? auth()->user()->id : null]);
+    ): mixed {
+        $request->request->add([
+            'created_by' => auth()->user() ? auth()->user()->id : null
+        ]);
 
         // Getting all the course that are associated with the Package
 
@@ -928,7 +929,7 @@ trait EnrollmentTrait
             'enrollment_code' => $this->generateEnrollmentCodeForPackage(
                 $enrollment->id
             ),
-            'enrollment_code_created_at' => now(),
+            'enrollment_code_created_at' => now()
         ]);
 
         PackageEnrollmentStudentAssignments::dispatch(
@@ -1083,5 +1084,9 @@ trait EnrollmentTrait
             }
             $student->tags()->sync($tagIds);
         }
+    }
+
+    public function migrateBatch()
+    {
     }
 }
