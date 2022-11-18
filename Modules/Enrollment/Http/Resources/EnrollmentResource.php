@@ -38,7 +38,7 @@ class EnrollmentResource extends JsonResource
                 ])
             ),
             'created_at' => $this->created_at->format('Y-m-d H:i:s'),
-            'course' => $this->course?->only('course_name'),
+            'course' => $this->course?->only('course_name', 'id'),
             'batch_assigner' => $this->batchAssigner?->only([
                 'id',
                 'first_name',
