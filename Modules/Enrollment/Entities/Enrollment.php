@@ -8,11 +8,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
-use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Database\Eloquent\Relations\MorphMany;
+use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Modules\Assignment\Entities\Assignment;
 use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
 use Modules\AssignmentSendingLog\Entities\AssignmentLogMapping;
+use Modules\AssignmentTag\Entities\Tag;
 use Modules\Course\Entities\Course;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Enrollment\Database\factories\EnrollmentFactory;
@@ -21,10 +23,11 @@ use Modules\Package\Entities\Package;
 use Modules\Student\Entities\Student;
 use Modules\StudentAssignment\Entities\FirstAssignmentSendLog;
 use Modules\StudentAssignment\Entities\StudentAssignment;
+use Spatie\Tags\HasTags;
 
 class Enrollment extends Model
 {
-    use HasFactory;
+    use HasFactory, HasTags;
 
     public const PENDING = 0;
     public const ACTIVE = 1;
@@ -45,6 +48,25 @@ class Enrollment extends Model
     protected static function newFactory()
     {
         return EnrollmentFactory::new();
+    }
+
+    /**
+     * @return MorphToMany
+     */
+    public function tags(): MorphToMany
+    {
+        return $this->morphToMany(
+            self::getTagClassName(),
+            'taggable',
+            'taggables',
+            null,
+            'tag_id'
+        )->orderBy('order_column');
+    }
+
+    public static function getTagClassName(): string
+    {
+        return Tag::class;
     }
 
     /**
@@ -88,15 +110,6 @@ class Enrollment extends Model
     }
 
     /**
-     * @return HasMany
-     *
-     */
-    public function studentAssignments(): HasMany
-    {
-        return $this->hasMany(StudentAssignment::class, 'enrollment_id');
-    }
-
-    /**
      * @return int
      */
     public function getWrittenAssignmentsExerciseCountAttribute(): int
@@ -109,6 +122,15 @@ class Enrollment extends Model
                 Assignment::TYPE_WRITTEN
             )
             ->sum('number_of_exercises');
+    }
+
+    /**
+     * @return HasMany
+     *
+     */
+    public function studentAssignments(): HasMany
+    {
+        return $this->hasMany(StudentAssignment::class, 'enrollment_id');
     }
 
     /**
@@ -182,9 +204,11 @@ class Enrollment extends Model
         return $this->hasOne(FirstAssignmentSendLog::class, 'enrollment_id');
     }
 
-    public function comments()
+    /**
+     * @return MorphMany
+     */
+    public function comments(): MorphMany
     {
         return $this->morphMany(DeactivatingComment::class, 'commentable');
     }
-
 }

@@ -87,4 +87,11 @@ Route::middleware(['auth:sanctum', 'json.response'])
             EnrollmentController::class,
             'enrollmentsDashboardData'
         ])->name('enrollments.dashboard.list');
+
+        Route::post('enrollments/migrate_batch/{enrollment}', [
+            EnrollmentController::class,
+            'migrateBatch'
+        ])
+            ->name('enrollments.migrate-batch')
+            ->where('enrollment', '[0-9]+');
     });
