@@ -94,4 +94,11 @@ Route::middleware(['auth:sanctum', 'json.response'])
         ])
             ->name('enrollments.migrate-batch')
             ->where('enrollment', '[0-9]+');
+
+        Route::post('enrollments/migrate_course/{enrollment}', [
+            EnrollmentController::class,
+            'migrateCourse'
+        ])
+            ->name('enrollments.migrate-course')
+            ->where('enrollment', '[0-9]+');
     });
