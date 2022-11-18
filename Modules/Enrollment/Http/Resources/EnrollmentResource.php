@@ -38,7 +38,7 @@ class EnrollmentResource extends JsonResource
                 ])
             ),
             'created_at' => $this->created_at->format('Y-m-d H:i:s'),
-            'course' => $this->course?->only('course_name'),
+            'course' => $this->course?->only('course_name', 'id'),
             'batch_assigner' => $this->batchAssigner?->only([
                 'id',
                 'first_name',
@@ -57,7 +57,7 @@ class EnrollmentResource extends JsonResource
                 $this->bootcamp_id
             ),
             'reference_package' => $this->referencePackage?->only('name'),
-            'batch' => $this->batch?->only('batch_date'),
+            'batch' => $this->batch?->only('batch_date', 'id'),
             'student' => $this->student->only('full_name', 'email', 'phone'),
             'witten_exercises' => $this->written_assignments_exercise_count,
             'subjective_exercises' =>
