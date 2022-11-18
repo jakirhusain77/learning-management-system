@@ -1,10 +1,16 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
 use Modules\Student\Http\Controllers\StudentController;
 
 Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
     ->group(function () {
+        Route::get('students/{student}/bootcamps', [
+            StudentController::class,
+            'bootcamps'
+        ])->name('students.bootcamps');
+
         Route::get('/search/custom/students', [
             StudentController::class,
             'searchCustom'

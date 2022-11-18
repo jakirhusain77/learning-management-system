@@ -11,6 +11,7 @@ use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Illuminate\Support\Collection;
 use Laravel\Sanctum\HasApiTokens;
 use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
 use Modules\AssignmentSendingLog\Entities\AssignmentLogMapping;
@@ -21,7 +22,6 @@ use Modules\EmailTemplate\Entities\EmailTemplate;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
-use Modules\Notification\Entities\Notification;
 use Modules\Notification\Entities\NotificationUser;
 use Modules\NPS\Entities\NPSForm;
 use Modules\ProjectManagement\Entities\ProjectTaskStudentFiles;
@@ -72,6 +72,27 @@ class Student extends Authenticatable
     }
 
     /**
+     * @return Collection
+     */
+    public function bootcamp_names(): Collection
+    {
+        return $this->enrollments()
+            ->whereNotNull('bootcamp_id')
+            ->select(['student_id', 'bootcamp_id', 'bootcamp_name'])
+            ->get()
+            ->unique('bootcamp_id')
+            ->pluck('bootcamp_name');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(Enrollment::class, 'student_id');
+    }
+
+    /**
      * @return BelongsTo
      */
     public function creator(): BelongsTo
@@ -93,14 +114,6 @@ class Student extends Authenticatable
     public function results(): HasMany
     {
         return $this->hasMany(Result::class);
-    }
-
-    /**
-     * @return HasMany
-     */
-    public function enrollments(): HasMany
-    {
-        return $this->hasMany(Enrollment::class, 'student_id');
     }
 
     /**

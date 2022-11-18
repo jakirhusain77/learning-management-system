@@ -1098,7 +1098,7 @@ trait EnrollmentTrait
         $enrollment->load('student');
 
         $validated = $request->validate([
-            'batch_id' => 'required|exists:course_batches,id'
+            'batch_id' => 'required|exists:course_batches,id|integer'
         ]);
 
         // check if same course, batch exist for same student
@@ -1238,8 +1238,8 @@ trait EnrollmentTrait
         $enrollment->load('student');
 
         $validated = $request->validate([
-            'course_id' => 'required|exists:courses,id',
-            'batch_id' => 'nullable|exists:course_batches,id'
+            'course_id' => 'required|exists:courses,id|integer',
+            'batch_id' => 'nullable|exists:course_batches,id|integer'
         ]);
 
         if ($enrollment->batch_id === null && is_null($validated['batch_id'])) {
@@ -1256,7 +1256,7 @@ trait EnrollmentTrait
             ->where('course_id', $enrollment->course_id)
             ->where(
                 'batch_id',
-                !is_null($validated['batch_id'])
+                array_key_exists('batch_id', $validated)
                     ? $validated['batch_id']
                     : $enrollment->batch_id
             )
@@ -1301,7 +1301,7 @@ trait EnrollmentTrait
                     !is_null($enrollment->bootcamp_name)
                         ? Enrollment::BOOTCAMP_ENROLLMENT
                         : Enrollment::NORMAL_ENROLLMENT,
-                'batch_id' => !is_null($validated['batch_id'])
+                'batch_id' => array_key_exists('batch_id', $validated)
                     ? $validated['batch_id']
                     : $enrollment->batch_id,
                 'passing_criteria' => $pass_criteria,
