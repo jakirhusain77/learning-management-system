@@ -104,7 +104,7 @@ class EvaluatorCSVDownloadExport implements ShouldQueue
         File::delete($localFileName);
 
         $this->user->notifyNow(
-            new EvaluatorCSVCompletedNotification($s3FileUrl)
+            new EvaluatorCSVCompletedNotification($s3FileUrl, $this->user)
         );
         
         Mail::to($this->user->email)->send(

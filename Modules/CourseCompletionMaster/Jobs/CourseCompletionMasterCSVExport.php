@@ -109,7 +109,8 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
 
         $this->user->notifyNow(
             new CourseCompletionMasterCsvExportingCompletedNotification(
-                $s3FileUrl
+                $s3FileUrl,
+                $this->user
             )
         );
 
