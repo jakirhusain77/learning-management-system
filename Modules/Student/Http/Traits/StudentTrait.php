@@ -1336,7 +1336,7 @@ trait StudentTrait
             'bootcamps' => $student
                 ->enrollments()
                 ->whereNotNull('bootcamp_id')
-                ->select(['student_id', 'bootcamp_id', 'bootcamp_name'])
+                ->select(['bootcamp_id', 'bootcamp_name'])
                 ->when(
                     \request()?->has('except') && \request()?->input('except'),
                     fn(Builder $builder) => $builder->where(
@@ -1347,7 +1347,6 @@ trait StudentTrait
                 )
                 ->get()
                 ->unique('bootcamp_id')
-                ->pluck('bootcamp_name')
         ]);
     }
 }

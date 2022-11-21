@@ -1140,11 +1140,7 @@ trait EnrollmentTrait
                 'bootcamp_id' => $enrollment->bootcamp_id,
                 'bootcamp_name' => $enrollment->bootcamp_name,
                 'batch_assigned_by' => auth()->user()->id,
-                'type' =>
-                    !is_null($enrollment->bootcamp_id) &&
-                    !is_null($enrollment->bootcamp_name)
-                        ? Enrollment::BOOTCAMP_ENROLLMENT
-                        : Enrollment::NORMAL_ENROLLMENT,
+                'type' => $enrollment->type,
                 'batch_id' => $validated['batch_id'],
                 'passing_criteria' => $pass_criteria,
                 'is_passing_condition_added' => $is_passing_condition_added,
@@ -1214,7 +1210,7 @@ trait EnrollmentTrait
                         $enrollment->batch->batch_date .
                         ' batch with enrollment code of ' .
                         $enrollmentCode,
-                    'status' => DeactivatingComment::ACTIVE,
+                    'status' => DeactivatingComment::DEACTIVE,
                     'created_by' => auth()->user()->id
                 ])
             );
@@ -1298,12 +1294,8 @@ trait EnrollmentTrait
                 'reference_package' => $enrollment->reference_package,
                 'bootcamp_id' => $enrollment->bootcamp_id,
                 'bootcamp_name' => $enrollment->bootcamp_name,
+                'type' => $enrollment->type,
                 'batch_assigned_by' => auth()->user()->id,
-                'type' =>
-                    !is_null($enrollment->bootcamp_id) &&
-                    !is_null($enrollment->bootcamp_name)
-                        ? Enrollment::BOOTCAMP_ENROLLMENT
-                        : Enrollment::NORMAL_ENROLLMENT,
                 'batch_id' => array_key_exists('batch_id', $validated)
                     ? $validated['batch_id']
                     : $enrollment->batch_id,
@@ -1371,7 +1363,7 @@ trait EnrollmentTrait
                         'Migrated to ' .
                         $enrollment->course->course_name .
                         ' course.',
-                    'status' => DeactivatingComment::ACTIVE,
+                    'status' => DeactivatingComment::DEACTIVE,
                     'created_by' => auth()->user()->id
                 ])
             );
