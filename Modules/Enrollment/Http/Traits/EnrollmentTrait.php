@@ -3,6 +3,7 @@
 namespace Modules\Enrollment\Http\Traits;
 
 use App\Models\DeactivatingComment;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
@@ -1106,6 +1107,7 @@ trait EnrollmentTrait
             ->where('course_id', $enrollment->course_id)
             ->where('batch_id', $validated['batch_id'])
             ->where('student_id', $enrollment->student_id)
+            ->where('status', '!=', Enrollment::PENDING)
             ->first();
         if ($check) {
             return apiResponse(
@@ -1260,6 +1262,7 @@ trait EnrollmentTrait
                     : $enrollment->batch_id
             )
             ->where('student_id', $enrollment->student_id)
+            ->where('status', '!=', Enrollment::PENDING)
             ->first();
 
         if ($check) {
@@ -1373,5 +1376,73 @@ trait EnrollmentTrait
         });
 
         return apiResponse('', 'Course migrated successfully');
+    }
+
+    /**
+     * @param Request $request
+     * @param Enrollment $enrollment
+     * @return JsonResponse
+     */
+    public function migrateBootcamp(
+        Request $request,
+        Enrollment $enrollment
+    ): JsonResponse {
+        $validated = $request->validate([
+            'bootcamp_id' => 'required|integer'
+        ]);
+
+        $bootcampEnrollments = Enrollment::query()
+            ->where(
+                fn(Builder $builder) => $builder
+                    ->where('bootcamp_id', $validated['bootcamp_id'])
+                    ->where('student_id', $enrollment->student_id)
+                    ->where('status', '!=', Enrollment::PENDING)
+            )
+            ->get();
+
+        $bootcampEnrollmentsThatWillBeDeActivated = Enrollment::query()
+            ->where(
+                fn(Builder $builder) => $builder
+                    ->where('bootcamp_id', $enrollment->bootcamp_id)
+                    ->where('student_id', $enrollment->student_id)
+                    ->where('status', '!=', Enrollment::PENDING)
+            )
+            ->get();
+
+        $bootcampName = $bootcampEnrollments->first()->bootcamp_name;
+
+        DB::transaction(static function () use (
+            $bootcampEnrollments,
+            $bootcampName,
+            $bootcampEnrollmentsThatWillBeDeActivated
+        ) {
+            foreach ($bootcampEnrollmentsThatWillBeDeActivated as $item) {
+                // Comment on the previous enrollment
+                $item->comments()->save(
+                    DeactivatingComment::query()->create([
+                        'comment' =>
+                            'Migrated to ' . $bootcampName . ' bootcamp.',
+                        'status' => DeactivatingComment::DEACTIVE,
+                        'created_by' => auth()->user()->id
+                    ])
+                );
+
+                //Deactivate the previous enrollment
+                $item->update(['status' => Enrollment::PENDING]);
+            }
+
+            foreach ($bootcampEnrollments as $item) {
+                // Attach the batch migrated tag
+                $tag = Tag::query()->firstOrCreate([
+                    'name' => 'Bootcamp Migrated',
+                    'type' => Tag::ENROLLMENT_TAG,
+                    'status' => Tag::ACTIVE,
+                    'created_by' => auth()->user()->id
+                ]);
+                $item->tags()->attach($tag->id, []);
+            }
+        });
+
+        return apiResponse('', 'Bootcamp migrated successfully');
     }
 }
