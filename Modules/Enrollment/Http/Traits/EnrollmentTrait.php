@@ -1207,7 +1207,7 @@ trait EnrollmentTrait
                 DeactivatingComment::query()->create([
                     'comment' =>
                         'Migrated to ' .
-                        $enrollment->batch->batch_date .
+                        $newEnrollment->batch->batch_date .
                         ' batch with enrollment code of ' .
                         $enrollmentCode,
                     'status' => DeactivatingComment::DEACTIVE,
