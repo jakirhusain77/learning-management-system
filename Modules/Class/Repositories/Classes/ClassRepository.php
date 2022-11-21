@@ -201,16 +201,25 @@ class ClassRepository extends BaseRepository implements
                         );
                 })
             )
+            // ->when(
+            //     !is_null(request('min_date')) && !is_null(request('max_date')),
+            //     fn(Builder $builder) => $builder->whereHas(
+            //         'classes',
+            //         fn(Builder $builder) => $builder->whereBetween(
+            //             'created_at', [
+            //                 date('Y-m-d', strtotime(request('min_date'))) . ' 00:00:00',
+            //                 date('Y-m-d', strtotime(request('max_date'))) . ' 23:59:59'
+            //             ]
+            //         )
+            //     )
+            // )
             ->when(
                 !is_null(request('min_date')) && !is_null(request('max_date')),
-                fn(Builder $builder) => $builder->whereHas(
-                    'classes',
-                    fn(Builder $builder) => $builder->whereBetween(
-                        'created_at', [
-                            date('Y-m-d', strtotime(request('min_date'))) . ' 00:00:00',
-                            date('Y-m-d', strtotime(request('max_date'))) . ' 23:59:59'
-                        ]
-                    )
+                fn(Builder $builder) => $builder->whereBetween(
+                    'class_start', [
+                        date('Y-m-d', strtotime(request('min_date'))) . ' 00:00:00',
+                        date('Y-m-d', strtotime(request('max_date'))) . ' 23:59:59'
+                    ]
                 )
             )
             ->when(
