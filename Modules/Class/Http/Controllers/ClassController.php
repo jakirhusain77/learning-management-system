@@ -109,7 +109,10 @@ class ClassController extends Controller
         $end_time = date('Y-m-d H:i:s', strtotime("+$durationMin minutes", strtotime($start_time)));
 
         $check_data = ClassOccurranceDate::query()
-            ->whereBetween('class_end', [$start_time, $end_time])
+            ->where(function($query) use($start_time, $end_time){
+                $query->whereBetween('class_start', [$start_time, $end_time])
+                        ->orWhereBetween('class_end', [$start_time, $end_time]);
+            })
             ->whereRelation(
                 'classes',
                 'zoom_account',
