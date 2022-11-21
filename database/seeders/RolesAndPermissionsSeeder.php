@@ -104,6 +104,24 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $enrollments->id
         ]);
+        Permission::create([
+            'name' => 'enrollments.enrollments.batch_migration',
+            'display_name' => 'Batch Migration',
+            'guard_name' => 'sanctum',
+            'parent_id' => $enrollments->id
+        ]);
+        Permission::create([
+            'name' => 'enrollments.course_migration',
+            'display_name' => 'Course Migration',
+            'guard_name' => 'sanctum',
+            'parent_id' => $enrollments->id
+        ]);
+        Permission::create([
+            'name' => 'enrollments.bootcamp_migration',
+            'display_name' => 'Bootcamp Migration',
+            'guard_name' => 'sanctum',
+            'parent_id' => $enrollments->id
+        ]);
         $assignments = Permission::create([
             //assignments
             'name' => 'assignments',
