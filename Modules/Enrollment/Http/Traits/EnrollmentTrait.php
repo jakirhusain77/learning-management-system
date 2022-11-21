@@ -1256,7 +1256,7 @@ trait EnrollmentTrait
 
         // check if same course, batch exist for same student
         $check = Enrollment::query()
-            ->where('course_id', $enrollment->course_id)
+            ->where('course_id', $validated['course_id'])
             ->where(
                 'batch_id',
                 array_key_exists('batch_id', $validated)
