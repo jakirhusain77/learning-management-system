@@ -72,7 +72,7 @@ class EnrollmentResource extends JsonResource
             'subjective_exercises_completed' => app(
                 CourseCompletionMasterController::class
             )->getSubjectiDoneByStudent($this->student->id, $this->id),
-            'comments' => $this->getComments($this->comments)
+            'comments' => $this->getComments($this->comments()->orderBy('id', 'desc')->get())
         ];
     }
 
