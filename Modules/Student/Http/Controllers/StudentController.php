@@ -171,7 +171,7 @@ class StudentController extends Controller
                 $id,
                 $request->only(['full_name', 'phone', 'status', 'updated_by'])
             );
-            if ($request->input('status') === Student::PENDING) {
+            if ($request->input('status') == Student::PENDING) {
                 $student
                     ->enrollments()
                     ->update(['status' => Enrollment::PENDING]);
