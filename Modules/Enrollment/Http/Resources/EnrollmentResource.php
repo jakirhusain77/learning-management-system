@@ -29,6 +29,7 @@ class EnrollmentResource extends JsonResource
                     'status',
                     'enrollment_code',
                     'bootcamp_name',
+                    'bootcamp_id',
                     'course_expiry_date',
                     'batch_assigning_eligibility',
                     'enrollment_expire_at',
@@ -59,7 +60,7 @@ class EnrollmentResource extends JsonResource
             ),
             'reference_package' => $this->referencePackage?->only('name'),
             'batch' => $this->batch?->only('batch_date', 'id'),
-            'student' => $this->student->only('full_name', 'email', 'phone'),
+            'student' => $this->student->only('full_name', 'email', 'phone', 'id'),
             'witten_exercises' => $this->written_assignments_exercise_count,
             'subjective_exercises' =>
                 $this->subjective_assignments_exercise_count,
