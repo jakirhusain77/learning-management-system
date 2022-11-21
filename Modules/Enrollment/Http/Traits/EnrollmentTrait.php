@@ -1086,7 +1086,292 @@ trait EnrollmentTrait
         }
     }
 
-    public function migrateBatch()
-    {
+    /**
+     * @param Request $request
+     * @param Enrollment $enrollment
+     * @return JsonResponse
+     */
+    public function migrateBatch(
+        Request $request,
+        Enrollment $enrollment
+    ): JsonResponse {
+        $enrollment->load('student');
+
+        $validated = $request->validate([
+            'batch_id' => 'required|exists:course_batches,id|integer'
+        ]);
+
+        // check if same course, batch exist for same student
+        $check = Enrollment::query()
+            ->where('course_id', $enrollment->course_id)
+            ->where('batch_id', $validated['batch_id'])
+            ->where('student_id', $enrollment->student_id)
+            ->first();
+        if ($check) {
+            return apiResponse(
+                '',
+                'This Student is already enrolled with same batch for this course, Please try with another batch',
+                'error',
+                422
+            );
+        }
+
+        $pass_criteria = $this->make_passing_criteria($enrollment->course_id);
+
+        $is_passing_condition_added = $pass_criteria !== 'null' ? 1 : null;
+
+        // get course_expiry_date
+        $course = Course::query()
+            ->where('id', $enrollment->course_id)
+            ->first();
+
+        $expiry_date = Carbon::now()->addDays($course?->duration_days);
+
+        DB::transaction(function () use (
+            $expiry_date,
+            $is_passing_condition_added,
+            $pass_criteria,
+            $validated,
+            $enrollment
+        ) {
+            $newEnrollment = $this->enrollmentRepo->create([
+                'course_id' => $enrollment->course_id,
+                'reference_package' => $enrollment->reference_package,
+                'bootcamp_id' => $enrollment->bootcamp_id,
+                'bootcamp_name' => $enrollment->bootcamp_name,
+                'batch_assigned_by' => auth()->user()->id,
+                'type' => $enrollment->type,
+                'batch_id' => $validated['batch_id'],
+                'passing_criteria' => $pass_criteria,
+                'is_passing_condition_added' => $is_passing_condition_added,
+                'student_id' => $enrollment->student_id,
+                'status' => $enrollment->status,
+                'is_certified' => $enrollment->is_certified,
+                'course_expiry_date' => $expiry_date,
+                'enrollment_code_created_at' => now(),
+                'enrollment_expire_at' => $expiry_date,
+                'ls_order_id' => $enrollment->ls_order_id,
+                'created_by' => $enrollment->created_by
+            ]);
+
+            $enrollmentCode = $this->generateEnrollmentCodeForCourse(
+                $newEnrollment->id,
+                $enrollment->course_id,
+                $validated['batch_id']
+            );
+            $this->enrollmentRepo->update($newEnrollment->id, [
+                'batch_id' => $validated['batch_id'],
+                'enrollment_code' => $enrollmentCode
+            ]);
+            //Adding new enrolled student in project group
+            $project = Project::query()
+                ->where('course_id', $enrollment->course_id)
+                ->where('batch_id', $enrollment->batch_id)
+                ->first();
+            if ($project) {
+                if (is_null($newEnrollment->student->kanboard_id)) {
+                    $createUserResponse = $this->createUser([
+                        'username' => $newEnrollment->student->email,
+                        'name' => $newEnrollment->student->full_name,
+                        'email' => $newEnrollment->student->email,
+                        'role' => 'app-user',
+                        'password' => 'lsmentoradmin'
+                    ]);
+                    $kanboardId = $createUserResponse->json('result');
+                    $newEnrollment->student->update([
+                        'kanboard_id' => $kanboardId
+                    ]);
+                    $addUser = $this->addGroupMember(
+                        $project->kan_group_id,
+                        $kanboardId
+                    );
+                } else {
+                    $this->addGroupMember(
+                        $project->kan_group_id,
+                        $newEnrollment->student->kanboard_id
+                    );
+                }
+            }
+
+            // Attach the batch migrated tag
+            $tag = Tag::query()->firstOrCreate([
+                'name' => 'Batch Migrated',
+                'type' => Tag::ENROLLMENT_TAG,
+                'status' => Tag::ACTIVE,
+                'created_by' => auth()->user()->id
+            ]);
+            $newEnrollment->tags()->attach($tag->id, []);
+
+            // Comment on the previous enrollment
+            $enrollment->comments()->save(
+                DeactivatingComment::query()->create([
+                    'comment' =>
+                        'Migrated to ' .
+                        $enrollment->batch->batch_date .
+                        ' batch with enrollment code of ' .
+                        $enrollmentCode,
+                    'status' => DeactivatingComment::DEACTIVE,
+                    'created_by' => auth()->user()->id
+                ])
+            );
+
+            //Deactivate the previous enrollment
+            $enrollment->update(['status' => Enrollment::PENDING]);
+        });
+
+        return apiResponse('', 'Batch migrated successfully');
+    }
+
+    /**
+     * @param Request $request
+     * @param Enrollment $enrollment
+     * @return JsonResponse
+     */
+    public function migrateCourse(
+        Request $request,
+        Enrollment $enrollment
+    ): JsonResponse {
+        $enrollment->load('student');
+
+        $validated = $request->validate([
+            'course_id' => 'required|exists:courses,id|integer',
+            'batch_id' => 'nullable|exists:course_batches,id|integer'
+        ]);
+
+        if (
+            $enrollment->batch_id === null &&
+            array_key_exists('batch_id', $validated) === false
+        ) {
+            return apiResponse(
+                '',
+                'Selected enrollment does not have a batch associated',
+                'error',
+                422
+            );
+        }
+
+        // check if same course, batch exist for same student
+        $check = Enrollment::query()
+            ->where('course_id', $validated['course_id'])
+            ->where(
+                'batch_id',
+                array_key_exists('batch_id', $validated)
+                    ? $validated['batch_id']
+                    : $enrollment->batch_id
+            )
+            ->where('student_id', $enrollment->student_id)
+            ->first();
+
+        if ($check) {
+            return apiResponse(
+                '',
+                'This Student is already enrolled with same batch for this course, Please try with another batch',
+                'error',
+                422
+            );
+        }
+
+        $pass_criteria = $this->make_passing_criteria($enrollment->course_id);
+
+        $is_passing_condition_added = $pass_criteria !== 'null' ? 1 : null;
+
+        // get course_expiry_date
+        $course = Course::query()
+            ->where('id', $enrollment->course_id)
+            ->first();
+
+        $expiry_date = Carbon::now()->addDays($course?->duration_days);
+
+        DB::transaction(function () use (
+            $expiry_date,
+            $is_passing_condition_added,
+            $pass_criteria,
+            $validated,
+            $enrollment
+        ) {
+            $newEnrollment = $this->enrollmentRepo->create([
+                'course_id' => $validated['course_id'],
+                'reference_package' => $enrollment->reference_package,
+                'bootcamp_id' => $enrollment->bootcamp_id,
+                'bootcamp_name' => $enrollment->bootcamp_name,
+                'type' => $enrollment->type,
+                'batch_assigned_by' => auth()->user()->id,
+                'batch_id' => array_key_exists('batch_id', $validated)
+                    ? $validated['batch_id']
+                    : $enrollment->batch_id,
+                'passing_criteria' => $pass_criteria,
+                'is_passing_condition_added' => $is_passing_condition_added,
+                'student_id' => $enrollment->student_id,
+                'status' => $enrollment->status,
+                'is_certified' => $enrollment->is_certified,
+                'course_expiry_date' => $expiry_date,
+                'enrollment_code_created_at' => now(),
+                'enrollment_expire_at' => $expiry_date,
+                'ls_order_id' => $enrollment->ls_order_id,
+                'created_by' => $enrollment->created_by
+            ]);
+
+            $enrollmentCode = $this->generateEnrollmentCodeForCourse(
+                $newEnrollment->id,
+                $enrollment->course_id,
+                $validated['batch_id']
+            );
+            $this->enrollmentRepo->update($newEnrollment->id, [
+                'batch_id' => $validated['batch_id'],
+                'enrollment_code' => $enrollmentCode
+            ]);
+            //Adding new enrolled student in project group
+            $project = Project::query()
+                ->where('course_id', $enrollment->course_id)
+                ->where('batch_id', $enrollment->batch_id)
+                ->first();
+            if ($project) {
+                if (is_null($newEnrollment->student->kanboard_id)) {
+                    $createUserResponse = $this->createUser([
+                        'username' => $newEnrollment->student->email,
+                        'name' => $newEnrollment->student->full_name,
+                        'email' => $newEnrollment->student->email,
+                        'role' => 'app-user',
+                        'password' => 'lsmentoradmin'
+                    ]);
+                    $kanboardId = $createUserResponse->json('result');
+                    $newEnrollment->student->update([
+                        'kanboard_id' => $kanboardId
+                    ]);
+                    $this->addGroupMember($project->kan_group_id, $kanboardId);
+                } else {
+                    $this->addGroupMember(
+                        $project->kan_group_id,
+                        $newEnrollment->student->kanboard_id
+                    );
+                }
+            }
+
+            // Attach the batch migrated tag
+            $tag = Tag::query()->firstOrCreate([
+                'name' => 'Course Migrated',
+                'type' => Tag::ENROLLMENT_TAG,
+                'status' => Tag::ACTIVE,
+                'created_by' => auth()->user()->id
+            ]);
+            $newEnrollment->tags()->attach($tag->id, []);
+
+            // Comment on the previous enrollment
+            $enrollment->comments()->save(
+                DeactivatingComment::query()->create([
+                    'comment' =>
+                        'Migrated to ' .
+                        $enrollment->course->course_name .
+                        ' course.',
+                    'status' => DeactivatingComment::DEACTIVE,
+                    'created_by' => auth()->user()->id
+                ])
+            );
+
+            //Deactivate the previous enrollment
+            $enrollment->update(['status' => Enrollment::PENDING]);
+        });
+
+        return apiResponse('', 'Course migrated successfully');
     }
 }

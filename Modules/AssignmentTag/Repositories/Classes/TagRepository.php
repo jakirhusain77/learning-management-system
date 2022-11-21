@@ -30,7 +30,7 @@ class TagRepository extends BaseRepository implements TagRepositoryInterface
             ::query()
             ->when(
                 !is_null(request('type')) &&
-                request('type') === Tag::STUDENT_TAG,
+                    request('type') === Tag::STUDENT_TAG,
                 fn(Builder $builder) => $builder->where(
                     'type',
                     '=',
@@ -47,7 +47,7 @@ class TagRepository extends BaseRepository implements TagRepositoryInterface
             )
             ->when(
                 !is_null(request('type')) &&
-                request('type') === Tag::ASSIGNMENT_TAG,
+                    request('type') === Tag::ASSIGNMENT_TAG,
                 fn(Builder $builder) => $builder->where(
                     'type',
                     '=',
@@ -62,7 +62,7 @@ class TagRepository extends BaseRepository implements TagRepositoryInterface
                         ->orWhere(
                             'name',
                             'LIKE',
-                            '%' . '%' . request('search') . '%'
+                            '%' . request('search') . '%'
                         );
                 })
             )

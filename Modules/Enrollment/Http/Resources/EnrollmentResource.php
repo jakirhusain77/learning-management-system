@@ -9,6 +9,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use JsonSerializable;
 use Modules\Assignment\Entities\Assignment;
+use Modules\AssignmentTag\Entities\Tag;
 use Modules\CourseCompletionMaster\Http\Controllers\CourseCompletionMasterController;
 use Modules\Enrollment\Entities\Enrollment;
 
@@ -72,7 +73,8 @@ class EnrollmentResource extends JsonResource
             'subjective_exercises_completed' => app(
                 CourseCompletionMasterController::class
             )->getSubjectiDoneByStudent($this->student->id, $this->id),
-            'comments' => $this->getComments($this->comments()->orderBy('id', 'desc')->get())
+            'comments' => $this->getComments($this->comments()->orderBy('id', 'desc')->get()),
+            'tags' => $this->tags->pluck('name')
         ];
     }
 

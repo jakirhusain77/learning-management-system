@@ -57,7 +57,9 @@ class EnrollmentController extends Controller
                     'batch',
                     'student',
                     'creator',
-                    'batchAssigner'
+                    'batchAssigner',
+                    'tags',
+                    'comments'
                 ],
                 $rows
             )

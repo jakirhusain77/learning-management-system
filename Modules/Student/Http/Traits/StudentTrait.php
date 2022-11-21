@@ -1325,4 +1325,28 @@ trait StudentTrait
         ];
         return $res;
     }
+
+    /**
+     * @param Student $student
+     * @return JsonResponse
+     */
+    public function bootcamps(Student $student): JsonResponse
+    {
+        return apiResponse([
+            'bootcamps' => $student
+                ->enrollments()
+                ->whereNotNull('bootcamp_id')
+                ->select(['bootcamp_id', 'bootcamp_name'])
+                ->when(
+                    \request()?->has('except') && \request()?->input('except'),
+                    fn(Builder $builder) => $builder->where(
+                        'bootcamp_id',
+                        '!=',
+                        \request()?->input('except')
+                    )
+                )
+                ->get()
+                ->unique('bootcamp_id')
+        ]);
+    }
 }
