@@ -1332,7 +1332,7 @@ trait StudentTrait
      */
     public function bootcamps(Student $student): JsonResponse
     {
-        return apiResponse([
+        return apiResponse(
             $student
                 ->enrollments()
                 ->whereNotNull('bootcamp_id')
@@ -1349,6 +1349,6 @@ trait StudentTrait
                 ->unique('bootcamp_id')
                 ->values()
                 ->all()
-        ]);
+        );
     }
 }
