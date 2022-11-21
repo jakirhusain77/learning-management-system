@@ -1347,6 +1347,8 @@ trait StudentTrait
                 )
                 ->get()
                 ->unique('bootcamp_id')
+                ->values()
+                ->all()
         ]);
     }
 }
