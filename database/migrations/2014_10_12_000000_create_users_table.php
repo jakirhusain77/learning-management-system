@@ -15,7 +15,7 @@ class CreateUsersTable extends Migration
     {
         Schema::create('users', function (Blueprint $table) {
             $table->id();
-            $table->string('title', '10');
+            $table->string('title', '10')->nullable();
             $table->string('first_name');
             $table->string('last_name');
             $table->string('full_name');
