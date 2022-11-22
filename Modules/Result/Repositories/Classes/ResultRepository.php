@@ -115,7 +115,11 @@ class ResultRepository extends BaseRepository implements
                 function (Builder $builder) {
                     if (request('evaluation_status') === 'Evaluation OverDue') {
                         $builder
-                            ->where('status', '=', Result::ACTIVE)
+                            // ->where('status', '=', Result::ACTIVE)
+                            ->where(function($query){
+                                $query->where('status', '=', Result::ACTIVE)
+                                    ->orWhere('status', '=', Result::RESUBMIT);
+                            })
                             ->whereDate(
                                 'evaluation_due_date',
                                 '<',
@@ -125,7 +129,11 @@ class ResultRepository extends BaseRepository implements
                         request('evaluation_status') === 'Evaluation Due'
                     ) {
                         $builder
-                            ->where('status', '=', Result::ACTIVE)
+                            // ->where('status', '=', Result::ACTIVE)
+                            ->where(function($query){
+                                $query->where('status', '=', Result::ACTIVE)
+                                    ->orWhere('status', '=', Result::RESUBMIT);
+                            })
                             ->where(
                                 'evaluation_due_date',
                                 '>',
