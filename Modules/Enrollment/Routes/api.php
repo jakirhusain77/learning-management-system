@@ -101,4 +101,11 @@ Route::middleware(['auth:sanctum', 'json.response'])
         ])
             ->name('enrollments.migrate-course')
             ->where('enrollment', '[0-9]+');
+
+        Route::post('enrollments/migrate_bootcamp/{enrollment}', [
+            EnrollmentController::class,
+            'migrateBootcamp'
+        ])
+            ->name('enrollments.migrate-bootcamp')
+            ->where('enrollment', '[0-9]+');
     });
