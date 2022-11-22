@@ -26,7 +26,7 @@ class Update extends FormRequest
     {
         return [
             'user_id' => ['required', 'integer', 'exists:users,id'],
-            'title' => ['nullable', 'string', 'max:10', 'in:Mr.,Mrs.,Other'],
+            'title' => ['nullable', 'max:10', 'in:Mr.,Mrs.,Other'],
             'first_name' => [
                 'nullable',
                 'string',
