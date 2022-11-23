@@ -24,7 +24,7 @@ class CreateCourseBooksTable extends Migration
                 ->constrained('courses')
                 ->cascadeOnDelete();
             $table
-                ->date('delivery_date_start')
+                ->date('delivery_start_date')
                 ->nullable()
                 ->default('2022-01-01');
             $table->timestamps();
