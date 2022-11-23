@@ -39,6 +39,32 @@ class BootcampRepository extends BaseRepository implements
     {
         return $this->model
             ::query()
+            ->when(
+                !is_null(request('bootcamp_id')),
+                fn(Builder $builder) => $builder->where(
+                    'id',
+                    '=',
+                    request('bootcamp_id')
+                )
+            )
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder
+                    ->where('id', 'LIKE', '%' . request('search') . '%')
+                    ->orWhere('name', 'LIKE', '%' . request('search') . '%')
+                    ->orWhereRelation(
+                        'books',
+                        'name',
+                        'LIKE',
+                        '%' . request('search') . '%'
+                    )
+                    ->orWhereRelation(
+                        'books',
+                        'sku',
+                        'LIKE',
+                        '%' . request('search') . '%'
+                    )
+            )
             ->with($relations)
             ->latest('id');
     }
