@@ -4,6 +4,7 @@ namespace Modules\BookMaster\Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Database\Eloquent\Model;
+use Modules\BookMaster\Entities\Book;
 
 class BookMasterDatabaseSeeder extends Seeder
 {
@@ -12,10 +13,8 @@ class BookMasterDatabaseSeeder extends Seeder
      *
      * @return void
      */
-    public function run()
+    public function run(): void
     {
-        Model::unguard();
-
-        // $this->call("OthersTableSeeder");
+        Book::factory(10)->create();
     }
 }

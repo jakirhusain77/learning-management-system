@@ -4,6 +4,7 @@ namespace Modules\Bootcamp\Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Database\Eloquent\Model;
+use Modules\Bootcamp\Entities\Bootcamp;
 
 class BootcampDatabaseSeeder extends Seeder
 {
@@ -12,10 +13,8 @@ class BootcampDatabaseSeeder extends Seeder
      *
      * @return void
      */
-    public function run()
+    public function run(): void
     {
-        Model::unguard();
-
-        // $this->call("OthersTableSeeder");
+        Bootcamp::factory(10)->create();
     }
 }
