@@ -60,6 +60,12 @@ BookMasterRepositoryInterface
                                 'name',
                                 'LIKE',
                                 '%' . request('search') . '%'
+                            )
+                            ->orWhereRelation(
+                                'courses',
+                                'course_name',
+                                'LIKE',
+                                '%' . request('search') . '%'
                             );
                     }
                 )
