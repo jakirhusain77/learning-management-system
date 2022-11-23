@@ -46,6 +46,24 @@ BookMasterRepositoryInterface
     {
         return $this->model
             ::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(
+                    function($query){
+                        $query
+                            ->where(
+                                'sku',
+                                'LIKE',
+                                '%' . request('search') . '%'
+                            )
+                            ->orWhere(
+                                'name',
+                                'LIKE',
+                                '%' . request('search') . '%'
+                            );
+                    }
+                )
+            )
             ->with($relations)
             ->latest('id');
     }
