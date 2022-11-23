@@ -1,8 +1,8 @@
 <?php
 
-use Illuminate\Database\Migrations\Migration;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\Migrations\Migration;
 
 class CreateCourseBooksTable extends Migration
 {
@@ -13,16 +13,20 @@ class CreateCourseBooksTable extends Migration
      */
     public function up()
     {
-        Schema::create('course_books', static function (Blueprint $table) {
+        Schema::create('course_books', function (Blueprint $table) {
             $table->id();
             $table
-                ->foreignId('course_id')
-                ->constrained()
+                ->foreignId('book_id')
+                ->constrained('books')
                 ->cascadeOnDelete();
             $table
-                ->foreignId('book_id')
-                ->constrained()
+                ->foreignId('course_id')
+                ->constrained('courses')
                 ->cascadeOnDelete();
+            $table
+                ->date('delivery_date_start')
+                ->nullable()
+                ->default('2022-01-01');
             $table->timestamps();
         });
     }

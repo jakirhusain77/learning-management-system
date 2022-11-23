@@ -1,10 +1,11 @@
 <?php
 
-use Illuminate\Support\Facades\Schema;
-use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Facades\Schema;
+use Modules\BookMaster\Entities\Book;
 
-class CreateBookMasterTable extends Migration
+class CreateBooksTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,11 +14,11 @@ class CreateBookMasterTable extends Migration
      */
     public function up()
     {
-        Schema::create('book_master', function (Blueprint $table) {
+        Schema::create('books', static function (Blueprint $table) {
             $table->id();
-            $table->string('book_name');
+            $table->string('name');
             $table->string('sku');
-            $table->string('is_sent');
+            $table->integer('is_send_able')->default(Book::SEND_ABLE);
             $table->timestamps();
         });
     }
@@ -29,6 +30,6 @@ class CreateBookMasterTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('book_master');
+        Schema::dropIfExists('books');
     }
 }
