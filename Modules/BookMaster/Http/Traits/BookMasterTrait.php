@@ -15,12 +15,12 @@ trait BookMasterTrait{
         ]);
     }
 
-    public function create_book_course_mapping($book_id, $course_id, $request)
+    public function create_book_course_mapping($book_id, $course_id, $delivery_start_date)
     {
         return $book_master = $this->bookCourseMappingRepo->create([
             'book_id'               => $book_id,
             'course_id'             => $course_id,
-            // 'delivery_start_date'   => $request['delivery_start_date']
+            'delivery_start_date'   => $delivery_start_date
         ]);
     }
 

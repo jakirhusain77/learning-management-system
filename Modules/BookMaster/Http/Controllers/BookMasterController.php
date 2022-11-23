@@ -62,8 +62,8 @@ class BookMasterController extends Controller
         $book_master = DB::transaction(function() use($request){
             $insert_book_master = $this->create_book_master($request);
 
-            foreach($request['course_id'] as $course_id){
-                $book_course_mapping = $this->create_book_course_mapping($insert_book_master->id, $course_id["value"], $request);
+            for($i=0;$i<count($request['course_id']);$i++){
+                $book_course_mapping = $this->create_book_course_mapping($insert_book_master->id, $request['course_id'][$i]["value"], $request['delivery_start_date'][$i]["value"]);
             }
 
             return $insert_book_master;
@@ -98,8 +98,8 @@ class BookMasterController extends Controller
         // DELETE & RE ENTER THE COURSE FOR BOOK MASTER
         $delete = $this->deleteBookCourseMappingData($book_master->id);
 
-        foreach($request['course_id'] as $course_id){
-            $book_course_mapping = $this->create_book_course_mapping($book_master->id, $course_id["value"], $request);
+        for($i=0;$i<count($request['course_id']);$i++){
+            $book_course_mapping = $this->create_book_course_mapping($book_master->id, $request['course_id'][$i]["value"], $request['delivery_start_date'][$i]["value"]);
         }
 
         return $this->apiResponse(
