@@ -9,6 +9,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
+use Modules\BookMaster\Entities\Book;
 use Modules\BookMaster\Entities\BookMaster;
 use Modules\BookMaster\Repositories\Interfaces\BookMasterRepositoryInterface;
 use Modules\Enrollment\Entities\Enrollment;
@@ -21,7 +22,7 @@ BookMasterRepositoryInterface
      *
      * @param BookMaster $model
      */
-    public function __construct(BookMaster $model)
+    public function __construct(Book $model)
     {
         parent::__construct($model);
     }

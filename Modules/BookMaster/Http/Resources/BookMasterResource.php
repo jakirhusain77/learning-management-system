@@ -33,17 +33,16 @@ class BookMasterResource extends JsonResource
                     'is_sent'
                 ])
             ),
-            'book_courses' => $this->getCourse($this->book_courses)
+            'book_courses' => $this->getCourse($this->courses)
         ];
     }
 
     private function getCourse($book_courses){
         $courses = [];
         foreach($book_courses as $course){
-            $get_course = Course::find($course->course_id);
             array_push($courses, [
-                'id'            => $get_course->id,
-                'course_name'   => $get_course->course_name
+                'id'            => $course->id,
+                'course_name'   => $course->course_name
             ]);
         }
         return $courses;
