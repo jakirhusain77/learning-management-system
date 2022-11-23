@@ -19,6 +19,10 @@ use Modules\AssignmentSendingLog\Repositories\Interfaces\AssignmentLogMappingRep
 use Modules\AssignmentSendingLog\Repositories\Interfaces\AssignmentLogRepositoryInterface;
 use Modules\AssignmentTag\Repositories\Classes\TagRepository;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
+use Modules\BookMaster\Repositories\Classes\BookCourseMappingRepository;
+use Modules\BookMaster\Repositories\Classes\BookMasterRepository;
+use Modules\BookMaster\Repositories\Interfaces\BookCourseMappingRepositoryInterface;
+use Modules\BookMaster\Repositories\Interfaces\BookMasterRepositoryInterface;
 use Modules\Class\Repositories\Classes\ClassRepository;
 use Modules\Class\Repositories\Interfaces\ClassRepositoryInterface;
 use Modules\ClassCSAT\Repositories\Classes\ClassCSATFormReasonMapingRepository;
@@ -432,6 +436,16 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             LawSikhoRepositoryInterface::class,
             LawSikhoRepository::class
+        );
+
+        $this->app->bind(
+            BookMasterRepositoryInterface::class,
+            BookMasterRepository::class
+        );
+
+        $this->app->bind(
+            BookCourseMappingRepositoryInterface::class,
+            BookCourseMappingRepository::class
         );
     }
 

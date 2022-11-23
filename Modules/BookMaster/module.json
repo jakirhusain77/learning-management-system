@@ -1,0 +1,13 @@
+{
+    "name": "BookMaster",
+    "alias": "bookmaster",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\BookMaster\\Providers\\BookMasterServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}
