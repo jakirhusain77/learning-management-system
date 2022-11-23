@@ -2,15 +2,16 @@
 
 namespace Modules\BookMaster\Http\Traits;
 
+use App\Models\CourseBook;
 use Modules\BookMaster\Entities\BookCourseMapping;
 
 trait BookMasterTrait{
     public function create_book_master($request)
     {
         return $book_master = $this->bookMasterRepo->create([
-            'book_name' => $request['book_name'],
-            'sku'       => $request['sku'],
-            'is_sent'   => $request['is_sent']
+            'name'              => $request['name'],
+            'sku'               => $request['sku'],
+            'is_send_able'      => $request['is_send_able']
         ]);
     }
 
@@ -19,13 +20,13 @@ trait BookMasterTrait{
         return $book_master = $this->bookCourseMappingRepo->create([
             'book_id'               => $book_id,
             'course_id'             => $course_id,
-            'delivery_date_start'   => $request['delivery_date_start']
+            // 'delivery_start_date'   => $request['delivery_start_date']
         ]);
     }
 
     public function deleteBookCourseMappingData($book_master_id)
     {
-        $book_master = BookCourseMapping::where('book_id', $book_master_id)->get();
+        $book_master = CourseBook::where('book_id', $book_master_id)->get();
         foreach($book_master as $master){
             $delete = $this->bookCourseMappingRepo->delete($master->id);
         }

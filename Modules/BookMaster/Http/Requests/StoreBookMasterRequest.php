@@ -13,13 +13,20 @@ class StoreBookMasterRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'book_name' => ['required', 'string', 'max:255'],
+            'name' => ['required', 'string', 'max:255'],
             'sku' => ['required', 'string', 'max:255'],
-            'is_sent' => [
+            'is_send_able' => [
                 'required',
                 Rule::in([Book::SEND_ABLE, Book::NOT_SEND_ABLE])
             ],
-            'course_id' => ['required', 'integer', 'exists:courses,id']
+            // 'course_id' => ['required', 'exists:courses,id'],
+            'course_id' => 'required|array',
+            'course_id.*.key' => [Rule::requiredIf($this->has('course_id')), 'integer'],
+            'course_id.*.value' => [
+                Rule::requiredIf($this->has('course_id')),
+                'string',
+                'max:255'
+            ]
         ];
     }
 

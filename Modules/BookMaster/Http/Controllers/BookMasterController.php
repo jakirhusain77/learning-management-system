@@ -7,6 +7,7 @@ use DB;
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Modules\BookMaster\Entities\Book;
 use Modules\BookMaster\Entities\BookMaster;
 use Modules\BookMaster\Http\Requests\StoreBookMasterRequest;
 use Modules\BookMaster\Http\Resources\BookMasterResource;
@@ -38,7 +39,7 @@ class BookMasterController extends Controller
             $this->bookMasterRepo->allWithSearch(
                 ['*'],
                 [
-                    'book_courses'
+                    'courses'
                 ],
                 $rows
             )
@@ -62,7 +63,7 @@ class BookMasterController extends Controller
             $insert_book_master = $this->create_book_master($request);
 
             foreach($request['course_id'] as $course_id){
-                $book_course_mapping = $this->create_book_course_mapping($insert_book_master->id, $course_id, $request);
+                $book_course_mapping = $this->create_book_course_mapping($insert_book_master->id, $course_id["value"], $request);
             }
 
             return $insert_book_master;
@@ -86,19 +87,19 @@ class BookMasterController extends Controller
      */
     public function update(
         StoreBookMasterRequest $request,
-        BookMaster $book_master
+        Book $book_master
     ): JsonResponse {
 
         $this->bookMasterRepo->update(
             $book_master->id,
-            $request->only('book_name', 'sku', 'is_sent')
+            $request->only('name', 'sku', 'is_send_able')
         );
 
         // DELETE & RE ENTER THE COURSE FOR BOOK MASTER
         $delete = $this->deleteBookCourseMappingData($book_master->id);
 
         foreach($request['course_id'] as $course_id){
-            $book_course_mapping = $this->create_book_course_mapping($book_master->id, $course_id, $request);
+            $book_course_mapping = $this->create_book_course_mapping($book_master->id, $course_id["value"], $request);
         }
 
         return $this->apiResponse(

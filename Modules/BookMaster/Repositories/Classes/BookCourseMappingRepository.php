@@ -2,6 +2,7 @@
 
 namespace Modules\BookMaster\Repositories\Classes;
 
+use App\Models\CourseBook;
 use App\Repositories\RepositoryClasses\BaseRepository;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\CursorPaginator;
@@ -23,7 +24,7 @@ BookCourseMappingRepositoryInterface
      *
      * @param BookMaster $model
      */
-    public function __construct(BookCourseMapping $model)
+    public function __construct(CourseBook $model)
     {
         parent::__construct($model);
     }
