@@ -28,7 +28,7 @@ class BookMasterResource extends JsonResource
             $this->merge(
                 Arr::only(parent::toArray($request), [
                     'id',
-                    'book_name',
+                    'name',
                     'sku',
                     'is_sent'
                 ])
