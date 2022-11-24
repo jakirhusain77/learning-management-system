@@ -20,10 +20,17 @@ class BootcampResource extends JsonResource
             $this->merge(
                 Arr::except(parent::toArray($request), [
                     'created_at',
-                    'updated_at'
+                    'updated_at',
+                    'books_mapping'
                 ])
             ),
-            'books' => $this->books
+            'books' => $this->booksMapping?->map(function ($item) {
+                return [
+                    'id' => $item['book']['id'],
+                    'name' => $item['book']['name'],
+                    'delivery_start_date' => $item['delivery_start_date']
+                ];
+            })
         ];
     }
 }

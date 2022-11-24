@@ -29,7 +29,7 @@ class BootcampController extends Controller
 
         return BootcampResource::collection(
             $this->bootcampRepo->allWithSearch(
-                relations: ['books'],
+                relations: ['booksMapping.book'],
                 count: $rows
             )
         )->additional([
