@@ -3,17 +3,16 @@
 namespace Modules\BookMaster\Http\Controllers;
 
 use App\Http\Controllers\Controller;
-use DB;
-use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 use Modules\BookMaster\Entities\Book;
-use Modules\BookMaster\Entities\BookMaster;
 use Modules\BookMaster\Http\Requests\StoreBookMasterRequest;
 use Modules\BookMaster\Http\Resources\BookMasterResource;
 use Modules\BookMaster\Http\Traits\BookMasterTrait;
 use Modules\BookMaster\Repositories\Interfaces\BookCourseMappingRepositoryInterface;
 use Modules\BookMaster\Repositories\Interfaces\BookMasterRepositoryInterface;
+use Throwable;
 
 class BookMasterController extends Controller
 {
@@ -22,13 +21,13 @@ class BookMasterController extends Controller
     public function __construct(
         private BookMasterRepositoryInterface $bookMasterRepo,
         private BookCourseMappingRepositoryInterface $bookCourseMappingRepo
-    )
-    {}
+    ) {
+    }
 
     /**
-     * @return mixed
+     * @return AnonymousResourceCollection
      */
-    public function index(): mixed
+    public function index(): AnonymousResourceCollection
     {
         $rows = 15;
         if (request()?->has('rows')) {
@@ -36,22 +35,15 @@ class BookMasterController extends Controller
         }
 
         return BookMasterResource::collection(
-            $this->bookMasterRepo->allWithSearch(
-                ['*'],
-                [
-                    'courses'
-                ],
-                $rows
-            )
+            $this->bookMasterRepo->allWithSearch(['*'], ['courses'], $rows)
         )->additional([
             'meta' => [
                 'total' => $this->bookMasterRepo->allWithTotalSearch(),
-                // 'active' => $this->enrollmentRepo->allWithActiveSearch(),
-                // 'deactive' => $this->enrollmentRepo->allWithDeactiveSearch(),
                 'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
     }
+
     /**
      * @param StoreBookMasterRequest $request
      * @return JsonResponse
@@ -59,11 +51,15 @@ class BookMasterController extends Controller
      */
     public function store(StoreBookMasterRequest $request): mixed
     {
-        $book_master = DB::transaction(function() use($request){
+        $book_master = DB::transaction(function () use ($request) {
             $insert_book_master = $this->create_book_master($request);
 
-            for($i=0;$i<count($request['course_id']);$i++){
-                $book_course_mapping = $this->create_book_course_mapping($insert_book_master->id, $request['course_id'][$i]["value"], $request['delivery_start_date'][$i]["value"]);
+            for ($i = 0; $i < count($request['course_id']); $i++) {
+                $book_course_mapping = $this->create_book_course_mapping(
+                    $insert_book_master->id,
+                    $request['course_id'][$i]['value'],
+                    $request['delivery_start_date'][$i]['value']
+                );
             }
 
             return $insert_book_master;
@@ -71,9 +67,7 @@ class BookMasterController extends Controller
 
         return $this->apiResponse(
             [
-                'book_master' => BookMasterResource::make(
-                    $book_master->fresh()
-                )
+                'book_master' => BookMasterResource::make($book_master->fresh())
             ],
             'Book Master Created Successfully',
             statusCode: 201
@@ -82,34 +76,34 @@ class BookMasterController extends Controller
 
     /**
      * @param StoreBookMasterRequest $request
-     * @param BookMaster $enrollment
+     * @param Book $book
      * @return JsonResponse
      */
     public function update(
         StoreBookMasterRequest $request,
-        Book $book_master
+        Book $book
     ): JsonResponse {
-
         $this->bookMasterRepo->update(
-            $book_master->id,
+            $book->id,
             $request->only('name', 'sku', 'is_send_able')
         );
 
         // DELETE & RE ENTER THE COURSE FOR BOOK MASTER
-        $delete = $this->deleteBookCourseMappingData($book_master->id);
+        $delete = $this->deleteBookCourseMappingData($book->id);
 
-        for($i=0;$i<count($request['course_id']);$i++){
-            $book_course_mapping = $this->create_book_course_mapping($book_master->id, $request['course_id'][$i]["value"], $request['delivery_start_date'][$i]["value"]);
+        for ($i = 0; $i < count($request['course_id']); $i++) {
+            $book_course_mapping = $this->create_book_course_mapping(
+                $book->id,
+                $request['course_id'][$i]['value'],
+                $request['delivery_start_date'][$i]['value']
+            );
         }
 
         return $this->apiResponse(
             [
-                'book_master' => BookMasterResource::make(
-                    $book_master->fresh()
-                )
+                'book_master' => BookMasterResource::make($book->fresh())
             ],
-            'Book Master Created Successfully',
-            statusCode: 201
+            'Book Master Created Successfully'
         );
     }
 }

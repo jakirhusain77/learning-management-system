@@ -85,11 +85,7 @@ trait BootcampBooksTrait
             }
         });
 
-        return apiResponse(
-            '',
-            'Bootcamp book updated successfully',
-            statusCode: 201
-        );
+        return apiResponse('', 'Bootcamp book updated successfully');
     }
 
     /**
