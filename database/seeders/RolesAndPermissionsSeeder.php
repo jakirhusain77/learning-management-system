@@ -963,6 +963,54 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $admin_notification->id
         ]);
+        $books = Permission::create([
+            'name' => 'book',
+            'display_name' => 'Book Master',
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'book/book-list'
+        ]);
+        Permission::create([
+            'name' => 'book.list',
+            'display_name' => 'Book List',
+            'guard_name' => 'sanctum',
+            'parent_id' => $books->id
+        ]);
+        Permission::create([
+            'name' => 'book.add',
+            'display_name' => 'Add Book',
+            'guard_name' => 'sanctum',
+            'parent_id' => $books->id
+        ]);
+        Permission::create([
+            'name' => 'book.edit',
+            'display_name' => 'Edit Book',
+            'guard_name' => 'sanctum',
+            'parent_id' => $books->id
+        ]);
+        $bootcamps = Permission::create([
+            'name' => 'bootcamp_book',
+            'display_name' => 'Bootcamp Book',
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'bootcamp/bootcamp-list'
+        ]);
+        Permission::create([
+            'name' => 'bootcamp_book.list',
+            'display_name' => 'Bootcamp Book List',
+            'guard_name' => 'sanctum',
+            'parent_id' => $bootcamps->id
+        ]);
+        Permission::create([
+            'name' => 'bootcamp_book.add',
+            'display_name' => 'Add Bootcamp Book',
+            'guard_name' => 'sanctum',
+            'parent_id' => $bootcamps->id
+        ]);
+        Permission::create([
+            'name' => 'bootcamp_book.edit',
+            'display_name' => 'Edit Bootcamp Book',
+            'guard_name' => 'sanctum',
+            'parent_id' => $bootcamps->id
+        ]);
 
         // create roles and assign created permissions
 
