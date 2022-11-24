@@ -1,0 +1,91 @@
+<?php
+
+namespace Modules\Bootcamp\Http\Traits;
+
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Modules\Bootcamp\Entities\Bootcamp;
+use Modules\Bootcamp\Entities\BootcampBook;
+
+trait BootcampBooksTrait
+{
+    /**
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function storeBootcampBooks(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'bootcamp_id' => ['required', 'exists:bootcamps,id', 'integer'],
+            'books' => ['required', 'array'],
+            'books.*.id' => [
+                'required_with:books',
+                'integer',
+                'exists:books,id'
+            ],
+            'books.*.delivery_start_date' => [
+                'required_with:books',
+                'date',
+                'date_format:Y-m-d'
+            ]
+        ]);
+
+        DB::transaction(static function () use ($validated) {
+            foreach ($validated['books'] as $item) {
+                BootcampBook::query()->create([
+                    'book_id' => $item['id'],
+                    'bootcamp_id' => $validated['bootcamp_id'],
+                    'delivery_start_date' => $item['delivery_start_date']
+                ]);
+            }
+        });
+
+        return apiResponse('', 'Books added to the bootcamp', statusCode: 201);
+    }
+
+    /**
+     * @param Request $request
+     * @param Bootcamp $bootcamp
+     * @return JsonResponse
+     */
+    public function updateBootcampBooks(
+        Request $request,
+        Bootcamp $bootcamp
+    ): JsonResponse {
+        $validated = $request->validate([
+            'books' => ['required', 'array'],
+            'books.*.id' => [
+                'required_with:books',
+                'integer',
+                'exists:books,id'
+            ],
+            'books.*.delivery_start_date' => [
+                'required_with:books',
+                'date',
+                'date_format:Y-m-d'
+            ]
+        ]);
+
+        // Delete all the previous associated
+
+        $bootcamp->booksMapping()->delete();
+
+        // create the association
+        DB::transaction(static function () use ($bootcamp, $validated) {
+            foreach ($validated['books'] as $item) {
+                BootcampBook::query()->create([
+                    'book_id' => $item['id'],
+                    'bootcamp_id' => $bootcamp->id,
+                    'delivery_start_date' => $item['delivery_start_date']
+                ]);
+            }
+        });
+
+        return apiResponse(
+            '',
+            'Bootcamp book updated successfully',
+            statusCode: 201
+        );
+    }
+}

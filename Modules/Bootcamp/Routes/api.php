@@ -11,4 +11,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
             BootcampController::class,
             'storeBootcampBooks'
         ]);
+        Route::put('/bootcamps/{bootcamp}/books', [
+            BootcampController::class,
+            'updateBootcampBooks'
+        ]);
     });
