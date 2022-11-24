@@ -5,6 +5,7 @@ namespace Modules\BookMaster\Entities;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\BookMaster\Database\factories\BookFactory;
 use Modules\Course\Entities\Course;
 
@@ -26,5 +27,13 @@ class Book extends Model
     public function courses(): BelongsToMany
     {
         return $this->belongsToMany(Course::class, 'course_books');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function course_book(): HasMany
+    {
+        return $this->hasMany(CourseBook::class, 'book_id');
     }
 }

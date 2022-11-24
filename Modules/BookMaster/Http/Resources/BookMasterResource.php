@@ -33,8 +33,22 @@ class BookMasterResource extends JsonResource
                     'is_sent'
                 ])
             ),
-            'book_courses' => $this->getCourse($this->courses)
+            'book_courses' => $this->getBookCourse($this->course_book),
+            // 'book_courses' => $this->getCourse($this->courses)
         ];
+    }
+
+    private function getBookCourse($course_book){
+        $result = [];
+        foreach($course_book as $value){
+            $course = Course::where('id', $value->course_id)->first();
+            array_push($result, [
+                'id'                    => $course->id,
+                'course_name'           => $course->course_name,
+                'delivery_start_date'   => $value->delivery_start_date
+            ]);
+        }
+        return $result;
     }
 
     private function getCourse($book_courses){
