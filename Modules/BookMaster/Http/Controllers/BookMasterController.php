@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Modules\BookMaster\Entities\Book;
 use Modules\BookMaster\Entities\BookMaster;
 use Modules\BookMaster\Http\Requests\StoreBookMasterRequest;
+use Modules\BookMaster\Http\Requests\UpdateBookMasterRequest;
 use Modules\BookMaster\Http\Resources\BookMasterResource;
 use Modules\BookMaster\Http\Traits\BookMasterTrait;
 use Modules\BookMaster\Repositories\Interfaces\BookCourseMappingRepositoryInterface;
@@ -86,9 +87,28 @@ class BookMasterController extends Controller
      * @return JsonResponse
      */
     public function update(
-        StoreBookMasterRequest $request,
+        UpdateBookMasterRequest $request,
         Book $book_master
-    ): JsonResponse {
+    ): mixed {
+        $sku_check = Book::where('id', '!=', $book_master->id)->get();
+        if(count($sku_check)>0){
+            foreach($sku_check as $value){
+                if($value->sku == $request->sku){
+                    return $this->apiResponse(
+                        status: 'error',
+                        message: 'The SKU field must be unique',
+                        data: [
+                            'errors' => [
+                                'sku' => [
+                                    'The sku field must be unique'
+                                ]
+                            ]
+                        ],
+                        statusCode: 422
+                    );
+                }
+            }
+        }
 
         $this->bookMasterRepo->update(
             $book_master->id,
