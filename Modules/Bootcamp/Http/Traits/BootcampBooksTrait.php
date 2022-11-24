@@ -2,11 +2,14 @@
 
 namespace Modules\Bootcamp\Http\Traits;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Modules\Bootcamp\Entities\Bootcamp;
 use Modules\Bootcamp\Entities\BootcampBook;
+use Modules\Bootcamp\Http\Resources\SearchBootcampResource;
 
 trait BootcampBooksTrait
 {
@@ -87,5 +90,38 @@ trait BootcampBooksTrait
             'Bootcamp book updated successfully',
             statusCode: 201
         );
+    }
+
+    /**
+     * @return AnonymousResourceCollection
+     */
+    public function search(): AnonymousResourceCollection
+    {
+        $offset = request('offset') ?? 0;
+        $limit = request('limit') ?? 10;
+
+        $query = Bootcamp::query()
+            ->select(['id', 'name'])
+            ->whereDoesntHave('books')
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            );
+        return SearchBootcampResource::collection(
+            $query
+                ->offset($offset)
+                ->limit($limit)
+                ->get()
+        )->additional([
+            'meta' => ['total' => $query->toBase()->getCountForPagination()]
+        ]);
     }
 }
