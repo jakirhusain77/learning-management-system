@@ -2,17 +2,16 @@
 
 namespace Modules\Bootcamp\Http\Controllers;
 
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\DB;
-use Modules\Bootcamp\Entities\BootcampBook;
 use Modules\Bootcamp\Http\Resources\BootcampResource;
+use Modules\Bootcamp\Http\Traits\BootcampBooksTrait;
 use Modules\Bootcamp\Repositories\Interfaces\BootcampRepositoryInterface;
 
 class BootcampController extends Controller
 {
+    use BootcampBooksTrait;
+
     public function __construct(
         protected BootcampRepositoryInterface $bootcampRepo
     ) {
@@ -30,7 +29,7 @@ class BootcampController extends Controller
 
         return BootcampResource::collection(
             $this->bootcampRepo->allWithSearch(
-                relations: ['books'],
+                relations: ['booksMapping.book'],
                 count: $rows
             )
         )->additional([
@@ -38,40 +37,6 @@ class BootcampController extends Controller
                 'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
-    }
-
-    /**
-     * @param Request $request
-     * @return JsonResponse
-     */
-    public function storeBootcampBooks(Request $request): JsonResponse
-    {
-        $validated = $request->validate([
-            'bootcamp_id' => ['required', 'exists:bootcamps,id', 'integer'],
-            'books' => ['required', 'array'],
-            'books.*.id' => [
-                'required_with:books',
-                'integer',
-                'exists:books,id'
-            ],
-            'books.*.delivery_start_date' => [
-                'required_with:books',
-                'date',
-                'date_format:Y-m-d'
-            ]
-        ]);
-
-        DB::transaction(static function () use ($validated) {
-            foreach ($validated['books'] as $item) {
-                BootcampBook::query()->create([
-                    'book_id' => $item['id'],
-                    'bootcamp_id' => $validated['bootcamp_id'],
-                    'delivery_start_date' => $item['delivery_start_date']
-                ]);
-            }
-        });
-
-        return apiResponse('', 'Books added to the bootcamp', statusCode: 201);
     }
 
     /**

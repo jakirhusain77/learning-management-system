@@ -3,32 +3,44 @@
 namespace Modules\BookMaster\Http\Traits;
 
 use App\Models\CourseBook;
-use Modules\BookMaster\Entities\BookCourseMapping;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Modules\BookMaster\Entities\Book;
+use Modules\BookMaster\Http\Resources\SearchBookResource;
 
-trait BookMasterTrait{
-    public function create_book_master($request)
+trait BookMasterTrait
+{
+    /**
+     * @param $request
+     * @return Model
+     */
+    public function create_book_master($request): Model
     {
-        return $book_master = $this->bookMasterRepo->create([
-            'name'              => $request['name'],
-            'sku'               => $request['sku'],
-            'is_send_able'      => $request['is_send_able'] ?? 1
+        return $this->bookMasterRepo->create([
+            'name' => $request['name'],
+            'sku' => $request['sku'],
+            'is_send_able' => $request['is_send_able'] ?? 1
         ]);
     }
 
-    public function create_book_course_mapping($book_id, $course_id, $delivery_start_date)
-    {
-        return $book_master = $this->bookCourseMappingRepo->create([
-            'book_id'               => $book_id,
-            'course_id'             => $course_id,
-            'delivery_start_date'   => $delivery_start_date
+    public function create_book_course_mapping(
+        $book_id,
+        $course_id,
+        $delivery_start_date
+    ) {
+        return $this->bookCourseMappingRepo->create([
+            'book_id' => $book_id,
+            'course_id' => $course_id,
+            'delivery_start_date' => $delivery_start_date
         ]);
     }
 
     public function deleteBookCourseMappingData($book_master_id)
     {
         $book_master = CourseBook::where('book_id', $book_master_id)->get();
-        foreach($book_master as $master){
-            $delete = $this->bookCourseMappingRepo->delete($master->id);
+        foreach ($book_master as $master) {
+            $this->bookCourseMappingRepo->delete($master->id);
         }
     }
 
@@ -71,5 +83,37 @@ trait BookMasterTrait{
             'to' => min($totalRecordsCount, $rows),
             'total' => $totalRecordsCount
         ];
+    }
+
+    /**
+     * @return AnonymousResourceCollection
+     */
+    public function search(): AnonymousResourceCollection
+    {
+        $offset = request('offset') ?? 0;
+        $limit = request('limit') ?? 10;
+
+        $query = Book::query()
+            ->select(['id', 'name', 'sku'])
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            );
+        return SearchBookResource::collection(
+            $query
+                ->offset($offset)
+                ->limit($limit)
+                ->get()
+        )->additional([
+            'meta' => ['total' => $query->toBase()->getCountForPagination()]
+        ]);
     }
 }

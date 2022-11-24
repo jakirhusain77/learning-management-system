@@ -1317,16 +1317,26 @@ trait EnrollmentTrait
             $enrollmentCode = $this->generateEnrollmentCodeForCourse(
                 $newEnrollment->id,
                 $enrollment->course_id,
-                $validated['batch_id']
+                array_key_exists('batch_id', $validated)
+                    ? $validated['batch_id']
+                    : $enrollment->batch_id
             );
             $this->enrollmentRepo->update($newEnrollment->id, [
-                'batch_id' => $validated['batch_id'],
+                'batch_id' => array_key_exists('batch_id', $validated)
+                    ? $validated['batch_id']
+                    : $enrollment->batch_id,
                 'enrollment_code' => $enrollmentCode
             ]);
+
             //Adding new enrolled student in project group
             $project = Project::query()
                 ->where('course_id', $enrollment->course_id)
-                ->where('batch_id', $enrollment->batch_id)
+                ->where(
+                    'batch_id',
+                    array_key_exists('batch_id', $validated)
+                        ? $validated['batch_id']
+                        : $enrollment->batch_id
+                )
                 ->first();
             if ($project) {
                 if (is_null($newEnrollment->student->kanboard_id)) {

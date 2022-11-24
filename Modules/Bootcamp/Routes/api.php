@@ -7,8 +7,13 @@ Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
     ->group(function () {
         Route::get('/bootcamps', [BootcampController::class, 'index']);
+        Route::get('/bootcamps/search', [BootcampController::class, 'search']);
         Route::post('/bootcamps/books', [
             BootcampController::class,
             'storeBootcampBooks'
+        ]);
+        Route::put('/bootcamps/{bootcamp}/books', [
+            BootcampController::class,
+            'updateBootcampBooks'
         ]);
     });
