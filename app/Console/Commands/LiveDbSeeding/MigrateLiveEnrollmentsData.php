@@ -2,6 +2,7 @@
 
 namespace App\Console\Commands\LiveDbSeeding;
 
+use App\Models\DeactivatingComment;
 use Carbon\Carbon;
 use DB;
 use Illuminate\Console\Command;
@@ -406,7 +407,7 @@ class MigrateLiveEnrollmentsData extends Command
      */
     private function getNewEnrollment(mixed $enrollment): Builder|Model
     {
-        return Enrollment::query()->create([
+        $newEnrollment = Enrollment::query()->create([
             'id' => $enrollment->id,
             'course_id' => $enrollment->course_name_id,
             'enrollment_code' => $enrollment->enrollment_code,
@@ -453,6 +454,24 @@ class MigrateLiveEnrollmentsData extends Command
             'created_at' => $enrollment->added_date,
             'updated_at' => $enrollment->modified_date
         ]);
+
+        if (!is_null($enrollment->active_deactive_comments)) {
+            $comments = json_decode($enrollment->active_deactive_comments);
+            foreach ($comments as $comment) {
+                $newEnrollment->comments()->save(
+                    DeactivatingComment::query()->create([
+                        'comment' => $comment->comment,
+                        'status' =>
+                            $comment->status === 'Activate'
+                                ? DeactivatingComment::ACTIVE
+                                : DeactivatingComment::DEACTIVE,
+                        'created_by' => $comment->user_id,
+                        'created_at' => $comment->created_at
+                    ])
+                );
+            }
+        }
+        return $newEnrollment;
     }
 
     /**
