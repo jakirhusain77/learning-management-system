@@ -124,7 +124,7 @@ class BookMasterController extends Controller
             [
                 'book_master' => BookMasterResource::make($book->fresh())
             ],
-            'Book Master Created Successfully'
+            'Book Master Updated Successfully'
         );
     }
 }
