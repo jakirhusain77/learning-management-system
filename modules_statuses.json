@@ -48,5 +48,6 @@
     "Forum": true,
     "StudentForum": true,
     "BookMaster": true,
-    "Bootcamp": true
+    "Bootcamp": true,
+    "BookDeliveryLog": true
 }

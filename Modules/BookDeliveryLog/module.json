@@ -1,0 +1,13 @@
+{
+    "name": "BookDeliveryLog",
+    "alias": "bookdeliverylog",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\BookDeliveryLog\\Providers\\BookDeliveryLogServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

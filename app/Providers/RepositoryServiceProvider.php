@@ -19,6 +19,8 @@ use Modules\AssignmentSendingLog\Repositories\Interfaces\AssignmentLogMappingRep
 use Modules\AssignmentSendingLog\Repositories\Interfaces\AssignmentLogRepositoryInterface;
 use Modules\AssignmentTag\Repositories\Classes\TagRepository;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
+use Modules\BookDeliveryLog\Repositories\Classes\BookDeliveryLogRepository;
+use Modules\BookDeliveryLog\Repositories\Interfaces\BookDeliveryLogRepositoryInterface;
 use Modules\BookMaster\Repositories\Classes\BookCourseMappingRepository;
 use Modules\BookMaster\Repositories\Classes\BookMasterRepository;
 use Modules\BookMaster\Repositories\Interfaces\BookCourseMappingRepositoryInterface;
@@ -452,6 +454,11 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             BookCourseMappingRepositoryInterface::class,
             BookCourseMappingRepository::class
+        );
+
+        $this->app->bind(
+            BookDeliveryLogRepositoryInterface::class,
+            BookDeliveryLogRepository::class
         );
     }
 
