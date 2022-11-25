@@ -15,6 +15,9 @@ use Modules\Assignment\Entities\Assignment;
 use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
 use Modules\AssignmentSendingLog\Entities\AssignmentLogMapping;
 use Modules\AssignmentTag\Entities\Tag;
+use Modules\BookDeliveryLog\Entities\BookDeliveryLog;
+use Modules\BookMaster\Entities\Book;
+use Modules\Bootcamp\Entities\Bootcamp;
 use Modules\Course\Entities\Course;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Enrollment\Database\factories\EnrollmentFactory;
@@ -75,6 +78,14 @@ class Enrollment extends Model
     public function course(): BelongsTo
     {
         return $this->belongsTo(Course::class);
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function bootcamp(): BelongsTo
+    {
+        return $this->belongsTo(Bootcamp::class, 'bootcamp_id');
     }
 
     /**
@@ -202,6 +213,14 @@ class Enrollment extends Model
     public function first_assignment_send_log(): HasOne
     {
         return $this->hasOne(FirstAssignmentSendLog::class, 'enrollment_id');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function bookDeliveryLog(): HasMany
+    {
+        return $this->hasMany(BookDeliveryLog::class, 'enrollment_id');
     }
 
     /**

@@ -2,10 +2,9 @@
 
 namespace App\Console;
 
-use App\Console\Commands\EnrollmentsNationalBooksDispatch;
+use App\Console\Commands\EnrollmentsBooksDispatch;
 use App\Console\Commands\PruneExpiredTokens;
 use App\Console\Commands\SyncClassParticipants;
-use App\Console\Commands\SyncDashboardApiData;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Foundation\Console\Kernel as ConsoleKernel;
 
@@ -25,7 +24,7 @@ class Kernel extends ConsoleKernel
             ->dailyAt('23:30');
 
         $schedule
-            ->command(EnrollmentsNationalBooksDispatch::class)
+            ->command(EnrollmentsBooksDispatch::class)
             ->timezone(env('APP_TIMEZONE'))
             ->dailyAt('00:30');
 
