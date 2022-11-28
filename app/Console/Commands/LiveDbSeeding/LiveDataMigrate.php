@@ -3,9 +3,6 @@
 namespace App\Console\Commands\LiveDbSeeding;
 
 use App\MigrationsHelpers\TopicMigration;
-use App\Models\Book;
-use App\Models\BootcampBook;
-use App\Models\CourseBook;
 use App\Models\User;
 use Carbon\Carbon;
 use Database\Seeders\AssignmentCSATFormReasonsSeeder;
@@ -15,7 +12,7 @@ use Database\Seeders\DatabaseSeeder;
 use Database\Seeders\EvaluatorCSATFormReasonSeeder;
 use Database\Seeders\PermissionSeederForLiveDataMigration;
 use Database\Seeders\StateSeeder;
-use DB;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -25,6 +22,10 @@ use Illuminate\Support\Str;
 use JsonException;
 use Modules\Assignment\Entities\Assignment;
 use Modules\AssignmentTag\Entities\Tag;
+use Modules\BookMaster\Entities\Book;
+use Modules\BookMaster\Entities\CourseBook;
+use Modules\Bootcamp\Entities\Bootcamp;
+use Modules\Bootcamp\Entities\BootcampBook;
 use Modules\Class\Entities\ClassCourseBatch;
 use Modules\Class\Entities\ClassCourseMapping;
 use Modules\Class\Entities\Classes;
@@ -155,6 +156,18 @@ class LiveDataMigrate extends Command
         //Migrate Courses
         $this->courseMigrations();
 
+        //Books Migrations
+        $this->booksMigrations();
+
+        //Bootcamps Migrations
+        $this->bootcampMigrations();
+
+        //Bootcamp Books Migrations
+        $this->bootcampBooksMigrations();
+
+        //Course Book Migrations
+        $this->courseBookMigrations();
+
 //        // Course Criteria Migrate
 //        $this->courseCriteriaMigrate();
 
@@ -189,13 +202,9 @@ class LiveDataMigrate extends Command
 
         // Migrate Students
         $this->studentMigrations();
-        //Books Migrations
-        $this->booksMigrations();
 
         // Internal Notes History Migrations
         $this->internalNotesHistoryMigrations();
-        //Course Book Migrations
-        $this->courseBookMigrations();
 
         // Student Internal Notes Migrations
         $this->studentInternalNotesMigrations();
@@ -274,9 +283,6 @@ class LiveDataMigrate extends Command
 
         // Class Packages Migrations
         $this->classPackagesMigrations();
-
-        //Bootcamp Books Migrations
-        $this->bootcampBooksMigrations();
 
         $this->displayMemoryUses('After Topic Migration');
         $this->cleanUpMemory();
@@ -737,7 +743,7 @@ class LiveDataMigrate extends Command
         $this->alert('Books Migrations Started ');
 
         $books = DB::connection('staging')
-            ->table('tbl_bookMaster')
+            ->table('tbl_book_master_v2')
             ->orderBy('id')
             ->cursor();
 
@@ -746,9 +752,8 @@ class LiveDataMigrate extends Command
                 Book::query()->insert([
                     'id' => $book->id,
                     'name' => $book->book_name,
-                    'type' => $book->book_type,
-                    'sku' => $book->sku_code,
-                    'is_send_able' => $book->is_send == 'Y' ? Book::SEND_ABLE : Book::NOT_SEND_ABLE,
+                    'sku' => $book->sku,
+                    'is_send_able' => $book->is_sent == 'Y' ? Book::SEND_ABLE : Book::NOT_SEND_ABLE,
                     'created_at' => now(),
                     'updated_at' => now(),
                 ]);
@@ -761,25 +766,48 @@ class LiveDataMigrate extends Command
         $this->alert('Books Migrations ended ');
     }
 
+    private function bootcampMigrations(): void
+    {
+        $this->alert('Bootcamps Migration Started ');
+
+        $bootcamps = DB::connection('staging')
+            ->table('tbl_bootcamp_master_v2')
+            ->orderBy('id')
+            ->cursor();
+
+        foreach ($bootcamps as $bootcamp) {
+            try {
+                Bootcamp::query()->insert([
+                    'id' => $bootcamp->id,
+                    'name' => $bootcamp->bootcamp_name,
+                    'created_at' => now(),
+                    'updated_at' => now(),
+                ]);
+            } catch (QueryException $e) {
+                $this->error($e->getMessage());
+                Log::channel('live-data-migration')->info($e->getMessage());
+                $this->newLine(1);
+            }
+        }
+        $this->alert('Bootcamps Migration ended ');
+    }
+
     private function bootcampBooksMigrations(): void
     {
         $this->alert('Bootcamp Books Migrations Started ');
 
         $books = DB::connection('staging')
-            ->table('tbl_book_bootcamp')
+            ->table('tbl_book_bootcamp_mapping_v2')
             ->orderBy('id')
             ->cursor();
 
         foreach ($books as $book) {
             try {
                 BootcampBook::query()->insert([
-                    'id' => $book->id,
-                    'bootcamp_name' => $book->bootcamp_name,
                     'bootcamp_id' => $book->bootcamp_id,
-                    'book_name' => $book->book_name,
-                    'sku' => $book->sku,
-                    'is_send_able' => $book->is_send == 'Y' ? Book::SEND_ABLE : Book::NOT_SEND_ABLE,
-                    'created_at' => now(),
+                    'book_id' => $book->book_id,
+                    'delivery_start_date' => $book->delivery_date_start,
+                    'created_at' => $book->created_at,
                     'updated_at' => now(),
                 ]);
             } catch (QueryException $e) {
@@ -796,17 +824,17 @@ class LiveDataMigrate extends Command
         $this->alert('Course Book Migrations Started ');
 
         $mappings = DB::connection('staging')
-            ->table('tbl_book_course_mapping')
+            ->table('tbl_book_course_mapping_v2')
             ->orderBy('id')
             ->cursor();
 
         foreach ($mappings as $mapping) {
             try {
                 CourseBook::query()->insert([
-                    'id' => $mapping->id,
                     'course_id' => $mapping->course_id,
                     'book_id' => $mapping->book_id,
-                    'created_at' => now(),
+                    'delivery_start_date' => $mapping->delivery_date_start,
+                    'created_at' => $mapping->created_at,
                     'updated_at' => now(),
                 ]);
             } catch (QueryException $e) {

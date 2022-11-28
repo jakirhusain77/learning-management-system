@@ -12,27 +12,10 @@ class CreateBookDeliveryLogTable extends Migration
      *
      * @return void
      */
-    public function up()
+    public function up(): void
     {
-        Schema::create('book_delivery_log', function (Blueprint $table) {
+        Schema::create('book_delivery_log', static function (Blueprint $table) {
             $table->id();
-            $table->string('student_code')->nullable();
-            $table->string('student_name')->nullable();
-            $table->string('phone_number')->nullable();
-            $table->string('student_email')->nullable();
-            $table->string('course_type')->nullable();
-            $table->string('batch')->nullable();
-            $table->string('course_or_bootcamp_name')->nullable();
-            $table->string('sku')->nullable();
-            $table->string('book_name')->nullable();
-            $table->string('address')->nullable();
-            $table->string('city')->nullable();
-            $table->string('state')->nullable();
-            $table->string('country')->nullable();
-            $table->string('pin_code')->nullable();
-            $table->integer('is_sent')->default(BookDeliveryLog::NOT_SEND_ABLE);
-            $table->date('sent_on')->nullable();
-            $table->integer('is_deliverable')->default(BookDeliveryLog::NOT_DELIVERABLE);
             $table
                 ->foreignId('enrollment_id')
                 ->nullable()
@@ -58,6 +41,25 @@ class CreateBookDeliveryLogTable extends Migration
                 ->nullable()
                 ->constrained('courses', 'id')
                 ->cascadeOnDelete();
+            $table->string('student_code')->nullable();
+            $table->string('student_name')->nullable();
+            $table->string('phone_number')->nullable();
+            $table->string('student_email')->nullable();
+            $table->string('course_type')->nullable();
+            $table->string('batch')->nullable();
+            $table->string('course_or_bootcamp_name')->nullable();
+            $table->string('sku')->nullable();
+            $table->string('book_name')->nullable();
+            $table->string('address')->nullable();
+            $table->string('city')->nullable();
+            $table->string('state')->nullable();
+            $table->string('country')->nullable();
+            $table->string('pin_code')->nullable();
+            $table->integer('is_sent')->default(BookDeliveryLog::NOT_SENT);
+            $table->date('sent_on')->nullable();
+            $table
+                ->integer('is_deliverable')
+                ->default(BookDeliveryLog::NOT_DELIVERABLE);
             $table->timestamps();
         });
     }
@@ -67,7 +69,7 @@ class CreateBookDeliveryLogTable extends Migration
      *
      * @return void
      */
-    public function down()
+    public function down(): void
     {
         Schema::dropIfExists('book_delivery_log');
     }

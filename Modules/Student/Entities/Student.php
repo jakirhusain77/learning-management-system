@@ -16,6 +16,7 @@ use Laravel\Sanctum\HasApiTokens;
 use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
 use Modules\AssignmentSendingLog\Entities\AssignmentLogMapping;
 use Modules\AssignmentTag\Entities\Tag;
+use Modules\BookDeliveryLog\Entities\BookDeliveryLog;
 use Modules\Class\Entities\ClassParticipants;
 use Modules\ClassCSAT\Entities\ClassCSATForm;
 use Modules\EmailTemplate\Entities\EmailTemplate;
@@ -90,6 +91,14 @@ class Student extends Authenticatable
     public function enrollments(): HasMany
     {
         return $this->hasMany(Enrollment::class, 'student_id');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function bookDeliveryLogs(): HasMany
+    {
+        return $this->hasMany(BookDeliveryLog::class, 'student_id');
     }
 
     /**

@@ -10,10 +10,8 @@ class EnrollmentNationalBooksDispatchAtNightEmail extends Mailable
 {
     use Queueable, SerializesModels;
 
-    public function __construct(
-        public $studentsWithoutAddress,
-        public $filePath
-    ) {
+    public function __construct(public $filePath)
+    {
     }
 
     /**
@@ -25,9 +23,6 @@ class EnrollmentNationalBooksDispatchAtNightEmail extends Mailable
     {
         return $this->subject('')
             ->view('emails.enrollment.national-books-dispatch')
-            ->with([
-                'studentsWithoutAddress' => $this->studentsWithoutAddress
-            ])
             ->attachFromStorageDisk('s3', $this->filePath);
     }
 }
