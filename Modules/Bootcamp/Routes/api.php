@@ -16,4 +16,6 @@ Route::middleware(['auth:sanctum', 'json.response'])
             BootcampController::class,
             'updateBootcampBooks'
         ]);
+        Route::get('search/all_bootcamp', [BootcampController::class, 'all_bootcamps']);
+        Route::get('search/specific-bootcamp-list', [BootcampController::class, 'specific_bootcamp_list']);
     });

@@ -120,4 +120,55 @@ trait BootcampBooksTrait
             'meta' => ['total' => $query->toBase()->getCountForPagination()]
         ]);
     }
+
+    /**
+     * @return AnonymousResourceCollection
+     */
+    public function all_bootcamps(): AnonymousResourceCollection
+    {
+        $offset = request('offset') ?? 0;
+        $limit = request('limit') ?? 10;
+
+        $query = Bootcamp::query()
+            ->select(['id', 'name'])
+            // ->whereDoesntHave('books')
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            );
+        return SearchBootcampResource::collection(
+            $query
+                ->offset($offset)
+                ->limit($limit)
+                ->get()
+        )->additional([
+            'meta' => ['total' => $query->toBase()->getCountForPagination()]
+        ]);
+    }
+
+    /**
+     * @return JsonResponse
+     */
+    public function specific_bootcamp_list(): JsonResponse
+    {
+        $query = Bootcamp::query()
+            ->select(['id', 'name'])
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->whereIn(
+                    'id',
+                    request('search')
+                )
+            )
+            ->get();
+        return apiResponse($query);
+    }
 }
