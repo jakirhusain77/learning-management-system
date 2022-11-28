@@ -6,6 +6,7 @@ use Illuminate\Console\Command;
 use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
+use Modules\BookDeliveryLog\Entities\BookDeliveryLog;
 use Modules\Result\Entities\CourseFeaturedAssignmentMapping;
 use Modules\Result\Entities\StudentResultVideoMapping;
 use Modules\StudentAssignment\Entities\FirstAssignmentSendLog;
@@ -43,7 +44,7 @@ class migrateVideoMappingAndFirstAssignmentLog extends Command
      *
      * @return int
      */
-    public function handle()
+    public function handle(): int
     {
         // $this->localDBClean();
 
@@ -52,10 +53,9 @@ class migrateVideoMappingAndFirstAssignmentLog extends Command
 
         // First Assignment Send Log Migrations
         $this->firstAssignmentSendLogMigrations();
-
         $this->studentResultVideoMigration();
         $this->featureAssignmentMigration();
-
+        $this->booksDeliveryLog();
         return 0;
     }
 
@@ -107,7 +107,7 @@ class migrateVideoMappingAndFirstAssignmentLog extends Command
         $this->alert('First Assignment Send Log Migrations ended ');
     }
 
-    public function featureAssignmentMigration()
+    public function featureAssignmentMigration(): void
     {
         $this->alert('Feature Assignment Migrations Started ');
 
@@ -142,7 +142,7 @@ class migrateVideoMappingAndFirstAssignmentLog extends Command
         }
     }
 
-    public function studentResultVideoMigration()
+    public function studentResultVideoMigration(): void
     {
         $this->alert('Result Video Migrations Started ');
 
@@ -174,7 +174,7 @@ class migrateVideoMappingAndFirstAssignmentLog extends Command
         }
     }
 
-    public function studentAssignmentVideoMigration()
+    public function studentAssignmentVideoMigration(): void
     {
         $this->alert('Student Assignment Video Migrations Started ');
 
@@ -216,6 +216,51 @@ class migrateVideoMappingAndFirstAssignmentLog extends Command
                             $studentAssignmentVideoRating->modified_date
                     ]);
                 }
+            } catch (QueryException $e) {
+                $this->error($e->getMessage());
+                Log::channel('live-data-migration')->info($e->getMessage());
+                $this->newLine(1);
+            }
+        }
+    }
+
+    public function booksDeliveryLog(): void
+    {
+        $this->alert('Books Delivery Logs Migration Started');
+
+        foreach (
+            DB::connection('staging')
+                ->table('tbl_book_delivery_log_v2')
+                ->orderBy('id')
+                ->lazy(200)
+            as $log
+        ) {
+            try {
+                BookDeliveryLog::query()->insert([
+                    'enrollment_id' => $log->enrollment_id,
+                    'book_id' => $log->book_id,
+                    'bootcamp_id' => $log->bootcamp_id,
+                    'student_id' => $log->student_id,
+                    'course_id' => $log->course_id,
+                    'student_code' => $log->student_code,
+                    'student_name' => $log->student_name,
+                    'phone_number' => $log->phone_number,
+                    'student_email' => $log->student_email,
+                    'course_type' => $log->course_type,
+                    'batch' => $log->batch,
+                    'course_or_bootcamp_name' => $log->course_or_bootcamp_name,
+                    'sku' => $log->sku,
+                    'book_name' => $log->book_name,
+                    'address' => $log->address,
+                    'city' => $log->city,
+                    'state' => $log->state,
+                    'country' => $log->country,
+                    'pin_code' => $log->pin_code,
+                    'is_sent' => $log->is_sent,
+                    'sent_on' => $log->sent_on,
+                    'is_deliverable' => $log->is_deliverable,
+                    'created_at' => $log->created_at
+                ]);
             } catch (QueryException $e) {
                 $this->error($e->getMessage());
                 Log::channel('live-data-migration')->info($e->getMessage());
