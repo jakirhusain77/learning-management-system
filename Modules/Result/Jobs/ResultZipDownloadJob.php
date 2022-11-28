@@ -8,6 +8,7 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -41,8 +42,11 @@ class ResultZipDownloadJob implements ShouldQueue
         $results = $this->resultRepo->resultsForZipDownload();
 
         $fileName = Str::random(16) . '_' . date('Y-m-d-H-i-s') . '.zip';
+        if (!File::exists(storage_path() . '/tmp')) {
+            File::makeDirectory(storage_path() . '/tmp', force: true);
+        }
         $zip = new ZipArchive();
-        $zip->open(storage_path("/tmp/".$fileName), ZipArchive::CREATE);
+        $zip->open(storage_path("tmp/".$fileName), ZipArchive::CREATE);
 
         foreach ($results as $item) {
             $download_file = file_get_contents($item->submitted_file);
@@ -57,7 +61,7 @@ class ResultZipDownloadJob implements ShouldQueue
         }
         $zip->close();
 
-        $path = storage_path("/tmp/".$fileName);
+        $path = storage_path("tmp/".$fileName);
         Storage::disk('s3')->put($fileName, file_get_contents($path));
         sleep(1);
         $s3Url = Storage::disk('s3')->temporaryUrl(
