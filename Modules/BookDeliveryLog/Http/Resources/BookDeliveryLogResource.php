@@ -24,7 +24,20 @@ class BookDeliveryLogResource extends JsonResource
                 Arr::except(parent::toArray($request), [
                     'updated_at'
                 ])
-            )
+            ),
+            'status' => $this->getStatus($this)
         ];
+    }
+
+    public function getStatus($log)
+    {
+        if($log->is_sent == 1){
+            return 'Sent';
+        }
+        if($log->is_deliverable == 1){
+            return 'Deliverable';
+        } else{
+            return 'Not Deliverable';
+        }
     }
 }
