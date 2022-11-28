@@ -1011,6 +1011,24 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $bootcamps->id
         ]);
+        $hard_copy_delivery = Permission::create([
+            'name' => 'hard_copy_delivery',
+            'display_name' => 'Hard Copy Delivery',
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'book/hard-copy-delivery'
+        ]);
+        Permission::create([
+            'name' => 'hard_copy_delivery.list',
+            'display_name' => 'Hard Copy Delivery Listing',
+            'guard_name' => 'sanctum',
+            'parent_id' => $hard_copy_delivery->id
+        ]);
+        Permission::create([
+            'name' => 'hard_copy_delivery.export',
+            'display_name' => 'Hard Copy Delivery Export',
+            'guard_name' => 'sanctum',
+            'parent_id' => $hard_copy_delivery->id
+        ]);
 
         // create roles and assign created permissions
 
