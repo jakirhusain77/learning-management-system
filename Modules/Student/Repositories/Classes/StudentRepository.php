@@ -462,7 +462,7 @@ class StudentRepository extends BaseRepository implements
                         ->orWhere(
                             'full_name',
                             'LIKE',
-                            '%' . '%' . request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhere('email', 'LIKE', '%' . request('search') . '%')
                         ->orWhere('phone', 'LIKE', '%' . request('search') . '%');
