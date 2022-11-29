@@ -46,7 +46,7 @@ class StudentEnrollmentShowResource extends JsonResource
             'student' => $this->student->only('full_name'),
 
             /** Static Data */
-            // 'total_exercise' => 20,
+            'total_exercise' => $this->written_assignments_exercise_count + $this->subjective_assignments_exercise_count,
             'written_done_by_student' => $this->totalWittenExercisesCompleted(
                 $this->student_id,
                 $this->id,
