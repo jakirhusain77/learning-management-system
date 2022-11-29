@@ -32,7 +32,7 @@ class StateRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('name', 'LIKE', request('search') . '%');
+                        ->where('name', 'LIKE', '%' . request('search') . '%');
                 })
             )
             ->offset($offset)
@@ -62,7 +62,7 @@ class StateRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('name', 'LIKE', request('search') . '%');
+                        ->where('name', 'LIKE', '%' . request('search') . '%');
                 })
             )
             ->count();

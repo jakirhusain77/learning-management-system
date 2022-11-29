@@ -59,7 +59,7 @@ class EnrollmentCSVReportRepository extends BaseRepository implements
                         'user',
                         'full_name',
                         'LIKE',
-                        request('search') . '%'
+                        '%' . request('search') . '%'
                     );
                 })
             )

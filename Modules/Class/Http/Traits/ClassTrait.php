@@ -11,9 +11,7 @@ use Modules\Class\Entities\Classes;
 use Modules\Class\Entities\ClassOccurranceDate;
 use Modules\Class\Entities\ZoomUsers;
 use Modules\Class\Exports\ClassDetailsExport;
-use Modules\Class\Exports\ClassExport;
-use Modules\Class\Jobs\ClassCSVDownload;
-use Modules\Class\Jobs\ClassCSVExportStarted;
+use Modules\Class\Jobs\ClassCSVDownloadExport;
 use Modules\Class\Jobs\SyncClassParticipants;
 use Modules\Class\Repositories\Interfaces\ClassRepositoryInterface;
 use Modules\Class\Jobs\ClassDetailsCSVExportStarted;
@@ -177,30 +175,10 @@ trait ClassTrait
 
     public function export()
     {
-        $filename =
-            'class-' . time() . request()?->user()->id . '.csv';
+        $request = request();
 
-        $data['user_name'] = auth()->user()->full_name;
-        $data['csv_from_listing'] = 'Class';
-        $data['subject1'] = 'Class CSV Export Started';
-        $data['subject2'] = 'Class CSV Export file Download';
-        $data['file_name'] = $filename;
-        $data['path'] = Storage::disk('s3')->url("exports/tmp/classes/{$filename}");
+        ClassCSVDownloadExport::dispatch($request?->user(), $request?->all());
 
-        ClassCSVExportStarted::dispatch($data, auth()->user());
-
-        $this->excel
-            ->queue(
-                new ClassExport(),
-                "exports/tmp/classes/{$filename}",
-                's3'
-            )
-            ->chain([
-                new ClassCSVDownload(
-                    request()?->user(),
-                    $data
-                )
-            ]);
         return apiResponse('', 'Class Csv file exporting started', 'success');
     }
 

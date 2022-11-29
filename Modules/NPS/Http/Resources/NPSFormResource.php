@@ -25,11 +25,11 @@ class NPSFormResource extends JsonResource
                     'id',
                     'suggestions',
                     'experience',
-                    'survey_type',
                     'rating',
                     'created_at'
                 ])
             ),
+            'survey_type'   => $this->survey_type == 'one_month' ? 'one month' : $this->survey_type,
             'student'       => $this->student->only('id', 'full_name', 'email', 'phone'),
             'enrollment'    => $this->enrollment->only('id', 'enrollment_code'),
             'course'        => $this->course->only('id', 'course_name'),

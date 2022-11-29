@@ -2,8 +2,8 @@
 
 namespace Modules\Enrollment\Notifications;
 
+use App\Models\User;
 use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 
 class EnrollmentBookCsvExportingCompleted extends Notification
@@ -15,7 +15,7 @@ class EnrollmentBookCsvExportingCompleted extends Notification
      *
      * @return void
      */
-    public function __construct(protected $fileUrl)
+    public function __construct(protected User $user, protected $fileLink)
     {
         //
     }
@@ -28,20 +28,7 @@ class EnrollmentBookCsvExportingCompleted extends Notification
      */
     public function via(mixed $notifiable): array
     {
-        return ['database', 'mail'];
-    }
-
-    /**
-     * Get the mail representation of the notification.
-     *
-     * @param mixed $notifiable
-     * @return MailMessage
-     */
-    public function toMail(mixed $notifiable): MailMessage
-    {
-        return (new MailMessage())
-            ->subject('Enrollment books Csv file')
-            ->attach($this->fileUrl);
+        return ['database'];
     }
 
     /**
@@ -53,7 +40,17 @@ class EnrollmentBookCsvExportingCompleted extends Notification
     public function toArray(mixed $notifiable): array
     {
         return [
-            'title' => 'Enrollment books csv export completed'
+            'title'         => 'Enrollment Book CSV Exporting Completed',
+            'description'   => 'Enrollment Book CSV Exporting Completed',
+            'action_by'     => [
+                'name'  => $this->user->full_name,
+                'email' => $this->user->email,
+                'phone' => $this->user->phone
+            ],
+            'action_at'     => date('Y-m-d H:i:s'),
+            'fileLink'      => $this->fileLink,
+            'type'          => 'Enrollment Book',
+            'color'         => ''
         ];
     }
 }

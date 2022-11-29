@@ -92,16 +92,16 @@ class CourseFaqRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', 'LIKE', request('search') . '%')
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
                         ->orWhere(
                             'question',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhere(
                             'answer',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         );
                 })
             )
@@ -195,16 +195,16 @@ class CourseFaqRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', 'LIKE', request('search') . '%')
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
                         ->orWhere(
                             'question',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhere(
                             'answer',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         );
                 })
             )

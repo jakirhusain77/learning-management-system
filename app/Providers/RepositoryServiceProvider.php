@@ -19,6 +19,14 @@ use Modules\AssignmentSendingLog\Repositories\Interfaces\AssignmentLogMappingRep
 use Modules\AssignmentSendingLog\Repositories\Interfaces\AssignmentLogRepositoryInterface;
 use Modules\AssignmentTag\Repositories\Classes\TagRepository;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
+use Modules\BookDeliveryLog\Repositories\Classes\BookDeliveryLogRepository;
+use Modules\BookDeliveryLog\Repositories\Interfaces\BookDeliveryLogRepositoryInterface;
+use Modules\BookMaster\Repositories\Classes\BookCourseMappingRepository;
+use Modules\BookMaster\Repositories\Classes\BookMasterRepository;
+use Modules\BookMaster\Repositories\Interfaces\BookCourseMappingRepositoryInterface;
+use Modules\BookMaster\Repositories\Interfaces\BookMasterRepositoryInterface;
+use Modules\Bootcamp\Repositories\Classes\BootcampRepository;
+use Modules\Bootcamp\Repositories\Interfaces\BootcampRepositoryInterface;
 use Modules\Class\Repositories\Classes\ClassRepository;
 use Modules\Class\Repositories\Interfaces\ClassRepositoryInterface;
 use Modules\ClassCSAT\Repositories\Classes\ClassCSATFormReasonMapingRepository;
@@ -73,6 +81,10 @@ use Modules\InternalNotes\Repositories\Interfaces\InternalNotesHistoryRepository
 use Modules\InternalNotes\Repositories\Interfaces\StudentInternalNotesRepositoryInterface;
 use Modules\JobRole\Repositories\Classes\JobRoleRepository;
 use Modules\JobRole\Repositories\Interfaces\JobRoleRepositoryInterface;
+use Modules\LawSikho\Repositories\Classes\LawSikhoRepository;
+use Modules\LawSikho\Repositories\Classes\StudentRepository as LawSikhoStudentRepository;
+use Modules\LawSikho\Repositories\Interfaces\LawSikhoRepositoryInterface;
+use Modules\LawSikho\Repositories\Interfaces\StudentRepositoryInterface as LawSikhoStudentRepositoryInterface;
 use Modules\Notification\Repositories\Classes\NotificationRepository;
 use Modules\Notification\Repositories\Interfaces\NotificationRepositoryInterface;
 use Modules\NPS\Repositories\Classes\NPSFormReasonMapinRepository;
@@ -138,10 +150,6 @@ use Modules\User\Repositories\Interfaces\JobRoleMappingRepositoryInterface;
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 use Modules\User\Repositories\RepositoryClasses\JobRoleMappingRepository;
 use Modules\User\Repositories\RepositoryClasses\UserRepository;
-use Modules\LawSikho\Repositories\Classes\StudentRepository as LawSikhoStudentRepository;
-use Modules\LawSikho\Repositories\Interfaces\StudentRepositoryInterface as LawSikhoStudentRepositoryInterface;
-use Modules\LawSikho\Repositories\Classes\LawSikhoRepository;
-use Modules\LawSikho\Repositories\Interfaces\LawSikhoRepositoryInterface;
 
 class RepositoryServiceProvider extends ServiceProvider
 {
@@ -166,6 +174,10 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             CourseBatchesRepositoryInterface::class,
             CourseBatchesRepository::class
+        );
+        $this->app->bind(
+            BootcampRepositoryInterface::class,
+            BootcampRepository::class
         );
         $this->app->bind(
             CourseRepositoryInterface::class,
@@ -432,6 +444,21 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             LawSikhoRepositoryInterface::class,
             LawSikhoRepository::class
+        );
+
+        $this->app->bind(
+            BookMasterRepositoryInterface::class,
+            BookMasterRepository::class
+        );
+
+        $this->app->bind(
+            BookCourseMappingRepositoryInterface::class,
+            BookCourseMappingRepository::class
+        );
+
+        $this->app->bind(
+            BookDeliveryLogRepositoryInterface::class,
+            BookDeliveryLogRepository::class
         );
     }
 

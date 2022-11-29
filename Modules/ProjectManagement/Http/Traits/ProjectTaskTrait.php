@@ -319,6 +319,7 @@ trait ProjectTaskTrait
         ]);
 
         StudentTaskCreationJob::dispatch(
+            auth()->user(),
             $request->except(['attachment']),
             $project
         );

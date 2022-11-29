@@ -132,68 +132,23 @@ class StudentAssignmentRepository extends BaseRepository implements
                 request('search') && request('search') !== '',
                 fn(Builder $builder) => $builder->where(
                     fn(Builder $query) => $query
-                        ->where(
-                            'id',
-                            request('search')
-                        )
+                        ->where('id', request('search'))
                         ->orWhereRelation(
                             'enrollment',
                             'enrollment_code',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
                             'enrollment.student',
                             'full_name',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                 )
             )
             ->with($relations)
             ->latest('id');
-    }
-
-    private function checkCourseBatchIds($data): bool
-    {
-        Validator::make(
-            ['ids' => $data],
-            ['ids' => ['array'], 'ids.*' => ['exists:course_batches,id']],
-            [
-                'ids.array' => 'Course batches id should be an array',
-                'ids.*.exists' => 'Id should exist in the course batches'
-            ]
-        )->validate();
-
-        return true;
-    }
-
-    private function checkCourseIds($data): bool
-    {
-        Validator::make(
-            ['ids' => $data],
-            ['ids' => ['array'], 'ids.*' => ['exists:courses,id']],
-            [
-                'ids.array' => 'Course id should be an array',
-                'ids.*.exists' => 'Id should exist in the courses'
-            ]
-        )->validate();
-
-        return true;
-    }
-
-    private function checkTopicIds($data): bool
-    {
-        Validator::make(
-            ['ids' => $data],
-            ['ids' => ['array'], 'ids.*' => ['exists:topics,id']],
-            [
-                'ids.array' => 'Topics id should be an array',
-                'ids.*.exists' => 'Id should exist in the topics'
-            ]
-        )->validate();
-
-        return true;
     }
 
     /**
@@ -307,8 +262,25 @@ class StudentAssignmentRepository extends BaseRepository implements
     public function allWithSearchSubmittedCount(array $relations = []): mixed
     {
         return $this->searchQuery($relations)
-            ->where('status', StudentAssignment::STATUS_SUBMITTED)
-            ->orWhere('status', StudentAssignment::STATUS_EVALUATED)
+            ->where(
+                fn($builder) => $builder
+                    ->where('status', StudentAssignment::STATUS_SUBMITTED)
+                    ->orWhere('status', StudentAssignment::STATUS_EVALUATED)
+            )
+            ->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchOnlySubmittedCount(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->where(
+                fn($builder) => $builder
+                    ->where('status', StudentAssignment::STATUS_SUBMITTED)
+            )
             ->count();
     }
 
@@ -460,5 +432,47 @@ class StudentAssignmentRepository extends BaseRepository implements
     public function totalStudentAssignments(): int
     {
         return $this->model::all()->count();
+    }
+
+    private function checkCourseBatchIds($data): bool
+    {
+        Validator::make(
+            ['ids' => $data],
+            ['ids' => ['array'], 'ids.*' => ['exists:course_batches,id']],
+            [
+                'ids.array' => 'Course batches id should be an array',
+                'ids.*.exists' => 'Id should exist in the course batches'
+            ]
+        )->validate();
+
+        return true;
+    }
+
+    private function checkCourseIds($data): bool
+    {
+        Validator::make(
+            ['ids' => $data],
+            ['ids' => ['array'], 'ids.*' => ['exists:courses,id']],
+            [
+                'ids.array' => 'Course id should be an array',
+                'ids.*.exists' => 'Id should exist in the courses'
+            ]
+        )->validate();
+
+        return true;
+    }
+
+    private function checkTopicIds($data): bool
+    {
+        Validator::make(
+            ['ids' => $data],
+            ['ids' => ['array'], 'ids.*' => ['exists:topics,id']],
+            [
+                'ids.array' => 'Topics id should be an array',
+                'ids.*.exists' => 'Id should exist in the topics'
+            ]
+        )->validate();
+
+        return true;
     }
 }

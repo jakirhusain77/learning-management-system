@@ -93,7 +93,7 @@ class TopicRepository extends BaseRepository implements TopicRepositoryInterface
                 fn(Builder $builder) => $builder->where(
                     'title',
                     'LIKE',
-                    request('search') . '%'
+                    '%' . request('search') . '%'
                 )
             )
             ->with($relations)
@@ -113,8 +113,8 @@ class TopicRepository extends BaseRepository implements TopicRepositoryInterface
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder
-                    ->where('id', 'LIKE', request('search') . '%')
-                    ->orWhere('title', 'LIKE', request('search') . '%')
+                    ->where('id', 'LIKE', '%' . request('search') . '%')
+                    ->orWhere('title', 'LIKE', '%' . request('search') . '%')
             )
             ->offset($offset)
             ->limit($limit)
@@ -132,8 +132,8 @@ class TopicRepository extends BaseRepository implements TopicRepositoryInterface
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder
-                    ->where('id', 'LIKE', request('search') . '%')
-                    ->orWhere('title', 'LIKE', '%' . request('search') . '%')
+                    ->where('id', 'LIKE', '%' . request('search') . '%')
+                    ->orWhere('title', 'LIKE', '%' . '%' . request('search') . '%')
             )
             ->count();
     }
@@ -171,7 +171,7 @@ class TopicRepository extends BaseRepository implements TopicRepositoryInterface
                 fn(Builder $builder) => $builder->where(
                     'title',
                     'LIKE',
-                    request('search') . '%'
+                    '%' . request('search') . '%'
                 )
             )
             ->with($relations)

@@ -3,8 +3,9 @@
 use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Modules\BookMaster\Entities\Book;
 
-class CreateBootcampBooksTable extends Migration
+class CreateBooksTable extends Migration
 {
     /**
      * Run the migrations.
@@ -13,13 +14,11 @@ class CreateBootcampBooksTable extends Migration
      */
     public function up()
     {
-        Schema::create('bootcamp_books', function (Blueprint $table) {
+        Schema::create('books', static function (Blueprint $table) {
             $table->id();
-            $table->string('bootcamp_name');
-            $table->string('bootcamp_id');
-            $table->string('book_name');
+            $table->string('name');
             $table->string('sku');
-            $table->tinyInteger('is_send_able');
+            $table->integer('is_send_able')->default(Book::SEND_ABLE);
             $table->timestamps();
         });
     }
@@ -31,6 +30,6 @@ class CreateBootcampBooksTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('bootcamp_books');
+        Schema::dropIfExists('books');
     }
 }

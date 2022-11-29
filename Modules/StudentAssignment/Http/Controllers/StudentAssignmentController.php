@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\URL;
 use Maatwebsite\Excel\Excel;
+use Modules\Assignment\Entities\Assignment;
 use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
 use Modules\AssignmentSendingLog\Entities\AssignmentLog;
 use Modules\AssignmentSendingLog\Entities\AssignmentLogMapping;
@@ -119,7 +120,8 @@ class StudentAssignmentController extends Controller
         )->additional([
             'meta' => [
                 'total' => $this->studentAssignmentRepo->allWithSearchTotalCount(),
-                'submitted_assignment' => $this->studentAssignmentRepo->allWithSearchSubmittedCount(),
+                'submitted_assignment' => $this->studentAssignmentRepo->allWithSearchOnlySubmittedCount(),
+                'submitted_evaluated_assignment' => $this->studentAssignmentRepo->allWithSearchSubmittedCount(),
                 'created_assignment' => $this->studentAssignmentRepo->allWithSearchCreatedCount(),
                 'range' => $this->calculateRangeForCursor($rows)
             ]
@@ -147,6 +149,7 @@ class StudentAssignmentController extends Controller
             ) {
                 foreach ($request['enrollment_ids'] as $id) {
                     $enrollment = $this->enrollmentRepo->find('id', $id);
+
                     /** checking If same topic assignment Already exists for specific enrollment */
 
                     $checkEnrollmentTopic = $this->studentAssignmentRepo->checkEnrollmentTopic(
@@ -219,33 +222,37 @@ class StudentAssignmentController extends Controller
                     $assignmentLogMapping->assignment_type =
                         $assignment->assignment_type;
                     $assignmentLogMapping->sent_status = AssignmentLog::SENT;
-                    $assignmentLogMapping->created_at = date('Y-m-d H:i:s');
+                    $assignmentLogMapping->created_at = now();
                     $assignmentLogMapping->save();
 
-                    $check_if_enrollment_exist = StudentAssignment::where(
-                        'enrollment_id',
-                        $id
-                    )->get();
-                    if (count($check_if_enrollment_exist) == 1) {
-                        $course_batch = Enrollment::where('id', $id)->first();
-                        $fasl = new FirstAssignmentSendLog();
-                        $fasl->enrollment_id = $id;
-                        $fasl->assignment_id = $student_assignment->id;
-                        $fasl->course_id = $course_batch->course_id;
-                        $fasl->batch_id = $course_batch->batch_id;
-                        $fasl->first_assignment_send_at = date(
-                            'Y-m-d',
-                            strtotime($student_assignment->created_at)
-                        );
-                        $fasl->status = FirstAssignmentSendLog::status_1;
-                        $fasl->save();
+                    // FIRST_ASSIGNMENT_SENDING_LOG
+                    $check_if_enrollment_exist = StudentAssignment::query()
+                        ->whereRelation(
+                            'assignment',
+                            'assignment_type',
+                            Assignment::TYPE_SUBJECTIVE
+                        )
+                        ->where(
+                            'enrollment_id',
+                            $id
+                        )->get();
+                    // CHECK IF THE ASSIGNMENT TYPE IS SUBJECTIVE FOR FIRST_ASSIGNMENT_SENDING_LOG
+                    if($request['assignment_type'] == Assignment::TYPE_SUBJECTIVE){
+                        if (count($check_if_enrollment_exist) == 1) {
+                            $course_batch = Enrollment::where('id', $id)->first();
+                            $fasl = new FirstAssignmentSendLog();
+                            $fasl->enrollment_id = $id;
+                            $fasl->assignment_id = $student_assignment->id;
+                            $fasl->course_id = $course_batch->course_id;
+                            $fasl->batch_id = $course_batch->batch_id;
+                            $fasl->first_assignment_send_at = date(
+                                'Y-m-d',
+                                strtotime($student_assignment->created_at)
+                            );
+                            $fasl->status = FirstAssignmentSendLog::status_1;
+                            $fasl->save();
+                        }
                     }
-
-                    // save notification
-                    // $result->student->notify(new StudentAssignmentCreated()); // this notification will be for the students.
-                    auth()
-                        ->user()
-                        ?->notify(new StudentAssignmentCreated());
                 }
             });
             return apiResponse(
@@ -307,23 +314,33 @@ class StudentAssignmentController extends Controller
                 $assignmentLogMapping->created_at = date('Y-m-d H:i:s');
                 $assignmentLogMapping->save();
 
-                $check_if_enrollment_exist = StudentAssignment::where(
-                    'enrollment_id',
-                    $id
-                )->get();
-                if (count($check_if_enrollment_exist) == 1) {
-                    $course_batch = Enrollment::where('id', $id)->first();
-                    $fasl = new FirstAssignmentSendLog();
-                    $fasl->enrollment_id = $id;
-                    $fasl->assignment_id = $student_assignment->id;
-                    $fasl->course_id = $course_batch->course_id;
-                    $fasl->batch_id = $course_batch->batch_id;
-                    $fasl->first_assignment_send_at = date(
-                        'Y-m-d',
-                        strtotime($student_assignment->created_at)
-                    );
-                    $fasl->status = FirstAssignmentSendLog::status_1;
-                    $fasl->save();
+                // FIRST_ASSIGNMENT_SENDING_LOG
+                $check_if_enrollment_exist = StudentAssignment::query()
+                    ->whereRelation(
+                        'assignment',
+                        'assignment_type',
+                        Assignment::TYPE_SUBJECTIVE
+                    )
+                    ->where(
+                        'enrollment_id',
+                        $id
+                    )->get();
+                // CHECK IF THE ASSIGNMENT TYPE IS SUBJECTIVE FOR FIRST_ASSIGNMENT_SENDING_LOG
+                if($request['assignment_type'] == Assignment::TYPE_SUBJECTIVE){
+                    if (count($check_if_enrollment_exist) == 1) {
+                        $course_batch = Enrollment::where('id', $id)->first();
+                        $fasl = new FirstAssignmentSendLog();
+                        $fasl->enrollment_id = $id;
+                        $fasl->assignment_id = $student_assignment->id;
+                        $fasl->course_id = $course_batch->course_id;
+                        $fasl->batch_id = $course_batch->batch_id;
+                        $fasl->first_assignment_send_at = date(
+                            'Y-m-d',
+                            strtotime($student_assignment->created_at)
+                        );
+                        $fasl->status = FirstAssignmentSendLog::status_1;
+                        $fasl->save();
+                    }
                 }
             }
         });
@@ -445,7 +462,7 @@ class StudentAssignmentController extends Controller
         Mail::to($admin_user)
             ->cc($admin)
             ->send(new BypassLargeData(data: $data));
-        
+
         return [
             'data' => 'CSV Export Request Send to the Admin',
             'message' => 'CSV Export Request Send to the Admin',

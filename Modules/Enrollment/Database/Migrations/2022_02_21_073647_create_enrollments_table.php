@@ -38,6 +38,12 @@ class CreateEnrollmentsTable extends Migration
             $table->string('bootcamp_name')->nullable();
             $table->boolean('course_activated')->nullable();
             $table->timestamp('enrollment_code_created_at')->nullable();
+            $table->timestamp('enrollment_expire_at')->nullable();
+            $table
+                ->foreignId('batch_assigned_by')
+                ->nullable()
+                ->constrained('users')
+                ->cascadeOnDelete();
             $table->timestamp('course_expiry_date')->nullable();
             $table
                 ->foreignId('course_plan_type_id')

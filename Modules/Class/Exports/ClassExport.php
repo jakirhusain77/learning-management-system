@@ -40,7 +40,7 @@ class ClassExport implements
                             'classes',
                             'class_name',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhereHas(
                             'classes',
@@ -48,7 +48,7 @@ class ClassExport implements
                                 'classExpert',
                                 'expert_name',
                                 'LIKE',
-                                request('search') . '%'
+                                '%' . request('search') . '%'
                             )
                         )
                         ->orWhereHas(
@@ -57,7 +57,7 @@ class ClassExport implements
                                 'classHost',
                                 'host_name',
                                 'LIKE',
-                                request('search') . '%'
+                                '%' . request('search') . '%'
                             )
                         )
                         ->orWhereHas(
@@ -66,7 +66,7 @@ class ClassExport implements
                                 'classTopicAndType',
                                 'topic',
                                 'LIKE',
-                                request('search') . '%'
+                                '%' . request('search') . '%'
                             )
                         )
                         ->orWhereHas(
@@ -77,7 +77,7 @@ class ClassExport implements
                                     'course',
                                     'course_name',
                                     'LIKE',
-                                    request('search') . '%'
+                                    '%' . request('search') . '%'
                                 )
                             )
                         );

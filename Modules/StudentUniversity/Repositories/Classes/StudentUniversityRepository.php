@@ -50,7 +50,7 @@ class StudentUniversityRepository extends BaseRepository implements
                     $query->where(
                         'answer',
                         'LIKE',
-                        request('search') . '%'
+                        '%' . request('search') . '%'
                     );
                 })
             )
@@ -74,7 +74,7 @@ class StudentUniversityRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('answer', 'LIKE', request('search') . '%');
+                        ->where('answer', 'LIKE', '%' . request('search') . '%');
                 })
             )
             ->select('answer')
@@ -102,7 +102,7 @@ class StudentUniversityRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('answer', 'LIKE', request('search') . '%');
+                        ->where('answer', 'LIKE', '%' . request('search') . '%');
                 })
             )
             ->select('answer')

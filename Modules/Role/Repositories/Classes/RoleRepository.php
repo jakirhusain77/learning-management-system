@@ -39,8 +39,9 @@ class RoleRepository extends BaseRepository implements RoleRepositoryInterface
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int $count = 15
-    ): CursorPaginator {
+        int   $count = 15
+    ): CursorPaginator
+    {
         return $this->searchQuery($relations)->cursorPaginate($count, $columns);
     }
 
@@ -61,8 +62,8 @@ class RoleRepository extends BaseRepository implements RoleRepositoryInterface
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', 'LIKE', request('search') . '%')
-                        ->orWhere('name', 'LIKE', request('search') . '%');
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere('name', 'LIKE', '%' . request('search') . '%');
                 })
             )
             ->when(
@@ -89,8 +90,8 @@ class RoleRepository extends BaseRepository implements RoleRepositoryInterface
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where('status', '=', 1)
-                        ->where('id', 'LIKE', request('search') . '%')
-                        ->orWhere('name', 'LIKE', request('search') . '%');
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere('name', 'LIKE', '%' . request('search') . '%');
                 })
             )
             ->limit(10)
@@ -125,7 +126,8 @@ class RoleRepository extends BaseRepository implements RoleRepositoryInterface
      */
     public function searchRolesWithArray(
         array $columns = ['id', 'name']
-    ): Collection {
+    ): Collection
+    {
         return $this->model
             ::query()
             ->when(
@@ -146,7 +148,8 @@ class RoleRepository extends BaseRepository implements RoleRepositoryInterface
     public function allWithSearchWithOutPaginationCount(
         array $columns = ['*'],
         array $relations = []
-    ): int {
+    ): int
+    {
         return $this->searchQuery($relations)->count($columns);
     }
 
@@ -157,10 +160,11 @@ class RoleRepository extends BaseRepository implements RoleRepositoryInterface
      * @return int
      */
     public function allWithSearchCountWithNextPageCursor(
-        int $id,
+        int   $id,
         array $columns = ['*'],
         array $relations = []
-    ): int {
+    ): int
+    {
         return $this->searchQuery($relations)
             ->where('id', '>=', $id)
             ->count($columns);
@@ -173,10 +177,11 @@ class RoleRepository extends BaseRepository implements RoleRepositoryInterface
      * @return int
      */
     public function allWithSearchCountWithPreviousPageCursor(
-        int $id,
+        int   $id,
         array $columns = ['*'],
         array $relations = []
-    ): int {
+    ): int
+    {
         return $this->searchQuery($relations)
             ->where('id', '<=', $id)
             ->count($columns);

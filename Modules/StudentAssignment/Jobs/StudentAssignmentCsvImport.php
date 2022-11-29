@@ -2,36 +2,27 @@
 
 namespace Modules\StudentAssignment\Jobs;
 
+use App\Models\User;
 use Carbon\Carbon;
 use DateTime;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
-use Illuminate\Http\Client\RequestException;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rule;
 use League\Csv\Reader;
-use Modules\Assignment\Entities\Assignment;
 use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
 use Modules\AssignmentSendingLog\Entities\AssignmentLog;
 use Modules\AssignmentSendingLog\Entities\AssignmentLogMapping;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
-use Modules\Enrollment\Emails\EnrollmentCreated;
-use Modules\Enrollment\Entities\Enrollment;
-use Modules\Enrollment\Entities\EnrollmentCSVReport;
-use Modules\StudentAssignment\Notifications\StudentAssignmentCreated as StudentAssignmentCreatedNotification;
 use Modules\Enrollment\Http\Traits\EnrollmentTrait;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
-use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\Student\Entities\Student;
-use Modules\Student\Http\Controllers\StudentController;
-use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 use Modules\StudentAssignment\Emails\StudentAssignmentCreated;
+use Modules\StudentAssignment\Notifications\StudentAssignmentCreated as StudentAssignmentCreatedNotification;
 use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
 use Modules\Topic\Repositories\Interfaces\TopicRepositoryInterface;
 use PhpOffice\PhpSpreadsheet\Calculation\DateTimeExcel\Date;
@@ -46,7 +37,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
         kanboardTrait;
 
     public function __construct(
-        private int $id,
+        private User $user,
         private $fileExtension,
         private $fileS3Url,
         private $importFileContent,
@@ -66,73 +57,12 @@ class StudentAssignmentCsvImport implements ShouldQueue
 
         $reader->setHeaderOffset(0);
 
-        Validator::make(
-            ['header' => $reader->getHeader()],
-            [
-                'header.*' => [
-                    'required',
-                    'in:Enrollment Code,Topic,Plagiarism,Last Date,Word Count,Download,Type,Tags,Exercises'
-                ]
-            ]
-        )->validate();
-
-        Validator::make(
-            [
-                'enrollment_code' => collect(
-                    $reader->fetchColumnByName('Enrollment Code')
-                )->toArray(),
-                'topic' => collect(
-                    $reader->fetchColumnByName('Topic')
-                )->toArray(),
-                'plagiarism' => collect(
-                    $reader->fetchColumnByName('Plagiarism')
-                )->toArray(),
-                'word_count' => collect(
-                    $reader->fetchColumnByName('Word Count')
-                )->toArray(),
-                'download' => collect(
-                    $reader->fetchColumnByName('Download')
-                )->toArray(),
-                'type' => collect(
-                    $reader->fetchColumnByName('Type')
-                )->toArray(),
-                'last_date' => collect(
-                    $reader->fetchColumnByName('Last Date')
-                )->toArray(),
-                'exercises' => collect(
-                    $reader->fetchColumnByName('Exercises')
-                )->toArray(),
-                'tags' => collect($reader->fetchColumnByName('Tags'))->toArray()
-            ],
-            [
-                'enrollment_code.*' => [
-                    'required',
-                    'string',
-                    'exists:enrollments,enrollment_code'
-                ],
-                'topic.*' => ['required', 'string'],
-                'plagiarism.*' => 'required|in:0,1',
-                'word_count.*' => 'required|integer',
-                'download.*' => 'nullable|url',
-                'type.*' => [
-                    'required',
-                    Rule::in([
-                        Assignment::TYPE_SUBJECTIVE,
-                        Assignment::TYPE_WRITTEN
-                    ])
-                ],
-                'last_date.*' => ['required'],
-                'exercises.*' => ['required', 'numeric', 'min:1', 'max:10'],
-                'tags.*' => ['required']
-            ]
-        )->validate();
-
         $assignmentLog = AssignmentLog::query()->create([
             'process_id' => time(),
             'assignment_type' => AssignmentLog::CSV,
             'server_request' => $this->serverRequest,
             'csv_file_location' => $this->fileS3Url,
-            'created_by' => $this->id,
+            'created_by' => $this->user->id,
             'created_at' => now()
         ]);
 
@@ -187,14 +117,17 @@ class StudentAssignmentCsvImport implements ShouldQueue
 
                 // save notification
                 // $result->student->notify(new StudentAssignmentCreatedNotification()); // this notification will be for the students.
-                auth()
-                    ->user()
-                    ?->notify(new StudentAssignmentCreatedNotification());
+                $this->user?->notify(
+                    new StudentAssignmentCreatedNotification(
+                        $this->user,
+                        $enrollment?->id
+                    )
+                );
             } else {
                 // If we didn't find a topic then
                 $topic = $this->topicRepo->create([
                     'title' => $row['Topic'],
-                    'created_by' => $this->id
+                    'created_by' => $this->user->id
                 ]);
 
                 $assignment = $this->process($enrollment, $topic, $row);
@@ -208,11 +141,19 @@ class StudentAssignmentCsvImport implements ShouldQueue
 
                 // save notification
                 // $result->student->notify(new StudentAssignmentCreatedNotification()); // this notification will be for the students.
-                auth()
-                    ->user()
-                    ?->notify(new StudentAssignmentCreatedNotification());
+                $this->user?->notify(
+                    new StudentAssignmentCreatedNotification(
+                        $this->user,
+                        $enrollment?->id
+                    )
+                );
             }
         }
+    }
+
+    private function check_for_deactive_student($student_id)
+    {
+        return Student::find($student_id)->status;
     }
 
     private function process($enrollment, $topic, $row): array
@@ -226,7 +167,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
                 'assignment_download_file' => $row['Download'],
                 'plagiarism' => $row['Plagiarism'],
                 'word_count' => $row['Word Count'],
-                'created_by' => $this->id
+                'created_by' => $this->user->id
             ]);
             $tags = explode(',', $row['Tags']);
 
@@ -249,7 +190,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
                             $row['Last Date']
                         ),
                 'number_of_exercises' => $row['Exercises'],
-                'created_by' => $this->id
+                'created_by' => $this->user->id
             ]);
 
             Mail::to($studentAssignment->enrollment->student->email)->send(
@@ -295,10 +236,5 @@ class StudentAssignmentCsvImport implements ShouldQueue
     public function chunkSize(): int
     {
         return 1000;
-    }
-
-    private function check_for_deactive_student($student_id)
-    {
-        return Student::find($student_id)->status;
     }
 }

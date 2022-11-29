@@ -90,7 +90,7 @@ class StudentClassesController extends Controller
                             'classes',
                             'class_name',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhereHas(
                             'classes',
@@ -100,7 +100,7 @@ class StudentClassesController extends Controller
                                     'course',
                                     'course_name',
                                     'LIKE',
-                                    request('search') . '%'
+                                    '%' . request('search') . '%'
                                 )
                             )
                         )->orWhereHas(
@@ -111,7 +111,7 @@ class StudentClassesController extends Controller
                                     'package',
                                     'name',
                                     'LIKE',
-                                    request('search') . '%'
+                                    '%' . request('search') . '%'
                                 )
                             )
                         );

@@ -13,10 +13,6 @@
         Hello,
     </p>
     <p>Please check the attachment file.</p>
-    <p>The following studnet does not have Complete Address:</p>
-    @foreach($studentsWithoutAddress as $student)
-        <p>Name: {{ $student['full_name'] }}, Email: {{ $student['email'] }}</p>
-    @endforeach
 </div>
 </body>
 </html>

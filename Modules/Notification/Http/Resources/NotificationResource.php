@@ -30,7 +30,7 @@ class NotificationResource extends JsonResource
                 ])
             ),
             'sent_at' => date(
-                'Y-m-d h:i:s a',
+                'Y-m-d G:i:s',
                 strtotime($this->sent_at)
             ),
             'category' => $this->category->only('title'),

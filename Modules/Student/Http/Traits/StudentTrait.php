@@ -22,7 +22,6 @@ use Modules\Package\Entities\Package;
 use Modules\Result\Entities\Result;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
-use Modules\Student\Exports\StudentExport;
 use Modules\Student\Exports\StudentExportWithEnrollmentForm;
 use Modules\Student\Http\Resources\SearchStudentResource;
 use Modules\Student\Http\Resources\StudentCustomSearchResource;
@@ -31,8 +30,7 @@ use Modules\Student\Http\Resources\StudentResource;
 use Modules\Student\Jobs\CreateEnrollmentFormDataCSV;
 use Modules\Student\Jobs\EnrollmentFormCSVDownload;
 use Modules\Student\Jobs\EnrollmentFormCSVExportStarted;
-use Modules\Student\Jobs\StudentCsvDownload;
-use Modules\Student\Notifications\StudentCsvExportStarted;
+use Modules\Student\Jobs\StudentCSVDownloadStart;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Resources\StudentEnrollmentAssignmentResource;
 
@@ -72,7 +70,10 @@ trait StudentTrait
                 ['*']
             );
             return [
-                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
+                'from' =>
+                    $totalRecordsCount - ($rows + $totalAfterCursor - 1) > 0
+                        ? $totalRecordsCount - ($rows + $totalAfterCursor - 1)
+                        : 1,
                 'to' => $totalRecordsCount - $totalAfterCursor,
                 'total' => $totalRecordsCount
             ];
@@ -682,7 +683,7 @@ trait StudentTrait
                             'assignment',
                             'assignment_code',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhereHas(
                             'assignment',
@@ -690,7 +691,7 @@ trait StudentTrait
                                 'topic',
                                 'title',
                                 'LIKE',
-                                request('search') . '%'
+                                '%' . request('search') . '%'
                             )
                         )
                 );
@@ -766,7 +767,7 @@ trait StudentTrait
                             'assignment',
                             'assignment_code',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhereHas(
                             'assignment',
@@ -774,7 +775,7 @@ trait StudentTrait
                                 'topic',
                                 'title',
                                 'LIKE',
-                                request('search') . '%'
+                                '%' . request('search') . '%'
                             )
                         )
                 );
@@ -800,7 +801,7 @@ trait StudentTrait
                             'assignment',
                             'assignment_code',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhereHas(
                             'assignment',
@@ -808,7 +809,7 @@ trait StudentTrait
                                 'topic',
                                 'title',
                                 'LIKE',
-                                request('search') . '%'
+                                '%' . request('search') . '%'
                             )
                         )
                 );
@@ -830,7 +831,7 @@ trait StudentTrait
                                 'assignment',
                                 'assignment_code',
                                 'LIKE',
-                                request('search') . '%'
+                                '%' . request('search') . '%'
                             )
                             ->orWhereHas(
                                 'assignment',
@@ -838,7 +839,7 @@ trait StudentTrait
                                     'topic',
                                     'title',
                                     'LIKE',
-                                    request('search') . '%'
+                                    '%' . request('search') . '%'
                                 )
                             )
                     )
@@ -943,33 +944,12 @@ trait StudentTrait
             'data.*.options.*' => ['required_with:data', 'string']
         ])->validate();
 
-        $filename =
-            'Student-' .
-            time() .
-            uniqid('stu', false) .
-            request()?->user()->id .
-            '.csv';
+        StudentCSVDownloadStart::dispatch(
+            $request?->user(),
+            $request?->all(),
+            $data['data'] ?? []
+        );
 
-        $fileData = [
-            'user_name' => auth()->user()->full_name,
-            'csv_from_listing' => 'Student',
-            'file_name' => $filename,
-            'path' => Storage::disk('s3')->url(
-                "exports/tmp/students/{$filename}"
-            )
-        ];
-
-        request()
-            ?->user()
-            ?->notify(new StudentCsvExportStarted($fileData));
-
-        $this->excel
-            ->queue(
-                new StudentExport($data),
-                "exports/tmp/students/{$filename}",
-                's3'
-            )
-            ->chain([new StudentCsvDownload(request()?->user(), $fileData)]);
         return apiResponse('', 'Student Csv file exporting started');
     }
 
@@ -1344,5 +1324,31 @@ trait StudentTrait
             ]
         ];
         return $res;
+    }
+
+    /**
+     * @param Student $student
+     * @return JsonResponse
+     */
+    public function bootcamps(Student $student): JsonResponse
+    {
+        return apiResponse(
+            $student
+                ->enrollments()
+                ->whereNotNull('bootcamp_id')
+                ->select(['bootcamp_id', 'bootcamp_name'])
+                ->when(
+                    \request()?->has('except') && \request()?->input('except'),
+                    fn(Builder $builder) => $builder->where(
+                        'bootcamp_id',
+                        '!=',
+                        \request()?->input('except')
+                    )
+                )
+                ->get()
+                ->unique('bootcamp_id')
+                ->values()
+                ->all()
+        );
     }
 }

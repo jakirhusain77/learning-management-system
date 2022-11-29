@@ -4,7 +4,7 @@ use Illuminate\Database\Migrations\Migration;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class CreateCourseBooksTable extends Migration
+class CreateTableDeactivatingComments extends Migration
 {
     /**
      * Run the migrations.
@@ -13,16 +13,15 @@ class CreateCourseBooksTable extends Migration
      */
     public function up()
     {
-        Schema::create('course_books', static function (Blueprint $table) {
+        Schema::create('deactivating_comments', function (Blueprint $table) {
             $table->id();
+            $table->string('comment');
+            $table->integer('status'); // 1 refers to when trying to active, 0 refers to when trying to deactive
             $table
-                ->foreignId('course_id')
-                ->constrained()
+                ->foreignId('created_by')
+                ->constrained('users', 'id')
                 ->cascadeOnDelete();
-            $table
-                ->foreignId('book_id')
-                ->constrained()
-                ->cascadeOnDelete();
+            $table->morphs('commentable');
             $table->timestamps();
         });
     }
@@ -34,6 +33,6 @@ class CreateCourseBooksTable extends Migration
      */
     public function down()
     {
-        Schema::dropIfExists('course_books');
+        Schema::dropIfExists('deactivating_comments');
     }
 }

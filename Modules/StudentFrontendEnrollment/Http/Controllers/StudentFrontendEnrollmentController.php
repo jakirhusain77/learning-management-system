@@ -49,13 +49,13 @@ class StudentFrontendEnrollmentController extends Controller
                             'package',
                             'id',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
                             'package',
                             'name',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         );
                 })
             )
@@ -126,29 +126,29 @@ class StudentFrontendEnrollmentController extends Controller
                     Builder $query
                 ) {
                     $query
-                        ->where('id', 'LIKE', request('search') . '%')
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
                         ->orWhere(
                             'enrollment_code',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
                             'package',
                             'id',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
                             'course',
                             'course_name',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
                             'package',
                             'name',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         );
                 })
             );
@@ -196,21 +196,21 @@ class StudentFrontendEnrollmentController extends Controller
                     Builder $query
                 ) {
                     $query
-                        ->where('id', 'LIKE', request('search') . '%')
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
                         ->orWhere(
                             'enrollment_code',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhere(
                             'bootcamp_id',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhere(
                             'bootcamp_name',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         );
                 })
             );
@@ -252,12 +252,12 @@ class StudentFrontendEnrollmentController extends Controller
                         ->where(
                             'bootcamp_id',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhere(
                             'bootcamp_name',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         );
                 })
             )
@@ -436,46 +436,46 @@ class StudentFrontendEnrollmentController extends Controller
         // CHECK IF BOOTCAMP ENROLLMENT
         $bootcamp_enrollment = Enrollment::where('id', $enrollment->id)->first();
         $writing_course_enrollment = null;
-        if($bootcamp_enrollment->bootcamp_id != null){
+        if ($bootcamp_enrollment->bootcamp_id != null) {
             $bootcamp_id = $bootcamp_enrollment->bootcamp_id;
             $writing_course_enrollment = Enrollment::query()
-                                        ->when(
-                                            $bootcamp_id,
-                                            fn(Builder $builder) => $builder->whereRelation(
-                                                'course',
-                                                fn(Builder $builder) => $builder->whereRelation(
-                                                    'category',
-                                                    'course_category_id',
-                                                    8
-                                                )
-                                            )
-                                        )
-                                        ->where('student_id', $enrollment->student_id)
-                                        ->where('bootcamp_id', $enrollment->bootcamp_id)
-                                        ->first();
+                ->when(
+                    $bootcamp_id,
+                    fn(Builder $builder) => $builder->whereRelation(
+                        'course',
+                        fn(Builder $builder) => $builder->whereRelation(
+                            'category',
+                            'course_category_id',
+                            8
+                        )
+                    )
+                )
+                ->where('student_id', $enrollment->student_id)
+                ->where('bootcamp_id', $enrollment->bootcamp_id)
+                ->first();
         }
 
         $pass_criteria = json_decode($enrollment->passing_criteria);
         if (isset($pass_criteria)) {
-            if($writing_course_enrollment != null){
+            if ($writing_course_enrollment != null) {
                 $writing_pass_criteria = json_decode($writing_course_enrollment->passing_criteria);
-                if(isset($writing_pass_criteria)){
+                if (isset($writing_pass_criteria)) {
                     $min_subjective_percen = $pass_criteria[0]->subjectivePassPercent;
                     $min_written_percen = $writing_pass_criteria[0]->wittenPassPercent;
-                    $totalExercise = $pass_criteria[0]->totalExercise >=0 ? $pass_criteria[0]->totalExercise : "0";
+                    $totalExercise = $pass_criteria[0]->totalExercise >= 0 ? $pass_criteria[0]->totalExercise : "0";
                     $totalWrittenAssignment = $writing_pass_criteria[0]->totalWrittenAssignment;
                     $minSubjectiveAssignment = $pass_criteria[0]->minSubjectiveAssignment;
-                } else{
+                } else {
                     $min_subjective_percen = null;
                     $min_written_percen = null;
                     $totalExercise = null;
                     $totalWrittenAssignment = null;
                     $minSubjectiveAssignment = null;
                 }
-            } else{
+            } else {
                 $min_subjective_percen = $pass_criteria[0]->subjectivePassPercent;
                 $min_written_percen = $pass_criteria[0]->wittenPassPercent;
-                $totalExercise = $pass_criteria[0]->totalExercise >=0 ? $pass_criteria[0]->totalExercise : "0";
+                $totalExercise = $pass_criteria[0]->totalExercise >= 0 ? $pass_criteria[0]->totalExercise : "0";
                 $totalWrittenAssignment = $pass_criteria[0]->totalWrittenAssignment;
                 $minSubjectiveAssignment = $pass_criteria[0]->minSubjectiveAssignment;
             }
@@ -486,12 +486,12 @@ class StudentFrontendEnrollmentController extends Controller
             $totalWrittenAssignment = null;
             $minSubjectiveAssignment = null;
         }
-        if($writing_course_enrollment != null){
+        if ($writing_course_enrollment != null) {
             $pendingWrittenExercise = $this->pendingAssignments(
                 $writing_course_enrollment->id,
                 'written'
             );
-        } else{
+        } else {
             $pendingWrittenExercise = $this->pendingAssignments(
                 $enrollment->id,
                 'written'
@@ -548,22 +548,24 @@ class StudentFrontendEnrollmentController extends Controller
         $totalWrittenAssignment,
         $minSubjectiveAssignment,
         $var
-    ){
-        if($var == 'subjective'){
-            if($minSubjectiveAssignment >=0){
+    )
+    {
+        if ($var == 'subjective') {
+            if ($minSubjectiveAssignment >= 0) {
                 return $minSubjectiveAssignment;
             }
             return $totalExercise;
         }
-        if($var == 'written'){
-            if($totalWrittenAssignment){
+        if ($var == 'written') {
+            if ($totalWrittenAssignment) {
                 return $totalWrittenAssignment;
             }
         }
     }
 
-    private function pendingAssignments($id, $var){
-        if($var == 'subjective'){
+    private function pendingAssignments($id, $var)
+    {
+        if ($var == 'subjective') {
             return StudentAssignment::query()
                 ->whereRelation(
                     'assignment',
@@ -573,13 +575,13 @@ class StudentFrontendEnrollmentController extends Controller
                     )
                 )
                 ->where('enrollment_id', $id)
-                ->where(function($query){
+                ->where(function ($query) {
                     $query->where('status', StudentAssignment::STATUS_ACTIVE)
                         ->orWhere('status', StudentAssignment::STATUS_PENDING);
                 })
                 ->sum('number_of_exercises');
         }
-        if($var == 'written'){
+        if ($var == 'written') {
             return StudentAssignment::query()
                 ->whereRelation(
                     'assignment',
@@ -589,7 +591,7 @@ class StudentFrontendEnrollmentController extends Controller
                     )
                 )
                 ->where('enrollment_id', $id)
-                ->where(function($query){
+                ->where(function ($query) {
                     $query->where('status', StudentAssignment::STATUS_ACTIVE)
                         ->orWhere('status', StudentAssignment::STATUS_PENDING);
                 })

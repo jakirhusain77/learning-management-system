@@ -15,6 +15,7 @@ class Tag extends SpatieTag
 
     public const USER_TAG = 'user';
     public const ASSIGNMENT_TAG = 'assignment';
+    public const ENROLLMENT_TAG = 'enrollment';
     public const STUDENT_TAG = 'student';
     public const ACTIVE = 1;
     public const DEACTIVE = 0;

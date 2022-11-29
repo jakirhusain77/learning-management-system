@@ -29,6 +29,7 @@ use Modules\Class\Http\Resources\ClassResource;
 use Modules\Class\Http\Resources\ZoomResource;
 use Modules\Class\Http\Traits\ClassTrait;
 use Modules\Class\Jobs\ClassMailJob;
+use Modules\Class\Notifications\ClassUpdated;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Student\Entities\Student;
 use PhpParser\Builder\Class_;
@@ -108,8 +109,10 @@ class ClassController extends Controller
         $end_time = date('Y-m-d H:i:s', strtotime("+$durationMin minutes", strtotime($start_time)));
 
         $check_data = ClassOccurranceDate::query()
-            ->whereBetween('class_start', [$start_time, $end_time])
-            ->whereBetween('class_end', [$start_time, $end_time])
+            ->where(function($query) use($start_time, $end_time){
+                $query->whereBetween('class_start', [$start_time, $end_time])
+                        ->orWhereBetween('class_end', [$start_time, $end_time]);
+            })
             ->whereRelation(
                 'classes',
                 'zoom_account',
@@ -157,6 +160,7 @@ class ClassController extends Controller
                     'waiting_room' => true,
                     "host_video" => $request->host_video ? 1 : 0,
                     "mute_upon_entry" => $request->mute_upon_entry ? 1 : 0,
+                    "request_permission_to_unmute_participants" => $request->request_permission_to_unmute_participants ? true : false,
                     "auto_recording" => $request->auto_recording ?? null,
                     "approval_type" => 0,
                     "registration_type" => 1,
@@ -178,7 +182,6 @@ class ClassController extends Controller
             $zoom_meeting_details = \Zoom::user()->find($zoom_uid[0]->user_id)->meetings()->save($meeting);
             $zoom_meet_det = $zoom_meeting_details->toArray();
             Log::info($zoom_meet_det);
-
             $class = $this->classRepo->create([
                 'class_name' => $request->class_name,
                 'duration' => $request->duration,
@@ -191,6 +194,7 @@ class ClassController extends Controller
                 'zoom_password' => $zoom_meet_det['password'],
                 'zoom_host_video' => $zoom_meet_det['settings']['host_video'] ? 1 : 0,
                 'zoom_mute_upon_entry' => $zoom_meet_det['settings']['mute_upon_entry'] ? 1 : 0,
+                'request_permission_to_unmute_participants' => $zoom_meet_det['settings']['request_permission_to_unmute_participants'] ? true : false,
                 'zoom_auto_recording' => $zoom_meet_det['settings']['auto_recording'] ?? null,
                 'zoom_account' => $request->zoom_account_id,
                 'RecurrenceData' => $request->class_type == 8 ? json_encode($recurrence_data) : null,
@@ -443,7 +447,7 @@ class ClassController extends Controller
         // $result->student->notify(new ClassCreated()); // this notification will be for the students.
         auth()
             ->user()
-            ?->notify(new ClassCreated());
+            ?->notify(new ClassCreated($class->class_name, auth()->user()));
 
         return apiResponse(
             $class,
@@ -483,8 +487,10 @@ class ClassController extends Controller
         $end_time = date('Y-m-d H:i:s', strtotime("+$durationMin minutes", strtotime($start_time)));
 
         $check_data = ClassOccurranceDate::query()
-            ->whereBetween('class_start', [$start_time, $end_time])
-            ->whereBetween('class_end', [$start_time, $end_time])
+            ->where(function($query) use($start_time, $end_time){
+                $query->whereBetween('class_start', [$start_time, $end_time])
+                        ->orWhereBetween('class_end', [$start_time, $end_time]);
+            })
             ->where('class_id', '!=', $class->id)
             ->whereRelation(
                 'classes',
@@ -496,8 +502,7 @@ class ClassController extends Controller
                 'status',
                 Classes::ONN
             )
-            ->count();;
-
+            ->count();
 
         if ($check_data && $check_data > 0) {
             return apiResponse(
@@ -535,6 +540,7 @@ class ClassController extends Controller
                 'waiting_room' => true,
                 "host_video" => $request->host_video ? 1 : 0,
                 "mute_upon_entry" => $request->mute_upon_entry ? 1 : 0,
+                "request_permission_to_unmute_participants" => $request->request_permission_to_unmute_participants ? true : false,
                 "auto_recording" => $request->auto_recording ?? null,
                 "approval_type" => 0,
                 "registration_type" => 1,
@@ -560,6 +566,7 @@ class ClassController extends Controller
                 'zoom_password' => $update_class['password'],
                 'zoom_host_video' => $request['host_video'] ? 1 : 0,
                 'zoom_mute_upon_entry' => $request['mute_upon_entry'] ? 1 : 0,
+                'request_permission_to_unmute_participants' => $request['request_permission_to_unmute_participants'] ? true : false,
                 'zoom_auto_recording' => $request['auto_recording'] ?? 'none',
                 'RecurrenceData' => $request->class_type == 8 ? json_encode($recurrence_data) : null,
                 'updated_by' => auth()->user()->id
@@ -623,9 +630,9 @@ class ClassController extends Controller
                     }
 
                     if (!empty($package->toArray())) {
-                        foreach ($package->toArray() as $val) {
+                        foreach ($package->toArray() as $package_val) {
                             $students = Enrollment::query()
-                                ->where('package_id', $val['package_id'])
+                                ->where('package_id', $package_val['package_id'])
                                 ->get();
                             foreach ($students->toArray() as $student) {
                                 $participants = new ClassParticipants();
@@ -806,6 +813,10 @@ class ClassController extends Controller
                 return apiResponse([], 'No Record Found');
             }
         }
+
+        auth()
+            ->user()
+            ?->notify(new ClassUpdated($new_class['class_name'], auth()->user()));
 
 
         return apiResponse($classes, 'Class updated successfully');

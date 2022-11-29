@@ -14,6 +14,8 @@ use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\Assignment\Entities\Assignment;
 use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
+use Modules\BookDeliveryLog\Entities\BookDeliveryLog;
+use Modules\BookMaster\Entities\CourseBook;
 use Modules\Class\Entities\ClassCourseMapping;
 use Modules\Course\Database\factories\CourseFactory;
 use Modules\CourseCategory\Entities\CourseCategory;
@@ -47,6 +49,22 @@ class Course extends Model
     public function evaluators(): HasMany
     {
         return $this->hasMany(CourseEvaluatorMapping::class);
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function bookDeliveryLogs(): HasMany
+    {
+        return $this->hasMany(BookDeliveryLog::class, 'course_id');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function courseBooksMapping(): HasMany
+    {
+        return $this->hasMany(CourseBook::class, 'course_id');
     }
 
     /**

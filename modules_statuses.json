@@ -46,5 +46,8 @@
     "StudentNotifications": true,
     "LawSikho": true,
     "Forum": true,
-    "StudentForum": true
+    "StudentForum": true,
+    "BookMaster": true,
+    "Bootcamp": true,
+    "BookDeliveryLog": true
 }

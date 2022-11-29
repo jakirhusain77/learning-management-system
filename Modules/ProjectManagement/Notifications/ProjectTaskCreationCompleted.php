@@ -2,6 +2,7 @@
 
 namespace Modules\ProjectManagement\Notifications;
 
+use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
@@ -15,9 +16,10 @@ class ProjectTaskCreationCompleted extends Notification
      *
      * @return void
      */
-    public function __construct()
-    {
-        //
+    public function __construct(
+        protected User $user,
+        protected string $projectName
+    ) {
     }
 
     /**
@@ -54,7 +56,16 @@ class ProjectTaskCreationCompleted extends Notification
     public function toArray($notifiable)
     {
         return [
-            'title' => 'project task creation completed'
+            'title' => 'Project task creation completed',
+            'description' => 'New task are created for ' . $this->projectName,
+            'color' => '',
+            'type' => 'Project',
+            'action_by' => [
+                'name' => $this->user->full_name,
+                'email' => $this->user->email,
+                'phone' => $this->user->phone
+            ],
+            'action_at' => now()
         ];
     }
 }

@@ -460,7 +460,7 @@ trait CourseTrait
                 fn(Builder $builder) => $builder->where(
                     'batch_date',
                     'LIKE',
-                    request('search') . '%'
+                    '%' . request('search') . '%'
                 )
             )
             ->with([
@@ -651,7 +651,7 @@ trait CourseTrait
             'total_number_of_students' => $batches->sum('enrollments_count'),
             'submitted_assignments_percentage' => calculateThePercentage(
                 $batches->sum('student_assignments_count'),
-                $batches->sum('submitted_student_assignments_count')
+                $batches->sum('submitted_student_assignments')
             ),
             'total_number_of_students_who_submitted_the_assignments' => $batches->sum(
                 'number_of_students_submitted_assignments'

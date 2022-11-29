@@ -50,7 +50,17 @@ class EnrollmentController extends Controller
         return EnrollmentResource::collection(
             $this->enrollmentRepo->allWithSearch(
                 ['*'],
-                ['course', 'referencePackage', 'package', 'batch', 'student'],
+                [
+                    'course',
+                    'referencePackage',
+                    'package',
+                    'batch',
+                    'student',
+                    'creator',
+                    'batchAssigner',
+                    'tags',
+                    'comments'
+                ],
                 $rows
             )
         )->additional([
@@ -134,8 +144,8 @@ class EnrollmentController extends Controller
                 );
             }
 
+            // Check if multiple course ids are passed as array
             if (is_array($request->course_id)) {
-                // if course id passed as array
                 foreach ($request->course_id as $value) {
                     $request->request->add(['course_id' => $value]);
                     $enrollment = DB::transaction(function () use (
@@ -807,6 +817,12 @@ class EnrollmentController extends Controller
         $this->enrollmentRepo->update(
             $enrollment->id,
             $request->only('status', 'updated_by')
+        );
+
+        // DEACTIVATING COMMENT
+        $this->deactivate_comment(
+            $enrollment->id,
+            $request->only('status', 'comment', 'updated_by')
         );
 
         Mail::to($enrollment->student->email)->queue(
