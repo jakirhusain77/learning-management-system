@@ -136,7 +136,7 @@ class StudentClassesController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'data' => $data->map(function ($item, $key) use ($studentBatches, $dateHasClasses, $data, $dateForClassChecking) {
+            'data' => $data->map(function ($item, $key) use ($studentPackages, $studentBatches, $dateHasClasses, $data, $dateForClassChecking) {
                 $classStartDate = Carbon::make($item->class_start);
                 return [
                     'date' => $classStartDate?->format('d-m-Y'),
@@ -145,7 +145,7 @@ class StudentClassesController extends Controller
                     // filter all classes with the class_start
                     'classes' => $data->filter(function ($value) use ($classStartDate) {
                         return Carbon::make($value['class_start'])?->format('Y-m-d') === $classStartDate?->format('Y-m-d');
-                    })->map(function ($filteredItem) use ($studentBatches) {
+                    })->map(function ($filteredItem) use ($studentPackages, $studentBatches) {
                         return [
                             'classId' => $filteredItem->id, // occurrence id
                             'className' => $filteredItem->classes->class_name, // occurrence -> class -> name
@@ -176,13 +176,17 @@ class StudentClassesController extends Controller
                                 })
                                 ->toArray(),
                             'package' => $filteredItem->classes->classPackage
+                                ->filter(function ($package) use ($studentPackages) {
+                                    return $studentPackages->get()->contains(function ($key) use ($package) {
+                                        return $key->package_id === $package->package->id;
+                                    });
+                                })
                                 ->map(function ($package) {
                                     return [
                                         'id' => $package->package->id,
                                         'name' => $package->package->name
                                     ];
                                 })
-                                ->toArray()
                         ];
                     })->values()->all()
                 ];

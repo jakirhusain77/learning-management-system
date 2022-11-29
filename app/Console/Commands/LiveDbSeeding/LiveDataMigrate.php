@@ -1293,7 +1293,9 @@ class LiveDataMigrate extends Command
                     'state' => $answer->state,
                     'country' => $answer->country,
                     'linked_in_link' => $answer->linkedin_profile,
-                    'enrollment_form_filled_at' => $answer->added_date
+                    'enrollment_form_filled_at' => $answer->added_date,
+                    'cv_title' => $answer->cv_title,
+                    'image' => $answer->image
                 ]);
 
                 $questionsAnswers = DB::connection('staging')

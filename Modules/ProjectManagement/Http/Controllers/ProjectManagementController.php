@@ -233,5 +233,12 @@ class ProjectManagementController extends Controller
             ->first();
 
         $this->changeColumnPosition($projectId, $column['id'], 1);
+
+        $column = $columns
+            ->filter(function ($item) {
+                return $item['title'] === 'In review';
+            })
+            ->first();
+        $this->removeColumn($column['id']);
     }
 }
