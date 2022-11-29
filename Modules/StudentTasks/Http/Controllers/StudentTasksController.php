@@ -117,6 +117,7 @@ class StudentTasksController extends Controller
         $enrollments = auth('student')
             ->user()
             ?->enrollments()
+            ->where('status', '!=', Enrollment::PENDING)
             ->get(['id', 'course_id', 'batch_id']);
 
         $projects = Project::query()
