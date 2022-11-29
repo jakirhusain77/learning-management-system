@@ -40,13 +40,13 @@ class ResultResource extends JsonResource
                 ])
             ),
             'submitted_date' => Carbon::make($this->submitted_date)?->format(
-                'Y-m-d h:i:s a'
+                'Y-m-d G:i:s'
             ),
             'evaluation_due_date' => Carbon::make(
                 $this->evaluation_due_date
-            )?->format('Y-m-d h:i:s a'),
+            )?->format('Y-m-d G:i:s'),
             'evaluation_date' => Carbon::make($this->evaluation_date)?->format(
-                'Y-m-d h:i:s a'
+                'Y-m-d G:i:s'
             ),
             'evaluation_due_date_backlog' => $this->getIfDueDateBackLog(
                 $this->evaluation_due_date,
@@ -213,7 +213,7 @@ class ResultResource extends JsonResource
     private function checkTheStatus(mixed $status, $submitted_date)
     {
         if (
-            $status === Result::ACTIVE &&
+            ($status === Result::ACTIVE || $status === Result::RESUBMIT) &&
             now()->gt(Carbon::make($submitted_date)?->addDays(7))
         ) {
             return 'Backlog';

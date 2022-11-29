@@ -22,10 +22,12 @@ class StudentExport implements
     use Exportable;
 
     protected $data;
+    protected $hello;
 
-    public function __construct($data)
+    public function __construct($data, $hello)
     {
         $this->data = $data;
+        $this->hello = $hello;
     }
 
     /**
@@ -44,7 +46,7 @@ class StudentExport implements
             )
             ->when(
                 !is_null(request('course_id')) &&
-                    $this->checkCourseIds(request('course_id')),
+                $this->checkCourseIds(request('course_id')),
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function (Builder $builder) {
@@ -67,14 +69,14 @@ class StudentExport implements
                 !is_null(request('batch_id')),
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
-                    function(Builder $builder) {
+                    function (Builder $builder) {
                         $builder->whereIn('batch_id', request('batch_id'));
                     }
-                    // function ($query) {
-                    //     $query->whereHas('batch', function ($query) {
-                    //         $query->whereIn('id', request('batch_id'));
-                    //     });
-                    // }
+                // function ($query) {
+                //     $query->whereHas('batch', function ($query) {
+                //         $query->whereIn('id', request('batch_id'));
+                //     });
+                // }
                 )
             )
             ->when(!is_null(request('enrollment_form_filled')), function (
@@ -88,15 +90,15 @@ class StudentExport implements
             })
             ->when(
                 !is_null(request('enrollment_created_date_from')) &&
-                    !is_null(request('enrollment_created_date_to')) &&
-                    $this->checkEnrollmentDate([
-                        'enrollment_created_date_to' => request(
-                            'enrollment_created_date_to'
-                        ),
-                        'enrollment_created_date_from' => request(
-                            'enrollment_created_date_from'
-                        )
-                    ]),
+                !is_null(request('enrollment_created_date_to')) &&
+                $this->checkEnrollmentDate([
+                    'enrollment_created_date_to' => request(
+                        'enrollment_created_date_to'
+                    ),
+                    'enrollment_created_date_from' => request(
+                        'enrollment_created_date_from'
+                    )
+                ]),
                 fn(Builder $builder) => $builder->whereRelation(
                     'enrollments',
                     function (Builder $builder) {
@@ -113,15 +115,15 @@ class StudentExport implements
             )
             ->when(
                 !is_null(request('enrollment_form_filled_date_from')) &&
-                    !is_null(request('enrollment_form_filled_date_to')) &&
-                    $this->checkEnrollmentFormFilledDate([
-                        'enrollment_form_filled_date_to' => request(
-                            'enrollment_form_filled_date_to'
-                        ),
-                        'enrollment_form_filled_date_from' => request(
-                            'enrollment_form_filled_date_from'
-                        )
-                    ]),
+                !is_null(request('enrollment_form_filled_date_to')) &&
+                $this->checkEnrollmentFormFilledDate([
+                    'enrollment_form_filled_date_to' => request(
+                        'enrollment_form_filled_date_to'
+                    ),
+                    'enrollment_form_filled_date_from' => request(
+                        'enrollment_form_filled_date_from'
+                    )
+                ]),
                 fn(Builder $builder) => $builder->whereBetween(
                     'enrollment_form_filled_at',
                     [
@@ -389,10 +391,10 @@ class StudentExport implements
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where('id', '=', request('search'))
-                        ->orWhere('reg_code', 'LIKE', request('search') . '%')
-                        ->orWhere('full_name', 'LIKE', request('search') . '%')
-                        ->orWhere('email', 'LIKE', request('search') . '%')
-                        ->orWhere('phone', 'LIKE', request('search') . '%');
+                        ->orWhere('reg_code', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere('full_name', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere('email', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere('phone', 'LIKE', '%' . request('search') . '%');
                 })
             )
             ->when(
@@ -420,7 +422,8 @@ class StudentExport implements
             'Status',
             'Courses',
             'Packages',
-            'enrollment_form_filled'
+            'Bootcamp',
+            'enrollment_form_filled',
         ];
     }
 
@@ -428,6 +431,7 @@ class StudentExport implements
     {
         $courseArr = [];
         $packageArr = [];
+        $bootcampArr = [];
 
         $courses = $student->enrollments->map(
             fn($enrollment) => $enrollment?->course?->course_name
@@ -444,6 +448,14 @@ class StudentExport implements
             $packageArr[] = $val;
         }
         $Packages = implode(',', $packageArr);
+        $bootcamps = $student->enrollments->map(
+            fn($enrollment) => $enrollment?->bootcamp_name
+        );
+        foreach ($bootcamps as $val) {
+            $bootcampArr[] = $val;
+        }
+        $Bootcamp = implode(',', $bootcampArr);
+        $enrollment_form_filled = $student->enrollment_form_filled_at != null ? 'Y' : 'N';
         return [
             $student->id,
             $student->full_name,
@@ -454,7 +466,8 @@ class StudentExport implements
             $student->status,
             $Courses,
             $Packages,
-            'N'
+            $Bootcamp,
+            $enrollment_form_filled,
         ];
     }
 

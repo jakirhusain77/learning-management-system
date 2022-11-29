@@ -154,17 +154,17 @@ class CourseRepository extends BaseRepository implements
                     Builder $query
                 ) {
                     $query
-                        ->where('id', 'LIKE', request('search') . '%')
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
                         ->orWhere(
                             'course_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            '%' . '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
                             'category',
                             'category_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            '%' . '%' . request('search') . '%'
                         );
                 })
             )
@@ -213,17 +213,17 @@ class CourseRepository extends BaseRepository implements
                     Builder $query
                 ) {
                     $query
-                        ->where('id', 'LIKE', request('search') . '%')
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
                         ->orWhere(
                             'course_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            '%' . '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
                             'category',
                             'category_name',
                             'LIKE',
-                            '%' . request('search') . '%'
+                            '%' . '%' . request('search') . '%'
                         );
                 })
             )
@@ -244,14 +244,22 @@ class CourseRepository extends BaseRepository implements
         return $this->model
             ::query()
             ->when(
+                !is_null(request('except')) && request()?->input('except') > 0,
+                fn(Builder $builder) => $builder->where(
+                    'id',
+                    '!=',
+                    request()?->input('except')
+                )
+            )
+            ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', 'LIKE', request('search') . '%')
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
                         ->orWhere(
                             'course_name',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         );
                 })
             )
@@ -272,11 +280,11 @@ class CourseRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', 'LIKE', request('search') . '%')
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
                         ->orWhere(
                             'course_name',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         );
                 })
             )
@@ -386,7 +394,7 @@ class CourseRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->where(
                     'course_name',
                     'LIKE',
-                    request('search') . '%'
+                    '%' . request('search') . '%'
                 )
             )
             ->with([
@@ -413,7 +421,7 @@ class CourseRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->where(
                     'course_name',
                     'LIKE',
-                    request('search') . '%'
+                    '%' . request('search') . '%'
                 )
             )
             ->with([

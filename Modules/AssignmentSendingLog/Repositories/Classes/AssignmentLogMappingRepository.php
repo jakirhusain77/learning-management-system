@@ -34,7 +34,8 @@ class AssignmentLogMappingRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): CursorPaginator {
+    ): CursorPaginator
+    {
         return $this->searchQueryNew(
             $relations,
             $assignment_log_id
@@ -50,7 +51,8 @@ class AssignmentLogMappingRepository extends BaseRepository implements
         $assingment_log_id,
         array $columns = ['*'],
         array $relations = []
-    ): int {
+    ): int
+    {
         return $this->searchQueryNew($relations, $assingment_log_id)->count(
             $columns
         );
@@ -67,7 +69,8 @@ class AssignmentLogMappingRepository extends BaseRepository implements
         int $id,
         array $columns = ['*'],
         array $relations = []
-    ): int {
+    ): int
+    {
         return $this->searchQueryNew($relations, $assingment_log_id)
             ->where('id', '>=', $id)
             ->count($columns);
@@ -84,7 +87,8 @@ class AssignmentLogMappingRepository extends BaseRepository implements
         int $id,
         array $columns = ['*'],
         array $relations = []
-    ): int {
+    ): int
+    {
         return $this->searchQueryNew($relations, $assingment_log_id)
             ->where('id', '<=', $id)
             ->count($columns);
@@ -98,7 +102,8 @@ class AssignmentLogMappingRepository extends BaseRepository implements
     public function getStudentListTotal(
         $assignment_log_id,
         array $relations = []
-    ): mixed {
+    ): mixed
+    {
         return $this->searchQueryNew($relations, $assignment_log_id)->count();
     }
 
@@ -113,7 +118,8 @@ class AssignmentLogMappingRepository extends BaseRepository implements
         $assignment_log_id,
         array $columns = ['*'],
         array $relations = []
-    ): mixed {
+    ): mixed
+    {
         return $this->searchQueryNew($relations, $assignment_log_id)
             ->where('sent_status', 'LIKE', 'Sent')
             ->count();
@@ -130,7 +136,8 @@ class AssignmentLogMappingRepository extends BaseRepository implements
         $assignment_log_id,
         array $columns = ['*'],
         array $relations = []
-    ): mixed {
+    ): mixed
+    {
         return $this->searchQueryNew($relations, $assignment_log_id)
             ->where('sent_status', 'LIKE', 'Not Sent')
             ->count();
@@ -145,11 +152,11 @@ class AssignmentLogMappingRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('student_name', 'LIKE', request('search') . '%')
+                        ->where('student_name', 'LIKE', '%' . request('search') . '%')
                         ->orWhere(
                             'student_email',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         );
                 })
             )

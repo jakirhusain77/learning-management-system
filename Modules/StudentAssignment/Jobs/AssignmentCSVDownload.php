@@ -16,6 +16,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Modules\StudentAssignment\Emails\StudentAssignmentCSVCompletedMail;
 use Modules\StudentAssignment\Entities\StudentAssignment;
+use Modules\StudentAssignment\Notifications\StudentAssignmentCsvCompletedNotification;
 
 class AssignmentCSVDownload implements ShouldQueue
 {
@@ -55,7 +56,7 @@ class AssignmentCSVDownload implements ShouldQueue
         if (!File::exists(storage_path() . '/tmp')) {
             File::makeDirectory(storage_path() . '/tmp', force: true);
         }
-        
+
         $localFileName = storage_path("tmp/{$filename}");
 
         $handle = fopen($localFileName, 'w');
@@ -96,9 +97,17 @@ class AssignmentCSVDownload implements ShouldQueue
             $filename
         );
 
-        $data['path'] = $storageInstance->url($fileS3Path . '/' . $filename);
+        $s3FileUrl = $storageInstance->url($fileS3Path . '/' . $filename);
+        $data['path'] = $s3FileUrl;
 
         File::delete($localFileName);
+
+        $this->user->notifyNow(
+            new StudentAssignmentCsvCompletedNotification(
+                $this->user,
+                $s3FileUrl
+            )
+        );
 
         Mail::to($this->user->email)->send(
             new StudentAssignmentCSVCompletedMail(data: $data)

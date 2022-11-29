@@ -2,11 +2,13 @@
 
 namespace Modules\Result\Jobs;
 
+use App\Models\User;
 use Illuminate\Bus\Queueable;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
@@ -20,11 +22,12 @@ class ResultZipDownloadJob implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     private ResultRepositoryInterface $resultRepo;
-    private $user;
+    private User $user;
 
-    public function __construct($user, ResultRepositoryInterface $resultRepo)
-    {
-        //
+    public function __construct(
+        User $user,
+        ResultRepositoryInterface $resultRepo
+    ) {
         $this->resultRepo = $resultRepo;
         $this->user = $user;
     }
@@ -39,8 +42,11 @@ class ResultZipDownloadJob implements ShouldQueue
         $results = $this->resultRepo->resultsForZipDownload();
 
         $fileName = Str::random(16) . '_' . date('Y-m-d-H-i-s') . '.zip';
+        if (!File::exists(storage_path() . '/tmp')) {
+            File::makeDirectory(storage_path() . '/tmp', force: true);
+        }
         $zip = new ZipArchive();
-        $zip->open(public_path($fileName), ZipArchive::CREATE);
+        $zip->open(storage_path("tmp/".$fileName), ZipArchive::CREATE);
 
         foreach ($results as $item) {
             $download_file = file_get_contents($item->submitted_file);
@@ -55,7 +61,7 @@ class ResultZipDownloadJob implements ShouldQueue
         }
         $zip->close();
 
-        $path = public_path($fileName);
+        $path = storage_path("tmp/".$fileName);
         Storage::disk('s3')->put($fileName, file_get_contents($path));
         sleep(1);
         $s3Url = Storage::disk('s3')->temporaryUrl(
@@ -64,7 +70,7 @@ class ResultZipDownloadJob implements ShouldQueue
         );
         unlink($path);
 
-        Mail::to($this->user)->queue(new ResultZipDownload($s3Url));
-        $this->user->notify(new ResultZipCompleted());
+        Mail::to($this->user)->send(new ResultZipDownload($s3Url));
+        $this->user->notifyNow(new ResultZipCompleted($this->user, $s3Url));
     }
 }

@@ -1,0 +1,13 @@
+{
+    "name": "Bootcamp",
+    "alias": "bootcamp",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\Bootcamp\\Providers\\BootcampServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

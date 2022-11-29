@@ -1,0 +1,174 @@
+<?php
+
+namespace Modules\Bootcamp\Http\Traits;
+
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
+use Modules\Bootcamp\Entities\Bootcamp;
+use Modules\Bootcamp\Entities\BootcampBook;
+use Modules\Bootcamp\Http\Resources\SearchBootcampResource;
+
+trait BootcampBooksTrait
+{
+    /**
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function storeBootcampBooks(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'bootcamp_id' => ['required', 'exists:bootcamps,id', 'integer'],
+            'books' => ['required', 'array'],
+            'books.*.id' => [
+                'required_with:books',
+                'integer',
+                'exists:books,id'
+            ],
+            'books.*.delivery_start_date' => [
+                'required_with:books',
+                'date',
+                'date_format:Y-m-d'
+            ]
+        ]);
+
+        DB::transaction(static function () use ($validated) {
+            foreach ($validated['books'] as $item) {
+                BootcampBook::query()->create([
+                    'book_id' => $item['id'],
+                    'bootcamp_id' => $validated['bootcamp_id'],
+                    'delivery_start_date' => $item['delivery_start_date']
+                ]);
+            }
+        });
+
+        return apiResponse('', 'Books added to the bootcamp', statusCode: 201);
+    }
+
+    /**
+     * @param Request $request
+     * @param Bootcamp $bootcamp
+     * @return JsonResponse
+     */
+    public function updateBootcampBooks(
+        Request $request,
+        Bootcamp $bootcamp
+    ): JsonResponse {
+        $validated = $request->validate([
+            'books' => ['required', 'array'],
+            'books.*.id' => [
+                'required_with:books',
+                'integer',
+                'exists:books,id'
+            ],
+            'books.*.delivery_start_date' => [
+                'required_with:books',
+                'date',
+                'date_format:Y-m-d'
+            ]
+        ]);
+
+        // Delete all the previous associated
+
+        $bootcamp->booksMapping()->delete();
+
+        // create the association
+        DB::transaction(static function () use ($bootcamp, $validated) {
+            foreach ($validated['books'] as $item) {
+                BootcampBook::query()->create([
+                    'book_id' => $item['id'],
+                    'bootcamp_id' => $bootcamp->id,
+                    'delivery_start_date' => $item['delivery_start_date']
+                ]);
+            }
+        });
+
+        return apiResponse('', 'Bootcamp book updated successfully');
+    }
+
+    /**
+     * @return AnonymousResourceCollection
+     */
+    public function search(): AnonymousResourceCollection
+    {
+        $offset = request('offset') ?? 0;
+        $limit = request('limit') ?? 10;
+
+        $query = Bootcamp::query()
+            ->select(['id', 'name'])
+            ->whereDoesntHave('books')
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            );
+        return SearchBootcampResource::collection(
+            $query
+                ->offset($offset)
+                ->limit($limit)
+                ->get()
+        )->additional([
+            'meta' => ['total' => $query->toBase()->getCountForPagination()]
+        ]);
+    }
+
+    /**
+     * @return AnonymousResourceCollection
+     */
+    public function all_bootcamps(): AnonymousResourceCollection
+    {
+        $offset = request('offset') ?? 0;
+        $limit = request('limit') ?? 10;
+
+        $query = Bootcamp::query()
+            ->select(['id', 'name'])
+            // ->whereDoesntHave('books')
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            );
+        return SearchBootcampResource::collection(
+            $query
+                ->offset($offset)
+                ->limit($limit)
+                ->get()
+        )->additional([
+            'meta' => ['total' => $query->toBase()->getCountForPagination()]
+        ]);
+    }
+
+    /**
+     * @return JsonResponse
+     */
+    public function specific_bootcamp_list(): JsonResponse
+    {
+        $query = Bootcamp::query()
+            ->select(['id', 'name'])
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->whereIn(
+                    'id',
+                    request('search')
+                )
+            )
+            ->get();
+        return apiResponse($query);
+    }
+}

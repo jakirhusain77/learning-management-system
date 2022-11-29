@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Support\Facades\Route;
 use Modules\Enrollment\Http\Controllers\EnrollmentController;
 use Modules\Enrollment\Http\Controllers\EnrollmentCSVReportController;
 
@@ -19,7 +20,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
             EnrollmentController::class,
             'unCertify'
         ])->name('enrollments.un-certify');
-        
+
         Route::post('/enrollments/import', [
             EnrollmentController::class,
             'importFile'
@@ -86,4 +87,25 @@ Route::middleware(['auth:sanctum', 'json.response'])
             EnrollmentController::class,
             'enrollmentsDashboardData'
         ])->name('enrollments.dashboard.list');
+
+        Route::post('enrollments/migrate_batch/{enrollment}', [
+            EnrollmentController::class,
+            'migrateBatch'
+        ])
+            ->name('enrollments.migrate-batch')
+            ->where('enrollment', '[0-9]+');
+
+        Route::post('enrollments/migrate_course/{enrollment}', [
+            EnrollmentController::class,
+            'migrateCourse'
+        ])
+            ->name('enrollments.migrate-course')
+            ->where('enrollment', '[0-9]+');
+
+        Route::post('enrollments/migrate_bootcamp/{enrollment}', [
+            EnrollmentController::class,
+            'migrateBootcamp'
+        ])
+            ->name('enrollments.migrate-bootcamp')
+            ->where('enrollment', '[0-9]+');
     });

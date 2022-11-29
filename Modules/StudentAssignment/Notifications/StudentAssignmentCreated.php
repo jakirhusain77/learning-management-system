@@ -2,10 +2,10 @@
 
 namespace Modules\StudentAssignment\Notifications;
 
+use App\Models\User;
 use Illuminate\Bus\Queueable;
-use Illuminate\Notifications\Notification;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
+use Illuminate\Notifications\Notification;
 
 class StudentAssignmentCreated extends Notification
 {
@@ -16,9 +16,11 @@ class StudentAssignmentCreated extends Notification
      *
      * @return void
      */
-    public function __construct()
+    public function __construct(
+        protected User $user,
+        protected int  $enrollmentId
+    )
     {
-        //
     }
 
     /**
@@ -36,7 +38,7 @@ class StudentAssignmentCreated extends Notification
      * Get the mail representation of the notification.
      *
      * @param mixed $notifiable
-     * @return \Illuminate\Notifications\Messages\MailMessage
+     * @return MailMessage
      */
     public function toMail($notifiable)
     {
@@ -56,8 +58,17 @@ class StudentAssignmentCreated extends Notification
     {
         return [
             'title' => 'Student Assignment Created',
-            'description' => 'Student Assignment Created',
-            'data' => []
+            'description' =>
+                'Assignment was created against enrollment id ' .
+                $this->enrollmentId,
+            'color' => '',
+            'type' => 'Assignment',
+            'action_by' => [
+                'name' => $this->user->full_name,
+                'email' => $this->user->email,
+                'phone' => $this->user->phone
+            ],
+            'action_at' => now()
         ];
     }
 }

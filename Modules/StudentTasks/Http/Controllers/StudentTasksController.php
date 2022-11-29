@@ -117,6 +117,7 @@ class StudentTasksController extends Controller
         $enrollments = auth('student')
             ->user()
             ?->enrollments()
+            ->where('status', '!=', Enrollment::PENDING)
             ->get(['id', 'course_id', 'batch_id']);
 
         $projects = Project::query()
@@ -357,7 +358,7 @@ class StudentTasksController extends Controller
         $task_id
     ): JsonResponse {
         $request->validate([
-            'attachment' => 'required|mimes:pdf,doc,docx|max:2048'
+            'attachment' => 'required|file|mimes:pdf,doc,docx|max:20480'
         ]);
 
         // get Project Id

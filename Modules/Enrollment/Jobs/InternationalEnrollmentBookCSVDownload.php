@@ -22,6 +22,7 @@ use League\Csv\Writer;
 use Modules\Enrollment\Emails\EnrollmentBookCSVCompletedMail;
 use Modules\Enrollment\Emails\EnrollmentCSVCompletedMail;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\Enrollment\Notifications\EnrollmentBookCsvExportingCompleted;
 
 class InternationalEnrollmentBookCSVDownload implements ShouldQueue
 {
@@ -104,9 +105,14 @@ class InternationalEnrollmentBookCSVDownload implements ShouldQueue
             $filename
         );
 
-        $data['path'] = $storageInstance->url($fileS3Path . '/' . $filename);
+        $s3FileUrl = $storageInstance->url($fileS3Path . '/' . $filename);
+        $data['path'] = $s3FileUrl;
 
         File::delete($localFileName);
+
+        $this->user->notifyNow(
+            new EnrollmentBookCsvExportingCompleted($this->user, $s3FileUrl)
+        );
 
         // $storageInstance->put($filePath, '');
 
@@ -150,6 +156,15 @@ class InternationalEnrollmentBookCSVDownload implements ShouldQueue
     private function getEnrollments()
     {
         $enrollments = Enrollment::query()
+            ->when(
+                Arr::has($this->request, 'type') && $this->request['type'] == 'international',
+                fn(Builder $builder) => $builder->whereRelation(
+                    'student',
+                    'country',
+                    'NOT LIKE',
+                    '%' . 'india' . '%'
+                )
+            )
             ->when(
                 Arr::has($this->request, 'course_batch_id'),
                 fn(Builder $builder) => $builder->whereIn(

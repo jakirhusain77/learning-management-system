@@ -158,7 +158,7 @@ class ClassRepository extends BaseRepository implements
                             'classes',
                             'class_name',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhereHas(
                             'classes',
@@ -166,7 +166,7 @@ class ClassRepository extends BaseRepository implements
                                 'classExpert',
                                 'expert_name',
                                 'LIKE',
-                                request('search') . '%'
+                                '%' . request('search') . '%'
                             )
                         )
                         ->orWhereHas(
@@ -175,7 +175,7 @@ class ClassRepository extends BaseRepository implements
                                 'classHost',
                                 'host_name',
                                 'LIKE',
-                                request('search') . '%'
+                                '%' . request('search') . '%'
                             )
                         )
                         ->orWhereHas(
@@ -184,7 +184,7 @@ class ClassRepository extends BaseRepository implements
                                 'classTopicAndType',
                                 'topic',
                                 'LIKE',
-                                request('search') . '%'
+                                '%' . request('search') . '%'
                             )
                         )
                         ->orWhereHas(
@@ -195,22 +195,31 @@ class ClassRepository extends BaseRepository implements
                                     'course',
                                     'course_name',
                                     'LIKE',
-                                    request('search') . '%'
+                                    '%' . request('search') . '%'
                                 )
                             )
                         );
                 })
             )
+            // ->when(
+            //     !is_null(request('min_date')) && !is_null(request('max_date')),
+            //     fn(Builder $builder) => $builder->whereHas(
+            //         'classes',
+            //         fn(Builder $builder) => $builder->whereBetween(
+            //             'created_at', [
+            //                 date('Y-m-d', strtotime(request('min_date'))) . ' 00:00:00',
+            //                 date('Y-m-d', strtotime(request('max_date'))) . ' 23:59:59'
+            //             ]
+            //         )
+            //     )
+            // )
             ->when(
                 !is_null(request('min_date')) && !is_null(request('max_date')),
-                fn(Builder $builder) => $builder->whereHas(
-                    'classes',
-                    fn(Builder $builder) => $builder->whereBetween(
-                        'created_at', [
-                            date('Y-m-d', strtotime(request('min_date'))) . ' 00:00:00',
-                            date('Y-m-d', strtotime(request('max_date'))) . ' 23:59:59'
-                        ]
-                    )
+                fn(Builder $builder) => $builder->whereBetween(
+                    'class_start', [
+                        date('Y-m-d', strtotime(request('min_date'))) . ' 00:00:00',
+                        date('Y-m-d', strtotime(request('max_date'))) . ' 23:59:59'
+                    ]
                 )
             )
             ->when(
@@ -378,14 +387,14 @@ class ClassRepository extends BaseRepository implements
                             'student',
                             'full_name',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
 
                         )
                         ->orWhereRelation(
                             'student',
                             'email',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
 
                         );
                 })
@@ -565,14 +574,14 @@ class ClassRepository extends BaseRepository implements
                             'student',
                             'full_name',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
 
                         )
                         ->orWhereRelation(
                             'student',
                             'email',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
 
                         );
                 })

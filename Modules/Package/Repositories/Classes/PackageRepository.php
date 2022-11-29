@@ -34,8 +34,9 @@ class PackageRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = [],
         array $withCount = [],
-        int $count = 15
-    ): CursorPaginator {
+        int   $count = 15
+    ): CursorPaginator
+    {
         return $this->searchQuery($relations, $withCount)->cursorPaginate(
             $count,
             $columns
@@ -50,7 +51,8 @@ class PackageRepository extends BaseRepository implements
     public function allWithSearchWithOutPaginationCount(
         array $columns = ['*'],
         array $relations = []
-    ): int {
+    ): int
+    {
         return $this->searchQuery($relations)->count($columns);
     }
 
@@ -61,10 +63,11 @@ class PackageRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchCountWithNextPageCursor(
-        int $id,
+        int   $id,
         array $columns = ['*'],
         array $relations = []
-    ): int {
+    ): int
+    {
         return $this->searchQuery($relations)
             ->where('id', '>=', $id)
             ->count($columns);
@@ -77,10 +80,11 @@ class PackageRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchCountWithPreviousPageCursor(
-        int $id,
+        int   $id,
         array $columns = ['*'],
         array $relations = []
-    ): int {
+    ): int
+    {
         return $this->searchQuery($relations)
             ->where('id', '<=', $id)
             ->count($columns);
@@ -95,7 +99,7 @@ class PackageRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where('id', '=', request('search'))
-                        ->orWhere('name', 'LIKE', '%' . request('search') . '%');
+                        ->orWhere('name', 'LIKE', '%' . '%' . request('search') . '%');
                 })
             )
             ->with($relations)
@@ -117,8 +121,8 @@ class PackageRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', 'LIKE', request('search') . '%')
-                        ->orWhere('name', 'LIKE', '%' . request('search') . '%');
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere('name', 'LIKE', '%' . '%' . request('search') . '%');
                 })
             )
             ->offset($offset)
@@ -138,8 +142,8 @@ class PackageRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', 'LIKE', request('search') . '%')
-                        ->orWhere('name', 'LIKE', '%' . request('search') . '%');
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere('name', 'LIKE', '%' . '%' . request('search') . '%');
                 })
             )
             ->count();
@@ -151,7 +155,8 @@ class PackageRepository extends BaseRepository implements
      */
     public function searchPackagesWithArray(
         array $columns = ['id', 'name']
-    ): Collection {
+    ): Collection
+    {
         return $this->model
             ::query()
             ->when(
@@ -170,15 +175,16 @@ class PackageRepository extends BaseRepository implements
      */
     public function searchPackagesWithCourses(
         array $columns = ['id', 'name']
-    ): Collection {
+    ): Collection
+    {
         return $this->model
             ::query()
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', 'LIKE', request('search') . '%')
-                        ->orWhere('name', 'LIKE', '%' . request('search') . '%');
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere('name', 'LIKE', '%' . '%' . request('search') . '%');
                 })
             )
             ->whereHas('courses')

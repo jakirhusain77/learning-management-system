@@ -12,251 +12,25 @@ class RolesAndPermissionsSeeder extends Seeder
     public function run()
     {
         // create permissions
-        $permission = Permission::create([
-            // users
-            'name' => 'users',
-            'display_name' => 'User',
-            'guard_name' => 'sanctum'
+        $dashboard = Permission::create([
+            // dashboard
+            'name' => 'dashboard',
+            'display_name' => 'Dashboard',
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'dashboard',
         ]);
         Permission::create([
-            'name' => 'users.index',
-            'display_name' => 'User List',
+            'name' => 'dashboard.index',
+            'display_name' => 'Dashboard',
             'guard_name' => 'sanctum',
-            'parent_id' => $permission->id
-        ]);
-        Permission::create([
-            'name' => 'users.store',
-            'display_name' => 'Add User',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission->id
-        ]);
-        Permission::create([
-            'name' => 'users.update',
-            'display_name' => 'Edit User',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission->id
-        ]);
-        Permission::create([
-            'name' => 'users.delete',
-            'display_name' => 'Remove User',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission->id
-        ]);
-        $permission1 = Permission::create([
-            // courses
-            'name' => 'courses',
-            'display_name' => 'Course',
-            'guard_name' => 'sanctum'
-        ]);
-        Permission::create([
-            'name' => 'courses.index',
-            'display_name' => 'Course List',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission1->id
-        ]);
-        Permission::create([
-            'name' => 'courses.store',
-            'display_name' => 'Add Course',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission1->id
-        ]);
-        Permission::create([
-            'name' => 'courses.update',
-            'display_name' => 'Edit Course',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission1->id
-        ]);
-        Permission::create([
-            'name' => 'courses.delete',
-            'display_name' => 'Delete Course',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission1->id
-        ]);
-        Permission::create([
-            'name' => 'courses.course-criteria',
-            'display_name' => 'Set Criteria',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission1->id
-        ]);
-        Permission::create([
-            'name' => 'courses.faq.index',
-            'display_name' => 'Faq List',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission1->id
-        ]);
-        Permission::create([
-            'name' => 'courses.faq.store',
-            'display_name' => 'Add Faq',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission1->id
-        ]);
-        Permission::create([
-            'name' => 'courses.faq.update',
-            'display_name' => 'Edit Faq',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission1->id
-        ]);
-        Permission::create([
-            'name' => 'courses.faq.delete',
-            'display_name' => 'Delete Faq',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission1->id
-        ]);
-        $permission2 = Permission::create([
-            // course-category
-            'name' => 'course-category',
-            'display_name' => 'Course Category',
-            'guard_name' => 'sanctum'
-        ]);
-        Permission::create([
-            'name' => 'course-category.index',
-            'display_name' => 'Course Category List',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission2->id
-        ]);
-        Permission::create([
-            'name' => 'course-category.store',
-            'display_name' => 'Add Course Category',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission2->id
-        ]);
-        Permission::create([
-            'name' => 'course-category.update',
-            'display_name' => 'Update Course Category',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission2->id
-        ]);
-        Permission::create([
-            'name' => 'course-category.delete',
-            'display_name' => 'Delete Course Category',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission2->id
-        ]);
-        $permission3 = Permission::create([
-            // batches
-            'name' => 'batches',
-            'display_name' => 'Batch',
-            'guard_name' => 'sanctum'
-        ]);
-        Permission::create([
-            'name' => 'batches.index',
-            'display_name' => 'Batch List',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission3->id
-        ]);
-        Permission::create([
-            'name' => 'batches.store',
-            'display_name' => 'Add Batch',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission3->id
-        ]);
-        Permission::create([
-            'name' => 'batches.update',
-            'display_name' => 'Update Batch',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission3->id
-        ]);
-        Permission::create([
-            'name' => 'batches.delete',
-            'display_name' => 'Delete Batch',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission3->id
-        ]);
-        $permission4 = Permission::create([
-            // packages
-            'name' => 'packages',
-            'display_name' => 'Package',
-            'guard_name' => 'sanctum'
-        ]);
-        Permission::create([
-            'name' => 'packages.index',
-            'display_name' => 'Package List',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission4->id
-        ]);
-        Permission::create([
-            'name' => 'packages.store',
-            'display_name' => 'Add Package',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission4->id
-        ]);
-        Permission::create([
-            'name' => 'packages.update',
-            'display_name' => 'Update Package',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission4->id
-        ]);
-        Permission::create([
-            'name' => 'packages.delete',
-            'display_name' => 'Delete Package',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission4->id
-        ]);
-        $permission5 = Permission::create([
-            // students
-            'name' => 'students',
-            'display_name' => 'Student',
-            'guard_name' => 'sanctum'
-        ]);
-        Permission::create([
-            'name' => 'students.index',
-            'display_name' => 'Student List',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission5->id
-        ]);
-        Permission::create([
-            'name' => 'students.store',
-            'display_name' => 'Add Student',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission5->id
-        ]);
-        Permission::create([
-            'name' => 'students.update',
-            'display_name' => 'Edit Student',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission5->id
-        ]);
-        Permission::create([
-            'name' => 'students.delete',
-            'display_name' => 'Remove Student',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission5->id
-        ]);
-        Permission::create([
-            'name' => 'students.profile',
-            'display_name' => 'Student Profile',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission5->id
-        ]);
-        Permission::create([
-            'name' => 'students.note',
-            'display_name' => 'Add Note',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission5->id
-        ]);
-        Permission::create([
-            'name' => 'students.active',
-            'display_name' => 'Student Activation',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission5->id
-        ]);
-        Permission::create([
-            'name' => 'students.deactive',
-            'display_name' => 'Student Deactivation',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission5->id
-        ]);
-        Permission::create([
-            'name' => 'students.login',
-            'display_name' => 'Login As Student',
-            'guard_name' => 'sanctum',
-            'parent_id' => $permission5->id
+            'parent_id' => $dashboard->id
         ]);
         $enrollments = Permission::create([
             // enrollments
             'name' => 'enrollments',
             'display_name' => 'Enrollment',
-            'guard_name' => 'sanctum'
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'enrollments/enrollment-list',
         ]);
         Permission::create([
             'name' => 'enrollments.index',
@@ -330,65 +104,30 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $enrollments->id
         ]);
-        $classes = Permission::create([
-            // classes
-            'name' => 'classes',
-            'display_name' => 'Class',
-            'guard_name' => 'sanctum'
+        Permission::create([
+            'name' => 'enrollments.enrollments.batch_migration',
+            'display_name' => 'Batch Migration',
+            'guard_name' => 'sanctum',
+            'parent_id' => $enrollments->id
         ]);
         Permission::create([
-            'name' => 'classes.index',
-            'display_name' => 'Class List',
+            'name' => 'enrollments.course_migration',
+            'display_name' => 'Course Migration',
             'guard_name' => 'sanctum',
-            'parent_id' => $classes->id
+            'parent_id' => $enrollments->id
         ]);
         Permission::create([
-            'name' => 'classes.store',
-            'display_name' => 'Add Class',
+            'name' => 'enrollments.bootcamp_migration',
+            'display_name' => 'Bootcamp Migration',
             'guard_name' => 'sanctum',
-            'parent_id' => $classes->id
-        ]);
-        Permission::create([
-            'name' => 'classes.update',
-            'display_name' => 'Update Class',
-            'guard_name' => 'sanctum',
-            'parent_id' => $classes->id
-        ]);
-        Permission::create([
-            'name' => 'classes.delete',
-            'display_name' => 'Delete Class',
-            'guard_name' => 'sanctum',
-            'parent_id' => $classes->id
-        ]);
-        Permission::create([
-            'name' => 'classes.details',
-            'display_name' => 'Class Details',
-            'guard_name' => 'sanctum',
-            'parent_id' => $classes->id
-        ]);
-        Permission::create([
-            'name' => 'classes.details.sync',
-            'display_name' => 'Sync',
-            'guard_name' => 'sanctum',
-            'parent_id' => $classes->id
-        ]);
-        $dashboard = Permission::create([
-            // dashboard
-            'name' => 'dashboard',
-            'display_name' => 'Dashboard',
-            'guard_name' => 'sanctum'
-        ]);
-        Permission::create([
-            'name' => 'dashboard.index',
-            'display_name' => 'Dashboard',
-            'guard_name' => 'sanctum',
-            'parent_id' => $dashboard->id
+            'parent_id' => $enrollments->id
         ]);
         $assignments = Permission::create([
             //assignments
             'name' => 'assignments',
             'display_name' => 'Assignment',
-            'guard_name' => 'sanctum'
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'assignments/student-assignment-list',
         ]);
         Permission::create([
             'name' => 'assignments.index',
@@ -418,7 +157,8 @@ class RolesAndPermissionsSeeder extends Seeder
             // results
             'name' => 'results',
             'display_name' => 'Result',
-            'guard_name' => 'sanctum'
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'results/result-list',
         ]);
         Permission::create([
             'name' => 'results.index',
@@ -468,11 +208,104 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $results->id
         ]);
+        $permission5 = Permission::create([
+            // students
+            'name' => 'students',
+            'display_name' => 'Student',
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'students/student-list',
+        ]);
+        Permission::create([
+            'name' => 'students.index',
+            'display_name' => 'Student List',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission5->id
+        ]);
+        Permission::create([
+            'name' => 'students.store',
+            'display_name' => 'Add Student',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission5->id
+        ]);
+        Permission::create([
+            'name' => 'students.update',
+            'display_name' => 'Edit Student',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission5->id
+        ]);
+        Permission::create([
+            'name' => 'students.delete',
+            'display_name' => 'Remove Student',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission5->id
+        ]);
+        Permission::create([
+            'name' => 'students.profile',
+            'display_name' => 'Student Profile',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission5->id
+        ]);
+        Permission::create([
+            'name' => 'students.note',
+            'display_name' => 'Add Note',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission5->id
+        ]);
+        Permission::create([
+            'name' => 'students.active',
+            'display_name' => 'Student Activation',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission5->id
+        ]);
+        Permission::create([
+            'name' => 'students.deactive',
+            'display_name' => 'Student Deactivation',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission5->id
+        ]);
+        Permission::create([
+            'name' => 'students.login',
+            'display_name' => 'Login As Student',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission5->id
+        ]);
+        $permission = Permission::create([
+            // users
+            'name' => 'users',
+            'display_name' => 'User',
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'users/user-list',
+        ]);
+        Permission::create([
+            'name' => 'users.index',
+            'display_name' => 'User List',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission->id
+        ]);
+        Permission::create([
+            'name' => 'users.store',
+            'display_name' => 'Add User',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission->id
+        ]);
+        Permission::create([
+            'name' => 'users.update',
+            'display_name' => 'Edit User',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission->id
+        ]);
+        Permission::create([
+            'name' => 'users.delete',
+            'display_name' => 'Remove User',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission->id
+        ]);
         $user_role = Permission::create([
             // user_role
             'name' => 'user-role',
             'display_name' => 'User Role',
-            'guard_name' => 'sanctum'
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'users/role-list',
         ]);
         Permission::create([
             'name' => 'user-role.index',
@@ -498,11 +331,104 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $user_role->id
         ]);
+        $permission1 = Permission::create([
+            // courses
+            'name' => 'courses',
+            'display_name' => 'Course',
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'course/course-list',
+        ]);
+        Permission::create([
+            'name' => 'courses.index',
+            'display_name' => 'Course List',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission1->id
+        ]);
+        Permission::create([
+            'name' => 'courses.store',
+            'display_name' => 'Add Course',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission1->id
+        ]);
+        Permission::create([
+            'name' => 'courses.update',
+            'display_name' => 'Edit Course',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission1->id
+        ]);
+        Permission::create([
+            'name' => 'courses.delete',
+            'display_name' => 'Delete Course',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission1->id
+        ]);
+        Permission::create([
+            'name' => 'courses.course-criteria',
+            'display_name' => 'Set Criteria',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission1->id
+        ]);
+        Permission::create([
+            'name' => 'courses.faq.index',
+            'display_name' => 'Faq List',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission1->id
+        ]);
+        Permission::create([
+            'name' => 'courses.faq.store',
+            'display_name' => 'Add Faq',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission1->id
+        ]);
+        Permission::create([
+            'name' => 'courses.faq.update',
+            'display_name' => 'Edit Faq',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission1->id
+        ]);
+        Permission::create([
+            'name' => 'courses.faq.delete',
+            'display_name' => 'Delete Faq',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission1->id
+        ]);
+        $permission2 = Permission::create([
+            // course-category
+            'name' => 'course-category',
+            'display_name' => 'Course Category',
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'course/category-list',
+        ]);
+        Permission::create([
+            'name' => 'course-category.index',
+            'display_name' => 'Course Category List',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission2->id
+        ]);
+        Permission::create([
+            'name' => 'course-category.store',
+            'display_name' => 'Add Course Category',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission2->id
+        ]);
+        Permission::create([
+            'name' => 'course-category.update',
+            'display_name' => 'Update Course Category',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission2->id
+        ]);
+        Permission::create([
+            'name' => 'course-category.delete',
+            'display_name' => 'Delete Course Category',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission2->id
+        ]);
         $bootcamp_writing_course = Permission::create([
             // bootcamp_writing_course
             'name' => 'bootcamp-writing-course',
             'display_name' => 'Bootcamp Writing Course',
-            'guard_name' => 'sanctum'
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'course/bootcamp-list',
         ]);
         Permission::create([
             'name' => 'bootcamp-writing-course.index',
@@ -552,11 +478,74 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $bootcamp_writing_course->id
         ]);
+        $permission3 = Permission::create([
+            // batches
+            'name' => 'batches',
+            'display_name' => 'Batch',
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'batch/batch-list',
+        ]);
+        Permission::create([
+            'name' => 'batches.index',
+            'display_name' => 'Batch List',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission3->id
+        ]);
+        Permission::create([
+            'name' => 'batches.store',
+            'display_name' => 'Add Batch',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission3->id
+        ]);
+        Permission::create([
+            'name' => 'batches.update',
+            'display_name' => 'Update Batch',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission3->id
+        ]);
+        Permission::create([
+            'name' => 'batches.delete',
+            'display_name' => 'Delete Batch',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission3->id
+        ]);
+        $permission4 = Permission::create([
+            // packages
+            'name' => 'packages',
+            'display_name' => 'Package',
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'packages/package-list',
+        ]);
+        Permission::create([
+            'name' => 'packages.index',
+            'display_name' => 'Package List',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission4->id
+        ]);
+        Permission::create([
+            'name' => 'packages.store',
+            'display_name' => 'Add Package',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission4->id
+        ]);
+        Permission::create([
+            'name' => 'packages.update',
+            'display_name' => 'Update Package',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission4->id
+        ]);
+        Permission::create([
+            'name' => 'packages.delete',
+            'display_name' => 'Delete Package',
+            'guard_name' => 'sanctum',
+            'parent_id' => $permission4->id
+        ]);
         $topic = Permission::create([
             // topics
             'name' => 'topic',
             'display_name' => 'Topic',
-            'guard_name' => 'sanctum'
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'topic/topic-list',
         ]);
         Permission::create([
             'name' => 'topic.index',
@@ -574,7 +563,8 @@ class RolesAndPermissionsSeeder extends Seeder
             // assignment_library
             'name' => 'assignment-library',
             'display_name' => 'Assignment Library',
-            'guard_name' => 'sanctum'
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'assignments/assignment-library-list',
         ]);
         Permission::create([
             'name' => 'assignment-library.index',
@@ -610,7 +600,8 @@ class RolesAndPermissionsSeeder extends Seeder
             // assignment_sending_reports
             'name' => 'assignment-sending-reports',
             'display_name' => 'Assignment Sending Reports',
-            'guard_name' => 'sanctum'
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'assignments/assignment-sending-reports',
         ]);
         Permission::create([
             'name' => 'assignment-sending-reports.index',
@@ -634,7 +625,8 @@ class RolesAndPermissionsSeeder extends Seeder
             // enrollment_csv_report
             'name' => 'enrollment-csv-report',
             'display_name' => 'Enrollment CSV Report',
-            'guard_name' => 'sanctum'
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'reports/enrollment-csv-report',
         ]);
         Permission::create([
             'name' => 'enrollment-csv-report.index',
@@ -652,7 +644,8 @@ class RolesAndPermissionsSeeder extends Seeder
             // performances
             'name' => 'performances',
             'display_name' => 'Performance',
-            'guard_name' => 'sanctum'
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'reports/performance-list',
         ]);
         Permission::create([
             'name' => 'performances.index',
@@ -676,7 +669,8 @@ class RolesAndPermissionsSeeder extends Seeder
             // course_completion_master
             'name' => 'course-completion-master',
             'display_name' => 'Course Completation Master',
-            'guard_name' => 'sanctum'
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'reports/course-completation-list',
         ]);
         Permission::create([
             'name' => 'course-completion-master.index',
@@ -712,7 +706,8 @@ class RolesAndPermissionsSeeder extends Seeder
             // nps
             'name' => 'nps',
             'display_name' => 'NPS',
-            'guard_name' => 'sanctum'
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'reports/nps-list',
         ]);
         Permission::create([
             'name' => 'nps.index',
@@ -724,7 +719,8 @@ class RolesAndPermissionsSeeder extends Seeder
             // assignment_csat
             'name' => 'assignment-csat',
             'display_name' => 'Assignment CSAT',
-            'guard_name' => 'sanctum'
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'reports/assignment-csat',
         ]);
         Permission::create([
             'name' => 'assignment-csat.index',
@@ -736,7 +732,8 @@ class RolesAndPermissionsSeeder extends Seeder
             // evaluator_csat
             'name' => 'evaluator-csat',
             'display_name' => 'Evaluator CSAT',
-            'guard_name' => 'sanctum'
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'reports/evaluator-csat',
         ]);
         Permission::create([
             'name' => 'evaluator-csat.index',
@@ -748,7 +745,8 @@ class RolesAndPermissionsSeeder extends Seeder
             // class_csat
             'name' => 'class-csat',
             'display_name' => 'Class CSAT',
-            'guard_name' => 'sanctum'
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'reports/class-csat',
         ]);
         Permission::create([
             'name' => 'class-csat.index',
@@ -760,7 +758,8 @@ class RolesAndPermissionsSeeder extends Seeder
             // evaluators
             'name' => 'evaluators',
             'display_name' => 'Evaluator',
-            'guard_name' => 'sanctum'
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'users/evaluator',
         ]);
         Permission::create([
             'name' => 'evaluators.index',
@@ -772,7 +771,7 @@ class RolesAndPermissionsSeeder extends Seeder
             // forum
             'name' => 'forum',
             'display_name' => 'Forum',
-            'guard_name' => 'sanctum'
+            'guard_name' => 'sanctum',
         ]);
         Permission::create([
             'name' => 'forum.index',
@@ -784,7 +783,8 @@ class RolesAndPermissionsSeeder extends Seeder
             // project_management
             'name' => 'project-managements',
             'display_name' => 'Project Management',
-            'guard_name' => 'sanctum'
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'project/project-management-list',
         ]);
         Permission::create([
             'name' => 'project-managements.index',
@@ -862,7 +862,8 @@ class RolesAndPermissionsSeeder extends Seeder
             // notifications
             'name' => 'notifications',
             'display_name' => 'Notification',
-            'guard_name' => 'sanctum'
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'notification/notification-list',
         ]);
         Permission::create([
             'name' => 'notifications.index',
@@ -906,17 +907,127 @@ class RolesAndPermissionsSeeder extends Seeder
             'guard_name' => 'sanctum',
             'parent_id' => $notifications->id
         ]);
+        $classes = Permission::create([
+            // classes
+            'name' => 'classes',
+            'display_name' => 'Class',
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'class/class-list',
+        ]);
+        Permission::create([
+            'name' => 'classes.index',
+            'display_name' => 'Class List',
+            'guard_name' => 'sanctum',
+            'parent_id' => $classes->id
+        ]);
+        Permission::create([
+            'name' => 'classes.store',
+            'display_name' => 'Add Class',
+            'guard_name' => 'sanctum',
+            'parent_id' => $classes->id
+        ]);
+        Permission::create([
+            'name' => 'classes.update',
+            'display_name' => 'Update Class',
+            'guard_name' => 'sanctum',
+            'parent_id' => $classes->id
+        ]);
+        Permission::create([
+            'name' => 'classes.delete',
+            'display_name' => 'Delete Class',
+            'guard_name' => 'sanctum',
+            'parent_id' => $classes->id
+        ]);
+        Permission::create([
+            'name' => 'classes.details',
+            'display_name' => 'Class Details',
+            'guard_name' => 'sanctum',
+            'parent_id' => $classes->id
+        ]);
+        Permission::create([
+            'name' => 'classes.details.sync',
+            'display_name' => 'Sync',
+            'guard_name' => 'sanctum',
+            'parent_id' => $classes->id
+        ]);
         $admin_notification = Permission::create([
             // admin notification
             'name' => 'admin.notification',
             'display_name' => 'Admin Notification',
-            'guard_name' => 'sanctum'
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'notification/admin-notification',
         ]);
         Permission::create([
             'name' => 'admin.notification.list',
             'display_name' => 'Admin Notification List',
             'guard_name' => 'sanctum',
             'parent_id' => $admin_notification->id
+        ]);
+        $books = Permission::create([
+            'name' => 'book',
+            'display_name' => 'Book Master',
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'book/book-list'
+        ]);
+        Permission::create([
+            'name' => 'book.list',
+            'display_name' => 'Book List',
+            'guard_name' => 'sanctum',
+            'parent_id' => $books->id
+        ]);
+        Permission::create([
+            'name' => 'book.add',
+            'display_name' => 'Add Book',
+            'guard_name' => 'sanctum',
+            'parent_id' => $books->id
+        ]);
+        Permission::create([
+            'name' => 'book.edit',
+            'display_name' => 'Edit Book',
+            'guard_name' => 'sanctum',
+            'parent_id' => $books->id
+        ]);
+        $bootcamps = Permission::create([
+            'name' => 'bootcamp_book',
+            'display_name' => 'Bootcamp Book',
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'bootcamp/bootcamp-list'
+        ]);
+        Permission::create([
+            'name' => 'bootcamp_book.list',
+            'display_name' => 'Bootcamp Book List',
+            'guard_name' => 'sanctum',
+            'parent_id' => $bootcamps->id
+        ]);
+        Permission::create([
+            'name' => 'bootcamp_book.add',
+            'display_name' => 'Add Bootcamp Book',
+            'guard_name' => 'sanctum',
+            'parent_id' => $bootcamps->id
+        ]);
+        Permission::create([
+            'name' => 'bootcamp_book.edit',
+            'display_name' => 'Edit Bootcamp Book',
+            'guard_name' => 'sanctum',
+            'parent_id' => $bootcamps->id
+        ]);
+        $hard_copy_delivery = Permission::create([
+            'name' => 'hard_copy_delivery',
+            'display_name' => 'Hard Copy Delivery',
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'book/hard-copy-delivery'
+        ]);
+        Permission::create([
+            'name' => 'hard_copy_delivery.list',
+            'display_name' => 'Hard Copy Delivery Listing',
+            'guard_name' => 'sanctum',
+            'parent_id' => $hard_copy_delivery->id
+        ]);
+        Permission::create([
+            'name' => 'hard_copy_delivery.export',
+            'display_name' => 'Hard Copy Delivery Export',
+            'guard_name' => 'sanctum',
+            'parent_id' => $hard_copy_delivery->id
         ]);
 
         // create roles and assign created permissions

@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Facades\Validator;
 use Maatwebsite\Excel\Excel;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentQuestionAnswerRepositoryInterface;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentQuestionRepositoryInterface;
@@ -170,6 +171,11 @@ class StudentController extends Controller
                 $id,
                 $request->only(['full_name', 'phone', 'status', 'updated_by'])
             );
+            if ($request->input('status') == Student::PENDING) {
+                $student
+                    ->enrollments()
+                    ->update(['status' => Enrollment::PENDING]);
+            }
             $this->syncTags($request, $student);
             if ($request->has('remove_tags')) {
                 $student->tags()->detach();

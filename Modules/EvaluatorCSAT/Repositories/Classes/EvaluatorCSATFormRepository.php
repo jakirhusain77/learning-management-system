@@ -33,8 +33,9 @@ class EvaluatorCSATFormRepository extends BaseRepository implements
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int $count = 15
-    ): CursorPaginator {
+        int   $count = 15
+    ): CursorPaginator
+    {
         return $this->searchQuery($relations)->cursorPaginate($count, $columns);
     }
 
@@ -46,7 +47,8 @@ class EvaluatorCSATFormRepository extends BaseRepository implements
     public function allWithSearchWithOutPaginationCount(
         array $columns = ['*'],
         array $relations = []
-    ): int {
+    ): int
+    {
         return $this->searchQuery($relations)->count($columns);
     }
 
@@ -57,10 +59,11 @@ class EvaluatorCSATFormRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchCountWithNextPageCursor(
-        int $id,
+        int   $id,
         array $columns = ['*'],
         array $relations = []
-    ): int {
+    ): int
+    {
         return $this->searchQuery($relations)
             ->where('id', '>=', $id)
             ->count($columns);
@@ -73,10 +76,11 @@ class EvaluatorCSATFormRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchCountWithPreviousPageCursor(
-        int $id,
+        int   $id,
         array $columns = ['*'],
         array $relations = []
-    ): int {
+    ): int
+    {
         return $this->searchQuery($relations)
             ->where('id', '<=', $id)
             ->count($columns);
@@ -99,7 +103,8 @@ class EvaluatorCSATFormRepository extends BaseRepository implements
     public function allWithSearchWithOutPagination(
         array $columns = ['*'],
         array $relations = []
-    ): Collection {
+    ): Collection
+    {
         return $this->searchQuery($relations)->get($columns);
     }
 
@@ -115,19 +120,19 @@ class EvaluatorCSATFormRepository extends BaseRepository implements
                             'student',
                             'full_name',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
                             'student',
                             'email',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
                             'evaluator',
                             'full_name',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         );
                 })
             )
@@ -189,7 +194,7 @@ class EvaluatorCSATFormRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('up_rating')) &&
-                    !is_null(request('down_rating')),
+                !is_null(request('down_rating')),
                 fn(Builder $builder) => $builder->whereBetween('rating', [
                     request('down_rating'),
                     request('up_rating')
@@ -231,7 +236,8 @@ class EvaluatorCSATFormRepository extends BaseRepository implements
     public function graphSearch(
         array $columns = ['*'],
         array $relations = []
-    ): mixed {
+    ): mixed
+    {
         return $this->searchQuery($relations)->get($columns);
     }
 

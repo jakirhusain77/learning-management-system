@@ -67,7 +67,7 @@ class CourseCompletionMasterExport implements
             )
             ->when(
                 !is_null(request('max_percent')) &&
-                    !is_null(request('min_percent')),
+                !is_null(request('min_percent')),
                 fn(Builder $builder) => $builder->whereBetween(
                     'current_percent',
                     [request('min_percent'), request('max_percent')]
@@ -75,7 +75,7 @@ class CourseCompletionMasterExport implements
             )
             ->when(
                 !is_null(request('start_date')) &&
-                    !is_null(request('end_date')),
+                !is_null(request('end_date')),
                 fn(Builder $builder) => $builder->whereBetween('created_at', [
                     request('start_date') . ' 00:00:00',
                     request('end_date') . ' 23:59:59'
@@ -95,31 +95,31 @@ class CourseCompletionMasterExport implements
                         ->where(
                             'enrollment_code',
                             'like',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
                             'student',
                             'full_name',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
                             'student',
                             'email',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
                             'student',
                             'phone',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
                             'package',
                             'name',
                             'LIKE',
-                            request('search') . '%'
+                            '%' . request('search') . '%'
                         );
                 })
             )

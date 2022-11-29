@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use League\Csv\Reader;
 use Maatwebsite\Excel\Validators\ValidationException;
 use Modules\Assignment\Entities\Assignment;
 use Modules\AssignmentTag\Entities\Tag;
@@ -78,8 +80,75 @@ trait StudentAssignmentTrait
     public function import(EnrollmentCsvImportRequest $request): JsonResponse
     {
         try {
-            $user = auth()->user();
             $file = $request->file('file');
+
+            $reader = Reader::createFromString($file->getContent());
+
+            $reader->setHeaderOffset(0);
+            Validator::make(
+                ['header' => $reader->getHeader()],
+                [
+                    'header.*' => [
+                        'required',
+                        'in:Enrollment Code,Topic,Plagiarism,Last Date,Word Count,Download,Type,Tags,Exercises'
+                    ]
+                ]
+            )->validate();
+
+            Validator::make(
+                [
+                    'enrollment_code' => collect(
+                        $reader->fetchColumnByName('Enrollment Code')
+                    )->toArray(),
+                    'topic' => collect(
+                        $reader->fetchColumnByName('Topic')
+                    )->toArray(),
+                    'plagiarism' => collect(
+                        $reader->fetchColumnByName('Plagiarism')
+                    )->toArray(),
+                    'word_count' => collect(
+                        $reader->fetchColumnByName('Word Count')
+                    )->toArray(),
+                    'download' => collect(
+                        $reader->fetchColumnByName('Download')
+                    )->toArray(),
+                    'type' => collect(
+                        $reader->fetchColumnByName('Type')
+                    )->toArray(),
+                    'last_date' => collect(
+                        $reader->fetchColumnByName('Last Date')
+                    )->toArray(),
+                    'exercises' => collect(
+                        $reader->fetchColumnByName('Exercises')
+                    )->toArray(),
+                    'tags' => collect(
+                        $reader->fetchColumnByName('Tags')
+                    )->toArray()
+                ],
+                [
+                    'enrollment_code.*' => [
+                        'required',
+                        'string',
+                        'exists:enrollments,enrollment_code'
+                    ],
+                    'topic.*' => ['required', 'string'],
+                    'plagiarism.*' => 'required|in:0,1',
+                    'word_count.*' => 'required|integer',
+                    'download.*' => 'nullable|url',
+                    'type.*' => [
+                        'required',
+                        Rule::in([
+                            Assignment::TYPE_SUBJECTIVE,
+                            Assignment::TYPE_WRITTEN
+                        ])
+                    ],
+                    'last_date.*' => ['required'],
+                    'exercises.*' => ['required', 'numeric', 'min:1', 'max:10'],
+                    'tags.*' => ['required']
+                ]
+            )->validate();
+
+            $user = auth()->user();
             $fileName =
                 $user?->first_name .
                 '_' .
@@ -92,7 +161,7 @@ trait StudentAssignmentTrait
             $file->storeAs('imports/assignments', $fileName, 's3');
 
             StudentAssignmentCsvImport::dispatch(
-                $user?->id,
+                $user,
                 $file->getClientOriginalExtension(),
                 Storage::disk('s3')->url("imports/assignments/{$fileName}"),
                 $file->getContent(),
@@ -118,7 +187,7 @@ trait StudentAssignmentTrait
     {
         $request = request();
         AssignmentCSVDownload::dispatch(
-            $request?->user(),
+            auth()?->user(),
             $request->all()
         )->onQueue('default_long');
         return apiResponse('', 'Assignment Csv file exporting started');
@@ -305,6 +374,14 @@ trait StudentAssignmentTrait
         Mail::to($studentAssignment->enrollment->student->email)->queue(
             new StudentAssignmentCreated($studentAssignment)
         );
+        auth()
+            ->user()
+            ?->notify(
+                new \Modules\StudentAssignment\Notifications\StudentAssignmentCreated(
+                    auth()->user(),
+                    $enrollmentId
+                )
+            );
 
         return $studentAssignment;
     }
@@ -412,7 +489,10 @@ trait StudentAssignmentTrait
                             'plagiarism_result' => $pragPer,
                             'plagiarism_result_file' => $pragReference,
                             'submitted_date' => date('Y-m-d H:i:s', time()),
-                            'evaluation_due_date' => date('Y-m-d H:i:s', strtotime('+7 days')),
+                            'evaluation_due_date' => date(
+                                'Y-m-d H:i:s',
+                                strtotime('+7 days')
+                            ),
                             'submitted_file' => $fileS3Path,
                             'unicheck_details' => $unicheck_details,
                             'unicheck_file_details' => $unicheck_file_details,
@@ -473,7 +553,10 @@ trait StudentAssignmentTrait
                             $studentAssignment->enrollment->student_id,
                         'assignment_id' => $studentAssignment->id,
                         'submitted_date' => date('Y-m-d H:i:s', time()),
-                        'evaluation_due_date' => date('Y-m-d H:i:s', strtotime('+7 days')),
+                        'evaluation_due_date' => date(
+                            'Y-m-d H:i:s',
+                            strtotime('+7 days')
+                        ),
                         'submitted_file' => Storage::disk('s3')->url(
                             "uploads/assignments/submitted/{$fileName}"
                         ),
@@ -509,7 +592,10 @@ trait StudentAssignmentTrait
                                 $resultScoreArray = [
                                     'result_id' => $result->id,
                                     'serial_number' => $i + 1,
-                                    'full_marks' => ($passign_criteria[0]->perSubMarks > 0) ? $passign_criteria[0]->perSubMarks : 10
+                                    'full_marks' =>
+                                        $passign_criteria[0]->perSubMarks > 0
+                                            ? $passign_criteria[0]->perSubMarks
+                                            : 10
                                 ];
                                 $this->resultExerciseRepo->create(
                                     $resultScoreArray
@@ -529,7 +615,10 @@ trait StudentAssignmentTrait
                                 $resultScoreArray = [
                                     'result_id' => $result->id,
                                     'serial_number' => $i + 1,
-                                    'full_marks' => ($passign_criteria[0]->perWriMarkrs > 0) ? $passign_criteria[0]->perWriMarkrs : 10
+                                    'full_marks' =>
+                                        $passign_criteria[0]->perWriMarkrs > 0
+                                            ? $passign_criteria[0]->perWriMarkrs
+                                            : 10
                                 ];
                                 $this->resultExerciseRepo->create(
                                     $resultScoreArray

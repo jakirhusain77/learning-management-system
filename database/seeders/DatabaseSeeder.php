@@ -3,6 +3,8 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
+use Modules\BookMaster\Database\Seeders\BookMasterDatabaseSeeder;
+use Modules\Bootcamp\Database\Seeders\BootcampDatabaseSeeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -11,11 +13,12 @@ class DatabaseSeeder extends Seeder
      *
      * @return void
      */
-    public function run()
+    public function run(): void
     {
         set_time_limit(300);
         $this->call([
             RolesAndPermissionsSeeder::class,
+            BookMasterDatabaseSeeder::class,
             CountrySeeder::class,
             UserSeeder::class,
             StateSeeder::class,
@@ -35,6 +38,7 @@ class DatabaseSeeder extends Seeder
             AssignmentSeeder::class,
             CoursePlanTypeSeeder::class,
             StudentSeeder::class,
+            BootcampDatabaseSeeder::class,
             EnrollmentSeeder::class,
             StudentAssignmentSeeder::class,
             ResultSeeder::class,

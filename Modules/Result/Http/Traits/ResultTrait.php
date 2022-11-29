@@ -6,22 +6,16 @@ use DB;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
-use Maatwebsite\Excel\Excel;
 use Modules\Assignment\Entities\Assignment;
 use Modules\CourseCompletionMaster\Http\Controllers\CourseCompletionMasterController;
 use Modules\Result\Emails\ResultSendMail;
 use Modules\Result\Entities\Result;
-use Modules\Result\Exports\ResultExport;
 use Modules\Result\Http\Resources\EvaluatorDetailsResource;
 use Modules\Result\Http\Resources\ResultCourseEvaluatorMappingResourse;
-use Modules\Result\Jobs\ResultCSVDownload;
 use Modules\Result\Jobs\ResultCSVExport;
-use Modules\Result\Jobs\ResultCSVExportStarted;
 use Modules\Result\Jobs\ResultZipDownloadJob;
 use Modules\Result\Notifications\ResultEvaluated;
-use Modules\Result\Notifications\ResultZipStarted;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 
 trait ResultTrait
@@ -71,10 +65,7 @@ trait ResultTrait
     {
         $request = request();
 
-        ResultCSVExport::dispatch(
-            $request?->user(),
-            $request?->all()
-        );
+        ResultCSVExport::dispatch($request?->user(), $request?->all());
         return apiResponse('', 'Result Csv file exporting started', 'success');
     }
 
@@ -83,9 +74,6 @@ trait ResultTrait
      */
     public function download(): JsonResponse
     {
-        auth()
-            ->user()
-            ?->notify(new ResultZipStarted());
         ResultZipDownloadJob::dispatch(auth()->user(), $this->resultRepo);
         return apiResponse([], 'Zipping started');
     }
@@ -102,10 +90,12 @@ trait ResultTrait
         $this->validateCreateRequest($request->all());
         return DB::transaction(function () use ($request) {
             $request->request->add([
-                'submitted_date' => today()->format('Y-m-d'),
-                'evaluation_due_date' => today()
-                    ->addDays(7)
-                    ->format('Y-m-d')
+                // 'submitted_date' => today()->format('Y-m-d'),
+                'submitted_date' => date('Y-m-d H:i:s', time()),
+                'evaluation_due_date' => date('Y-m-d 23:59:59', strtotime('+7 days'))
+                // 'evaluation_due_date' => today()
+                //     ->addDays(7)
+                //     ->format('Y-m-d')
             ]);
             $result = $this->resultRepo->create(
                 $request->only([
@@ -143,7 +133,10 @@ trait ResultTrait
                     'result_id' => $result->id,
                     'obtain_marks' => null,
                     'serial_number' => $i + 1,
-                    'full_marks' => ($request['total_marks'] > 0) ? $request['total_marks'] : 10
+                    'full_marks' =>
+                        $request['total_marks'] > 0
+                            ? $request['total_marks']
+                            : 10
                 ]);
             }
             if (
@@ -470,10 +463,10 @@ trait ResultTrait
             new ResultSendMail(data: $data)
         );
 
-        $result->student->notify(new ResultEvaluated());
+        $result->student->notify(new ResultEvaluated($result->assignment_id, auth()->user()));
         auth()
             ->user()
-            ?->notify(new ResultEvaluated());
+            ?->notify(new ResultEvaluated($result->assignment_id, auth()->user()));
         $result->update([
             'is_email_sent' => Result::EMAIL_SENT,
             'is_review_done' => Result::REVIEW_DONE,

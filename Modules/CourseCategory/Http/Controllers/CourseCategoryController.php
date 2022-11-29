@@ -301,7 +301,7 @@ class CourseCategoryController extends Controller
             'total_number_of_students' => $courses->sum('enrollments_count'),
             'submitted_assignments_percentage' => calculateThePercentage(
                 $courses->sum('student_assignments_count'),
-                $courses->sum('submitted_student_assignments_count')
+                $courses->sum('submitted_student_assignments')
             ),
             'total_number_of_students_who_submitted_the_assignments' => $courses->sum(
                 'number_of_students_submitted_assignments'
