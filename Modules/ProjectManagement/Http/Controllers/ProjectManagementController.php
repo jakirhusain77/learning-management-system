@@ -30,13 +30,12 @@ class ProjectManagementController extends Controller
     use kanboardTrait, DispatchesJobs, ProjectTrait;
 
     public function __construct(
-        private ProjectRepositoryInterface         $projectRepo,
+        private ProjectRepositoryInterface $projectRepo,
         private ProjectCategoryRepositoryInterface $projectCategoryRepo,
-        private UserRepositoryInterface            $userRepo,
-        private EnrollmentRepositoryInterface      $enrollmentRepo,
-        private ProjectMentorRepositoryInterface   $projectMentorRepo
-    )
-    {
+        private UserRepositoryInterface $userRepo,
+        private EnrollmentRepositoryInterface $enrollmentRepo,
+        private ProjectMentorRepositoryInterface $projectMentorRepo
+    ) {
     }
 
     /**
@@ -46,15 +45,11 @@ class ProjectManagementController extends Controller
     {
         $rows = 15;
         if (request()?->has('rows')) {
-            $rows = (int)request('rows');
+            $rows = (int) request('rows');
         }
 
         return ProjectResource::collection(
-            $this->projectRepo->allWithFilters(
-                ['*'],
-                [],
-                $rows
-            )
+            $this->projectRepo->allWithFilters(['*'], [], $rows)
         )->additional([
             'meta' => [
                 'total' => $this->projectRepo->allWithFiltersTotal(),
@@ -107,8 +102,14 @@ class ProjectManagementController extends Controller
 
             // Creating the Kanboard Project
             $createGroupResponse = $this->createGroup(
-                $request->get('name') . '-User-Group-'.uniqid("kanboardGroup", false),
+                $request->get('name') .
+                    '-User-Group-' .
+                    uniqid('kanboardGroup', false),
                 $request->get('course_id') . '-' . $request->get('batch_id')
+            );
+
+            $this->changeBacklogColumnPositionToFirst(
+                $createProjectResponse->json('result')
             );
 
             // adding the Kanboard Project to Group
@@ -130,29 +131,21 @@ class ProjectManagementController extends Controller
             // Mentors Mapping
             $this->projectMentorsMapping($request, $project);
 
-            // $this->dispatch(
-            //     new ProjectGroupStudentMappingJob(
-            //         $request->get('course_id'),
-            //         $request->get('batch_id'),
-            //         $project->fresh(),
-            //         $createGroupResponse->json('result'),
-            //         $this->enrollmentRepo
-            //     )
-            // );
-
             ProjectGroupStudentMappingJob::dispatch(
                 $request->get('course_id'),
                 $request->get('batch_id'),
                 $project->fresh(),
                 $createGroupResponse->json('result'),
-                $this->enrollmentRepo);
+                $this->enrollmentRepo
+            );
 
             // CREATE NOTIFICATION
-            auth()->user()?->notify(new ProjectCreate(auth()->user(), $project['name']));
+            auth()
+                ->user()
+                ?->notify(new ProjectCreate(auth()->user(), $project['name']));
 
             return $project;
         });
-
 
         return $this->apiResponse(
             [
@@ -167,13 +160,12 @@ class ProjectManagementController extends Controller
      * @param UpdateProjectRequest $request
      * @param Project $project
      * @return JsonResponse
-     * @throws RequestException|Throwable
+     * @throws Throwable
      */
     public function update(
         UpdateProjectRequest $request,
-        Project              $project
-    ): JsonResponse
-    {
+        Project $project
+    ): JsonResponse {
         DB::transaction(function () use ($project, $request) {
             $this->updateProject(
                 $request->get('name'),
@@ -223,5 +215,23 @@ class ProjectManagementController extends Controller
             $project
         );
         SendEmailsToStudentsOnProjectUpdate::dispatch($project);
+    }
+
+    /**
+     * @param mixed $projectId
+     * @return void
+     * @throws RequestException
+     */
+    public function changeBacklogColumnPositionToFirst(mixed $projectId): void
+    {
+        $columns = collect($this->getColumns($projectId)->json('result'));
+
+        $column = $columns
+            ->filter(function ($item) {
+                return $item['title'] === 'Backlog';
+            })
+            ->first();
+
+        $this->changeColumnPosition($projectId, $column['id'], 1);
     }
 }
