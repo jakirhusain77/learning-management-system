@@ -90,10 +90,12 @@ trait ResultTrait
         $this->validateCreateRequest($request->all());
         return DB::transaction(function () use ($request) {
             $request->request->add([
-                'submitted_date' => today()->format('Y-m-d'),
-                'evaluation_due_date' => today()
-                    ->addDays(7)
-                    ->format('Y-m-d')
+                // 'submitted_date' => today()->format('Y-m-d'),
+                'submitted_date' => date('Y-m-d H:i:s', time()),
+                'evaluation_due_date' => date('Y-m-d 23:59:59', strtotime('+7 days'))
+                // 'evaluation_due_date' => today()
+                //     ->addDays(7)
+                //     ->format('Y-m-d')
             ]);
             $result = $this->resultRepo->create(
                 $request->only([
