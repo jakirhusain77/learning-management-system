@@ -145,6 +145,12 @@ class StudentAssignmentRepository extends BaseRepository implements
                             'LIKE',
                             '%' . request('search') . '%'
                         )
+                        ->orWhereRelation(
+                            'assignment.topic',
+                            'title',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
                 )
             )
             ->with($relations)
