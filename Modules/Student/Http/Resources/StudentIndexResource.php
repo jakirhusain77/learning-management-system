@@ -107,8 +107,6 @@ class StudentIndexResource extends JsonResource
                 if (!$tree->flatten()->contains($enrollment->bootcamp_name)) {
                     $tree->push([
                         'name' => $enrollment->bootcamp_name,
-                        'enrollment_code_created_at' =>
-                            $enrollment->enrollment_code_created_at,
                         'batch_assigner' => $enrollment->batchAssigner?->only([
                             'id',
                             'first_name',
@@ -124,7 +122,9 @@ class StudentIndexResource extends JsonResource
                                 'course_name' =>
                                     $enrollment->course->course_name,
                                 'course_batch' =>
-                                    $enrollment?->batch?->batch_date
+                                    $enrollment?->batch?->batch_date,
+                                'enrollment_code_created_at' =>
+                                    $enrollment->enrollment_code_created_at
                             ]
                         ]
                     ]);
@@ -137,7 +137,9 @@ class StudentIndexResource extends JsonResource
                                 'course_name' =>
                                     $enrollment->course->course_name,
                                 'course_batch' =>
-                                    $enrollment?->batch?->batch_date
+                                    $enrollment?->batch?->batch_date,
+                                'enrollment_code_created_at' =>
+                                    $enrollment->enrollment_code_created_at
                             ]);
                             $newParentArray['courses'] = $newArray
                                 ->unique()
