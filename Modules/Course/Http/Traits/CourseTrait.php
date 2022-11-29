@@ -86,7 +86,7 @@ trait CourseTrait
 
         $rows = 15;
         if (request()?->has('rows')) {
-            $rows = (int)request('rows');
+            $rows = (int) request('rows');
         }
 
         return CourseFaqResource::collection(
@@ -112,8 +112,7 @@ trait CourseTrait
     public function calculateRangeForCourseFaqCursor(
         $rows,
         Course $course
-    ): mixed
-    {
+    ): mixed {
         $totalRecordsCount = $course->faqs()->count();
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
@@ -160,8 +159,7 @@ trait CourseTrait
 
     public function transferToOther(
         TransferEnrollmentToNewCourseRequest $request
-    ): JsonResponse
-    {
+    ): JsonResponse {
         // If the course is related to Enrollments then we will transfer it
         if (
             $this->courseRepo
@@ -194,7 +192,7 @@ trait CourseTrait
     {
         $rows = 15;
         if (request()?->has('rows')) {
-            $rows = (int)request('rows');
+            $rows = (int) request('rows');
         }
         return courseIndexForAssignmentLibraryResource::collection(
             $this->courseRepo->coursesWithAssignmentCount($rows)
@@ -214,8 +212,7 @@ trait CourseTrait
      */
     public function calculateRangeForCursorForCourseIndexForAssignmentLibrary(
         $rows
-    ): array
-    {
+    ): array {
         $totalRecordsCount = $this->courseRepo->allWithSearchWithOutPaginationCountForCourseIndexForAssignmentLibrary();
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
@@ -413,8 +410,7 @@ trait CourseTrait
      */
     public function batchesPerformance(
         Course $course
-    ): JsonResponse|AnonymousResourceCollection
-    {
+    ): JsonResponse|AnonymousResourceCollection {
         $batchIds = $course
             ->enrollments()
             ->pluck('batch_id')
@@ -422,7 +418,7 @@ trait CourseTrait
 
         $rows = 15;
         if (request()?->has('rows')) {
-            $rows = (int)request('rows');
+            $rows = (int) request('rows');
         }
 
         $total = $this->batchesPerformanceGetCount($batchIds, $course->id);
@@ -563,8 +559,7 @@ trait CourseTrait
         $rows,
         $batchIds,
         $courseId
-    )
-    {
+    ) {
         $totalRecordsCount = $this->allWithSearchWithOutPaginationCountBatchesPerformance(
             $batchIds,
             $courseId
@@ -608,8 +603,7 @@ trait CourseTrait
     private function allWithSearchWithOutPaginationCountBatchesPerformance(
         $batchIds,
         $courseId
-    )
-    {
+    ) {
         return $this->batchesPerformanceGeneralQuery(
             $batchIds,
             $courseId
@@ -620,8 +614,7 @@ trait CourseTrait
         $id,
         $batchIds,
         $courseId
-    )
-    {
+    ) {
         return $this->batchesPerformanceGeneralQuery($batchIds, $courseId)
             ->where('id', '>=', $id)
             ->count();
@@ -631,8 +624,7 @@ trait CourseTrait
         $id,
         $batchIds,
         $courseId
-    )
-    {
+    ) {
         return $this->batchesPerformanceGeneralQuery($batchIds, $courseId)
             ->where('id', '<=', $id)
             ->count();
@@ -644,8 +636,7 @@ trait CourseTrait
      */
     public function batchesPerformanceTotal(
         Course $course
-    ): JsonResponse|AnonymousResourceCollection
-    {
+    ): JsonResponse|AnonymousResourceCollection {
         $batchIds = $course
             ->enrollments()
             ->pluck('batch_id')
@@ -660,7 +651,7 @@ trait CourseTrait
             'total_number_of_students' => $batches->sum('enrollments_count'),
             'submitted_assignments_percentage' => calculateThePercentage(
                 $batches->sum('student_assignments_count'),
-                $batches->sum('submitted_student_assignments_count')
+                $batches->sum('submitted_student_assignments')
             ),
             'total_number_of_students_who_submitted_the_assignments' => $batches->sum(
                 'number_of_students_submitted_assignments'
