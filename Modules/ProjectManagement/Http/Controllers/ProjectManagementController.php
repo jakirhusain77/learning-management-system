@@ -92,11 +92,12 @@ class ProjectManagementController extends Controller
             // Get all active project categories
             $categories = $this->projectCategoryRepo->allActive(['id', 'name']);
 
-            $projectId = $createProjectResponse->json('result');
-
             // creating the kanboard category
-            $categories->map(function ($category) use ($projectId) {
-                $this->createCategory($category['name'], $projectId);
+            $categories->map(function ($category) use ($createProjectResponse) {
+                $this->createCategory(
+                    $category['name'],
+                    $createProjectResponse->json('result')
+                );
             });
 
             // Creating the Kanboard Project
@@ -107,11 +108,13 @@ class ProjectManagementController extends Controller
                 $request->get('course_id') . '-' . $request->get('batch_id')
             );
 
-            $this->changeBacklogColumnPositionToFirst($projectId);
+            $this->changeBacklogColumnPositionToFirst(
+                $createProjectResponse->json('result')
+            );
 
             // adding the Kanboard Project to Group
             $addProjectGroupResponse = $this->addProjectGroup(
-                $projectId,
+                $createProjectResponse->json('result'),
                 $createGroupResponse->json('result')
             );
 
@@ -120,7 +123,7 @@ class ProjectManagementController extends Controller
                 'name' => $request->get('name'),
                 'course_id' => $request->get('course_id'),
                 'batch_id' => $request->get('batch_id'),
-                'kan_project_id' => $projectId,
+                'kan_project_id' => $createProjectResponse->json('result'),
                 'kan_group_id' => $createGroupResponse->json('result'),
                 'created_by' => auth()->user()->id
             ]);
