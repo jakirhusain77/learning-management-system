@@ -219,9 +219,7 @@ class ResultRepository extends BaseRepository implements
                 if (!is_null(request('submitted_date_to'))) {
                     $submittedDateTo = Carbon::make(
                         request('submitted_date_to')
-                    )
-                        ?->addDay()
-                        ->format('Y-m-d');
+                    )?->format('Y-m-d');
                     return $builder->whereBetween('submitted_date', [
                         $submittedDateFrom,
                         $submittedDateTo
@@ -230,7 +228,7 @@ class ResultRepository extends BaseRepository implements
 
                 return $builder->where(
                     'submitted_date',
-                    '>',
+                    '>=',
                     $submittedDateFrom
                 );
             })
@@ -239,10 +237,8 @@ class ResultRepository extends BaseRepository implements
                     !request('submitted_date_from'),
                 fn(Builder $builder) => $builder->where(
                     'submitted_date',
-                    '<',
-                    Carbon::make(request('submitted_date_to'))
-                        ?->addDay()
-                        ->format('Y-m-d')
+                    '<=',
+                    Carbon::make(request('submitted_date_to'))?->format('Y-m-d')
                 )
             )
             ->when(!is_null(request('evaluation_date_from')), function (
