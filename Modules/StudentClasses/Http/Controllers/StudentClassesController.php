@@ -27,7 +27,7 @@ class StudentClassesController extends Controller
 
         $student = auth('student')->user();
 
-        $studentBatches = $student->enrollments()->select(['student_id', 'batch_id'])->whereNotNull('batch_id');
+        $studentBatches = $student->enrollments()->select(['student_id', 'batch_id', 'course_id'])->whereNotNull('batch_id');
         $studentPackages = $student->enrollments()->select(['student_id', 'package_id'])->whereNotNull('package_id');
 
         $date = Carbon::make($request->input('date'));
@@ -42,10 +42,10 @@ class StudentClassesController extends Controller
                 '=',
                 $student->id
             )
-            ->whereHas('classes', function (Builder $builder) use ($studentPackages, $studentBatches, $student) {
+            ->whereHas('classes', function (Builder $builder) use ($studentPackages, $studentBatches) {
                 $builder->where('status', Classes::ONN)
-                    ->whereHas('classCourse', function (Builder $builder) use ($studentBatches, $student) {
-                        $builder->whereIn('course_id', $student->enrollments()->whereNotNull('batch_id')->pluck('course_id')->unique()->values()->toArray())->whereHas('classCourseBatch', function (Builder $builder) use ($studentBatches) {
+                    ->whereHas('classCourse', function (Builder $builder) use ($studentBatches) {
+                        $builder->whereIn('course_id', $studentBatches->pluck('course_id')->unique()->values()->toArray())->whereHas('classCourseBatch', function (Builder $builder) use ($studentBatches) {
                             $builder->whereIn('batch_id', $studentBatches->pluck('batch_id')->unique()->values()->toArray());
                         });
                     })
@@ -157,6 +157,11 @@ class StudentClassesController extends Controller
                                 ->where('student_id', auth('student')->user()->id)
                                 ->first()->is_attended,
                             'course_batch' => $filteredItem->classes->classCourse
+                                ->filter(function ($course) use ($studentBatches) {
+                                    return $studentBatches->get()->contains(function ($key) use ($course) {
+                                        return $key->course_id === $course->course_id;
+                                    });
+                                })
                                 ->map(function ($course) use ($studentBatches) {
                                     return [
                                         'courseId' => $course->course->id,
