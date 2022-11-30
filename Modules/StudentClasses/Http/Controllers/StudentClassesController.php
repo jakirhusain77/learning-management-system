@@ -45,7 +45,7 @@ class StudentClassesController extends Controller
             ->whereHas('classes', function (Builder $builder) use ($studentPackages, $studentBatches, $student) {
                 $builder->where('status', Classes::ONN)
                     ->whereHas('classCourse', function (Builder $builder) use ($studentBatches, $student) {
-                        $builder->whereIn('course_id', $student->enrollments()->pluck('course_id')->unique()->values()->toArray())->whereHas('classCourseBatch', function (Builder $builder) use ($studentBatches) {
+                        $builder->whereIn('course_id', $student->enrollments()->whereNotNull('batch_id')->pluck('course_id')->unique()->values()->toArray())->whereHas('classCourseBatch', function (Builder $builder) use ($studentBatches) {
                             $builder->whereIn('batch_id', $studentBatches->pluck('batch_id')->unique()->values()->toArray());
                         });
                     })
@@ -319,7 +319,7 @@ class StudentClassesController extends Controller
                     ->whereHas('classes', function (Builder $builder) use ($studentPackages, $studentBatches, $student) {
                         $builder->where('status', Classes::ONN)
                             ->whereHas('classCourse', function (Builder $builder) use ($studentBatches, $student) {
-                                $builder->whereIn('course_id', $student->enrollments()->pluck('course_id')->unique()->values()->toArray())->whereHas('classCourseBatch', function (Builder $builder) use ($studentBatches) {
+                                $builder->whereIn('course_id', $student->enrollments()->whereNotNull('batch_id')->pluck('course_id')->unique()->values()->toArray())->whereHas('classCourseBatch', function (Builder $builder) use ($studentBatches) {
                                     $builder->whereIn('batch_id', $studentBatches->pluck('batch_id')->unique()->values()->toArray());
                                 });
                             })
