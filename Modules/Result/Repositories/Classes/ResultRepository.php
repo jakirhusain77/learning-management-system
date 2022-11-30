@@ -59,6 +59,11 @@ class ResultRepository extends BaseRepository implements
     {
         return $this->searchQuery($relations)
             ->where('status', Result::ACTIVE)
+            ->where(
+                'evaluation_due_date',
+                '>',
+                now()->format('Y-m-d')
+            )
             ->count();
     }
 
@@ -71,7 +76,12 @@ class ResultRepository extends BaseRepository implements
         return $this->searchQuery($relations)
             ->where('status', Result::ACTIVE)
             ->where('status', '!=', Result::EVALUATED)
-            ->whereRaw('ADDDATE(submitted_date, INTERVAL 7 DAY) < CURDATE()')
+            ->whereDate(
+                'evaluation_due_date',
+                '<',
+                now()->format('Y-m-d')
+            )
+            // ->whereRaw('ADDDATE(submitted_date, INTERVAL 7 DAY) < CURDATE()')
             ->count();
     }
 
