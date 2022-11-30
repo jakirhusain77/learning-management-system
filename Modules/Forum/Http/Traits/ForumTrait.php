@@ -451,27 +451,36 @@ trait ForumTrait
      */
     public function draft_remove($draftId): mixed
     {
+        $student = auth('student')->user();
+
         try {
             $response = $this->deleteDrafts(
                 $draftId,
-                auth()->user()->forum_access_token
+                $student?->forum_access_token
             );
         } catch (RequestException $e) {
-            return $e->getMessage();
+            return response()->json(
+                [
+                    'status' => 'error',
+                    'message' =>
+                        'Removing Draft unsuccessful! Please try again'
+                ],
+                422
+            );
         }
 
-        if ($response) {
-            return [
+        if (is_null($response)) {
+            return response()->json([
                 'status' => 'success',
                 'message' => 'Draft Removed'
-            ];
+            ]);
         } else {
-            return response(
+            return response()->json(
                 [
                     'status' => 'error',
                     'message' => 'Removing draft unsuccessful! Please try again'
                 ],
-                200
+                422
             );
         }
     }
