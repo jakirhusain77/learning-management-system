@@ -8,7 +8,6 @@ use Illuminate\Support\Facades\DB;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATFormReason;
 use Modules\Result\Entities\Result;
-use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentFrontendEnrollment\Http\Requests\SubmitStudentEvaluatorCSATRequest;
 use Throwable;
 

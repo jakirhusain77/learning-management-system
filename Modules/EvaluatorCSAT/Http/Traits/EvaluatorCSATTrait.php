@@ -3,16 +3,12 @@
 namespace Modules\EvaluatorCSAT\Http\Traits;
 
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Storage;
-use Modules\EvaluatorCSAT\Exports\EvaluatorCSATExport;
 use Maatwebsite\Excel\Excel;
-use Maatwebsite\Excel\Validators\ValidationException;
-use Modules\AssignmentCSAT\Http\Requests\StoreAssignmentCSATRequest;
+use Modules\EvaluatorCSAT\Exports\EvaluatorCSATExport;
 use Modules\EvaluatorCSAT\Http\Requests\CheckCSATEligibilityRequest;
 use Modules\EvaluatorCSAT\Http\Resources\EvaluatorCSATFormReasonResource;
 use Modules\EvaluatorCSAT\Jobs\EvaluatorCSATCSVDownload;
-use Modules\EvaluatorCSAT\Jobs\EvaluatorCSATCSVExportStartedJob;
 use Modules\EvaluatorCSAT\Repositories\Interfaces\EvaluatorCSATFormReasonMapingRepositoryInterface;
 use Modules\EvaluatorCSAT\Repositories\Interfaces\EvaluatorCSATFormReasonRepositoryInterface;
 use Modules\EvaluatorCSAT\Repositories\Interfaces\EvaluatorCSATFormRepositoryInterface;
@@ -25,12 +21,11 @@ trait EvaluatorCSATTrait
     private EvaluatorCSATFormReasonMapingRepositoryInterface $EvaluatorCSATFormReasonMapingRepository;
 
     public function __construct(
-        EvaluatorCSATFormRepositoryInterface             $EvaluatorCSATFormRepository,
-        EvaluatorCSATFormReasonRepositoryInterface       $EvaluatorCSATFormReasonRepository,
+        EvaluatorCSATFormRepositoryInterface $EvaluatorCSATFormRepository,
+        EvaluatorCSATFormReasonRepositoryInterface $EvaluatorCSATFormReasonRepository,
         EvaluatorCSATFormReasonMapingRepositoryInterface $EvaluatorCSATFormReasonMapingRepository,
-        Excel                                            $excel
-    )
-    {
+        Excel $excel
+    ) {
         $this->EvaluatorCSATFormRepository = $EvaluatorCSATFormRepository;
         $this->EvaluatorCSATFormReasonRepository = $EvaluatorCSATFormReasonRepository;
         $this->EvaluatorCSATFormReasonMapingRepository = $EvaluatorCSATFormReasonMapingRepository;
@@ -78,43 +73,50 @@ trait EvaluatorCSATTrait
         ];
     }
 
-      /**
+    /**
      * Display a listing of the resource.
      * @param $rating
      * @return mixed
      */
     public function getCSATQuestionsAccordingToRating($rating): mixed
     {
-        if($rating >= 4){
-            $question = EvaluatorCSATFormReasonResource::make($this->EvaluatorCSATFormReasonRepository->findById(17));
-        }
-        
-        if($rating == 3){
-            $question = EvaluatorCSATFormReasonResource::make($this->EvaluatorCSATFormReasonRepository->findById(12));
+        if ($rating >= 4) {
+            $question = EvaluatorCSATFormReasonResource::make(
+                $this->EvaluatorCSATFormReasonRepository->findById(17)
+            );
         }
 
-        if($rating < 3){
-            $question = EvaluatorCSATFormReasonResource::make($this->EvaluatorCSATFormReasonRepository->findById(1));
+        if ($rating == 3) {
+            $question = EvaluatorCSATFormReasonResource::make(
+                $this->EvaluatorCSATFormReasonRepository->findById(12)
+            );
         }
-        
+
+        if ($rating < 3) {
+            $question = EvaluatorCSATFormReasonResource::make(
+                $this->EvaluatorCSATFormReasonRepository->findById(1)
+            );
+        }
+
         return $question;
     }
 
-
-    public function export()
+    /**
+     * @return JsonResponse
+     */
+    public function export(): JsonResponse
     {
-        $filename = 'evaluator-csat-' . time() . request()?->user()->id . '.csv';
+        $filename =
+            'evaluator-csat-' . time() . request()?->user()->id . '.csv';
 
         $data['user_name'] = auth()->user()->full_name;
         $data['csv_from_listing'] = 'Evaluator CSAT';
         $data['subject1'] = 'Evaluator CSAT CSV Export Started';
         $data['subject2'] = 'Evaluator CSAT CSV Export file Download';
         $data['file_name'] = $filename;
-        $data['path'] = Storage::disk('s3')->url("exports/tmp/evaluator-csat/{$filename}");
-
-
-        EvaluatorCSATCSVExportStartedJob::dispatch($data,auth()->user());
-
+        $data['path'] = Storage::disk('s3')->url(
+            "exports/tmp/evaluator-csat/{$filename}"
+        );
 
         $this->excel
             ->queue(
@@ -122,21 +124,21 @@ trait EvaluatorCSATTrait
                 "exports/tmp/evaluator-csat/{$filename}",
                 's3'
             )
-            ->chain([
-                new EvaluatorCSATCSVDownload(
-                    request()?->user(),
-                    $data
-                )
-            ]);
-        return apiResponse('', 'Evaluator CSAT Csv file exporting started','success');
+            ->chain([new EvaluatorCSATCSVDownload(request()?->user(), $data)]);
+        return apiResponse(
+            '',
+            'Evaluator CSAT Csv file exporting started',
+            'success'
+        );
     }
 
     /**
      * @param CheckCSATEligibilityRequest $request
      * @return JsonResponse
      */
-    public function checkAvailable(CheckCSATEligibilityRequest $request): JsonResponse
-    {
+    public function checkAvailable(
+        CheckCSATEligibilityRequest $request
+    ): JsonResponse {
         $countEnroll = $this->EvaluatorCSATFormRepository->checkIfDuplicate(
             $request->student_id,
             $request->result_id
@@ -145,10 +147,13 @@ trait EvaluatorCSATTrait
         if ($countEnroll) {
             return $this->apiResponse([], 'Already Submitted', statusCode: 200);
         } else {
-            return $this->apiResponse([], 'Elligable for Submission', statusCode: 201);
+            return $this->apiResponse(
+                [],
+                'Elligable for Submission',
+                statusCode: 201
+            );
         }
     }
-
 
     /**
      * Display a listing of the resource.
@@ -186,7 +191,12 @@ trait EvaluatorCSATTrait
      */
     public function graph_index(): JsonResponse
     {
-        $allData[] = ['number','Count','{role: "annotation"}','{role: "style"}'];
+        $allData[] = [
+            'number',
+            'Count',
+            '{role: "annotation"}',
+            '{role: "style"}'
+        ];
         $val = 0;
         $total = 0;
 
@@ -215,44 +225,55 @@ trait EvaluatorCSATTrait
                     }
                 }
             }
-            if($i==1){
-                $color = "color:#ef7a88";
+            if ($i == 1) {
+                $color = 'color:#ef7a88';
             }
-            if($i==2){
-                $color = "color:#ef7a88";
+            if ($i == 2) {
+                $color = 'color:#ef7a88';
             }
-            if($i==3){
-                $color = "color:#efd47b";
+            if ($i == 3) {
+                $color = 'color:#efd47b';
             }
-            if($i==4){
-                $color = "color:#78e3a4";
+            if ($i == 4) {
+                $color = 'color:#78e3a4';
             }
-            if($i==5){
-                $color = "color:#78e3a4";
+            if ($i == 5) {
+                $color = 'color:#78e3a4';
             }
 
-            array_push($allData, [$i, $val,"$val", $color]); // main array generating from here
+            array_push($allData, [$i, $val, "$val", $color]); // main array generating from here
             $val = 0;
         }
 
         // Calculation
         $totalSubmitted = count($data); // total no. of responses
-        $csat = $totalSubmitted ? number_format(($promoter / $totalSubmitted) * 100, 2) : 0;
-        $countPro = $totalSubmitted ? number_format(($promoter / $totalSubmitted) * 100) : 0; // promoter percentage
-        $countDetractor = $totalSubmitted ? ($detractor / $totalSubmitted) * 100 : 0; // detractor percentage
-        $countPassive = $totalSubmitted ? ($passive / $totalSubmitted) * 100 : 0; // passive percentage
-        $avgRating = ($totalSubmitted) ? number_format(($total / $totalSubmitted), 2) : 0;
-
+        $csat = $totalSubmitted
+            ? number_format(($promoter / $totalSubmitted) * 100, 2)
+            : 0;
+        $countPro = $totalSubmitted
+            ? number_format(($promoter / $totalSubmitted) * 100)
+            : 0; // promoter percentage
+        $countDetractor = $totalSubmitted
+            ? ($detractor / $totalSubmitted) * 100
+            : 0; // detractor percentage
+        $countPassive = $totalSubmitted
+            ? ($passive / $totalSubmitted) * 100
+            : 0; // passive percentage
+        $avgRating = $totalSubmitted
+            ? number_format($total / $totalSubmitted, 2)
+            : 0;
 
         return $this->apiResponse([
             'totalEligible' => $totalSubmitted ? $totalSubmitted : 0,
             'totalSubmitted' => $totalSubmitted,
-            'countPro' => $promoter . "(" . number_format($countPro,2) . "%)",
-            'countPassive' => $passive . "(" . number_format($countPassive,2) . "%)",
-            'countDetractor' => $detractor . "(" . number_format($countDetractor,2) . "%)",
-            'csat' => number_format($csat,2),
+            'countPro' => $promoter . '(' . number_format($countPro, 2) . '%)',
+            'countPassive' =>
+                $passive . '(' . number_format($countPassive, 2) . '%)',
+            'countDetractor' =>
+                $detractor . '(' . number_format($countDetractor, 2) . '%)',
+            'csat' => number_format($csat, 2),
             'allData' => $allData,
-            'avgRating' => number_format($avgRating,2),
+            'avgRating' => number_format($avgRating, 2),
             'responseCode' => 1
         ]);
     }

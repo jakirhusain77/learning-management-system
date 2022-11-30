@@ -263,8 +263,6 @@ trait AssignmentCSATTrait
             "exports/tmp/assignments/{$filename}"
         );
 
-        AssignmentCSATCSVExportStartedJob::dispatch($data, auth()->user());
-
         $this->excel
             ->queue(
                 new AssignmentCSATExport(),
