@@ -60,7 +60,8 @@ class ResultResource extends JsonResource
                 $this->is_email_sent === Result::EMAIL_SENT ? 'Yes' : 'No',
             'status' => $this->checkTheStatus(
                 $this->status,
-                $this->submitted_date
+                $this->submitted_date,
+                $this->evaluation_due_date
             ),
             'marks_deduction' => $this->calculateMarksDeduction(
                 $this->student_assignment->submission_last_date,
@@ -210,11 +211,12 @@ class ResultResource extends JsonResource
         return null;
     }
 
-    private function checkTheStatus(mixed $status, $submitted_date)
+    private function checkTheStatus(mixed $status, $submitted_date, $evaluation_due_date)
     {
         if (
             ($status === Result::ACTIVE || $status === Result::RESUBMIT) &&
-            now()->gt(Carbon::make($submitted_date)?->addDays(7))
+            // now()->gt(Carbon::make($submitted_date)?->addDays(7))
+            now() > $evaluation_due_date
         ) {
             return 'Backlog';
         }
