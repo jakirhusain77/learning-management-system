@@ -117,9 +117,11 @@ class StudentAssignmentRepository extends BaseRepository implements
                     ->where('status', '!=', 5)
                     ->where('status', '!=', 3)
                     ->where(function ($query) {
-                        return $query
-                            ->where('submit_counter', '!=', 0)
-                            ->where('submission_last_date', '>', date('Y-m-d'));
+                        return $query->where(
+                            'submission_last_date',
+                            '>',
+                            date('Y-m-d')
+                        );
                     })
             )
             ->when(
@@ -280,12 +282,15 @@ class StudentAssignmentRepository extends BaseRepository implements
      * @param array $relations
      * @return mixed
      */
-    public function allWithSearchOnlySubmittedCount(array $relations = []): mixed
-    {
+    public function allWithSearchOnlySubmittedCount(
+        array $relations = []
+    ): mixed {
         return $this->searchQuery($relations)
             ->where(
-                fn($builder) => $builder
-                    ->where('status', StudentAssignment::STATUS_SUBMITTED)
+                fn($builder) => $builder->where(
+                    'status',
+                    StudentAssignment::STATUS_SUBMITTED
+                )
             )
             ->count();
     }
