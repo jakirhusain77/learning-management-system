@@ -13,22 +13,23 @@ use Modules\ClassCSAT\Exports\ClassCSATExport;
 use Modules\ClassCSAT\Http\Resources\ClassCSATFormReasonResource;
 use Modules\ClassCSAT\Http\Resources\ClassListResource;
 use Modules\ClassCSAT\Jobs\ClassCSATCSVDownload;
-use Modules\ClassCSAT\Jobs\ClassCSATCSVExportStartedJob;
 use Modules\ClassCSAT\Repositories\Interfaces\ClassCSATFormReasonRepositoryInterface;
 use Modules\ClassCSAT\Repositories\Interfaces\ClassCSATFormRepositoryInterface;
 use Modules\Course\Entities\Course;
 use Modules\CourseBatch\Entities\CourseBatch;
 
-trait ClassCSATTrait{
+trait ClassCSATTrait
+{
     private ClassCSATFormRepositoryInterface $ClassCSATFormRepository;
     private ClassCSATFormReasonRepositoryInterface $ClassCSATFormReasonRepository;
     private Excel $excel;
 
     public function __construct(
-        ClassCSATFormRepositoryInterface $ClassCSATFormRepository,
+        ClassCSATFormRepositoryInterface       $ClassCSATFormRepository,
         ClassCSATFormReasonRepositoryInterface $ClassCSATFormReasonRepository,
-        Excel $excel
-    ) {
+        Excel                                  $excel
+    )
+    {
         $this->ClassCSATFormRepository = $ClassCSATFormRepository;
         $this->ClassCSATFormReasonRepository = $ClassCSATFormReasonRepository;
         $this->excel = $excel;
@@ -82,37 +83,37 @@ trait ClassCSATTrait{
      */
     public function getCSATQuestionsAccordingToRating($rating): mixed
     {
-        if($rating >= 4){
+        if ($rating >= 4) {
             $question = ClassCSATFormReasonResource::make($this->ClassCSATFormReasonRepository->findById(26));
         }
-        
-        if($rating == 3){
+
+        if ($rating == 3) {
             $question = ClassCSATFormReasonResource::make($this->ClassCSATFormReasonRepository->findById(12));
         }
 
-        if($rating < 3){
+        if ($rating < 3) {
             $question = ClassCSATFormReasonResource::make($this->ClassCSATFormReasonRepository->findById(1));
         }
-        
+
         return $question;
     }
 
-     /**
+    /**
      * Display a listing of the resource.
      * @param $rating
      * @return mixed
      */
     public function getCourseBatch($course)
     {
-        $courses = $course->map(function($cou){
+        $courses = $course->map(function ($cou) {
             $course = Course::where('id', $cou->course_id)->select('course_name')->first();
 
             $batch = ClassCourseBatch::where('class_course_mapping_id', $cou->id)->get();
-            $batches = $batch->map(function($bat){
+            $batches = $batch->map(function ($bat) {
                 return CourseBatch::where('id', $bat->batch_id)->select('batch_date')->first();
             });
 
-            $batch_date = $batches->map(function($bd){
+            $batch_date = $batches->map(function ($bd) {
                 return $bd->batch_date;
             });
 
@@ -125,13 +126,12 @@ trait ClassCSATTrait{
     }
 
 
-
     /**
      * @return JsonResponse
      */
     public function graph_index(): JsonResponse
     {
-        $allData[] = ['number','Count','{role: "annotation"}','{role: "style"}'];
+        $allData[] = ['number', 'Count', '{role: "annotation"}', '{role: "style"}'];
         $val = 0;
         $total = 0;
 
@@ -160,72 +160,75 @@ trait ClassCSATTrait{
                     }
                 }
             }
-            if($i==1){
+            if ($i == 1) {
                 $color = "color:#ef7a88";
             }
-            if($i==2){
+            if ($i == 2) {
                 $color = "color:#ef7a88";
             }
-            if($i==3){
+            if ($i == 3) {
                 $color = "color:#efd47b";
             }
-            if($i==4){
+            if ($i == 4) {
                 $color = "color:#78e3a4";
             }
-            if($i==5){
+            if ($i == 5) {
                 $color = "color:#78e3a4";
             }
-            
-            array_push($allData, [$i, $val, $val,$color]); // main array generating from here
+
+            array_push($allData, [$i, $val, $val, $color]); // main array generating from here
             $val = 0;
         }
 
         // Calculation
         $totalSubmitted = count($data); // total no. of responses
         $csat = $totalSubmitted ? number_format(($promoter / $totalSubmitted) * 100, 2) : 0;
-        $countPro = $totalSubmitted ? number_format(($promoter / $totalSubmitted) * 100): 0; // promoter percentage
+        $countPro = $totalSubmitted ? number_format(($promoter / $totalSubmitted) * 100) : 0; // promoter percentage
         $countDetractor = $totalSubmitted ? ($detractor / $totalSubmitted) * 100 : 0; // detractor percentage
         $countPassive = $totalSubmitted ? ($passive / $totalSubmitted) * 100 : 0; // passive percentage
-        $avgRating =  ($totalSubmitted) ? number_format(($total / $totalSubmitted),2) : 0;
+        $avgRating = ($totalSubmitted) ? number_format(($total / $totalSubmitted), 2) : 0;
 
 
         return $this->apiResponse([
             'totalEligible' => $totalSubmitted ? $totalSubmitted : 0,
             'totalSubmitted' => $totalSubmitted,
-            'countPro' => $promoter."(".number_format($countPro,2)."%)",
-            'countPassive' => $passive."(".number_format($countPassive,2)."%)",
-            'countDetractor' => $detractor."(".number_format($countDetractor,2)."%)",
-            'csat' => number_format($csat,2),
+            'countPro' => $promoter . "(" . number_format($countPro, 2) . "%)",
+            'countPassive' => $passive . "(" . number_format($countPassive, 2) . "%)",
+            'countDetractor' => $detractor . "(" . number_format($countDetractor, 2) . "%)",
+            'csat' => number_format($csat, 2),
             'allData' => $allData,
-            'avgRating' => number_format($avgRating,2),
+            'avgRating' => number_format($avgRating, 2),
             'responseCode' => 1
         ]);
     }
 
-   /**
+    /**
      * @param Request $request
      * @return JsonResponse
      */
-    public function checkAvailable(Request $request):JsonResponse
+    public function checkAvailable(Request $request): JsonResponse
     {
         Validator::make($request->all(), [
-            'class_date_relation_id' => ['required',"exists:class_occurrance_date,id"],
-            'student_id' => ['required',"exists:students,id"]
+            'class_date_relation_id' => ['required', "exists:class_occurrance_date,id"],
+            'student_id' => ['required', "exists:students,id"]
         ])->validate();
-        
+
         $countEnroll = $this->ClassCSATFormRepository->checkIfDuplicate(
             $request->student_id,
             $request->class_date_relation_id,
         );
-        
-        if($countEnroll){
-            return $this->apiResponse([],'Already Submitted',statusCode: 200);
+
+        if ($countEnroll) {
+            return $this->apiResponse([], 'Already Submitted', statusCode: 200);
         } else {
-            return $this->apiResponse([],'Elligable for Submission',statusCode:201);
+            return $this->apiResponse([], 'Elligable for Submission', statusCode: 201);
         }
     }
 
-    public function export()
+    /**
+     * @return JsonResponse
+     */
+    public function export(): JsonResponse
     {
         $filename = 'class-csat-' . time() . request()?->user()->id . '.csv';
 
@@ -235,9 +238,6 @@ trait ClassCSATTrait{
         $data['subject2'] = 'Class CSAT CSV Export file Download';
         $data['file_name'] = $filename;
         $data['path'] = Storage::disk('s3')->url("exports/tmp/class-csat/{$filename}");
-
-
-        ClassCSATCSVExportStartedJob::dispatch($data,auth()->user());
 
 
         $this->excel
@@ -252,7 +252,7 @@ trait ClassCSATTrait{
                     $data
                 )
             ]);
-        return apiResponse('', 'Class CSAT Csv file exporting started','success');  
+        return apiResponse('', 'Class CSAT Csv file exporting started', 'success');
     }
 
     /**

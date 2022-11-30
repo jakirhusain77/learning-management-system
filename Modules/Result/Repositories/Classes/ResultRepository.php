@@ -37,9 +37,8 @@ class ResultRepository extends BaseRepository implements
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int   $count = 15
-    ): CursorPaginator
-    {
+        int $count = 15
+    ): CursorPaginator {
         return $this->searchQuery($relations)->cursorPaginate($count, $columns);
     }
 
@@ -111,13 +110,14 @@ class ResultRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('evaluation_status')) &&
-                $this->checkEvaluationStatus(request('evaluation_status')),
+                    $this->checkEvaluationStatus(request('evaluation_status')),
                 function (Builder $builder) {
                     if (request('evaluation_status') === 'Evaluation OverDue') {
                         $builder
                             // ->where('status', '=', Result::ACTIVE)
-                            ->where(function($query){
-                                $query->where('status', '=', Result::ACTIVE)
+                            ->where(function ($query) {
+                                $query
+                                    ->where('status', '=', Result::ACTIVE)
                                     ->orWhere('status', '=', Result::RESUBMIT);
                             })
                             ->whereDate(
@@ -130,8 +130,9 @@ class ResultRepository extends BaseRepository implements
                     ) {
                         $builder
                             // ->where('status', '=', Result::ACTIVE)
-                            ->where(function($query){
-                                $query->where('status', '=', Result::ACTIVE)
+                            ->where(function ($query) {
+                                $query
+                                    ->where('status', '=', Result::ACTIVE)
                                     ->orWhere('status', '=', Result::RESUBMIT);
                             })
                             ->where(
@@ -174,7 +175,7 @@ class ResultRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('assignment_type')) &&
-                $this->checkAssignmentType(request('assignment_type')),
+                    $this->checkAssignmentType(request('assignment_type')),
                 fn(Builder $builder) => $builder->where(
                     fn(Builder $query) => $query->whereHas(
                         'student_assignment',
@@ -191,7 +192,7 @@ class ResultRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('batch_ids')) &&
-                $this->checkBatchIds(request('batch_ids')),
+                    $this->checkBatchIds(request('batch_ids')),
                 fn(Builder $builder) => $builder->whereRelation(
                     'student_assignment.enrollment.batch',
                     fn(Builder $query) => $query->whereIn(
@@ -218,9 +219,7 @@ class ResultRepository extends BaseRepository implements
                 if (!is_null(request('submitted_date_to'))) {
                     $submittedDateTo = Carbon::make(
                         request('submitted_date_to')
-                    )
-                        ?->addDay()
-                        ->format('Y-m-d');
+                    )?->format('Y-m-d');
                     return $builder->whereBetween('submitted_date', [
                         $submittedDateFrom,
                         $submittedDateTo
@@ -229,19 +228,17 @@ class ResultRepository extends BaseRepository implements
 
                 return $builder->where(
                     'submitted_date',
-                    '>',
+                    '>=',
                     $submittedDateFrom
                 );
             })
             ->when(
                 !is_null(request('submitted_date_to')) &&
-                !request('submitted_date_from'),
+                    !request('submitted_date_from'),
                 fn(Builder $builder) => $builder->where(
                     'submitted_date',
-                    '<',
-                    Carbon::make(request('submitted_date_to'))
-                        ?->addDay()
-                        ->format('Y-m-d')
+                    '<=',
+                    Carbon::make(request('submitted_date_to'))?->format('Y-m-d')
                 )
             )
             ->when(!is_null(request('evaluation_date_from')), function (
@@ -253,9 +250,7 @@ class ResultRepository extends BaseRepository implements
                 if (!is_null(request('evaluation_date_to'))) {
                     $evaluationDateTo = Carbon::make(
                         request('evaluation_date_to')
-                    )
-                        ?->addDay()
-                        ->format('Y-m-d');
+                    )?->format('Y-m-d');
                     return $builder->whereBetween('evaluation_date', [
                         $EvaluationDateFrom,
                         $evaluationDateTo
@@ -264,19 +259,19 @@ class ResultRepository extends BaseRepository implements
 
                 return $builder->where(
                     'evaluation_date',
-                    '>',
+                    '>=',
                     $EvaluationDateFrom
                 );
             })
             ->when(
                 !is_null(request('evaluation_date_to')) &&
-                !request('evaluation_date_from'),
+                    !request('evaluation_date_from'),
                 fn(Builder $builder) => $builder->where(
                     'evaluation_date',
-                    '<',
-                    Carbon::make(request('evaluation_date_to'))
-                        ?->addDays()
-                        ->format('Y-m-d')
+                    '<=',
+                    Carbon::make(request('evaluation_date_to'))?->format(
+                        'Y-m-d'
+                    )
                 )
             )
             ->when(
@@ -357,8 +352,7 @@ class ResultRepository extends BaseRepository implements
     public function allWithSearchWithOutPaginationCount(
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQuery($relations)->count($columns);
     }
 
@@ -369,11 +363,10 @@ class ResultRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchCountWithNextPageCursor(
-        int   $id,
+        int $id,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQuery($relations)
             ->where('id', '>=', $id)
             ->count($columns);
@@ -386,11 +379,10 @@ class ResultRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchCountWithPreviousPageCursor(
-        int   $id,
+        int $id,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQuery($relations)
             ->where('id', '<=', $id)
             ->count($columns);
@@ -404,8 +396,7 @@ class ResultRepository extends BaseRepository implements
     public function allResultIds(
         array $columns = ['id'],
         array $relations = []
-    ): mixed
-    {
+    ): mixed {
         return $this->searchQueryForRoundRobin()
             ->with($relations)
             ->latest()
@@ -446,7 +437,7 @@ class ResultRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('evaluation_status')) &&
-                $this->checkEvaluationStatus(request('evaluation_status')),
+                    $this->checkEvaluationStatus(request('evaluation_status')),
                 function (Builder $builder) {
                     if (request('evaluation_status') === 'Evaluation OverDue') {
                         $builder
@@ -483,7 +474,7 @@ class ResultRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('assignment_type')) &&
-                $this->checkAssignmentType(request('assignment_type')),
+                    $this->checkAssignmentType(request('assignment_type')),
                 fn(Builder $builder) => $builder->where(
                     fn(Builder $query) => $query->whereHas(
                         'student_assignment',
@@ -500,7 +491,7 @@ class ResultRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('batch_ids')) &&
-                $this->checkBatchIds(request('batch_ids')),
+                    $this->checkBatchIds(request('batch_ids')),
                 fn(Builder $builder) => $builder->whereRelation(
                     'student_assignment.enrollment.batch',
                     fn(Builder $query) => $query->whereIn(
@@ -544,7 +535,7 @@ class ResultRepository extends BaseRepository implements
             })
             ->when(
                 !is_null(request('submitted_date_to')) &&
-                !request('submitted_date_from'),
+                    !request('submitted_date_from'),
                 fn(Builder $builder) => $builder->where(
                     'submitted_date',
                     '<',
@@ -579,7 +570,7 @@ class ResultRepository extends BaseRepository implements
             })
             ->when(
                 !is_null(request('evaluation_date_to')) &&
-                !request('evaluation_date_from'),
+                    !request('evaluation_date_from'),
                 fn(Builder $builder) => $builder->where(
                     'evaluation_date',
                     '<',
@@ -648,8 +639,7 @@ class ResultRepository extends BaseRepository implements
     public function allWithSearchWithOutPagination(
         array $columns = ['*'],
         array $relations = []
-    ): Collection
-    {
+    ): Collection {
         return $this->searchQuery($relations)->get($columns);
     }
 
@@ -663,8 +653,7 @@ class ResultRepository extends BaseRepository implements
         $evaluator_id,
         array $columns = ['*'],
         array $relations = []
-    ): mixed
-    {
+    ): mixed {
         $today = date('Y-m-d', time());
         $duedate = date('Y-m-d', strtotime($today . ' - 7 days'));
 
@@ -687,8 +676,7 @@ class ResultRepository extends BaseRepository implements
         $evaluator_id,
         array $columns = ['*'],
         array $relations = []
-    ): mixed
-    {
+    ): mixed {
         return $this->model
             ::query()
             ->where('status', Result::ACTIVE)
@@ -706,8 +694,7 @@ class ResultRepository extends BaseRepository implements
         $evaluator_id,
         array $columns = ['*'],
         array $relations = []
-    ): mixed
-    {
+    ): mixed {
         $today = date('Y-m-d', time());
         $duedate = date('Y-m-d', strtotime($today . ' - 7 days'));
 
@@ -728,8 +715,7 @@ class ResultRepository extends BaseRepository implements
     public function assignEvaluatorSingle(
         $formar_evaluator_id,
         $new_evaluator_id
-    ): mixed
-    {
+    ): mixed {
         return $this->model
             ::query()
             ->where('evaluator_id', $formar_evaluator_id)
@@ -869,8 +855,7 @@ class ResultRepository extends BaseRepository implements
     public function getStudentAssignmentResubmissionList(
         $assignment_id,
         $student_id
-    ): mixed
-    {
+    ): mixed {
         return $this->model
             ::query()
             ->where('status', Result::RESUBMIT)
