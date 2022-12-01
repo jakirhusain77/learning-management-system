@@ -1283,7 +1283,7 @@ class LiveDataMigrate extends Command
                     continue;
                 }
 
-                Student::query()->where('id', $answer->student_id)->where('email', '=', $answer->email_id)->update([
+                Student::query()->where('id', $answer->student_id)->orWhere('email', '=', $answer->email_id)->update([
                     'gender' => $answer->gender === 0 ? 'male' : 'female',
                     'date_of_birth' => $answer->birthday,
                     'father_name' => $answer->father,
