@@ -1311,7 +1311,33 @@ trait StudentMyCoursesTrait
                         ];
                         if ($pragPer && $pragPer >= 40) {
                             $postArr1['status'] = Result::RESUBMIT;
-                        } else {
+
+                            // UPDATE STUDENT ASSIGNMENT TABLE
+                            $arrUpdateAssignment = [
+                                'status' => StudentAssignment::STATUS_RESUBMITTED,
+                                'submit_counter' =>
+                                    $studentAssignment->submit_counter - 1,
+                                'updated_at' => date('Y-m-d H:i:s')
+                            ];
+                            $this->studentAssignmentRepo->update(
+                                $studentAssignment->id,
+                                $arrUpdateAssignment
+                            );
+                        } else if($pragPer && $pragPer < 40){
+                            $postArr1['status'] = Result::RESUBMIT;
+
+                            // UPDATE STUDENT ASSIGNMENT TABLE
+                            $arrUpdateAssignment = [
+                                'status' => StudentAssignment::STATUS_SUBMITTED,
+                                'submit_counter' =>
+                                    $studentAssignment->submit_counter - 1,
+                                'updated_at' => date('Y-m-d H:i:s')
+                            ];
+                            $this->studentAssignmentRepo->update(
+                                $studentAssignment->id,
+                                $arrUpdateAssignment
+                            );
+                        } else{
                             $postArr1['status'] = Result::ACTIVE;
                         }
 
@@ -1364,6 +1390,18 @@ trait StudentMyCoursesTrait
                             $studentAssignment->enrollment['bootcamp_id']
                     ];
                     $result = $this->resultRepo->create($postArr1);
+
+                    // UPDATE STUDENT ASSIGNMENT TABLE
+                    $arrUpdateAssignment = [
+                        'status' => StudentAssignment::STATUS_SUBMITTED,
+                        'submit_counter' =>
+                            $studentAssignment->submit_counter - 1,
+                        'updated_at' => date('Y-m-d H:i:s')
+                    ];
+                    $this->studentAssignmentRepo->update(
+                        $studentAssignment->id,
+                        $arrUpdateAssignment
+                    );
 
                     $res = [
                         'status' => 1,
@@ -1429,16 +1467,16 @@ trait StudentMyCoursesTrait
                         }
                     }
 
-                    $arrUpdateAssignment = [
-                        'status' => StudentAssignment::STATUS_SUBMITTED,
-                        'submit_counter' =>
-                            $studentAssignment->submit_counter - 1,
-                        'updated_at' => date('Y-m-d H:i:s')
-                    ];
-                    $this->studentAssignmentRepo->update(
-                        $studentAssignment->id,
-                        $arrUpdateAssignment
-                    );
+                    // $arrUpdateAssignment = [
+                    //     'status' => StudentAssignment::STATUS_SUBMITTED,
+                    //     'submit_counter' =>
+                    //         $studentAssignment->submit_counter - 1,
+                    //     'updated_at' => date('Y-m-d H:i:s')
+                    // ];
+                    // $this->studentAssignmentRepo->update(
+                    //     $studentAssignment->id,
+                    //     $arrUpdateAssignment
+                    // );
                 }
 
                 return $res;
