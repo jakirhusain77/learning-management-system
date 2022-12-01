@@ -171,7 +171,10 @@ class MigrateLiveEnrollmentsData extends Command
                             ),
                             'number_of_exercises' =>
                                 $studentAssignment->numberOfExcersise,
-                            'plagiarism' => $studentAssignment->plagreq,
+                            'plagiarism' =>
+                                $studentAssignment->plagreq == 'Y'
+                                    ? Assignment::PLAGIARISM_YES
+                                    : Assignment::PLAGIARISM_NO,
                             'word_count' =>
                                 $studentAssignment->wordcount ?? 1500,
                             'ref_assignment_no' =>
