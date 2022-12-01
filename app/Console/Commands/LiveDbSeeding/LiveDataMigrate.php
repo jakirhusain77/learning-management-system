@@ -1283,7 +1283,7 @@ class LiveDataMigrate extends Command
                     continue;
                 }
 
-                Student::query()->where('id', $answer->student_id)->where('email', '=', $answer->email_id)->update([
+                Student::query()->where('id', $answer->student_id)->orWhere('email', '=', $answer->email_id)->update([
                     'gender' => $answer->gender === 0 ? 'male' : 'female',
                     'date_of_birth' => $answer->birthday,
                     'father_name' => $answer->father,
@@ -1295,6 +1295,7 @@ class LiveDataMigrate extends Command
                     'linked_in_link' => $answer->linkedin_profile,
                     'enrollment_form_filled_at' => $answer->added_date,
                     'cv_title' => $answer->cv_title,
+                    'id_image' => $answer->id_image,
                     'image' => $answer->image
                 ]);
 

@@ -171,7 +171,10 @@ class MigrateLiveEnrollmentsData extends Command
                             ),
                             'number_of_exercises' =>
                                 $studentAssignment->numberOfExcersise,
-                            'plagiarism' => $studentAssignment->plagreq,
+                            'plagiarism' =>
+                                $studentAssignment->plagreq == 'Y'
+                                    ? Assignment::PLAGIARISM_YES
+                                    : Assignment::PLAGIARISM_NO,
                             'word_count' =>
                                 $studentAssignment->wordcount ?? 1500,
                             'ref_assignment_no' =>
@@ -185,16 +188,6 @@ class MigrateLiveEnrollmentsData extends Command
                             'created_at' => $studentAssignment->added_date,
                             'updated_at' => $studentAssignment->modified_date
                         ]);
-
-                        if (!is_null($studentAssignment->assignment_tag)) {
-                            foreach (
-                                explode(',', $studentAssignment->assignment_tag)
-                                as $item
-                            ) {
-                                $assignmentLibrary->tags()->attach($item, []);
-                            }
-                        }
-
                         StudentAssignment::query()->insert([
                             'id' => $studentAssignment->id,
                             'enrollment_id' => $enrollment->id,
@@ -606,7 +599,9 @@ class MigrateLiveEnrollmentsData extends Command
             ),
             'evaluation_due_date' => \Illuminate\Support\Carbon::make(
                 $result->submitted_date
-            )?->addDays(7),
+            )
+                ?->addDays(7)
+                ->format('Y-m-d 23:59:59'),
             'submitted_file' => $result->submitted_file,
             'waive_marks' => $result->waive_marks,
 
