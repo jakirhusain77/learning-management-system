@@ -185,16 +185,6 @@ class MigrateLiveEnrollmentsData extends Command
                             'created_at' => $studentAssignment->added_date,
                             'updated_at' => $studentAssignment->modified_date
                         ]);
-
-                        if (!is_null($studentAssignment->assignment_tag)) {
-                            foreach (
-                                explode(',', $studentAssignment->assignment_tag)
-                                as $item
-                            ) {
-                                $assignmentLibrary->tags()->attach($item, []);
-                            }
-                        }
-
                         StudentAssignment::query()->insert([
                             'id' => $studentAssignment->id,
                             'enrollment_id' => $enrollment->id,
