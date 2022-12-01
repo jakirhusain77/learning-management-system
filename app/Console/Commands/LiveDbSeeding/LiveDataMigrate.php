@@ -1295,6 +1295,7 @@ class LiveDataMigrate extends Command
                     'linked_in_link' => $answer->linkedin_profile,
                     'enrollment_form_filled_at' => $answer->added_date,
                     'cv_title' => $answer->cv_title,
+                    'id_image' => $answer->id_image,
                     'image' => $answer->image
                 ]);
 

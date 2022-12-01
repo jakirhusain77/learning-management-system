@@ -606,7 +606,9 @@ class MigrateLiveEnrollmentsData extends Command
             ),
             'evaluation_due_date' => \Illuminate\Support\Carbon::make(
                 $result->submitted_date
-            )?->addDays(7),
+            )
+                ?->addDays(7)
+                ->format('Y-m-d 23:59:59'),
             'submitted_file' => $result->submitted_file,
             'waive_marks' => $result->waive_marks,
 
