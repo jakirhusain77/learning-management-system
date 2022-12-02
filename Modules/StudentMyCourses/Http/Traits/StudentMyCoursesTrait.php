@@ -1310,7 +1310,7 @@ trait StudentMyCoursesTrait
                                 $studentAssignment->enrollment['bootcamp_id']
                         ];
                         if ($pragPer && $pragPer >= 40) {
-                            $postArr1['status'] = Result::RESUBMIT;
+                            $postArr1['status'] = Result::ACTIVE;
 
                             // UPDATE STUDENT ASSIGNMENT TABLE
                             $arrUpdateAssignment = [
@@ -1323,8 +1323,8 @@ trait StudentMyCoursesTrait
                                 $studentAssignment->id,
                                 $arrUpdateAssignment
                             );
-                        } else if($pragPer && $pragPer < 40){
-                            $postArr1['status'] = Result::RESUBMIT;
+                        } elseif(!is_null($pragPer) && $pragPer < 40){
+                            $postArr1['status'] = Result::ACTIVE;
 
                             // UPDATE STUDENT ASSIGNMENT TABLE
                             $arrUpdateAssignment = [

@@ -958,7 +958,6 @@ class LiveDataMigrate extends Command
 
         $questions = DB::connection('staging')
             ->table('tbl_enroll_form_questions')
-            ->groupBy('question')
             ->orderBy('id')
             ->cursor();
 
