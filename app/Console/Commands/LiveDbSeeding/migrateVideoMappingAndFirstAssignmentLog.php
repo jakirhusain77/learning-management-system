@@ -205,9 +205,6 @@ class migrateVideoMappingAndFirstAssignmentLog extends Command
                         'student_id' =>
                             $studentAssignmentVideoRating->student_id,
                         'topic_doc_details_id' => $topicDocDetail->id,
-                        // we need to set student_assignment ids manually
-                        //                        'assignment_id' =>
-                        //                            $studentAssignmentVideoRating->course_id,
                         'comment' => $studentAssignmentVideoRating->result_id,
                         'rating' => $studentAssignmentVideoRating->rating_value,
                         'created_at' =>
@@ -256,9 +253,15 @@ class migrateVideoMappingAndFirstAssignmentLog extends Command
                     'state' => $log->state,
                     'country' => $log->country,
                     'pin_code' => $log->pin_code,
-                    'is_sent' => $log->is_sent,
+                    'is_sent' =>
+                        $log->is_sent == 'Y'
+                            ? BookDeliveryLog::SENT
+                            : BookDeliveryLog::NOT_SENT,
                     'sent_on' => $log->sent_on,
-                    'is_deliverable' => $log->is_deliverable,
+                    'is_deliverable' =>
+                        $log->is_deliverable == 'Y'
+                            ? BookDeliveryLog::DELIVERABLE
+                            : BookDeliveryLog::NOT_DELIVERABLE,
                     'created_at' => $log->created_at
                 ]);
             } catch (QueryException $e) {
