@@ -1323,7 +1323,7 @@ trait StudentMyCoursesTrait
                                 $studentAssignment->id,
                                 $arrUpdateAssignment
                             );
-                        } else if($pragPer && $pragPer < 40){
+                        } elseif(!is_null($pragPer) && $pragPer < 40){
                             $postArr1['status'] = Result::RESUBMIT;
 
                             // UPDATE STUDENT ASSIGNMENT TABLE
