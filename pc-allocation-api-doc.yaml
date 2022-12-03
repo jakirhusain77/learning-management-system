@@ -1,0 +1,924 @@
+openapi: 3.0.0
+servers:
+  # Added by API Auto Mocking Plugin
+  # Added by API Auto Mocking Plugin
+  - description: SwaggerHub API Auto Mocking
+    url: https://virtserver.swaggerhub.com/SUBHADEEP_1/S3-Student/1.0.0
+  - description: PC Allocation API Auto Mocking
+    url: https://assignment-portal-api-staging.lawsikho.in/api/v1/
+info:
+  version: "1.0.0"
+  title: PC Allocation System API
+  description: The API for the Student Success System Student Access
+paths:
+  '/pc-allocation':
+    get:
+      tags:
+        - PC Allocation
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true 
+        - name: page
+          in: query
+          schema:
+            type: string  
+          example: eyJpZCI6MTE3MzYyLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9  
+        - name: search
+          in: query
+          description: Search accept student name, email, phone, id
+          schema:
+            type: string
+        - name: course[]
+          in: query
+          description: Pass course id in array to filtering
+          schema:
+            type: array
+            items:
+              type: string
+            example: ["Course A", "Course B"]
+        - name: batch[]
+          in: query
+          description: Pass batch id in array to filtering
+          schema:
+            type: array
+            items:
+              type: string
+            example: ["Batch A", "Batch B"]  
+        - name: startDate
+          in: query
+          description: Filter based on student added date
+          schema:
+            type: string
+          example: 01-01-2022
+        - name: endDate
+          in: query
+          description: Filter based on student added date
+          schema:
+            type: string
+          example: 01-01-2022    
+        - name: batchAccess
+          in: query
+          schema:
+            type: string
+            example: All
+            enum:
+                - All
+                - Y
+                - N     
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PcAllocationSuccess'
+  '/pc-allocation/coach-select':
+    get:
+      tags:
+        - PC Allocation
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true
+        - name: coachId
+          in: query
+          schema:
+            type: integer  
+          example: 5  
+        - name: coachName
+          in: query
+          schema:
+            type: string  
+          example: Abc coach  
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SelectPcResp'
+  '/pc-allocate':
+    post:
+      tags:
+        - PC Allocation
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true  
+      requestBody:
+        required: true
+        content:
+          formdata:
+            schema:
+              type: object
+              properties:
+                pcId:
+                  type: integer
+                  example: 10
+                studentId:
+                  type: array
+                  items: 
+                   type: integer
+                  example: ["10", "222", "321"]
+      responses:
+        '200':
+          description: success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PcAddResponse'   
+        '422':
+          description: You don't have adequate permissions to access this resource
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PcErrorResponse'   
+  '/pc-master':
+    get:
+      tags:
+        - PC Allocation
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true 
+        - name: page
+          in: query
+          schema:
+            type: string  
+          example: eyJpZCI6MTE3MzYyLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9  
+        - name: search
+          in: query
+          description: Search accept pc name, email, phone, id
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PcMasterSuccess' 
+  '/pc-details/{pcId}/allocation':
+    get:
+      tags:
+        - PC Allocation
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true 
+        - name: page
+          in: query
+          schema:
+            type: string  
+          example: eyJpZCI6MTE3MzYyLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9  
+        - name: search
+          in: query
+          description: Search accept student name, email, phone, id
+          schema:
+            type: string
+        - name: pcId
+          in: path
+          required: true
+          schema:
+            type: integer     
+        - name: allocationType
+          in: query
+          schema:
+            type: string
+            example: onSchedule
+            enum:
+                - currentAllocation
+                - allAllocation      
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PcDetailsAllocationSuccess'
+  '/pc-details/{pcId}/callSchedule/{callType}':
+    get:
+      tags:
+        - PC Allocation
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true 
+        - name: page
+          in: query
+          schema:
+            type: string  
+          example: eyJpZCI6MTE3MzYyLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9  
+        - name: search
+          in: query
+          description: Search accept student name, email, phone, id
+          schema:
+            type: string
+        - name: pcId
+          in: path
+          required: true
+          schema:
+            type: integer     
+        - name: callType
+          in: path
+          required: true
+          schema:
+            type: string  
+            enum:
+              - onSchedule
+              - missed
+              - slipped
+              - upcoming
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PcDetailsCallStatusSuccess'
+  '/pc-dashboard/allocation':
+    get:
+      tags:
+        - PC Allocation
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true 
+        - name: page
+          in: query
+          schema:
+            type: string  
+          example: eyJpZCI6MTE3MzYyLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9  
+        - name: search
+          in: query
+          description: Search accept student name, email, phone, id
+          schema:
+            type: string
+        - name: allocationType
+          in: query
+          schema:
+            type: string
+            example: onSchedule
+            enum:
+                - currentAllocation
+                - allAllocation 
+                - recentlyAllocation 
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PcDashboardAllocationSuccess'
+  '/pc-dashboard/callSchedule/{callType}':
+    get:
+      tags:
+        - PC Allocation
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true 
+        - name: page
+          in: query
+          schema:
+            type: string  
+          example: eyJpZCI6MTE3MzYyLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9  
+        - name: search
+          in: query
+          description: Search accept student name, email, phone, id
+          schema:
+            type: string
+        - name: callType
+          in: path
+          required: true
+          schema:
+            type: string  
+            enum:
+              - onSchedule
+              - missed
+              - slipped
+              - upcoming
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PcDetailsCallStatusSuccess'
+  '/update-call/{callId}':
+    patch:
+      tags:
+        - PC Allocation
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true  
+        - name: callId
+          in: path
+          required: true
+          schema:
+            type: integer   
+      requestBody:
+        required: true
+        content:
+          formdata:
+            schema:
+              type: object
+              properties:
+                callInitAt:
+                  type: string
+                  example: 10-10-2022
+                duration:
+                  type: string
+                  example: 120  
+                outcome:
+                  type: string
+                  example: text comment
+      responses:
+        '200':
+          description: success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/callResponse'   
+        '422':
+          description: You don't have adequate permissions to access this resource
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/callErrorResponse'
+  '/pc-master/export':
+    get:
+      tags:
+        - PC Allocation
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true 
+        - name: search
+          in: query
+          description: Search accept pc name, email, phone, id
+          schema:
+            type: string
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/export'              
+components:
+  schemas:
+    export:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        message:
+          type: string
+          example: CSV export has started, you will receive the link in your mail
+    callResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        message:
+          type: string
+          example: Call update successful
+    callErrorResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Call update unsuccessful! Please try again
+    PcAddResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        message:
+          type: string
+          example: PC Allocation successful
+    PcErrorResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: PC Allocation unsuccessful! Please try again
+    SelectPcResp:
+      type: object
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/pcArr' 
+    pcArr:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 10
+        pcName:
+          type: string
+          example: Abc pc
+        current allocation:
+          type: integer
+          example: 100              
+    PcMasterSuccess:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/PcMaster'
+        link:
+          type: object
+          properties:
+            next:
+              type: string
+              example: http://assignment-portal-api-staging.lawsikho.in/api/v1/enrollments?cursor=eyJpZCI6MTE3MzQ3LCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+            prev:
+              type: string
+              example: http://assignment-portal-api-staging.lawsikho.in/api/v1/enrollments?cursor=eyJpZCI6MTE3MzQ3LCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9  
+        meta:
+          type: object
+          properties:
+            totalData:
+              type: integer
+              example: 10
+            per_page:
+              type: integer
+              example: 100
+            path:
+              type: string
+              example: http://assignment-portal-api-staging.lawsikho.in/api/v1/enrollments  
+            range:
+              type: object
+              properties:
+                from:
+                  type: integer
+                  example: 10
+                to:
+                  type: integer
+                  example: 30  
+    PcDashboardsAllocation:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 10
+        name:
+          type: string
+          example: john doe  
+        email:
+          type: string
+          example: john@mailinator.com
+        startDate:
+          type: string  
+          example: 10-10-2021
+        endDate:
+          type: string  
+          example: 10-10-2022
+        processingInQueue:
+          type: string
+          example: Y
+          enum:
+            - Y
+            - N  
+        recentlyAdded:
+          type: string
+          example: Y
+          enum:
+            - Y
+            - N
+        course:
+          type: array
+          items:
+            $ref: '#/components/schemas/CoursePCResponse'
+        bootcamp:
+          type: array
+          items:
+            $ref: '#/components/schemas/BootPCResponse' 
+        library:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibPCResponse'              
+    PcDashboardAllocationSuccess:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/PcDashboardsAllocation'
+        link:
+          type: object
+          properties:
+            next:
+              type: string
+              example: http://assignment-portal-api-staging.lawsikho.in/api/v1/enrollments?cursor=eyJpZCI6MTE3MzQ3LCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+            prev:
+              type: string
+              example: http://assignment-portal-api-staging.lawsikho.in/api/v1/enrollments?cursor=eyJpZCI6MTE3MzQ3LCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9  
+        meta:
+          type: object
+          properties:
+            allAllocation:
+              type: integer
+              example: 20
+            currentAllocation:
+              type: integer
+              example: 10
+            onSchedule:
+              type: integer
+              example: 10  
+            missed:
+              type: integer
+              example: 5  
+            slipped:
+              type: integer
+              example: 20  
+            upcoming:
+              type: integer
+              example: 11  
+            per_page:
+              type: integer
+              example: 100
+            path:
+              type: string
+              example: http://assignment-portal-api-staging.lawsikho.in/api/v1/enrollments  
+            range:
+              type: object
+              properties:
+                from:
+                  type: integer
+                  example: 10
+                to:
+                  type: integer
+                  example: 30              
+    PcDetailsCallStatusSuccess:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/PcDetailsCallStatus'
+        link:
+          type: object
+          properties:
+            next:
+              type: string
+              example: http://assignment-portal-api-staging.lawsikho.in/api/v1/enrollments?cursor=eyJpZCI6MTE3MzQ3LCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+            prev:
+              type: string
+              example: http://assignment-portal-api-staging.lawsikho.in/api/v1/enrollments?cursor=eyJpZCI6MTE3MzQ3LCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9  
+        meta:
+          type: object
+          properties:
+            allAllocation:
+              type: integer
+              example: 20
+            currentAllocation:
+              type: integer
+              example: 10
+            onSchedule:
+              type: integer
+              example: 10  
+            missed:
+              type: integer
+              example: 5  
+            slipped:
+              type: integer
+              example: 20  
+            upcoming:
+              type: integer
+              example: 11  
+            per_page:
+              type: integer
+              example: 100
+            path:
+              type: string
+              example: http://assignment-portal-api-staging.lawsikho.in/api/v1/enrollments  
+            range:
+              type: object
+              properties:
+                from:
+                  type: integer
+                  example: 10
+                to:
+                  type: integer
+                  example: 30               
+    PcDetailsAllocationSuccess:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/PcDetailsAllocation'
+        link:
+          type: object
+          properties:
+            next:
+              type: string
+              example: http://assignment-portal-api-staging.lawsikho.in/api/v1/enrollments?cursor=eyJpZCI6MTE3MzQ3LCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+            prev:
+              type: string
+              example: http://assignment-portal-api-staging.lawsikho.in/api/v1/enrollments?cursor=eyJpZCI6MTE3MzQ3LCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9  
+        meta:
+          type: object
+          properties:
+            allAllocation:
+              type: integer
+              example: 20
+            currentAllocation:
+              type: integer
+              example: 10
+            onSchedule:
+              type: integer
+              example: 10  
+            missed:
+              type: integer
+              example: 5  
+            slipped:
+              type: integer
+              example: 20  
+            upcoming:
+              type: integer
+              example: 11  
+            per_page:
+              type: integer
+              example: 100
+            path:
+              type: string
+              example: http://assignment-portal-api-staging.lawsikho.in/api/v1/enrollments  
+            range:
+              type: object
+              properties:
+                from:
+                  type: integer
+                  example: 10
+                to:
+                  type: integer
+                  example: 30              
+    PcAllocationSuccess:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/PcAllocation'
+        link:
+          type: object
+          properties:
+            next:
+              type: string
+              example: http://assignment-portal-api-staging.lawsikho.in/api/v1/enrollments?cursor=eyJpZCI6MTE3MzQ3LCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+            prev:
+              type: string
+              example: http://assignment-portal-api-staging.lawsikho.in/api/v1/enrollments?cursor=eyJpZCI6MTE3MzQ3LCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9  
+        meta:
+          type: object
+          properties:
+            totalStudent:
+              type: integer
+              example: 14000
+            totalPcAssigned:
+              type: integer
+              example: 500  
+            per_page:
+              type: integer
+              example: 100
+            path:
+              type: string
+              example: http://assignment-portal-api-staging.lawsikho.in/api/v1/enrollments  
+            range:
+              type: object
+              properties:
+                from:
+                  type: integer
+                  example: 10
+                to:
+                  type: integer
+                  example: 30  
+    PcMaster:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 10
+        pcName:
+          type: string
+          example: abc pc
+        currentAllocation:
+          type: integer
+          example: 10
+        onSchedule:
+          type: integer
+          example: 10
+        missed :
+          type: integer
+          example: 10
+        slipped :
+          type: integer
+          example: 10
+        upcoming:
+          type: integer
+          example: 10
+    PcDetailsCallStatus:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 10
+        name:
+          type: string
+          example: john doe  
+        email:
+          type: string
+          example: john@mailinator.com
+        scheduleStartDate:
+          type: string  
+          example: 10-10-2021
+        scheduleEndDate:
+          type: string  
+          example: 10-10-2022 
+        callInitAt:
+          type: string  
+          example: 10-10-2022
+        callType:
+              type: string
+              example: Weekly
+              enum:
+              - Weekly
+              - Monthly
+        course:
+          type: array
+          items:
+            $ref: '#/components/schemas/CoursePCResponse'
+        bootcamp:
+          type: array
+          items:
+            $ref: '#/components/schemas/BootPCResponse' 
+        library:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibPCResponse'      
+    PcDetailsAllocation:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 10
+        name:
+          type: string
+          example: john doe  
+        email:
+          type: string
+          example: john@mailinator.com
+        startDate:
+          type: string  
+          example: 10-10-2021
+        endDate:
+          type: string  
+          example: 10-10-2022 
+        processingInQueue:
+          type: string
+          example: Y
+          enum:
+            - Y
+            - N  
+        course:
+          type: array
+          items:
+            $ref: '#/components/schemas/CoursePCResponse'
+        bootcamp:
+          type: array
+          items:
+            $ref: '#/components/schemas/BootPCResponse' 
+        library:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibPCResponse'      
+    PcAllocation:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 10
+        batchStatus:
+          type: string
+          example: Y
+          enum:
+            - Y
+            - N
+        enrollFormFill:
+          type: string
+          example: Y
+          enum:
+            - Y
+            - N
+        name:
+          type: string
+          example: john doe  
+        email:
+          type: string
+          example: john@mailinator.com
+        stuReg:
+          type: string  
+          example: STU20221201/14582
+        allocatedPc:
+          type: string  
+          example: Subhadeep bose  
+        course:
+          type: array
+          items:
+            $ref: '#/components/schemas/CoursePCResponse'
+        bootcamp:
+          type: array
+          items:
+            $ref: '#/components/schemas/BootPCResponse' 
+        library:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibPCResponse'  
+    CoursePCResponse:
+      type: object
+      properties:
+        course:
+            type: string
+            example: course A
+        batch:
+            type: string
+            example: dec-2020
+        enrollDate:
+            type: string
+            example: 01-01-2022 10:10  
+        batchAssignedBy:
+            type: string
+            example: abc user    
+    BootPCResponse:
+      type: object
+      properties:
+        bootcamp:
+            type: string
+            example: abc bootcamp
+    LibPCResponse:
+      type: object
+      properties:
+        libName:
+              type: string
+              example: Master Access
