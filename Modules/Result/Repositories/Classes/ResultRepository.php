@@ -106,10 +106,10 @@ class ResultRepository extends BaseRepository implements
                     $query->where('status', '!=', Result::RESUBMIT);
                     $query->where('status', '!=', Result::DEACTIVE);
                 });
-                $query->orWhere(function ($query) {
-                    $query->where('status', '!=', Result::DEACTIVE);
-                    $query->where('plagiarism_result', '>=', 40);
-                });
+                // $query->orWhere(function ($query) {
+                //     $query->where('status', '!=', Result::DEACTIVE);
+                //     $query->where('plagiarism_result', '>=', 40);
+                // });
             })
             ->when(
                 !is_null(request('evaluator')),
