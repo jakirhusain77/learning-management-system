@@ -1,7 +1,10 @@
 <?php
 
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Modules\Enrollment\Entities\Enrollment;
+use Modules\Result\Entities\Result;
 use Modules\Student\Entities\Student;
 use Rap2hpoutre\LaravelLogViewer\LogViewerController;
 
@@ -40,16 +43,34 @@ Route::get('/up-st-mi', function () {
 });
 
 Route::get('/up-re', function () {
-    $items = \Modules\Result\Entities\Result::query()
+    $items = Result::query()
         ->whereNull('evaluation_due_date')
         ->get();
     foreach ($items as $item) {
         $item->update([
-            'evaluation_due_date' => \Illuminate\Support\Carbon::make(
-                $item->submitted_date
-            )
+            'evaluation_due_date' => Carbon::make($item->submitted_date)
                 ?->addDays(7)
                 ->format('Y-m-d 23:59:59')
+        ]);
+    }
+    return 'completed';
+});
+
+Route::get('/up_en_ex', function () {
+    $items = DB::connection('staging')
+        ->table('tbl_student_course_batch')
+        ->whereNull('enrollment_expire_at')
+        ->where('batch_name_id', '!=', 0)
+        ->get();
+    foreach ($items as $item) {
+        $enrollment = Enrollment::query()
+            ->with(['batch', 'course'])
+            ->find($item->id);
+
+        $enrollment?->update([
+            'enrollment_expire_at' => Carbon::make(
+                $enrollment->batch?->start_date
+            )?->addDays($enrollment->course?->duration_days)
         ]);
     }
     return 'completed';

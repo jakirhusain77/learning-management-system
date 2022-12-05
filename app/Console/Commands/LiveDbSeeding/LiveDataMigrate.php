@@ -595,7 +595,7 @@ class LiveDataMigrate extends Command
         CourseBatch::query()->create([
             'id' => $batch->id,
             'batch_date' => $batch->batch_name,
-            'start_date' => today(),
+            'start_date' => $batch->batch_start_date,
             'date_of_compilation' => today()->addDay(),
             'added_by' => 1,
             'status' => $this->checkCourseBatchStatus($batch->status),
