@@ -4,76 +4,64 @@ namespace Modules\PerformanceCoach\Http\Controllers;
 
 use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
+use Modules\PerformanceCoach\Http\Resources\PerformanceCoachResource;
+use Modules\PerformanceCoach\Repositories\Interfaces\PerformanceCoachRepositoryInterface;
 
 class PerformanceCoachController extends Controller
 {
+    public function __construct(
+        protected PerformanceCoachRepositoryInterface $PerformanceCoachRepository
+    ) {
+    }
     /**
-     * Display a listing of the resource.
-     * @return Renderable
+     * @return AnonymousResourceCollection
      */
-    public function index()
+    public function coach_list(): AnonymousResourceCollection
     {
-        return view('performancecoach::index');
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+        return PerformanceCoachResource::collection(
+            $this->PerformanceCoachRepository->allWithSearch(
+                ['*'],
+                [],
+                $rows
+            )
+        )->additional([
+            'meta' => [
+                // 'total_evaluator' => $this->EvaluatorRepository->total_evaluator(),
+                // 'total_active_evaluator' => $this->EvaluatorRepository->total_active_evaluator(),
+                // 'total_deactive_evaluator' => $this->EvaluatorRepository->total_deactive_evaluator(),
+                // 'range' => $this->calculateRangeForCursor($rows)
+            ]
+        ]);
     }
 
     /**
-     * Show the form for creating a new resource.
-     * @return Renderable
+     * @return AnonymousResourceCollection
      */
-    public function create()
+    public function coach_list_details(): 
     {
-        return view('performancecoach::create');
-    }
-
-    /**
-     * Store a newly created resource in storage.
-     * @param Request $request
-     * @return Renderable
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Show the specified resource.
-     * @param int $id
-     * @return Renderable
-     */
-    public function show($id)
-    {
-        return view('performancecoach::show');
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     * @param int $id
-     * @return Renderable
-     */
-    public function edit($id)
-    {
-        return view('performancecoach::edit');
-    }
-
-    /**
-     * Update the specified resource in storage.
-     * @param Request $request
-     * @param int $id
-     * @return Renderable
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     * @param int $id
-     * @return Renderable
-     */
-    public function destroy($id)
-    {
-        //
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+        return PerformanceCoachResource::collection(
+            $this->PerformanceCoachRepository->allWithSearch(
+                ['*'],
+                [],
+                $rows
+            )
+        )->additional([
+            'meta' => [
+                // 'total_evaluator' => $this->EvaluatorRepository->total_evaluator(),
+                // 'total_active_evaluator' => $this->EvaluatorRepository->total_active_evaluator(),
+                // 'total_deactive_evaluator' => $this->EvaluatorRepository->total_deactive_evaluator(),
+                // 'range' => $this->calculateRangeForCursor($rows)
+            ]
+        ]);
     }
 }
