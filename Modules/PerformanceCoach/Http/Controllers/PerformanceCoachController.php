@@ -8,23 +8,67 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
 use Modules\PerformanceCoach\Http\Resources\PerformanceCoachResource;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Routing\Controller;
 use Modules\PerformanceCoach\Http\Resources\PerformanceCoachAllocationResource;
+use Modules\PerformanceCoach\Repositories\Interfaces\CoachRepositoryInterface;
 use Modules\PerformanceCoach\Repositories\Interfaces\PerformanceCoachRepositoryInterface;
 
 class PerformanceCoachController extends Controller
 {
     public function __construct(
-        protected PerformanceCoachRepositoryInterface $PerformanceCoachRepository
+        protected PerformanceCoachRepositoryInterface $performanceCoachRepository,
+        protected CoachRepositoryInterface $coachRepository
     ) {
     }
+    
     /**
      * @return AnonymousResourceCollection
      */
-    // public function coach_list(): AnonymousResourceCollection
-    //     protected PerformanceCoachRepositoryInterface $performanceCoachRepository
-    // ) {
-    // }
+    public function coach_list(): AnonymousResourceCollection
+    {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+        return PerformanceCoachResource::collection(
+            $this->coachRepository->allWithSearch(
+                ['*'],
+                [],
+                $rows
+            )
+        )->additional([
+            'meta' => [
+                // 'total_evaluator' => $this->EvaluatorRepository->total_evaluator(),
+                // 'total_active_evaluator' => $this->EvaluatorRepository->total_active_evaluator(),
+                // 'total_deactive_evaluator' => $this->EvaluatorRepository->total_deactive_evaluator(),
+                // 'range' => $this->calculateRangeForCursor($rows)
+            ]
+        ]);
+    }
+
+    /**
+     * @return AnonymousResourceCollection
+     */
+    public function coach_list_details(): AnonymousResourceCollection
+    {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+        return PerformanceCoachResource::collection(
+            $this->coachRepository->allWithSearch(
+                ['*'],
+                [],
+                $rows
+            )
+        )->additional([
+            'meta' => [
+                // 'total_evaluator' => $this->EvaluatorRepository->total_evaluator(),
+                // 'total_active_evaluator' => $this->EvaluatorRepository->total_active_evaluator(),
+                // 'total_deactive_evaluator' => $this->EvaluatorRepository->total_deactive_evaluator(),
+                // 'range' => $this->calculateRangeForCursor($rows)
+            ]
+        ]);
+    }
 
     public function index()
     {
@@ -49,31 +93,6 @@ class PerformanceCoachController extends Controller
                 'total' => $this->performanceCoachRepository->allWithSearchTotal(),
                 'allocatedPc' => $this->performanceCoachRepository->allWithSearchTotalPcAssigned(),
                 'range' => $this->calculateRangeForCursor($rows)
-            ]
-        ]);
-    }
-
-    /**
-     * @return AnonymousResourceCollection
-     */
-    public function coach_list_details(): 
-    {
-        $rows = 15;
-        if (request()?->has('rows')) {
-            $rows = (int) request('rows');
-        }
-        return PerformanceCoachResource::collection(
-            $this->PerformanceCoachRepository->allWithSearch(
-                ['*'],
-                [],
-                $rows
-            )
-        )->additional([
-            'meta' => [
-                // 'total_evaluator' => $this->EvaluatorRepository->total_evaluator(),
-                // 'total_active_evaluator' => $this->EvaluatorRepository->total_active_evaluator(),
-                // 'total_deactive_evaluator' => $this->EvaluatorRepository->total_deactive_evaluator(),
-                // 'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
     }

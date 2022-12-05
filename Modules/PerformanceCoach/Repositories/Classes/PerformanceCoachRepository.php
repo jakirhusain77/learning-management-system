@@ -218,5 +218,4 @@ class PerformanceCoachRepository extends BaseRepository implements
             ->whereHas('performanceCoach')
             ->count();
     }
->>>>>>> development
 }
