@@ -1,0 +1,49 @@
+<?php
+
+use Illuminate\Support\Facades\Schema;
+use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Database\Migrations\Migration;
+
+class CreatePerformanceCoachCallSchedulesTable extends Migration
+{
+    /**
+     * Run the migrations.
+     *
+     * @return void
+     */
+    public function up(): void
+    {
+        Schema::create('performance_coach_call_schedules', static function (
+            Blueprint $table
+        ) {
+            $table->id();
+            $table
+                ->foreignId('student_id')
+                ->constrained('students')
+                ->cascadeOnDelete();
+
+            $table
+                ->foreignId('performance_coach_id')
+                ->constrained('users')
+                ->cascadeOnDelete();
+
+            $table->tinyInteger('type');
+            $table->tinyInteger('status');
+            $table->date('due_on');
+            $table->date('overdue_on');
+            $table->date('call_initiated_on');
+            $table->unsignedBigInteger('call_duration');
+            $table->timestamps();
+        });
+    }
+
+    /**
+     * Reverse the migrations.
+     *
+     * @return void
+     */
+    public function down(): void
+    {
+        Schema::dropIfExists('performance_coach_call_schedules');
+    }
+}
