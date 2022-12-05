@@ -18,7 +18,7 @@ class CreatePerformanceCoachCallOutcomesTable extends Migration
         ) {
             $table->id();
             $table
-                ->foreignId('performance_coach_call_schedule_id')
+                ->foreignId('pc_call_schedule_id')
                 ->constrained('performance_coach_call_schedules')
                 ->cascadeOnDelete();
             $table->longText('outcome');
