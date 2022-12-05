@@ -4,11 +4,12 @@ namespace Modules\PerformanceCoach\Entities;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\PerformanceCoach\Database\factories\PerformanceCoachStudentsFactory;
 
 class PerformanceCoachStudents extends Model
 {
-    use HasFactory;
+    use HasFactory, SoftDeletes;
 
     protected static function newFactory(): PerformanceCoachStudentsFactory
     {
