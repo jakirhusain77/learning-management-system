@@ -2,78 +2,83 @@
 
 namespace Modules\PerformanceCoach\Http\Controllers;
 
-use Illuminate\Contracts\Support\Renderable;
-use Illuminate\Http\Request;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Routing\Controller;
+use Modules\PerformanceCoach\Http\Resources\PerformanceCoachAllocationResource;
+use Modules\PerformanceCoach\Repositories\Interfaces\PerformanceCoachRepositoryInterface;
 
 class PerformanceCoachController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     * @return Renderable
-     */
+    public function __construct(
+        protected PerformanceCoachRepositoryInterface $performanceCoachRepository
+    ) {
+    }
+
     public function index()
     {
-        return view('performancecoach::index');
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+
+        return PerformanceCoachAllocationResource::collection(
+            $this->performanceCoachRepository->allWithSearch(
+                relations: [
+                    'enrollments.batchAssigner',
+                    'enrollments.course',
+                    'enrollments.batch',
+                    'enrollments.package',
+                    'performanceCoach.user'
+                ],
+                count: request()?->has('rows') ? request('rows') : 15
+            )
+        )->additional([
+            'meta' => [
+                'total' => $this->performanceCoachRepository->allWithSearchTotal(),
+                'allocatedPc' => $this->performanceCoachRepository->allWithSearchTotalPcAssigned(),
+                'range' => $this->calculateRangeForCursor($rows)
+            ]
+        ]);
     }
 
     /**
-     * Show the form for creating a new resource.
-     * @return Renderable
+     * @param $rows
+     * @return array
      */
-    public function create()
+    public function calculateRangeForCursor($rows): array
     {
-        return view('performancecoach::create');
-    }
+        $totalRecordsCount = $this->performanceCoachRepository->allWithSearchWithOutPaginationCount();
+        if (request()?->has('cursor')) {
+            $cursor = json_decode(base64_decode(request('cursor')));
+            if (is_null($cursor)) {
+                return abort(500, 'Cursor value tempered');
+            }
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = $this->performanceCoachRepository->allWithSearchCountWithNextPageCursor(
+                    $cursor->id,
+                    ['*']
+                );
+                return [
+                    'from' => $totalBeforeCursor + 1,
+                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
+                    'total' => $totalRecordsCount
+                ];
+            }
 
-    /**
-     * Store a newly created resource in storage.
-     * @param Request $request
-     * @return Renderable
-     */
-    public function store(Request $request)
-    {
-        //
-    }
-
-    /**
-     * Show the specified resource.
-     * @param int $id
-     * @return Renderable
-     */
-    public function show($id)
-    {
-        return view('performancecoach::show');
-    }
-
-    /**
-     * Show the form for editing the specified resource.
-     * @param int $id
-     * @return Renderable
-     */
-    public function edit($id)
-    {
-        return view('performancecoach::edit');
-    }
-
-    /**
-     * Update the specified resource in storage.
-     * @param Request $request
-     * @param int $id
-     * @return Renderable
-     */
-    public function update(Request $request, $id)
-    {
-        //
-    }
-
-    /**
-     * Remove the specified resource from storage.
-     * @param int $id
-     * @return Renderable
-     */
-    public function destroy($id)
-    {
-        //
+            $totalAfterCursor = $this->performanceCoachRepository->allWithSearchCountWithPreviousPageCursor(
+                $cursor->id,
+                ['*']
+            );
+            return [
+                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
+                'to' => $totalRecordsCount - $totalAfterCursor,
+                'total' => $totalRecordsCount
+            ];
+        }
+        return [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
     }
 }

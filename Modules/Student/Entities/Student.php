@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasManyThrough;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -25,6 +26,7 @@ use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
 use Modules\Notification\Entities\NotificationUser;
 use Modules\NPS\Entities\NPSForm;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\ProjectManagement\Entities\ProjectTaskStudentFiles;
 use Modules\Result\Entities\Result;
 use Modules\Student\Database\factories\StudentFactory;
@@ -147,6 +149,14 @@ class Student extends Authenticatable
     public function classcsat(): HasMany
     {
         return $this->hasMany(ClassCSATForm::class);
+    }
+
+    /**
+     * @return HasOne
+     */
+    public function performanceCoach(): HasOne
+    {
+        return $this->hasOne(PerformanceCoachStudents::class, 'student_id');
     }
 
     /**
