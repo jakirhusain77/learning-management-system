@@ -174,6 +174,10 @@ class RepositoryServiceProvider extends ServiceProvider
             PermissionRepository::class
         );
         $this->app->bind(
+            PerformanceCoachRepositoryInterface::class,
+            PerformanceCoachRepository::class
+        );
+        $this->app->bind(
             CourseBatchesRepositoryInterface::class,
             CourseBatchesRepository::class
         );

@@ -2,26 +2,25 @@
 
 namespace Modules\PerformanceCoach\Repositories\Classes;
 
-use App\Models\User;
 use App\Repositories\RepositoryClasses\BaseRepository;
 use Illuminate\Contracts\Pagination\CursorPaginator;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Modules\PerformanceCoach\Entities\PerformanceCoach;
+use Illuminate\Support\Facades\Validator;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\PerformanceCoach\Repositories\Interfaces\PerformanceCoachRepositoryInterface;
-use Modules\Result\Entities\Result;
+use Modules\Student\Entities\Student;
 
 class PerformanceCoachRepository extends BaseRepository implements
-PerformanceCoachRepositoryInterface
+    PerformanceCoachRepositoryInterface
 {
     /**
-     * PerformanceCoachRepository constructor.
+     * UserRepository constructor.
      *
-     * @param User $model
+     * @param Student $model
      */
-    public function __construct(User $model)
+    public function __construct(Student $model)
     {
         parent::__construct($model);
     }
@@ -35,9 +34,8 @@ PerformanceCoachRepositoryInterface
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int   $count = 15
-    ): CursorPaginator
-    {
+        int $count = 15
+    ): CursorPaginator {
         return $this->searchQuery($relations)->cursorPaginate($count, $columns);
     }
 
@@ -45,74 +43,71 @@ PerformanceCoachRepositoryInterface
     {
         return $this->model
             ::query()
-            ->where('status', '!=', User::USER_DISABLED)
             ->when(
-                !is_null(request('evaluator_id')),
-                fn(Builder $builder) => $builder->where(function ($query) {
-                    $query->Where('id', request('evaluator_id'));
-                })
-            )
-            ->when(
-                !is_null(request('course_id')),
+                !is_null(request('course')),
                 fn(Builder $builder) => $builder->whereHas(
-                    'evaluator_results',
-                    function ($query) {
-                        $query->whereHas('student_assignment', function (
-                            $query
-                        ) {
-                            $query->whereHas('enrollment', function ($query) {
-                                $query->whereHas('course', function ($query) {
-                                    $query->where(
-                                        'id',
-                                        '=',
-                                        request('course_id')
-                                    );
-                                });
-                            });
-                        });
+                    'enrollments',
+                    function (Builder $builder) {
+                        $builder->whereIn('course_id', request('course'));
                     }
                 )
             )
             ->when(
-                !is_null(request('current_date_range')),
+                !is_null(request('batch')),
                 fn(Builder $builder) => $builder->whereHas(
-                    'evaluator_results',
-                    function ($query) {
-                        $query->whereBetween('created_at', [
-                            date(
-                                'Y-m-d',
-                                strtotime(
-                                    '-' . request('current_date_range') . ' day'
-                                )
-                            ),
-                            date('Y-m-d') . ' 23:59:59'
-                        ]);
+                    'enrollments',
+                    function (Builder $builder) {
+                        $builder->whereIn('batch_id', request('batch'));
                     }
                 )
             )
             ->when(
-                request('date_from') && request('date_from') !== '',
+                !is_null(request('batchAccess')) &&
+                    request('batchAccess') === 'Y',
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function (Builder $builder) {
+                        $builder->whereNotNull('batch_id');
+                    }
+                )
+            )
+            ->when(
+                !is_null(request('batchAccess')) &&
+                    request('batchAccess') === 'N',
+                fn(Builder $builder) => $builder
+                    ->whereHas('enrollments')
+                    ->whereNotIn(
+                        'students.id',
+                        Enrollment::query()
+                            ->select('student_id')
+                            ->distinct()
+                            ->whereNotNull('batch_id')
+                    )
+            )
+            ->when(
+                request('startDate') && request('startDate') !== '',
                 function (Builder $builder) {
-                    $dateFrom = Carbon::make(request('date_from'));
-                    if (request('date_to') && request('date_to') !== '') {
-                        $dateTo = Carbon::make(request('date_to'));
+                    $dateFrom = Carbon::make(request('startDate'))?->format(
+                        'Y-m-d'
+                    );
+                    if (request('endDate') && request('endDate') !== '') {
                         return $builder->whereBetween('created_at', [
                             $dateFrom,
-                            $dateTo?->addDays()
+                            Carbon::make(request('endDate'))?->format('Y-m-d')
                         ]);
                     }
 
-                    return $builder->where('created_at', '>', $dateFrom);
+                    return $builder->where('created_at', '>=', $dateFrom);
                 }
             )
             ->when(
-                request('date_to') &&
-                request('date_to') !== '' &&
-                !request('date_from'),
+                request('endDate') &&
+                    request('endDate') !== '' &&
+                    !request('startDate'),
                 fn(Builder $builder) => $builder->where(
                     'created_at',
-                    '<',
-                    Carbon::make(request('date_to'))?->addDays()
+                    '<=',
+                    Carbon::make(request('endDate'))?->format('Y-m-d')
                 )
             )
             ->when(
@@ -126,16 +121,102 @@ PerformanceCoachRepositoryInterface
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('full_name', 'LIKE', '%' . request('search') . '%')
-                        ->orWhere('first_name', 'LIKE', '%' . request('search') . '%')
-                        ->orWhere('last_name', 'LIKE', '%' . request('search') . '%');
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'email',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'full_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'phone',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
                 })
             )
             ->with($relations)
-            ->with('roles')
-            ->whereHas('roles', function ($q) {
-                $q->where('name', 'evaluator');
-            })
             ->latest('id');
     }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->where('id', '>=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->where('id', '<=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return Collection
+     */
+    public function allWithSearchWithOutPagination(
+        array $columns = ['*'],
+        array $relations = []
+    ): Collection {
+        return $this->searchQuery($relations)->get($columns);
+    }
+
+    /**
+     * @param $relations
+     * @return int
+     */
+    public function allWithSearchTotal($relations = []): int
+    {
+        return $this->searchQuery($relations)->count();
+    }
+
+    /**
+     * @param $relations
+     * @return int
+     */
+    public function allWithSearchTotalPcAssigned($relations = []): int
+    {
+        return $this->searchQuery($relations)
+            ->whereHas('performanceCoach')
+            ->count();
+    }
+>>>>>>> development
 }
