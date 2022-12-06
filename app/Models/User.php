@@ -261,12 +261,4 @@ class User extends Authenticatable
     {
         return $this->hasMany(PerformanceCoachStudents::class, 'performance_coach_id');
     }
-
-    // /**
-    //  * @return int
-    //  */
-    // public function getPerformanceCoachStudentCountAttribute(): int
-    // {
-    //     return $this->PerformanceCoachStudents;
-    // }
 }
