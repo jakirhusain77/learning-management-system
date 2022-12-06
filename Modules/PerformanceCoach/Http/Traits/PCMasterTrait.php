@@ -2,8 +2,10 @@
 
 namespace Modules\PerformanceCoach\Http\Traits;
 
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\PerformanceCoach\Entities\PerformanceCoachCallOutcome;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\PerformanceCoach\Http\Requests\DashboardCallTypeRequest;
@@ -231,9 +233,25 @@ trait PCMasterTrait{
         
     }
 
-    public function update_call()
+    public function update_call($performance_coach_call_schedule, Request $request)
     {
+        $pccs = PerformanceCoachCallSchedule::where('id', $performance_coach_call_schedule)->update([
+            'call_initiated_on' => $request->callInitAt,
+            'call_duration'     => $request->duration,
+            'status'            => 1
+        ]);
         
+        $pcco = new PerformanceCoachCallOutcome();
+        $pcco->pc_call_schedule_id = $performance_coach_call_schedule;
+        $pcco->outcome = $request->outcome;
+        $pcco->save();
+
+        if($pcco){
+            return [
+                'status'    => 'success',
+                'message'   => 'Call Update Successful'
+            ];
+        }
     }
 
     /**
