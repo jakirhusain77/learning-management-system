@@ -5,6 +5,7 @@ namespace Modules\PerformanceCoach\Http\Traits;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
+use Modules\PerformanceCoach\Http\Requests\DashboardCallTypeRequest;
 use Modules\PerformanceCoach\Http\Requests\PCAllocationRequest;
 
 trait PCMasterTrait{
@@ -195,6 +196,21 @@ trait PCMasterTrait{
                 'last monday',
                 $date
             );
+    }
+
+    public function pc_dashboard_allocation()
+    {
+        
+    }
+
+    public function pc_dashboard_call_schedule($callType)
+    {
+        
+    }
+
+    public function update_call()
+    {
+        
     }
 
     /**
