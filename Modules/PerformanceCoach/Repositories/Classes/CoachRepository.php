@@ -132,8 +132,55 @@ class CoachRepository extends BaseRepository implements CoachRepositoryInterface
             ->with($relations)
             ->with('roles')
             ->whereHas('roles', function ($q) {
-                $q->where('name', 'evaluator');
+                $q->where('name', 'Career Guide/ Mentor');
             })
             ->latest('id');
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQuery($relations)->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQuery($relations)
+            ->where('id', '>=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQuery($relations)
+            ->where('id', '<=', $id)
+            ->count($columns);
     }
 }

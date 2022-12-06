@@ -10,7 +10,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
             PerformanceCoachController::class,
             'coach_list'
         ])->name('performance_coach.coach_list');
-        Route::get('/coach-list-details', [
+        Route::get('/pc-master', [
             PerformanceCoachController::class,
             'coach_list_details'
         ])->name('performance_coach.coach_list_details');
