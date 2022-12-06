@@ -19,27 +19,27 @@ class CreatePerformanceCoachStudentsTable extends Migration
             $table->id();
             $table
                 ->foreignId('student_id')
-                ->constrained('students')
+                ->constrained('students', 'id')
                 ->cascadeOnDelete();
             $table
                 ->foreignId('performance_coach_id')
-                ->constrained('users')
+                ->constrained('users', 'id')
                 ->cascadeOnDelete();
             $table->date('first_batch_starting_date');
             $table->date('longest_batch_end_date');
             $table
                 ->foreignId('created_by')
-                ->constrained('users')
+                ->constrained('users', 'id')
                 ->cascadeOnDelete();
             $table
                 ->foreignId('updated_by')
                 ->nullable()
-                ->constrained('users')
+                ->constrained('users', 'id')
                 ->cascadeOnDelete();
             $table
                 ->foreignId('deleted_by')
                 ->nullable()
-                ->constrained('users')
+                ->constrained('users', 'id')
                 ->cascadeOnDelete();
             $table->timestamps();
             $table->softDeletes();
