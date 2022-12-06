@@ -1,6 +1,7 @@
 <?php
 
 use Illuminate\Support\Facades\Route;
+use Modules\PerformanceCoach\Http\Controllers\PerformanceCoachCallScheduleController;
 use Modules\PerformanceCoach\Http\Controllers\PerformanceCoachController;
 
 Route::middleware(['auth:sanctum', 'json.response'])
@@ -36,6 +37,11 @@ Route::middleware(['auth:sanctum', 'json.response'])
         ]);
         Route::get('pc-details/{user}/allocation', [
             PerformanceCoachController::class,
+            'show'
+        ])->where('user', '[0-9]+');
+
+        Route::get('pc-details/{user}/callSchedule', [
+            PerformanceCoachCallScheduleController::class,
             'show'
         ])->where('user', '[0-9]+');
     });

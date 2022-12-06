@@ -8,11 +8,11 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Modules\Enrollment\Entities\Enrollment;
-use Modules\PerformanceCoach\Repositories\Interfaces\PerformanceCoachRepositoryInterface;
+use Modules\PerformanceCoach\Repositories\Interfaces\StudentForPerformanceCoachRepositoryInterface;
 use Modules\Student\Entities\Student;
 
-class PerformanceCoachRepository extends BaseRepository implements
-    PerformanceCoachRepositoryInterface
+class StudentForPerformanceCoachRepository extends BaseRepository implements
+    StudentForPerformanceCoachRepositoryInterface
 {
     /**
      * StudentRepository constructor.
@@ -194,6 +194,29 @@ class PerformanceCoachRepository extends BaseRepository implements
     public function allWithSearchTotal($relations = []): int
     {
         return $this->searchQuery($relations)->count();
+    }
+
+    /**
+     * @param $relations
+     * @return int
+     */
+    public function allWithSearchTotalPcAssigned($relations = []): int
+    {
+        return $this->searchQuery($relations)
+            ->whereHas('performanceCoach')
+            ->count();
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return Collection
+     */
+    public function allWithSearchWithOutPagination(
+        array $columns = ['*'],
+        array $relations = []
+    ): Collection {
+        return $this->searchQuery($relations)->get($columns);
     }
 
     /**
@@ -397,28 +420,5 @@ class PerformanceCoachRepository extends BaseRepository implements
             $relations,
             $performanceCoachId
         )->count();
-    }
-
-    /**
-     * @param $relations
-     * @return int
-     */
-    public function allWithSearchTotalPcAssigned($relations = []): int
-    {
-        return $this->searchQuery($relations)
-            ->whereHas('performanceCoach')
-            ->count();
-    }
-
-    /**
-     * @param array $columns
-     * @param array $relations
-     * @return Collection
-     */
-    public function allWithSearchWithOutPagination(
-        array $columns = ['*'],
-        array $relations = []
-    ): Collection {
-        return $this->searchQuery($relations)->get($columns);
     }
 }

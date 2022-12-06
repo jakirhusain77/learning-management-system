@@ -5,7 +5,7 @@ namespace Modules\PerformanceCoach\Repositories\Interfaces;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Support\Collection;
 
-interface PerformanceCoachRepositoryInterface
+interface StudentForPerformanceCoachRepositoryInterface
 {
     /**
      * @param array|string[] $columns
@@ -130,11 +130,6 @@ interface PerformanceCoachRepositoryInterface
         int $performanceCoachId,
         array $relations = []
     ): int;
-
-    /**
-     * @param array $relations
-     * @return int
-     */
 
     /**
      * @param array $relations
