@@ -18,6 +18,18 @@ Route::middleware(['auth:sanctum', 'json.response'])
             PerformanceCoachController::class,
             'pc_allocate'
         ])->name('performance_coach.pc_allocate');
+        Route::get('pc-dashboard/allocation', [
+            PerformanceCoachController::class,
+            'pc_dashboard_allocation'
+        ]);
+        Route::get('pc-dashboard/callSchedule/{callType}', [
+            PerformanceCoachController::class,
+            'pc_dashboard_call_schedule'
+        ]);
+        Route::post('update-call/{callId}', [
+            PerformanceCoachController::class,
+            'update_call'
+        ]);
         Route::get('pc-allocation', [
             PerformanceCoachController::class,
             'index'
