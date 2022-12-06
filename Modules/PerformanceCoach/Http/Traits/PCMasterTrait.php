@@ -2,11 +2,13 @@
 
 namespace Modules\PerformanceCoach\Http\Traits;
 
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\PerformanceCoach\Http\Requests\DashboardCallTypeRequest;
 use Modules\PerformanceCoach\Http\Requests\PCAllocationRequest;
+use Modules\PerformanceCoach\Http\Resources\AllocationResource;
 
 trait PCMasterTrait{
     public function pc_allocate(PCAllocationRequest $request)
@@ -198,9 +200,30 @@ trait PCMasterTrait{
             );
     }
 
-    public function pc_dashboard_allocation()
+    /**
+     * @param int $id
+     * @return AnonymousResourceCollection
+     */
+    public function pc_dashboard_allocation(): AnonymousResourceCollection
     {
-        
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+
+        return AllocationResource::collection(
+            $this->performanceCoachCallRepository->allWithSearchForDetails(
+                ['*'],
+                relations: [
+                    // 'enrollments.batchAssigner',
+                    // 'enrollments.course',
+                    // 'enrollments.batch',
+                    // 'enrollments.package',
+                    // 'performanceCoach.user'
+                ],
+                count: $rows
+            )
+        );
     }
 
     public function pc_dashboard_call_schedule($callType)
