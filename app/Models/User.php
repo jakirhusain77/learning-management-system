@@ -4,6 +4,7 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
@@ -23,14 +24,16 @@ use Modules\Enrollment\Entities\EnrollmentCSVReport;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
 use Modules\Notification\Entities\NotificationComment;
 use Modules\Package\Entities\Package;
+use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\Result\Entities\Result;
 use Modules\Result\Entities\StudentResultVideoMapping;
+use Modules\Student\Entities\Student;
 use Modules\Topic\Entities\Topic;
 use Modules\User\Entities\UserJobRoleMapping;
-use Spatie\Permission\Traits\HasRoles;
-use Spatie\Activitylog\Traits\LogsActivity;
 use Spatie\Activitylog\LogOptions;
+use Spatie\Activitylog\Traits\LogsActivity;
+use Spatie\Permission\Traits\HasRoles;
 
 class User extends Authenticatable
 {
@@ -46,16 +49,14 @@ class User extends Authenticatable
     public const USER_APPROVED = 1;
     public const USER_DISABLED = 0;
     public const USER_CSV_EXPORT_NOTIFICATION = 1;
-    
+    protected static $logName = 'user';
     protected string $guard_name = 'sanctum';
-
     /**
      * The attributes that should be hidden for serialization.
      *
      * @var array<int, string>
      */
     protected $hidden = ['password', 'remember_token'];
-
     /**
      * The attributes that should be cast.
      *
@@ -152,6 +153,30 @@ class User extends Authenticatable
     }
 
     /**
+     * @return BelongsToMany
+     */
+    public function pcAllocatedStudents(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Student::class,
+            'performance_coach_students',
+            'performance_coach_id',
+            'student_id'
+        );
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function pcAllocatedCalls(): HasMany
+    {
+        return $this->hasMany(
+            PerformanceCoachCallSchedule::class,
+            'performance_coach_id'
+        );
+    }
+
+    /**
      * @return HasMany
      */
     public function faqs(): HasMany
@@ -231,6 +256,8 @@ class User extends Authenticatable
         return $this->hasMany(NotificationComment::class);
     }
 
+    // activity log
+
     /**
      * @return HasMany
      */
@@ -239,15 +266,12 @@ class User extends Authenticatable
         return $this->hasMany(StudentResultVideoMapping::class, 'evaluator_id');
     }
 
-    // activity log
+    // customizing the log name
 
     public function getActivitylogOptions(): LogOptions
     {
         return LogOptions::defaults();
     }
-
-    // customizing the log name
-    protected static $logName = 'user';
 
     public function getDescriptionForEvent(string $eventName): string
     {
@@ -259,6 +283,9 @@ class User extends Authenticatable
      */
     public function studentCoach(): HasMany
     {
-        return $this->hasMany(PerformanceCoachStudents::class, 'performance_coach_id');
+        return $this->hasMany(
+            PerformanceCoachStudents::class,
+            'performance_coach_id'
+        );
     }
 }

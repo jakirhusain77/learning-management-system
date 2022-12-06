@@ -7,7 +7,6 @@ use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Facades\Validator;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\PerformanceCoach\Repositories\Interfaces\PerformanceCoachRepositoryInterface;
 use Modules\Student\Entities\Student;
@@ -16,7 +15,7 @@ class PerformanceCoachRepository extends BaseRepository implements
     PerformanceCoachRepositoryInterface
 {
     /**
-     * UserRepository constructor.
+     * StudentRepository constructor.
      *
      * @param Student $model
      */
@@ -43,6 +42,7 @@ class PerformanceCoachRepository extends BaseRepository implements
     {
         return $this->model
             ::query()
+            ->where('status', '=', Student::ACTIVE)
             ->when(
                 !is_null(request('course')),
                 fn(Builder $builder) => $builder->whereHas(
@@ -188,24 +188,215 @@ class PerformanceCoachRepository extends BaseRepository implements
     }
 
     /**
-     * @param array $columns
-     * @param array $relations
-     * @return Collection
-     */
-    public function allWithSearchWithOutPagination(
-        array $columns = ['*'],
-        array $relations = []
-    ): Collection {
-        return $this->searchQuery($relations)->get($columns);
-    }
-
-    /**
      * @param $relations
      * @return int
      */
     public function allWithSearchTotal($relations = []): int
     {
         return $this->searchQuery($relations)->count();
+    }
+
+    /**
+     * @param int $performanceCoachId
+     * @param array $columns
+     * @param array $relations
+     * @param int $count
+     * @return CursorPaginator
+     */
+    public function allWithSearchForDetails(
+        int $performanceCoachId,
+        array $columns = ['*'],
+        array $relations = [],
+        int $count = 15
+    ): CursorPaginator {
+        return $this->searchQueryForDetails(
+            $relations,
+            $performanceCoachId
+        )->cursorPaginate($count, $columns);
+    }
+
+    private function searchQueryForDetails($relations, $performanceCoachId)
+    {
+        return $this->model
+            ::query()
+            ->where('status', '=', Student::ACTIVE)
+            ->whereRelation(
+                'performanceCoach',
+                'performance_coach_id',
+                '=',
+                $performanceCoachId
+            )
+            ->when(
+                !is_null(request('allocationType')) &&
+                    request('allocationType') === 'currentAllocation',
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->whereRelation(
+                            'performanceCoach',
+                            'first_batch_starting_date',
+                            '<=',
+                            today()->format('Y-m-d')
+                        )
+                        ->whereRelation(
+                            'performanceCoach',
+                            'longest_batch_end_date',
+                            '>=',
+                            today()->format('Y-m-d')
+                        );
+                })
+            )
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'email',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'full_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'phone',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->with($relations)
+            ->latest('id');
+    }
+
+    /**
+     * @param int $performanceCoachId ,
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchForDetailsWithOutPaginationCount(
+        int $performanceCoachId,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQueryForDetails(
+            $relations,
+            $performanceCoachId
+        )->count($columns);
+    }
+
+    /**
+     * @param int $performanceCoachId ,
+     * @return int
+     */
+    public function allWithSearchForDetailsWithOutPaginationCurrentAllocationCount(
+        int $performanceCoachId
+    ): int {
+        return $this->model
+            ::query()
+            ->where('status', '=', Student::ACTIVE)
+            ->whereRelation(
+                'performanceCoach',
+                'performance_coach_id',
+                '=',
+                $performanceCoachId
+            )
+            ->when(
+                !is_null(request('allocationType')) &&
+                    request('allocationType') === 'currentAllocation',
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->whereRelation(
+                            'performanceCoach',
+                            'first_batch_starting_date',
+                            '<=',
+                            today()->format('Y-m-d')
+                        )
+                        ->whereRelation(
+                            'performanceCoach',
+                            'longest_batch_end_date',
+                            '>=',
+                            today()->format('Y-m-d')
+                        );
+                })
+            )
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'email',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'full_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'phone',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->count();
+    }
+
+    /**
+     * @param int $id
+     * @param int $performanceCoachId
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchForDetailsCountWithNextPageCursor(
+        int $id,
+        int $performanceCoachId,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQueryForDetails($relations, $performanceCoachId)
+            ->where('id', '>=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param int $performanceCoachId
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchForDetailsCountWithPreviousPageCursor(
+        int $id,
+        int $performanceCoachId,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQueryForDetails($relations, $performanceCoachId)
+            ->where('id', '<=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param int $performanceCoachId
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchForDetailsTotal(
+        int $performanceCoachId,
+        array $relations = []
+    ): int {
+        return $this->searchQueryForDetails(
+            $relations,
+            $performanceCoachId
+        )->count();
     }
 
     /**
@@ -217,5 +408,17 @@ class PerformanceCoachRepository extends BaseRepository implements
         return $this->searchQuery($relations)
             ->whereHas('performanceCoach')
             ->count();
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return Collection
+     */
+    public function allWithSearchWithOutPagination(
+        array $columns = ['*'],
+        array $relations = []
+    ): Collection {
+        return $this->searchQuery($relations)->get($columns);
     }
 }

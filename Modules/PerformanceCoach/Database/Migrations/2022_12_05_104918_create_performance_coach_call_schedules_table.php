@@ -31,8 +31,8 @@ class CreatePerformanceCoachCallSchedulesTable extends Migration
             $table->tinyInteger('status');
             $table->date('due_on');
             $table->date('overdue_on');
-            $table->date('call_initiated_on');
-            $table->unsignedBigInteger('call_duration');
+            $table->date('call_initiated_on')->nullable();
+            $table->unsignedBigInteger('call_duration')->nullable();
             $table->timestamps();
         });
     }
