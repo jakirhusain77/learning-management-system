@@ -13,6 +13,8 @@ class PerformanceCoachStudents extends Model
 {
     use HasFactory, SoftDeletes;
 
+    protected $table = "performance_coach_students";
+
     protected static function newFactory(): PerformanceCoachStudentsFactory
     {
         return PerformanceCoachStudentsFactory::new();

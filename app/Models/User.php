@@ -23,6 +23,7 @@ use Modules\Enrollment\Entities\EnrollmentCSVReport;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
 use Modules\Notification\Entities\NotificationComment;
 use Modules\Package\Entities\Package;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\Result\Entities\Result;
 use Modules\Result\Entities\StudentResultVideoMapping;
 use Modules\Topic\Entities\Topic;
@@ -251,5 +252,13 @@ class User extends Authenticatable
     public function getDescriptionForEvent(string $eventName): string
     {
         return 'Logged In Successfully';
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function studentCoach(): HasMany
+    {
+        return $this->hasMany(PerformanceCoachStudents::class, 'performance_coach_id');
     }
 }

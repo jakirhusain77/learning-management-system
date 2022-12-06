@@ -97,7 +97,9 @@ use Modules\Package\Repositories\Classes\PackageCourseMappingRepository;
 use Modules\Package\Repositories\Classes\PackageRepository;
 use Modules\Package\Repositories\Interfaces\PackageCourseMappingRepositoryInterface;
 use Modules\Package\Repositories\Interfaces\PackageRepositoryInterface;
+use Modules\PerformanceCoach\Repositories\Classes\CoachRepository;
 use Modules\PerformanceCoach\Repositories\Classes\PerformanceCoachRepository;
+use Modules\PerformanceCoach\Repositories\Interfaces\CoachRepositoryInterface;
 use Modules\PerformanceCoach\Repositories\Interfaces\PerformanceCoachRepositoryInterface;
 use Modules\Permission\Repositories\Classes\PermissionRepository;
 use Modules\Permission\Repositories\Interfaces\PermissionRepositoryInterface;
@@ -465,6 +467,16 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             BookDeliveryLogRepositoryInterface::class,
             BookDeliveryLogRepository::class
+        );
+
+        $this->app->bind(
+            PerformanceCoachRepositoryInterface::class,
+            PerformanceCoachRepository::class
+        );
+
+        $this->app->bind(
+            CoachRepositoryInterface::class,
+            CoachRepository::class
         );
     }
 
