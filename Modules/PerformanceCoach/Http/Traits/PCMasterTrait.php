@@ -226,7 +226,7 @@ trait PCMasterTrait{
         );
     }
 
-    public function pc_dashboard_call_schedule($callType)
+    public function pc_dashboard_call_schedule($callType) // Available values : onSchedule, missed, slipped, upcoming
     {
         
     }
