@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Modules\PerformanceCoach\Database\factories\PerformanceCoachStudentsFactory;
+use Modules\Student\Entities\Student;
 
 class PerformanceCoachStudents extends Model
 {
@@ -26,5 +27,13 @@ class PerformanceCoachStudents extends Model
     public function user(): BelongsTo
     {
         return $this->belongsTo(User::class, 'performance_coach_id');
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function student(): BelongsTo
+    {
+        return $this->belongsTo(Student::class, 'student_id');
     }
 }

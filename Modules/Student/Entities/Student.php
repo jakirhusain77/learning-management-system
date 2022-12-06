@@ -26,6 +26,7 @@ use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
 use Modules\Notification\Entities\NotificationUser;
 use Modules\NPS\Entities\NPSForm;
+use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\ProjectManagement\Entities\ProjectTaskStudentFiles;
 use Modules\Result\Entities\Result;
@@ -157,6 +158,14 @@ class Student extends Authenticatable
     public function performanceCoach(): HasOne
     {
         return $this->hasOne(PerformanceCoachStudents::class, 'student_id');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function performanceCoachCalls(): HasMany
+    {
+        return $this->hasMany(PerformanceCoachCallSchedule::class, 'student_id');
     }
 
     /**

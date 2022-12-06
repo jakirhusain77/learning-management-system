@@ -20,6 +20,7 @@ class PerformanceCoachAllocationResource extends JsonResource
             'name' => $this->full_name,
             'email' => $this->email,
             'stuReg' => $this->reg_code,
+            'phone' => $this->phone,
             'enrollFormFill' => $this->enrollment_form_filled(
                 $this->enrollment_form_filled_at
             ),
@@ -29,6 +30,7 @@ class PerformanceCoachAllocationResource extends JsonResource
                     ? 'Y'
                     : 'N',
             'course' => $this->enrollments
+                ->whereNull('bootcamp_id')
                 ->whereNull('bootcamp_name')
                 ->whereNull('package_id')
                 ->map(function ($enrollment) {
@@ -42,7 +44,9 @@ class PerformanceCoachAllocationResource extends JsonResource
                             'last_name'
                         ])
                     ];
-                }),
+                })
+                ->values()
+                ->all(),
             'bootcamp' => $this->enrollments
                 ->whereNotNull('bootcamp_id')
                 ->unique('bootcamp_id')
@@ -50,7 +54,9 @@ class PerformanceCoachAllocationResource extends JsonResource
                     return [
                         'bootcamp' => $item['bootcamp_name']
                     ];
-                }),
+                })
+                ->values()
+                ->all(),
             'library' => $this->enrollments
                 ->whereNotNull('package_id')
                 ->unique('package_id')
@@ -59,6 +65,8 @@ class PerformanceCoachAllocationResource extends JsonResource
                         'libName' => $item['package']['name']
                     ];
                 })
+                ->values()
+                ->all()
         ];
     }
 
