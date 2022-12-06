@@ -99,10 +99,10 @@ use Modules\Package\Repositories\Interfaces\PackageCourseMappingRepositoryInterf
 use Modules\Package\Repositories\Interfaces\PackageRepositoryInterface;
 use Modules\PerformanceCoach\Repositories\Classes\CoachRepository;
 use Modules\PerformanceCoach\Repositories\Classes\PerformanceCoachCallRepository;
-use Modules\PerformanceCoach\Repositories\Classes\PerformanceCoachRepository;
+use Modules\PerformanceCoach\Repositories\Classes\StudentForPerformanceCoachRepository;
 use Modules\PerformanceCoach\Repositories\Interfaces\CoachRepositoryInterface;
 use Modules\PerformanceCoach\Repositories\Interfaces\PerformanceCoachCallRepositoryInterface;
-use Modules\PerformanceCoach\Repositories\Interfaces\PerformanceCoachRepositoryInterface;
+use Modules\PerformanceCoach\Repositories\Interfaces\StudentForPerformanceCoachRepositoryInterface;
 use Modules\Permission\Repositories\Classes\PermissionRepository;
 use Modules\Permission\Repositories\Interfaces\PermissionRepositoryInterface;
 use Modules\ProjectManagement\Repositories\Classes\ProjectCategoryRepository;
@@ -176,10 +176,6 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             PermissionRepositoryInterface::class,
             PermissionRepository::class
-        );
-        $this->app->bind(
-            PerformanceCoachRepositoryInterface::class,
-            PerformanceCoachRepository::class
         );
         $this->app->bind(
             CourseBatchesRepositoryInterface::class,
@@ -472,8 +468,13 @@ class RepositoryServiceProvider extends ServiceProvider
         );
 
         $this->app->bind(
-            PerformanceCoachRepositoryInterface::class,
-            PerformanceCoachRepository::class
+            StudentForPerformanceCoachRepositoryInterface::class,
+            StudentForPerformanceCoachRepository::class
+        );
+
+        $this->app->bind(
+            PerformanceCoachCallRepositoryInterface::class,
+            PerformanceCoachCallRepository::class
         );
 
         $this->app->bind(

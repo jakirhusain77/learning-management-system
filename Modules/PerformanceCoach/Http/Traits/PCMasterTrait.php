@@ -212,7 +212,7 @@ trait PCMasterTrait{
         }
 
         return AllocationResource::collection(
-            $this->performanceCoachCallRepository->allWithSearchForDetails(
+            $this->performanceCoachCallRepository->allWithSearchForDetailss(
                 ['*'],
                 relations: [
                     // 'enrollments.batchAssigner',

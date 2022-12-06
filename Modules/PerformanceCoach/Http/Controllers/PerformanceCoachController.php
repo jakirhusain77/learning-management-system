@@ -16,6 +16,7 @@ use Modules\PerformanceCoach\Http\Traits\PCMasterTrait;
 use Modules\PerformanceCoach\Repositories\Interfaces\CoachRepositoryInterface;
 use Modules\PerformanceCoach\Repositories\Interfaces\PerformanceCoachCallRepositoryInterface;
 use Modules\PerformanceCoach\Repositories\Interfaces\PerformanceCoachRepositoryInterface;
+use Modules\PerformanceCoach\Repositories\Interfaces\StudentForPerformanceCoachRepositoryInterface;
 use Modules\Student\Entities\Student;
 
 class PerformanceCoachController extends Controller
@@ -23,8 +24,9 @@ class PerformanceCoachController extends Controller
     use PCMasterTrait;
 
     public function __construct(
-        protected PerformanceCoachRepositoryInterface $performanceCoachRepository,
+        // protected PerformanceCoachRepositoryInterface $performanceCoachRepositoryMain,
         protected PerformanceCoachCallRepositoryInterface $performanceCoachCallRepository,
+        protected StudentForPerformanceCoachRepositoryInterface $performanceCoachRepository,
         protected CoachRepositoryInterface $coachRepository
     ) {
     }
@@ -551,7 +553,11 @@ class PerformanceCoachController extends Controller
                             )
                             ->where('performance_coach_id', '=', $id)
                             ->whereNotNull('call_initiated_on')
-                            ->where('overdue_on', '<', today()->format('Y-m-d'))
+                            ->whereColumn(
+                                'overdue_on',
+                                '<',
+                                'call_initiated_on'
+                            )
                     )
                     ->count(),
                 'upcoming' => PerformanceCoachCallSchedule::query()
