@@ -8,6 +8,8 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
 use Modules\PerformanceCoach\Http\Resources\PerformanceCoachResource;
 use Illuminate\Http\JsonResponse;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
+use Modules\PerformanceCoach\Http\Requests\PCAllocationRequest;
 use Modules\PerformanceCoach\Http\Resources\PerformanceCoachAllocationResource;
 use Modules\PerformanceCoach\Repositories\Interfaces\CoachRepositoryInterface;
 use Modules\PerformanceCoach\Repositories\Interfaces\PerformanceCoachRepositoryInterface;
@@ -35,14 +37,7 @@ class PerformanceCoachController extends Controller
                 [],
                 $rows
             )
-        )->additional([
-            'meta' => [
-                // 'total_evaluator' => $this->EvaluatorRepository->total_evaluator(),
-                // 'total_active_evaluator' => $this->EvaluatorRepository->total_active_evaluator(),
-                // 'total_deactive_evaluator' => $this->EvaluatorRepository->total_deactive_evaluator(),
-                // 'range' => $this->calculateRangeForCursor($rows)
-            ]
-        ]);
+        );
     }
 
     /**
@@ -68,6 +63,13 @@ class PerformanceCoachController extends Controller
                 // 'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
+    }
+
+    public function pc_allocate(PCAllocationRequest $request)
+    {
+        // FOR TESTING, WRITING QUERY HERE. WILL UPDATE IT TO REPOSITORY WHEN DONE
+        $p = PerformanceCoachStudents::find(1);
+        return $p->user;
     }
 
     public function index()

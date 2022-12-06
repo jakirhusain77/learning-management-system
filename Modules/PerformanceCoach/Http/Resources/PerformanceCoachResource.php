@@ -20,9 +20,10 @@ class PerformanceCoachResource extends JsonResource
     {
         return [
             $this->merge(
-                Arr::only(parent::toArray($request), ['id', 'full_name'])
+                Arr::only(parent::toArray($request), ['id'])
             ),
-            'count' => 3
+            'pcName' => $this->full_name,
+            'current allocation' => $this->studentCoach->count()
         ];
     }
 }
