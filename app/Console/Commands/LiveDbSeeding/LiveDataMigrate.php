@@ -594,7 +594,7 @@ class LiveDataMigrate extends Command
     {
         $startDate = NULL;
         $endDate = NULL;
-        if (Str::length($batch->batch_name) < 12) {
+        if (Str::length($batch->batch_name) < 17) {
             $startDate = Carbon::make($batch->batch_name)?->format('Y-m-d');
             $endDate = Carbon::make($batch->batch_name)?->addMonth()?->format('Y-m-d');
         }
