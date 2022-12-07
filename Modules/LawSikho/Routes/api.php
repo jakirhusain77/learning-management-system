@@ -34,6 +34,12 @@ Route::middleware(['json.response'])
             'update_lms'
         ])->name('lawsikho.update_lms');
 
+        /** Bootcamp */
+        Route::post('bootcamp_from_lawsikho', [
+            LawSikhoController::class,
+            'bootcamp_from_lawsikho'
+        ]);
+
         /** Course */
         Route::post('add-course', [CourseController::class, 'store'])->name(
             'lawsikho.add_course'
