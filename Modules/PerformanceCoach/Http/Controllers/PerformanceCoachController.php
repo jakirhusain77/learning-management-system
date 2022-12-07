@@ -14,6 +14,8 @@ use Modules\PerformanceCoach\Http\Resources\PerformanceCoachMasterResource;
 use Modules\PerformanceCoach\Http\Resources\PerformanceCoachResource;
 use Modules\PerformanceCoach\Http\Traits\PCMasterTrait;
 use Modules\PerformanceCoach\Repositories\Interfaces\CoachRepositoryInterface;
+use Modules\PerformanceCoach\Repositories\Interfaces\PerformanceCoachCallRepositoryInterface;
+use Modules\PerformanceCoach\Repositories\Interfaces\PerformanceCoachRepositoryInterface;
 use Modules\PerformanceCoach\Repositories\Interfaces\StudentForPerformanceCoachRepositoryInterface;
 use Modules\Student\Entities\Student;
 
@@ -22,6 +24,8 @@ class PerformanceCoachController extends Controller
     use PCMasterTrait;
 
     public function __construct(
+        // protected PerformanceCoachRepositoryInterface $performanceCoachRepositoryMain,
+        protected PerformanceCoachCallRepositoryInterface $performanceCoachCallRepository,
         protected StudentForPerformanceCoachRepositoryInterface $performanceCoachRepository,
         protected CoachRepositoryInterface $coachRepository
     ) {

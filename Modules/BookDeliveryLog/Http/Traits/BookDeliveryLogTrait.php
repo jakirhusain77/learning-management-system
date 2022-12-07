@@ -13,7 +13,7 @@ trait BookDeliveryLogTrait{
     {
         $request = request();
 
-        BookDeliveryLogCsvDownload::dispatch($request?->user(), $request?->all());
+        BookDeliveryLogCsvDownload::dispatch($request?->user(), $request?->all())->onQueue('default_medium');
 
         return apiResponse('', 'Book Delivery Log CSV file exporting started');
     }

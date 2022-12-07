@@ -27,7 +27,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
             PerformanceCoachController::class,
             'pc_dashboard_call_schedule'
         ]);
-        Route::post('update-call/{callId}', [
+        Route::patch('update-call/{callId}', [
             PerformanceCoachController::class,
             'update_call'
         ]);

@@ -2,11 +2,15 @@
 
 namespace Modules\PerformanceCoach\Http\Traits;
 
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\PerformanceCoach\Entities\PerformanceCoachCallOutcome;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\PerformanceCoach\Http\Requests\DashboardCallTypeRequest;
 use Modules\PerformanceCoach\Http\Requests\PCAllocationRequest;
+use Modules\PerformanceCoach\Http\Resources\AllocationResource;
 
 trait PCMasterTrait{
     public function pc_allocate(PCAllocationRequest $request)
@@ -198,19 +202,56 @@ trait PCMasterTrait{
             );
     }
 
-    public function pc_dashboard_allocation()
+    /**
+     * @param int $id
+     * @return AnonymousResourceCollection
+     */
+    public function pc_dashboard_allocation(): AnonymousResourceCollection
+    {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+
+        return AllocationResource::collection(
+            $this->performanceCoachCallRepository->allWithSearchForDetailss(
+                ['*'],
+                relations: [
+                    // 'enrollments.batchAssigner',
+                    // 'enrollments.course',
+                    // 'enrollments.batch',
+                    // 'enrollments.package',
+                    // 'performanceCoach.user'
+                ],
+                count: $rows
+            )
+        );
+    }
+
+    public function pc_dashboard_call_schedule($callType) // Available values : onSchedule, missed, slipped, upcoming
     {
         
     }
 
-    public function pc_dashboard_call_schedule($callType)
+    public function update_call($performance_coach_call_schedule, Request $request)
     {
+        $pccs = PerformanceCoachCallSchedule::where('id', $performance_coach_call_schedule)->update([
+            'call_initiated_on' => $request->callInitAt,
+            'call_duration'     => $request->duration,
+            'status'            => 1
+        ]);
         
-    }
+        $pcco = new PerformanceCoachCallOutcome();
+        $pcco->pc_call_schedule_id = $performance_coach_call_schedule;
+        $pcco->outcome = $request->outcome;
+        $pcco->save();
 
-    public function update_call()
-    {
-        
+        if($pcco){
+            return [
+                'status'    => 'success',
+                'message'   => 'Call Update Successful'
+            ];
+        }
     }
 
     /**

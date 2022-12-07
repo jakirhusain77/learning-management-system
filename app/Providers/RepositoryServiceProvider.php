@@ -481,6 +481,11 @@ class RepositoryServiceProvider extends ServiceProvider
             CoachRepositoryInterface::class,
             CoachRepository::class
         );
+
+        $this->app->bind(
+            PerformanceCoachCallRepositoryInterface::class,
+            PerformanceCoachCallRepository::class
+        );
     }
 
     /**

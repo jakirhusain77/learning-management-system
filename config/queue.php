@@ -72,6 +72,24 @@ return [
             'after_commit' => false
         ],
 
+        'redis-high' => [
+            'driver' => 'redis',
+            'connection' => 'default',
+            'queue' => 'default_high',
+            'retry_after' => 300,
+            'block_for' => null,
+            'after_commit' => false
+        ],
+
+        'redis-medium' => [
+            'driver' => 'redis',
+            'connection' => 'default',
+            'queue' => 'default_medium',
+            'retry_after' => 300,
+            'block_for' => null,
+            'after_commit' => false
+        ],
+
         'redis-long-running' => [
             'driver' => 'redis',
             'connection' => 'default',
