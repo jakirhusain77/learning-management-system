@@ -7,6 +7,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\PerformanceCoach\Http\Resources\PerformanceCoachAllocationResource;
+use Modules\PerformanceCoach\Http\Resources\PerformanceCoachDetailsAllocationResource;
 use Modules\PerformanceCoach\Http\Traits\PCMasterTrait;
 use Modules\PerformanceCoach\Repositories\Interfaces\StudentForPerformanceCoachRepositoryInterface;
 use Modules\Student\Entities\Student;
@@ -102,7 +103,7 @@ class PerformanceCoachStudentsController extends Controller
             $rows = (int) request('rows');
         }
 
-        return PerformanceCoachAllocationResource::collection(
+        return PerformanceCoachDetailsAllocationResource::collection(
             $this->performanceCoachRepository->allWithSearchForDetails(
                 $id,
                 relations: [
