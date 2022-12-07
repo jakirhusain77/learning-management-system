@@ -11,6 +11,7 @@ use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\PerformanceCoach\Http\Requests\DashboardCallTypeRequest;
 use Modules\PerformanceCoach\Http\Requests\PCAllocationRequest;
 use Modules\PerformanceCoach\Http\Resources\AllocationResource;
+use Modules\PerformanceCoach\Jobs\PCAllocationJob;
 
 trait PCMasterTrait{
     public function pc_allocate(PCAllocationRequest $request)
@@ -31,7 +32,7 @@ trait PCMasterTrait{
                 $dateEnd = Enrollment::where('student_id', $val)->where('status', 1)->where('enrollment_code_created_at', '!=', null)->where('enrollment_code_created_at', '!=', '0000-00-00 00:00:00')->orderBy('enrollment_code_created_at', 'DESC')->limit(1)->get();
                 
                 if($dateSt && $dateEnd){
-                    $count_student_pc_mapping = PerformanceCoachStudents::where('student_id', $val)->get();
+                    $count_student_pc_mapping = PerformanceCoachStudents::where('student_id', $val)->where('status', 1)->get();
                     if(count($count_student_pc_mapping) > 0){
                         $oldPcFetch = $count_student_pc_mapping[0]->performance_coach_id;
                         if($oldPcFetch != $pcId){
@@ -39,13 +40,13 @@ trait PCMasterTrait{
                         }
 
                         $update = true;
-                        $fetchDetails = PerformanceCoachStudents::where('student_id', $val)->get();
+                        $fetchDetails = PerformanceCoachStudents::where('student_id', $val)->where('status', 1)->get();
                         $stDateCh = $fetchDetails[0]['first_batch_starting_date'] != date('Y-m-d', strtotime($dateSt[0]['enrollment_code_created_at'])) ? true : false;
                         $endDateCh = $fetchDetails[0]['longest_batch_end_date'] != date('Y-m-d', strtotime($dateEnd[0]['course_expiry_date'])) ? true : false;
 
                         // update portion
                         $editIs = PerformanceCoachStudents::where('student_id', $val)->update([
-                            // 'status' => 2, // DEACTIVATING THE ROW, IT'S NOT IN CURRENT TABLE. HAVE TO ASK
+                            'status' => 2, // DEACTIVATING THE ROW, IT'S NOT IN CURRENT TABLE. HAVE TO ASK
                             'updated_by' => auth()->user()->id,
                             'updated_at' => date('Y-m-d H:i:s', time())
                         ]);
@@ -58,7 +59,7 @@ trait PCMasterTrait{
                         $pcs = new PerformanceCoachStudents();
                         $pcs->student_id = $val;
                         $pcs->performance_coach_id = $pcId;
-                        // $pcs->status = 1;
+                        $pcs->status = count($studentId) == 1 ? '1' : '3';
                         $pcs->created_by = auth()->user()->id;
                         $pcs->first_batch_starting_date = $dateSt[0]->enrollment_code_created_at;
                         $pcs->longest_batch_end_date = $dateEnd[0]->course_expiry_date;
@@ -73,13 +74,13 @@ trait PCMasterTrait{
                             $this->callSchedular($dateSt[0]['enrollment_code_created_at'], $dateEnd[0]['course_expiry_date'], $val, $pcId, $endDateCh);
                         } elseif ($stDateCh) {
                             PerformanceCoachCallSchedule::where('student_id', $val)->update([
-                                'status' => 3,
+                                'status' => 2,
                             ]);
                             $this->callSchedular($dateSt[0]['enrollment_code_created_at'], $dateEnd[0]['course_expiry_date'], $val, $pcId, $endDateCh);
                         } elseif ($endDateCh) {
                             $endDate = date('Y-m-d', strtotime($dateEnd[0]['course_expiry_date']));
                             PerformanceCoachCallSchedule::where('student_id', $val)->where('overdue_on', '>', $endDate)->update([
-                                'status' => 3,
+                                'status' => 2,
                             ]);
                             $this->callSchedular($dateSt[0]['enrollment_code_created_at'], $dateEnd[0]['course_expiry_date'], $val, $pcId, $endDateCh);
                         } elseif (!$update) {
@@ -88,7 +89,13 @@ trait PCMasterTrait{
                     }
                 }
             }
-
+            if(count($studentId) > 1) {
+                PCAllocationJob::dispatch($pcId, $studentId, auth()->user());
+            }
+            return [
+                'status' => 'success',
+                'message' => 'PC Allocation successful'
+            ];
         }
     }
 
