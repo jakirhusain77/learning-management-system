@@ -592,11 +592,17 @@ class LiveDataMigrate extends Command
      */
     private function createBatch(mixed $batch): void
     {
+        $startDate = NULL;
+        $endDate = NULL;
+        if (Str::length($batch->batch_name) < 12) {
+            $startDate = Carbon::make($batch->batch_name)?->format('Y-m-d');
+            $endDate = Carbon::make($batch->batch_name)?->addMonth()?->format('Y-m-d');
+        }
         CourseBatch::query()->create([
             'id' => $batch->id,
             'batch_date' => $batch->batch_name,
-            'start_date' => Carbon::make($batch->batch_name)?->format('Y-m-d'),
-            'date_of_compilation' => Carbon::make($batch->batch_name)?->addMonth()->format('Y-m-d'),
+            'start_date' => $startDate,
+            'date_of_compilation' => $endDate,
             'added_by' => 1,
             'status' => $this->checkCourseBatchStatus($batch->status),
             'created_at' => $batch->added_date,
