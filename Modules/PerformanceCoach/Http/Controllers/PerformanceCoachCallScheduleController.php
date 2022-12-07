@@ -3,6 +3,7 @@
 namespace Modules\PerformanceCoach\Http\Controllers;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\PerformanceCoach\Http\Resources\PerformanceCoachCallResource;
@@ -18,7 +19,11 @@ class PerformanceCoachCallScheduleController extends Controller
     ) {
     }
 
-    public function show(int $performanceCoachId)
+    /**
+     * @param int $performanceCoachId
+     * @return AnonymousResourceCollection
+     */
+    public function show(int $performanceCoachId): AnonymousResourceCollection
     {
         $rows = 15;
         if (request()?->has('rows')) {

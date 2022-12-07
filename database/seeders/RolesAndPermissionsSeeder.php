@@ -17,7 +17,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'dashboard',
             'display_name' => 'Dashboard',
             'guard_name' => 'sanctum',
-            'display_endpoint' => 'dashboard',
+            'display_endpoint' => 'dashboard'
         ]);
         Permission::create([
             'name' => 'dashboard.index',
@@ -30,7 +30,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'enrollments',
             'display_name' => 'Enrollment',
             'guard_name' => 'sanctum',
-            'display_endpoint' => 'enrollments/enrollment-list',
+            'display_endpoint' => 'enrollments/enrollment-list'
         ]);
         Permission::create([
             'name' => 'enrollments.index',
@@ -127,7 +127,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'assignments',
             'display_name' => 'Assignment',
             'guard_name' => 'sanctum',
-            'display_endpoint' => 'assignments/student-assignment-list',
+            'display_endpoint' => 'assignments/student-assignment-list'
         ]);
         Permission::create([
             'name' => 'assignments.index',
@@ -158,7 +158,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'results',
             'display_name' => 'Result',
             'guard_name' => 'sanctum',
-            'display_endpoint' => 'results/result-list',
+            'display_endpoint' => 'results/result-list'
         ]);
         Permission::create([
             'name' => 'results.index',
@@ -213,7 +213,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'students',
             'display_name' => 'Student',
             'guard_name' => 'sanctum',
-            'display_endpoint' => 'students/student-list',
+            'display_endpoint' => 'students/student-list'
         ]);
         Permission::create([
             'name' => 'students.index',
@@ -274,7 +274,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'users',
             'display_name' => 'User',
             'guard_name' => 'sanctum',
-            'display_endpoint' => 'users/user-list',
+            'display_endpoint' => 'users/user-list'
         ]);
         Permission::create([
             'name' => 'users.index',
@@ -305,7 +305,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'user-role',
             'display_name' => 'User Role',
             'guard_name' => 'sanctum',
-            'display_endpoint' => 'users/role-list',
+            'display_endpoint' => 'users/role-list'
         ]);
         Permission::create([
             'name' => 'user-role.index',
@@ -336,7 +336,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'courses',
             'display_name' => 'Course',
             'guard_name' => 'sanctum',
-            'display_endpoint' => 'course/course-list',
+            'display_endpoint' => 'course/course-list'
         ]);
         Permission::create([
             'name' => 'courses.index',
@@ -397,7 +397,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'course-category',
             'display_name' => 'Course Category',
             'guard_name' => 'sanctum',
-            'display_endpoint' => 'course/category-list',
+            'display_endpoint' => 'course/category-list'
         ]);
         Permission::create([
             'name' => 'course-category.index',
@@ -428,7 +428,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'bootcamp-writing-course',
             'display_name' => 'Bootcamp Writing Course',
             'guard_name' => 'sanctum',
-            'display_endpoint' => 'course/bootcamp-list',
+            'display_endpoint' => 'course/bootcamp-list'
         ]);
         Permission::create([
             'name' => 'bootcamp-writing-course.index',
@@ -483,7 +483,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'batches',
             'display_name' => 'Batch',
             'guard_name' => 'sanctum',
-            'display_endpoint' => 'batch/batch-list',
+            'display_endpoint' => 'batch/batch-list'
         ]);
         Permission::create([
             'name' => 'batches.index',
@@ -514,7 +514,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'packages',
             'display_name' => 'Package',
             'guard_name' => 'sanctum',
-            'display_endpoint' => 'packages/package-list',
+            'display_endpoint' => 'packages/package-list'
         ]);
         Permission::create([
             'name' => 'packages.index',
@@ -545,7 +545,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'topic',
             'display_name' => 'Topic',
             'guard_name' => 'sanctum',
-            'display_endpoint' => 'topic/topic-list',
+            'display_endpoint' => 'topic/topic-list'
         ]);
         Permission::create([
             'name' => 'topic.index',
@@ -564,7 +564,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'assignment-library',
             'display_name' => 'Assignment Library',
             'guard_name' => 'sanctum',
-            'display_endpoint' => 'assignments/assignment-library-list',
+            'display_endpoint' => 'assignments/assignment-library-list'
         ]);
         Permission::create([
             'name' => 'assignment-library.index',
@@ -601,7 +601,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'assignment-sending-reports',
             'display_name' => 'Assignment Sending Reports',
             'guard_name' => 'sanctum',
-            'display_endpoint' => 'assignments/assignment-sending-reports',
+            'display_endpoint' => 'assignments/assignment-sending-reports'
         ]);
         Permission::create([
             'name' => 'assignment-sending-reports.index',
@@ -626,7 +626,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'enrollment-csv-report',
             'display_name' => 'Enrollment CSV Report',
             'guard_name' => 'sanctum',
-            'display_endpoint' => 'reports/enrollment-csv-report',
+            'display_endpoint' => 'reports/enrollment-csv-report'
         ]);
         Permission::create([
             'name' => 'enrollment-csv-report.index',
@@ -645,7 +645,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'performances',
             'display_name' => 'Performance',
             'guard_name' => 'sanctum',
-            'display_endpoint' => 'reports/performance-list',
+            'display_endpoint' => 'reports/performance-list'
         ]);
         Permission::create([
             'name' => 'performances.index',
@@ -670,7 +670,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'course-completion-master',
             'display_name' => 'Course Completation Master',
             'guard_name' => 'sanctum',
-            'display_endpoint' => 'reports/course-completation-list',
+            'display_endpoint' => 'reports/course-completation-list'
         ]);
         Permission::create([
             'name' => 'course-completion-master.index',
@@ -707,7 +707,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'nps',
             'display_name' => 'NPS',
             'guard_name' => 'sanctum',
-            'display_endpoint' => 'reports/nps-list',
+            'display_endpoint' => 'reports/nps-list'
         ]);
         Permission::create([
             'name' => 'nps.index',
@@ -720,7 +720,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'assignment-csat',
             'display_name' => 'Assignment CSAT',
             'guard_name' => 'sanctum',
-            'display_endpoint' => 'reports/assignment-csat',
+            'display_endpoint' => 'reports/assignment-csat'
         ]);
         Permission::create([
             'name' => 'assignment-csat.index',
@@ -733,7 +733,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'evaluator-csat',
             'display_name' => 'Evaluator CSAT',
             'guard_name' => 'sanctum',
-            'display_endpoint' => 'reports/evaluator-csat',
+            'display_endpoint' => 'reports/evaluator-csat'
         ]);
         Permission::create([
             'name' => 'evaluator-csat.index',
@@ -746,7 +746,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'class-csat',
             'display_name' => 'Class CSAT',
             'guard_name' => 'sanctum',
-            'display_endpoint' => 'reports/class-csat',
+            'display_endpoint' => 'reports/class-csat'
         ]);
         Permission::create([
             'name' => 'class-csat.index',
@@ -759,7 +759,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'evaluators',
             'display_name' => 'Evaluator',
             'guard_name' => 'sanctum',
-            'display_endpoint' => 'users/evaluator',
+            'display_endpoint' => 'users/evaluator'
         ]);
         Permission::create([
             'name' => 'evaluators.index',
@@ -771,7 +771,7 @@ class RolesAndPermissionsSeeder extends Seeder
             // forum
             'name' => 'forum',
             'display_name' => 'Forum',
-            'guard_name' => 'sanctum',
+            'guard_name' => 'sanctum'
         ]);
         Permission::create([
             'name' => 'forum.index',
@@ -784,7 +784,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'project-managements',
             'display_name' => 'Project Management',
             'guard_name' => 'sanctum',
-            'display_endpoint' => 'project/project-management-list',
+            'display_endpoint' => 'project/project-management-list'
         ]);
         Permission::create([
             'name' => 'project-managements.index',
@@ -863,7 +863,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'notifications',
             'display_name' => 'Notification',
             'guard_name' => 'sanctum',
-            'display_endpoint' => 'notification/notification-list',
+            'display_endpoint' => 'notification/notification-list'
         ]);
         Permission::create([
             'name' => 'notifications.index',
@@ -912,7 +912,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'classes',
             'display_name' => 'Class',
             'guard_name' => 'sanctum',
-            'display_endpoint' => 'class/class-list',
+            'display_endpoint' => 'class/class-list'
         ]);
         Permission::create([
             'name' => 'classes.index',
@@ -955,7 +955,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'name' => 'admin.notification',
             'display_name' => 'Admin Notification',
             'guard_name' => 'sanctum',
-            'display_endpoint' => 'notification/admin-notification',
+            'display_endpoint' => 'notification/admin-notification'
         ]);
         Permission::create([
             'name' => 'admin.notification.list',
@@ -1035,7 +1035,8 @@ class RolesAndPermissionsSeeder extends Seeder
         // or may be done by chaining
         $emailTemplate = new EmailTemplate([
             'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
-            'mail_template' => '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
+            'mail_template' =>
+                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
             'status' => EmailTemplate::STATUS_ACTIVE
         ]);
         $role = Role::query()->create([
@@ -1048,7 +1049,8 @@ class RolesAndPermissionsSeeder extends Seeder
 
         $emailTemplate = new EmailTemplate([
             'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
-            'mail_template' => '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
+            'mail_template' =>
+                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
             'status' => EmailTemplate::STATUS_ACTIVE
         ]);
         $role = Role::create([
@@ -1060,7 +1062,8 @@ class RolesAndPermissionsSeeder extends Seeder
         $role->givePermissionTo(Permission::all());
         $emailTemplate = new EmailTemplate([
             'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
-            'mail_template' => '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
+            'mail_template' =>
+                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
             'status' => EmailTemplate::STATUS_ACTIVE
         ]);
         $role = Role::create([
@@ -1073,7 +1076,8 @@ class RolesAndPermissionsSeeder extends Seeder
 
         $emailTemplate = new EmailTemplate([
             'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
-            'mail_template' => '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
+            'mail_template' =>
+                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
             'status' => EmailTemplate::STATUS_ACTIVE
         ]);
         $role = Role::create([
@@ -1085,7 +1089,8 @@ class RolesAndPermissionsSeeder extends Seeder
         $role->givePermissionTo(Permission::all());
         $emailTemplate = new EmailTemplate([
             'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
-            'mail_template' => '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
+            'mail_template' =>
+                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
             'status' => EmailTemplate::STATUS_ACTIVE
         ]);
         $role = Role::create([
@@ -1098,7 +1103,8 @@ class RolesAndPermissionsSeeder extends Seeder
 
         $emailTemplate = new EmailTemplate([
             'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
-            'mail_template' => '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
+            'mail_template' =>
+                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
             'status' => EmailTemplate::STATUS_ACTIVE
         ]);
         $role = Role::create([
@@ -1110,7 +1116,8 @@ class RolesAndPermissionsSeeder extends Seeder
         $role->givePermissionTo(Permission::all());
         $emailTemplate = new EmailTemplate([
             'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
-            'mail_template' => '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
+            'mail_template' =>
+                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
             'status' => EmailTemplate::STATUS_ACTIVE
         ]);
         $role = Role::create([
@@ -1122,7 +1129,8 @@ class RolesAndPermissionsSeeder extends Seeder
         $role->givePermissionTo(Permission::all());
         $emailTemplate = new EmailTemplate([
             'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
-            'mail_template' => '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
+            'mail_template' =>
+                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
             'status' => EmailTemplate::STATUS_ACTIVE
         ]);
         $role = Role::create([
@@ -1134,7 +1142,8 @@ class RolesAndPermissionsSeeder extends Seeder
         $role->givePermissionTo(['users.update', 'users.delete']);
         $emailTemplate = new EmailTemplate([
             'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
-            'mail_template' => '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
+            'mail_template' =>
+                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
             'status' => EmailTemplate::STATUS_ACTIVE
         ]);
         $role = Role::create([
@@ -1146,13 +1155,22 @@ class RolesAndPermissionsSeeder extends Seeder
         $role->givePermissionTo(['users.update', 'users.delete']);
         $emailTemplate = new EmailTemplate([
             'email_type' => EmailTemplate::TYPE_COURSE_COMPLETION,
-            'mail_template' => '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
+            'mail_template' =>
+                '<p>Available dynamic values to use in email subject and body&nbsp;are&nbsp;<code>{name}</code>,&nbsp;<code>{course_name}</code>,&nbsp;<code>{enrollment_code}</code>,&nbsp;<code>{batch_name}</code></p>',
             'status' => EmailTemplate::STATUS_ACTIVE
         ]);
 
         $role = Role::create([
             'status' => 1,
             'name' => 'freelancing team',
+            'guard_name' => 'sanctum'
+        ]);
+        $role->emailTemplate()->save($emailTemplate);
+        $role->givePermissionTo(['users.update', 'users.delete']);
+
+        $role = Role::create([
+            'status' => 1,
+            'name' => 'Career Guide/ Mentor',
             'guard_name' => 'sanctum'
         ]);
         $role->emailTemplate()->save($emailTemplate);

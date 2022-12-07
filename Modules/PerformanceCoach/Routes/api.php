@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Route;
 use Modules\PerformanceCoach\Http\Controllers\PerformanceCoachCallScheduleController;
 use Modules\PerformanceCoach\Http\Controllers\PerformanceCoachController;
+use Modules\PerformanceCoach\Http\Controllers\PerformanceCoachStudentsController;
 
 Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
@@ -32,11 +33,11 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'update_call'
         ]);
         Route::get('pc-allocation', [
-            PerformanceCoachController::class,
+            PerformanceCoachStudentsController::class,
             'index'
         ]);
         Route::get('pc-details/{user}/allocation', [
-            PerformanceCoachController::class,
+            PerformanceCoachStudentsController::class,
             'show'
         ])->where('user', '[0-9]+');
 
@@ -44,4 +45,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             PerformanceCoachCallScheduleController::class,
             'show'
         ])->where('user', '[0-9]+');
+
+        Route::get('pc-master/export', [
+            PerformanceCoachController::class,
+            'export'
+        ])->name('performance-coach.export');
     });

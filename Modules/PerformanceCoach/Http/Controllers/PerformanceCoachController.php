@@ -2,29 +2,20 @@
 
 namespace Modules\PerformanceCoach\Http\Controllers;
 
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
-use Modules\Enrollment\Entities\Enrollment;
-use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
-use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
-use Modules\PerformanceCoach\Http\Requests\PCAllocationRequest;
-use Modules\PerformanceCoach\Http\Resources\PerformanceCoachAllocationResource;
 use Modules\PerformanceCoach\Http\Resources\PerformanceCoachMasterResource;
 use Modules\PerformanceCoach\Http\Resources\PerformanceCoachResource;
 use Modules\PerformanceCoach\Http\Traits\PCMasterTrait;
 use Modules\PerformanceCoach\Repositories\Interfaces\CoachRepositoryInterface;
 use Modules\PerformanceCoach\Repositories\Interfaces\PerformanceCoachCallRepositoryInterface;
-use Modules\PerformanceCoach\Repositories\Interfaces\PerformanceCoachRepositoryInterface;
 use Modules\PerformanceCoach\Repositories\Interfaces\StudentForPerformanceCoachRepositoryInterface;
-use Modules\Student\Entities\Student;
 
 class PerformanceCoachController extends Controller
 {
     use PCMasterTrait;
 
     public function __construct(
-        // protected PerformanceCoachRepositoryInterface $performanceCoachRepositoryMain,
         protected PerformanceCoachCallRepositoryInterface $performanceCoachCallRepository,
         protected StudentForPerformanceCoachRepositoryInterface $performanceCoachRepository,
         protected CoachRepositoryInterface $coachRepository
@@ -66,7 +57,6 @@ class PerformanceCoachController extends Controller
             ]
         ]);
     }
-
 
     // public function pc_allocate(PCAllocationRequest $request)
     // {
@@ -392,247 +382,4 @@ class PerformanceCoachController extends Controller
     //         return strtotime('last monday', $date);
     //     }
     // }
-
-    /**
-     * @return AnonymousResourceCollection
-     */
-    public function index(): AnonymousResourceCollection
-    {
-        $rows = 15;
-        if (request()?->has('rows')) {
-            $rows = (int) request('rows');
-        }
-
-        return PerformanceCoachAllocationResource::collection(
-            $this->performanceCoachRepository->allWithSearch(
-                relations: [
-                    'enrollments.batchAssigner',
-                    'enrollments.course',
-                    'enrollments.batch',
-                    'enrollments.package',
-                    'performanceCoach.user'
-                ],
-                count: $rows
-            )
-        )->additional([
-            'meta' => [
-                'total' => $this->performanceCoachRepository->allWithSearchTotal(),
-                'allocatedPc' => $this->performanceCoachRepository->allWithSearchTotalPcAssigned(),
-                'range' => $this->calculateRangeForCursor($rows)
-            ]
-        ]);
-    }
-
-    /**
-     * @param $rows
-     * @return array
-     */
-    public function calculateRangeForCursor($rows): array
-    {
-        $totalRecordsCount = $this->performanceCoachRepository->allWithSearchWithOutPaginationCount();
-        if (request()?->has('cursor')) {
-            $cursor = json_decode(base64_decode(request('cursor')));
-            if (is_null($cursor)) {
-                return abort(500, 'Cursor value tempered');
-            }
-            if ($cursor->_pointsToNextItems === true) {
-                $totalBeforeCursor = $this->performanceCoachRepository->allWithSearchCountWithNextPageCursor(
-                    $cursor->id,
-                    ['*']
-                );
-                return [
-                    'from' => $totalBeforeCursor + 1,
-                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
-                    'total' => $totalRecordsCount
-                ];
-            }
-
-            $totalAfterCursor = $this->performanceCoachRepository->allWithSearchCountWithPreviousPageCursor(
-                $cursor->id,
-                ['*']
-            );
-            return [
-                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
-                'to' => $totalRecordsCount - $totalAfterCursor,
-                'total' => $totalRecordsCount
-            ];
-        }
-        return [
-            'from' => 1,
-            'to' => min($totalRecordsCount, $rows),
-            'total' => $totalRecordsCount
-        ];
-    }
-
-    /**
-     * @param int $id
-     * @return AnonymousResourceCollection
-     */
-    public function show(int $id): AnonymousResourceCollection
-    {
-        $rows = 15;
-        if (request()?->has('rows')) {
-            $rows = (int) request('rows');
-        }
-
-        return PerformanceCoachAllocationResource::collection(
-            $this->performanceCoachRepository->allWithSearchForDetails(
-                $id,
-                relations: [
-                    'enrollments.batchAssigner',
-                    'enrollments.course',
-                    'enrollments.batch',
-                    'enrollments.package',
-                    'performanceCoach.user'
-                ],
-                count: $rows
-            )
-        )->additional([
-            'meta' => [
-                'allAllocation' => $this->performanceCoachRepository->allWithSearchForDetailsWithOutPaginationCount(
-                    $id
-                ),
-                'currentAllocation' => $this->performanceCoachRepository->allWithSearchForDetailsWithOutPaginationCurrentAllocationCount(
-                    $id
-                ),
-                'onSchedule' => PerformanceCoachCallSchedule::query()
-                    ->where(
-                        fn(Builder $query) => $query
-                            ->where(
-                                'status',
-                                '=',
-                                PerformanceCoachCallSchedule::ACTIVE
-                            )
-                            ->whereRelation(
-                                'student',
-                                'status',
-                                '=',
-                                Student::ACTIVE
-                            )
-                            ->where('performance_coach_id', '=', $id)
-                            ->whereNotNull('call_initiated_on')
-                            ->whereColumn(
-                                'overdue_on',
-                                '>=',
-                                'call_initiated_on'
-                            )
-                    )
-                    ->count(),
-                'missed' => PerformanceCoachCallSchedule::query()
-                    ->where(
-                        fn(Builder $query) => $query
-                            ->where(
-                                'status',
-                                '=',
-                                PerformanceCoachCallSchedule::ACTIVE
-                            )
-                            ->whereRelation(
-                                'student',
-                                'status',
-                                '=',
-                                Student::ACTIVE
-                            )
-                            ->where('performance_coach_id', '=', $id)
-                            ->whereNull('call_initiated_on')
-                            ->where('overdue_on', '<', today()->format('Y-m-d'))
-                    )
-                    ->count(),
-                'slipped' => PerformanceCoachCallSchedule::query()
-                    ->where(
-                        fn(Builder $query) => $query
-                            ->where(
-                                'status',
-                                '=',
-                                PerformanceCoachCallSchedule::ACTIVE
-                            )
-                            ->whereRelation(
-                                'student',
-                                'status',
-                                '=',
-                                Student::ACTIVE
-                            )
-                            ->where('performance_coach_id', '=', $id)
-                            ->whereNotNull('call_initiated_on')
-                            ->whereColumn(
-                                'overdue_on',
-                                '<',
-                                'call_initiated_on'
-                            )
-                    )
-                    ->count(),
-                'upcoming' => PerformanceCoachCallSchedule::query()
-                    ->where(
-                        fn(Builder $query) => $query
-                            ->where(
-                                'status',
-                                '=',
-                                PerformanceCoachCallSchedule::ACTIVE
-                            )
-                            ->whereRelation(
-                                'student',
-                                'status',
-                                '=',
-                                Student::ACTIVE
-                            )
-                            ->where('performance_coach_id', '=', $id)
-                            ->whereNull('call_initiated_on')
-                            ->where(
-                                'overdue_on',
-                                '>=',
-                                today()->format('Y-m-d')
-                            )
-                    )
-                    ->count(),
-                'range' => $this->calculateRangeForCursorForDetail($id, $rows)
-            ]
-        ]);
-    }
-
-    /**
-     * @param int $performanceCoachId ,
-     * @param int $rows
-     * @return array
-     */
-    public function calculateRangeForCursorForDetail(
-        int $performanceCoachId,
-        int $rows
-    ): array {
-        $totalRecordsCount = $this->performanceCoachRepository->allWithSearchForDetailsWithOutPaginationCount(
-            $performanceCoachId
-        );
-        if (request()?->has('cursor')) {
-            $cursor = json_decode(base64_decode(request('cursor')));
-            if (is_null($cursor)) {
-                return abort(500, 'Cursor value tempered');
-            }
-            if ($cursor->_pointsToNextItems === true) {
-                $totalBeforeCursor = $this->performanceCoachRepository->allWithSearchForDetailsCountWithNextPageCursor(
-                    $cursor->id,
-                    $performanceCoachId,
-                    ['*']
-                );
-                return [
-                    'from' => $totalBeforeCursor + 1,
-                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
-                    'total' => $totalRecordsCount
-                ];
-            }
-
-            $totalAfterCursor = $this->performanceCoachRepository->allWithSearchForDetailsCountWithPreviousPageCursor(
-                $cursor->id,
-                $performanceCoachId,
-                ['*']
-            );
-            return [
-                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
-                'to' => $totalRecordsCount - $totalAfterCursor,
-                'total' => $totalRecordsCount
-            ];
-        }
-        return [
-            'from' => 1,
-            'to' => min($totalRecordsCount, $rows),
-            'total' => $totalRecordsCount
-        ];
-    }
 }
