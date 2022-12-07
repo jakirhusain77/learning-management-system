@@ -408,7 +408,7 @@ trait EnrollmentTrait
     {
         $request = request();
 
-        EnrollmentCsvDownload::dispatch($request?->user(), $request?->all());
+        EnrollmentCsvDownload::dispatch($request?->user(), $request?->all())->onQueue('default_medium');
 
         return apiResponse('', 'Enrollment Csv file exporting started');
     }
@@ -512,7 +512,7 @@ trait EnrollmentTrait
             $request->getClientIp(),
             $this->studentRepository,
             $this->enrollmentRepo
-        );
+        )->onQueue('default_high');
 
         return $this->apiResponse(
             '',

@@ -172,7 +172,7 @@ trait StudentAssignmentTrait
                 $this->assignmentRepo,
                 $this->studentAssignmentRepo,
                 $this->tagRepo
-            );
+            )->onQueue('default_high');
         } catch (ValidationException $e) {
             return $e->failures();
         }
@@ -189,7 +189,7 @@ trait StudentAssignmentTrait
         AssignmentCSVDownload::dispatch(
             auth()?->user(),
             $request->all()
-        )->onQueue('default_long');
+        )->onQueue('default_medium');
         return apiResponse('', 'Assignment Csv file exporting started');
     }
 

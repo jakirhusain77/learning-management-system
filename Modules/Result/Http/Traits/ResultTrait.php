@@ -65,7 +65,7 @@ trait ResultTrait
     {
         $request = request();
 
-        ResultCSVExport::dispatch($request?->user(), $request?->all());
+        ResultCSVExport::dispatch($request?->user(), $request?->all())->onQueue('default_medium');
         return apiResponse('', 'Result Csv file exporting started', 'success');
     }
 
@@ -74,7 +74,7 @@ trait ResultTrait
      */
     public function download(): JsonResponse
     {
-        ResultZipDownloadJob::dispatch(auth()->user(), $this->resultRepo);
+        ResultZipDownloadJob::dispatch(auth()->user(), $this->resultRepo)->onQueue('default_medium');
         return apiResponse([], 'Zipping started');
     }
 

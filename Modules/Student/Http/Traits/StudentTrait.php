@@ -948,7 +948,7 @@ trait StudentTrait
             $request?->user(),
             $request?->all(),
             $data['data'] ?? []
-        );
+        )->onQueue('default_medium');
 
         return apiResponse('', 'Student Csv file exporting started');
     }
