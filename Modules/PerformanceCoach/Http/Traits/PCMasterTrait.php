@@ -526,18 +526,23 @@ trait PCMasterTrait
         $performance_coach_call_schedule,
         Request $request
     ) {
+        $request->validate([
+            'callInitAt' => 'required',
+            'duration' => 'required',
+            'outcome' => 'required'
+        ]);
         $pccs = PerformanceCoachCallSchedule::where(
             'id',
             $performance_coach_call_schedule
         )->update([
-            'call_initiated_on' => $request->callInitAt,
-            'call_duration' => $request->duration,
+            'call_initiated_on' => $request->input('callInitAt'),
+            'call_duration' => $request->input('duration'),
             'status' => 1
         ]);
 
         $pcco = new PerformanceCoachCallOutcome();
         $pcco->pc_call_schedule_id = $performance_coach_call_schedule;
-        $pcco->outcome = $request->outcome;
+        $pcco->outcome = $request->input('outcome');
         $pcco->save();
 
         if ($pcco) {
