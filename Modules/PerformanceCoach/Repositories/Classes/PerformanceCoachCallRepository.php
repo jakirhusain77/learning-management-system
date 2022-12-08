@@ -330,6 +330,53 @@ class PerformanceCoachCallRepository extends BaseRepository implements
     }
 
     /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCountss(
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQueryForDetailss($relations)->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursorss(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQueryForDetailss($relations)
+            ->where('id', '>=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursorss(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQueryForDetailss($relations)
+            ->where('id', '<=', $id)
+            ->count($columns);
+    }
+
+    /**
      * @param int $performanceCoachId
      * @param array $columns
      * @param array $relations
@@ -429,7 +476,7 @@ class PerformanceCoachCallRepository extends BaseRepository implements
      * @param array $relations
      * @return int
      */
-    public function allWithSearchWithOutPaginationCount(
+    public function allWithSearchWithOutPaginationCountsss(
         $callType,
         array $columns = ['*'],
         array $relations = []
@@ -444,7 +491,7 @@ class PerformanceCoachCallRepository extends BaseRepository implements
      * @param array $relations
      * @return int
      */
-    public function allWithSearchCountWithNextPageCursor(
+    public function allWithSearchCountWithNextPageCursorsss(
         $callType,
         int   $id,
         array $columns = ['*'],
@@ -462,7 +509,7 @@ class PerformanceCoachCallRepository extends BaseRepository implements
      * @param array $relations
      * @return int
      */
-    public function allWithSearchCountWithPreviousPageCursor(
+    public function allWithSearchCountWithPreviousPageCursorsss(
         $callType,
         int   $id,
         array $columns = ['*'],
