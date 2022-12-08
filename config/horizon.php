@@ -209,6 +209,26 @@ return [
                 'processes' => 2,
                 'tries' => 2,
                 'timeout' => 900 // Timeout after 15 minutes
+            ],
+            'supervisor-high' => [
+                'connection' => 'redis-high',
+                'queue' => 'default_high',
+                'balance' => 'simple',
+                'maxProcesses' => 5,
+                'timeout' => 1200,
+                'memory' => 4096,
+                'tries' => 3,
+                'nice' => 0
+            ],
+            'supervisor-medium' => [
+                'connection' => 'redis-medium',
+                'queue' => 'default_medium',
+                'balance' => 'simple',
+                'maxProcesses' => 5,
+                'timeout' => 1200,
+                'memory' => 4096,
+                'tries' => 3,
+                'nice' => 0
             ]
         ],
         'staging' => [
@@ -229,6 +249,26 @@ return [
                 'processes' => 1,
                 'tries' => 2,
                 'timeout' => 900 // Timeout after 15 minutes
+            ],
+            'supervisor-high' => [
+                'connection' => 'redis-high',
+                'queue' => 'default_high',
+                'balance' => 'simple',
+                'maxProcesses' => 5,
+                'timeout' => 1200,
+                'memory' => 4096,
+                'tries' => 3,
+                'nice' => 0
+            ],
+            'supervisor-medium' => [
+                'connection' => 'redis-medium',
+                'queue' => 'default_medium',
+                'balance' => 'simple',
+                'maxProcesses' => 5,
+                'timeout' => 1200,
+                'memory' => 4096,
+                'tries' => 3,
+                'nice' => 0
             ]
         ],
         'uat' => [

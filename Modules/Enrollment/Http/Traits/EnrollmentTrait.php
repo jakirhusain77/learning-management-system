@@ -408,7 +408,10 @@ trait EnrollmentTrait
     {
         $request = request();
 
-        EnrollmentCsvDownload::dispatch($request?->user(), $request?->all());
+        EnrollmentCsvDownload::dispatch(
+            $request?->user(),
+            $request?->all()
+        )->onQueue('default_medium');
 
         return apiResponse('', 'Enrollment Csv file exporting started');
     }
@@ -512,7 +515,7 @@ trait EnrollmentTrait
             $request->getClientIp(),
             $this->studentRepository,
             $this->enrollmentRepo
-        );
+        )->onQueue('default_high');
 
         return $this->apiResponse(
             '',
@@ -1374,7 +1377,7 @@ trait EnrollmentTrait
                 DeactivatingComment::query()->create([
                     'comment' =>
                         'Migrated to ' .
-                        $enrollment->course->course_name .
+                        $newEnrollment->course->course_name .
                         ' course.',
                     'status' => DeactivatingComment::DEACTIVE,
                     'created_by' => auth()->user()->id

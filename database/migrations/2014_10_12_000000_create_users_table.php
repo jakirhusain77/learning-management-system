@@ -32,6 +32,7 @@ class CreateUsersTable extends Migration
             $table->text('forum_text')->nullable();
             $table->timestamp('forum_token_time')->nullable();
             $table->timestamp('email_verified_at')->nullable();
+            $table->timestamp('last_login')->nullable();
             $table->string('password');
             $table->rememberToken();
             $table->timestamps();

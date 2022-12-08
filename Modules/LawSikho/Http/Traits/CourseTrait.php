@@ -4,11 +4,14 @@ namespace Modules\LawSikho\Http\Traits;
 
 use DB;
 use Illuminate\Http\JsonResponse;
+use Modules\Bootcamp\Entities\Bootcamp;
 use Modules\Course\Entities\Course;
 use Modules\Course\Http\Requests\Update;
 use Modules\Course\Http\Resources\CourseResource;
 use Modules\CourseCategory\Entities\CourseCategory;
+use Modules\LawSikho\Http\Requests\BootcampRequest;
 use Modules\LawSikho\Http\Requests\UpdateCourseRequest;
+use Modules\LawSikho\Http\Resources\BootcampResource;
 use Modules\LawSikho\Repositories\Interfaces\StudentRepositoryInterface;
 use Str;
 use Throwable;
@@ -70,5 +73,35 @@ trait CourseTrait
             ],
             'Course updated successfully'
         );
+    }
+
+    public function bootcamp_from_lawsikho(BootcampRequest $request)
+    {
+        $bootcamp = Bootcamp::find($request->id);
+        if($bootcamp){
+            $bootcamp->update(
+                $request->only(
+                    'name',
+                )
+            );
+            return apiResponse(
+                [
+                    'bootcamp' => BootcampResource::make($bootcamp->fresh())
+                ],
+                'Bootcamp updated Successfully'
+            );
+        } else{
+            $bootcamp = new Bootcamp();
+            $bootcamp->id = $request->id;
+            $bootcamp->name = $request->name;
+            $bootcamp->save();
+
+            return apiResponse(
+                [
+                    'bootcamp' => BootcampResource::make($bootcamp->fresh())
+                ],
+                'Bootcamp Added Successfully'
+            );
+        }
     }
 }

@@ -97,6 +97,12 @@ use Modules\Package\Repositories\Classes\PackageCourseMappingRepository;
 use Modules\Package\Repositories\Classes\PackageRepository;
 use Modules\Package\Repositories\Interfaces\PackageCourseMappingRepositoryInterface;
 use Modules\Package\Repositories\Interfaces\PackageRepositoryInterface;
+use Modules\PerformanceCoach\Repositories\Classes\CoachRepository;
+use Modules\PerformanceCoach\Repositories\Classes\PerformanceCoachCallRepository;
+use Modules\PerformanceCoach\Repositories\Classes\StudentForPerformanceCoachRepository;
+use Modules\PerformanceCoach\Repositories\Interfaces\CoachRepositoryInterface;
+use Modules\PerformanceCoach\Repositories\Interfaces\PerformanceCoachCallRepositoryInterface;
+use Modules\PerformanceCoach\Repositories\Interfaces\StudentForPerformanceCoachRepositoryInterface;
 use Modules\Permission\Repositories\Classes\PermissionRepository;
 use Modules\Permission\Repositories\Interfaces\PermissionRepositoryInterface;
 use Modules\ProjectManagement\Repositories\Classes\ProjectCategoryRepository;
@@ -459,6 +465,26 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             BookDeliveryLogRepositoryInterface::class,
             BookDeliveryLogRepository::class
+        );
+
+        $this->app->bind(
+            StudentForPerformanceCoachRepositoryInterface::class,
+            StudentForPerformanceCoachRepository::class
+        );
+
+        $this->app->bind(
+            PerformanceCoachCallRepositoryInterface::class,
+            PerformanceCoachCallRepository::class
+        );
+
+        $this->app->bind(
+            CoachRepositoryInterface::class,
+            CoachRepository::class
+        );
+
+        $this->app->bind(
+            PerformanceCoachCallRepositoryInterface::class,
+            PerformanceCoachCallRepository::class
         );
     }
 

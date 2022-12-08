@@ -1,0 +1,85 @@
+<?php
+
+namespace Modules\PerformanceCoach\Http\Resources;
+
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
+
+class PerformanceCoachAllocationResource extends JsonResource
+{
+    /**
+     * Transform the resource into an array.
+     *
+     * @param Request $request
+     * @return array
+     */
+    public function toArray($request): array
+    {
+        return [
+            'id' => $this->id,
+            'name' => $this->full_name,
+            'email' => $this->email,
+            'stuReg' => $this->reg_code,
+            'phone' => $this->phone,
+            'enrollFormFill' => $this->enrollment_form_filled(
+                $this->enrollment_form_filled_at
+            ),
+            'allocatedPc' => $this->performanceCoach?->user->full_name,
+            'batchStatus' =>
+                $this->enrollments->whereNotNull('batch_id')->count() > 0
+                    ? 'Y'
+                    : 'N',
+            'course' => $this->enrollments
+                ->whereNull('bootcamp_id')
+                ->whereNull('bootcamp_name')
+                ->whereNull('package_id')
+                ->map(function ($enrollment) {
+                    return [
+                        'course' => $enrollment->course->course_name,
+                        'batch' => $enrollment?->batch?->batch_date,
+                        'enrollDate' => $enrollment->enrollment_code_created_at,
+                        'batchAssignedBy' => $enrollment->batchAssigner?->only([
+                            'id',
+                            'first_name',
+                            'last_name'
+                        ])
+                    ];
+                })
+                ->values()
+                ->all(),
+            'bootcamp' => $this->enrollments
+                ->whereNotNull('bootcamp_id')
+                ->unique('bootcamp_id')
+                ->map(function ($item) {
+                    return [
+                        'bootcamp' => $item['bootcamp_name']
+                    ];
+                })
+                ->values()
+                ->all(),
+            'library' => $this->enrollments
+                ->whereNotNull('package_id')
+                ->unique('package_id')
+                ->map(function ($item) {
+                    return [
+                        'libName' => $item['package']['name']
+                    ];
+                })
+                ->values()
+                ->all()
+        ];
+    }
+
+    /**
+     * @param $enrollment_form_filled
+     * @return string
+     */
+    protected function enrollment_form_filled($enrollment_form_filled): string
+    {
+        if (!is_null($enrollment_form_filled)) {
+            return 'Y';
+        }
+
+        return 'N';
+    }
+}

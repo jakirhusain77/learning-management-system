@@ -34,7 +34,8 @@ class BootcampController extends Controller
             )
         )->additional([
             'meta' => [
-                'range' => $this->calculateRangeForCursor($rows)
+                'range' => $this->calculateRangeForCursor($rows),
+                'total' => $this->bootcampRepo->allWithSearchWithOutPaginationCount()
             ]
         ]);
     }

@@ -414,6 +414,7 @@ class MigrateLiveEnrollmentsData extends Command
             'course_activated' => $enrollment->isCourse_activated === 'Y',
             'enrollment_code_created_at' => $enrollment->enrollcode_created_at,
             'course_expiry_date' => $enrollment->course_expiry_date,
+            'enrollment_expire_at' => $enrollment->enrollment_expire_at,
             'student_id' => $enrollment->student_id,
             'package_id' => $enrollment->pkg_id,
             'is_certified' => $this->checkEnrollmentCertifiedStatus(

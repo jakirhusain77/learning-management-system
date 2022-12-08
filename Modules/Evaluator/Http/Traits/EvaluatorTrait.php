@@ -52,7 +52,7 @@ trait EvaluatorTrait
     {
         $request = request();
 
-        EvaluatorCSVDownloadExport::dispatch($request?->user(), $request?->all());
+        EvaluatorCSVDownloadExport::dispatch($request?->user(), $request?->all())->onQueue('default_medium');
 
         return apiResponse('', 'Evaluator Csv file exporting started', 'success');
     }
