@@ -39,6 +39,7 @@ class BootcampRepository extends BaseRepository implements
     {
         return $this->model
             ::query()
+            ->whereHas('books')
             ->when(
                 !is_null(request('bootcamp_id')),
                 fn(Builder $builder) => $builder->where(
