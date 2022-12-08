@@ -1,4 +1,4 @@
-LECT * FROM tbl_users WHERE `email` IN (SELECT `email` FROM `tbl_users` GROUP BY `email` HAVING COUNT(*) > 1) ORDER BY email;
+SELECT * FROM tbl_users WHERE `email` IN (SELECT `email` FROM `tbl_users` GROUP BY `email` HAVING COUNT(*) > 1) ORDER BY email;
 
 SELECT * FROM `tbl_students` WHERE `student_email` IN (SELECT `student_email` FROM `tbl_students` GROUP BY `student_email` HAVING COUNT(*) > 1) ORDER BY `tbl_students`.`student_email` ASC;
 
