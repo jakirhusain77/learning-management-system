@@ -12,6 +12,7 @@ use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\PerformanceCoach\Http\Jobs\PerformanceCoachCsvExportJob;
 use Modules\PerformanceCoach\Http\Requests\PCAllocationRequest;
 use Modules\PerformanceCoach\Http\Resources\AllocationResource;
+use Modules\PerformanceCoach\Http\Resources\CallScheduleAllocationResource;
 use Modules\PerformanceCoach\Jobs\PCAllocationJob;
 
 trait PCMasterTrait
@@ -314,6 +315,25 @@ trait PCMasterTrait
     public function pc_dashboard_call_schedule($callType)
     {
         // Available values : onSchedule, missed, slipped, upcoming
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+
+        return CallScheduleAllocationResource::collection(
+            $this->performanceCoachCallRepository->allWithSearchForDetailsss(
+                callType: $callType,
+                columns: ['*'],
+                relations: [
+                    // 'enrollments.batchAssigner',
+                    // 'enrollments.course',
+                    // 'enrollments.batch',
+                    // 'enrollments.package',
+                    // 'performanceCoach.user'
+                ],
+                count: $rows
+            )
+        );
     }
 
     public function update_call(

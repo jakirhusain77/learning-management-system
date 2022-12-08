@@ -90,4 +90,18 @@ interface PerformanceCoachCallRepositoryInterface
         array $relations = [],
         int $count = 15
     ): CursorPaginator;
+
+    /**
+     * @param int $performanceCoachId
+     * @param array $columns
+     * @param array $relations
+     * @param int $count
+     * @return CursorPaginator
+     */
+    public function allWithSearchForDetailsss(
+        $callType,
+        array $columns = ['*'],
+        array $relations = [],
+        int $count = 15
+    ): CursorPaginator;
 }

@@ -328,4 +328,99 @@ class PerformanceCoachCallRepository extends BaseRepository implements
             ->with($relations)
             ->latest('id');
     }
+
+    /**
+     * @param int $performanceCoachId
+     * @param array $columns
+     * @param array $relations
+     * @param int $count
+     * @return CursorPaginator
+     */
+    public function allWithSearchForDetailsss(
+        $callType,
+        array $columns = ['*'],
+        array $relations = [],
+        int $count = 15
+    ): CursorPaginator {
+        return $this->searchQueryForDetailsss(
+            $relations, $callType
+        )->cursorPaginate($count, $columns);
+    }
+
+    private function searchQueryForDetailsss($relations, $callType)
+    {
+        return $this->model
+            ::query()
+            ->where(
+                fn(Builder $builder) => $builder
+                    ->where('status', '=', PerformanceCoachCallSchedule::ACTIVE)
+                    ->whereRelation('student', 'status', '=', Student::ACTIVE)
+            )
+            ->when(
+                !is_null($callType) &&
+                    $callType == 'onSchedule',
+                fn(Builder $builder) => $builder->where(
+                    fn(Builder $query) => $query
+                        ->whereNotNull('call_initiated_on')
+                        ->whereColumn('overdue_on', '>=', 'call_initiated_on')
+                )
+            )
+            ->when(
+                !is_null($callType) &&
+                    $callType == 'missed',
+                fn(Builder $builder) => $builder->where(
+                    fn(Builder $query) => $query
+                        ->whereNull('call_initiated_on')
+                        ->where('overdue_on', '<', today()->format('Y-m-d'))
+                )
+            )
+            ->when(
+                !is_null($callType) &&
+                    $callType == 'slipped',
+                fn(Builder $builder) => $builder->where(
+                    fn(Builder $query) => $query
+                        ->whereNotNull('call_initiated_on')
+                        ->whereColumn('overdue_on', '<', 'call_initiated_on')
+                )
+            )
+            ->when(
+                !is_null($callType) &&
+                    $callType == 'upcoming',
+                fn(Builder $builder) => $builder->where(
+                    fn(Builder $query) => $query
+                        ->whereNull('call_initiated_on')
+                        ->where('overdue_on', '>=', today()->format('Y-m-d'))
+                )
+            )
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function (
+                    Builder $query
+                ) {
+                    $query
+                        ->whereRelation(
+                            'id',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'email',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'full_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'phone',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->with($relations)
+            ->latest('id');
+    }
 }
