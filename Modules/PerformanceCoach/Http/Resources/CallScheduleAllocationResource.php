@@ -19,7 +19,7 @@ class CallScheduleAllocationResource extends JsonResource
     public function toArray($request)
     {
         return [
-            'id' => $this->student->id,
+            'id' => $this->id,
             'name' => $this->student->full_name,
             'email' => $this->student->email,
             'scheduleStartDate' => $this->due_on,
