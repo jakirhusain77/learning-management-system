@@ -1104,19 +1104,19 @@ class RolesAndPermissionsSeeder extends Seeder
             'parent_id' => $my_allocation->id
         ]);
         Permission::create([
-            'name' => 'my-allocation.recently-added',
+            'name' => 'my-allocation.recentlyAdded',
             'display_name' => 'my-allocation.recently-added',
             'guard_name' => 'sanctum',
             'parent_id' => $my_allocation->id
         ]);
         Permission::create([
-            'name' => 'my-allocation.current-allocation',
+            'name' => 'my-allocation.currentAllocation',
             'display_name' => 'my-allocation.current-allocation',
             'guard_name' => 'sanctum',
             'parent_id' => $my_allocation->id
         ]);
         Permission::create([
-            'name' => 'my-allocation.all-allocation',
+            'name' => 'my-allocation.allAllocation',
             'display_name' => 'my-allocation.all-allocation',
             'guard_name' => 'sanctum',
             'parent_id' => $my_allocation->id
