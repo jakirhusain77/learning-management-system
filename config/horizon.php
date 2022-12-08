@@ -286,10 +286,29 @@ return [
                 'connection' => 'redis-long-running',
                 'queue' => 'default_long',
                 'balance' => 'simple',
-                'maxProcesses' => 1,
-                'memory' => 1048,
+                'processes' => 1,
                 'tries' => 2,
                 'timeout' => 900 // Timeout after 15 minutes
+            ],
+            'supervisor-high' => [
+                'connection' => 'redis-high',
+                'queue' => 'default_high',
+                'balance' => 'simple',
+                'maxProcesses' => 5,
+                'timeout' => 1200,
+                'memory' => 4096,
+                'tries' => 3,
+                'nice' => 0
+            ],
+            'supervisor-medium' => [
+                'connection' => 'redis-medium',
+                'queue' => 'default_medium',
+                'balance' => 'simple',
+                'maxProcesses' => 5,
+                'timeout' => 1200,
+                'memory' => 4096,
+                'tries' => 3,
+                'nice' => 0
             ]
         ]
     ]
