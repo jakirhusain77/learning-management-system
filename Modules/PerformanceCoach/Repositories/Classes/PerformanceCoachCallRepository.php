@@ -423,4 +423,54 @@ class PerformanceCoachCallRepository extends BaseRepository implements
             ->with($relations)
             ->latest('id');
     }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCount(
+        $callType,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQueryForDetailsss($relations, $callType)->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor(
+        $callType,
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQueryForDetailsss($relations, $callType)
+            ->where('id', '>=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor(
+        $callType,
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQueryForDetailsss($relations, $callType)
+            ->where('id', '<=', $id)
+            ->count($columns);
+    }
 }

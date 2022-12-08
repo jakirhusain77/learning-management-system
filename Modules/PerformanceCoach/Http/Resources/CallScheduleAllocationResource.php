@@ -22,10 +22,10 @@ class CallScheduleAllocationResource extends JsonResource
             'id' => $this->student->id,
             'name' => $this->student->full_name,
             'email' => $this->student->email,
-            'startDate' => $this->first_batch_starting_date,
-            'endDate' => $this->longest_batch_end_date,
-            'processingInQueue' => null,
-            'recentlyAdded' => null,
+            'scheduleStartDate' => $this->first_batch_starting_date,
+            'scheduleEndDate' => $this->longest_batch_end_date,
+            'callInitAt' => $this->call_initiated_on,
+            'callType' => $this->type == 1 ? 'Weekly' : 'Monthly',
             'course' => $this->student->enrollments
                 ->whereNull('bootcamp_id')
                 ->whereNull('bootcamp_name')
