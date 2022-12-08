@@ -1092,12 +1092,6 @@ class RolesAndPermissionsSeeder extends Seeder
             'display_endpoint' => 'pc/allocation'
         ]);
         Permission::create([
-            'name' => 'pc/allocation',
-            'display_name' => 'pc/allocation',
-            'guard_name' => 'sanctum',
-            'parent_id' => $my_allocation->id
-        ]);
-        Permission::create([
             'name' => 'my-allocation.index',
             'display_name' => 'my-allocation.index',
             'guard_name' => 'sanctum',
