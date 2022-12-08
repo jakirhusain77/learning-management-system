@@ -12,6 +12,7 @@ use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\PerformanceCoach\Http\Jobs\PerformanceCoachCsvExportJob;
 use Modules\PerformanceCoach\Http\Requests\PCAllocationRequest;
 use Modules\PerformanceCoach\Http\Resources\AllocationResource;
+use Modules\PerformanceCoach\Http\Resources\CallScheduleAllocationResource;
 use Modules\PerformanceCoach\Jobs\PCAllocationJob;
 
 trait PCMasterTrait
@@ -308,12 +309,129 @@ trait PCMasterTrait
                 ],
                 count: $rows
             )
-        );
+        )->additional([
+            'meta' => [
+                // 'total' => $this->enrollmentRepo->allWithTotalSearch(),
+                // 'active' => $this->enrollmentRepo->allWithActiveSearch(),
+                // 'deactive' => $this->enrollmentRepo->allWithDeactiveSearch(),
+                'range' => $this->calculateRangeForCursorss($rows)
+            ]
+        ]);
+    }
+
+    /**
+     * @param $rows
+     * @return array
+     */
+    public function calculateRangeForCursorss($rows): array
+    {
+        $totalRecordsCount = $this->performanceCoachCallRepository->allWithSearchWithOutPaginationCountss();
+        if (request()?->has('cursor')) {
+            $cursor = json_decode(base64_decode(request('cursor')));
+            if (is_null($cursor)) {
+                return abort(500, 'Cursor value tempered');
+            }
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = $this->performanceCoachCallRepository->allWithSearchCountWithNextPageCursorss(
+                    $cursor->id,
+                    ['*']
+                );
+                return [
+                    'from' => $totalBeforeCursor + 1,
+                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
+                    'total' => $totalRecordsCount
+                ];
+            }
+
+            $totalAfterCursor = $this->performanceCoachCallRepository->allWithSearchCountWithPreviousPageCursorss(
+                $cursor->id,
+                ['*']
+            );
+            return [
+                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
+                'to' => $totalRecordsCount - $totalAfterCursor,
+                'total' => $totalRecordsCount
+            ];
+        }
+        return [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
     }
 
     public function pc_dashboard_call_schedule($callType)
     {
         // Available values : onSchedule, missed, slipped, upcoming
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+
+        return CallScheduleAllocationResource::collection(
+            $this->performanceCoachCallRepository->allWithSearchForDetailsss(
+                callType: $callType,
+                columns: ['*'],
+                relations: [
+                    // 'enrollments.batchAssigner',
+                    // 'enrollments.course',
+                    // 'enrollments.batch',
+                    // 'enrollments.package',
+                    // 'performanceCoach.user'
+                ],
+                count: $rows
+            )
+        )->additional([
+            'meta' => [
+                // 'total' => $this->enrollmentRepo->allWithTotalSearch(),
+                // 'active' => $this->enrollmentRepo->allWithActiveSearch(),
+                // 'deactive' => $this->enrollmentRepo->allWithDeactiveSearch(),
+                'range' => $this->calculateRangeForCursorsss($rows, $callType)
+            ]
+        ]);
+    }
+
+    /**
+     * @param $rows
+     * @return array
+     */
+    public function calculateRangeForCursorsss($rows, $callType): array
+    {
+        $totalRecordsCount = $this->performanceCoachCallRepository->allWithSearchWithOutPaginationCountsss($callType);
+        if (request()?->has('cursor')) {
+            $cursor = json_decode(base64_decode(request('cursor')));
+            if (is_null($cursor)) {
+                return abort(500, 'Cursor value tempered');
+            }
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = $this->performanceCoachCallRepository->allWithSearchCountWithNextPageCursorsss(
+                    $callType,
+                    $cursor->id,
+                    ['*']
+                );
+                return [
+                    'from' => $totalBeforeCursor + 1,
+                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
+                    'total' => $totalRecordsCount
+                ];
+            }
+
+            $totalAfterCursor = $this->performanceCoachCallRepository->allWithSearchCountWithPreviousPageCursorsss(
+                $callType,
+                $cursor->id,
+                ['*']
+            );
+            return [
+                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
+                'to' => $totalRecordsCount - $totalAfterCursor,
+                'total' => $totalRecordsCount
+            ];
+        }
+        return [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
     }
 
     public function update_call(

@@ -290,13 +290,13 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->whereRelation(
-                            'performanceCoach',
+                            'student.performanceCoach',
                             'first_batch_starting_date',
                             '<=',
                             today()->format('Y-m-d')
                         )
                         ->whereRelation(
-                            'performanceCoach',
+                            'student.performanceCoach',
                             'longest_batch_end_date',
                             '>=',
                             today()->format('Y-m-d')
@@ -327,5 +327,197 @@ class PerformanceCoachCallRepository extends BaseRepository implements
             )
             ->with($relations)
             ->latest('id');
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCountss(
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQueryForDetailss($relations)->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursorss(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQueryForDetailss($relations)
+            ->where('id', '>=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursorss(
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQueryForDetailss($relations)
+            ->where('id', '<=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param int $performanceCoachId
+     * @param array $columns
+     * @param array $relations
+     * @param int $count
+     * @return CursorPaginator
+     */
+    public function allWithSearchForDetailsss(
+        $callType,
+        array $columns = ['*'],
+        array $relations = [],
+        int $count = 15
+    ): CursorPaginator {
+        return $this->searchQueryForDetailsss(
+            $relations, $callType
+        )->cursorPaginate($count, $columns);
+    }
+
+    private function searchQueryForDetailsss($relations, $callType)
+    {
+        return $this->model
+            ::query()
+            ->where(
+                fn(Builder $builder) => $builder
+                    ->where('status', '=', PerformanceCoachCallSchedule::ACTIVE)
+                    ->whereRelation('student', 'status', '=', Student::ACTIVE)
+            )
+            ->when(
+                !is_null($callType) &&
+                    $callType == 'onSchedule',
+                fn(Builder $builder) => $builder->where(
+                    fn(Builder $query) => $query
+                        ->whereNotNull('call_initiated_on')
+                        ->whereColumn('overdue_on', '>=', 'call_initiated_on')
+                )
+            )
+            ->when(
+                !is_null($callType) &&
+                    $callType == 'missed',
+                fn(Builder $builder) => $builder->where(
+                    fn(Builder $query) => $query
+                        ->whereNull('call_initiated_on')
+                        ->where('overdue_on', '<', today()->format('Y-m-d'))
+                )
+            )
+            ->when(
+                !is_null($callType) &&
+                    $callType == 'slipped',
+                fn(Builder $builder) => $builder->where(
+                    fn(Builder $query) => $query
+                        ->whereNotNull('call_initiated_on')
+                        ->whereColumn('overdue_on', '<', 'call_initiated_on')
+                )
+            )
+            ->when(
+                !is_null($callType) &&
+                    $callType == 'upcoming',
+                fn(Builder $builder) => $builder->where(
+                    fn(Builder $query) => $query
+                        ->whereNull('call_initiated_on')
+                        ->where('overdue_on', '>=', today()->format('Y-m-d'))
+                )
+            )
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function (
+                    Builder $query
+                ) {
+                    $query
+                        ->whereRelation(
+                            'id',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'email',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'full_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'phone',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->with($relations)
+            ->latest('id');
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCountsss(
+        $callType,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQueryForDetailsss($relations, $callType)->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursorsss(
+        $callType,
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQueryForDetailsss($relations, $callType)
+            ->where('id', '>=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursorsss(
+        $callType,
+        int   $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int
+    {
+        return $this->searchQueryForDetailsss($relations, $callType)
+            ->where('id', '<=', $id)
+            ->count($columns);
     }
 }
