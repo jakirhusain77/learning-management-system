@@ -290,13 +290,13 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->whereRelation(
-                            'performanceCoach',
+                            'student.performanceCoach',
                             'first_batch_starting_date',
                             '<=',
                             today()->format('Y-m-d')
                         )
                         ->whereRelation(
-                            'performanceCoach',
+                            'student.performanceCoach',
                             'longest_batch_end_date',
                             '>=',
                             today()->format('Y-m-d')
