@@ -22,8 +22,8 @@ class CallScheduleAllocationResource extends JsonResource
             'id' => $this->student->id,
             'name' => $this->student->full_name,
             'email' => $this->student->email,
-            'scheduleStartDate' => $this->first_batch_starting_date,
-            'scheduleEndDate' => $this->longest_batch_end_date,
+            'scheduleStartDate' => $this->due_on,
+            'scheduleEndDate' => $this->overdue_on,
             'callInitAt' => $this->call_initiated_on,
             'callType' => $this->type == 1 ? 'Weekly' : 'Monthly',
             'course' => $this->student->enrollments
