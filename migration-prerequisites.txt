@@ -1,0 +1,224 @@
+LECT * FROM tbl_users WHERE `email` IN (SELECT `email` FROM `tbl_users` GROUP BY `email` HAVING COUNT(*) > 1) ORDER BY email;
+
+SELECT * FROM `tbl_students` WHERE `student_email` IN (SELECT `student_email` FROM `tbl_students` GROUP BY `student_email` HAVING COUNT(*) > 1) ORDER BY `tbl_students`.`student_email` ASC;
+
+DELETE FROM `tbl_notification_users_mapping` WHERE `from_user` = 0;
+
+DELETE FROM `tbl_notification_users_mapping` WHERE to_user NOT IN (SELECT id FROM tbl_students);
+
+DELETE FROM `tbl_notification_tags_mapping` WHERE `tag_id` NOT IN (SELECT id FROM `tbl_notification_tags`);
+
+DELETE FROM `tbl_notification_comments` WHERE `notification_id` = 0;
+
+DELETE FROM `tbl_csat_form` WHERE `enrollment_id` = 0;
+
+DELETE FROM `tbl_notification_batch_mapping` WHERE `batch_id` = 24;
+
+UPDATE `tbl_batch` SET `batch_name` = 'AUGUST-01-2019' WHERE `tbl_batch`.`id` = 23;
+
+UPDATE `tbl_batch` SET `batch_name` = 'DECEMBER-01-2019' WHERE `tbl_batch`.`id` = 24;
+
+DELETE FROM `tbl_class_course_mapping` WHERE class_id NOT IN (SELECT id FROM tbl_classes);
+
+DELETE FROM `tbl_class_date_relation` WHERE class_id NOT IN (SELECT id FROM tbl_classes);
+
+
+DELETE FROM `tbl_class_course_mapping` WHERE class_id = 4;
+
+DELETE FROM `tbl_class_course_mapping` WHERE class_id NOT IN (SELECT id FROM tbl_classes);
+
+
+ DELETE FROM `tbl_class_batch_mapping` WHERE `class_course_map_id` = 4;
+
+DELETE FROM `tbl_student_course_batch` where course_name_id =0 AND course_type = 'S' AND (pkg_id = 0 OR pkg_id IS NULL) ORDER BY `tbl_student_course_batch`.`id` DESC;
+
+DELETE FROM `tbl_student_course_batch` WHERE `course_name_id` IN (2019,2020);
+
+
+DELETE FROM `tbl_classes_participants` WHERE `student_id` NOT IN (SELECT id FROM tbl_students);
+
+
+UPDATE `tbl_student_course_batch_assignement` SET `assignment_topic` = '1068' WHERE `tbl_student_course_batch_assignement`.`id` = 6093;
+
+
+UPDATE tbl_student_course_batch set course_type = 'S', pkg_id = null, `course_name_id` = 135 WHERE `course_type` = 'M' and `pkg_id` = 5;
+
+
+UPDATE tbl_student_course_batch SET packageRef = NULL WHERE `packageRef` = 0;
+
+UPDATE `tbl_assignment_log` SET `added_by` = 1 WHERE `added_by` IS NULL;
+
+DELETE FROM `tbl_assignment_log` WHERE `student_id` is NULL OR `enrollment_id` IS NULL OR `assignment_id` IS NULL;
+
+
+DELETE FROM `tbl_assignment_log` where enrollment_id NOT IN (select id from tbl_student_course_batch);
+
+UPDATE tbl_result_exercise_scores SET full_marks = 10 WHERE `full_marks` = 0;
+
+DELETE FROM `tbl_bookMaster` WHERE book_name = '';
+
+DELETE FROM `tbl_book_course_mapping` WHERE book_id NOT IN (SELECT id FROM tbl_bookMaster);
+
+DELETE FROM `tbl_classes_participants` WHERE class_id NOT IN (SELECT id FROM tbl_classes);
+
+DELETE FROM `tbl_assignment_log` WHERE assignment_id NOT IN (SELECT id FROM tbl_student_course_batch_assignement);
+
+DELETE FROM `tbl_first_assignment_send_log` WHERE enrollment_id NOT IN (SELECT id FROM tbl_student_course_batch);
+
+DELETE FROM `tbl_first_assignment_send_log` WHERE assignment_id NOT IN (SELECT id FROM tbl_student_course_batch_assignement);
+
+UPDATE `tbl_students` SET `reg_code` = 'STU20220810/10212' WHERE `tbl_students`.`id` = 10212;
+UPDATE `tbl_students` SET `reg_code` = 'STU20220810/10213' WHERE `tbl_students`.`id` = 10213;
+UPDATE `tbl_students` SET `reg_code` = 'STU20220810/10214' WHERE `tbl_students`.`id` = 10214;
+UPDATE `tbl_students` SET `reg_code` = 'STU20220810/13953' WHERE `tbl_students`.`id` = 13953;
+UPDATE `tbl_students` SET `reg_code` = 'STU20220810/14034' WHERE `tbl_students`.`id` = 14034;
+
+DELETE FROM tbl_csat_form_reason_maping WHERE reason_id = 0;
+
+UPDATE `tbl_student_course_batch` SET `enrollment_code` = 'LS/BWAP/66815' WHERE `tbl_student_course_batch`.`id` = 66815;
+
+UPDATE `tbl_student_course_batch` SET `passCriteria` = NULL WHERE `tbl_student_course_batch`.`id` = 64341;
+
+DELETE FROM `tbl_course_featured_assignment_mapping` WHERE id_added_by NOT IN (SELECT id FROM tbl_users);
+
+UPDATE `tbl_student_course_batch_assignement` SET `assignment_tag` = NULL WHERE `assignment_tag` = '';
+
+DELETE from tbl_assignment_log WHERE SUBSTRING_INDEX(tbl_assignment_log.student_id,'/',-1) not IN (SELECT id FROM tbl_students);
+
+ALTER TABLE `tbl_students` CHANGE `kanboard_id` `kanboard_id` INT(11) NULL;
+
+ALTER TABLE `tbl_students` CHANGE `forum_id` `forum_id` INT(11)  NULL;
+
+UPDATE `tbl_students` SET `forum_id` = NULL WHERE `forum_id` = 0;
+
+UPDATE `tbl_students` SET `kanboard_id` = NULL WHERE `kanboard_id` = 0;
+
+ALTER TABLE `tbl_students` CHANGE `forum_token_insert` `forum_token_insert` DATE  NULL  DEFAULT NULL;
+
+UPDATE `tbl_students` SET `forum_token_insert` = NULL WHERE `forum_token_insert` = '0000-00-00';
+
+update `tbl_student_course_batch` set `active_deactive_comments` = NULL where active_deactive_comments = '';
+
+DELETE FROM `tbl_student_internal_notes` WHERE id_student NOT IN (SELECT id FROM `tbl_students`);
+
+​DELETE FROM tbl_enrollment_form WHERE student_id NOT IN (SELECT id FROM tbl_students);
+
+DELETE FROM `tbl_class_host` WHERE class_id NOT IN (SELECT id FROM tbl_classes);
+
+DELETE FROM `tbl_class_expert` WHERE class_id NOT IN (SELECT id FROM tbl_classes);
+
+DELETE FROM `tbl_class_type_topic_mapping` WHERE class_id NOT IN (SELECT id FROM tbl_classes);
+
+UPDATE `tbl_student_course_batch` SET passCriteria = NULL WHERE `passCriteria` = ' ';
+
+INSERT INTO `tbl_enroll_know_about_lawsikho` (`know_id`, `know_name`, `status`) VALUES ('39', 'Others', 'A');
+
+DELETE FROM `tbl_class_batch_mapping` where class_course_map_id NOT IN (SELECT id from tbl_class_course_mapping);
+
+ALTER TABLE `tbl_student_evaluation_mapping` DROP FOREIGN KEY `tbl_student_evaluation_mapping_ibfk_1`;
+
+DELETE FROM tbl_student_course_batch_assignement WHERE student_course_batch_id IN (SELECT id FROM `tbl_student_course_batch` WHERE student_id NOT IN (SELECT id FROM tbl_students));
+
+DELETE FROM `tbl_student_course_batch` WHERE student_id NOT IN (SELECT id FROM tbl_students);
+DELETE FROM `tbl_first_assignment_send_log` WHERE enrollment_id NOT IN (SELECT id FROM tbl_student_course_batch);
+
+UPDATE `tbl_enrollment_form` SET `image` = CONCAT('https://assignment-portal-uat.s3.ap-south-1.amazonaws.com/old-uploads/enrollmentForm/',image) WHERE `image` IS NOT NULL;
+
+UPDATE `tbl_enrollment_form` SET `id_image` = CONCAT('https://assignment-portal-uat.s3.ap-south-1.amazonaws.com/old-uploads/enrollmentForm/',id_image) WHERE `id_image` IS NOT NULL;
+
+
+UPDATE `tbl_enrollment_form` SET `cv_title` = CONCAT('https://assignment-portal-uat.s3.ap-south-1.amazonaws.com/old-uploads/enrollmentForm/',cv_title) WHERE `cv_title` IS NOT NULL;
+
+UPDATE `tbl_results` SET `submitted_file` = CONCAT('https://assignment-portal-uat.s3.ap-south-1.amazonaws.com/old-uploads/assignments/',submitted_file) WHERE `submitted_file` IS NOT NULL;
+
+UPDATE `tbl_results` SET `feedback_file_name` = CONCAT('https://assignment-portal-uat.s3.ap-south-1.amazonaws.com/old-uploads/feedback_file/',feedback_file_name) WHERE `feedback_file_name` IS NOT NULL;
+
+UPDATE `tbl_enroll_csv_log` SET `path` = CONCAT('https://assignment-portal-uat.s3.ap-south-1.amazonaws.com/',REPLACE(path,'assets/',''));
+
+UPDATE `tbl_assignment_log` SET `csv_file_location` = CONCAT('https://assignment-portal-uat.s3.ap-south-1.amazonaws.com/',REPLACE(csv_file_location,'assets/','')) WHERE csv_file_location IS NOT NULL;
+
+UPDATE `tbl_csat_form` SET enrollment_id = (SELECT student_course_batch_id FROM tbl_student_course_batch_assignement WHERE tbl_student_course_batch_assignement.id = tbl_csat_form.assignment_id)
+WHERE `enrollment_id` = 0;
+
+
+[***] START Migration
+php artisan migrate:fresh
+php artisan data:migrate [ 10-47 AM - 11-15 AM ]
+php artisan data:migrate-class-participants [ 11-17 AM - 11-45 AM  ]
+php artisan data:migrate-notification-users [ 11-49 AM -  12-59 PM]
+while true; do php artisan data:migrate-enrollments; sleep 5 ; done [12-59 PM -]
+php artisan data:migrate-first-assignment-logs [ Problem Force Stoped]
+
+[***] Package Enrollment Migration
+
+1. In OLD database
+   UPDATE `tbl_student_course_batch` SET course_expiry_date = NULL  WHERE `course_expiry_date` = '1970-01-01'
+
+
+2. In Old Database
+    UPDATE `tbl_student_course_batch` SET enrollcode_created_at = CONCAT( added_date ,SUBSTRING(enrollcode_created_at,11)) WHERE `enrollcode_created_at` LIKE '%2022-00%';
+
+3. Enrollment SQL NEw DB
+
+INSERT INTO `enrollments`(course_id,status,bootcamp_id,bootcamp_name,course_activated,enrollment_code_created_at,course_expiry_date,student_id,package_id,type,is_certified,course_plan_type_id,reference_package,passing_criteria,mcq_score,certified_by,certified_datetime,certificate_file,is_passing_condition_added,current_percent,subjective_passing_percent, written_passing_percent,completed_at,created_by,updated_by,created_at,updated_at)
+        SELECT newPkgId.course_id,
+        CASE
+          WHEN oldEnroll.status = 'A'
+             THEN 1
+            ELSE 0
+        END AS status,
+        oldEnroll.bootcamp_id,oldEnroll.bootcamp_name,
+        CASE WHEN oldEnroll.isCourse_activated = 'Y' THEN 1 END as isCourse_activated,
+        oldEnroll.enrollcode_created_at, oldEnroll.course_expiry_date, oldEnroll.student_id,oldEnroll.pkg_id,2,
+        CASE
+            WHEN oldEnroll.certified = 'Y'
+            THEN 1
+          ELSE 0
+        END as certified,
+        oldEnroll.course_plan_type_id , oldEnroll.packageRef , oldEnroll.passCriteria , oldEnroll.mcq_score , oldEnroll.certified_by , oldEnroll.certified_datetime , oldEnroll.certificatFile ,
+        CASE WHEN oldEnroll.passCondAddedInCat = 'Y' THEN 1 END AS passCondAddedInCat,
+        oldEnroll.current_percent , oldEnroll.subPassPercent , oldEnroll.wriPassPercent , oldEnroll.complete_on ,1,1, oldEnroll.added_date , oldEnroll.modified_date
+        from AssignmentPortalLIVE.tbl_student_course_batch oldEnroll
+        JOIN AssignmentPortalLaravel.package_course_mappings newPkgId ON newPkgId.package_id = oldEnroll.pkg_id;
+
+
+
+ 4. Generate Enrollment Code
+    UPDATE `enrollments` SET `enrollment_code` = CONCAT('LS/BWAP/',`id`) where package_id IS NOT NULL;
+
+
+ 6. Student Assignment
+ ==========================
+INSERT INTO `student_assignments`(enrollment_id,assignment_id,submit_counter,status,number_of_exercises,mandatory,created_by,updated_by)
+SELECT enrollments.id as enrollmentId, assignments.id as assignment_id , 1,1,2,0, assignments.created_by, assignments.updated_by
+FROM `enrollments`
+LEFT JOIN assignments ON assignments.course_id = enrollments.course_id
+WHERE assignments.id <= 8223 and enrollments.package_id is not null and enrollments.id >= 86519;
+
+(i) The enrollment id in the where clause is the last id that comes after the simple enrollment migration
+(ii) The enrollment id in the where clause is the last id that comes after the assignment library migration
+
+php artisan update:enrollment-type [ 00:00]
+
+
+
+POST- Enrollments
+Delete All record which has student id blank
+INSERT INTO AssignmentPortalLaravel.assignment_log (process_id,assignment_type,server_request,csv_file_location,created_by,created_at)
+SELECT `process_id`, `assignment_type` , `server_request`,csv_file_location,added_by,added_date FROM AssignmentPortalLIVE
+.tbl_assignment_log group BY AssignmentPortalLIVE.tbl_assignment_log.process_id;
+
+
+INSERT INTO AssignmentPortalLaravel.assignment_log_mapping (assignment_log_id,assignment_id,enrollment_id,student_name,student_email,student_id,assignment_code,assignment_type,sent_status,created_at)
+SELECT LaraLog.id, LaraStudentAssignments.`assignment_id`,tbl_assignment_log.`enrollment_id`,tbl_assignment_log.`studentName`,tbl_assignment_log.`studentEmailID`,
+SUBSTRING_INDEX(tbl_assignment_log.`student_id`,'/',-1) as student_id,`assignment_code`,
+  case tbl_assignment_log.`assignment_type_id`
+      when 2 then 0
+      when 1 then 1
+  end as assignment_type,
+tbl_assignment_log.sent_status,
+tbl_assignment_log.`added_date`
+FROM AssignmentPortalLIVE.tbl_assignment_log as tbl_assignment_log
+LEFT JOIN AssignmentPortalLaravel.assignment_log as LaraLog ON LaraLog.process_id
+ = AssignmentPortalLIVE.tbl_assignment_log.process_id
+LEFT JOIN AssignmentPortalLaravel.student_assignments AS LaraStudentAssignments ON LaraStudentAssignments.id = AssignmentPortalLIVE.tbl_assignment_log.assignment_id;
