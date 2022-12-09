@@ -34,6 +34,7 @@ class StudentEnrollmentShowResource extends JsonResource
                     'total_exercises'
                 ])
             ),
+            'status' => $this->status,
             'course' => [
                 'id' => $this->course->id,
                 'course_name' => $this->course->course_name,
