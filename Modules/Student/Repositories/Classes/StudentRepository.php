@@ -65,7 +65,8 @@ class StudentRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function (Builder $builder) {
-                        $builder->whereIn('course_id', request('course_id'));
+                        $builder->whereNull('package_id')
+                                ->whereIn('course_id', request('course_id'));
                     }
                 )
             )
@@ -87,7 +88,8 @@ class StudentRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function(Builder $builder){
-                        $builder->whereIn('course_id', request('course_id'))
+                        $builder->whereNull('package_id')
+                                ->whereIn('course_id', request('course_id'))
                                 ->whereIn('batch_id', request('batch_id'));
                     }
                 )
@@ -98,7 +100,8 @@ class StudentRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function (Builder $builder) {
-                        $builder->whereIn('batch_id', request('batch_id'));
+                        $builder->whereNull('package_id')
+                                ->whereIn('batch_id', request('batch_id'));
                     }
                 // function ($query) {
                 //     $query->whereHas('batch', function ($query) {
