@@ -85,7 +85,8 @@ class StudentIndexResource extends JsonResource
                         'id',
                         'first_name',
                         'last_name'
-                    ])
+                    ]),
+                    'status' => $enrollment->status
                 ]);
             });
 
@@ -124,7 +125,8 @@ class StudentIndexResource extends JsonResource
                                 'course_batch' =>
                                     $enrollment?->batch?->batch_date,
                                 'enrollment_code_created_at' =>
-                                    $enrollment->enrollment_code_created_at
+                                    $enrollment->enrollment_code_created_at,
+                                'status' => $enrollment->status
                             ]
                         ]
                     ]);
@@ -139,7 +141,8 @@ class StudentIndexResource extends JsonResource
                                 'course_batch' =>
                                     $enrollment?->batch?->batch_date,
                                 'enrollment_code_created_at' =>
-                                    $enrollment->enrollment_code_created_at
+                                    $enrollment->enrollment_code_created_at,
+                                'status' => $enrollment->status
                             ]);
                             $newParentArray['courses'] = $newArray
                                 ->unique()
