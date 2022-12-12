@@ -91,6 +91,23 @@ interface PerformanceCoachCallRepositoryInterface
         int $count = 15
     ): CursorPaginator;
 
+    /**
+     * @param int $performanceCoachId
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchForDetailssWithOutPaginationCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+    /**
+     * @param int $performanceCoachId
+     * @return int
+     */
+    public function allWithSearchForDetailssWithOutPaginationCurrentAllocationCount(): int;
+
       /**
      * @param array $columns
      * @param array $relations
@@ -138,6 +155,26 @@ interface PerformanceCoachCallRepositoryInterface
         array $relations = [],
         int $count = 15
     ): CursorPaginator;
+
+    /**
+     * @param int $performanceCoachId
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchForDetailsssWithOutPaginationCount(
+        $callType,
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+    /**
+     * @param int $performanceCoachId
+     * @return int
+     */
+    public function allWithSearchForDetailsssWithOutPaginationCurrentAllocationCount(
+        $callType
+    ): int;
 
      /**
      * @param array $columns
