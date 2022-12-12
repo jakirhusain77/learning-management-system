@@ -316,6 +316,92 @@ trait PCMasterTrait
                 // 'total' => $this->enrollmentRepo->allWithTotalSearch(),
                 // 'active' => $this->enrollmentRepo->allWithActiveSearch(),
                 // 'deactive' => $this->enrollmentRepo->allWithDeactiveSearch(),
+                'allAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailssWithOutPaginationCount(),
+                'currentAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailssWithOutPaginationCurrentAllocationCount(),
+                'onSchedule' => PerformanceCoachCallSchedule::query()
+                    ->where(
+                        fn(Builder $query) => $query
+                            ->where(
+                                'status',
+                                '=',
+                                PerformanceCoachCallSchedule::ACTIVE
+                            )
+                            ->whereRelation(
+                                'student',
+                                'status',
+                                '=',
+                                Student::ACTIVE
+                            )
+                            ->whereNotNull('call_initiated_on')
+                            ->whereColumn(
+                                'overdue_on',
+                                '>=',
+                                'call_initiated_on'
+                            )
+                    )
+                    ->count(),
+                'missed' => PerformanceCoachCallSchedule::query()
+                    ->where(
+                        fn(Builder $query) => $query
+                            ->where(
+                                'status',
+                                '=',
+                                PerformanceCoachCallSchedule::ACTIVE
+                            )
+                            ->whereRelation(
+                                'student',
+                                'status',
+                                '=',
+                                Student::ACTIVE
+                            )
+                            ->whereNull('call_initiated_on')
+                            ->where('overdue_on', '<', today()->format('Y-m-d'))
+                    )
+                    ->count(),
+                'slipped' => PerformanceCoachCallSchedule::query()
+                    ->where(
+                        fn(Builder $query) => $query
+                            ->where(
+                                'status',
+                                '=',
+                                PerformanceCoachCallSchedule::ACTIVE
+                            )
+                            ->whereRelation(
+                                'student',
+                                'status',
+                                '=',
+                                Student::ACTIVE
+                            )
+                            ->whereNotNull('call_initiated_on')
+                            ->whereColumn(
+                                'overdue_on',
+                                '<',
+                                'call_initiated_on'
+                            )
+                    )
+                    ->count(),
+                'upcoming' => PerformanceCoachCallSchedule::query()
+                    ->where(
+                        fn(Builder $query) => $query
+                            ->where(
+                                'status',
+                                '=',
+                                PerformanceCoachCallSchedule::ACTIVE
+                            )
+                            ->whereRelation(
+                                'student',
+                                'status',
+                                '=',
+                                Student::ACTIVE
+                            )
+                            ->whereNull('call_initiated_on')
+                            ->where(
+                                'overdue_on',
+                                '>=',
+                                today()->format('Y-m-d')
+                            )
+                    )
+                    ->count(),
                 'range' => $this->calculateRangeForCursorss($rows)
             ]
         ]);
