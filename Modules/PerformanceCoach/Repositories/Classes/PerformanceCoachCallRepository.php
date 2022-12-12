@@ -468,6 +468,81 @@ class PerformanceCoachCallRepository extends BaseRepository implements
         )->cursorPaginate($count, $columns);
     }
 
+    /**
+     * @param int $performanceCoachId ,
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchForDetailsssWithOutPaginationCount(
+        $callType,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQueryForDetailss(
+            $relations, $callType
+        )->count($columns);
+    }
+
+    /**
+     * @param int $performanceCoachId ,
+     * @return int
+     */
+    public function allWithSearchForDetailsssWithOutPaginationCurrentAllocationCount(
+        $callType
+    ): int {
+        return $this->model
+            ::query()
+            ->where('status', '=', Student::ACTIVE)
+            // ->whereRelation(
+            //     'performanceCoach',
+            //     'performance_coach_id',
+            //     '=',
+            //     $performanceCoachId
+            // )
+            ->when(
+                !is_null($callType) && $callType === 'currentAllocation',
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->whereRelation(
+                            'performanceCoach',
+                            'first_batch_starting_date',
+                            '<=',
+                            today()->format('Y-m-d')
+                        )
+                        ->whereRelation(
+                            'performanceCoach',
+                            'longest_batch_end_date',
+                            '>=',
+                            today()->format('Y-m-d')
+                        );
+                })
+            )
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'email',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'full_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'phone',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->count();
+    }
+
     private function searchQueryForDetailsss($relations, $callType)
     {
         return $this->model

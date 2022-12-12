@@ -471,8 +471,8 @@ trait PCMasterTrait
             )
         )->additional([
             'meta' => [
-                'allAllocation' => null,
-                'currentAllocation' => null,
+                'allAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationCount($callType),
+                'currentAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationCurrentAllocationCount($callType),
                 'onSchedule' => PerformanceCoachCallSchedule::query()
                     ->where(
                         fn(Builder $query) => $query
