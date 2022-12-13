@@ -110,7 +110,7 @@ class PermissionSeederForLiveDataMigration extends Seeder
             'parent_id' => $enrollments->id
         ]);
         Permission::create([
-            'name' => 'enrollments.enrollments.batch_migration',
+            'name' => 'enrollments.batch_migration',
             'display_name' => 'Batch Migration',
             'guard_name' => 'sanctum',
             'parent_id' => $enrollments->id
@@ -1033,6 +1033,135 @@ class PermissionSeederForLiveDataMigration extends Seeder
             'display_name' => 'Hard Copy Delivery Export',
             'guard_name' => 'sanctum',
             'parent_id' => $hard_copy_delivery->id
+        ]);
+        // pc details
+        $pc_details = Permission::create([
+            'name' => 'pc-details',
+            'display_name' => 'PC Details',
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'pc/pc-details'
+        ]);
+        Permission::create([
+            'name' => 'pc-details.index',
+            'display_name' => 'PC Details List',
+            'guard_name' => 'sanctum',
+            'parent_id' => $pc_details->id
+        ]);
+        Permission::create([
+            'name' => 'pc-details.details',
+            'display_name' => 'PC Details',
+            'guard_name' => 'sanctum',
+            'parent_id' => $pc_details->id
+        ]);
+        Permission::create([
+            'name' => 'pc-details.current-allocation',
+            'display_name' => 'PC-Details.Current-Allocation',
+            'guard_name' => 'sanctum',
+            'parent_id' => $pc_details->id
+        ]);
+        Permission::create([
+            'name' => 'pc-details.all-allocation',
+            'display_name' => 'PC-Details.All-Allocation',
+            'guard_name' => 'sanctum',
+            'parent_id' => $pc_details->id
+        ]);
+        Permission::create([
+            'name' => 'pc-details.on-schedule',
+            'display_name' => 'PC-Details.On-Schedule',
+            'guard_name' => 'sanctum',
+            'parent_id' => $pc_details->id
+        ]);
+        Permission::create([
+            'name' => 'pc-details.missed',
+            'display_name' => 'PC-Details.Missed',
+            'guard_name' => 'sanctum',
+            'parent_id' => $pc_details->id
+        ]);
+        Permission::create([
+            'name' => 'pc-details.slipped',
+            'display_name' => 'PC-Details.Slipped',
+            'guard_name' => 'sanctum',
+            'parent_id' => $pc_details->id
+        ]);
+        Permission::create([
+            'name' => 'pc-details.upcoming',
+            'display_name' => 'PC-Details.Upcoming',
+            'guard_name' => 'sanctum',
+            'parent_id' => $pc_details->id
+        ]);
+        // my allocation
+        $my_allocation = Permission::create([
+            'name' => 'My-Allocation',
+            'display_name' => 'My-Allocation',
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'pc/allocation'
+        ]);
+        Permission::create([
+            'name' => 'my-allocation.index',
+            'display_name' => 'my-allocation.index',
+            'guard_name' => 'sanctum',
+            'parent_id' => $my_allocation->id
+        ]);
+        Permission::create([
+            'name' => 'my-allocation.recentlyAdded',
+            'display_name' => 'my-allocation.recently-added',
+            'guard_name' => 'sanctum',
+            'parent_id' => $my_allocation->id
+        ]);
+        Permission::create([
+            'name' => 'my-allocation.currentAllocation',
+            'display_name' => 'my-allocation.current-allocation',
+            'guard_name' => 'sanctum',
+            'parent_id' => $my_allocation->id
+        ]);
+        Permission::create([
+            'name' => 'my-allocation.allAllocation',
+            'display_name' => 'my-allocation.all-allocation',
+            'guard_name' => 'sanctum',
+            'parent_id' => $my_allocation->id
+        ]);
+        Permission::create([
+            'name' => 'my-allocation.on-schedule',
+            'display_name' => 'my-allocation.on-schedule',
+            'guard_name' => 'sanctum',
+            'parent_id' => $my_allocation->id
+        ]);
+        Permission::create([
+            'name' => 'my-allocation.missed',
+            'display_name' => 'my-allocation.missed',
+            'guard_name' => 'sanctum',
+            'parent_id' => $my_allocation->id
+        ]);
+        Permission::create([
+            'name' => 'my-allocation.slipped',
+            'display_name' => 'my-allocation.slipped',
+            'guard_name' => 'sanctum',
+            'parent_id' => $my_allocation->id
+        ]);
+        Permission::create([
+            'name' => 'my-allocation.upcoming',
+            'display_name' => 'my-allocation.upcoming',
+            'guard_name' => 'sanctum',
+            'parent_id' => $my_allocation->id
+        ]);
+        // pc allocation
+        $pc_allocation = Permission::create([
+            'name' => 'Pc-allocation',
+            'display_name' => 'Pc-allocation',
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'pc/list'
+        ]);
+        Permission::create([
+            'name' => 'pc-allocation.index',
+            'display_name' => 'pc-allocation.index',
+            'guard_name' => 'sanctum',
+            'parent_id' => $pc_allocation->id
+        ]);
+        Permission::create([
+            'name' => 'pc-allocation.details',
+            'display_name' => 'pc-allocation.details',
+            'guard_name' => 'sanctum',
+            'parent_id' => $pc_allocation->id
         ]);
 
         // create roles and assign created permissions
