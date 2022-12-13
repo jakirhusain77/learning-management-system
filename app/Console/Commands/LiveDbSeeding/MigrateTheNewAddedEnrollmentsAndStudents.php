@@ -1,0 +1,254 @@
+<?php
+
+namespace App\Console\Commands\LiveDbSeeding;
+
+use Illuminate\Console\Command;
+use Illuminate\Database\QueryException;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Str;
+use Modules\Enrollment\Entities\EnrollmentQuestion;
+use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
+use Modules\Student\Entities\Student;
+use Modules\StudentProfile\Entities\KnowAboutLawsikhoStudentAnswer;
+use Symfony\Component\HttpFoundation\Exception\JsonException;
+
+class MigrateTheNewAddedEnrollmentsAndStudents extends Command
+{
+    /**
+     * The name and signature of the console command.
+     *
+     * @var string
+     */
+    protected $signature = 'data:migrate-enrollments-and-students-that-are-added-after-the-first-migration';
+
+    /**
+     * The console command description.
+     *
+     * @var string
+     */
+    protected $description = 'This Command will add all the enrollments and students that are added after the migration';
+
+    /**
+     * Create a new command instance.
+     *
+     * @return void
+     */
+    public function __construct()
+    {
+        parent::__construct();
+    }
+
+    /**
+     * Execute the console command.
+     *
+     * @return int
+     */
+    public function handle(): int
+    {
+        // ask for the enrollment last id
+        $enrollmentLastId = (int)$this->ask('What is the last enrollment id?');
+        $enrollmentFormLastId = (int)$this->ask(
+            'What is the last enrollment form id?'
+        );
+
+        $this->migrateEnrollmentAndStudent($enrollmentLastId);
+        $this->enrollmentFormMigrations($enrollmentFormLastId);
+        return 0;
+    }
+
+    // write a function that will get all the enrollments from staging database using DB Facade with connection staging and insert them into the live database
+    public function migrateEnrollmentAndStudent(int $enrollmentLastId): void
+    {
+        $enrollments = DB::connection('staging')
+            ->table('tbl_student_course_batch')
+            ->where('id', '>', $enrollmentLastId)
+            ->get();
+
+        foreach ($enrollments as $enrollment) {
+            // check if the student exists in the live database
+            $student = DB::table('students')
+                ->where('student_id', $enrollment->student_id)
+                ->first();
+
+            // if the student does not exist in the live database then insert the student
+            if (!$student) {
+                // get the student from staging database
+                $student = DB::connection('staging')
+                    ->table('tbl_student')
+                    ->where('student_id', $enrollment->student_id)
+                    ->first();
+                Student::query()->insertGetId([
+                    'id' => $student->id,
+                    'reg_code' => $student->reg_code,
+                    'full_name' => $student->fullname,
+                    'email' => $student->student_email,
+                    'address' => $student->student_address,
+                    'phone' => $student->student_mobile ?? 918121020023,
+                    'kanboard_id' => $student->kanboard_id,
+                    'password' => bcrypt($student->tmp_student_password),
+                    'forum_id' => $student->forum_id,
+                    'forum_access_token' => $student->forum_access_token,
+                    'forum_token_time' => $student->forum_token_insert,
+                    'what_are_you_doing_currently' =>
+                        $student->what_are_you_doing,
+                    'forum_pass' => $student->forum_pass,
+                    'status' => $this->checkStudentStatus($student->status),
+                    'last_login' => $student->last_login,
+                    'created_by' => 1,
+                    'updated_by' => 1,
+                    'created_at' => $student->added_date,
+                    'updated_at' => $student->modified_date,
+                    'lms_id' => $student->lms_id ?? null
+                ]);
+            }
+
+            // call the getNewEnrollment function from MigrateLiveEnrollmentData.php with app() helper function
+            app(MigrateLiveEnrollmentsData::class)->getNewEnrollment(
+                $enrollment
+            );
+        }
+    }
+
+    /**
+     * @param $status
+     * @return int
+     */
+    private function checkStudentStatus($status): int
+    {
+        if ($status === 'A') {
+            return Student::ACTIVE;
+        }
+        if ($status === 'P') {
+            return Student::PENDING;
+        }
+
+        return Student::DISABLED;
+    }
+
+    public function enrollmentFormMigrations($enrollmentFormLastId): void
+    {
+        $this->alert('Enrollment Form Started ');
+
+        $answers = DB::connection('staging')
+            ->table('tbl_enrollment_form')
+            ->where('is_old_rec', '=', 'N')
+            ->where('id', '>', $enrollmentFormLastId)
+            ->orderBy('enrollmentform_id')
+            ->cursor();
+
+        $questions = EnrollmentQuestion::query()->get(['id', 'question']);
+
+        $questions = collect($questions);
+
+        foreach ($answers as $answer) {
+            try {
+                if ($answer->student_id === 0) {
+                    continue;
+                }
+
+                Student::query()
+                    ->where('id', $answer->student_id)
+                    ->orWhere('email', '=', $answer->email_id)
+                    ->update([
+                        'gender' => $answer->gender === 0 ? 'male' : 'female',
+                        'date_of_birth' => $answer->birthday,
+                        'father_name' => $answer->father,
+                        'address' => $answer->address,
+                        'pin_code' => $answer->zipcode,
+                        'city' => $answer->city,
+                        'state' => $answer->state,
+                        'country' => $answer->country,
+                        'linked_in_link' => $answer->linkedin_profile,
+                        'enrollment_form_filled_at' => $answer->added_date,
+                        'cv_title' => $answer->cv_title,
+                        'id_image' => $answer->id_image,
+                        'image' => $answer->image
+                    ]);
+
+                $questionsAnswers = DB::connection('staging')
+                    ->table('tbl_enroll_form_entry_answers')
+                    ->where('enroll_entry_id', $answer->enrollmentform_id)
+                    ->get();
+
+                if (!is_null($answer->know_abt_lawsikho)) {
+                    try {
+                        foreach (
+                            json_decode($answer->know_abt_lawsikho)
+                            as $id
+                        ) {
+                            try {
+                                KnowAboutLawsikhoStudentAnswer::query()->insert(
+                                    [
+                                        'student_id' => $answer->student_id,
+                                        'answer_id' => $id,
+                                        'created_at' => now(),
+                                        'updated_at' => now()
+                                    ]
+                                );
+                            } catch (QueryException $e) {
+                                $this->error($e->getMessage());
+                                Log::channel('live-data-migration')->info(
+                                    $e->getMessage()
+                                );
+                                $this->newLine(1);
+                            }
+                        }
+                    } catch (JsonException $e) {
+                        $this->error($e->getMessage());
+                    }
+                }
+
+                foreach ($questionsAnswers as $data) {
+                    $questionId = $questions->firstWhere(
+                        'id',
+                        '=',
+                        $data->question_id
+                    );
+
+                    if (is_null($questionId)) {
+                        continue;
+                    }
+
+                    if (Str::substr($data->users_response, 0, 1) === '[') {
+                        EnrollmentQuestionAnswer::query()->insert([
+                            'user_type' =>
+                                EnrollmentQuestionAnswer::TYPE_STUDENT,
+                            'student_id' => $answer->student_id,
+                            'question_id' => $questionId->id,
+                            'answer' => $data->users_response,
+                            'created_at' => now(),
+                            'updated_at' => now()
+                        ]);
+                    } elseif (Str::contains($data->users_response, '[')) {
+                        EnrollmentQuestionAnswer::query()->create([
+                            'user_type' =>
+                                EnrollmentQuestionAnswer::TYPE_STUDENT,
+                            'student_id' => $answer->student_id,
+                            'question_id' => $questionId->id,
+                            'answer' => [
+                                Str::remove(
+                                    ']',
+                                    Str::remove('[', $data->users_response)
+                                )
+                            ]
+                        ]);
+                    } else {
+                        EnrollmentQuestionAnswer::query()->create([
+                            'user_type' =>
+                                EnrollmentQuestionAnswer::TYPE_STUDENT,
+                            'student_id' => $answer->student_id,
+                            'question_id' => $questionId->id,
+                            'answer' => [$data->users_response]
+                        ]);
+                    }
+                }
+            } catch (QueryException $e) {
+                $this->error($e->getMessage());
+                Log::channel('live-data-migration')->info($e->getMessage());
+                $this->newLine(1);
+            }
+        }
+        $this->alert('Enrollment Form ended ');
+    }
+}

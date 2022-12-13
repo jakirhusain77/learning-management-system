@@ -13,7 +13,7 @@ class HorizonServiceProvider extends HorizonApplicationServiceProvider
      *
      * @return void
      */
-    public function boot()
+    public function boot(): void
     {
         parent::boot();
 
@@ -21,7 +21,7 @@ class HorizonServiceProvider extends HorizonApplicationServiceProvider
         // Horizon::routeMailNotificationsTo('example@example.com');
         // Horizon::routeSlackNotificationsTo('slack-webhook-url', '#channel');
 
-        // Horizon::night();
+        Horizon::night();
     }
 
     /**
@@ -31,13 +31,14 @@ class HorizonServiceProvider extends HorizonApplicationServiceProvider
      *
      * @return void
      */
-    protected function gate()
+    protected function gate(): void
     {
-        Gate::define('viewHorizon', function ($user = null ) {
-            // return in_array($user->email, [
-            //     //
-            // ]);
-            return true;
+        Gate::define('viewHorizon', static function ($user) {
+            return in_array($user->email, [
+                'dipanjan@lawikho.in',
+                'umair@lawsikho.in',
+                'admin@ipleaders.in'
+            ]);
         });
     }
 }
