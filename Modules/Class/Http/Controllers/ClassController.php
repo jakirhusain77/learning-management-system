@@ -246,7 +246,8 @@ class ClassController extends Controller
                     if ($request->package_id) {
                         $students = Enrollment::query()
                             ->select('student_id')
-                            ->where('package_id', $request->package_id)
+                            ->whereIn('package_id', $request->package_id)
+                            ->groupBy('student_id')
                             ->get();
                         foreach ($students->toArray() as $student) {
                             $participants = new ClassParticipants();
@@ -307,7 +308,8 @@ class ClassController extends Controller
                 if ($request->package_id) {
                     $students = Enrollment::query()
                         ->select('student_id')
-                        ->where('package_id', $request->package_id)
+                        ->whereIn('package_id', $request->package_id)
+                        ->groupBy('student_id')
                         ->get();
                     foreach ($students->unique()->values()->toArray() as $student) {
                         $participants = new ClassParticipants();
@@ -339,11 +341,12 @@ class ClassController extends Controller
             }
 
             if ($request->package_id) {
-
-                $package = new ClassPackage();
-                $package->class_id = $class->id;
-                $package->package_id = $request->package_id;
-                $package->save();
+                foreach($request->package_id as $package_id_for_class_package_id){
+                    $package = new ClassPackage();
+                    $package->class_id = $class->id;
+                    $package->package_id = $package_id_for_class_package_id;
+                    $package->save();
+                }
             }
 
             foreach ($request->expert_name as $key => $val) {

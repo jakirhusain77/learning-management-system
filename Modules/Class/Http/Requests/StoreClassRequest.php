@@ -13,7 +13,7 @@ class StoreClassRequest extends FormRequest
             'data' => ['required_without:package_id', 'array'],
             'data.*.course_arr' => ['required_with:data', 'exists:courses,id'],
             'data.*.batch_arr' => ['array','required_with:data', 'exists:course_batches,id'],
-            'package_id' => 'nullable|exists:packages,id',
+            'package_id' => ['nullable', 'array', 'exists:packages,id'],
             'type' => 'required|array',
             'topic' => 'required|array',
             'class_name' => 'required| max:150',
