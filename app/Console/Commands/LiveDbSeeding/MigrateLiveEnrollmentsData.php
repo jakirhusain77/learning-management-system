@@ -3,12 +3,12 @@
 namespace App\Console\Commands\LiveDbSeeding;
 
 use App\Models\DeactivatingComment;
-use Carbon\Carbon;
-use DB;
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\QueryException;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Modules\Assignment\Entities\Assignment;
 use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
@@ -67,27 +67,6 @@ class MigrateLiveEnrollmentsData extends Command
         $this->enrollmentsMigrations();
 
         return 0;
-    }
-
-    public function localDBClean(): void
-    {
-        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
-
-        DB::table('enrollments')->truncate();
-        DB::table('assignments')->truncate();
-        DB::table('results')->truncate();
-        DB::table('result_exercise_scores')->truncate();
-        DB::table('student_assignments')->truncate();
-        DB::table('nps_form')->truncate();
-        DB::table('nps_form_reason_maping')->truncate();
-        DB::table('assignment_csat_form')->truncate();
-        DB::table('assignment_csat_form_reasons_mapping')->truncate();
-        DB::table('evaluator_csat_form')->truncate();
-        DB::table('evaluator_csat_form_reason_maping')->truncate();
-        DB::table('taggables')->truncate();
-
-        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
-        $this->info('Memory Uses After Trancate: ');
     }
 
     private function enrollmentsMigrations(): void
@@ -398,7 +377,7 @@ class MigrateLiveEnrollmentsData extends Command
      * @param mixed $enrollment
      * @return Builder|Model
      */
-    private function getNewEnrollment(mixed $enrollment): Builder|Model
+    public function getNewEnrollment(mixed $enrollment): Builder|Model
     {
         $newEnrollment = Enrollment::query()->create([
             'id' => $enrollment->id,
@@ -529,19 +508,6 @@ class MigrateLiveEnrollmentsData extends Command
     }
 
     /**
-     * @param $status
-     * @return int
-     */
-    private function checkAssignmentStatus($status): int
-    {
-        if ($status === 'A') {
-            return Assignment::STATUS_ACTIVE;
-        }
-
-        return Assignment::STATUS_DEACTIVE;
-    }
-
-    /**
      * @param $type
      * @return int
      */
@@ -552,6 +518,19 @@ class MigrateLiveEnrollmentsData extends Command
         }
 
         return Assignment::TYPE_WRITTEN;
+    }
+
+    /**
+     * @param $status
+     * @return int
+     */
+    private function checkAssignmentStatus($status): int
+    {
+        if ($status === 'A') {
+            return Assignment::STATUS_ACTIVE;
+        }
+
+        return Assignment::STATUS_DEACTIVE;
     }
 
     private function checkStudentAssignmentStatus(
@@ -598,9 +577,7 @@ class MigrateLiveEnrollmentsData extends Command
                 $result->submitted_date,
                 $result->added_date
             ),
-            'evaluation_due_date' => \Illuminate\Support\Carbon::make(
-                $result->submitted_date
-            )
+            'evaluation_due_date' => Carbon::make($result->submitted_date)
                 ?->addDays(7)
                 ->format('Y-m-d 23:59:59'),
             'submitted_file' => $result->submitted_file,
@@ -640,6 +617,14 @@ class MigrateLiveEnrollmentsData extends Command
         return Result::ACTIVE;
     }
 
+    private function checkResultSubmittedDate($submitted_date, $added_date)
+    {
+        if (!is_null($submitted_date)) {
+            return $submitted_date;
+        }
+        return $added_date;
+    }
+
     /**
      * @param $status
      * @return int
@@ -657,11 +642,24 @@ class MigrateLiveEnrollmentsData extends Command
         return Result::EMAIL_NOT_SENT;
     }
 
-    private function checkResultSubmittedDate($submitted_date, $added_date)
+    public function localDBClean(): void
     {
-        if (!is_null($submitted_date)) {
-            return $submitted_date;
-        }
-        return $added_date;
+        DB::statement('SET FOREIGN_KEY_CHECKS=0;');
+
+        DB::table('enrollments')->truncate();
+        DB::table('assignments')->truncate();
+        DB::table('results')->truncate();
+        DB::table('result_exercise_scores')->truncate();
+        DB::table('student_assignments')->truncate();
+        DB::table('nps_form')->truncate();
+        DB::table('nps_form_reason_maping')->truncate();
+        DB::table('assignment_csat_form')->truncate();
+        DB::table('assignment_csat_form_reasons_mapping')->truncate();
+        DB::table('evaluator_csat_form')->truncate();
+        DB::table('evaluator_csat_form_reason_maping')->truncate();
+        DB::table('taggables')->truncate();
+
+        DB::statement('SET FOREIGN_KEY_CHECKS=1;');
+        $this->info('Memory Uses After Trancate: ');
     }
 }

@@ -76,28 +76,26 @@ class BookMasterController extends Controller
     }
 
     /**
-     * @param StoreBookMasterRequest $request
+     * @param UpdateBookMasterRequest $request
      * @param Book $book
      * @return JsonResponse
      */
     public function update(
         UpdateBookMasterRequest $request,
         Book $book
-    ): mixed {
+    ): JsonResponse {
         $sku_check = Book::where('id', '!=', $book->id)->get();
-        if(count($sku_check)>0){
-            foreach($sku_check as $value){
-                if($value->sku == $request->sku){
+        if (count($sku_check) > 0) {
+            foreach ($sku_check as $value) {
+                if ($value->sku == $request->sku) {
                     return $this->apiResponse(
-                        status: 'error',
-                        message: 'The SKU field must be unique',
                         data: [
                             'errors' => [
-                                'sku' => [
-                                    'The sku field must be unique'
-                                ]
+                                'sku' => ['The sku field must be unique']
                             ]
                         ],
+                        message: 'The SKU field must be unique',
+                        status: 'error',
                         statusCode: 422
                     );
                 }

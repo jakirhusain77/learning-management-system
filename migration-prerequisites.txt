@@ -120,6 +120,11 @@ ALTER TABLE `tbl_student_evaluation_mapping` DROP FOREIGN KEY `tbl_student_evalu
 DELETE FROM tbl_student_course_batch_assignement WHERE student_course_batch_id IN (SELECT id FROM `tbl_student_course_batch` WHERE student_id NOT IN (SELECT id FROM tbl_students));
 
 DELETE FROM `tbl_student_course_batch` WHERE student_id NOT IN (SELECT id FROM tbl_students);
+
+UPDATE `tbl_student_course_batch` SET course_expiry_date = NULL  WHERE `course_expiry_date` = '1970-01-01';
+
+UPDATE `tbl_student_course_batch` SET enrollcode_created_at = CONCAT( added_date ,SUBSTRING(enrollcode_created_at,11)) WHERE `enrollcode_created_at` LIKE '%2022-00%';
+
 DELETE FROM `tbl_first_assignment_send_log` WHERE enrollment_id NOT IN (SELECT id FROM tbl_student_course_batch);
 
 UPDATE `tbl_enrollment_form` SET `image` = CONCAT('https://assignment-portal-uat.s3.ap-south-1.amazonaws.com/old-uploads/enrollmentForm/',image) WHERE `image` IS NOT NULL;
@@ -142,21 +147,15 @@ WHERE `enrollment_id` = 0;
 
 
 [***] START Migration
+
 php artisan migrate:fresh
-php artisan data:migrate [ 10-47 AM - 11-15 AM ]
-php artisan data:migrate-class-participants [ 11-17 AM - 11-45 AM  ]
-php artisan data:migrate-notification-users [ 11-49 AM -  12-59 PM]
-while true; do php artisan data:migrate-enrollments; sleep 5 ; done [12-59 PM -]
-php artisan data:migrate-first-assignment-logs [ Problem Force Stoped]
+php artisan data:migrate
+php artisan data:migrate-class-participants
+php artisan data:migrate-notification-users
+while true; do php artisan data:migrate-enrollments; sleep 5 ; done
+php artisan data:migrate-first-assignment-logs
 
 [***] Package Enrollment Migration
-
-1. In OLD database
-   UPDATE `tbl_student_course_batch` SET course_expiry_date = NULL  WHERE `course_expiry_date` = '1970-01-01'
-
-
-2. In Old Database
-    UPDATE `tbl_student_course_batch` SET enrollcode_created_at = CONCAT( added_date ,SUBSTRING(enrollcode_created_at,11)) WHERE `enrollcode_created_at` LIKE '%2022-00%';
 
 3. Enrollment SQL NEw DB
 
@@ -193,7 +192,7 @@ INSERT INTO `student_assignments`(enrollment_id,assignment_id,submit_counter,sta
 SELECT enrollments.id as enrollmentId, assignments.id as assignment_id , 1,1,2,0, assignments.created_by, assignments.updated_by
 FROM `enrollments`
 LEFT JOIN assignments ON assignments.course_id = enrollments.course_id
-WHERE assignments.id <= 8223 and enrollments.package_id is not null and enrollments.id >= 86519;
+WHERE assignments.id <= 8410 and enrollments.package_id is not null and enrollments.id >= 84132;
 
 (i) The enrollment id in the where clause is the last id that comes after the simple enrollment migration
 (ii) The enrollment id in the where clause is the last id that comes after the assignment library migration
