@@ -48,8 +48,8 @@ class MigrateTheNewAddedEnrollmentsAndStudents extends Command
     public function handle(): int
     {
         // ask for the enrollment last id
-        $enrollmentLastId = (int) $this->ask('What is the last enrollment id?');
-        $enrollmentFormLastId = (int) $this->ask(
+        $enrollmentLastId = (int)$this->ask('What is the last enrollment id?');
+        $enrollmentFormLastId = (int)$this->ask(
             'What is the last enrollment form id?'
         );
 
@@ -61,10 +61,12 @@ class MigrateTheNewAddedEnrollmentsAndStudents extends Command
     // write a function that will get all the enrollments from staging database using DB Facade with connection staging and insert them into the live database
     public function migrateEnrollmentAndStudent(int $enrollmentLastId): void
     {
+        $this->alert('Enrollments migration Started ');
         $enrollments = DB::connection('staging')
             ->table('tbl_student_course_batch')
             ->whereNull('pkg_id')
             ->where('id', '>', $enrollmentLastId)
+            ->orderByDesc('id')
             ->lazy(300);
 
         foreach ($enrollments as $enrollment) {
@@ -75,7 +77,7 @@ class MigrateTheNewAddedEnrollmentsAndStudents extends Command
             if (!$student) {
                 // get the student from staging database
                 $student = DB::connection('staging')
-                    ->table('tbl_student')
+                    ->table('tbl_students')
                     ->where('id', $enrollment->student_id)
                     ->first();
                 Student::query()->insertGetId([
@@ -169,6 +171,8 @@ class MigrateTheNewAddedEnrollmentsAndStudents extends Command
                 ]);
             }
         }
+
+        $this->alert('Enrollments migration Ended ');
     }
 
     /**
