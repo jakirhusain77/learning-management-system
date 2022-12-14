@@ -451,7 +451,7 @@ class MigrateLiveEnrollmentsData extends Command
      * @param $status
      * @return int
      */
-    private function checkEnrollmentStatus($status): int
+    public function checkEnrollmentStatus($status): int
     {
         if ($status === 'A') {
             return Enrollment::ACTIVE;
@@ -464,7 +464,7 @@ class MigrateLiveEnrollmentsData extends Command
      * @param $certified
      * @return int
      */
-    private function checkEnrollmentCertifiedStatus($certified): int
+    public function checkEnrollmentCertifiedStatus($certified): int
     {
         if (isset($certified)) {
             if ($certified === 'Y') {
@@ -481,7 +481,7 @@ class MigrateLiveEnrollmentsData extends Command
      * @param $status
      * @return int
      */
-    private function checkMcqCompletedStatus($status): int
+    public function checkMcqCompletedStatus($status): int
     {
         if (isset($status)) {
             if ($status === 'Y') {
@@ -498,7 +498,7 @@ class MigrateLiveEnrollmentsData extends Command
      * @param $status
      * @return bool
      */
-    private function checkEnrollmentRequestForCertificateStatus($status): bool
+    public function checkEnrollmentRequestForCertificateStatus($status): bool
     {
         if (isset($status)) {
             return $status === 'Y';
