@@ -102,9 +102,8 @@ class MigrateTheNewAddedEnrollmentsAndStudents extends Command
                 ]);
             }
 
-            Enrollment::query()->insert([
+            $newEnrollment = Enrollment::query()->create([
                 'course_id' => $enrollment->course_name_id,
-                'enrollment_code' => $enrollment->enrollment_code,
                 'batch_id' =>
                     $enrollment->batch_name_id == 0
                         ? null
@@ -154,6 +153,20 @@ class MigrateTheNewAddedEnrollmentsAndStudents extends Command
                 'created_at' => $enrollment->added_date,
                 'updated_at' => $enrollment->modified_date
             ]);
+
+            // check if enrollment_code is not null then update the enrollment code
+            if ($enrollment->enrollment_code) {
+                $newEnrollment->update([
+                    'enrollment_code' =>
+                        'LS' .
+                        '/' .
+                        $newEnrollment->course_id .
+                        '/' .
+                        $newEnrollment->batch_id .
+                        '/' .
+                        $newEnrollment->id
+                ]);
+            }
         }
     }
 
@@ -180,7 +193,7 @@ class MigrateTheNewAddedEnrollmentsAndStudents extends Command
         $answers = DB::connection('staging')
             ->table('tbl_enrollment_form')
             ->where('is_old_rec', '=', 'N')
-            ->where('id', '>', $enrollmentFormLastId)
+            ->where('enrollmentform_id', '>', $enrollmentFormLastId)
             ->orderBy('enrollmentform_id')
             ->cursor();
 
