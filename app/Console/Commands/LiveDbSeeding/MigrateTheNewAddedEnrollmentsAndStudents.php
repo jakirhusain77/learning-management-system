@@ -7,6 +7,7 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Entities\EnrollmentQuestion;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
 use Modules\Student\Entities\Student;
@@ -47,8 +48,8 @@ class MigrateTheNewAddedEnrollmentsAndStudents extends Command
     public function handle(): int
     {
         // ask for the enrollment last id
-        $enrollmentLastId = (int)$this->ask('What is the last enrollment id?');
-        $enrollmentFormLastId = (int)$this->ask(
+        $enrollmentLastId = (int) $this->ask('What is the last enrollment id?');
+        $enrollmentFormLastId = (int) $this->ask(
             'What is the last enrollment form id?'
         );
 
@@ -103,10 +104,54 @@ class MigrateTheNewAddedEnrollmentsAndStudents extends Command
                 ]);
             }
 
-            // call the getNewEnrollment function from MigrateLiveEnrollmentData.php with app() helper function
-            app(MigrateLiveEnrollmentsData::class)->getNewEnrollment(
-                $enrollment
-            );
+            Enrollment::query()->insert([
+                'course_id' => $enrollment->course_name_id,
+                'enrollment_code' => $enrollment->enrollment_code,
+                'batch_id' =>
+                    $enrollment->batch_name_id == 0
+                        ? null
+                        : $enrollment->batch_name_id,
+                'status' => $this->checkEnrollmentStatus($enrollment->status),
+                'bootcamp_id' => $enrollment->bootcamp_id,
+                'bootcamp_name' => $enrollment->bootcamp_name,
+                'course_activated' => $enrollment->isCourse_activated === 'Y',
+                'enrollment_code_created_at' =>
+                    $enrollment->enrollcode_created_at,
+                'course_expiry_date' => $enrollment->course_expiry_date,
+                'enrollment_expire_at' => $enrollment->enrollment_expire_at,
+                'student_id' => $enrollment->student_id,
+                'package_id' => $enrollment->pkg_id,
+                'is_certified' => $this->checkEnrollmentCertifiedStatus(
+                    $enrollment->certified
+                ),
+                'course_plan_type_id' => $enrollment->course_plan_type_id,
+                'reference_package' => $enrollment->packageRef,
+                'passing_criteria' => $enrollment->passCriteria,
+                'mcq_completed' => $this->checkMcqCompletedStatus(
+                    $enrollment->mcq_complete
+                ),
+                'mcq_score' => $enrollment->mcq_score,
+                'certified_by' => $enrollment->certified_by,
+                'certified_datetime' => $enrollment->certified_datetime,
+                'certificate_file' => $enrollment->certificatFile,
+                'is_passing_condition_added' =>
+                    $enrollment->passCondAddedInCat === 'Y',
+                'request_for_certificate' => $this->checkEnrollmentRequestForCertificateStatus(
+                    $enrollment->reqForCertificate
+                ),
+                'current_percent' => $enrollment->current_percent,
+                'subjective_passing_percent' => $enrollment->subPassPercent,
+                'written_passing_percent' => $enrollment->wriPassPercent,
+                'completed' =>
+                    $enrollment->complete === 'Y'
+                        ? Enrollment::COMPLETED
+                        : Enrollment::NOT_COMPLETED,
+                'completed_at' => $enrollment->complete_on,
+                'created_by' => 1,
+                'updated_by' => 1,
+                'created_at' => $enrollment->added_date,
+                'updated_at' => $enrollment->modified_date
+            ]);
         }
     }
 
