@@ -1235,7 +1235,7 @@ trait EnrollmentTrait
     public function migrateCourse(
         Request $request,
         Enrollment $enrollment
-    ): JsonResponse {
+    ): mixed {
         $enrollment->load('student');
 
         $validated = $request->validate([
@@ -1301,65 +1301,71 @@ trait EnrollmentTrait
                 'bootcamp_id' => $enrollment->bootcamp_id,
                 'bootcamp_name' => $enrollment->bootcamp_name,
                 'type' => $enrollment->type,
-                'batch_assigned_by' => auth()->user()->id,
+                'batch_assigned_by' => array_key_exists('batch_id', $validated)
+                    ? auth()->user()->id
+                    : null,
                 'batch_id' => array_key_exists('batch_id', $validated)
                     ? $validated['batch_id']
-                    : $enrollment->batch_id,
+                    : null,
                 'passing_criteria' => $pass_criteria,
                 'is_passing_condition_added' => $is_passing_condition_added,
                 'student_id' => $enrollment->student_id,
                 'status' => $enrollment->status,
                 'is_certified' => $enrollment->is_certified,
                 'course_expiry_date' => $expiry_date,
-                'enrollment_code_created_at' => now(),
+                'enrollment_code_created_at' => array_key_exists('batch_id', $validated)
+                    ? now()
+                    : null,
                 'enrollment_expire_at' => $expiry_date,
                 'ls_order_id' => $enrollment->ls_order_id,
                 'created_by' => $enrollment->created_by
             ]);
 
-            $enrollmentCode = $this->generateEnrollmentCodeForCourse(
-                $newEnrollment->id,
-                $enrollment->course_id,
-                array_key_exists('batch_id', $validated)
-                    ? $validated['batch_id']
-                    : $enrollment->batch_id
-            );
-            $this->enrollmentRepo->update($newEnrollment->id, [
-                'batch_id' => array_key_exists('batch_id', $validated)
-                    ? $validated['batch_id']
-                    : $enrollment->batch_id,
-                'enrollment_code' => $enrollmentCode
-            ]);
-
-            //Adding new enrolled student in project group
-            $project = Project::query()
-                ->where('course_id', $enrollment->course_id)
-                ->where(
-                    'batch_id',
+            if(array_key_exists('batch_id', $validated)){
+                $enrollmentCode = $this->generateEnrollmentCodeForCourse(
+                    $newEnrollment->id,
+                    $enrollment->course_id,
                     array_key_exists('batch_id', $validated)
                         ? $validated['batch_id']
                         : $enrollment->batch_id
-                )
-                ->first();
-            if ($project) {
-                if (is_null($newEnrollment->student->kanboard_id)) {
-                    $createUserResponse = $this->createUser([
-                        'username' => $newEnrollment->student->email,
-                        'name' => $newEnrollment->student->full_name,
-                        'email' => $newEnrollment->student->email,
-                        'role' => 'app-user',
-                        'password' => 'lsmentoradmin'
-                    ]);
-                    $kanboardId = $createUserResponse->json('result');
-                    $newEnrollment->student->update([
-                        'kanboard_id' => $kanboardId
-                    ]);
-                    $this->addGroupMember($project->kan_group_id, $kanboardId);
-                } else {
-                    $this->addGroupMember(
-                        $project->kan_group_id,
-                        $newEnrollment->student->kanboard_id
-                    );
+                );
+                $this->enrollmentRepo->update($newEnrollment->id, [
+                    'batch_id' => array_key_exists('batch_id', $validated)
+                        ? $validated['batch_id']
+                        : $enrollment->batch_id,
+                    'enrollment_code' => $enrollmentCode
+                ]);
+    
+                // Adding new enrolled student in project group
+                $project = Project::query()
+                    ->where('course_id', $enrollment->course_id)
+                    ->where(
+                        'batch_id',
+                        array_key_exists('batch_id', $validated)
+                            ? $validated['batch_id']
+                            : $enrollment->batch_id
+                    )
+                    ->first();
+                if ($project) {
+                    if (is_null($newEnrollment->student->kanboard_id)) {
+                        $createUserResponse = $this->createUser([
+                            'username' => $newEnrollment->student->email,
+                            'name' => $newEnrollment->student->full_name,
+                            'email' => $newEnrollment->student->email,
+                            'role' => 'app-user',
+                            'password' => 'lsmentoradmin'
+                        ]);
+                        $kanboardId = $createUserResponse->json('result');
+                        $newEnrollment->student->update([
+                            'kanboard_id' => $kanboardId
+                        ]);
+                        $this->addGroupMember($project->kan_group_id, $kanboardId);
+                    } else {
+                        $this->addGroupMember(
+                            $project->kan_group_id,
+                            $newEnrollment->student->kanboard_id
+                        );
+                    }
                 }
             }
 
