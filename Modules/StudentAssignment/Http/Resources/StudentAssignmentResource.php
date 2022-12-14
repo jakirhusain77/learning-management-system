@@ -130,19 +130,15 @@ class StudentAssignmentResource extends JsonResource
         if ($enrollment->type == Enrollment::PACKAGE_BATCH_ENROLLMENT) {
             return 'Package With Batch';
         }
-        if (
-            $enrollment->bootcamp_id == null &&
-            $enrollment->bootcamp_name == null &&
-            $enrollment->package_id == null
-        ) {
-            return 'Standard';
-        }
-        if (
-            $enrollment->bootcamp_id == null &&
-            $enrollment->bootcamp_name == null
-        ) {
+
+        if ($enrollment->type == Enrollment::PACKAGE_ENROLLMENT) {
             return 'Package';
         }
+
+        if ($enrollment->type == Enrollment::NORMAL_ENROLLMENT) {
+            return 'Standard';
+        }
+        
         return 'Bootcamp';
     }
 

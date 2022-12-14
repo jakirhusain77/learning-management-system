@@ -41,7 +41,6 @@ class UpdateEnrollmentTypeAfterMigration extends Command
         $this->updateTheCourseEnrollmentType();
         $this->updateTheBootcampEnrollmentType();
         $this->updateThePackageEnrollmentType();
-        $this->updateThePackageBatchEnrollmentType();
         return 0;
     }
 
