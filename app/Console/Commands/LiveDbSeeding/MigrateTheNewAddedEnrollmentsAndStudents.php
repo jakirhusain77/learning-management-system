@@ -68,16 +68,14 @@ class MigrateTheNewAddedEnrollmentsAndStudents extends Command
 
         foreach ($enrollments as $enrollment) {
             // check if the student exists in the live database
-            $student = DB::table('students')
-                ->where('student_id', $enrollment->student_id)
-                ->first();
+            $student = Student::query()->find($enrollment->student_id);
 
             // if the student does not exist in the live database then insert the student
             if (!$student) {
                 // get the student from staging database
                 $student = DB::connection('staging')
                     ->table('tbl_student')
-                    ->where('student_id', $enrollment->student_id)
+                    ->where('id', $enrollment->student_id)
                     ->first();
                 Student::query()->insertGetId([
                     'id' => $student->id,
@@ -111,7 +109,9 @@ class MigrateTheNewAddedEnrollmentsAndStudents extends Command
                     $enrollment->batch_name_id == 0
                         ? null
                         : $enrollment->batch_name_id,
-                'status' => $this->checkEnrollmentStatus($enrollment->status),
+                'status' => app(
+                    MigrateLiveEnrollmentsData::class
+                )->checkEnrollmentStatus($enrollment->status),
                 'bootcamp_id' => $enrollment->bootcamp_id,
                 'bootcamp_name' => $enrollment->bootcamp_name,
                 'course_activated' => $enrollment->isCourse_activated === 'Y',
@@ -121,22 +121,24 @@ class MigrateTheNewAddedEnrollmentsAndStudents extends Command
                 'enrollment_expire_at' => $enrollment->enrollment_expire_at,
                 'student_id' => $enrollment->student_id,
                 'package_id' => $enrollment->pkg_id,
-                'is_certified' => $this->checkEnrollmentCertifiedStatus(
-                    $enrollment->certified
-                ),
+                'is_certified' => app(
+                    MigrateLiveEnrollmentsData::class
+                )->checkEnrollmentCertifiedStatus($enrollment->certified),
                 'course_plan_type_id' => $enrollment->course_plan_type_id,
                 'reference_package' => $enrollment->packageRef,
                 'passing_criteria' => $enrollment->passCriteria,
-                'mcq_completed' => $this->checkMcqCompletedStatus(
-                    $enrollment->mcq_complete
-                ),
+                'mcq_completed' => app(
+                    MigrateLiveEnrollmentsData::class
+                )->checkMcqCompletedStatus($enrollment->mcq_complete),
                 'mcq_score' => $enrollment->mcq_score,
                 'certified_by' => $enrollment->certified_by,
                 'certified_datetime' => $enrollment->certified_datetime,
                 'certificate_file' => $enrollment->certificatFile,
                 'is_passing_condition_added' =>
                     $enrollment->passCondAddedInCat === 'Y',
-                'request_for_certificate' => $this->checkEnrollmentRequestForCertificateStatus(
+                'request_for_certificate' => app(
+                    MigrateLiveEnrollmentsData::class
+                )->checkEnrollmentRequestForCertificateStatus(
                     $enrollment->reqForCertificate
                 ),
                 'current_percent' => $enrollment->current_percent,
