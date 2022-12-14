@@ -63,8 +63,9 @@ class MigrateTheNewAddedEnrollmentsAndStudents extends Command
     {
         $enrollments = DB::connection('staging')
             ->table('tbl_student_course_batch')
+            ->whereNull('pkg_id')
             ->where('id', '>', $enrollmentLastId)
-            ->get();
+            ->lazy(300);
 
         foreach ($enrollments as $enrollment) {
             // check if the student exists in the live database
