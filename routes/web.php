@@ -13,7 +13,7 @@ Route::get('logs', [LogViewerController::class, 'index']);
 Route::get(
     'class/zoom',
     '\Modules\Class\Http\Controllers\ClassController@syncUser'
-);
+)->middleware(['auth:sanctum']);
 
 // Route::get('/run-migrations', function () {
 //     Artisan::call('migrate:fresh --seed');
