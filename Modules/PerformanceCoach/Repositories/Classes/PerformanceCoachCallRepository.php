@@ -296,7 +296,7 @@ class PerformanceCoachCallRepository extends BaseRepository implements
     public function allWithSearchForDetailssWithOutPaginationRecentlyAddedCount(
         ): int {
             return $this->searchQueryForDetailss([])
-                    ->where('created_at', '>', auth()->user()->created_at)
+                    ->where('created_at', '>', auth()->user()->last_login)
                     ->count();
         }
 
@@ -454,7 +454,7 @@ class PerformanceCoachCallRepository extends BaseRepository implements
         array $relations = []
     ): int {
         return $this->searchQueryForDetailsss($relations, $callType)
-                    ->where('created_at', '>', auth()->user()->created_at)
+                    ->where('created_at', '>', auth()->user()->last_login)
                     ->count();
     }
 
