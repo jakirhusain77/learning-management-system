@@ -3,6 +3,7 @@
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
+use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 
 class CreatePerformanceCoachCallSchedulesTable extends Migration
 {
@@ -28,7 +29,7 @@ class CreatePerformanceCoachCallSchedulesTable extends Migration
                 ->cascadeOnDelete();
 
             $table->tinyInteger('type');
-            $table->tinyInteger('status');
+            $table->tinyInteger('status')->default(PerformanceCoachCallSchedule::ACTIVE);
             $table->date('due_on');
             $table->date('overdue_on');
             $table->date('call_initiated_on')->nullable();
