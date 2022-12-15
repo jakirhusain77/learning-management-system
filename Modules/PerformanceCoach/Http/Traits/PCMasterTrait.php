@@ -166,7 +166,7 @@ trait PCMasterTrait
     ) {
         // $weeklyLimit = $this->config->item('weeklyLimit');
         $weeklyLimit = 12;
-        if ($number <= $weeklyLimit) {
+        if ($number < $weeklyLimit) {
             if ($number == 1) {
                 $stdate = date('Y-m-d', $this->findLastMonday($stdate));
             }
