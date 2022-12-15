@@ -33,11 +33,11 @@ trait PCMasterTrait
                 $endDateCh = false;
                 $update = false;
 
-                $dateSt = Enrollment::where('student_id', $val)->where('status', 1)->where('enrollment_code_created_at', '!=', null)->where('enrollment_code_created_at', '!=', '0000-00-00 00:00:00')->orderBy('enrollment_code_created_at', 'ASC')->limit(1)->get();
-                $dateEnd = Enrollment::where('student_id', $val)->where('status', 1)->where('enrollment_code_created_at', '!=', null)->where('enrollment_code_created_at', '!=', '0000-00-00 00:00:00')->orderBy('enrollment_code_created_at', 'DESC')->limit(1)->get();
+                $dateSt = Enrollment::where('student_id', $val)->where('status', Enrollment::ACTIVE)->where('enrollment_code_created_at', '!=', null)->where('enrollment_code_created_at', '!=', '0000-00-00 00:00:00')->orderBy('enrollment_code_created_at', 'ASC')->limit(1)->get();
+                $dateEnd = Enrollment::where('student_id', $val)->where('status', Enrollment::ACTIVE)->where('enrollment_code_created_at', '!=', null)->where('enrollment_code_created_at', '!=', '0000-00-00 00:00:00')->orderBy('enrollment_code_created_at', 'DESC')->limit(1)->get();
                 
                 if($dateSt && $dateEnd){
-                    $count_student_pc_mapping = PerformanceCoachStudents::where('student_id', $val)->where('status', 1)->get();
+                    $count_student_pc_mapping = PerformanceCoachStudents::where('student_id', $val)->where('status', PerformanceCoachStudents::ACTIVE)->get();
                     if(count($count_student_pc_mapping) > 0){
                         $oldPcFetch = $count_student_pc_mapping[0]->performance_coach_id;
                         if($oldPcFetch != $pcId){
@@ -45,13 +45,13 @@ trait PCMasterTrait
                         }
 
                         $update = true;
-                        $fetchDetails = PerformanceCoachStudents::where('student_id', $val)->where('status', 1)->get();
+                        $fetchDetails = PerformanceCoachStudents::where('student_id', $val)->where('status', PerformanceCoachStudents::ACTIVE)->get();
                         $stDateCh = $fetchDetails[0]['first_batch_starting_date'] != date('Y-m-d', strtotime($dateSt[0]['enrollment_code_created_at'])) ? true : false;
                         $endDateCh = $fetchDetails[0]['longest_batch_end_date'] != date('Y-m-d', strtotime($dateEnd[0]['course_expiry_date'])) ? true : false;
 
                         // update portion
                         $editIs = PerformanceCoachStudents::where('student_id', $val)->update([
-                            'status' => 2, // DEACTIVATING THE ROW, IT'S NOT IN CURRENT TABLE. HAVE TO ASK
+                            'status' => PerformanceCoachStudents::DEACTIVE, // DEACTIVATING THE ROW, IT'S NOT IN CURRENT TABLE. HAVE TO ASK
                             'updated_by' => auth()->user()->id,
                             'updated_at' => date('Y-m-d H:i:s', time())
                         ]);
@@ -67,7 +67,7 @@ trait PCMasterTrait
                         $pcs = new PerformanceCoachStudents();
                         $pcs->student_id = $val;
                         $pcs->performance_coach_id = $pcId;
-                        $pcs->status = count($studentId) == 1 ? '1' : '3';
+                        $pcs->status = count($studentId) == 1 ? PerformanceCoachStudents::ACTIVE : PerformanceCoachStudents::PENDING;
                         $pcs->created_by = auth()->user()->id;
                         $pcs->first_batch_starting_date =
                             $dateSt[0]->enrollment_code_created_at;
@@ -84,7 +84,7 @@ trait PCMasterTrait
                             )
                                 ->where('student_id', $val)
                                 ->update([
-                                    'status' => 2
+                                    'status' => PerformanceCoachCallSchedule::DEACTIVE
                                 ]);
                             $this->callSchedular(
                                 $dateSt[0]['enrollment_code_created_at'],
@@ -95,7 +95,7 @@ trait PCMasterTrait
                             );
                         } elseif ($stDateCh) {
                             PerformanceCoachCallSchedule::where('student_id', $val)->update([
-                                'status' => 2,
+                                'status' => PerformanceCoachCallSchedule::DEACTIVE,
                             ]);
                             $this->callSchedular(
                                 $dateSt[0]['enrollment_code_created_at'],
@@ -107,7 +107,7 @@ trait PCMasterTrait
                         } elseif ($endDateCh) {
                             $endDate = date('Y-m-d', strtotime($dateEnd[0]['course_expiry_date']));
                             PerformanceCoachCallSchedule::where('student_id', $val)->where('overdue_on', '>', $endDate)->update([
-                                'status' => 2,
+                                'status' => PerformanceCoachCallSchedule::DEACTIVE,
                             ]);
                             $this->callSchedular($dateSt[0]['enrollment_code_created_at'], $dateEnd[0]['course_expiry_date'], $val, $pcId, $endDateCh);
                         } elseif (!$update) {
@@ -179,13 +179,13 @@ trait PCMasterTrait
                         $stuId
                     )
                         ->where('due_on', $stdate)
-                        ->where('status', 1)
+                        ->where('status', PerformanceCoachCallSchedule::ACTIVE)
                         ->count();
                     if ($pccs == 0) {
                         $pccs = new PerformanceCoachCallSchedule();
                         $pccs->student_id = $stuId;
                         $pccs->performance_coach_id = $pcId;
-                        $pccs->type = 1;
+                        $pccs->type = PerformanceCoachCallSchedule::TYPE_WEEKLY;
                         $pccs->due_on = $stdate;
                         $pccs->overdue_on = $dueDate;
                         $pccs->save();
@@ -195,7 +195,7 @@ trait PCMasterTrait
                     $pccs = new PerformanceCoachCallSchedule();
                     $pccs->student_id = $stuId;
                     $pccs->performance_coach_id = $pcId;
-                    $pccs->type = 1;
+                    $pccs->type = PerformanceCoachCallSchedule::TYPE_WEEKLY;
                     $pccs->due_on = $stdate;
                     $pccs->overdue_on = $dueDate;
                     $pccs->save();
@@ -214,7 +214,7 @@ trait PCMasterTrait
                 $pccs = new PerformanceCoachCallSchedule();
                 $pccs->student_id = $stuId;
                 $pccs->performance_coach_id = $pcId;
-                $pccs->type = 1;
+                $pccs->type = PerformanceCoachCallSchedule::TYPE_WEEKLY;
                 $pccs->due_on = $stdate;
                 $pccs->overdue_on = $dueDate;
                 $pccs->save();
@@ -231,13 +231,13 @@ trait PCMasterTrait
                         $stuId
                     )
                         ->where('due_on', $stdate)
-                        ->where('status', 1)
+                        ->where('status', PerformanceCoachCallSchedule::ACTIVE)
                         ->count();
                     if ($pccs == 0) {
                         $pccs = new PerformanceCoachCallSchedule();
                         $pccs->student_id = $stuId;
                         $pccs->performance_coach_id = $pcId;
-                        $pccs->type = 2;
+                        $pccs->type = PerformanceCoachCallSchedule::TYPE_MONTHLY;
                         $pccs->due_on = $stdate;
                         $pccs->overdue_on = $dueDate;
                         $pccs->save();
@@ -247,7 +247,7 @@ trait PCMasterTrait
                     $pccs = new PerformanceCoachCallSchedule();
                     $pccs->student_id = $stuId;
                     $pccs->performance_coach_id = $pcId;
-                    $pccs->type = 1;
+                    $pccs->type = PerformanceCoachCallSchedule::TYPE_MONTHLY;
                     $pccs->due_on = $stdate;
                     $pccs->overdue_on = $dueDate;
                     $pccs->save();
@@ -266,7 +266,7 @@ trait PCMasterTrait
                 $pccs = new PerformanceCoachCallSchedule();
                 $pccs->student_id = $stuId;
                 $pccs->performance_coach_id = $pcId;
-                $pccs->type = 1;
+                $pccs->type = PerformanceCoachCallSchedule::TYPE_WEEKLY;
                 $pccs->due_on = $stdate;
                 $pccs->overdue_on = $dueDate;
                 $pccs->save();
