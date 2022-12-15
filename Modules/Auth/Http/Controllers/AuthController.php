@@ -123,6 +123,8 @@ class AuthController extends Controller
                 }
             }
         }
+        // UPDATE LAST LOGIN TIME
+        $user->update(['last_login' => now()]);
 
         return $this->apiResponse(
             data: [
