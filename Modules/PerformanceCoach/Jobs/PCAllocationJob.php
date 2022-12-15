@@ -50,70 +50,64 @@ class PCAllocationJob implements ShouldQueue
      */
     public function handle()
     {
-        Redis::throttle('any_key')->allow(2)->every(1)->then(function () {
-            
-            $pcId = $this->pcId;
-            $studentId = $this->studentId;
-            $stDateCh = false;
-            $endDateCh = false;
+        $pcId = $this->pcId;
+        $studentId = $this->studentId;
+        $stDateCh = false;
+        $endDateCh = false;
 
-            if ($studentId) {
-                foreach ($studentId as $key => $val) {
-                    $stDateCh = false;
-                    $endDateCh = false;
-                    $update = false;
-                    $pcChange = false;
+        if ($studentId) {
+            foreach ($studentId as $key => $val) {
+                $stDateCh = false;
+                $endDateCh = false;
+                $update = false;
+                $pcChange = false;
 
-                    $dateSt = Enrollment::where('student_id', $val)->where('status', Enrollment::ACTIVE)->where('enrollment_code_created_at', '!=', null)->where('enrollment_code_created_at', '!=', '0000-00-00 00:00:00')->orderBy('enrollment_code_created_at', 'ASC')->limit(1)->get();
-                    $dateEnd = Enrollment::where('student_id', $val)->where('status', Enrollment::ACTIVE)->where('enrollment_code_created_at', '!=', null)->where('enrollment_code_created_at', '!=', '0000-00-00 00:00:00')->orderBy('enrollment_code_created_at', 'DESC')->limit(1)->get();
+                $dateSt = Enrollment::where('student_id', $val)->where('status', Enrollment::ACTIVE)->where('enrollment_code_created_at', '!=', null)->where('enrollment_code_created_at', '!=', '0000-00-00 00:00:00')->orderBy('enrollment_code_created_at', 'ASC')->limit(1)->get();
+                $dateEnd = Enrollment::where('student_id', $val)->where('status', Enrollment::ACTIVE)->where('enrollment_code_created_at', '!=', null)->where('enrollment_code_created_at', '!=', '0000-00-00 00:00:00')->orderBy('enrollment_code_created_at', 'DESC')->limit(1)->get();
 
-                    $count_student_pc_mapping = PerformanceCoachCallSchedule::where('student_id', $val)->where('status', PerformanceCoachCallSchedule::ACTIVE)->get();
-                    if(count($count_student_pc_mapping) > 0){
-                        $oldPcFetch = $count_student_pc_mapping[0]->performance_coach_id;
-                        if($oldPcFetch != $pcId){
-                            $pcChange = true;
-                        }
+                $count_student_pc_mapping = PerformanceCoachCallSchedule::where('student_id', $val)->where('status', PerformanceCoachCallSchedule::ACTIVE)->get();
+                if(count($count_student_pc_mapping) > 0){
+                    $oldPcFetch = $count_student_pc_mapping[0]->performance_coach_id;
+                    if($oldPcFetch != $pcId){
+                        $pcChange = true;
                     }
-
-                    if ($dateSt && $dateEnd) {
-                        $count_student_pc_mapping = PerformanceCoachStudents::where('student_id', $val)->where('status', PerformanceCoachStudents::ACTIVE)->get();
-                        if(count($count_student_pc_mapping)){
-                            $fetchDetails = PerformanceCoachStudents::where('student_id', $val)->where('status', PerformanceCoachStudents::ACTIVE)->get();
-                            $stDateCh = $fetchDetails[0]['first_batch_starting_date'] != date('Y-m-d', strtotime($dateSt[0]['enrollment_code_created_at'])) ? true : false;
-                            $endDateCh = $fetchDetails[0]['longest_batch_end_date'] != date('Y-m-d', strtotime($dateEnd[0]['course_expiry_date'])) ? true : false;
-                        }
-                    }
-
-                    if($pcChange) {
-                        PerformanceCoachCallSchedule::where('performance_coach_id', $oldPcFetch)->where('student_id', $val)->update([
-                            'status' => PerformanceCoachCallSchedule::DEACTIVE
-                        ]);
-                        $this->callSchedular($dateSt[0]['enrollment_code_created_at'], $dateEnd[0]['course_expiry_date'], $val, $pcId, $endDateCh);
-                    } elseif ($stDateCh) {
-                        PerformanceCoachCallSchedule::where('student_id', $val)->update([
-                            'status' => PerformanceCoachCallSchedule::DEACTIVE,
-                        ]);
-                        $this->callSchedular($dateSt[0]['enrollment_code_created_at'], $dateEnd[0]['course_expiry_date'], $val, $pcId, $endDateCh);
-                    } elseif ($endDateCh) {
-                        $endDate = date('Y-m-d', strtotime($dateEnd[0]['course_expiry_date']));
-                        PerformanceCoachCallSchedule::where('student_id', $val)->where('overdue_on', '>', $endDate)->update([
-                            'status' => PerformanceCoachCallSchedule::DEACTIVE,
-                        ]);
-                        $this->callSchedular($dateSt[0]['enrollment_code_created_at'], $dateEnd[0]['course_expiry_date'], $val, $pcId, $endDateCh);
-                    } elseif (!$update) {
-                        $this->callSchedular($dateSt[0]['enrollment_code_created_at'], $dateEnd[0]['course_expiry_date'], $val, $pcId, $endDateCh);
-                    }
-
-                    $editIs = PerformanceCoachStudents::where('student_id', $val)->where('status', PerformanceCoachStudents::DEACTIVE)->update([
-                        'status' => PerformanceCoachStudents::ACTIVE
-                    ]);
                 }
+
+                if ($dateSt && $dateEnd) {
+                    $count_student_pc_mapping = PerformanceCoachStudents::where('student_id', $val)->where('status', PerformanceCoachStudents::ACTIVE)->get();
+                    if(count($count_student_pc_mapping)){
+                        $fetchDetails = PerformanceCoachStudents::where('student_id', $val)->where('status', PerformanceCoachStudents::ACTIVE)->get();
+                        $stDateCh = $fetchDetails[0]['first_batch_starting_date'] != date('Y-m-d', strtotime($dateSt[0]['enrollment_code_created_at'])) ? true : false;
+                        $endDateCh = $fetchDetails[0]['longest_batch_end_date'] != date('Y-m-d', strtotime($dateEnd[0]['course_expiry_date'])) ? true : false;
+                    }
+                }
+
+                if($pcChange) {
+                    PerformanceCoachCallSchedule::where('performance_coach_id', $oldPcFetch)->where('student_id', $val)->update([
+                        'status' => PerformanceCoachCallSchedule::DEACTIVE
+                    ]);
+                    $this->callSchedular($dateSt[0]['enrollment_code_created_at'], $dateEnd[0]['course_expiry_date'], $val, $pcId, $endDateCh);
+                } elseif ($stDateCh) {
+                    PerformanceCoachCallSchedule::where('student_id', $val)->update([
+                        'status' => PerformanceCoachCallSchedule::DEACTIVE,
+                    ]);
+                    $this->callSchedular($dateSt[0]['enrollment_code_created_at'], $dateEnd[0]['course_expiry_date'], $val, $pcId, $endDateCh);
+                } elseif ($endDateCh) {
+                    $endDate = date('Y-m-d', strtotime($dateEnd[0]['course_expiry_date']));
+                    PerformanceCoachCallSchedule::where('student_id', $val)->where('overdue_on', '>', $endDate)->update([
+                        'status' => PerformanceCoachCallSchedule::DEACTIVE,
+                    ]);
+                    $this->callSchedular($dateSt[0]['enrollment_code_created_at'], $dateEnd[0]['course_expiry_date'], $val, $pcId, $endDateCh);
+                } elseif (!$update) {
+                    $this->callSchedular($dateSt[0]['enrollment_code_created_at'], $dateEnd[0]['course_expiry_date'], $val, $pcId, $endDateCh);
+                }
+
+                $editIs = PerformanceCoachStudents::where('student_id', $val)->where('status', PerformanceCoachStudents::PENDING)->update([
+                    'status' => PerformanceCoachStudents::ACTIVE
+                ]);
             }
-            return true;
-        }, function () {
-            // Could not obtain lock; this job will be re-queued
-            return $this->release(2);
-        });
+        }
+        return true;
     }
 
     public function callSchedular($startDate, $endDate, $stuId, $pcId, $endDateCh)
