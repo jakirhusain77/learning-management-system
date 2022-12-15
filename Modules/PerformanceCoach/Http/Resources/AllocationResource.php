@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use JsonSerializable;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 
 class AllocationResource extends JsonResource
 {
@@ -24,7 +25,7 @@ class AllocationResource extends JsonResource
             'email' => $this->student->email,
             'startDate' => $this->first_batch_starting_date,
             'endDate' => $this->longest_batch_end_date,
-            'processingInQueue' => null,
+            'processingInQueue' => $this->status == PerformanceCoachStudents::PENDING ? 'Y' : 'N',
             'recentlyAdded' => null,
             'course' => $this->student->enrollments
                 ->whereNull('bootcamp_id')
