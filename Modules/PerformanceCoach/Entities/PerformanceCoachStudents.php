@@ -16,6 +16,10 @@ class PerformanceCoachStudents extends Model
 
     protected $table = "performance_coach_students";
 
+    public const ACTIVE=1;
+    public const PENDING=2;
+    public const DEACTIVE=3;
+
     protected static function newFactory(): PerformanceCoachStudentsFactory
     {
         return PerformanceCoachStudentsFactory::new();

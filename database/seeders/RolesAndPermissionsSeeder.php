@@ -1049,19 +1049,19 @@ class RolesAndPermissionsSeeder extends Seeder
             'parent_id' => $pc_details->id
         ]);
         Permission::create([
-            'name' => 'pc-details.current-allocation',
+            'name' => 'pc-details.currentAllocation',
             'display_name' => 'PC-Details.Current-Allocation',
             'guard_name' => 'sanctum',
             'parent_id' => $pc_details->id
         ]);
         Permission::create([
-            'name' => 'pc-details.all-allocation',
+            'name' => 'pc-details.allAllocation',
             'display_name' => 'PC-Details.All-Allocation',
             'guard_name' => 'sanctum',
             'parent_id' => $pc_details->id
         ]);
         Permission::create([
-            'name' => 'pc-details.on-schedule',
+            'name' => 'pc-details.onSchedule',
             'display_name' => 'PC-Details.On-Schedule',
             'guard_name' => 'sanctum',
             'parent_id' => $pc_details->id
@@ -1116,7 +1116,7 @@ class RolesAndPermissionsSeeder extends Seeder
             'parent_id' => $my_allocation->id
         ]);
         Permission::create([
-            'name' => 'my-allocation.on-schedule',
+            'name' => 'my-allocation.onSchedule',
             'display_name' => 'my-allocation.on-schedule',
             'guard_name' => 'sanctum',
             'parent_id' => $my_allocation->id

@@ -16,8 +16,8 @@ class PerformanceCoachCallSchedule extends Model
     public const ACTIVE = 1;
     public const DEACTIVE = 0;
 
-    public const TYPE_WEEKLY = 0;
-    public const TYPE_MONTHLY = 1;
+    public const TYPE_WEEKLY = 1;
+    public const TYPE_MONTHLY = 2;
 
     protected static function newFactory(): PerformanceCoachCallScheduleFactory
     {
