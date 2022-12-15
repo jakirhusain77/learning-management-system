@@ -38,7 +38,7 @@ trait kanboardTrait
         return Http::withBasicAuth(
             env('KANBOARD_USERNAME'),
             env('KANBOARD_SECRET')
-        )->post('http://kanboard.lawsikho.in/jsonrpc.php', $params);
+        )->post(env('KANBOARD_URL'), $params);
     }
 
     /**
