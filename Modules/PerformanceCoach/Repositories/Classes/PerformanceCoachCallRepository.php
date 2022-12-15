@@ -283,75 +283,28 @@ class PerformanceCoachCallRepository extends BaseRepository implements
     }
 
     /**
-     * @param int $performanceCoachId ,
      * @return int
      */
     public function allWithSearchForDetailssWithOutPaginationCurrentAllocationCount(
     ): int {
-        return $this->model
-            ::query()
-            ->where('status', '=', Student::ACTIVE)
-            // ->whereRelation(
-            //     'performanceCoach',
-            //     'performance_coach_id',
-            //     '=',
-            //     $performanceCoachId
-            // )
-            ->when(
-                !is_null(request('allocationType')) &&
-                    request('allocationType') === 'currentAllocation',
-                fn(Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->whereRelation(
-                            'performanceCoach',
-                            'first_batch_starting_date',
-                            '<=',
-                            today()->format('Y-m-d')
-                        )
-                        ->whereRelation(
-                            'performanceCoach',
-                            'longest_batch_end_date',
-                            '>=',
-                            today()->format('Y-m-d')
-                        );
-                })
-            )
-            ->when(
-                !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
-                        ->orWhere(
-                            'email',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'full_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'phone',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
-                })
-            )
-            ->count();
+        return $this->searchQueryForDetailss([])->count();
     }
+
+    /**
+     * @return int
+     */
+    public function allWithSearchForDetailssWithOutPaginationRecentlyAddedCount(
+        ): int {
+            return $this->searchQueryForDetailss([])
+                    ->where('created_at', '>', auth()->user()->created_at)
+                    ->count();
+        }
 
     private function searchQueryForDetailss($relations)
     {
         return PerformanceCoachStudents
             ::query()
-            // ->where('status', '=', Student::ACTIVE)
-            // ->whereRelation(
-            //     'performanceCoach',
-            //     'performance_coach_id',
-            //     '=',
-            //     $performanceCoachId
-            // )
+            ->where('performance_coach_id', auth()->user()->id)
             ->whereRelation(
                 'student',
                 'status',
@@ -363,14 +316,12 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                     request('allocationType') === 'currentAllocation',
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->whereRelation(
-                            'student.performanceCoach',
+                        ->where(
                             'first_batch_starting_date',
                             '<=',
                             today()->format('Y-m-d')
                         )
-                        ->whereRelation(
-                            'student.performanceCoach',
+                        ->where(
                             'longest_batch_end_date',
                             '>=',
                             today()->format('Y-m-d')
@@ -381,19 +332,19 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->where('student.id', 'LIKE', '%' . request('search') . '%')
                         ->orWhere(
-                            'email',
+                            'student.email',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
                         ->orWhere(
-                            'full_name',
+                            'student.full_name',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
                         ->orWhere(
-                            'phone',
+                            'student.phone',
                             'LIKE',
                             '%' . request('search') . '%'
                         );
@@ -469,7 +420,6 @@ class PerformanceCoachCallRepository extends BaseRepository implements
     }
 
     /**
-     * @param int $performanceCoachId ,
      * @param array $columns
      * @param array $relations
      * @return int
@@ -479,68 +429,33 @@ class PerformanceCoachCallRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = []
     ): int {
-        return $this->searchQueryForDetailss(
+        return $this->searchQueryForDetailsss(
             $relations, $callType
         )->count($columns);
     }
 
     /**
-     * @param int $performanceCoachId ,
      * @return int
      */
     public function allWithSearchForDetailsssWithOutPaginationCurrentAllocationCount(
-        $callType
+        $callType,
+        array $columns = ['*'],
+        array $relations = []
     ): int {
-        return $this->model
-            ::query()
-            ->where('status', '=', Student::ACTIVE)
-            // ->whereRelation(
-            //     'performanceCoach',
-            //     'performance_coach_id',
-            //     '=',
-            //     $performanceCoachId
-            // )
-            ->when(
-                !is_null($callType) && $callType === 'currentAllocation',
-                fn(Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->whereRelation(
-                            'performanceCoach',
-                            'first_batch_starting_date',
-                            '<=',
-                            today()->format('Y-m-d')
-                        )
-                        ->whereRelation(
-                            'performanceCoach',
-                            'longest_batch_end_date',
-                            '>=',
-                            today()->format('Y-m-d')
-                        );
-                })
-            )
-            ->when(
-                !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
-                        ->orWhere(
-                            'email',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'full_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'phone',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
-                })
-            )
-            ->count();
+        return $this->searchQueryForDetailsss($relations, $callType)->count($columns);
+    }
+
+    /**
+     * @return int
+     */
+    public function allWithSearchForDetailsssWithOutPaginationRecentlyAddedCount(
+        $callType,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQueryForDetailsss($relations, $callType)
+                    ->where('created_at', '>', auth()->user()->created_at)
+                    ->count();
     }
 
     private function searchQueryForDetailsss($relations, $callType)
@@ -595,22 +510,22 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                 ) {
                     $query
                         ->whereRelation(
-                            'id',
+                            'student.id',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
-                            'email',
+                            'student.email',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
-                            'full_name',
+                            'student.full_name',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
-                            'phone',
+                            'student.phone',
                             'LIKE',
                             '%' . request('search') . '%'
                         );

@@ -303,21 +303,19 @@ trait PCMasterTrait
             $this->performanceCoachCallRepository->allWithSearchForDetailss(
                 ['*'],
                 relations: [
-                    // 'enrollments.batchAssigner',
-                    // 'enrollments.course',
-                    // 'enrollments.batch',
-                    // 'enrollments.package',
-                    // 'performanceCoach.user'
+                    'student',
+                    'student.enrollments.batchAssigner',
+                    'student.enrollments.course',
+                    'student.enrollments.batch',
+                    'student.enrollments.package',
                 ],
                 count: $rows
             )
         )->additional([
             'meta' => [
-                // 'total' => $this->enrollmentRepo->allWithTotalSearch(),
-                // 'active' => $this->enrollmentRepo->allWithActiveSearch(),
-                // 'deactive' => $this->enrollmentRepo->allWithDeactiveSearch(),
                 'allAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailssWithOutPaginationCount(),
                 'currentAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailssWithOutPaginationCurrentAllocationCount(),
+                'recentlyAdded' => $this->performanceCoachCallRepository->allWithSearchForDetailssWithOutPaginationRecentlyAddedCount(),
                 'onSchedule' => PerformanceCoachCallSchedule::query()
                     ->where(
                         fn(Builder $query) => $query
@@ -461,11 +459,10 @@ trait PCMasterTrait
                 callType: $callType,
                 columns: ['*'],
                 relations: [
-                    // 'enrollments.batchAssigner',
-                    // 'enrollments.course',
-                    // 'enrollments.batch',
-                    // 'enrollments.package',
-                    // 'performanceCoach.user'
+                    'student.enrollments.batchAssigner',
+                    'student.enrollments.course',
+                    'student.enrollments.batch',
+                    'student.enrollments.package',
                 ],
                 count: $rows
             )
@@ -473,6 +470,7 @@ trait PCMasterTrait
             'meta' => [
                 'allAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationCount($callType),
                 'currentAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationCurrentAllocationCount($callType),
+                'recentlyAdded' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationRecentlyAddedCount($callType),
                 'onSchedule' => PerformanceCoachCallSchedule::query()
                     ->where(
                         fn(Builder $query) => $query
