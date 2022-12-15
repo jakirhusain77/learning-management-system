@@ -103,10 +103,14 @@ interface PerformanceCoachCallRepositoryInterface
     ): int;
 
     /**
-     * @param int $performanceCoachId
      * @return int
      */
     public function allWithSearchForDetailssWithOutPaginationCurrentAllocationCount(): int;
+
+    /**
+     * @return int
+     */
+    public function allWithSearchForDetailssWithOutPaginationRecentlyAddedCount(): int;
 
       /**
      * @param array $columns
@@ -169,10 +173,16 @@ interface PerformanceCoachCallRepositoryInterface
     ): int;
 
     /**
-     * @param int $performanceCoachId
      * @return int
      */
     public function allWithSearchForDetailsssWithOutPaginationCurrentAllocationCount(
+        $callType
+    ): int;
+
+    /**
+     * @return int
+     */
+    public function allWithSearchForDetailsssWithOutPaginationRecentlyAddedCount(
         $callType
     ): int;
 
