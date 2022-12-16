@@ -3,6 +3,7 @@
 namespace App\Console;
 
 use App\Console\Commands\ClassNotificationToStudentsAtNightCommand;
+use App\Console\Commands\ClassNotificationToStudentsTwoHoursBeforeCommand;
 use App\Console\Commands\EnrollmentsBooksDispatch;
 use App\Console\Commands\PruneExpiredTokens;
 use App\Console\Commands\SyncClassParticipants;
@@ -33,6 +34,11 @@ class Kernel extends ConsoleKernel
             ->command(ClassNotificationToStudentsAtNightCommand::class)
             ->timezone(env('APP_TIMEZONE'))
             ->dailyAt('01:30');
+
+        $schedule
+            ->command(ClassNotificationToStudentsTwoHoursBeforeCommand::class)
+            ->timezone(env('APP_TIMEZONE'))
+            ->hourly();
 
         //        $schedule
         //            ->command(SyncDashboardApiData::class)
