@@ -2,11 +2,14 @@
 
 namespace Modules\PerformanceCoach\Http\Traits;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Mail;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\PerformanceCoach\Emails\PCAllocationMail;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallOutcome;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
@@ -125,6 +128,13 @@ trait PCMasterTrait
             if(count($studentId) > 1) {
                 PCAllocationJob::dispatch($pcId, $studentId, auth()->user());
             }
+            // PC MAIL
+            $user = User::find($pcId);
+            $data['subject'] = "Hello $user->full_name, You've been assigned to new students";
+            $data['count'] = count($studentId);
+            Mail::to($user->email)->send(
+                new PCAllocationMail(data: $data)
+            );
             return [
                 'status' => 'success',
                 'message' => 'PC Allocation successful'
@@ -166,7 +176,7 @@ trait PCMasterTrait
     ) {
         // $weeklyLimit = $this->config->item('weeklyLimit');
         $weeklyLimit = 12;
-        if ($number < $weeklyLimit) {
+        if ($number <= $weeklyLimit) {
             if ($number == 1) {
                 $stdate = date('Y-m-d', $this->findLastMonday($stdate));
             }
