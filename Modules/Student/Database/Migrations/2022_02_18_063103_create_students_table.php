@@ -31,6 +31,9 @@ class CreateStudentsTable extends Migration
             $table->string('state')->nullable();
             $table->string('country')->nullable();
             $table->text('linked_in_link')->nullable();
+            $table->string('cv_title')->nullable();
+            $table->string('id_image')->nullable();
+            $table->string('image')->nullable();
             $table->string('password');
             $table->tinyInteger('status')->index();
             $table->integer('kanboard_id')->nullable();
