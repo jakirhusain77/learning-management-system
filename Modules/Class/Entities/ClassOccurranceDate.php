@@ -6,8 +6,10 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Modules\Class\Database\factories\ClassOccurranceDateFactory;
 use Modules\ClassCSAT\Entities\ClassCSATForm;
+use Modules\Student\Entities\Student;
 
 class ClassOccurranceDate extends Model
 {
@@ -48,5 +50,20 @@ class ClassOccurranceDate extends Model
     public function classParticipants(): HasMany
     {
         return $this->hasMany(ClassParticipants::class, 'timeMappingId');
+    }
+
+    /**
+     * @return HasManyThrough
+     */
+    public function students(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            Student::class,
+            ClassParticipants::class,
+            'timeMappingId', // Foreign key on classParticipants table...
+            'id', // Foreign key on students table...
+            'id', // Local key on classOccurranceDate table...
+            'student_id' // Local key on classParticipants table...
+        );
     }
 }
