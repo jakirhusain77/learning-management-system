@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Entities\EnrollmentQuestion;
@@ -1193,6 +1194,12 @@ trait StudentTrait
      */
     public function loginAsStudent(Student $student): JsonResponse
     {
+        if($student->status != Student::ACTIVE){
+            throw ValidationException::withMessages([
+                'message' => ["This Student is not Active for logging in!"]
+            ]);
+        }
+
         $user = auth()->user();
 
         activity()
