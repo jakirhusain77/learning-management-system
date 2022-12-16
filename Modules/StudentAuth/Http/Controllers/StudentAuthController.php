@@ -25,7 +25,13 @@ class StudentAuthController extends Controller
     ): JsonResponse {
         $student = Student::query()
             ->where('email', $request->input('email'))
+            ->where('status', Student::ACTIVE)
             ->first();
+        if(!$student){
+            throw ValidationException::withMessages([
+                'message' => ["You are not an authorized user to do this action"]
+            ]);
+        }
         $token =
             $student->id .
             Str::random(40) .
