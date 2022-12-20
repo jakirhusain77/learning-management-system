@@ -30,6 +30,9 @@ class ResultSendMail extends Mailable
      */
     public function build()
     {
-        return $this->view('emails.result.student_mail')->with('data', $this->data);;
+        return $this->view('emails.result.student_mail')->with(
+            'data',
+            $this->data
+        );
     }
 }
