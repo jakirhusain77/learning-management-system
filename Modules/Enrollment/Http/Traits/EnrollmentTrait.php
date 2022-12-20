@@ -33,6 +33,7 @@ use Modules\Enrollment\Jobs\EnrollmentCsvImport;
 use Modules\Enrollment\Jobs\InternationalEnrollmentBookCSVDownload;
 use Modules\Enrollment\Jobs\PackageEnrollmentStudentAssignments;
 use Modules\Enrollment\Jobs\RegularEnrollmentBookCSVDownload;
+use Modules\Package\Entities\Package;
 use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 
@@ -712,7 +713,8 @@ trait EnrollmentTrait
                             'enrollment_code' => $this->generateEnrollmentCodeForPackageBatch(
                                 $newEnrollment->id,
                                 $newEnrollment->course_id,
-                                $newEnrollment->batch_id
+                                $newEnrollment->batch_id,
+                                $dbEnrollment->package_id
                             )
                         ]);
 
@@ -931,7 +933,8 @@ trait EnrollmentTrait
 
         $this->enrollmentRepo->update($enrollment->id, [
             'enrollment_code' => $this->generateEnrollmentCodeForPackage(
-                $enrollment->id
+                $enrollment->id,
+                $packageId
             ),
             'enrollment_code_created_at' => now()
         ]);
@@ -944,25 +947,54 @@ trait EnrollmentTrait
 
     /**
      * @param int $enrollmentId
+     * @param int $packageId
      * @return string
      */
-    public function generateEnrollmentCodeForPackage(int $enrollmentId): string
-    {
-        return 'LS/BWAP/' . $enrollmentId;
+    public function generateEnrollmentCodeForPackage(
+        int $enrollmentId,
+        int $packageId
+    ): string {
+        $package = Package::query()->find($packageId);
+
+        $packageCode =
+            collect(explode(' ', ucwords($package->name)))
+                ->map(function ($word) {
+                    return substr($word, 0, 1);
+                })
+                ->implode('') . 'P';
+        return 'LS/' . $packageCode . '/' . $enrollmentId;
     }
 
     /**
      * @param int $enrollmentId
      * @param int $courseId
      * @param int $batchId
+     * @param int $packageId
      * @return string
      */
     protected function generateEnrollmentCodeForPackageBatch(
         int $enrollmentId,
         int $courseId,
-        int $batchId
+        int $batchId,
+        int $packageId
     ): string {
-        return 'LS/BWAP/' . $courseId . '/' . $batchId . '/' . $enrollmentId;
+        $package = Package::query()->find($packageId);
+
+        $packageCode =
+            collect(explode(' ', ucwords($package->name)))
+                ->map(function ($word) {
+                    return substr($word, 0, 1);
+                })
+                ->implode('') . 'P';
+
+        return 'LS/' .
+            $packageCode .
+            '/' .
+            $courseId .
+            '/' .
+            $batchId .
+            '/' .
+            $enrollmentId;
     }
 
     /**
@@ -1313,7 +1345,10 @@ trait EnrollmentTrait
                 'status' => $enrollment->status,
                 'is_certified' => $enrollment->is_certified,
                 'course_expiry_date' => $expiry_date,
-                'enrollment_code_created_at' => array_key_exists('batch_id', $validated)
+                'enrollment_code_created_at' => array_key_exists(
+                    'batch_id',
+                    $validated
+                )
                     ? now()
                     : null,
                 'enrollment_expire_at' => $expiry_date,
@@ -1321,7 +1356,7 @@ trait EnrollmentTrait
                 'created_by' => $enrollment->created_by
             ]);
 
-            if(array_key_exists('batch_id', $validated)){
+            if (array_key_exists('batch_id', $validated)) {
                 $enrollmentCode = $this->generateEnrollmentCodeForCourse(
                     $newEnrollment->id,
                     $enrollment->course_id,
@@ -1335,7 +1370,7 @@ trait EnrollmentTrait
                         : $enrollment->batch_id,
                     'enrollment_code' => $enrollmentCode
                 ]);
-    
+
                 // Adding new enrolled student in project group
                 $project = Project::query()
                     ->where('course_id', $enrollment->course_id)
@@ -1359,7 +1394,10 @@ trait EnrollmentTrait
                         $newEnrollment->student->update([
                             'kanboard_id' => $kanboardId
                         ]);
-                        $this->addGroupMember($project->kan_group_id, $kanboardId);
+                        $this->addGroupMember(
+                            $project->kan_group_id,
+                            $kanboardId
+                        );
                     } else {
                         $this->addGroupMember(
                             $project->kan_group_id,
