@@ -80,7 +80,7 @@ class EnrollmentImport implements
             } else {
                 $student = $this->studentRepository->create([
                     'full_name' => $row['full_name'],
-                    'reg_code' => $this->studentController->generateRegistrationCode(),
+                    'reg_code' => " ",
                     'email' => $row['email'],
                     'phone' => $row['phone'],
                     'password' => $this->studentController->generatePassword([
@@ -89,6 +89,9 @@ class EnrollmentImport implements
                     ]),
                     'status' => Student::ACTIVE,
                     'created_by' => $this->authID
+                ]);
+                $student->update([
+                    'reg_code' => $this->studentController->generateRegistrationCode($student->id)
                 ]);
 
                 $this->createCourseEnrollment($row, $student);

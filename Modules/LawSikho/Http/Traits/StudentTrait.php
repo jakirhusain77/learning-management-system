@@ -25,7 +25,7 @@ trait StudentTrait
      * @return JsonResponse
      * @throws Throwable
      */
-    public function add_student(StoreStudentRequest $request): JsonResponse
+    public function add_student(StoreStudentRequest $request): mixed
     {
         if (auth()->user()) {
             $request->request->add(['created_by' => auth()->user()->id]);
@@ -59,7 +59,7 @@ trait StudentTrait
         $student = DB::transaction(function () use ($request) {
             $student = $this->studentRepo->create([
                 'full_name' => $request->full_name,
-                'reg_code' => $this->generateRegistrationCode(),
+                'reg_code' => " ",
                 'email' => $request->email,
                 'phone' => $request->phone,
                 'password' => $request->has('password')
@@ -78,6 +78,9 @@ trait StudentTrait
                 'forum_access_token' => $request->forum_access_token ?? null,
                 'forum_token_time' => $request->forum_token_time ?? null,
                 'created_by' => $request->created_by
+            ]);
+            $student->update([
+                'reg_code' => $this->generateRegistrationCode($student->id)
             ]);
 
             $this->attachTags($request, $student);
@@ -154,14 +157,9 @@ trait StudentTrait
     /**
      * @return string
      */
-    public function generateRegistrationCode(): string
+    public function generateRegistrationCode($student_id): string
     {
-        $lastStudent = $this->studentRepo->last(['id']);
-
-        if ($lastStudent !== null) {
-            return 'ST-WQ' . $lastStudent->id;
-        }
-        return 'ST-WQ-1000';
+        return 'STU' . now()->format('Ymd') . '/' . $student_id;
     }
 
     /**

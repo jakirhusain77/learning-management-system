@@ -71,9 +71,7 @@ class EnrollmentCsvImport implements ShouldQueue
             } else {
                 $student = $this->studentRepository->create([
                     'full_name' => $row['Full Name'],
-                    'reg_code' => app(
-                        StudentController::class
-                    )->generateRegistrationCode(),
+                    'reg_code' => " ",
                     'email' => $row['Email'],
                     'phone' => $row['Phone'],
                     'password' => app(
@@ -84,6 +82,11 @@ class EnrollmentCsvImport implements ShouldQueue
                     ]),
                     'status' => Student::ACTIVE,
                     'created_by' => $this->user->id
+                ]);
+                $student->update([
+                    'reg_code' => app(
+                        StudentController::class
+                    )->generateRegistrationCode($student->id)
                 ]);
 
                 $this->createCourseEnrollment($row, $student);
