@@ -41,6 +41,7 @@ class UpdateStudentForumToken extends Command
      */
     public function handle()
     {
+        $this->alert('Command started');
         $students = Student::query()
             ->whereNull('forum_id')
             ->whereNotNull('forum_access_token')
@@ -54,11 +55,10 @@ class UpdateStudentForumToken extends Command
             );
 
             if ($request->status() === 200) {
-                $student->forum_id = $request->json()['id'];
-                $student->update(['forum_id' => $request->json()['id']]);
+                $student->update(['forum_id' => $request->json()['userID']]);
             }
         });
-        
+        $this->alert('Command Completed');
         return 0;
     }
 }
