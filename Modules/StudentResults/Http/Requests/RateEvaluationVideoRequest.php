@@ -24,7 +24,7 @@ class RateEvaluationVideoRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'rating' => ['required', 'min:1', 'max:5', 'integer'],
+            'rating' => ['required', 'min:1', 'max:10', 'integer'],
             'comment' => ['nullable', 'string', 'max:255']
         ];
     }
