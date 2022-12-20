@@ -168,8 +168,8 @@ class LiveDataMigrate extends Command
         //Course Book Migrations
         $this->courseBookMigrations();
 
-//        // Course Criteria Migrate
-//        $this->courseCriteriaMigrate();
+        //        // Course Criteria Migrate
+        //        $this->courseCriteriaMigrate();
 
         // Course Faq Migrate
         $this->courseFaqMigrate();
@@ -295,14 +295,20 @@ class LiveDataMigrate extends Command
     {
         $size = memory_get_usage(true);
         $unit = ['b', 'kb', 'mb', 'gb', 'tb', 'pb'];
-        $result = @round($size / pow(1024, ($i = floor(log($size, 1024)))), 2) . ' ' . $unit[$i];
+        $result =
+            @round($size / pow(1024, $i = floor(log($size, 1024))), 2) .
+            ' ' .
+            $unit[$i];
         $this->info('Memory Uses: ' . $title . ' : ' . $result);
     }
 
     private function migrateUserRole(): void
     {
         $this->alert('User Category/Role Started ');
-        $roles = DB::connection('staging')->table('tbl_user_category')->orderBy('id')->cursor();
+        $roles = DB::connection('staging')
+            ->table('tbl_user_category')
+            ->orderBy('id')
+            ->cursor();
         foreach ($roles as $role) {
             try {
                 Role::query()->create([
@@ -330,14 +336,18 @@ class LiveDataMigrate extends Command
     private function permissionsMigration(): void
     {
         $this->alert('Permissions Migration started ');
-        app(DatabaseSeeder::class)->call(PermissionSeederForLiveDataMigration::class);
+        app(DatabaseSeeder::class)->call(
+            PermissionSeederForLiveDataMigration::class
+        );
         $this->alert('Permissions Migration ended ');
     }
 
     private function assignmentCSATFormReasonMigration(): void
     {
         $this->alert('Assignment CSAT Form Reason Migration started ');
-        app(DatabaseSeeder::class)->call(AssignmentCSATFormReasonsSeeder::class);
+        app(DatabaseSeeder::class)->call(
+            AssignmentCSATFormReasonsSeeder::class
+        );
         $this->alert('Assignment CSAT Form Reason Migration ended ');
     }
 
@@ -363,7 +373,7 @@ class LiveDataMigrate extends Command
                     'id' => $reason->id,
                     'question' => $reason->question,
                     'created_at' => now(),
-                    'updated_at' => now(),
+                    'updated_at' => now()
                 ]);
             } catch (QueryException $e) {
                 $this->error($e->getMessage());
@@ -385,8 +395,9 @@ class LiveDataMigrate extends Command
     {
         // User table Migration
         $this->alert('User Table Migration Started ');
-        $users = DB::connection('staging')->table('tbl_users')
-//            ->where('status', '!=', 'D')
+        $users = DB::connection('staging')
+            ->table('tbl_users')
+            //            ->where('status', '!=', 'D')
             ->cursor();
         foreach ($users as $user) {
             try {
@@ -410,24 +421,28 @@ class LiveDataMigrate extends Command
         $createdUser = User::query()->create([
             'id' => $user->id,
             'title' => '',
-            'first_name' => count($userExplodedNames) > 1
-                ? $userExplodedNames[0]
-                : $user->full_name,
-            'last_name' => count($userExplodedNames) > 1
-                ? str_replace($userExplodedNames[0], '', $user->full_name)
-                : '',
+            'first_name' =>
+                count($userExplodedNames) > 1
+                    ? $userExplodedNames[0]
+                    : $user->full_name,
+            'last_name' =>
+                count($userExplodedNames) > 1
+                    ? str_replace($userExplodedNames[0], '', $user->full_name)
+                    : '',
             'full_name' => $user->full_name,
             'edmingle_id' => $user->lms_id,
             'email' => $user->email,
-            'calendly_link' => $user->calendly_link == '' ? null : $user->calendly_link,
+            'calendly_link' =>
+                $user->calendly_link == '' ? null : $user->calendly_link,
             'country_id' => 91,
             'phone' => $user->phone,
             'status' => $this->checkUserStatus($user->status),
             'kanboard_id' => $user->kanboard_id,
             'forum_text' => $user->forum_token,
-            'forum_token_time' => $user->forum_token_insert == '0000-00-00'
-                ? null
-                : $user->forum_token_insert,
+            'forum_token_time' =>
+                $user->forum_token_insert == '0000-00-00'
+                    ? null
+                    : $user->forum_token_insert,
             'password' => bcrypt($user->password)
         ]);
         $createdUser->assignRole($user->category_id);
@@ -460,7 +475,10 @@ class LiveDataMigrate extends Command
     {
         $this->alert('Course Category Started ');
 
-        $courseCategories = DB::connection('staging')->table('tbl_course_category')->orderBy('id')->cursor();
+        $courseCategories = DB::connection('staging')
+            ->table('tbl_course_category')
+            ->orderBy('id')
+            ->cursor();
 
         foreach ($courseCategories as $category) {
             try {
@@ -478,7 +496,10 @@ class LiveDataMigrate extends Command
     {
         $this->alert('Tags master migration Started ');
 
-        $tags = DB::connection('staging')->table('tbl_assignment_tag')->orderBy('id')->cursor();
+        $tags = DB::connection('staging')
+            ->table('tbl_assignment_tag')
+            ->orderBy('id')
+            ->cursor();
 
         foreach ($tags as $tag) {
             try {
@@ -508,9 +529,7 @@ class LiveDataMigrate extends Command
             'id' => $category->id,
             'parent_id' => $category->id_parent,
             'category_name' => $category->category_name,
-            'status' => $this->checkCourseCategoryStatus(
-                $category->status
-            ),
+            'status' => $this->checkCourseCategoryStatus($category->status),
             'created_by' => 1
         ]);
     }
@@ -547,15 +566,21 @@ class LiveDataMigrate extends Command
                     'category_id' => $criteria->categoryId,
                     'minimum_exercises' => $criteria->totalExercise,
                     'each_exercises_marks' => $criteria->perSubMarks,
-                    'min_attempt_exercises_percent' => $criteria->minSubjectiveAssignmentPercent,
-                    'no_writing_assignments' => $criteria->totalWrittenAssignment,
+                    'min_attempt_exercises_percent' =>
+                        $criteria->minSubjectiveAssignmentPercent,
+                    'no_writing_assignments' =>
+                        $criteria->totalWrittenAssignment,
                     'writing_assignments_marks' => $criteria->writtenTotalMarks,
                     'lms_mcq' => $criteria->lms_mcq,
-                    'pass_marks_needed_percent' => $criteria->minTotalPassPercent,
-                    'pass_marks_needed' => ($criteria->minTotalPassPercent * $criteria->totalMarks) / 100,
+                    'pass_marks_needed_percent' =>
+                        $criteria->minTotalPassPercent,
+                    'pass_marks_needed' =>
+                        ($criteria->minTotalPassPercent *
+                            $criteria->totalMarks) /
+                        100,
                     'total_marks' => $criteria->totalMarks,
                     'created_at' => $criteria->added_date,
-                    'updated_at' => $criteria->modified_date,
+                    'updated_at' => $criteria->modified_date
                 ]);
             } catch (QueryException $e) {
                 $this->error($e->getMessage());
@@ -570,7 +595,8 @@ class LiveDataMigrate extends Command
     {
         $this->alert('Batch migration Started ');
 
-        $batches = DB::connection('staging')->table('tbl_batch')
+        $batches = DB::connection('staging')
+            ->table('tbl_batch')
             ->orderBy('id')
             ->cursor();
 
@@ -592,11 +618,13 @@ class LiveDataMigrate extends Command
      */
     private function createBatch(mixed $batch): void
     {
-        $startDate = NULL;
-        $endDate = NULL;
+        $startDate = null;
+        $endDate = null;
         if (Str::length($batch->batch_name) < 17) {
             $startDate = Carbon::make($batch->batch_name)?->format('Y-m-d');
-            $endDate = Carbon::make($batch->batch_name)?->addMonth()?->format('Y-m-d');
+            $endDate = Carbon::make($batch->batch_name)
+                ?->addMonth()
+                ?->format('Y-m-d');
         }
         CourseBatch::query()->create([
             'id' => $batch->id,
@@ -627,7 +655,10 @@ class LiveDataMigrate extends Command
     {
         $this->alert('Course migration Started ');
 
-        $courses = DB::connection('staging')->table('tbl_course')->orderBy('id')->cursor();
+        $courses = DB::connection('staging')
+            ->table('tbl_course')
+            ->orderBy('id')
+            ->cursor();
 
         foreach ($courses as $course) {
             try {
@@ -644,7 +675,9 @@ class LiveDataMigrate extends Command
                                 ]);
                             } catch (QueryException $e) {
                                 $this->error($e->getMessage());
-                                Log::channel('live-data-migration')->info($e->getMessage());
+                                Log::channel('live-data-migration')->info(
+                                    $e->getMessage()
+                                );
                                 $this->newLine(1);
                             }
                         }
@@ -687,23 +720,18 @@ class LiveDataMigrate extends Command
             'course_name' => $course->course_name,
             'course_type' => Course::SIMPLE_COURSE,
             'duration_days' => $course->duration_days ?? 10,
-            'course_category_id' => $course->course_category_id === 0
-                ? 1
-                : $course->course_category_id,
+            'course_category_id' =>
+                $course->course_category_id === 0
+                    ? 1
+                    : $course->course_category_id,
             'default_evaluator_id' => 1,
             'default_written_evaluator_id' => 1,
-            'student_coach_id' => $course->student_couch === 0
-                ? null
-                : $course->student_couch,
-            'student_writing_coach_id' => $course->writing_coach === 0
-                ? null
-                : $course->writing_coach,
-            'freelance_id' => $this->checkCourseFreelancer(
-                $course->freelanc
-            ),
-            'placement_id' => $this->checkCoursePlacement(
-                $course->placement
-            ),
+            'student_coach_id' =>
+                $course->student_couch === 0 ? null : $course->student_couch,
+            'student_writing_coach_id' =>
+                $course->writing_coach === 0 ? null : $course->writing_coach,
+            'freelance_id' => $this->checkCourseFreelancer($course->freelanc),
+            'placement_id' => $this->checkCoursePlacement($course->placement),
             'created_by' => 1,
             'updated_by' => 1,
             'created_at' => $course->added_date,
@@ -759,9 +787,12 @@ class LiveDataMigrate extends Command
                     'id' => $book->id,
                     'name' => $book->book_name,
                     'sku' => $book->sku,
-                    'is_send_able' => $book->is_sent == 'Y' ? Book::SEND_ABLE : Book::NOT_SEND_ABLE,
+                    'is_send_able' =>
+                        $book->is_sent == 'Y'
+                            ? Book::SEND_ABLE
+                            : Book::NOT_SEND_ABLE,
                     'created_at' => now(),
-                    'updated_at' => now(),
+                    'updated_at' => now()
                 ]);
             } catch (QueryException $e) {
                 $this->error($e->getMessage());
@@ -787,7 +818,7 @@ class LiveDataMigrate extends Command
                     'id' => $bootcamp->id,
                     'name' => $bootcamp->bootcamp_name,
                     'created_at' => now(),
-                    'updated_at' => now(),
+                    'updated_at' => now()
                 ]);
             } catch (QueryException $e) {
                 $this->error($e->getMessage());
@@ -814,7 +845,7 @@ class LiveDataMigrate extends Command
                     'book_id' => $book->book_id,
                     'delivery_start_date' => $book->delivery_date_start,
                     'created_at' => $book->created_at,
-                    'updated_at' => now(),
+                    'updated_at' => now()
                 ]);
             } catch (QueryException $e) {
                 $this->error($e->getMessage());
@@ -841,7 +872,7 @@ class LiveDataMigrate extends Command
                     'book_id' => $mapping->book_id,
                     'delivery_start_date' => $mapping->delivery_date_start,
                     'created_at' => $mapping->created_at,
-                    'updated_at' => now(),
+                    'updated_at' => now()
                 ]);
             } catch (QueryException $e) {
                 $this->error($e->getMessage());
@@ -872,7 +903,7 @@ class LiveDataMigrate extends Command
                     'created_by' => 1,
                     'updated_by' => 1,
                     'created_at' => $faq->added_date,
-                    'updated_at' => $faq->modified_date,
+                    'updated_at' => $faq->modified_date
                 ]);
             } catch (QueryException $e) {
                 $this->error($e->getMessage());
@@ -947,7 +978,7 @@ class LiveDataMigrate extends Command
                     'question' => $question->know_name,
                     'status' => $question->status,
                     'created_at' => now(),
-                    'updated_at' => now(),
+                    'updated_at' => now()
                 ]);
             } catch (QueryException $e) {
                 $this->error($e->getMessage());
@@ -973,7 +1004,7 @@ class LiveDataMigrate extends Command
                     'id' => $question->id,
                     'question' => $question->question,
                     'created_at' => now(),
-                    'updated_at' => now(),
+                    'updated_at' => now()
                 ]);
             } catch (QueryException $e) {
                 $this->error($e->getMessage());
@@ -1002,7 +1033,7 @@ class LiveDataMigrate extends Command
                     'IP' => $log->ip,
                     'browser' => $log->browser,
                     'created_at' => $log->created_at,
-                    'updated_at' => $log->created_at,
+                    'updated_at' => $log->created_at
                 ]);
             } catch (QueryException $e) {
                 $this->error($e->getMessage());
@@ -1017,7 +1048,10 @@ class LiveDataMigrate extends Command
     {
         $this->alert('Package migration Started ');
 
-        $packages = DB::connection('staging')->table('tbl_package_master')->orderBy('id')->cursor();
+        $packages = DB::connection('staging')
+            ->table('tbl_package_master')
+            ->orderBy('id')
+            ->cursor();
 
         foreach ($packages as $package) {
             try {
@@ -1043,7 +1077,10 @@ class LiveDataMigrate extends Command
     {
         $this->alert('Package Course Mapping migration Started ');
 
-        $packageCourseMappings = DB::connection('staging')->table('tbl_pkg_course_mapping')->orderBy('id')->cursor();
+        $packageCourseMappings = DB::connection('staging')
+            ->table('tbl_pkg_course_mapping')
+            ->orderBy('id')
+            ->cursor();
 
         foreach ($packageCourseMappings as $mapping) {
             try {
@@ -1069,7 +1106,8 @@ class LiveDataMigrate extends Command
 
         $assignments = DB::connection('staging')
             ->table('tbl_course_assignment_mapping')
-            ->orderBy('id')->cursor();
+            ->orderBy('id')
+            ->cursor();
 
         foreach ($assignments as $assignment) {
             try {
@@ -1095,14 +1133,14 @@ class LiveDataMigrate extends Command
             'topic_id' => $assignment->assignment_topic,
             'assignment_code' => $assignment->assignment_code,
             'assignment_download_file' => $assignment->assignment_download_file,
-            'assignment_type' => $assignment->assignment_type = 2 ? Assignment::TYPE_SUBJECTIVE : Assignment::TYPE_WRITTEN,
+            'assignment_type' => ($assignment->assignment_type = 2
+                ? Assignment::TYPE_SUBJECTIVE
+                : Assignment::TYPE_WRITTEN),
             'number_of_exercises' => 2,
             'plagiarism' => $assignment->plagreq,
             'word_count' => $assignment->wordcount,
             'ref_assignment_no' => $assignment->assignment_no,
-            'status' => $this->checkAssignmentStatus(
-                $assignment->status
-            ),
+            'status' => $this->checkAssignmentStatus($assignment->status),
             'package_id' => null,
             'created_by' => 1,
             'updated_by' => 1,
@@ -1171,7 +1209,7 @@ class LiveDataMigrate extends Command
             'updated_by' => 1,
             'created_at' => $student->added_date,
             'updated_at' => $student->modified_date,
-            'lms_id' => $student->lms_id ?? null,
+            'lms_id' => $student->lms_id ?? null
         ]);
     }
 
@@ -1207,10 +1245,12 @@ class LiveDataMigrate extends Command
                     'student_id' => $note->student_id,
                     'internal_note_id' => $note->internal_note_id,
                     'notes' => $note->notes,
-                    'status' => $this->checkInternalNotesHistoryStatus($note->status),
+                    'status' => $this->checkInternalNotesHistoryStatus(
+                        $note->status
+                    ),
                     'created_by' => $note->added_by,
                     'created_at' => $note->added_date,
-                    'updated_at' => $note->added_date,
+                    'updated_at' => $note->added_date
                 ]);
             } catch (QueryException $e) {
                 $this->error($e->getMessage());
@@ -1253,10 +1293,12 @@ class LiveDataMigrate extends Command
                     'student_id' => $note->id_student,
                     'history_tab_id' => $note->history_tab_id,
                     'notes' => $note->notes,
-                    'status' => $note->status = 'Y' ? StudentInternalNotes::Edited : StudentInternalNotes::Not_Edited,
+                    'status' => ($note->status = 'Y'
+                        ? StudentInternalNotes::Edited
+                        : StudentInternalNotes::Not_Edited),
                     'created_by' => $note->added_by,
                     'created_at' => $note->added_date,
-                    'updated_at' => $note->modified_date,
+                    'updated_at' => $note->modified_date
                 ]);
             } catch (QueryException $e) {
                 $this->error($e->getMessage());
@@ -1277,8 +1319,7 @@ class LiveDataMigrate extends Command
             ->orderBy('enrollmentform_id')
             ->cursor();
 
-        $questions = EnrollmentQuestion::query()
-            ->get(['id', 'question']);
+        $questions = EnrollmentQuestion::query()->get(['id', 'question']);
 
         $questions = collect($questions);
 
@@ -1288,21 +1329,24 @@ class LiveDataMigrate extends Command
                     continue;
                 }
 
-                Student::query()->where('id', $answer->student_id)->orWhere('email', '=', $answer->email_id)->update([
-                    'gender' => $answer->gender === 0 ? 'male' : 'female',
-                    'date_of_birth' => $answer->birthday,
-                    'father_name' => $answer->father,
-                    'address' => $answer->address,
-                    'pin_code' => $answer->zipcode,
-                    'city' => $answer->city,
-                    'state' => $answer->state,
-                    'country' => $answer->country,
-                    'linked_in_link' => $answer->linkedin_profile,
-                    'enrollment_form_filled_at' => $answer->added_date,
-                    'cv_title' => $answer->cv_title,
-                    'id_image' => $answer->id_image,
-                    'image' => $answer->image
-                ]);
+                Student::query()
+                    ->where('id', $answer->student_id)
+                    ->orWhere('email', '=', $answer->email_id)
+                    ->update([
+                        'gender' => $answer->gender === 0 ? 'male' : 'female',
+                        'date_of_birth' => $answer->birthday,
+                        'father_name' => $answer->father,
+                        'address' => $answer->address,
+                        'pin_code' => $answer->zipcode,
+                        'city' => $answer->city,
+                        'state' => $answer->state,
+                        'country' => $answer->country,
+                        'linked_in_link' => $answer->linkedin_profile,
+                        'enrollment_form_filled_at' => $answer->added_date,
+                        'cv_title' => $answer->cv_title,
+                        'id_image' => $answer->id_image,
+                        'image' => $answer->image
+                    ]);
 
                 $questionsAnswers = DB::connection('staging')
                     ->table('tbl_enroll_form_entry_answers')
@@ -1311,17 +1355,24 @@ class LiveDataMigrate extends Command
 
                 if (!is_null($answer->know_abt_lawsikho)) {
                     try {
-                        foreach (json_decode($answer->know_abt_lawsikho) as $id) {
+                        foreach (
+                            json_decode($answer->know_abt_lawsikho)
+                            as $id
+                        ) {
                             try {
-                                KnowAboutLawsikhoStudentAnswer::query()->insert([
-                                    'student_id' => $answer->student_id,
-                                    'answer_id' => $id,
-                                    'created_at' => now(),
-                                    'updated_at' => now()
-                                ]);
+                                KnowAboutLawsikhoStudentAnswer::query()->insert(
+                                    [
+                                        'student_id' => $answer->student_id,
+                                        'answer_id' => $id,
+                                        'created_at' => now(),
+                                        'updated_at' => now()
+                                    ]
+                                );
                             } catch (QueryException $e) {
                                 $this->error($e->getMessage());
-                                Log::channel('live-data-migration')->info($e->getMessage());
+                                Log::channel('live-data-migration')->info(
+                                    $e->getMessage()
+                                );
                                 $this->newLine(1);
                             }
                         }
@@ -1332,7 +1383,8 @@ class LiveDataMigrate extends Command
 
                 foreach ($questionsAnswers as $data) {
                     $questionId = $questions->firstWhere(
-                        'id', '=',
+                        'id',
+                        '=',
                         $data->question_id
                     );
 
@@ -1342,23 +1394,31 @@ class LiveDataMigrate extends Command
 
                     if (Str::substr($data->users_response, 0, 1) === '[') {
                         EnrollmentQuestionAnswer::query()->insert([
-                            'user_type' => EnrollmentQuestionAnswer::TYPE_STUDENT,
+                            'user_type' =>
+                                EnrollmentQuestionAnswer::TYPE_STUDENT,
                             'student_id' => $answer->student_id,
                             'question_id' => $questionId->id,
                             'answer' => $data->users_response,
                             'created_at' => now(),
                             'updated_at' => now()
                         ]);
-                    } else if (Str::contains($data->users_response, '[')) {
+                    } elseif (Str::contains($data->users_response, '[')) {
                         EnrollmentQuestionAnswer::query()->create([
-                            'user_type' => EnrollmentQuestionAnswer::TYPE_STUDENT,
+                            'user_type' =>
+                                EnrollmentQuestionAnswer::TYPE_STUDENT,
                             'student_id' => $answer->student_id,
                             'question_id' => $questionId->id,
-                            'answer' => [Str::remove(']', Str::remove('[', $data->users_response))]
+                            'answer' => [
+                                Str::remove(
+                                    ']',
+                                    Str::remove('[', $data->users_response)
+                                )
+                            ]
                         ]);
                     } else {
                         EnrollmentQuestionAnswer::query()->create([
-                            'user_type' => EnrollmentQuestionAnswer::TYPE_STUDENT,
+                            'user_type' =>
+                                EnrollmentQuestionAnswer::TYPE_STUDENT,
                             'student_id' => $answer->student_id,
                             'question_id' => $questionId->id,
                             'answer' => [$data->users_response]
@@ -1388,9 +1448,10 @@ class LiveDataMigrate extends Command
                 Project::query()->insert([
                     'id' => $project->id,
                     'name' => $project->name,
-                    'status' => $project->status === 'A'
-                        ? Project::STATUS_ACTIVE
-                        : Project::STATUS_PENDING,
+                    'status' =>
+                        $project->status === 'A'
+                            ? Project::STATUS_ACTIVE
+                            : Project::STATUS_PENDING,
                     'course_id' => $project->courseId,
                     'batch_id' => $project->batchId,
                     'kan_project_id' => $project->kan_project_id,
@@ -1438,9 +1499,10 @@ class LiveDataMigrate extends Command
                 ProjectCategory::query()->insert([
                     'id' => $project->id,
                     'name' => $project->name,
-                    'status' => $project->status === 'A'
-                        ? ProjectCategory::STATUS_ACTIVE
-                        : Project::STATUS_PENDING,
+                    'status' =>
+                        $project->status === 'A'
+                            ? ProjectCategory::STATUS_ACTIVE
+                            : Project::STATUS_PENDING,
                     'created_at' => $project->added_date,
                     'updated_at' => $project->added_date
                 ]);
@@ -1595,9 +1657,10 @@ class LiveDataMigrate extends Command
             'id' => $notification->id,
             'title' => $notification->title,
             'content' => $notification->content,
-            'category_id' => $notification->category_id === 5
-                ? 4
-                : $notification->category_id,
+            'category_id' =>
+                $notification->category_id === 5
+                    ? 4
+                    : $notification->category_id,
             'scheduled_time' => $notification->scheduled_time,
             'sent_at' => $notification->sent_at,
             'new_comments' => $notification->new_comments,
@@ -1895,9 +1958,7 @@ class LiveDataMigrate extends Command
             ->first();
 
         if ($dbUser) {
-            $userFormNewDataBase = User::query()->find(
-                $class->created_by
-            );
+            $userFormNewDataBase = User::query()->find($class->created_by);
             if (!$userFormNewDataBase) {
                 $this->createUser($dbUser);
             }
@@ -1963,7 +2024,7 @@ class LiveDataMigrate extends Command
             'zoom_sync' => $occurrence->zoom_sync,
             'manual_sync' => $occurrence->manual_sync,
             'created_at' => $occurrence->createdOn,
-            'updated_at' => $occurrence->createdOn,
+            'updated_at' => $occurrence->createdOn
         ]);
     }
 
@@ -1987,7 +2048,7 @@ class LiveDataMigrate extends Command
                     'comment' => $form->comment,
                     'status' => $form->status,
                     'created_at' => $form->created_at,
-                    'updated_at' => $form->created_at,
+                    'updated_at' => $form->created_at
                 ]);
             } catch (QueryException $e) {
                 $this->error($e->getMessage());
@@ -2014,7 +2075,7 @@ class LiveDataMigrate extends Command
                     'question' => $reason->question,
                     'parent_id' => $reason->parent_id,
                     'created_at' => now(),
-                    'updated_at' => now(),
+                    'updated_at' => now()
                 ]);
             } catch (QueryException $e) {
                 $this->error($e->getMessage());
@@ -2150,7 +2211,7 @@ class LiveDataMigrate extends Command
                     'class_id' => $package->class_id,
                     'package_id' => $package->pkg_id,
                     'created_at' => $package->added_date,
-                    'updated_at' => $package->added_date,
+                    'updated_at' => $package->added_date
                 ]);
             } catch (QueryException $e) {
                 $this->error($e->getMessage());
@@ -2182,15 +2243,17 @@ class LiveDataMigrate extends Command
                     'course_id' => $criteria->course_id,
                     'minimum_exercises' => $criteria->totalExercise,
                     'each_exercises_marks' => $criteria->perSubMarks,
-                    'min_attempt_exercises_percent' => $criteria->minSubjectiveAssignmentPercent,
+                    'min_attempt_exercises_percent' =>
+                        $criteria->minSubjectiveAssignmentPercent,
                     'no_writing_assignments' => $criteria->no_of_writting_ex,
                     'writing_assignments_marks' => $criteria->writtenTotalMarks,
                     'lms_mcq' => $criteria->lms_mcq,
-                    'pass_marks_needed_percent' => $criteria->minTotalPassPercent,
+                    'pass_marks_needed_percent' =>
+                        $criteria->minTotalPassPercent,
                     'pass_marks_needed' => $criteria->passing_marks,
                     'total_marks' => $criteria->total_marks,
                     'created_at' => $criteria->added_date,
-                    'updated_at' => $criteria->modified_date,
+                    'updated_at' => $criteria->modified_date
                 ]);
             } catch (QueryException $e) {
                 $this->error($e->getMessage());
@@ -2207,7 +2270,13 @@ class LiveDataMigrate extends Command
 
         //$topics = DB::connection('staging')->table('tbl_topic_master')->orderBy('id');
 
-        foreach (DB::connection('staging')->table('tbl_topic_master')->orderBy('id')->cursor() as $topic) {
+        foreach (
+            DB::connection('staging')
+                ->table('tbl_topic_master')
+                ->orderBy('id')
+                ->cursor()
+            as $topic
+        ) {
             try {
                 $this->createTopic($topic);
             } catch (QueryException $e) {
@@ -2268,20 +2337,28 @@ class LiveDataMigrate extends Command
 
                 $studentAssignments = DB::connection('staging')
                     ->table('tbl_student_course_batch_assignement')
-                    ->where('student_course_batch_id', '=', $enrollment->id)->cursor();
+                    ->where('student_course_batch_id', '=', $enrollment->id)
+                    ->cursor();
 
                 if ($studentAssignments) {
                     foreach ($studentAssignments as $studentAssignment) {
                         $assignmentLibrary = Assignment::query()->insertGetId([
-                            'course_id' => $studentAssignment->student_course_id,
+                            'course_id' =>
+                                $studentAssignment->student_course_id,
                             'topic_id' => $studentAssignment->assignment_topic,
-                            'assignment_code' => $studentAssignment->assignment_code,
-                            'assignment_download_file' => $studentAssignment->assignment_downlod_file,
-                            'assignment_type' => $studentAssignment->assignment_type,
-                            'number_of_exercises' => $studentAssignment->numberOfExcersise,
+                            'assignment_code' =>
+                                $studentAssignment->assignment_code,
+                            'assignment_download_file' =>
+                                $studentAssignment->assignment_downlod_file,
+                            'assignment_type' =>
+                                $studentAssignment->assignment_type,
+                            'number_of_exercises' =>
+                                $studentAssignment->numberOfExcersise,
                             'plagiarism' => $studentAssignment->plagreq,
-                            'word_count' => $studentAssignment->wordcount ?? 1500,
-                            'ref_assignment_no' => $studentAssignment->assignment_no,
+                            'word_count' =>
+                                $studentAssignment->wordcount ?? 1500,
+                            'ref_assignment_no' =>
+                                $studentAssignment->assignment_no,
                             'status' => $this->checkAssignmentStatus(
                                 $studentAssignment->status
                             ),
@@ -2296,10 +2373,13 @@ class LiveDataMigrate extends Command
                             'id' => $studentAssignment->id,
                             'enrollment_id' => $enrollment->id,
                             'assignment_id' => $assignmentLibrary,
-                            'submission_last_date' => $studentAssignment->submission_last_date,
-                            'submit_counter' => $studentAssignment->resubmit_counter,
+                            'submission_last_date' =>
+                                $studentAssignment->submission_last_date,
+                            'submit_counter' =>
+                                $studentAssignment->resubmit_counter,
                             'status' => $studentAssignment->status,
-                            'number_of_exercises' => $studentAssignment->numberOfExcersise,
+                            'number_of_exercises' =>
+                                $studentAssignment->numberOfExcersise,
                             'mandatory' => $this->checkEnrollmentRequestForCertificateStatus(
                                 $studentAssignment->mandatory
                             ),
@@ -2309,33 +2389,45 @@ class LiveDataMigrate extends Command
                             'updated_at' => $studentAssignment->modified_date
                         ]);
 
-                        $results = DB::connection('staging')->table('tbl_results')
-                            ->where('assign_id', '=', $studentAssignment->id)->cursor();
+                        $results = DB::connection('staging')
+                            ->table('tbl_results')
+                            ->where('assign_id', '=', $studentAssignment->id)
+                            ->cursor();
 
                         if ($results) {
                             foreach ($results as $result) {
                                 $this->createResult($result, $newEnrollment);
 
-                                $resultScores = DB::connection(
-                                    'staging'
-                                )->table('tbl_result_exercise_scores')
-                                    ->where('result_id', '=', $result->id)->cursor();
+                                $resultScores = DB::connection('staging')
+                                    ->table('tbl_result_exercise_scores')
+                                    ->where('result_id', '=', $result->id)
+                                    ->cursor();
 
                                 if ($resultScores) {
                                     foreach ($resultScores as $score) {
                                         try {
-                                            ResultExerciseScore::query()->insert([
-                                                'id' => $score->id,
-                                                'result_id' => $score->result_id,
-                                                'serial_number' => $score->sl_no,
-                                                'full_marks' => $score->full_marks,
-                                                'obtain_marks' => $score->obtain_marks,
-                                                'created_at' => $score->created_at,
-                                                'updated_at' => $score->updated_at
-                                            ]);
+                                            ResultExerciseScore::query()->insert(
+                                                [
+                                                    'id' => $score->id,
+                                                    'result_id' =>
+                                                        $score->result_id,
+                                                    'serial_number' =>
+                                                        $score->sl_no,
+                                                    'full_marks' =>
+                                                        $score->full_marks,
+                                                    'obtain_marks' =>
+                                                        $score->obtain_marks,
+                                                    'created_at' =>
+                                                        $score->created_at,
+                                                    'updated_at' =>
+                                                        $score->updated_at
+                                                ]
+                                            );
                                         } catch (QueryException $e) {
                                             $this->error($e->getMessage());
-                                            Log::channel('live-data-migration')->info($e->getMessage());
+                                            Log::channel(
+                                                'live-data-migration'
+                                            )->info($e->getMessage());
                                             $this->newLine(1);
                                         }
                                     }
@@ -2385,7 +2477,8 @@ class LiveDataMigrate extends Command
             'certified_by' => $enrollment->certified_by,
             'certified_datetime' => $enrollment->certified_datetime,
             'certificate_file' => $enrollment->certificatFile,
-            'is_passing_condition_added' => $enrollment->passCondAddedInCat === 'Y',
+            'is_passing_condition_added' =>
+                $enrollment->passCondAddedInCat === 'Y',
             'request_for_certificate' => $this->checkEnrollmentRequestForCertificateStatus(
                 $enrollment->reqForCertificate
             ),
@@ -2466,17 +2559,16 @@ class LiveDataMigrate extends Command
      * @param Model|Builder $newPackageEnrollment
      * @return void
      */
-    private function createResult(mixed $result, Model|Builder $newPackageEnrollment): void
-    {
+    private function createResult(
+        mixed $result,
+        Model|Builder $newPackageEnrollment
+    ): void {
         Result::query()->insert([
             'id' => $result->id,
             'assignment_id' => $result->assign_id,
-            'student_id' => $newPackageEnrollment->student
-                ->id,
+            'student_id' => $newPackageEnrollment->student->id,
             'evaluator_id' => $result->evaluator_id,
-            'status' => $this->checkResultStatus(
-                $result->status
-            ),
+            'status' => $this->checkResultStatus($result->status),
             'plagiarism_result' => $result->pagreq_in_per,
             'plagiarism_result_file' => $result->prag_ref_file,
             'submitted_date' => $result->submitted_date,
@@ -2565,15 +2657,19 @@ class LiveDataMigrate extends Command
                             ),
                             'bootcamp_id' => $enrollment->bootcamp_id,
                             'bootcamp_name' => $enrollment->bootcamp_name,
-                            'course_activated' => $enrollment->isCourse_activated === 'Y',
-                            'enrollment_code_created_at' => $enrollment->enrollcode_created_at,
-                            'course_expiry_date' => $enrollment->course_expiry_date,
+                            'course_activated' =>
+                                $enrollment->isCourse_activated === 'Y',
+                            'enrollment_code_created_at' =>
+                                $enrollment->enrollcode_created_at,
+                            'course_expiry_date' =>
+                                $enrollment->course_expiry_date,
                             'student_id' => $enrollment->student_id,
                             'package_id' => $enrollment->pkg_id,
                             'is_certified' => $this->checkEnrollmentCertifiedStatus(
                                 $enrollment->certified
                             ),
-                            'course_plan_type_id' => $enrollment->course_plan_type_id,
+                            'course_plan_type_id' =>
+                                $enrollment->course_plan_type_id,
                             'reference_package' => $enrollment->packageRef,
                             'passing_criteria' => $enrollment->passCriteria,
                             'mcq_completed' => $this->checkMcqCompletedStatus(
@@ -2581,15 +2677,19 @@ class LiveDataMigrate extends Command
                             ),
                             'mcq_score' => $enrollment->mcq_score,
                             'certified_by' => $enrollment->certified_by,
-                            'certified_datetime' => $enrollment->certified_datetime,
+                            'certified_datetime' =>
+                                $enrollment->certified_datetime,
                             'certificate_file' => $enrollment->certificatFile,
-                            'is_passing_condition_added' => $enrollment->passCondAddedInCat === 'Y',
+                            'is_passing_condition_added' =>
+                                $enrollment->passCondAddedInCat === 'Y',
                             'request_for_certificate' => $this->checkEnrollmentRequestForCertificateStatus(
                                 $enrollment->reqForCertificate
                             ),
                             'current_percent' => $enrollment->current_percent,
-                            'subjective_passing_percent' => $enrollment->subPassPercent,
-                            'written_passing_percent' => $enrollment->wriPassPercent,
+                            'subjective_passing_percent' =>
+                                $enrollment->subPassPercent,
+                            'written_passing_percent' =>
+                                $enrollment->wriPassPercent,
                             'completed' => $enrollment->complete,
                             'completed_at' => $enrollment->complete_on,
                             'created_by' => 1,
@@ -2602,7 +2702,8 @@ class LiveDataMigrate extends Command
                             'enrollment_code' => app(
                                 EnrollmentController::class
                             )->generateEnrollmentCodeForPackage(
-                                $newPackageEnrollment->id
+                                $newPackageEnrollment->id,
+                                $enrollment->pkg_id
                             )
                         ]);
 
@@ -2612,7 +2713,10 @@ class LiveDataMigrate extends Command
 
                         if ($libraryAssignments) {
                             foreach ($libraryAssignments as $data) {
-                                $this->createStudentAssignment($newPackageEnrollment, $data);
+                                $this->createStudentAssignment(
+                                    $newPackageEnrollment,
+                                    $data
+                                );
 
                                 $results = DB::connection('staging')
                                     ->table('tbl_results')
@@ -2636,7 +2740,10 @@ class LiveDataMigrate extends Command
 
                                 if ($results) {
                                     foreach ($results as $result) {
-                                        $this->createResult($result, $newPackageEnrollment);
+                                        $this->createResult(
+                                            $result,
+                                            $newPackageEnrollment
+                                        );
 
                                         $resultScores = DB::connection(
                                             'staging'
@@ -2652,12 +2759,18 @@ class LiveDataMigrate extends Command
                                                 ResultExerciseScore::query()->create(
                                                     [
                                                         'id' => $score->id,
-                                                        'result_id' => $score->result_id,
-                                                        'serial_number' => $score->sl_no,
-                                                        'full_marks' => $score->full_marks,
-                                                        'obtain_marks' => $score->obtain_marks,
-                                                        'created_at' => $score->created_at,
-                                                        'updated_at' => $score->updated_at
+                                                        'result_id' =>
+                                                            $score->result_id,
+                                                        'serial_number' =>
+                                                            $score->sl_no,
+                                                        'full_marks' =>
+                                                            $score->full_marks,
+                                                        'obtain_marks' =>
+                                                            $score->obtain_marks,
+                                                        'created_at' =>
+                                                            $score->created_at,
+                                                        'updated_at' =>
+                                                            $score->updated_at
                                                     ]
                                                 );
                                             }
@@ -2682,16 +2795,17 @@ class LiveDataMigrate extends Command
      * @param mixed $data
      * @return void
      */
-    private function createStudentAssignment(Model|Builder $newPackageEnrollment, mixed $data): void
-    {
+    private function createStudentAssignment(
+        Model|Builder $newPackageEnrollment,
+        mixed $data
+    ): void {
         $dbAssignment = DB::connection('staging')
             ->table('tbl_course_assignment_mapping')
-            ->where('id', '=', $data->id)->first();
+            ->where('id', '=', $data->id)
+            ->first();
 
         if ($dbAssignment) {
-            $topicFormNewDataBase = Assignment::query()->find(
-                $data->id
-            );
+            $topicFormNewDataBase = Assignment::query()->find($data->id);
 
             if (!$topicFormNewDataBase) {
                 $this->createAssignment($dbAssignment);
@@ -2720,7 +2834,8 @@ class LiveDataMigrate extends Command
     {
         $dbClassOccurrenceDate = DB::connection('staging')
             ->table('tbl_class_date_relation')
-            ->where('id', '=', $form->class_date_relation_id)->first();
+            ->where('id', '=', $form->class_date_relation_id)
+            ->first();
 
         if ($dbClassOccurrenceDate) {
             $classOccurrenceDateFormNewDataBase = ClassOccurranceDate::query()->find(
@@ -2756,7 +2871,7 @@ class LiveDataMigrate extends Command
             'comment' => $form->comment,
             'status' => $form->status,
             'created_at' => $form->created_at,
-            'updated_at' => $form->created_at,
+            'updated_at' => $form->created_at
         ]);
     }
 
@@ -2768,12 +2883,11 @@ class LiveDataMigrate extends Command
     {
         $dbClass = DB::connection('staging')
             ->table('tbl_classes')
-            ->where('id', '=', $mapping->class_id)->first();
+            ->where('id', '=', $mapping->class_id)
+            ->first();
 
         if ($dbClass) {
-            $classFromNewDataBase = Classes::query()->find(
-                $mapping->class_id
-            );
+            $classFromNewDataBase = Classes::query()->find($mapping->class_id);
 
             if (!$classFromNewDataBase) {
                 $this->findClassOrCreate($dbClass);
