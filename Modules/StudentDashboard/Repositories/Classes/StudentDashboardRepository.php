@@ -190,6 +190,7 @@ class StudentDashboardRepository extends BaseRepository implements
         array $relations = []
     ): mixed {
         return Result::query()
+            ->select(['id', 'student_id'])
             ->whereRelation(
                 'student_assignment',
                 fn(Builder $builder) => $builder->whereRelation(
@@ -201,8 +202,27 @@ class StudentDashboardRepository extends BaseRepository implements
                 )
             )
             ->where('evaluation_date', '!=', null)
-            ->withCount(['resultExerciseScores as exercise_score_count'])
-            ->with(['student'])
+            ->with([
+                'student' => fn($builder) => $builder
+                    ->select(['id', 'full_name'])
+                    ->withCount([
+                        'resultExercisesScores as exercise_score_count' => fn(
+                            Builder $builder
+                        ) => $builder->whereRelation(
+                            'result',
+                            fn($builder) => $builder->whereRelation(
+                                'student_assignment',
+                                fn(Builder $builder) => $builder->whereRelation(
+                                    'enrollment',
+                                    fn(Builder $builder) => $builder
+                                        ->where('course_id', $course_id)
+                                        ->where('batch_id', $batch_id)
+                                        ->whereNull('bootcamp_id')
+                                )
+                            )
+                        )
+                    ])
+            ])
             ->get();
     }
 
