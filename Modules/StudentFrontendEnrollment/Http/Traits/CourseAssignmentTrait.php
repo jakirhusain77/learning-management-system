@@ -429,16 +429,16 @@ trait CourseAssignmentTrait
 
         // get only the unique exercise_score_count from results
         $exercise_score_count = $results
-            ->sortByDesc('exercise_score_count')
-            ->unique('exercise_score_count')
-            ->pluck('exercise_score_count')
+            ->sortByDesc('student.exercise_score_count')
+            ->unique('student.exercise_score_count')
+            ->pluck('student.exercise_score_count')
             ->toArray();
 
         $response = collect([]);
         foreach ($exercise_score_count as $key => $value) {
             $students = collect([]);
             $results
-                ->where('exercise_score_count', $value)
+                ->where('student.exercise_score_count', $value)
                 ->map(function ($item) use ($students) {
                     $students->push(['name' => $item->student->full_name]);
                 });

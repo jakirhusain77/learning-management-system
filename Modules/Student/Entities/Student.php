@@ -30,6 +30,7 @@ use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\ProjectManagement\Entities\ProjectTaskStudentFiles;
 use Modules\Result\Entities\Result;
+use Modules\Result\Entities\ResultExerciseScore;
 use Modules\Student\Database\factories\StudentFactory;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Spatie\Tags\HasTags;
@@ -128,6 +129,19 @@ class Student extends Authenticatable
         return $this->hasMany(Result::class);
     }
 
+    // write a hasManyThrough relationship from students to resultExercisesScores through results
+    public function resultExercisesScores(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            ResultExerciseScore::class,
+            Result::class,
+            'student_id', // Foreign key on the result table...
+            'result_id', // Foreign key on the result_exercises_scores table...
+            'id', // Local key on the students table...
+            'id' // Local key on the result table...
+        );
+    }
+
     /**
      * @return HasMany
      */
@@ -165,7 +179,10 @@ class Student extends Authenticatable
      */
     public function performanceCoachCalls(): HasMany
     {
-        return $this->hasMany(PerformanceCoachCallSchedule::class, 'student_id');
+        return $this->hasMany(
+            PerformanceCoachCallSchedule::class,
+            'student_id'
+        );
     }
 
     /**
@@ -227,7 +244,8 @@ class Student extends Authenticatable
             'student_id',
             'enrollment_id',
             'id',
-            'id');
+            'id'
+        );
     }
 
     /**
@@ -243,7 +261,10 @@ class Student extends Authenticatable
      */
     public function studentAssignmentVideoMapping(): HasMany
     {
-        return $this->hasMany(StudentAssignmentVideoMapping::class, 'student_id');
+        return $this->hasMany(
+            StudentAssignmentVideoMapping::class,
+            'student_id'
+        );
     }
 
     /**
@@ -253,5 +274,4 @@ class Student extends Authenticatable
     {
         return $this->hasMany(StudentResultVideoMapping::class, 'student_id');
     }
-
 }
