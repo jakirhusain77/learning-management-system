@@ -55,28 +55,29 @@ class StudentDashboardRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = []
     ): mixed {
-        return $this->studentAssignmentModel::query()
-                ->whereHas('enrollment',
-                    fn(Builder $builder) => $builder->where(
-                        'student_id',
-                        $student_id
-                    )
+        return $this->studentAssignmentModel
+            ::query()
+            ->whereHas(
+                'enrollment',
+                fn(Builder $builder) => $builder->where(
+                    'student_id',
+                    $student_id
                 )
-                ->where('submission_last_date','>',date('Y-m-d'))
-                
-                ->where(function($query){
-                    $query->where(function($query){
-                        $query->where('status',StudentAssignment::STATUS_ACTIVE);
-                    });                
-                    $query->orWhere(function($query){
-                        $query->where('status',StudentAssignment::STATUS_PENDING);
-                    });
-                })
-                ->limit(5)
-                ->get();
+            )
+            ->where('submission_last_date', '>', date('Y-m-d'))
+            ->where(function ($query) {
+                $query->where(function ($query) {
+                    $query->where('status', StudentAssignment::STATUS_ACTIVE);
+                });
+                $query->orWhere(function ($query) {
+                    $query->where('status', StudentAssignment::STATUS_PENDING);
+                });
+            })
+            ->limit(5)
+            ->get();
     }
 
-     /**
+    /**
      * @param $student_id
      * @param array $columns
      * @param array $relations
@@ -86,25 +87,26 @@ class StudentDashboardRepository extends BaseRepository implements
         $student_id,
         array $columns = ['*'],
         array $relations = []
-    ): mixed{
-        return $this->ClassOccurranceDateModel::query()
+    ): mixed {
+        return $this->ClassOccurranceDateModel
+            ::query()
             ->whereRelation(
-                    'classes',
-                        fn(Builder $builder) => $builder ->whereRelation(
-                            'classParticipants',
-                                fn(Builder $builder) => $builder->where(
-                                    'student_id',
-                                    $student_id
-                            )   
-                        )
+                'classes',
+                fn(Builder $builder) => $builder->whereRelation(
+                    'classParticipants',
+                    fn(Builder $builder) => $builder->where(
+                        'student_id',
+                        $student_id
+                    )
                 )
-            ->where('class_start','>=',date('Y-m-d H:i:s'))
+            )
+            ->where('class_start', '>=', date('Y-m-d H:i:s'))
             ->limit(3)
             ->orderBy('id')
             ->get();
     }
 
-     /**
+    /**
      * @param $student_id
      * @param array $columns
      * @param array $relations
@@ -114,12 +116,13 @@ class StudentDashboardRepository extends BaseRepository implements
         $student_id,
         array $columns = ['*'],
         array $relations = []
-    ): mixed{
-        return $this->enrollmentModel::query()
-                ->where('student_id',$student_id)
-                ->where('status',Enrollment::ACTIVE)
-                ->where('package_id',null)
-                ->get();
+    ): mixed {
+        return $this->enrollmentModel
+            ::query()
+            ->where('student_id', $student_id)
+            ->where('status', Enrollment::ACTIVE)
+            ->where('package_id', null)
+            ->get();
     }
 
     /**
@@ -132,14 +135,15 @@ class StudentDashboardRepository extends BaseRepository implements
         $student_id,
         array $columns = ['*'],
         array $relations = []
-    ): mixed{
-        return $this->enrollmentModel::query()
-                ->where('student_id',$student_id)
-                ->where('status',Enrollment::ACTIVE)
-                ->get();
+    ): mixed {
+        return $this->enrollmentModel
+            ::query()
+            ->where('student_id', $student_id)
+            ->where('status', Enrollment::ACTIVE)
+            ->get();
     }
 
-     /**
+    /**
      * @param $student_id
      * @param array $columns
      * @param array $relations
@@ -152,36 +156,28 @@ class StudentDashboardRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = []
     ): mixed {
-
         return Result::query()
-                ->whereRelation(
-                    'student_assignment',
-                    fn(Builder $builder) => $builder->whereRelation(
-                        'enrollment',
-                        fn(Builder $builder) => $builder
+            ->whereRelation(
+                'student_assignment',
+                fn(Builder $builder) => $builder->whereRelation(
+                    'enrollment',
+                    fn(Builder $builder) => $builder
                         // ->where(
                         //     'id',
                         //     $enrollment_id
                         // )
-                        ->where(
-                            'course_id',
-                            $course_id
-                        )
-                        ->where(
-                            'batch_id',
-                            $batch_id
-                        )
-                        ->where(
-                            'bootcamp_id',
-                            null
-                        )
-                    )
+                        ->where('course_id', $course_id)
+                        ->where('batch_id', $batch_id)
+                        ->where('bootcamp_id', null)
                 )
-                ->get();
+            )
+            ->get();
     }
 
-     /**
-     * @param $student_id
+    /**
+     * @param $enrollment_id
+     * @param $course_id
+     * @param $batch_id
      * @param array $columns
      * @param array $relations
      * @return mixed
@@ -193,29 +189,21 @@ class StudentDashboardRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = []
     ): mixed {
-
         return Result::query()
-                ->whereRelation(
-                    'student_assignment',
-                    fn(Builder $builder) => $builder->whereRelation(
-                        'enrollment',
-                        fn(Builder $builder) => $builder
-                        ->where(
-                            'course_id',
-                            $course_id
-                        )
-                        ->where(
-                            'batch_id',
-                            $batch_id
-                        )
-                        ->where(
-                            'bootcamp_id',
-                            null
-                        )
-                    )
+            ->whereRelation(
+                'student_assignment',
+                fn(Builder $builder) => $builder->whereRelation(
+                    'enrollment',
+                    fn(Builder $builder) => $builder
+                        ->where('course_id', $course_id)
+                        ->where('batch_id', $batch_id)
+                        ->where('bootcamp_id', null)
                 )
-                ->where('evaluation_date', '!=', null)
-                ->get();
+            )
+            ->where('evaluation_date', '!=', null)
+            ->withCount(['resultExerciseScores as exercise_score_count'])
+            ->with(['student'])
+            ->get();
     }
 
     /**
@@ -230,22 +218,33 @@ class StudentDashboardRepository extends BaseRepository implements
         array $relations = []
     ): mixed {
         $enroll = Enrollment::find($enrollment_id);
-        $results = Enrollment
-                    ::query()
-                        ->join('students','students.id','enrollments.student_id')
-                        ->join('courses','courses.id','enrollments.course_id')
-                        ->join('course_batches','course_batches.id','enrollments.batch_id')
-                        ->join('student_assignments','enrollments.id','student_assignments.enrollment_id')
-                        ->join('results','results.assignment_id','student_assignments.id')
-                        ->join('result_exercise_scores','result_exercise_scores.result_id','results.id')
-                        ->select(DB::raw('sum(result_exercise_scores.obtain_marks) as sum'))
-                        ->groupBy('enrollments.id')
-                        ->orderBy('sum', 'DESC')
-                        ->where('enrollments.bootcamp_id', null)
-                        ->where('enrollments.course_id',$enroll->course_id)
-                        ->where('enrollments.batch_id',$enroll->batch_id)
-                        ->where('enrollments.student_id',auth('student')->user()->id)
-                        ->first();
+        $results = Enrollment::query()
+            ->join('students', 'students.id', 'enrollments.student_id')
+            ->join('courses', 'courses.id', 'enrollments.course_id')
+            ->join(
+                'course_batches',
+                'course_batches.id',
+                'enrollments.batch_id'
+            )
+            ->join(
+                'student_assignments',
+                'enrollments.id',
+                'student_assignments.enrollment_id'
+            )
+            ->join('results', 'results.assignment_id', 'student_assignments.id')
+            ->join(
+                'result_exercise_scores',
+                'result_exercise_scores.result_id',
+                'results.id'
+            )
+            ->select(DB::raw('sum(result_exercise_scores.obtain_marks) as sum'))
+            ->groupBy('enrollments.id')
+            ->orderBy('sum', 'DESC')
+            ->where('enrollments.bootcamp_id', null)
+            ->where('enrollments.course_id', $enroll->course_id)
+            ->where('enrollments.batch_id', $enroll->batch_id)
+            ->where('enrollments.student_id', auth('student')->user()->id)
+            ->first();
         return $results;
     }
 
@@ -259,12 +258,10 @@ class StudentDashboardRepository extends BaseRepository implements
         $student_id,
         array $columns = ['*'],
         array $relations = []
-    ): mixed{
-        return $this->enrollmentModel::query()
-            ->where(
-                'student_id',
-                $student_id
-            )
+    ): mixed {
+        return $this->enrollmentModel
+            ::query()
+            ->where('student_id', $student_id)
             ->get();
     }
 
@@ -278,11 +275,12 @@ class StudentDashboardRepository extends BaseRepository implements
         $student_id,
         array $columns = ['*'],
         array $relations = []
-    ): mixed{
-        return $this->enrollmentModel::query()
-                ->where('student_id',$student_id)
-                ->where('status',Enrollment::ACTIVE)
-                ->where('package_id','!=',null)
-                ->get();
+    ): mixed {
+        return $this->enrollmentModel
+            ::query()
+            ->where('student_id', $student_id)
+            ->where('status', Enrollment::ACTIVE)
+            ->where('package_id', '!=', null)
+            ->get();
     }
 }

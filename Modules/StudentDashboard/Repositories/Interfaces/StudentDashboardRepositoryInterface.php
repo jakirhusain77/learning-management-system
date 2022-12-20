@@ -31,7 +31,7 @@ interface StudentDashboardRepositoryInterface
         array $relations = []
     ): mixed;
 
-     /**
+    /**
      * @param $student_id
      * @param array $columns
      * @param array $relations
@@ -43,7 +43,7 @@ interface StudentDashboardRepositoryInterface
         array $relations = []
     ): mixed;
 
-     /**
+    /**
      * @param $student_id
      * @param array $columns
      * @param array $relations
@@ -71,6 +71,8 @@ interface StudentDashboardRepositoryInterface
 
     /**
      * @param $enrollment_id
+     * @param $course_id
+     * @param $batch_id
      * @param array $columns
      * @param array $relations
      * @return mixed
@@ -118,5 +120,4 @@ interface StudentDashboardRepositoryInterface
         array $columns = ['*'],
         array $relations = []
     ): mixed;
-
 }
