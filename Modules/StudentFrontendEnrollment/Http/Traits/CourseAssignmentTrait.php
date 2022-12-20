@@ -413,11 +413,6 @@ trait CourseAssignmentTrait
             $enrollment->course_id,
             $enrollment->batch_id
         );
-        // $r = [];
-        // foreach($results as $val){
-        //     array_push($r, $val->student_id);
-        // }
-        // return $r;
         if (count($results) > 0) {
             $list = [];
             $completed_list = [];
@@ -432,86 +427,6 @@ trait CourseAssignmentTrait
                 )->count();
                 if ($result != 0) {
                     array_push($count, $result);
-                    // $sum = ResultExerciseScore::where('result_id', $results[$i]->id)->sum('obtain_marks');
-                    // $course = Course::query()
-                    //         ->whereRelation(
-                    //             'enrollments',
-                    //             fn(Builder $builder) => $builder->whereRelation(
-                    //                 'studentAssignments',
-                    //                 fn(Builder $builder) => $builder->whereRelation(
-                    //                     'results',
-                    //                     fn(Builder $builder) => $builder->where(
-                    //                         'assignment_id',
-                    //                         $results[$i]->assignment_id
-                    //                     )
-                    //                 )
-                    //             )
-                    //         )
-                    //         ->first();
-                    // $batch = CourseBatch::query()
-                    //     ->whereRelation(
-                    //         'enrollments',
-                    //         fn(Builder $builder) => $builder->whereRelation(
-                    //             'studentAssignments',
-                    //             fn(Builder $builder) => $builder->whereRelation(
-                    //                 'results',
-                    //                 fn(Builder $builder) => $builder->where(
-                    //                     'assignment_id',
-                    //                     $results[$i]->assignment_id
-                    //                 )
-                    //             )
-                    //         )
-                    //     )
-                    //     ->first();
-                    // $student = Student::query()
-                    //     ->whereRelation(
-                    //         'enrollments',
-                    //         fn(Builder $builder) => $builder->whereRelation(
-                    //             'studentAssignments',
-                    //             fn(Builder $builder) => $builder->whereRelation(
-                    //                 'results',
-                    //                 fn(Builder $builder) => $builder->where(
-                    //                     'assignment_id',
-                    //                     $results[$i]->assignment_id
-                    //                 )
-                    //             )
-                    //         )
-                    //     )
-                    //     ->first();
-
-                    // $details = [
-                    //     'cnt' => $result,
-                    //     'sum' => $sum,
-                    //     // 'course_name' => $course->course_name,
-                    //     // 'batch_name' => $batch->batch_date,
-                    //     'fullname' => $student->full_name,
-                    //     'status' => 'A' // static, have to change after discussion
-                    // ];
-
-                    // $list_data = [
-                    //     'cnt' => $result,
-                    //     'details' => [$details]
-                    // ];
-
-                    // if(count($list)>0){
-                    //     foreach($list as $index => $data){
-                    //         if(array_key_exists('cnt', $data) && $data['cnt'] === $list_data['cnt']){
-                    //             $list[$index] = [
-                    //                 'cnt'  => $data['cnt'],
-                    //                 'details' => [
-                    //                     $data['details'][0],
-                    //                     $list_data['details'][0]
-                    //                 ]
-                    //             ];
-                    //             // dump('Found');
-                    //             break;
-                    //         } else{
-                    //             array_push($list, $list_data);
-                    //         }
-                    //     }
-                    // } else{
-                    //     array_push($list, $list_data);
-                    // }
                 }
             }
             $unique = array_unique($count);
@@ -558,14 +473,6 @@ trait CourseAssignmentTrait
                     'rank' => ++$c,
                     'submission' => $unique[$x],
                     'students' => $final_student_list
-                    // "students" => [
-                    //     [
-                    //         "name" => "sn das"
-                    //     ],
-                    //     [
-                    //         "name" => "test user"
-                    //     ]
-                    // ]
                 ]);
             }
             return [
@@ -576,41 +483,6 @@ trait CourseAssignmentTrait
                     'batch' => $enrollment->batch?->batch_date,
                     'package' => $enrollment->package?->name,
                     'bootcamp' => $enrollment->bootcamp_name
-                ]
-            ];
-
-            $data = collect($list)
-                ->sortByDesc('details.sum')
-                ->unique('cnt')
-                ->values()
-                ->all();
-            // return $data;
-            // $data = Arr::only($data, [
-            //     'sum',
-            //     'cnt'
-            // ]);
-
-            // $res = [
-            //     'status' => 'success',
-            //     'data' => $data,
-            //     'error' => null
-            // ];
-            $res = [
-                'status' => 'success',
-                'data' => [
-                    [
-                        'rank' => 1,
-                        'submission' => 11,
-                        'students' => [
-                            [
-                                'name' => 'sn das'
-                            ]
-                        ]
-                    ]
-                ],
-                'meta' => [
-                    'course' => 'M&A Course',
-                    'batch' => 'DEC-01-2022'
                 ]
             ];
         }
