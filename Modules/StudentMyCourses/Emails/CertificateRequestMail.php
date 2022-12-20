@@ -5,22 +5,18 @@ namespace Modules\StudentMyCourses\Emails;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Contracts\Queue\ShouldQueue;
 
 class CertificateRequestMail extends Mailable
 {
     use Queueable, SerializesModels;
-
-    private $data;
 
     /**
      * Create a new message instance.
      *
      * @return void
      */
-    public function __construct($data)
+    public function __construct(private $data)
     {
-        $this->data = $data;
     }
 
     /**

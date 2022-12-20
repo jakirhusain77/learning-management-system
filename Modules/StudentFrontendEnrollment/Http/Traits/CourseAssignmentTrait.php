@@ -2,18 +2,15 @@
 
 namespace Modules\StudentFrontendEnrollment\Http\Traits;
 
-use Arr;
-use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Modules\Enrollment\Entities\Enrollment;
-use Throwable;
 use DB;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\Course\Entities\Course;
 use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
 use Modules\CourseBatch\Entities\CourseBatch;
-use Modules\CourseFaq\Entities\CourseFaq;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATFormReasonMaping;
@@ -21,7 +18,6 @@ use Modules\Result\Entities\ResultExerciseScore;
 use Modules\Student\Entities\Student;
 use Modules\StudentDashboard\Repositories\Interfaces\StudentDashboardRepositoryInterface;
 use Modules\StudentFrontendEnrollment\Http\Resources\CourseResource;
-use Modules\StudentFrontendEnrollment\Http\Resources\GetCalendyResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\NewStudentResultResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\ProjectEnrolmentResource;
 use Modules\StudentFrontendEnrollment\Http\Resources\ResultResource;
@@ -406,7 +402,11 @@ trait CourseAssignmentTrait
         ];
     }
 
-    public function toppers_list(Enrollment $enrollment)
+    /**
+     * @param Enrollment $enrollment
+     * @return JsonResponse
+     */
+    public function toppers_list(Enrollment $enrollment): JsonResponse
     {
         $results = $this->studentDashboardRepo->getTopperListData(
             $enrollment->id,
