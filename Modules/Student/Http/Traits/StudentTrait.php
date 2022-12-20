@@ -109,14 +109,9 @@ trait StudentTrait
     /**
      * @return string
      */
-    public function generateRegistrationCode(): string
+    public function generateRegistrationCode($student_id): string
     {
-        $lastStudent = $this->studentRepo->last(['id']);
-
-        if ($lastStudent !== null) {
-            return 'ST-WQ' . $lastStudent->id;
-        }
-        return 'ST-WQ-1000';
+        return 'STU' . now()->format('Ymd') . '/' . $student_id;
     }
 
     /**

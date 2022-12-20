@@ -271,7 +271,7 @@ class EnrollmentController extends Controller
             // if course id passed as array
             $student = $this->studentRepository->create([
                 'full_name' => $request['name'],
-                'reg_code' => $this->studentController->generateRegistrationCode(),
+                'reg_code' => " ",
                 'email' => $request['email'],
                 'phone' => $request['phone'],
                 'password' => $this->studentController->generatePassword([
@@ -280,6 +280,9 @@ class EnrollmentController extends Controller
                 ]),
                 'status' => Student::ACTIVE,
                 'created_by' => $request['created_by']
+            ]);
+            $student->update([
+                'reg_code' => $this->studentController->generateRegistrationCode($student->id)
             ]);
             if ($student) {
                 foreach ($request->course_id as $value) {
@@ -309,7 +312,7 @@ class EnrollmentController extends Controller
             $enrollment = DB::transaction(function () use ($student, $request) {
                 $student = $this->studentRepository->create([
                     'full_name' => $request['name'],
-                    'reg_code' => $this->studentController->generateRegistrationCode(),
+                    'reg_code' => " ",
                     'email' => $request['email'],
                     'phone' => $request['phone'],
                     'password' => $this->studentController->generatePassword([
@@ -318,6 +321,9 @@ class EnrollmentController extends Controller
                     ]),
                     'status' => Student::ACTIVE,
                     'created_by' => $request['created_by']
+                ]);
+                $student->update([
+                    'reg_code' => $this->studentController->generateRegistrationCode($student->id)
                 ]);
 
                 if (
@@ -640,7 +646,7 @@ class EnrollmentController extends Controller
             // if course id passed as array
             $student = $this->studentRepository->create([
                 'full_name' => $request['name'],
-                'reg_code' => $this->studentController->generateRegistrationCode(),
+                'reg_code' => " ",
                 'email' => $request['email'],
                 'phone' => $request['phone'],
                 'password' => $this->studentController->generatePassword([
@@ -649,6 +655,9 @@ class EnrollmentController extends Controller
                 ]),
                 'status' => Student::ACTIVE,
                 'created_by' => $request['created_by']
+            ]);
+            $student->update([
+                'reg_code' => $this->studentController->generateRegistrationCode($student->id)
             ]);
             if ($student) {
                 if (
@@ -729,7 +738,7 @@ class EnrollmentController extends Controller
             $enrollment = DB::transaction(function () use ($student, $request) {
                 $student = $this->studentRepository->create([
                     'full_name' => $request['name'],
-                    'reg_code' => $this->studentController->generateRegistrationCode(),
+                    'reg_code' => " ",
                     'email' => $request['email'],
                     'phone' => $request['phone'],
                     'password' => $this->studentController->generatePassword([
@@ -738,6 +747,9 @@ class EnrollmentController extends Controller
                     ]),
                     'status' => Student::ACTIVE,
                     'created_by' => $request['created_by']
+                ]);
+                $student->update([
+                    'reg_code' => $this->studentController->generateRegistrationCode($student->id)
                 ]);
 
                 if (
