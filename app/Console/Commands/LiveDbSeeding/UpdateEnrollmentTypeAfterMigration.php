@@ -104,13 +104,19 @@ class UpdateEnrollmentTypeAfterMigration extends Command
 
         // create a new collection of the first letters of each word in the package name
         $packageCodes = $packages->map(function ($package) {
-            return ['id' => $package->id, 'name' => collect(explode(' ', ucwords($package->name)))->map(function ($word) {
-                    return substr($word, 0, 1);
-                })->implode('') . 'P'];
+            return [
+                'id' => $package->id,
+                'name' =>
+                    collect(explode(' ', ucwords($package->name)))
+                        ->map(function ($word) {
+                            return substr($word, 0, 1);
+                        })
+                        ->implode('') . 'P'
+            ];
         });
 
         $enrollments = Enrollment::query()
-            ->select(['id', 'enrollment_code'])
+            ->select(['id', 'enrollment_code', 'package_id'])
             ->where(function ($query) {
                 $query
                     ->whereNotNull('package_id')
