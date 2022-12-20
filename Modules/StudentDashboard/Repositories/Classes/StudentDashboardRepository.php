@@ -208,19 +208,23 @@ class StudentDashboardRepository extends BaseRepository implements
                     ->withCount([
                         'resultExercisesScores as exercise_score_count' => fn(
                             Builder $builder
-                        ) => $builder->whereRelation(
-                            'result',
-                            fn($builder) => $builder->whereRelation(
-                                'student_assignment',
-                                fn(Builder $builder) => $builder->whereRelation(
-                                    'enrollment',
-                                    fn(Builder $builder) => $builder
-                                        ->where('course_id', $course_id)
-                                        ->where('batch_id', $batch_id)
-                                        ->whereNull('bootcamp_id')
+                        ) => $builder
+                            ->whereNotNull('obtain_marks')
+                            ->whereRelation(
+                                'result',
+                                fn($builder) => $builder->whereRelation(
+                                    'student_assignment',
+                                    fn(
+                                        Builder $builder
+                                    ) => $builder->whereRelation(
+                                        'enrollment',
+                                        fn(Builder $builder) => $builder
+                                            ->where('course_id', $course_id)
+                                            ->where('batch_id', $batch_id)
+                                            ->whereNull('bootcamp_id')
+                                    )
                                 )
                             )
-                        )
                     ])
             ])
             ->get();
