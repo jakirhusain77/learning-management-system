@@ -126,7 +126,7 @@ class StudentController extends Controller
         $student = DB::transaction(function () use ($request) {
             $student = $this->studentRepo->create([
                 'full_name' => $request->full_name,
-                'reg_code' => $this->generateRegistrationCode(),
+                'reg_code' => " ",
                 'email' => $request->email,
                 'phone' => $request->phone,
                 'password' => $request->has('password')
@@ -139,6 +139,9 @@ class StudentController extends Controller
                 'forum_access_token' => $request->forum_access_token ?? null,
                 'forum_token_time' => $request->forum_token_time ?? null,
                 'created_by' => $request->created_by
+            ]);
+            $student->update([
+                'reg_code' => $this->generateRegistrationCode($student->id)
             ]);
 
             $this->attachTags($request, $student);
