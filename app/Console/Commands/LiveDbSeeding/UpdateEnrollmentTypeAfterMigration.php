@@ -4,6 +4,7 @@ namespace App\Console\Commands\LiveDbSeeding;
 
 use Illuminate\Console\Command;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\Package\Entities\Package;
 
 class UpdateEnrollmentTypeAfterMigration extends Command
 {
@@ -41,6 +42,7 @@ class UpdateEnrollmentTypeAfterMigration extends Command
         $this->updateTheCourseEnrollmentType();
         $this->updateTheBootcampEnrollmentType();
         $this->updateThePackageEnrollmentType();
+        $this->updateThePackageEnrollmentCode();
         return 0;
     }
 
@@ -94,6 +96,39 @@ class UpdateEnrollmentTypeAfterMigration extends Command
                     ->whereNull('bootcamp_name');
             })
             ->update(['type' => Enrollment::PACKAGE_ENROLLMENT]);
+    }
+
+    private function updateThePackageEnrollmentCode(): void
+    {
+        $packages = Package::all();
+
+        // create a new collection of the first letters of each word in the package name
+        $packageCodes = $packages->map(function ($package) {
+            return ['id' => $package->id, 'name' => collect(explode(' ', ucwords($package->name)))->map(function ($word) {
+                    return substr($word, 0, 1);
+                })->implode('') . 'P'];
+        });
+
+        $enrollments = Enrollment::query()
+            ->select(['id', 'enrollment_code'])
+            ->where(function ($query) {
+                $query
+                    ->whereNotNull('package_id')
+                    ->whereNull('batch_id')
+                    ->whereNull('bootcamp_id')
+                    ->whereNull('bootcamp_name');
+            })
+            ->lazy(500);
+
+        foreach ($enrollments as $enrollment) {
+            $packageCode = $packageCodes->firstWhere(
+                'id',
+                $enrollment->package_id
+            );
+            $enrollment->enrollment_code =
+                'LS/' . $packageCode['name'] . '/' . $enrollment->id;
+            $enrollment->save();
+        }
     }
 
     private function updateThePackageBatchEnrollmentType(): void
