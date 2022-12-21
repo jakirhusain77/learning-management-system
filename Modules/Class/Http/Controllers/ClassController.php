@@ -324,19 +324,19 @@ class ClassController extends Controller
                 }
             }
             if ($request->data) {
-                $courses = collect($course)->unique()->values()->toArray();
+                $courses = collect($courses)->unique()->values()->toArray();
                 foreach ($courses as $key => $val) {
                     $course = new ClassCourseMapping();
                     $course->class_id = $class->id;
                     $course->course_id = $val;
                     $course->save();
 
-                    foreach ($batches[$key] as $batch_val) {
-                        $batch = new ClassCourseBatch();
-                        $batch->class_course_mapping_id = $course->id;
-                        $batch->batch_id = $batch_val;
-                        $batch->save();
-                    }
+                    // foreach ($batches[$key] as $batch_val) {
+                    //     $batch = new ClassCourseBatch();
+                    //     $batch->class_course_mapping_id = $course->id;
+                    //     $batch->batch_id = $batch_val;
+                    //     $batch->save();
+                    // }
                 }
             }
 
