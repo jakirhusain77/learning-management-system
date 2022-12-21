@@ -37,16 +37,15 @@ class StudentAssignmentController extends Controller
     use StudentAssignmentTrait;
 
     public function __construct(
-        private StudentAssignmentRepositoryInterface   $studentAssignmentRepo,
-        private TopicRepositoryInterface               $topicRepo,
-        private AssignmentRepositoryInterface          $assignmentRepo,
-        private Excel                                  $excel,
-        private EnrollmentRepositoryInterface          $enrollmentRepo,
-        private TagRepositoryInterface                 $tagRepo,
-        private ResultRepositoryInterface              $resultRepo,
+        private StudentAssignmentRepositoryInterface $studentAssignmentRepo,
+        private TopicRepositoryInterface $topicRepo,
+        private AssignmentRepositoryInterface $assignmentRepo,
+        private Excel $excel,
+        private EnrollmentRepositoryInterface $enrollmentRepo,
+        private TagRepositoryInterface $tagRepo,
+        private ResultRepositoryInterface $resultRepo,
         private ResultExerciseScoreRepositoryInterface $resultExerciseRepo
-    )
-    {
+    ) {
     }
 
     /**
@@ -56,7 +55,7 @@ class StudentAssignmentController extends Controller
     {
         $rows = 15;
         if (request()?->has('rows')) {
-            $rows = (int)request('rows');
+            $rows = (int) request('rows');
         }
 
         return StudentAssignmentResource::collection(
@@ -232,14 +231,18 @@ class StudentAssignmentController extends Controller
                             'assignment_type',
                             Assignment::TYPE_SUBJECTIVE
                         )
-                        ->where(
-                            'enrollment_id',
-                            $id
-                        )->get();
+                        ->where('enrollment_id', $id)
+                        ->get();
                     // CHECK IF THE ASSIGNMENT TYPE IS SUBJECTIVE FOR FIRST_ASSIGNMENT_SENDING_LOG
-                    if($request['assignment_type'] == Assignment::TYPE_SUBJECTIVE){
+                    if (
+                        $request['assignment_type'] ==
+                        Assignment::TYPE_SUBJECTIVE
+                    ) {
                         if (count($check_if_enrollment_exist) == 1) {
-                            $course_batch = Enrollment::where('id', $id)->first();
+                            $course_batch = Enrollment::where(
+                                'id',
+                                $id
+                            )->first();
                             $fasl = new FirstAssignmentSendLog();
                             $fasl->enrollment_id = $id;
                             $fasl->assignment_id = $student_assignment->id;
@@ -321,12 +324,12 @@ class StudentAssignmentController extends Controller
                         'assignment_type',
                         Assignment::TYPE_SUBJECTIVE
                     )
-                    ->where(
-                        'enrollment_id',
-                        $id
-                    )->get();
+                    ->where('enrollment_id', $id)
+                    ->get();
                 // CHECK IF THE ASSIGNMENT TYPE IS SUBJECTIVE FOR FIRST_ASSIGNMENT_SENDING_LOG
-                if($request['assignment_type'] == Assignment::TYPE_SUBJECTIVE){
+                if (
+                    $request['assignment_type'] == Assignment::TYPE_SUBJECTIVE
+                ) {
                     if (count($check_if_enrollment_exist) == 1) {
                         $course_batch = Enrollment::where('id', $id)->first();
                         $fasl = new FirstAssignmentSendLog();
@@ -358,10 +361,9 @@ class StudentAssignmentController extends Controller
      * @throws Throwable
      */
     public function update(
-        UpdateRequest     $request,
+        UpdateRequest $request,
         StudentAssignment $studentAssignment
-    ): JsonResponse
-    {
+    ): JsonResponse {
         $request->request->add(['updated_by' => auth()->user()->id]);
         // $topic = $this->topicRepo->findById(
         //     $studentAssignment->assignment->topic_id
@@ -409,11 +411,6 @@ class StudentAssignmentController extends Controller
 
             // Send the Mail to Student
             Mail::to($studentAssignment->enrollment->student->email)->queue(
-                new StudentAssignmentUpdated($studentAssignment)
-            );
-
-            // Send the Mail to Admin
-            Mail::to(env('ADMIN_EMAIL'))->queue(
                 new StudentAssignmentUpdated($studentAssignment)
             );
         });
