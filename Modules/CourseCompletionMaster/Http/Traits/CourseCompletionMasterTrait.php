@@ -275,8 +275,8 @@ trait CourseCompletionMasterTrait
 
             if (
                 $countSubs >= $minSub &&
-                ($totalSubScore * 100) / $criteria[0]->subjectiveTotalMark >=
-                    $criteria[0]->subjectivePassPercent
+                ($criteria[0]->subjectiveTotalMark != 0 ? (($totalSubScore * 100) / $criteria[0]->subjectiveTotalMark >=
+                    $criteria[0]->subjectivePassPercent ? true : false) : false)
             ) {
                 $complete = 1;
             } else {
