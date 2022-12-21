@@ -324,7 +324,7 @@ class ClassController extends Controller
                 }
             }
             if ($request->data) {
-                $courses = collect($course)->unique()->values()->toArray();
+                $courses = collect($courses)->unique()->values()->toArray();
                 foreach ($courses as $key => $val) {
                     $course = new ClassCourseMapping();
                     $course->class_id = $class->id;

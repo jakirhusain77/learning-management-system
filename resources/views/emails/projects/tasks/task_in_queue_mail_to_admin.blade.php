@@ -217,7 +217,7 @@
                                                                             href="#">
                                                                             <img
                                                                                 alt="logo"
-                                                                                src="https://s3.lawsikho.in/assets/images/logo-dark.svg"
+                                                                                src="https://assignment-portal.s3.ap-south-1.amazonaws.com/logo/logo-dark.svg"
                                                                                 width="180"
                                                                                 height="60"
                                                                                 style="max-width:180px;">
@@ -294,7 +294,8 @@
                                                         <td class="nopad"
                                                             style="font-family:'Open Sans', Avenir, Arial, sans-serif;font-size:16px;text-align:center;padding-left:10px;padding-right:10px;color:#333333;line-height:24px;font-weight:400;-moz-osx-font-smoothing: grayscale;">
 
-                                                            {{ $project['id'] }} Project's task creation is in progress. Please wait Some Time
+                                                            {{ $project['id'] }} Project's task creation is in progress.
+                                                            Please wait Some Time
 
                                                         </td>
                                                     </tr>

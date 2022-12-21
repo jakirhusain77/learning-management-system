@@ -295,11 +295,6 @@ trait StudentAssignmentTrait
                 Mail::to($studentAssignment->enrollment->student->email)->queue(
                     new StudentAssignmentUpdated($studentAssignment)
                 );
-
-                // Send the Mail to Admin
-                Mail::to(env('ADMIN_EMAIL'))->queue(
-                    new StudentAssignmentUpdated($studentAssignment)
-                );
             }
         }
     }
@@ -513,7 +508,8 @@ trait StudentAssignmentTrait
 
                             // UPDATE STUDENT ASSIGNMENT TABLE
                             $arrUpdateAssignment = [
-                                'status' => StudentAssignment::STATUS_RESUBMITTED,
+                                'status' =>
+                                    StudentAssignment::STATUS_RESUBMITTED,
                                 'submit_counter' =>
                                     $studentAssignment->submit_counter - 1,
                                 'updated_at' => date('Y-m-d H:i:s')
@@ -522,7 +518,7 @@ trait StudentAssignmentTrait
                                 $studentAssignment->id,
                                 $arrUpdateAssignment
                             );
-                        } elseif(!is_null($pragPer) && $pragPer < 40){
+                        } elseif (!is_null($pragPer) && $pragPer < 40) {
                             $postArr1['status'] = Result::ACTIVE;
 
                             // UPDATE STUDENT ASSIGNMENT TABLE

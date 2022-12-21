@@ -217,7 +217,7 @@
                                                                             href="#">
                                                                             <img
                                                                                 alt="logo"
-                                                                                src="https://s3.lawsikho.in/assets/images/logo-dark.svg"
+                                                                                src="https://assignment-portal.s3.ap-south-1.amazonaws.com/logo/logo-dark.svg"
                                                                                 width="180"
                                                                                 height="60"
                                                                                 style="max-width:180px;">
@@ -294,10 +294,12 @@
                                                         <td class="nopad"
                                                             style="font-family:'Open Sans', Avenir, Arial, sans-serif;font-size:16px;text-align:center;padding-left:10px;padding-right:10px;color:#333333;line-height:24px;font-weight:400;-moz-osx-font-smoothing: grayscale;">
 
-                                                            We have activated the following Package on the assignment portal for you. Your Package starts from today! Details are given below!
+                                                            We have activated the following Package on the assignment
+                                                            portal for you. Your Package starts from today! Details are
+                                                            given below!
 
-															<br/>
-															Package : {{$enrollment->package->name}}<br />
+                                                            <br />
+                                                            Package : {{$enrollment->package->name}}<br />
                                                             User ID : {{$enrollment->student->email}}<br />
 
                                                         </td>
