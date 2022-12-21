@@ -80,45 +80,63 @@ if (!function_exists('vanillaForumAuthentication')) {
             }
 
             if (!is_null($student->forum_pass)) {
-                $studentDecryptedPassword = $student->forum_pass;
-            }
+                $createStudentAccessTokenRequest = app(
+                    ForumController::class
+                )->accessTokenRaw($student->email, $studentDecryptedPassword);
 
-            $createVanillaForumUser = app(ForumController::class)->createUser(
-                $student->email,
-                $studentDecryptedPassword,
-                $student->full_name . $student->id,
-                $admin->forum_text
-            );
+                // if the createStudentAccessTokenRequest status is 200
+                if ($createStudentAccessTokenRequest->status() === 200) {
+                    $studentAccessToken = $createStudentAccessTokenRequest->json()[
+                        'access_token'
+                    ];
 
-            if (isset($createVanillaForumUser['userID'])) {
-                $student->update([
-                    'forum_id' => $createVanillaForumUser['userID']
-                ]);
+                    // getMe request
+                    $getMe = app(ForumController::class)->getMe(
+                        $studentAccessToken
+                    );
 
-                if (
-                    $student->fresh()->forum_id ==
-                    $createVanillaForumUser['userID']
-                ) {
-                    $createStudentAccessToken = app(
-                        ForumController::class
-                    )->accessToken($student->email, $studentDecryptedPassword);
-
-                    if ($createStudentAccessToken) {
-                        $student->update([
-                            'forum_access_token' =>
-                                $createStudentAccessToken['access_token'],
-                            'forum_pass' => $studentDecryptedPassword,
-                            'forum_token_time' => now()
-                        ]);
-                    }
+                    $student->update([
+                        'forum_access_token' => $studentAccessToken,
+                        'forum_id' => $getMe['userID'],
+                        'forum_token_time' => now()
+                    ]);
                 }
             } else {
-                throw new Exception(
-                    'student id is ' .
-                        $student->id .
-                        ' and email is ' .
-                        $student->email
+                $createVanillaForumUser = app(
+                    ForumController::class
+                )->createUser(
+                    $student->email,
+                    $studentDecryptedPassword,
+                    $student->full_name . $student->id,
+                    $admin->forum_text
                 );
+
+                if (isset($createVanillaForumUser['userID'])) {
+                    $student->update([
+                        'forum_id' => $createVanillaForumUser['userID']
+                    ]);
+
+                    if (
+                        $student->fresh()->forum_id ==
+                        $createVanillaForumUser['userID']
+                    ) {
+                        $createStudentAccessToken = app(
+                            ForumController::class
+                        )->accessToken(
+                            $student->email,
+                            $studentDecryptedPassword
+                        );
+
+                        if ($createStudentAccessToken) {
+                            $student->update([
+                                'forum_access_token' =>
+                                    $createStudentAccessToken['access_token'],
+                                'forum_pass' => $studentDecryptedPassword,
+                                'forum_token_time' => now()
+                            ]);
+                        }
+                    }
+                }
             }
         }
     }

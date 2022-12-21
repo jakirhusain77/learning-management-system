@@ -766,6 +766,19 @@ trait VanillaForumTrait
     }
 
     /**
+     * @param $email
+     * @param $password
+     * @return Response
+     */
+    public function accessTokenRaw($email, $password): Response
+    {
+        return Http::post(env('VANILLA_FORUM_TOKEN_URL'), [
+            'email' => $email,
+            'password' => $password
+        ]);
+    }
+
+    /**
      * @param $name
      * @param $token
      * @return array|mixed
