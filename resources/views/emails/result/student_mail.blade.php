@@ -217,7 +217,7 @@
                                                                             href="#">
                                                                             <img
                                                                                 alt="logo"
-                                                                                src="https://s3.lawsikho.in/assets/images/logo-dark.svg"
+                                                                                src="https://assignment-portal.s3.ap-south-1.amazonaws.com/logo/logo-dark.svg"
                                                                                 width="180"
                                                                                 height="60"
                                                                                 style="max-width:180px;">
