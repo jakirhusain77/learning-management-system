@@ -331,12 +331,12 @@ class ClassController extends Controller
                     $course->course_id = $val;
                     $course->save();
 
-                    // foreach ($batches[$key] as $batch_val) {
-                    //     $batch = new ClassCourseBatch();
-                    //     $batch->class_course_mapping_id = $course->id;
-                    //     $batch->batch_id = $batch_val;
-                    //     $batch->save();
-                    // }
+                    foreach ($batches[$key] as $batch_val) {
+                        $batch = new ClassCourseBatch();
+                        $batch->class_course_mapping_id = $course->id;
+                        $batch->batch_id = $batch_val;
+                        $batch->save();
+                    }
                 }
             }
 
