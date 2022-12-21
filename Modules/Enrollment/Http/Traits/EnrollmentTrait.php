@@ -309,6 +309,7 @@ trait EnrollmentTrait
                 'status' => $request['status'],
                 'is_certified' => Enrollment::NOT_CERTIFIED,
                 'course_expiry_date' => $expiry_date,
+                'enrollment_expire_at' => $expiry_date,
                 'enrollment_code_created_at' => now(),
                 'ls_order_id' => $request['ls_order_id'] ?? null,
                 'created_by' => $request['created_by'] ?? null
@@ -319,7 +320,8 @@ trait EnrollmentTrait
                     $enrollment->id,
                     $request['course_id'],
                     $request['batch_id']
-                )
+                ),
+                'batch_assigned_by' => auth()->user()->id
             ]);
             //Adding new enrolled student in project group
             $project = Project::query()
