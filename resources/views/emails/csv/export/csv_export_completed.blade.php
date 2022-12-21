@@ -346,6 +346,26 @@
                                                         </td>
                                                     </tr>
 
+                                                    <tr>
+                                                        <td height="50"
+                                                            style="line-height:1px;font-size:1px;">
+                                                            &nbsp;
+                                                        </td>
+                                                    </tr>
+
+                                                    <tr>
+                                                        <td class="nopad"
+                                                            style="font-family:'Open Sans', Avenir, Arial, sans-serif;font-size:16px;text-align:left;padding-left:10px;padding-right:10px;color:#333333;line-height:24px;font-weight:400;-moz-osx-font-smoothing: grayscale;">
+
+
+                                                            If you're having trouble clicking the "Download CSV File"
+                                                            button, copy and paste the URL below into your web browser:
+                                                            <a
+                                                                href="{{ $data['path'] }}">{{ $data['path'] }}</a>
+
+                                                        </td>
+                                                    </tr>
+
 
                                                     </tbody>
                                                 </table>
