@@ -217,7 +217,7 @@
                                                                             href="#">
                                                                             <img
                                                                                 alt="logo"
-                                                                                src="https://s3.lawsikho.in/assets/images/logo-dark.svg"
+                                                                                src="https://assignment-portal.s3.ap-south-1.amazonaws.com/logo/logo-dark.svg"
                                                                                 width="180"
                                                                                 height="60"
                                                                                 style="max-width:180px;">
@@ -327,7 +327,7 @@
                                                                         height="50"
                                                                         style="padding-left: 10px;padding-right: 10px;font-family:'Open Sans', Avenir, Arial, sans-serif;font-size:16px;text-align:center;border-radius:0px;color:#ffffff; text-transform:uppercase;font-weight:700;">
                                                                         <a href="{{ $data['path'] }}"
-                                                                           target="_blank"
+                                                                           download
                                                                            style="text-decoration:none;color:#ffffff;display:block;line-height: 50px;">
                                                                             Download CSV File
                                                                         </a>
