@@ -10,6 +10,7 @@ if (!function_exists('vanillaForumAuthentication')) {
      * @param Student $student
      * @param $studentDecryptedPassword
      * @return void
+     * @throws Exception
      */
     function vanillaForumAuthentication(
         Student $student,
@@ -89,7 +90,7 @@ if (!function_exists('vanillaForumAuthentication')) {
                 $admin->forum_text
             );
 
-            if ($createVanillaForumUser['userID']) {
+            if (isset($createVanillaForumUser['userID'])) {
                 $student->update([
                     'forum_id' => $createVanillaForumUser['userID']
                 ]);
@@ -111,6 +112,13 @@ if (!function_exists('vanillaForumAuthentication')) {
                         ]);
                     }
                 }
+            } else {
+                throw new Exception(
+                    'student id is ' .
+                        $student->id .
+                        ' and email is ' .
+                        $student->email
+                );
             }
         }
     }
