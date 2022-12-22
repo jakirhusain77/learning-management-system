@@ -170,6 +170,7 @@ class EnrollmentsBooksDispatch extends Command
                     ->where('created_at', '>', Carbon::make('2022-11-22'))
                     ->where('status', '=', Enrollment::ACTIVE)
                     ->whereNull('bootcamp_id')
+                    ->whereNull('package_id')
             )
             ->whereDoesntHave('bookDeliveryLog')
             ->orWhereRelation(
@@ -222,7 +223,12 @@ class EnrollmentsBooksDispatch extends Command
                     !is_null($enrollment->student->address) &&
                     !is_null($enrollment->student->city) &&
                     !is_null($enrollment->student->pin_code) &&
-                    !is_null($enrollment->student->address) &&
+                    !is_null($enrollment->student->state) &&
+
+                    !empty($enrollment->student->address) &&
+                    !empty($enrollment->student->city) &&
+                    !empty($enrollment->student->pin_code) &&
+                    !empty($enrollment->student->state) &&
                     !is_null($mapping->book->sku)
                 ) {
                     $deliverAbleStatus = BookDeliveryLog::DELIVERABLE;
@@ -357,7 +363,12 @@ class EnrollmentsBooksDispatch extends Command
                         !is_null($enrollment->student->address) &&
                         !is_null($enrollment->student->city) &&
                         !is_null($enrollment->student->pin_code) &&
-                        !is_null($enrollment->student->address) &&
+                        !is_null($enrollment->student->state) &&
+
+                        !empty($enrollment->student->address) &&
+                        !empty($enrollment->student->city) &&
+                        !empty($enrollment->student->pin_code) &&
+                        !empty($enrollment->student->state) &&
                         !is_null($mapping->book->sku)
                     ) {
                         $deliverAbleStatus = BookDeliveryLog::DELIVERABLE;
@@ -369,7 +380,6 @@ class EnrollmentsBooksDispatch extends Command
                             'book_id' => $mapping->book_id,
                             'bootcamp_id' => $enrollment->bootcamp_id,
                             'student_id' => $enrollment->student_id,
-                            'course_id' => $enrollment->course_id,
                             'student_code' => $enrollment->student->reg_code,
                             'student_name' => $enrollment->student->full_name,
                             'phone_number' => $enrollment->student->phone,
@@ -395,7 +405,6 @@ class EnrollmentsBooksDispatch extends Command
                                 'book_id' => $mapping->book_id,
                                 'bootcamp_id' => $enrollment->bootcamp_id,
                                 'student_id' => $enrollment->student_id,
-                                'course_id' => $enrollment->course_id,
                                 'student_code' =>
                                     $enrollment->student->reg_code,
                                 'student_name' =>
