@@ -223,7 +223,12 @@ class EnrollmentsBooksDispatch extends Command
                     !is_null($enrollment->student->address) &&
                     !is_null($enrollment->student->city) &&
                     !is_null($enrollment->student->pin_code) &&
-                    !is_null($enrollment->student->address) &&
+                    !is_null($enrollment->student->state) &&
+
+                    !empty($enrollment->student->address) &&
+                    !empty($enrollment->student->city) &&
+                    !empty($enrollment->student->pin_code) &&
+                    !empty($enrollment->student->state) &&
                     !is_null($mapping->book->sku)
                 ) {
                     $deliverAbleStatus = BookDeliveryLog::DELIVERABLE;
@@ -358,7 +363,12 @@ class EnrollmentsBooksDispatch extends Command
                         !is_null($enrollment->student->address) &&
                         !is_null($enrollment->student->city) &&
                         !is_null($enrollment->student->pin_code) &&
-                        !is_null($enrollment->student->address) &&
+                        !is_null($enrollment->student->state) &&
+
+                        !empty($enrollment->student->address) &&
+                        !empty($enrollment->student->city) &&
+                        !empty($enrollment->student->pin_code) &&
+                        !empty($enrollment->student->state) &&
                         !is_null($mapping->book->sku)
                     ) {
                         $deliverAbleStatus = BookDeliveryLog::DELIVERABLE;
