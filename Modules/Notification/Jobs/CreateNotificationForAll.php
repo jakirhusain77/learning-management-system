@@ -91,34 +91,30 @@ class CreateNotificationForAll implements ShouldQueue
                 }
 
                 if(isset($this->data['course_id'])){
-                    $course_id = explode(",",$this->data['course_id'][0]);
-                    for($j=0;$j<count($course_id);$j++){
-                        // table => 'course_notification'
+                    foreach($this->data['course_id'] as $course){
                         $course_notification = new CourseNotification();
                         $course_notification->notification_id = $notification_id;
-                        $course_notification->course_id = $course_id[$j];
+                        $course_notification->course_id = $course;
                         $course_notification->save();
                     }
                 }
 
                 if(isset($this->data['batch_id'])){
-                    $batch_id = explode(",",$this->data['batch_id'][0]);
-                    for($j=0;$j<count($batch_id);$j++){
+                    foreach($this->data['batch_id'] as $batch){
                         // table => 'batch_notification'
                         $batch_notification = new BatchNotification();
                         $batch_notification->notification_id = $notification_id;
-                        $batch_notification->batch_id = $batch_id[$j];
+                        $batch_notification->batch_id = $batch;
                         $batch_notification->save();
                     }
                 }
 
                 if(isset($this->data['package_id'])){
-                    $package_id = explode(",",$this->data['package_id'][0]);
-                    for($j=0;$j<count($package_id);$j++){
+                    foreach($this->data['package_id'] as $package){
                         // table => 'package_notification'
                         $package_notification = new PackageNotification();
                         $package_notification->notification_id = $notification_id;
-                        $package_notification->package_id = $package_id[$j];
+                        $package_notification->package_id = $package;
                         $package_notification->save();
                     }
                 }
