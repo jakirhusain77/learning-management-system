@@ -5,7 +5,6 @@ namespace Modules\ProjectManagement\Emails\Tasks;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Contracts\Queue\ShouldQueue;
 
 class TaskCreated extends Mailable
 {
@@ -27,7 +26,7 @@ class TaskCreated extends Mailable
      */
     public function build()
     {
-        return $this->markdown('emails.projects.tasks.created', [
+        return $this->view('emails.projects.tasks.created', [
             'task' => $this->task
         ])->subject('New task is created');
     }

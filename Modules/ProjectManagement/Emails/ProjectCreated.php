@@ -27,7 +27,7 @@ class ProjectCreated extends Mailable
      */
     public function build()
     {
-        return $this->markdown('emails.projects.created', [
+        return $this->view('emails.projects.created', [
             'project' => $this->project
         ])->subject('A new project created');
     }

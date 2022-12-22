@@ -5,7 +5,6 @@ namespace Modules\ProjectManagement\Emails\Tasks;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Contracts\Queue\ShouldQueue;
 
 class CommentAddedOnTask extends Mailable
 {
@@ -27,7 +26,7 @@ class CommentAddedOnTask extends Mailable
      */
     public function build()
     {
-        return $this->markdown('emails.projects.tasks.comments.added', [
+        return $this->view('emails.projects.tasks.comments.added', [
             'task' => $this->task
         ])->subject('New comment added on the task');
     }

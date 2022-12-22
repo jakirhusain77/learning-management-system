@@ -58,15 +58,15 @@ class AllEnrollmentListingResource extends JsonResource
             'reqForCertificate' => ($this->request_for_certificate == 0) ? 'N' : 'Y',
             'student_email' => $this->student->email,
             'student_id' => $this->student->id,
-            'packageId' => $this->get_package_id($this->package),            
-            'given_assignment' => $this->getTotalAssignment($this->id,'given_assignment'),
-            'submit_assignment' => $this->getTotalAssignment($this->id,'submit_assignment'),
-            'submit_percentage' => $this->getTotalAssignment($this->id,'submit_percentage'),
-            'total_submitted_weekly_assignment' => $this->getTotalAssignment($this->id,'total_submitted_weekly_assignment'),
-            'total_submitted_writing_assignment' => $this->getTotalAssignment($this->id,'total_submitted_writing_assignment'),
-            'total_weekly_assignment' => $this->getTotalAssignment($this->id,'total_weekly_assignment'),
-            'total_writing_assignment' => $this->getTotalAssignment($this->id,'total_writing_assignment'),
-            'course_batch' => $this->courseDetails($this->course,$this->batch)
+            'packageId' => $this->get_package_id($this->package),
+            'given_assignment' => $this->getTotalAssignment($this->id, 'given_assignment'),
+            'submit_assignment' => $this->getTotalAssignment($this->id, 'submit_assignment'),
+            'submit_percentage' => $this->getTotalAssignment($this->id, 'submit_percentage'),
+            'total_submitted_weekly_assignment' => $this->getTotalAssignment($this->id, 'total_submitted_weekly_assignment'),
+            'total_submitted_writing_assignment' => $this->getTotalAssignment($this->id, 'total_submitted_writing_assignment'),
+            'total_weekly_assignment' => $this->getTotalAssignment($this->id, 'total_weekly_assignment'),
+            'total_writing_assignment' => $this->getTotalAssignment($this->id, 'total_writing_assignment'),
+            'course_batch' => $this->courseDetails($this->course, $this->batch)
 
         ];
     }
@@ -78,90 +78,99 @@ class AllEnrollmentListingResource extends JsonResource
             if (isset($criteria[0]['lms_mcq']) && $criteria[0]['lms_mcq'] == 'Y') {
                 $data = 'Y';
             } else {
-               $data = 'N';
+                $data = 'N';
             }
         } else {
-           $data = 'N';
+            $data = 'N';
         }
         return $data;
     }
 
-    private function courseDetails($course,$batch){
-        if($batch){
-            return $course->course_name . "(".$batch->batch_date.")";
+    private function courseDetails($course, $batch)
+    {
+        if ($batch) {
+            return $course->course_name . "(" . $batch->batch_date . ")";
         }
         return $course->course_name;
     }
 
 
-    private function get_course_name($course){
+    private function get_course_name($course)
+    {
         return $course->course_name;
     }
 
-    private function get_course_image_path($course){
-        return $course->image_path ? $course->image_path : "http://lsap.lawsikho.in/assets/images/course-image.jpg";;
+    private function get_course_image_path($course)
+    {
+        return $course->image_path ? $course->image_path : "http://lsap.lawsikho.in/assets/images/course-image.jpg";
     }
 
-    private function get_course_id($course){
+    private function get_course_id($course)
+    {
         return $course->id;
     }
 
-    private function get_package_name($package){
-       if($package){
-        return $package->name;
-       }
-       return null;
-    }
-
-    private function get_package_id($package){
-        if($package){
-         return $package->id;
+    private function get_package_name($package)
+    {
+        if ($package) {
+            return $package->name;
         }
         return null;
     }
 
-    private function get_batch_name($batch){
-        if($batch){
+    private function get_package_id($package)
+    {
+        if ($package) {
+            return $package->id;
+        }
+        return null;
+    }
+
+    private function get_batch_name($batch)
+    {
+        if ($batch) {
             return $batch->batch_date;
-           }
-           return null;
+        }
+        return null;
     }
 
-    private function get_batch_id($batch){
-        if($batch){
+    private function get_batch_id($batch)
+    {
+        if ($batch) {
             return $batch->id;
-           }
-           return null;
+        }
+        return null;
     }
 
-    private function getTotalAssignment($id,$var){
+    private function getTotalAssignment($id, $var)
+    {
         $data = app(StudentMyCoursesController::class)->exerciseCalculation($id);
-        
-        if($var == 'given_assignment'){
+
+        if ($var == 'given_assignment') {
             return $data['given_assignment'];
         }
 
-        if($var == 'submit_assignment'){
+        if ($var == 'submit_assignment') {
             return $data['submit_assignment'];
         }
 
-        if($var == 'submit_percentage'){
+        if ($var == 'submit_percentage') {
             return $data['submit_percentage'];
         }
 
-        if($var == 'total_submitted_weekly_assignment'){
+        if ($var == 'total_submitted_weekly_assignment') {
             return $data['total_submitted_weekly_assignment'];
         }
 
-        if($var == 'total_submitted_writing_assignment'){
+        if ($var == 'total_submitted_writing_assignment') {
             return $data['total_submitted_writing_assignment'];
         }
 
-        if($var == 'total_weekly_assignment'){
+        if ($var == 'total_weekly_assignment') {
             return $data['total_weekly_assignment'];
         }
 
-        if($var == 'total_writing_assignment'){
+        if ($var == 'total_writing_assignment') {
             return $data['total_writing_assignment'];
         }
 
