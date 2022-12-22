@@ -121,14 +121,14 @@ class EnrollmentsBooksDispatch extends Command
 
         Mail::to([
             'dipanjan@lawsikho.in',
-            'umair@lawsikho.in'
-            //            'sudeep@ipleaders.in',
-            //            'mudit.tandon@omnivio.io',
-            //            'amit.kumar@omnivio.io',
-            //            'operations@omnivio.io',
-            //            'bipul@lawsikho.in',
-            //            'support@lawsikho.in',
-            //            'lawsikho14@gmail.com'
+            'umair@lawsikho.in',
+            'sudeep@ipleaders.in',
+            'mudit.tandon@omnivio.io',
+            'amit.kumar@omnivio.io',
+            'operations@omnivio.io',
+            'bipul@lawsikho.in',
+            'support@lawsikho.in',
+            'lawsikho14@gmail.com'
         ])->send(
             new EnrollmentNationalBooksDispatchAtNightEmail(
                 $fileS3Path . '/' . $filename
@@ -270,8 +270,7 @@ class EnrollmentsBooksDispatch extends Command
     private function getBookDeliverableStatus(
         mixed $enrollment,
         mixed $book
-    ): int
-    {
+    ): int {
         $deliverAbleStatus = BookDeliveryLog::NOT_DELIVERABLE;
 
         if (
@@ -352,15 +351,9 @@ class EnrollmentsBooksDispatch extends Command
                     ->get();
 
                 if ($bookDeliveryCountCheck->count() === 0) {
-                    $this->info(
-                        'Bootcamp Enrollment ID: ' . $enrollment->id . 'new creation started'
-                    );
                     foreach ($enrollment->bootcamp->booksMapping as $mapping) {
                         $this->createBookLog($enrollment, $mapping);
                     }
-                    $this->info(
-                        'Bootcamp Enrollment ID: ' . $enrollment->id . 'new creation completed'
-                    );
                 } else {
                     if (
                         $enrollment->bootcamp->booksMapping->count() >
@@ -382,10 +375,6 @@ class EnrollmentsBooksDispatch extends Command
                     $bookDeliveryCountCheck
                         ->where('is_sent', '=', BookDeliveryLog::NOT_SENT)
                         ->map(function ($log) use ($enrollment) {
-
-                            $this->info(
-                                'log ID: ' . $log->id . 'new update started'
-                            );
                             // get the book from $books where the id is equal to the book_id of the $log
                             $getBook = $enrollment->bootcamp->booksMapping
                                 ->where('book_id', $log->book_id)
@@ -412,10 +401,6 @@ class EnrollmentsBooksDispatch extends Command
                                 'pin_code' => $enrollment->student->pin_code,
                                 'is_deliverable' => $deliverAbleStatus
                             ]);
-
-                            $this->info(
-                                'log ID: ' . $log->id . 'new update completed'
-                            );
                         });
                 }
             }
