@@ -28,7 +28,7 @@ class ResultExerciseScoreRepository extends BaseRepository implements
     public function updateScore(
         int $result_id,
         int $serial_number,
-        int|null $obtain_marks
+        float|null $obtain_marks
     ): int {
         return $this->model
             ->query()
