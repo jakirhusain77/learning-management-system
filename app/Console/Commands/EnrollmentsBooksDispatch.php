@@ -371,32 +371,37 @@ class EnrollmentsBooksDispatch extends Command
                             $this->createBookLog($enrollment, $book);
                         }
                     }
-                    foreach ($bookDeliveryCountCheck as $log) {
-                        // get the book from $books where the id is equal to the book_id of the $log
-                        $getBook = $enrollment->bootcamp->booksMapping
-                            ->where('book_id', $log->book_id)
-                            ->first();
 
-                        $deliverAbleStatus = $this->getBookDeliverableStatus(
-                            $enrollment,
-                            $getBook
-                        );
+                    $bookDeliveryCountCheck
+                        ->where('is_sent', '=', BookDeliveryLog::NOT_SENT)
+                        ->map(function ($log) use ($enrollment) {
+                            // get the book from $books where the id is equal to the book_id of the $log
+                            $getBook = $enrollment->bootcamp->booksMapping
+                                ->where('book_id', $log->book_id)
+                                ->first();
 
-                        $log->update([
-                            'student_code' => $enrollment->student->reg_code,
-                            'student_name' => $enrollment->student->full_name,
-                            'phone_number' => $enrollment->student->phone,
-                            'student_email' => $enrollment->student->email,
-                            'sku' => $getBook?->book?->sku,
-                            'book_name' => $getBook?->book?->name,
-                            'address' => $enrollment->student->address,
-                            'city' => $enrollment->student->city,
-                            'state' => $enrollment->student->state,
-                            'country' => $enrollment->student->country,
-                            'pin_code' => $enrollment->student->pin_code,
-                            'is_deliverable' => $deliverAbleStatus
-                        ]);
-                    }
+                            $deliverAbleStatus = $this->getBookDeliverableStatus(
+                                $enrollment,
+                                $getBook
+                            );
+
+                            $log->update([
+                                'student_code' =>
+                                    $enrollment->student->reg_code,
+                                'student_name' =>
+                                    $enrollment->student->full_name,
+                                'phone_number' => $enrollment->student->phone,
+                                'student_email' => $enrollment->student->email,
+                                'sku' => $getBook?->book?->sku,
+                                'book_name' => $getBook?->book?->name,
+                                'address' => $enrollment->student->address,
+                                'city' => $enrollment->student->city,
+                                'state' => $enrollment->student->state,
+                                'country' => $enrollment->student->country,
+                                'pin_code' => $enrollment->student->pin_code,
+                                'is_deliverable' => $deliverAbleStatus
+                            ]);
+                        });
                 }
             }
         }
