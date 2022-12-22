@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Illuminate\Database\Eloquent\Relations\MorphMany;
 use Illuminate\Database\Eloquent\Relations\MorphToMany;
@@ -18,6 +19,7 @@ use Modules\AssignmentTag\Entities\Tag;
 use Modules\BookDeliveryLog\Entities\BookDeliveryLog;
 use Modules\BookMaster\Entities\Book;
 use Modules\Bootcamp\Entities\Bootcamp;
+use Modules\Bootcamp\Entities\BootcampBook;
 use Modules\Course\Entities\Course;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\Enrollment\Database\factories\EnrollmentFactory;
@@ -229,5 +231,20 @@ class Enrollment extends Model
     public function comments(): MorphMany
     {
         return $this->morphMany(DeactivatingComment::class, 'commentable');
+    }
+
+    /**
+     * @return HasManyThrough
+     */
+    public function books(): HasManyThrough
+    {
+        return $this->hasManyThrough(
+            Book::class,
+            BootcampBook::class,
+            'bootcamp_id',
+            'id',
+            'bootcamp_id',
+            'book_id'
+        );
     }
 }
