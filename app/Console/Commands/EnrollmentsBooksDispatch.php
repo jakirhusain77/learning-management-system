@@ -296,7 +296,7 @@ class EnrollmentsBooksDispatch extends Command
             ])
             ->where(
                 fn(Builder $builder) => $builder
-                    ->where('created_at', '>', Carbon::make('2022-11-22'))
+                    ->where('created_at', '>', Carbon::make('2022-04-16'))
                     ->where('status', '=', Enrollment::ACTIVE)
                     ->whereNotNull('bootcamp_id')
             )
@@ -344,6 +344,7 @@ class EnrollmentsBooksDispatch extends Command
                     $query->select(['id', 'batch_date']);
                 }
             ])
+            ->groupBy(['student_id', 'bootcamp_id'])
             ->lazy(200);
 
         foreach ($enrollments as $enrollment) {
