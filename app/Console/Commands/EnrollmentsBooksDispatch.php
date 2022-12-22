@@ -373,13 +373,13 @@ class EnrollmentsBooksDispatch extends Command
                     }
                     foreach ($bookDeliveryCountCheck as $log) {
                         // get the book from $books where the id is equal to the book_id of the $log
-                        $book = $enrollment->bootcamp->booksMapping
+                        $getBook = $enrollment->bootcamp->booksMapping
                             ->where('book_id', $log->book_id)
                             ->first();
 
                         $deliverAbleStatus = $this->getBookDeliverableStatus(
                             $enrollment,
-                            $book
+                            $getBook
                         );
 
                         $log->update([
@@ -387,8 +387,8 @@ class EnrollmentsBooksDispatch extends Command
                             'student_name' => $enrollment->student->full_name,
                             'phone_number' => $enrollment->student->phone,
                             'student_email' => $enrollment->student->email,
-                            'sku' => $book->book->sku,
-                            'book_name' => $book->book->name,
+                            'sku' => $getBook?->book?->sku,
+                            'book_name' => $getBook?->book?->name,
                             'address' => $enrollment->student->address,
                             'city' => $enrollment->student->city,
                             'state' => $enrollment->student->state,
