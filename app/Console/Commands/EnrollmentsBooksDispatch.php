@@ -138,13 +138,14 @@ class EnrollmentsBooksDispatch extends Command
 
         Mail::to([
             'dipanjan@lawsikho.in',
-            'sudeep@ipleaders.in',
-            'mudit.tandon@omnivio.io',
-            'amit.kumar@omnivio.io',
-            'operations@omnivio.io',
-            'bipul@lawsikho.in',
-            'support@lawsikho.in',
-            'lawsikho14@gmail.com'
+            'umair@lawsikho.in'
+            //            'sudeep@ipleaders.in',
+            //            'mudit.tandon@omnivio.io',
+            //            'amit.kumar@omnivio.io',
+            //            'operations@omnivio.io',
+            //            'bipul@lawsikho.in',
+            //            'support@lawsikho.in',
+            //            'lawsikho14@gmail.com'
         ])->send(
             new EnrollmentNationalBooksDispatchAtNightEmail(
                 $fileS3Path . '/' . $filename
@@ -169,6 +170,7 @@ class EnrollmentsBooksDispatch extends Command
                     ->where('created_at', '>', Carbon::make('2022-11-22'))
                     ->where('status', '=', Enrollment::ACTIVE)
                     ->whereNull('bootcamp_id')
+                    ->whereNull('package_id')
             )
             ->whereDoesntHave('bookDeliveryLog')
             ->orWhereRelation(
@@ -296,7 +298,7 @@ class EnrollmentsBooksDispatch extends Command
             ])
             ->where(
                 fn(Builder $builder) => $builder
-                    ->where('created_at', '>', Carbon::make('2022-11-22'))
+                    ->where('created_at', '>', Carbon::make('2022-04-16'))
                     ->where('status', '=', Enrollment::ACTIVE)
                     ->whereNotNull('bootcamp_id')
             )
@@ -344,6 +346,7 @@ class EnrollmentsBooksDispatch extends Command
                     $query->select(['id', 'batch_date']);
                 }
             ])
+            ->groupBy(['student_id', 'bootcamp_id'])
             ->lazy(200);
 
         foreach ($enrollments as $enrollment) {
@@ -367,7 +370,6 @@ class EnrollmentsBooksDispatch extends Command
                             'book_id' => $mapping->book_id,
                             'bootcamp_id' => $enrollment->bootcamp_id,
                             'student_id' => $enrollment->student_id,
-                            'course_id' => $enrollment->course_id,
                             'student_code' => $enrollment->student->reg_code,
                             'student_name' => $enrollment->student->full_name,
                             'phone_number' => $enrollment->student->phone,
@@ -393,7 +395,6 @@ class EnrollmentsBooksDispatch extends Command
                                 'book_id' => $mapping->book_id,
                                 'bootcamp_id' => $enrollment->bootcamp_id,
                                 'student_id' => $enrollment->student_id,
-                                'course_id' => $enrollment->course_id,
                                 'student_code' =>
                                     $enrollment->student->reg_code,
                                 'student_name' =>

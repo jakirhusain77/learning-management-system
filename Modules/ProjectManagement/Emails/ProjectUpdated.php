@@ -5,7 +5,6 @@ namespace Modules\ProjectManagement\Emails;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Modules\ProjectManagement\Entities\Project;
 
 class ProjectUpdated extends Mailable
@@ -28,7 +27,7 @@ class ProjectUpdated extends Mailable
      */
     public function build()
     {
-        return $this->markdown('emails.projects.updated', [
+        return $this->view('emails.projects.updated', [
             'project' => $this->project
         ])->subject('Project updated');
     }
