@@ -133,34 +133,31 @@ trait NotificationTrait
             }
 
             if (isset($request->course_id)) {
-                $course_id = explode(',', $request->course_id[0]);
-                for ($j = 0; $j < count($course_id); $j++) {
+                foreach($request->course_id as $course){
                     // table => 'course_notification'
                     $course_notification = new CourseNotification();
                     $course_notification->notification_id = $notification_id;
-                    $course_notification->course_id = $course_id[$j];
+                    $course_notification->course_id = $course;
                     $course_notification->save();
                 }
             }
 
             if (isset($request->batch_id)) {
-                $batch_id = explode(',', $request->batch_id[0]);
-                for ($j = 0; $j < count($batch_id); $j++) {
+                foreach($request->batch_id as $batch){
                     // table => 'batch_notification'
                     $batch_notification = new BatchNotification();
                     $batch_notification->notification_id = $notification_id;
-                    $batch_notification->batch_id = $batch_id[$j];
+                    $batch_notification->batch_id = $batch;
                     $batch_notification->save();
                 }
             }
 
             if (isset($request->package_id)) {
-                $package_id = explode(',', $request->package_id[0]);
-                for ($j = 0; $j < count($package_id); $j++) {
+                foreach($request->package_id as $package){
                     // table => 'package_notification'
                     $package_notification = new PackageNotification();
                     $package_notification->notification_id = $notification_id;
-                    $package_notification->package_id = $package_id[$j];
+                    $package_notification->package_id = $package;
                     $package_notification->save();
                 }
             }
