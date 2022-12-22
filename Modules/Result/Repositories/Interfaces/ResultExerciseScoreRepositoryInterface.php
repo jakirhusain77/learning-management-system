@@ -13,6 +13,6 @@ interface ResultExerciseScoreRepositoryInterface
     public function updateScore(
         int $result_id,
         int $serial_number,
-        int|null $obtain_marks
+        float|null $obtain_marks
     ): int;
 }
