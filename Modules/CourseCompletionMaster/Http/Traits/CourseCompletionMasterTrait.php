@@ -275,8 +275,10 @@ trait CourseCompletionMasterTrait
 
             if (
                 $countSubs >= $minSub &&
-                ($criteria[0]->subjectiveTotalMark != 0 ? (($totalSubScore * 100) / $criteria[0]->subjectiveTotalMark >=
-                    $criteria[0]->subjectivePassPercent ? true : false) : false)
+                ($criteria[0]->subjectiveTotalMark != 0 &&
+                    ($totalSubScore * 100) /
+                        $criteria[0]->subjectiveTotalMark >=
+                        $criteria[0]->subjectivePassPercent)
             ) {
                 $complete = 1;
             } else {
@@ -356,20 +358,14 @@ trait CourseCompletionMasterTrait
                 if (
                     $countWris >= $minWri &&
                     $countSubs >= $minSub &&
-                    ($criteria[0]->writtenTotalMarks != 0
-                        ? (($totalWriScore * 100) /
+                    ($criteria[0]->writtenTotalMarks != 0 &&
+                        ($totalWriScore * 100) /
                             $criteria[0]->writtenTotalMarks >=
-                        $criteria[0]->wittenPassPercent
-                            ? true
-                            : false)
-                        : false) &&
-                    ($criteria[0]->subjectiveTotalMark != 0
-                        ? (($totalSubScore * 100) /
+                            $criteria[0]->wittenPassPercent) &&
+                    ($criteria[0]->subjectiveTotalMark != 0 &&
+                        ($totalSubScore * 100) /
                             $criteria[0]->subjectiveTotalMark >=
-                        $criteria[0]->subjectivePassPercent
-                            ? true
-                            : false)
-                        : false)
+                            $criteria[0]->subjectivePassPercent)
                 ) {
                     if (
                         ($totalScore * 100) / $criteria[0]->totalMarks >=
@@ -388,13 +384,10 @@ trait CourseCompletionMasterTrait
             } else {
                 if (
                     $countSubs >= $minSub &&
-                    ($criteria[0]->subjectiveTotalMark != 0
-                        ? (($totalSubScore * 100) /
+                    ($criteria[0]->subjectiveTotalMark != 0 &&
+                        ($totalSubScore * 100) /
                             $criteria[0]->subjectiveTotalMark >=
-                        $criteria[0]->subjectivePassPercent
-                            ? true
-                            : false)
-                        : false)
+                            $criteria[0]->subjectivePassPercent)
                 ) {
                     if (
                         ($totalScore * 100) / $criteria[0]->totalMarks >=
@@ -409,7 +402,10 @@ trait CourseCompletionMasterTrait
                 }
                 $writotalPercent = 0;
             }
-            $percent = ($totalScore * 100) / $criteria[0]->totalMarks;
+            $percent =
+                $criteria[0]->totalMarks != 0
+                    ? ($totalScore * 100) / $criteria[0]->totalMarks
+                    : 0;
 
             $subPassPercent =
                 $criteria[0]->subjectiveTotalMark != 0
