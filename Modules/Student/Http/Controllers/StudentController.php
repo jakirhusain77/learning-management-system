@@ -67,11 +67,7 @@ class StudentController extends Controller
             $this->studentRepo->allWithSearch(
                 $data['data'] ?? [],
                 ['*'],
-                [
-                    'enrollments' => function ($query) {
-                        $query->where('status', '=', Enrollment::ACTIVE);
-                    }
-                ],
+                ['enrollments'],
                 $rows
             )
         )->additional([

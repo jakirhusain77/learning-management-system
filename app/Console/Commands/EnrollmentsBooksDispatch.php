@@ -127,7 +127,6 @@ class EnrollmentsBooksDispatch extends Command
             'amit.kumar@omnivio.io',
             'operations@omnivio.io',
             'bipul@lawsikho.in',
-            'support@lawsikho.in',
             'lawsikho14@gmail.com'
         ])->send(
             new EnrollmentNationalBooksDispatchAtNightEmail(
