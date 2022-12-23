@@ -22,7 +22,12 @@ class ProjectResource extends JsonResource
                     'course_id',
                     'batch_id',
                     'created_by',
-                    'updated_by'
+                    'updated_by',
+                    'course',
+                    'batch',
+                    'mentors',
+                    'creator',
+                    'updater'
                 ])
             ),
             'course' => $this->course->only('id', 'course_name'),

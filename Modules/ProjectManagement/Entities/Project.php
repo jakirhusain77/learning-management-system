@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\Course\Entities\Course;
 use Modules\CourseBatch\Entities\CourseBatch;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\ProjectManagement\Database\factories\ProjectFactory;
 
 class Project extends Model
@@ -63,5 +64,13 @@ class Project extends Model
     public function mentors(): HasMany
     {
         return $this->hasMany(ProjectMentor::class, 'project_id');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(Enrollment::class, 'course_id', 'course_id');
     }
 }

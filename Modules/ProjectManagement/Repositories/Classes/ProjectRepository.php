@@ -35,9 +35,8 @@ class ProjectRepository extends BaseRepository implements
     public function allWithFilters(
         array $columns = ['*'],
         array $relations = [],
-        int   $count = 15
-    ): CursorPaginator
-    {
+        int $count = 15
+    ): CursorPaginator {
         return $this->searchQuery($relations)->cursorPaginate($count, $columns);
     }
 
@@ -89,8 +88,7 @@ class ProjectRepository extends BaseRepository implements
     public function allWithFiltersWithOutPaginationCount(
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQuery($relations)->count($columns);
     }
 
@@ -101,11 +99,10 @@ class ProjectRepository extends BaseRepository implements
      * @return int
      */
     public function allWithFiltersCountWithNextPageCursor(
-        int   $id,
+        int $id,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQuery($relations)
             ->where('id', '>=', $id)
             ->count($columns);
@@ -118,11 +115,10 @@ class ProjectRepository extends BaseRepository implements
      * @return int
      */
     public function allWithFiltersCountWithPreviousPageCursor(
-        int   $id,
+        int $id,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQuery($relations)
             ->where('id', '<=', $id)
             ->count($columns);
@@ -136,8 +132,7 @@ class ProjectRepository extends BaseRepository implements
     public function projectWithSpecificCourseAndBatch(
         $courseId,
         $batchId
-    ): ?Model
-    {
+    ): ?Model {
         return $this->model
             ::query()
             ->where('course_id', $courseId)
@@ -165,8 +160,7 @@ class ProjectRepository extends BaseRepository implements
     public function checkDuplicateProjectNameEdit(
         $projectId,
         $projectName
-    ): mixed
-    {
+    ): mixed {
         return $this->model
             ::query()
             ->where('name', $projectName)
@@ -184,43 +178,40 @@ class ProjectRepository extends BaseRepository implements
     }
 
     /**
-     * @param array $relations
-     * @return mixed
+     * @return int
      */
-    public function total_associated_mentor(array $relations = []): mixed
+    public function total_associated_mentor(): int
     {
-        $projects = $this->searchQuery($relations)->get();
-        if (count($projects) > 0) {
-            $res = 0;
-            foreach ($projects as $val) {
-                $count = ProjectMentor::where('project_id', $val->id)->count();
-                $res += $count;
-            }
-            return $res;
+        $projects = $this->searchQuery([])
+            ->withCount(['mentors'])
+            ->get(['id', 'course_id', 'batch_id']);
+
+        $count = 0;
+        foreach ($projects as $project) {
+            $count += $project->mentors_count;
         }
-        return 0;
+        return $count;
     }
 
     /**
      * @param array $relations
-     * @return mixed
+     * @return int
      */
-    public function total_associated_enrollments(array $relations = []): mixed
+    public function total_associated_enrollments(array $relations): int
     {
-        $enrollments = $this->searchQuery($relations)->get();
-        if (count($enrollments)) {
-            $res = 0;
-            foreach ($enrollments as $value) {
-                $count = Enrollment::where('course_id', $value->course_id)
-                    ->where('batch_id', $value->batch_id)
-                    ->count();
-                $res += $count;
-            }
-            return $res;
+        $projects = $this->searchQuery($relations)->get([
+            'id',
+            'course_id',
+            'batch_id'
+        ]);
+
+        $count = 0;
+
+        foreach ($projects as $project) {
+            $count += $project->enrollments
+                ->where('batch_id', $project->batch_id)
+                ->count();
         }
-        return 0;
-        return $this->searchQuery($relations)
-            ->where('status', '=', Course::STATUS_PENDING)
-            ->count();
+        return $count;
     }
 }
