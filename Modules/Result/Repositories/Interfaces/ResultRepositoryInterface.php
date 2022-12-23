@@ -3,7 +3,6 @@
 namespace Modules\Result\Repositories\Interfaces;
 
 use Illuminate\Contracts\Pagination\CursorPaginator;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 
 interface ResultRepositoryInterface
@@ -25,7 +24,7 @@ interface ResultRepositoryInterface
      * @return int
      */
     public function allWithSearchCountWithNextPageCursor(
-        int   $id,
+        int $id,
         array $columns = ['*'],
         array $relations = []
     ): int;
@@ -37,7 +36,7 @@ interface ResultRepositoryInterface
      * @return int
      */
     public function allWithSearchCountWithPreviousPageCursor(
-        int   $id,
+        int $id,
         array $columns = ['*'],
         array $relations = []
     ): int;
@@ -51,7 +50,7 @@ interface ResultRepositoryInterface
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int   $count = 15
+        int $count = 15
     ): CursorPaginator;
 
     /**
@@ -71,40 +70,22 @@ interface ResultRepositoryInterface
     ): Collection;
 
     /**
-     * @param array $columns
-     * @param array $relations
-     * @param $evaluator_id
-     * @return mixed
+     * @param $evaluatorId
+     * @return int
      */
-    public function getEvaluatorPendingAssignment(
-        $evaluator_id,
-        array $columns = ['*'],
-        array $relations = []
-    ): mixed;
+    public function getEvaluatorPendingAssignment($evaluatorId): int;
 
     /**
-     * @param array $columns
-     * @param array $relations
-     * @param $evaluator_id
-     * @return mixed
+     * @param $evaluatorId
+     * @return int
      */
-    public function getEvaluatorBacklogAssignment(
-        $evaluator_id,
-        array $columns = ['*'],
-        array $relations = []
-    ): mixed;
+    public function getEvaluatorBacklogAssignment($evaluatorId): int;
 
     /**
-     * @param array $columns
-     * @param array $relations
-     * @param $evaluator_id
-     * @return mixed
+     * @param $evaluatorId
+     * @return int
      */
-    public function getEvaluatorTotalAssignment(
-        $evaluator_id,
-        array $columns = ['*'],
-        array $relations = []
-    ): mixed;
+    public function getEvaluatorTotalAssignment($evaluatorId): int;
 
     /**
      * @param $formar_evaluator_id

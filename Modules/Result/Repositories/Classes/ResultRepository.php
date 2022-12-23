@@ -5,10 +5,8 @@ namespace Modules\Result\Repositories\Classes;
 use App\Repositories\RepositoryClasses\BaseRepository;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\CursorPaginator;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Modules\Assignment\Entities\Assignment;
@@ -59,11 +57,7 @@ class ResultRepository extends BaseRepository implements
     {
         return $this->searchQuery($relations)
             ->where('status', Result::ACTIVE)
-            ->where(
-                'evaluation_due_date',
-                '>',
-                now()->format('Y-m-d')
-            )
+            ->where('evaluation_due_date', '>', now()->format('Y-m-d'))
             ->count();
     }
 
@@ -76,11 +70,7 @@ class ResultRepository extends BaseRepository implements
         return $this->searchQuery($relations)
             ->where('status', Result::ACTIVE)
             ->where('status', '!=', Result::EVALUATED)
-            ->whereDate(
-                'evaluation_due_date',
-                '<',
-                now()->format('Y-m-d')
-            )
+            ->whereDate('evaluation_due_date', '<', now()->format('Y-m-d'))
             // ->whereRaw('ADDDATE(submitted_date, INTERVAL 7 DAY) < CURDATE()')
             ->count();
     }
@@ -106,10 +96,6 @@ class ResultRepository extends BaseRepository implements
                     $query->where('status', '!=', Result::RESUBMIT);
                     $query->where('status', '!=', Result::DEACTIVE);
                 });
-                // $query->orWhere(function ($query) {
-                //     $query->where('status', '!=', Result::DEACTIVE);
-                //     $query->where('plagiarism_result', '>=', 40);
-                // });
             })
             ->when(
                 !is_null(request('evaluator')),
@@ -124,7 +110,6 @@ class ResultRepository extends BaseRepository implements
                 function (Builder $builder) {
                     if (request('evaluation_status') === 'Evaluation OverDue') {
                         $builder
-                            // ->where('status', '=', Result::ACTIVE)
                             ->where(function ($query) {
                                 $query
                                     ->where('status', '=', Result::ACTIVE)
@@ -139,7 +124,6 @@ class ResultRepository extends BaseRepository implements
                         request('evaluation_status') === 'Evaluation Due'
                     ) {
                         $builder
-                            // ->where('status', '=', Result::ACTIVE)
                             ->where(function ($query) {
                                 $query
                                     ->where('status', '=', Result::ACTIVE)
@@ -654,66 +638,52 @@ class ResultRepository extends BaseRepository implements
     }
 
     /**
-     * @param array $columns
-     * @param array $relations
-     * @param $evaluator_id
-     * @return mixed
+     * @param $evaluatorId
+     * @return int
      */
-    public function getEvaluatorPendingAssignment(
-        $evaluator_id,
-        array $columns = ['*'],
-        array $relations = []
-    ): mixed {
-        $today = date('Y-m-d', time());
-        $duedate = date('Y-m-d', strtotime($today . ' - 7 days'));
-
+    public function getEvaluatorPendingAssignment($evaluatorId): int
+    {
         return $this->model
             ::query()
-            ->where('status', Result::ACTIVE)
-            ->where('evaluator_id', $evaluator_id)
-            ->where('is_review_done', 0)
-            ->whereBetween('submitted_date', [$duedate, $today])
+            ->where(function ($query) {
+                $query
+                    ->where('status', '=', Result::ACTIVE)
+                    ->orWhere('status', '=', Result::RESUBMIT);
+            })
+            ->where('evaluation_due_date', '>', now()->format('Y-m-d'))
+            ->where('evaluator_id', $evaluatorId)
             ->count();
     }
 
     /**
-     * @param array $columns
-     * @param array $relations
-     * @param $evaluator_id
-     * @return mixed
+     * @param $evaluatorId
+     * @return int
      */
-    public function getEvaluatorTotalAssignment(
-        $evaluator_id,
-        array $columns = ['*'],
-        array $relations = []
-    ): mixed {
+    public function getEvaluatorTotalAssignment($evaluatorId): int
+    {
         return $this->model
             ::query()
             ->where('status', Result::ACTIVE)
-            ->where('evaluator_id', $evaluator_id)
+            ->orWhere('status', Result::RESUBMIT)
+            ->where('evaluator_id', $evaluatorId)
             ->count();
     }
 
     /**
-     * @param array $columns
-     * @param array $relations
-     * @param $evaluator_id
-     * @return mixed
+     * @param $evaluatorId
+     * @return int
      */
-    public function getEvaluatorBacklogAssignment(
-        $evaluator_id,
-        array $columns = ['*'],
-        array $relations = []
-    ): mixed {
-        $today = date('Y-m-d', time());
-        $duedate = date('Y-m-d', strtotime($today . ' - 7 days'));
-
+    public function getEvaluatorBacklogAssignment($evaluatorId): int
+    {
         return $this->model
             ::query()
-            ->where('status', Result::ACTIVE)
-            ->where('evaluator_id', $evaluator_id)
-            ->where('is_review_done', 0)
-            ->where('submitted_date', '<', $duedate)
+            ->where(function ($query) {
+                $query
+                    ->where('status', '=', Result::ACTIVE)
+                    ->orWhere('status', '=', Result::RESUBMIT);
+            })
+            ->whereDate('evaluation_due_date', '<', now()->format('Y-m-d'))
+            ->where('evaluator_id', $evaluatorId)
             ->count();
     }
 

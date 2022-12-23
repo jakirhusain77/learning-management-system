@@ -65,7 +65,9 @@ trait ResultTrait
     {
         $request = request();
 
-        ResultCSVExport::dispatch($request?->user(), $request?->all())->onQueue('default_medium');
+        ResultCSVExport::dispatch($request?->user(), $request?->all())->onQueue(
+            'default_medium'
+        );
         return apiResponse('', 'Result Csv file exporting started', 'success');
     }
 
@@ -74,7 +76,10 @@ trait ResultTrait
      */
     public function download(): JsonResponse
     {
-        ResultZipDownloadJob::dispatch(auth()->user(), $this->resultRepo)->onQueue('default_medium');
+        ResultZipDownloadJob::dispatch(
+            auth()->user(),
+            $this->resultRepo
+        )->onQueue('default_medium');
         return apiResponse([], 'Zipping started');
     }
 
@@ -92,7 +97,10 @@ trait ResultTrait
             $request->request->add([
                 // 'submitted_date' => today()->format('Y-m-d'),
                 'submitted_date' => date('Y-m-d H:i:s', time()),
-                'evaluation_due_date' => date('Y-m-d 23:59:59', strtotime('+7 days'))
+                'evaluation_due_date' => date(
+                    'Y-m-d 23:59:59',
+                    strtotime('+7 days')
+                )
                 // 'evaluation_due_date' => today()
                 //     ->addDays(7)
                 //     ->format('Y-m-d')
@@ -181,7 +189,7 @@ trait ResultTrait
 
         $course = $this->courseRepo
             ->findById($course_id)
-            ->only('default_evaluator_id', 'default_written_evaluator_id');
+            ?->only('default_evaluator_id', 'default_written_evaluator_id');
 
         $mappedEvaluator = ResultCourseEvaluatorMappingResourse::collection(
             $this->courseEvaluatorMappingRepo->allWithSpecificCourseWithOutPagination(
@@ -196,7 +204,7 @@ trait ResultTrait
         );
 
         foreach ($mappedEvaluator as $val) {
-            array_push($evaluator_ids, $val['evaluator_id']);
+            $evaluator_ids[] = $val['evaluator_id'];
         }
         $evaluator_ids = array_unique($evaluator_ids);
 
@@ -204,14 +212,14 @@ trait ResultTrait
             $evaluator_details[] = $this->getEvaluatorPendingDetails($id);
         }
 
-        return apiResponse($evaluator_details, 'Successfull', 'success');
+        return apiResponse($evaluator_details, 'Successful');
     }
 
     /**
      * @param $evaluator_id
-     * @return mixed
+     * @return array
      */
-    public function getEvaluatorPendingDetails($evaluator_id): mixed
+    public function getEvaluatorPendingDetails($evaluator_id): array
     {
         $data['evaluator'] = EvaluatorDetailsResource::make(
             $this->userRepo->findById($evaluator_id)
@@ -463,10 +471,14 @@ trait ResultTrait
             new ResultSendMail(data: $data)
         );
 
-        $result->student->notify(new ResultEvaluated($result->assignment_id, auth()->user()));
+        $result->student->notify(
+            new ResultEvaluated($result->assignment_id, auth()->user())
+        );
         auth()
             ->user()
-            ?->notify(new ResultEvaluated($result->assignment_id, auth()->user()));
+            ?->notify(
+                new ResultEvaluated($result->assignment_id, auth()->user())
+            );
         $result->update([
             'is_email_sent' => Result::EMAIL_SENT,
             'is_review_done' => Result::REVIEW_DONE,
