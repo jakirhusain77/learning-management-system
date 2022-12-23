@@ -663,8 +663,7 @@ class ResultRepository extends BaseRepository implements
     {
         return $this->model
             ::query()
-            ->where('status', Result::ACTIVE)
-            ->orWhere('status', Result::RESUBMIT)
+            ->where('latest', 1)
             ->where('evaluator_id', $evaluatorId)
             ->count();
     }
