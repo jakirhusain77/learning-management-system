@@ -12,7 +12,7 @@ class ProjectMentorMappingResource extends JsonResource
      * @param Request $request
      * @return array
      */
-    public function toArray($request)
+    public function toArray($request): array
     {
         return [
             $this->merge(
@@ -20,7 +20,8 @@ class ProjectMentorMappingResource extends JsonResource
                     'created_at',
                     'updated_at',
                     'mentor_id',
-                    'project_id'
+                    'project_id',
+                    'user'
                 ])
             ),
             'mentor' => $this->user->only('id', 'first_name', 'last_name')

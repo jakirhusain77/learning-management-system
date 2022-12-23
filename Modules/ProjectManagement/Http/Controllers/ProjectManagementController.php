@@ -30,13 +30,12 @@ class ProjectManagementController extends Controller
     use kanboardTrait, DispatchesJobs, ProjectTrait;
 
     public function __construct(
-        private ProjectRepositoryInterface         $projectRepo,
+        private ProjectRepositoryInterface $projectRepo,
         private ProjectCategoryRepositoryInterface $projectCategoryRepo,
-        private UserRepositoryInterface            $userRepo,
-        private EnrollmentRepositoryInterface      $enrollmentRepo,
-        private ProjectMentorRepositoryInterface   $projectMentorRepo
-    )
-    {
+        private UserRepositoryInterface $userRepo,
+        private EnrollmentRepositoryInterface $enrollmentRepo,
+        private ProjectMentorRepositoryInterface $projectMentorRepo
+    ) {
     }
 
     /**
@@ -46,17 +45,36 @@ class ProjectManagementController extends Controller
     {
         $rows = 15;
         if (request()?->has('rows')) {
-            $rows = (int)request('rows');
+            $rows = (int) request('rows');
         }
 
         return ProjectResource::collection(
-            $this->projectRepo->allWithFilters(['*'], [], $rows)
+            $this->projectRepo->allWithFilters(
+                ['*'],
+                [
+                    'course',
+                    'batch',
+                    'mentors',
+                    'mentors.user',
+                    'creator',
+                    'updater'
+                ],
+                $rows
+            )
         )->additional([
             'meta' => [
                 'total' => $this->projectRepo->allWithFiltersTotal(),
                 'total_project' => $this->projectRepo->total_project(),
                 'total_associated_mentor' => $this->projectRepo->total_associated_mentor(),
-                'total_associated_enrollments' => $this->projectRepo->total_associated_enrollments(),
+                'total_associated_enrollments' => $this->projectRepo->total_associated_enrollments(
+                    [
+                        'enrollments' => fn($q) => $q->select([
+                            'id',
+                            'course_id',
+                            'batch_id'
+                        ])
+                    ]
+                ),
                 'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
@@ -104,8 +122,8 @@ class ProjectManagementController extends Controller
             // Creating the Kanboard Project
             $createGroupResponse = $this->createGroup(
                 $request->get('name') .
-                '-User-Group-' .
-                uniqid('kanboardGroup', false),
+                    '-User-Group-' .
+                    uniqid('kanboardGroup', false),
                 $request->get('course_id') . '-' . $request->get('batch_id')
             );
 
@@ -165,9 +183,8 @@ class ProjectManagementController extends Controller
      */
     public function update(
         UpdateProjectRequest $request,
-        Project              $project
-    ): JsonResponse
-    {
+        Project $project
+    ): JsonResponse {
         DB::transaction(function () use ($project, $request) {
             $this->updateProject(
                 $request->get('name'),
