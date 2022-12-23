@@ -30,12 +30,13 @@ class ProjectManagementController extends Controller
     use kanboardTrait, DispatchesJobs, ProjectTrait;
 
     public function __construct(
-        private ProjectRepositoryInterface $projectRepo,
+        private ProjectRepositoryInterface         $projectRepo,
         private ProjectCategoryRepositoryInterface $projectCategoryRepo,
-        private UserRepositoryInterface $userRepo,
-        private EnrollmentRepositoryInterface $enrollmentRepo,
-        private ProjectMentorRepositoryInterface $projectMentorRepo
-    ) {
+        private UserRepositoryInterface            $userRepo,
+        private EnrollmentRepositoryInterface      $enrollmentRepo,
+        private ProjectMentorRepositoryInterface   $projectMentorRepo
+    )
+    {
     }
 
     /**
@@ -45,7 +46,7 @@ class ProjectManagementController extends Controller
     {
         $rows = 15;
         if (request()?->has('rows')) {
-            $rows = (int) request('rows');
+            $rows = (int)request('rows');
         }
 
         return ProjectResource::collection(
@@ -103,8 +104,8 @@ class ProjectManagementController extends Controller
             // Creating the Kanboard Project
             $createGroupResponse = $this->createGroup(
                 $request->get('name') .
-                    '-User-Group-' .
-                    uniqid('kanboardGroup', false),
+                '-User-Group-' .
+                uniqid('kanboardGroup', false),
                 $request->get('course_id') . '-' . $request->get('batch_id')
             );
 
@@ -164,8 +165,9 @@ class ProjectManagementController extends Controller
      */
     public function update(
         UpdateProjectRequest $request,
-        Project $project
-    ): JsonResponse {
+        Project              $project
+    ): JsonResponse
+    {
         DB::transaction(function () use ($project, $request) {
             $this->updateProject(
                 $request->get('name'),
@@ -239,6 +241,10 @@ class ProjectManagementController extends Controller
                 return $item['title'] === 'In review';
             })
             ->first();
-        $this->removeColumn($column['id']);
+
+        // check if column exists
+        if ($column) {
+            $this->removeColumn($column['id']);
+        }
     }
 }
