@@ -67,7 +67,7 @@ class StudentController extends Controller
             $this->studentRepo->allWithSearch(
                 $data['data'] ?? [],
                 ['*'],
-                [],
+                ['enrollments'],
                 $rows
             )
         )->additional([
@@ -126,7 +126,7 @@ class StudentController extends Controller
         $student = DB::transaction(function () use ($request) {
             $student = $this->studentRepo->create([
                 'full_name' => $request->full_name,
-                'reg_code' => " ",
+                'reg_code' => ' ',
                 'email' => $request->email,
                 'phone' => $request->phone,
                 'password' => $request->has('password')

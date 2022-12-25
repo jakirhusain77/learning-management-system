@@ -32,7 +32,7 @@ class StudentFrontendEnrollmentController extends Controller
     {
         $rows = 15;
         if (request()?->has('rows')) {
-            $rows = (int)request('rows');
+            $rows = (int) request('rows');
         }
 
         $query = auth('student')
@@ -76,7 +76,7 @@ class StudentFrontendEnrollmentController extends Controller
                 ->getData()->data,
             'meta' => [
                 'total' => $query->toBase()->getCountForPagination(),
-                'current' => (int)(request('page') ?? 1),
+                'current' => (int) (request('page') ?? 1),
                 'perPage' => $rows
             ]
         ]);
@@ -90,12 +90,13 @@ class StudentFrontendEnrollmentController extends Controller
     {
         $rows = 15;
         if (request()?->has('rows')) {
-            $rows = (int)request('rows');
+            $rows = (int) request('rows');
         }
 
         $query = auth('student')
             ->user()
             ?->enrollments()
+            ->where('status', '=', Enrollment::ACTIVE)
             ->where('package_id', '=', $package->id)
             ->with(['course', 'batch'])
             ->withSum(
@@ -104,7 +105,7 @@ class StudentFrontendEnrollmentController extends Controller
             )
             ->when(
                 !is_null(request('batchAccess')) &&
-                request('batchAccess') === 'Y',
+                    request('batchAccess') === 'Y',
                 fn(Builder $builder) => $builder->where(function (
                     Builder $query
                 ) {
@@ -113,7 +114,7 @@ class StudentFrontendEnrollmentController extends Controller
             )
             ->when(
                 !is_null(request('batchAccess')) &&
-                request('batchAccess') === 'N',
+                    request('batchAccess') === 'N',
                 fn(Builder $builder) => $builder->where(function (
                     Builder $query
                 ) {
@@ -162,7 +163,7 @@ class StudentFrontendEnrollmentController extends Controller
                 ->getData()->data,
             'meta' => [
                 'total' => $query->toBase()->getCountForPagination(),
-                'current' => (int)(request('page') ?? 1),
+                'current' => (int) (request('page') ?? 1),
                 'perPage' => $rows,
                 'packageName' => $package->name
             ]
@@ -177,12 +178,13 @@ class StudentFrontendEnrollmentController extends Controller
     {
         $rows = 15;
         if (request()?->has('rows')) {
-            $rows = (int)request('rows');
+            $rows = (int) request('rows');
         }
 
         $query = auth('student')
             ->user()
             ?->enrollments()
+            ->where('status', '=', Enrollment::ACTIVE)
             ->where('type', '=', Enrollment::BOOTCAMP_ENROLLMENT)
             ->where('bootcamp_id', '=', $bootcampId)
             ->with(['course', 'batch'])
@@ -224,7 +226,7 @@ class StudentFrontendEnrollmentController extends Controller
                 ->getData()->data,
             'meta' => [
                 'total' => $query->toBase()->getCountForPagination(),
-                'current' => (int)(request('page') ?? 1),
+                'current' => (int) (request('page') ?? 1),
                 'perPage' => $rows,
                 'bootcampName' => $query->first()->bootcamp_name ?? null
             ]
@@ -238,7 +240,7 @@ class StudentFrontendEnrollmentController extends Controller
     {
         $rows = 15;
         if (request()?->has('rows')) {
-            $rows = (int)request('rows');
+            $rows = (int) request('rows');
         }
 
         $query = auth('student')
@@ -273,7 +275,7 @@ class StudentFrontendEnrollmentController extends Controller
                 ->getData()->data,
             'meta' => [
                 'total' => $query->get()->count(),
-                'current' => (int)(request('page') ?? 1),
+                'current' => (int) (request('page') ?? 1),
                 'perPage' => $rows
             ]
         ]);
@@ -337,10 +339,10 @@ class StudentFrontendEnrollmentController extends Controller
                 $this->getAllTasks(
                     $project->kan_project_id,
                     'assignee:' .
-                    auth('student')->user()->kanboard_id .
-                    ' ' .
-                    request('search') ??
-                    ''
+                        auth('student')->user()->kanboard_id .
+                        ' ' .
+                        request('search') ??
+                        ''
                 )->json('result')
             );
         } catch (RequestException $e) {
@@ -400,8 +402,7 @@ class StudentFrontendEnrollmentController extends Controller
      */
     public function enrollmentRequestForCertificate(
         Enrollment $enrollment
-    ): JsonResponse
-    {
+    ): JsonResponse {
         if ($enrollment->student_id !== auth('student')->user()->id) {
             return response()->json(
                 [
@@ -434,7 +435,10 @@ class StudentFrontendEnrollmentController extends Controller
             );
         }
         // CHECK IF BOOTCAMP ENROLLMENT
-        $bootcamp_enrollment = Enrollment::where('id', $enrollment->id)->first();
+        $bootcamp_enrollment = Enrollment::where(
+            'id',
+            $enrollment->id
+        )->first();
         $writing_course_enrollment = null;
         if ($bootcamp_enrollment->bootcamp_id != null) {
             $bootcamp_id = $bootcamp_enrollment->bootcamp_id;
@@ -458,13 +462,22 @@ class StudentFrontendEnrollmentController extends Controller
         $pass_criteria = json_decode($enrollment->passing_criteria);
         if (isset($pass_criteria)) {
             if ($writing_course_enrollment != null) {
-                $writing_pass_criteria = json_decode($writing_course_enrollment->passing_criteria);
+                $writing_pass_criteria = json_decode(
+                    $writing_course_enrollment->passing_criteria
+                );
                 if (isset($writing_pass_criteria)) {
-                    $min_subjective_percen = $pass_criteria[0]->subjectivePassPercent;
-                    $min_written_percen = $writing_pass_criteria[0]->wittenPassPercent;
-                    $totalExercise = $pass_criteria[0]->totalExercise >= 0 ? $pass_criteria[0]->totalExercise : "0";
-                    $totalWrittenAssignment = $writing_pass_criteria[0]->totalWrittenAssignment;
-                    $minSubjectiveAssignment = $pass_criteria[0]->minSubjectiveAssignment;
+                    $min_subjective_percen =
+                        $pass_criteria[0]->subjectivePassPercent;
+                    $min_written_percen =
+                        $writing_pass_criteria[0]->wittenPassPercent;
+                    $totalExercise =
+                        $pass_criteria[0]->totalExercise >= 0
+                            ? $pass_criteria[0]->totalExercise
+                            : '0';
+                    $totalWrittenAssignment =
+                        $writing_pass_criteria[0]->totalWrittenAssignment;
+                    $minSubjectiveAssignment =
+                        $pass_criteria[0]->minSubjectiveAssignment;
                 } else {
                     $min_subjective_percen = null;
                     $min_written_percen = null;
@@ -473,11 +486,17 @@ class StudentFrontendEnrollmentController extends Controller
                     $minSubjectiveAssignment = null;
                 }
             } else {
-                $min_subjective_percen = $pass_criteria[0]->subjectivePassPercent;
+                $min_subjective_percen =
+                    $pass_criteria[0]->subjectivePassPercent;
                 $min_written_percen = $pass_criteria[0]->wittenPassPercent;
-                $totalExercise = $pass_criteria[0]->totalExercise >= 0 ? $pass_criteria[0]->totalExercise : "0";
-                $totalWrittenAssignment = $pass_criteria[0]->totalWrittenAssignment;
-                $minSubjectiveAssignment = $pass_criteria[0]->minSubjectiveAssignment;
+                $totalExercise =
+                    $pass_criteria[0]->totalExercise >= 0
+                        ? $pass_criteria[0]->totalExercise
+                        : '0';
+                $totalWrittenAssignment =
+                    $pass_criteria[0]->totalWrittenAssignment;
+                $minSubjectiveAssignment =
+                    $pass_criteria[0]->minSubjectiveAssignment;
             }
         } else {
             $min_subjective_percen = null;
@@ -548,8 +567,7 @@ class StudentFrontendEnrollmentController extends Controller
         $totalWrittenAssignment,
         $minSubjectiveAssignment,
         $var
-    )
-    {
+    ) {
         if ($var == 'subjective') {
             if ($minSubjectiveAssignment >= 0) {
                 return $minSubjectiveAssignment;
@@ -576,7 +594,8 @@ class StudentFrontendEnrollmentController extends Controller
                 )
                 ->where('enrollment_id', $id)
                 ->where(function ($query) {
-                    $query->where('status', StudentAssignment::STATUS_ACTIVE)
+                    $query
+                        ->where('status', StudentAssignment::STATUS_ACTIVE)
                         ->orWhere('status', StudentAssignment::STATUS_PENDING);
                 })
                 ->sum('number_of_exercises');
@@ -592,7 +611,8 @@ class StudentFrontendEnrollmentController extends Controller
                 )
                 ->where('enrollment_id', $id)
                 ->where(function ($query) {
-                    $query->where('status', StudentAssignment::STATUS_ACTIVE)
+                    $query
+                        ->where('status', StudentAssignment::STATUS_ACTIVE)
                         ->orWhere('status', StudentAssignment::STATUS_PENDING);
                 })
                 ->sum('number_of_exercises');

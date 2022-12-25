@@ -27,16 +27,15 @@ class ResultController extends Controller
     use ResultTrait;
 
     public function __construct(
-        protected ResultRepositoryInterface                          $resultRepo,
-        protected ResultExerciseScoreRepositoryInterface             $resultExerciseScoreRepo,
-        protected UserRepositoryInterface                            $userRepo,
-        protected CourseRepositoryInterface                          $courseRepo,
-        protected CourseEvaluatorMappingRepositoryInterface          $courseEvaluatorMappingRepo,
+        protected ResultRepositoryInterface $resultRepo,
+        protected ResultExerciseScoreRepositoryInterface $resultExerciseScoreRepo,
+        protected UserRepositoryInterface $userRepo,
+        protected CourseRepositoryInterface $courseRepo,
+        protected CourseEvaluatorMappingRepositoryInterface $courseEvaluatorMappingRepo,
         protected CourseFeaturedAssignmentMappingRepositoryInterface $courseFeaturedAssignmentMappingRepo,
-        protected StudentAssignmentRepositoryInterface               $studentAssignmentRepo,
-        protected Excel                                              $excel
-    )
-    {
+        protected StudentAssignmentRepositoryInterface $studentAssignmentRepo,
+        protected Excel $excel
+    ) {
     }
 
     /**
@@ -46,7 +45,7 @@ class ResultController extends Controller
     {
         $rows = 15;
         if (request()?->has('rows')) {
-            $rows = (int)request('rows');
+            $rows = (int) request('rows');
         }
 
         return ResultResource::collection(
@@ -54,12 +53,13 @@ class ResultController extends Controller
                 ['*'],
                 [
                     'student_assignment.assignment.topic',
-                    // 'student_assignment.enrollment.batch',
                     'student_assignment.enrollment' => function ($query) {
-                        $query->with(['batch'])->withSum(
-                            'studentAssignments as total_exercises',
-                            'number_of_exercises'
-                        );
+                        $query
+                            ->with(['batch'])
+                            ->withSum(
+                                'studentAssignments as total_exercises',
+                                'number_of_exercises'
+                            );
                     }
                 ],
                 request()?->has('rows') ? request('rows') : 15
@@ -100,9 +100,8 @@ class ResultController extends Controller
      */
     public function update(
         UpdateResultRequest $request,
-        Result              $result
-    ): JsonResponse
-    {
+        Result $result
+    ): JsonResponse {
         $path = null;
         if ($request->file('feedback_file')) {
             $file = $request->file('feedback_file');
@@ -118,13 +117,11 @@ class ResultController extends Controller
             // Save the file
             $originalFileName = $file->getClientOriginalName();
 
-            $file->storeAs(
-                'uploads/result/feedback',
-                $fileName,
-                's3'
-            );
+            $file->storeAs('uploads/result/feedback', $fileName, 's3');
 
-            $path = Storage::disk('s3')->url("uploads/result/feedback/{$fileName}");
+            $path = Storage::disk('s3')->url(
+                "uploads/result/feedback/{$fileName}"
+            );
         }
 
         $this->resultRepo->update($result->id, [

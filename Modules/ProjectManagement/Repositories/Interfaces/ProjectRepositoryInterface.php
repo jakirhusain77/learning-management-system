@@ -93,14 +93,13 @@ interface ProjectRepositoryInterface
     public function total_project(array $relations = []): mixed;
 
     /**
-     * @param array $relations
-     * @return mixed
+     * @return int
      */
-    public function total_associated_mentor(array $relations = []): mixed;
+    public function total_associated_mentor(): int;
 
     /**
      * @param array $relations
-     * @return mixed
+     * @return int
      */
-    public function total_associated_enrollments(array $relations = []): mixed;
+    public function total_associated_enrollments(array $relations): int;
 }

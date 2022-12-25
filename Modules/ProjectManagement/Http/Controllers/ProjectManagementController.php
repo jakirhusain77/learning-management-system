@@ -49,13 +49,32 @@ class ProjectManagementController extends Controller
         }
 
         return ProjectResource::collection(
-            $this->projectRepo->allWithFilters(['*'], [], $rows)
+            $this->projectRepo->allWithFilters(
+                ['*'],
+                [
+                    'course',
+                    'batch',
+                    'mentors',
+                    'mentors.user',
+                    'creator',
+                    'updater'
+                ],
+                $rows
+            )
         )->additional([
             'meta' => [
                 'total' => $this->projectRepo->allWithFiltersTotal(),
                 'total_project' => $this->projectRepo->total_project(),
                 'total_associated_mentor' => $this->projectRepo->total_associated_mentor(),
-                'total_associated_enrollments' => $this->projectRepo->total_associated_enrollments(),
+                'total_associated_enrollments' => $this->projectRepo->total_associated_enrollments(
+                    [
+                        'enrollments' => fn($q) => $q->select([
+                            'id',
+                            'course_id',
+                            'batch_id'
+                        ])
+                    ]
+                ),
                 'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
@@ -239,6 +258,10 @@ class ProjectManagementController extends Controller
                 return $item['title'] === 'In review';
             })
             ->first();
-        $this->removeColumn($column['id']);
+
+        // check if column exists
+        if ($column) {
+            $this->removeColumn($column['id']);
+        }
     }
 }
