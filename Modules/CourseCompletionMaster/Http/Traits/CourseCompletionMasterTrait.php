@@ -285,10 +285,9 @@ trait CourseCompletionMasterTrait
                 $complete = 0;
             }
 
-            $percent = ($totalScore * 100) / $criteria[0]->subjectiveTotalMark;
+            $percent = $criteria[0]->subjectiveTotalMark != 0 ? (($totalScore * 100) / $criteria[0]->subjectiveTotalMark) : null;
 
-            $subPassPercent =
-                ($totalScore * 100) / $criteria[0]->subjectiveTotalMark;
+            $subPassPercent = $criteria[0]->subjectiveTotalMark != 0 ? (($totalScore * 100) / $criteria[0]->subjectiveTotalMark) : null;
 
             if ($complete = 1) {
                 if (is_null($enrollment->completed_at)) {
