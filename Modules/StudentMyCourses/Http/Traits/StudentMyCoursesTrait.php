@@ -588,7 +588,15 @@ trait StudentMyCoursesTrait
                     },
                     'results' => function ($query) {
                         $query->latest('id');
-                    }
+                    },
+                    'results.resultExerciseScores',
+                    'creator' => fn($builder) => $builder->select([
+                        'id',
+                        'full_name'
+                    ]),
+                    'enrollment',
+                    'assignment.topic.docDetail.studentAssignmentVideoMapping',
+                    'assignment.tags'
                 ]
             )
         );

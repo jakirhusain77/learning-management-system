@@ -27,9 +27,11 @@ class StudentAuthController extends Controller
             ->where('email', $request->input('email'))
             ->where('status', Student::ACTIVE)
             ->first();
-        if(!$student){
+        if (!$student) {
             throw ValidationException::withMessages([
-                'message' => ["You are not an authorized user to do this action"]
+                'message' => [
+                    'You are not an authorized user to do this action'
+                ]
             ]);
         }
         $token =
