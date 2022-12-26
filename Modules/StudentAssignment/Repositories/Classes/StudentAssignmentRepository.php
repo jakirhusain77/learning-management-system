@@ -215,16 +215,10 @@ class StudentAssignmentRepository extends BaseRepository implements
     /**
      * @param $enrollment_id
      * @param $topic_id
-     * @param array $columns
-     * @param array $relations
-     * @return mixed
+     * @return int
      */
-    public function checkEnrollmentTopic(
-        $enrollment_id,
-        $topic_id,
-        array $columns = ['*'],
-        array $relations = []
-    ): mixed {
+    public function checkEnrollmentTopic($enrollment_id, $topic_id): int
+    {
         return $this->model
             ::query()
             ->where('enrollment_id', $enrollment_id)

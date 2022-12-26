@@ -16,7 +16,6 @@ class PermissionsForRoleResource extends JsonResource
         $data
     ): AnonymousResourceCollection {
         //you can add as many params as you want.
-
         self::$rolePermissions = $data;
         return parent::collection($resource);
     }
@@ -27,7 +26,7 @@ class PermissionsForRoleResource extends JsonResource
      * @param Request $request
      * @return array
      */
-    public function toArray($request)
+    public function toArray($request): array
     {
         return [
             $this->merge(

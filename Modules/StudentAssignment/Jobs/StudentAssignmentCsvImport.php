@@ -17,6 +17,7 @@ use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
 use Modules\AssignmentSendingLog\Entities\AssignmentLog;
 use Modules\AssignmentSendingLog\Entities\AssignmentLogMapping;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Http\Traits\EnrollmentTrait;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
@@ -68,85 +69,90 @@ class StudentAssignmentCsvImport implements ShouldQueue
 
         $creationCount = 0;
         foreach ($reader->getRecords() as $row) {
-            $enrollment = $this->enrollmentRepo->find(
-                'enrollment_code',
-                $row['Enrollment Code']
-            );
+            $enrollment = Enrollment::query()
+                ->where('enrollment_code', $row['Enrollment Code'])
+                ->whereNotNull('batch_id')
+                ->first();
 
-            // check for deactive student
-            if (
-                $this->check_for_deactive_student($enrollment?->student_id) == 0
-            ) {
-                continue;
-            }
-
-            // If we found a topic then
-            if ($topic = $this->topicRepo->find('title', $row['Topic'])) {
-                /** checking If same topic assignment Already exists for specific enrollment */
-
-                $checkEnrollmentTopic = $this->studentAssignmentRepo->checkEnrollmentTopic(
-                    $enrollment?->id,
-                    $topic->id
-                );
-                if ($checkEnrollmentTopic) {
-                    $assignmentLogMapping = new AssignmentLogMapping();
-                    $assignmentLogMapping->assignment_log_id =
-                        $assignmentLog->id;
-                    $assignmentLogMapping->enrollment_id = $enrollment->id;
-                    $assignmentLogMapping->student_name =
-                        $enrollment->student->full_name;
-                    $assignmentLogMapping->student_email =
-                        $enrollment->student->email;
-                    $assignmentLogMapping->student_id = $enrollment->student_id;
-                    $assignmentLogMapping->sent_status =
-                        AssignmentLog::NOT_SENT;
-                    $assignmentLogMapping->created_at = date('Y-m-d H:i:s');
-                    $assignmentLogMapping->save();
-
+            if ($enrollment) {
+                // check for deactive student
+                if (
+                    $this->check_for_deactive_student(
+                        $enrollment?->student_id
+                    ) == 0
+                ) {
                     continue;
                 }
 
-                $assignment = $this->process($enrollment, $topic, $row);
-                $creationCount++;
+                // If we found a topic then
+                if ($topic = $this->topicRepo->find('title', $row['Topic'])) {
+                    /** checking If same topic assignment Already exists for specific enrollment */
 
-                $this->getAssignmentLogMapping(
-                    $assignmentLog,
-                    $enrollment,
-                    $assignment
-                );
+                    $checkEnrollmentTopic = $this->studentAssignmentRepo->checkEnrollmentTopic(
+                        $enrollment?->id,
+                        $topic->id
+                    );
+                    if ($checkEnrollmentTopic) {
+                        $assignmentLogMapping = new AssignmentLogMapping();
+                        $assignmentLogMapping->assignment_log_id =
+                            $assignmentLog->id;
+                        $assignmentLogMapping->enrollment_id = $enrollment->id;
+                        $assignmentLogMapping->student_name =
+                            $enrollment->student->full_name;
+                        $assignmentLogMapping->student_email =
+                            $enrollment->student->email;
+                        $assignmentLogMapping->student_id =
+                            $enrollment->student_id;
+                        $assignmentLogMapping->sent_status =
+                            AssignmentLog::NOT_SENT;
+                        $assignmentLogMapping->created_at = date('Y-m-d H:i:s');
+                        $assignmentLogMapping->save();
 
-                // save notification
-                // $result->student->notify(new StudentAssignmentCreatedNotification()); // this notification will be for the students.
-                $this->user?->notify(
-                    new StudentAssignmentCreatedNotification(
-                        $this->user,
-                        $enrollment?->id
-                    )
-                );
-            } else {
-                // If we didn't find a topic then
-                $topic = $this->topicRepo->create([
-                    'title' => $row['Topic'],
-                    'created_by' => $this->user->id
-                ]);
+                        continue;
+                    }
 
-                $assignment = $this->process($enrollment, $topic, $row);
-                $creationCount++;
+                    $assignment = $this->process($enrollment, $topic, $row);
+                    $creationCount++;
 
-                $this->getAssignmentLogMapping(
-                    $assignmentLog,
-                    $enrollment,
-                    $assignment
-                );
+                    $this->getAssignmentLogMapping(
+                        $assignmentLog,
+                        $enrollment,
+                        $assignment
+                    );
 
-                // save notification
-                // $result->student->notify(new StudentAssignmentCreatedNotification()); // this notification will be for the students.
-                $this->user?->notify(
-                    new StudentAssignmentCreatedNotification(
-                        $this->user,
-                        $enrollment?->id
-                    )
-                );
+                    // save notification
+                    // $result->student->notify(new StudentAssignmentCreatedNotification()); // this notification will be for the students.
+                    $this->user?->notify(
+                        new StudentAssignmentCreatedNotification(
+                            $this->user,
+                            $enrollment?->id
+                        )
+                    );
+                } else {
+                    // If we didn't find a topic then
+                    $topic = $this->topicRepo->create([
+                        'title' => $row['Topic'],
+                        'created_by' => $this->user->id
+                    ]);
+
+                    $assignment = $this->process($enrollment, $topic, $row);
+                    $creationCount++;
+
+                    $this->getAssignmentLogMapping(
+                        $assignmentLog,
+                        $enrollment,
+                        $assignment
+                    );
+
+                    // save notification
+                    // $result->student->notify(new StudentAssignmentCreatedNotification()); // this notification will be for the students.
+                    $this->user?->notify(
+                        new StudentAssignmentCreatedNotification(
+                            $this->user,
+                            $enrollment?->id
+                        )
+                    );
+                }
             }
         }
     }
