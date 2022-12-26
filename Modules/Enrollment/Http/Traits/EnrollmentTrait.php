@@ -3,6 +3,7 @@
 namespace Modules\Enrollment\Http\Traits;
 
 use App\Models\DeactivatingComment;
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Client\RequestException;
@@ -822,7 +823,7 @@ trait EnrollmentTrait
     public function storePackageEnrollment(
         StorePackageEnrollmentRequest $request
     ): JsonResponse {
-        $request->request->add(['created_by' => auth()->user()->id]);
+        $request->request->add(['created_by' => auth()->user()->id ?? 1]);
 
         // Getting all the course that are associated with the Package
 
@@ -840,7 +841,9 @@ trait EnrollmentTrait
 
         if (count($packageCourses) > 0) {
             // get enrollment data
-            $enrollment = Enrollment::where('student_id', $request->student_id)
+            $enrollment = Enrollment::query()
+                ->where('package_id', $request['package_id'])
+                ->where('student_id', $request->student_id)
                 ->whereNotNull('package_id')
                 ->whereNull('batch_id')
                 ->whereNull('bootcamp_id')
@@ -848,9 +851,11 @@ trait EnrollmentTrait
                 ->orderBy('id', 'DESC')
                 ->first();
 
-            Mail::to($enrollment->fresh()->student->email)->queue(
-                new PackageEnrollmentCreated($enrollment->fresh())
-            );
+            if ($enrollment) {
+                Mail::to($enrollment->fresh()->student->email)->queue(
+                    new PackageEnrollmentCreated($enrollment?->fresh())
+                );
+            }
         }
 
         return $this->apiResponse(
@@ -868,7 +873,7 @@ trait EnrollmentTrait
         StorePackageEnrollmentRequest $request
     ): mixed {
         $request->request->add([
-            'created_by' => auth()->user() ? auth()->user()->id : null
+            'created_by' => auth()->user()->id ?? 1
         ]);
 
         // Getting all the course that are associated with the Package
@@ -887,7 +892,9 @@ trait EnrollmentTrait
 
         if (count($packageCourses) > 0) {
             // get enrollment data
-            $enrollment = Enrollment::where('student_id', $request->student_id)
+            $enrollment = Enrollment::query()
+                ->where('package_id', $request['package_id'])
+                ->where('student_id', $request->student_id)
                 ->whereNotNull('package_id')
                 ->whereNull('batch_id')
                 ->whereNull('bootcamp_id')
@@ -895,9 +902,11 @@ trait EnrollmentTrait
                 ->orderBy('id', 'DESC')
                 ->first();
 
-            Mail::to($enrollment->fresh()->student->email)->queue(
-                new PackageEnrollmentCreated($enrollment->fresh())
-            );
+            if ($enrollment) {
+                Mail::to($enrollment->fresh()->student->email)->queue(
+                    new PackageEnrollmentCreated($enrollment?->fresh())
+                );
+            }
         }
 
         return $this->apiResponse(
@@ -943,7 +952,7 @@ trait EnrollmentTrait
 
         PackageEnrollmentStudentAssignments::dispatch(
             $enrollment,
-            auth()->user()
+            $request['created_by']
         );
     }
 

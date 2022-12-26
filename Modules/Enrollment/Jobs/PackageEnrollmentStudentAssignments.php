@@ -22,14 +22,8 @@ class PackageEnrollmentStudentAssignments implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-
-    public $enrollment; // enrollment
-    public $user;
-
-    public function __construct($enrollment, $user)
+    public function __construct(protected $enrollment, protected int $userId)
     {
-        $this->enrollment = $enrollment;
-        $this->user = $user;
     }
 
     /**
@@ -39,33 +33,37 @@ class PackageEnrollmentStudentAssignments implements ShouldQueue
      */
     public function handle()
     {
-        $get_assignment = Assignment::where('course_id', $this->enrollment->course_id)->groupBy('topic_id')->orderBy('id', 'ASC')->get();
-        
-        if(count($get_assignment) > 0){
-            foreach($get_assignment as $value){
+        $get_assignment = Assignment::query()
+            ->where('course_id', $this->enrollment->course_id)
+            ->groupBy('topic_id')
+            ->orderBy('id', 'ASC')
+            ->get();
 
+        if (count($get_assignment) > 0) {
+            foreach ($get_assignment as $value) {
                 $assignmentLog = new AssignmentLog();
                 $assignmentLog->process_id = time();
                 $assignmentLog->assignment_type = 'N';
                 $assignmentLog->server_request = json_encode($_SERVER);
-                $assignmentLog->created_by = $this->user->id;
+                $assignmentLog->created_by = $this->userId;
                 $assignmentLog->created_at = now();
                 $assignmentLog->save();
 
-                $create_assignment = Assignment::create([
+                $create_assignment = Assignment::query()->create([
                     'course_id' => $value->course_id,
                     'assignment_code' => $value->assignment_code,
                     'assignment_type' => $value->assignment_type,
                     'number_of_exercises' => $value->number_of_exercises,
                     'topic_id' => $value->topic_id,
-                    'assignment_download_file' => $value->assignment_download_file,
+                    'assignment_download_file' =>
+                        $value->assignment_download_file,
                     'plagiarism' => $value->plagiarism,
                     'word_count' => $value->word_count,
                     'package_id' => $value->package_id,
                     'created_by' => $value->created_by
                 ]);
 
-                $create_student_assignment = StudentAssignment::create([
+                StudentAssignment::query()->create([
                     'enrollment_id' => $this->enrollment->id,
                     'assignment_id' => $create_assignment->id,
                     'submit_counter' => 4,
@@ -77,13 +75,18 @@ class PackageEnrollmentStudentAssignments implements ShouldQueue
                 $assignmentLogMapping->assignment_log_id = $assignmentLog->id;
                 $assignmentLogMapping->enrollment_id = $this->enrollment->id;
                 $assignmentLogMapping->assignment_id = $create_assignment->id;
-                $assignmentLogMapping->student_name = $this->enrollment->student->full_name;
-                $assignmentLogMapping->student_email = $this->enrollment->student->email;
-                $assignmentLogMapping->student_id = $this->enrollment->student_id;
-                $assignmentLogMapping->assignment_code = $value->assignment_code;
-                $assignmentLogMapping->assignment_type = $value->assignment_type;
+                $assignmentLogMapping->student_name =
+                    $this->enrollment->student->full_name;
+                $assignmentLogMapping->student_email =
+                    $this->enrollment->student->email;
+                $assignmentLogMapping->student_id =
+                    $this->enrollment->student_id;
+                $assignmentLogMapping->assignment_code =
+                    $value->assignment_code;
+                $assignmentLogMapping->assignment_type =
+                    $value->assignment_type;
                 $assignmentLogMapping->sent_status = AssignmentLog::SENT;
-                $assignmentLogMapping->created_at =  date('Y-m-d H:i:s');
+                $assignmentLogMapping->created_at = date('Y-m-d H:i:s');
                 $assignmentLogMapping->save();
             }
         }
