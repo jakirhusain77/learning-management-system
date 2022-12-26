@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Modules\Result\Entities\CourseFeaturedAssignmentMapping;
 use Modules\Topic\Database\factories\TopicFactory;
 
 class Topic extends Model
@@ -42,7 +43,7 @@ class Topic extends Model
      */
     public function docDetail(): HasMany
     {
-        return $this->hasMany(TopicDocDetail::class);
+        return $this->hasMany(TopicDocDetail::class, 'topic_id');
     }
 
     /**
@@ -50,6 +51,9 @@ class Topic extends Model
      */
     public function courseFeaturedAssignmentMapping(): HasMany
     {
-        return $this->hasMany(CourseFeaturedAssignmentMapping::class, 'topic_id');
+        return $this->hasMany(
+            CourseFeaturedAssignmentMapping::class,
+            'topic_id'
+        );
     }
 }

@@ -31,16 +31,15 @@ class StudentMyCoursesRepository extends BaseRepository implements
     private PackageCourseMapping $packageCourseMappingModel;
 
     public function __construct(
-        StudentAssignment    $studentAssignmentModel,
-        Enrollment           $enrollmentModel,
-        Student              $studentModel,
-        Course               $courseModel,
-        Classes              $classModel,
-        Result               $resultModel,
+        StudentAssignment $studentAssignmentModel,
+        Enrollment $enrollmentModel,
+        Student $studentModel,
+        Course $courseModel,
+        Classes $classModel,
+        Result $resultModel,
         PackageCourseMapping $packageCourseMappingModel,
-        ClassOccurranceDate  $ClassOccurranceDateModel
-    )
-    {
+        ClassOccurranceDate $ClassOccurranceDateModel
+    ) {
         $this->studentAssignmentModel = $studentAssignmentModel;
         $this->enrollmentModel = $enrollmentModel;
         $this->studentModel = $studentModel;
@@ -63,9 +62,9 @@ class StudentMyCoursesRepository extends BaseRepository implements
         $assignment_id,
         array $columns = ['*'],
         array $relations = []
-    ): mixed
-    {
-        return $this->resultModel::query()
+    ): mixed {
+        return $this->resultModel
+            ::query()
             ->where('student_id', $student_id)
             ->where('assignment_id', $assignment_id)
             ->latest()
@@ -83,9 +82,9 @@ class StudentMyCoursesRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = [],
         $count = 15
-    ): mixed
-    {
-        return $this->enrollmentModel::query()
+    ): mixed {
+        return $this->enrollmentModel
+            ::query()
             ->where('student_id', $student_id)
             ->where('status', Enrollment::ACTIVE)
             ->where('package_id', null)
@@ -106,9 +105,9 @@ class StudentMyCoursesRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = [],
         $count = 15
-    ): mixed
-    {
-        return $this->enrollmentModel::query()
+    ): mixed {
+        return $this->enrollmentModel
+            ::query()
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
@@ -154,9 +153,9 @@ class StudentMyCoursesRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = [],
         $count = 15
-    ): mixed
-    {
-        return $this->enrollmentModel::query()
+    ): mixed {
+        return $this->enrollmentModel
+            ::query()
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
@@ -199,23 +198,23 @@ class StudentMyCoursesRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = [],
         $count = 15
-    ): mixed
-    {
-        return $this->studentAssignmentModel::query()
+    ): mixed {
+        return $this->studentAssignmentModel
+            ::query()
+            ->whereRelation(
+                'enrollment',
+                fn(Builder $builder) => $builder->where('id', $enrollment_id)
+            )
             ->whereRelation(
                 'enrollment',
                 fn(Builder $builder) => $builder->where(
-                    'id',
-                    $enrollment_id
+                    'status',
+                    Enrollment::ACTIVE
                 )
-            )
-            ->whereRelation(
-                'enrollment',
-                fn(Builder $builder) => $builder->where('status', Enrollment::ACTIVE)
             )
             ->where('submit_counter', '<=', StudentAssignment::RESUBMIT_COUNTER)
             ->where('created_at', '<=', date('Y-m-d H:i:s'))
-            ->where('status', "!=", StudentAssignment::STATUS_DEACTIVE)
+            ->where('status', '!=', StudentAssignment::STATUS_DEACTIVE)
             ->orderBy('submission_last_date', 'ASC')
             ->get();
     }
@@ -236,95 +235,125 @@ class StudentMyCoursesRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): mixed
-    {
-        $validated = Validator::make(
-            request()?->all(),
-            [
-                'status' => ['nullable', 'array'],
-                'status.*' => ['required_with:status', 'in:submitted,pending,backlog,result,feature assignment', 'string']
+    ): mixed {
+        $validated = Validator::make(request()?->all(), [
+            'status' => ['nullable', 'array'],
+            'status.*' => [
+                'required_with:status',
+                'in:submitted,pending,backlog,result,feature assignment',
+                'string'
             ]
-        )->validate();
+        ])->validate();
         $status = request('status');
 
-        return $this->studentAssignmentModel::query()
-            ->where(
-                'enrollment_id',
-                $enrollment_id
-            )
+        return $this->studentAssignmentModel
+            ::query()
+            ->where('enrollment_id', $enrollment_id)
             ->where('submit_counter', '<=', StudentAssignment::RESUBMIT_COUNTER)
-            // ->where('created_at', '<=', date('Y-m-d H:i:s'))
-            ->where('status', "!=", StudentAssignment::STATUS_DEACTIVE)
+            ->where('status', '!=', Enrollment::PENDING)
             ->when(
                 !is_null($status),
                 fn(Builder $builder) => $builder->where(
-                    fn(Builder $builder) => $builder->when(in_array('submitted', $status, true),
-                        function (Builder $builder) {
-                            $builder->orWhere('status', StudentAssignment::STATUS_SUBMITTED);
-                        }
-                    )->when(in_array('pending', $status, true),
-                        function (Builder $builder) {
+                    fn(Builder $builder) => $builder
+                        ->when(in_array('submitted', $status, true), function (
+                            Builder $builder
+                        ) {
+                            $builder->orWhere(
+                                'status',
+                                StudentAssignment::STATUS_SUBMITTED
+                            );
+                        })
+                        ->when(in_array('pending', $status, true), function (
+                            Builder $builder
+                        ) {
                             $builder->orWhere(function ($builder) {
-                                $builder->where('status', StudentAssignment::STATUS_ACTIVE)->whereDate('submission_last_date', '>=', today());
+                                $builder
+                                    ->where(
+                                        'status',
+                                        StudentAssignment::STATUS_ACTIVE
+                                    )
+                                    ->whereDate(
+                                        'submission_last_date',
+                                        '>=',
+                                        today()
+                                    );
                             });
-                        }
-                    )->when(in_array('result', $status, true),
-                        function (Builder $builder) {
-                            $builder->orWhere('status', StudentAssignment::STATUS_EVALUATED);
-                        }
-                    )->when(in_array('backlog', $status, true),
-                        function (Builder $builder) {
+                        })
+                        ->when(in_array('result', $status, true), function (
+                            Builder $builder
+                        ) {
+                            $builder->orWhere(
+                                'status',
+                                StudentAssignment::STATUS_EVALUATED
+                            );
+                        })
+                        ->when(in_array('backlog', $status, true), function (
+                            Builder $builder
+                        ) {
                             $builder->orWhere(function ($builder) {
-                                $builder->where('status', StudentAssignment::STATUS_ACTIVE)->whereDate('submission_last_date', '<', today());
+                                $builder
+                                    ->where(
+                                        'status',
+                                        StudentAssignment::STATUS_ACTIVE
+                                    )
+                                    ->whereDate(
+                                        'submission_last_date',
+                                        '<',
+                                        today()
+                                    );
                             });
-                        }
-                    )->when(in_array('feature assignment', $status, true),
-                        function (Builder $builder) {
-                            $builder->orWhereRelation('results', 'feature_assignment', '=', 1);
-                        }
-                    )
+                        })
+                        ->when(
+                            in_array('feature assignment', $status, true),
+                            function (Builder $builder) {
+                                $builder->orWhereRelation(
+                                    'results',
+                                    'feature_assignment',
+                                    '=',
+                                    1
+                                );
+                            }
+                        )
                 )
             )
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(
-                    function ($query) {
-                        $query
-                            ->whereRelation(
-                                'enrollment',
-                                'enrollment_code',
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->whereRelation(
+                            'enrollment',
+                            'enrollment_code',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'assignment',
+                            'assignment_code',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation('enrollment', function ($query) {
+                            $query->whereRelation(
+                                'course',
+                                'course_name',
                                 'LIKE',
                                 '%' . request('search') . '%'
-                            )
-                            ->orWhereRelation(
-                                'assignment',
-                                'assignment_code',
+                            );
+                        })
+                        ->orWhereRelation('assignment', function ($query) {
+                            $query->whereRelation(
+                                'topic',
+                                'title',
                                 'LIKE',
                                 '%' . request('search') . '%'
-                            )
-                            ->orWhereRelation('enrollment', function ($query) {
-                                $query->whereRelation(
-                                    'course',
-                                    'course_name',
-                                    'LIKE',
-                                    '%' . request('search') . '%'
-                                );
-                            })
-                            ->orWhereRelation('assignment', function ($query) {
-                                $query->whereRelation(
-                                    'topic',
-                                    'title',
-                                    'LIKE',
-                                    '%' . request('search') . '%'
-                                );
-                            });
-                    }
-                )
+                            );
+                        });
+                })
             )
-            ->with(['assignmentCsatForm', 'creator', 'assignment.topic'])
             ->orderBy('submission_last_date', 'ASC')
             ->offset($offset)
-            ->limit($limit)->with($relations)
+            ->limit($limit)
+            ->with($relations)
             ->get();
     }
 
@@ -332,21 +361,19 @@ class StudentMyCoursesRepository extends BaseRepository implements
      * @param $enrollment_id
      * @return mixed
      */
-    public function get_course_related_to_enrollment(
-        $enrollment_id
-    ): mixed
+    public function get_course_related_to_enrollment($enrollment_id): mixed
     {
         return Course::query()
             ->whereRelation(
                 'enrollments',
-                fn(Builder $builder) => $builder->where(
-                    'id',
-                    $enrollment_id
-                )
+                fn(Builder $builder) => $builder->where('id', $enrollment_id)
             )
             ->whereRelation(
                 'enrollments',
-                fn(Builder $builder) => $builder->where('status', Enrollment::ACTIVE)
+                fn(Builder $builder) => $builder->where(
+                    'status',
+                    Enrollment::ACTIVE
+                )
             )
             ->first();
     }
@@ -355,21 +382,19 @@ class StudentMyCoursesRepository extends BaseRepository implements
      * @param $enrollment_id
      * @return mixed
      */
-    public function get_batch_related_to_enrollment(
-        $enrollment_id,
-    ): mixed
+    public function get_batch_related_to_enrollment($enrollment_id): mixed
     {
         return CourseBatch::query()
             ->whereRelation(
                 'enrollments',
-                fn(Builder $builder) => $builder->where(
-                    'id',
-                    $enrollment_id
-                )
+                fn(Builder $builder) => $builder->where('id', $enrollment_id)
             )
             ->whereRelation(
                 'enrollments',
-                fn(Builder $builder) => $builder->where('status', Enrollment::ACTIVE)
+                fn(Builder $builder) => $builder->where(
+                    'status',
+                    Enrollment::ACTIVE
+                )
             )
             ->first();
     }
@@ -385,87 +410,102 @@ class StudentMyCoursesRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = [],
         $count = 15
-    ): mixed
-    {
-        $validated = Validator::make(
-            request()?->all(),
-            [
-                'status' => ['nullable', 'array'],
-                'status.*' => ['required_with:status', 'in:submitted,pending,backlog,result,feature assignment', 'string']
+    ): mixed {
+        $validated = Validator::make(request()?->all(), [
+            'status' => ['nullable', 'array'],
+            'status.*' => [
+                'required_with:status',
+                'in:submitted,pending,backlog,result,feature assignment',
+                'string'
             ]
-        )->validate();
+        ])->validate();
         $status = request('status');
-        return $this->studentAssignmentModel::query()
+        return $this->studentAssignmentModel
+            ::query()
             ->when(
                 !is_null($status),
                 fn(Builder $builder) => $builder->where(
-                    fn(Builder $builder) => $builder->when(in_array('submitted', $status, true),
-                        function (Builder $builder) {
-                            $builder->orWhere('status', StudentAssignment::STATUS_SUBMITTED);
-
-                        }
-                    )->when(in_array('pending', $status, true),
-                        function (Builder $builder) {
-                            $builder->orWhere('status', StudentAssignment::STATUS_ACTIVE);
-                        }
-                    )->when(in_array('result', $status, true),
-                        function (Builder $builder) {
-                            $builder->orWhere('status', StudentAssignment::STATUS_EVALUATED);
-                        }
-                    )->when(in_array('backlog', $status, true),
-                        function (Builder $builder) {
-                            $builder->orWhere('status', StudentAssignment::STATUS_ACTIVE)
+                    fn(Builder $builder) => $builder
+                        ->when(in_array('submitted', $status, true), function (
+                            Builder $builder
+                        ) {
+                            $builder->orWhere(
+                                'status',
+                                StudentAssignment::STATUS_SUBMITTED
+                            );
+                        })
+                        ->when(in_array('pending', $status, true), function (
+                            Builder $builder
+                        ) {
+                            $builder->orWhere(
+                                'status',
+                                StudentAssignment::STATUS_ACTIVE
+                            );
+                        })
+                        ->when(in_array('result', $status, true), function (
+                            Builder $builder
+                        ) {
+                            $builder->orWhere(
+                                'status',
+                                StudentAssignment::STATUS_EVALUATED
+                            );
+                        })
+                        ->when(in_array('backlog', $status, true), function (
+                            Builder $builder
+                        ) {
+                            $builder
+                                ->orWhere(
+                                    'status',
+                                    StudentAssignment::STATUS_ACTIVE
+                                )
                                 ->where('submission_last_date', '<', now());
-                        }
-                    )
+                        })
                 )
             )
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(
-                    function ($query) {
-                        $query
-                            ->whereRelation(
-                                'enrollment',
-                                'enrollment_code',
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->whereRelation(
+                            'enrollment',
+                            'enrollment_code',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'assignment',
+                            'assignment_code',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation('enrollment', function ($query) {
+                            $query->whereRelation(
+                                'course',
+                                'course_name',
                                 'LIKE',
                                 '%' . request('search') . '%'
-                            )
-                            ->orWhereRelation(
-                                'assignment',
-                                'assignment_code',
+                            );
+                        })
+                        ->orWhereRelation('assignment', function ($query) {
+                            $query->whereRelation(
+                                'topic',
+                                'title',
                                 'LIKE',
                                 '%' . request('search') . '%'
-                            )
-                            ->orWhereRelation('enrollment', function ($query) {
-                                $query->whereRelation(
-                                    'course',
-                                    'course_name',
-                                    'LIKE',
-                                    '%' . request('search') . '%'
-                                );
-                            })
-                            ->orWhereRelation('assignment', function ($query) {
-                                $query->whereRelation(
-                                    'topic',
-                                    'title',
-                                    'LIKE',
-                                    '%' . request('search') . '%'
-                                );
-                            });
-                    }
-                )
+                            );
+                        });
+                })
+            )
+            ->whereRelation(
+                'enrollment',
+                fn(Builder $builder) => $builder->where('id', $enrollment_id)
             )
             ->whereRelation(
                 'enrollment',
                 fn(Builder $builder) => $builder->where(
-                    'id',
-                    $enrollment_id
+                    'status',
+                    Enrollment::ACTIVE
                 )
-            )
-            ->whereRelation(
-                'enrollment',
-                fn(Builder $builder) => $builder->where('status', Enrollment::ACTIVE)
             )
             ->whereRelation(
                 'enrollment',
@@ -476,7 +516,7 @@ class StudentMyCoursesRepository extends BaseRepository implements
             )
             ->where('submit_counter', '<=', StudentAssignment::RESUBMIT_COUNTER)
             // ->where('created_at', '<=', date('Y-m-d H:i:s'))
-            ->where('status', "!=", StudentAssignment::STATUS_DEACTIVE)
+            ->where('status', '!=', StudentAssignment::STATUS_DEACTIVE)
             ->orderBy('submission_last_date', 'ASC')
             ->count();
     }
@@ -493,9 +533,9 @@ class StudentMyCoursesRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = [],
         $count = 15
-    ): mixed
-    {
-        return $this->enrollmentModel::query()
+    ): mixed {
+        return $this->enrollmentModel
+            ::query()
             ->where('student_id', $student_id)
             ->where('status', Enrollment::ACTIVE)
             ->where('package_id', '!=', null)
@@ -514,15 +554,14 @@ class StudentMyCoursesRepository extends BaseRepository implements
     public function getPackageCourseMapping(
         $package_id,
         array $columns = ['*'],
-        array $relations = [],
-    ): mixed
-    {
-        return $this->packageCourseMappingModel::query()
+        array $relations = []
+    ): mixed {
+        return $this->packageCourseMappingModel
+            ::query()
             ->where('package_id', $package_id)
             ->latest()
             ->get();
     }
-
 
     /**
      * @param $student_id
@@ -536,10 +575,10 @@ class StudentMyCoursesRepository extends BaseRepository implements
         $package_id,
         $course_id,
         array $columns = ['*'],
-        array $relations = [],
-    ): mixed
-    {
-        return $this->enrollmentModel::query()
+        array $relations = []
+    ): mixed {
+        return $this->enrollmentModel
+            ::query()
             ->where('student_id', $student_id)
             ->where('package_id', $package_id)
             ->where('course_id', $course_id)
@@ -558,15 +597,12 @@ class StudentMyCoursesRepository extends BaseRepository implements
         $enrolment_id,
         array $columns = ['*'],
         array $relations = []
-    ): mixed
-    {
-        return $this->studentAssignmentModel::query()
+    ): mixed {
+        return $this->studentAssignmentModel
+            ::query()
             ->whereRelation(
                 'enrollment',
-                fn(Builder $builder) => $builder->where(
-                    'id',
-                    $enrolment_id
-                )
+                fn(Builder $builder) => $builder->where('id', $enrolment_id)
             )
             ->whereRelation(
                 'assignment',
@@ -588,15 +624,12 @@ class StudentMyCoursesRepository extends BaseRepository implements
         $enrolment_id,
         array $columns = ['*'],
         array $relations = []
-    ): mixed
-    {
-        return $this->studentAssignmentModel::query()
+    ): mixed {
+        return $this->studentAssignmentModel
+            ::query()
             ->whereRelation(
                 'enrollment',
-                fn(Builder $builder) => $builder->where(
-                    'id',
-                    $enrolment_id
-                )
+                fn(Builder $builder) => $builder->where('id', $enrolment_id)
             )
             ->whereRelation(
                 'assignment',
@@ -618,15 +651,12 @@ class StudentMyCoursesRepository extends BaseRepository implements
         $enrolment_id,
         array $columns = ['*'],
         array $relations = []
-    ): mixed
-    {
-        return $this->studentAssignmentModel::query()
+    ): mixed {
+        return $this->studentAssignmentModel
+            ::query()
             ->whereRelation(
                 'enrollment',
-                fn(Builder $builder) => $builder->where(
-                    'id',
-                    $enrolment_id
-                )
+                fn(Builder $builder) => $builder->where('id', $enrolment_id)
             )
             ->where('status', StudentAssignment::STATUS_SUBMITTED)
             ->whereRelation(
@@ -649,15 +679,12 @@ class StudentMyCoursesRepository extends BaseRepository implements
         $enrolment_id,
         array $columns = ['*'],
         array $relations = []
-    ): mixed
-    {
-        return $this->studentAssignmentModel::query()
+    ): mixed {
+        return $this->studentAssignmentModel
+            ::query()
             ->whereRelation(
                 'enrollment',
-                fn(Builder $builder) => $builder->where(
-                    'id',
-                    $enrolment_id
-                )
+                fn(Builder $builder) => $builder->where('id', $enrolment_id)
             )
             ->where('status', StudentAssignment::STATUS_SUBMITTED)
             ->whereRelation(
