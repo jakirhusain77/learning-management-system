@@ -590,12 +590,14 @@ trait StudentMyCoursesTrait
                         $query->latest('id');
                     },
                     'results.resultExerciseScores',
+                    'results.courseFeaturedAssignmentMapping',
                     'creator' => fn($builder) => $builder->select([
                         'id',
                         'full_name'
                     ]),
                     'enrollment',
                     'assignment.topic.docDetail.studentAssignmentVideoMapping',
+                    'assignment.topic.courseFeaturedAssignmentMapping.result',
                     'assignment.tags'
                 ]
             )
