@@ -431,6 +431,7 @@ trait CourseAssignmentTrait
         $exercise_score_count = $results
             ->sortByDesc('student.exercise_score_count')
             ->unique('student.exercise_score_count')
+            ->take(5)
             ->pluck('student.exercise_score_count')
             ->toArray();
 
