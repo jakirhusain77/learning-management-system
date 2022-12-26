@@ -73,16 +73,9 @@ interface StudentAssignmentRepositoryInterface
     /**
      * @param $enrollment_id
      * @param $topic_id
-     * @param array $columns
-     * @param array $relations
-     * @return mixed
+     * @return int
      */
-    public function checkEnrollmentTopic(
-        $enrollment_id,
-        $topic_id,
-        array $columns = ['*'],
-        array $relations = []
-    ): mixed;
+    public function checkEnrollmentTopic($enrollment_id, $topic_id): int;
 
     /**
      * @param array $ids
@@ -100,7 +93,9 @@ interface StudentAssignmentRepositoryInterface
      * @param array $relations
      * @return mixed
      */
-    public function allWithSearchOnlySubmittedCount(array $relations = []): mixed;
+    public function allWithSearchOnlySubmittedCount(
+        array $relations = []
+    ): mixed;
 
     /**
      * @param array $relations
