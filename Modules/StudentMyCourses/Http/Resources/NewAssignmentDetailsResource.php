@@ -6,12 +6,8 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\Assignment\Entities\Assignment;
-use Modules\AssignmentCSAT\Entities\AssignmentCSATForm;
 use Modules\Result\Entities\Result;
-use Modules\Result\Entities\ResultExerciseScore;
 use Modules\StudentAssignment\Entities\StudentAssignment;
-use Modules\Topic\Entities\StudentAssignmentVideoMapping;
-use Modules\Topic\Entities\TopicDocDetail;
 
 class NewAssignmentDetailsResource extends JsonResource
 {
@@ -33,9 +29,12 @@ class NewAssignmentDetailsResource extends JsonResource
             'numberOfExersise' => $this->number_of_exercises,
             'minimumWord' => $this->assignment?->word_count,
             'featureAssignmentLink' => $this->getFeatureAssignmentLink(
-                $this,
-                $this->results,
-                $this->assignment
+                $this->results->where('latest', Result::DEACTIVE)->first()
+                    ?->courseFeaturedAssignmentMapping,
+                $this->results->where('latest', Result::DEACTIVE)->first()
+                    ?->submission_file,
+                $this->assignment->topic,
+                $this->assignment->course_id
             ),
             'assignmentType' =>
                 $this->assignment->assignment_type ===
@@ -83,42 +82,18 @@ class NewAssignmentDetailsResource extends JsonResource
     }
 
     private function getFeatureAssignmentLink(
-        $student_assignment,
-        $result,
-        $assignment
+        $courseFeaturedAssignment,
+        $currentStudentAssignmentSubmittedFileLink,
+        $topic,
+        $courseId
     ) {
-        $feature_assignment_link = null;
-        if ($result) {
-            foreach ($result as $value) {
-                if ($value->feature_assignment == 1) {
-                    $feature_assignment_link = $value->submitted_file;
-                }
-            }
+        if ($courseFeaturedAssignment) {
+            return $currentStudentAssignmentSubmittedFileLink;
         }
-        if ($assignment) {
-            $topic_id = $assignment->topic_id;
-            $course_id = $assignment->course_id;
 
-            $getAssignmentTableData = Assignment::where('course_id', $course_id)
-                ->where('topic_id', $topic_id)
-                ->get();
-            if (count($getAssignmentTableData) > 0) {
-                foreach ($getAssignmentTableData as $value) {
-                    if ($value->studentAssignments) {
-                        foreach ($value->studentAssignments as $value) {
-                            $result = $value->results;
-                            foreach ($result as $value) {
-                                if ($value->feature_assignment == 1) {
-                                    $feature_assignment_link =
-                                        $value->submitted_file;
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-        }
-        return $feature_assignment_link;
+        return $topic?->courseFeaturedAssignmentMapping
+            ->where('course_id', $courseId)
+            ->first()?->result->submitted_file;
     }
 
     /**
