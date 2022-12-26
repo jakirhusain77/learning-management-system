@@ -56,7 +56,7 @@ class NewAssignmentDetailsResource extends JsonResource
                 $this->id
             ),
             'tag' => $this->assignment?->tags->map(function ($tag) {
-                return [$tag->name->en];
+                return [$tag->name];
             }),
             'resubmit' => $this->getReSubmit(
                 $this->results,
@@ -134,7 +134,7 @@ class NewAssignmentDetailsResource extends JsonResource
             $studentId,
             $studentAssignmentId
         ) {
-            $video_data = $doc->studentAssignmentVideoMapping
+            $video_data = $doc?->studentAssignmentVideoMapping
                 ->where('assignment_id', $studentAssignmentId)
                 ->where('student_id', $studentId)
                 ->first();
