@@ -198,7 +198,6 @@ class StudentDashboardRepository extends BaseRepository implements
                     fn(Builder $builder) => $builder
                         ->where('course_id', $course_id)
                         ->where('batch_id', $batch_id)
-                        ->where('bootcamp_id', null)
                 )
             )
             ->where('evaluation_date', '!=', null)
@@ -221,7 +220,6 @@ class StudentDashboardRepository extends BaseRepository implements
                                         fn(Builder $builder) => $builder
                                             ->where('course_id', $course_id)
                                             ->where('batch_id', $batch_id)
-                                            ->whereNull('bootcamp_id')
                                     )
                                 )
                             )
