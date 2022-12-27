@@ -200,60 +200,86 @@ class EnrollmentsBooksDispatch extends Command
             ->lazy(200);
 
         foreach ($enrollments as $enrollment) {
-            if ($enrollment->bookDeliveryLog->count() < 1) {
-                foreach ($enrollment->course->courseBooksMapping as $mapping) {
-                    $deliverAbleStatus = $this->getBookDeliverableStatus(
-                        $enrollment,
-                        $mapping
-                    );
-                    BookDeliveryLog::query()->create([
-                        'enrollment_id' => $enrollment->id,
-                        'book_id' => $mapping->book_id,
-                        'bootcamp_id' => $enrollment->bootcamp_id,
-                        'student_id' => $enrollment->student_id,
-                        'course_id' => $enrollment->course_id,
-                        'student_code' => $enrollment->student->reg_code,
-                        'student_name' => $enrollment->student->full_name,
-                        'phone_number' => $enrollment->student->phone,
-                        'student_email' => $enrollment->student->email,
-                        'course_type' => BookDeliveryLog::NORMAL_COURSE,
-                        'batch' => $enrollment->batch?->batch_date,
-                        'course_or_bootcamp_name' =>
-                            $enrollment->course->course_name,
-                        'sku' => $mapping->book->sku,
-                        'book_name' => $mapping->book->name,
-                        'address' => $enrollment->student->address,
-                        'city' => $enrollment->student->city,
-                        'state' => $enrollment->student->state,
-                        'country' => $enrollment->student->country,
-                        'pin_code' => $enrollment->student->pin_code,
-                        'is_sent' => BookDeliveryLog::NOT_SENT,
-                        'sent_on' => null,
-                        'is_deliverable' => $deliverAbleStatus
-                    ]);
+            $bookDeliveryCountCheck = BookDeliveryLog::query()
+                ->where('student_id', '=', $enrollment->student_id)
+                ->where('course_id', '=', $enrollment->course_id)
+                ->get();
+
+            if ($bookDeliveryCountCheck->count() === 0) {
+                if ($enrollment?->course?->courseBooksMapping) {
+                    foreach (
+                        $enrollment?->course?->courseBooksMapping
+                        as $mapping
+                    ) {
+                        $deliverAbleStatus = $this->getBookDeliverableStatus(
+                            $enrollment,
+                            $mapping
+                        );
+                        $this->createNormalCourseBookLog(
+                            $enrollment,
+                            $mapping,
+                            $deliverAbleStatus
+                        );
+                    }
                 }
             } else {
-                foreach ($enrollment->bookDeliveryLog as $log) {
-                    $deliverAbleStatus = $this->getBookDeliverableStatus(
-                        $enrollment,
-                        $log
-                    );
+                if (
+                    $enrollment?->course?->courseBooksMapping->count() >
+                    $bookDeliveryCountCheck->count()
+                ) {
+                    // get the book id which is not in the book delivery log from the $enrollment->bootcamp->booksMapping
+                    $books = $enrollment?->course?->courseBooksMapping
+                        ->whereNotIn(
+                            'book_id',
+                            $bookDeliveryCountCheck->pluck('book_id')->toArray()
+                        )
+                        ->all();
 
-                    $log->update([
-                        'student_code' => $enrollment->student->reg_code,
-                        'student_name' => $enrollment->student->full_name,
-                        'phone_number' => $enrollment->student->phone,
-                        'student_email' => $enrollment->student->email,
-                        'sku' => $log->book->sku,
-                        'book_name' => $log->book->name,
-                        'address' => $enrollment->student->address,
-                        'city' => $enrollment->student->city,
-                        'state' => $enrollment->student->state,
-                        'country' => $enrollment->student->country,
-                        'pin_code' => $enrollment->student->pin_code,
-                        'is_deliverable' => $deliverAbleStatus
-                    ]);
+                    foreach ($books as $book) {
+                        $deliverAbleStatus = $this->getBookDeliverableStatus(
+                            $enrollment,
+                            $book
+                        );
+                        $this->createNormalCourseBookLog(
+                            $enrollment,
+                            $book,
+                            $deliverAbleStatus
+                        );
+                    }
                 }
+
+                $bookDeliveryCountCheck
+                    ->where('is_sent', '=', BookDeliveryLog::NOT_SENT)
+                    ->map(function ($log) use ($enrollment) {
+                        // get the book from $books where the id is equal to the book_id of the $log
+                        $getBook = $enrollment?->course?->courseBooksMapping
+                            ->where('book_id', $log->book_id)
+                            ->first();
+
+                        $deliverAbleStatus = $this->getBookDeliverableStatus(
+                            $enrollment,
+                            $getBook
+                        );
+
+                        BookDeliveryLog::query()
+                            ->where('id', $log->id)
+                            ->update([
+                                'student_code' =>
+                                    $enrollment->student->reg_code,
+                                'student_name' =>
+                                    $enrollment->student->full_name,
+                                'phone_number' => $enrollment->student->phone,
+                                'student_email' => $enrollment->student->email,
+                                'sku' => $getBook->book->sku,
+                                'book_name' => $getBook->book->name,
+                                'address' => $enrollment->student->address,
+                                'city' => $enrollment->student->city,
+                                'state' => $enrollment->student->state,
+                                'country' => $enrollment->student->country,
+                                'pin_code' => $enrollment->student->pin_code,
+                                'is_deliverable' => $deliverAbleStatus
+                            ]);
+                    });
             }
         }
     }
@@ -340,50 +366,51 @@ class EnrollmentsBooksDispatch extends Command
             ->lazy(500);
 
         foreach ($enrollments as $enrollment) {
-            if (!is_null($enrollment?->bootcamp?->booksMapping)) {
-                $bookDeliveryCountCheck = BookDeliveryLog::query()
-                    ->where('student_id', '=', $enrollment->student_id)
-                    ->where('bootcamp_id', '=', $enrollment->bootcamp_id)
-                    ->get();
+            $bookDeliveryCountCheck = BookDeliveryLog::query()
+                ->where('student_id', '=', $enrollment->student_id)
+                ->where('bootcamp_id', '=', $enrollment->bootcamp_id)
+                ->get();
 
-                if ($bookDeliveryCountCheck->count() === 0) {
+            if ($bookDeliveryCountCheck->count() === 0) {
+                if ($enrollment?->bootcamp?->booksMapping) {
                     foreach ($enrollment->bootcamp->booksMapping as $mapping) {
                         $this->createBookLog($enrollment, $mapping);
                     }
-                } else {
-                    if (
-                        $enrollment->bootcamp->booksMapping->count() >
-                        $bookDeliveryCountCheck->count()
-                    ) {
-                        // get the book id which is not in the book delivery log from the $enrollment->bootcamp->booksMapping
-                        $books = $enrollment->bootcamp->booksMapping
-                            ->whereNotIn(
-                                'book_id',
-                                $bookDeliveryCountCheck
-                                    ->pluck('book_id')
-                                    ->toArray()
-                            )
-                            ->all();
+                }
+            } else {
+                if (
+                    $enrollment->bootcamp->booksMapping->count() >
+                    $bookDeliveryCountCheck->count()
+                ) {
+                    // get the book id which is not in the book delivery log from the $enrollment->bootcamp->booksMapping
+                    $books = $enrollment->bootcamp->booksMapping
+                        ->whereNotIn(
+                            'book_id',
+                            $bookDeliveryCountCheck->pluck('book_id')->toArray()
+                        )
+                        ->all();
 
-                        foreach ($books as $book) {
-                            $this->createBookLog($enrollment, $book);
-                        }
+                    foreach ($books as $book) {
+                        $this->createBookLog($enrollment, $book);
                     }
+                }
 
-                    $bookDeliveryCountCheck
-                        ->where('is_sent', '=', BookDeliveryLog::NOT_SENT)
-                        ->map(function ($log) use ($enrollment) {
-                            // get the book from $books where the id is equal to the book_id of the $log
-                            $getBook = $enrollment->bootcamp->booksMapping
-                                ->where('book_id', $log->book_id)
-                                ->first();
+                $bookDeliveryCountCheck
+                    ->where('is_sent', '=', BookDeliveryLog::NOT_SENT)
+                    ->map(function ($log) use ($enrollment) {
+                        // get the book from $books where the id is equal to the book_id of the $log
+                        $getBook = $enrollment->bootcamp->booksMapping
+                            ->where('book_id', $log->book_id)
+                            ->first();
 
-                            $deliverAbleStatus = $this->getBookDeliverableStatus(
-                                $enrollment,
-                                $getBook
-                            );
+                        $deliverAbleStatus = $this->getBookDeliverableStatus(
+                            $enrollment,
+                            $getBook
+                        );
 
-                            $log->update([
+                        BookDeliveryLog::query()
+                            ->where('id', $log->id)
+                            ->update([
                                 'student_code' =>
                                     $enrollment->student->reg_code,
                                 'student_name' =>
@@ -399,8 +426,7 @@ class EnrollmentsBooksDispatch extends Command
                                 'pin_code' => $enrollment->student->pin_code,
                                 'is_deliverable' => $deliverAbleStatus
                             ]);
-                        });
-                }
+                    });
             }
         }
     }
@@ -426,6 +452,43 @@ class EnrollmentsBooksDispatch extends Command
             'student_email' => $enrollment->student->email,
             'course_type' => BookDeliveryLog::BOOTCAMP_COURSE,
             'course_or_bootcamp_name' => $enrollment->bootcamp?->name,
+            'sku' => $mapping->book->sku,
+            'book_name' => $mapping->book->name,
+            'address' => $enrollment->student->address,
+            'city' => $enrollment->student->city,
+            'state' => $enrollment->student->state,
+            'country' => $enrollment->student->country,
+            'pin_code' => $enrollment->student->pin_code,
+            'is_sent' => BookDeliveryLog::NOT_SENT,
+            'sent_on' => null,
+            'is_deliverable' => $deliverAbleStatus
+        ]);
+    }
+
+    /**
+     * @param mixed $enrollment
+     * @param mixed $mapping
+     * @param int $deliverAbleStatus
+     * @return void
+     */
+    private function createNormalCourseBookLog(
+        mixed $enrollment,
+        mixed $mapping,
+        int $deliverAbleStatus
+    ): void {
+        BookDeliveryLog::query()->create([
+            'enrollment_id' => $enrollment->id,
+            'book_id' => $mapping->book_id,
+            'bootcamp_id' => $enrollment->bootcamp_id,
+            'student_id' => $enrollment->student_id,
+            'course_id' => $enrollment->course_id,
+            'student_code' => $enrollment->student->reg_code,
+            'student_name' => $enrollment->student->full_name,
+            'phone_number' => $enrollment->student->phone,
+            'student_email' => $enrollment->student->email,
+            'course_type' => BookDeliveryLog::NORMAL_COURSE,
+            'batch' => $enrollment->batch?->batch_date,
+            'course_or_bootcamp_name' => $enrollment->course->course_name,
             'sku' => $mapping->book->sku,
             'book_name' => $mapping->book->name,
             'address' => $enrollment->student->address,
