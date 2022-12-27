@@ -82,7 +82,7 @@ if (!function_exists('vanillaForumAuthentication')) {
             if (!is_null($student->forum_pass)) {
                 $createStudentAccessTokenRequest = app(
                     ForumController::class
-                )->accessTokenRaw($student->email, $studentDecryptedPassword);
+                )->accessTokenRaw($student->email, $student->forum_pass);
 
                 // if the createStudentAccessTokenRequest status is 200
                 if ($createStudentAccessTokenRequest->status() === 200) {
