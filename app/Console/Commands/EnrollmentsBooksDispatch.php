@@ -203,6 +203,7 @@ class EnrollmentsBooksDispatch extends Command
             $bookDeliveryCountCheck = BookDeliveryLog::query()
                 ->where('student_id', '=', $enrollment->student_id)
                 ->where('course_id', '=', $enrollment->course_id)
+                ->with(['book'])
                 ->get();
 
             if ($bookDeliveryCountCheck->count() === 0) {
@@ -213,7 +214,7 @@ class EnrollmentsBooksDispatch extends Command
                     ) {
                         $deliverAbleStatus = $this->getBookDeliverableStatus(
                             $enrollment,
-                            $mapping
+                            $mapping?->book?->sku
                         );
                         $this->createNormalCourseBookLog(
                             $enrollment,
@@ -238,7 +239,7 @@ class EnrollmentsBooksDispatch extends Command
                     foreach ($books as $book) {
                         $deliverAbleStatus = $this->getBookDeliverableStatus(
                             $enrollment,
-                            $book
+                            $book?->book?->sku
                         );
                         $this->createNormalCourseBookLog(
                             $enrollment,
@@ -251,14 +252,9 @@ class EnrollmentsBooksDispatch extends Command
                 $bookDeliveryCountCheck
                     ->where('is_sent', '=', BookDeliveryLog::NOT_SENT)
                     ->map(function ($log) use ($enrollment) {
-                        // get the book from $books where the id is equal to the book_id of the $log
-                        $getBook = $enrollment?->course?->courseBooksMapping
-                            ->where('book_id', $log->book_id)
-                            ->first();
-
                         $deliverAbleStatus = $this->getBookDeliverableStatus(
                             $enrollment,
-                            $getBook
+                            $log?->book?->sku
                         );
 
                         BookDeliveryLog::query()
@@ -270,8 +266,8 @@ class EnrollmentsBooksDispatch extends Command
                                     $enrollment->student->full_name,
                                 'phone_number' => $enrollment->student->phone,
                                 'student_email' => $enrollment->student->email,
-                                'sku' => $getBook->book->sku,
-                                'book_name' => $getBook->book->name,
+                                'sku' => $log?->book?->sku,
+                                'book_name' => $log?->book?->name,
                                 'address' => $enrollment->student->address,
                                 'city' => $enrollment->student->city,
                                 'state' => $enrollment->student->state,
@@ -286,12 +282,12 @@ class EnrollmentsBooksDispatch extends Command
 
     /**
      * @param mixed $enrollment
-     * @param mixed $book
+     * @param mixed $sku
      * @return int
      */
     private function getBookDeliverableStatus(
         mixed $enrollment,
-        mixed $book
+        mixed $sku
     ): int {
         $deliverAbleStatus = BookDeliveryLog::NOT_DELIVERABLE;
 
@@ -304,7 +300,7 @@ class EnrollmentsBooksDispatch extends Command
             !empty($enrollment->student->city) &&
             !empty($enrollment->student->pin_code) &&
             !empty($enrollment->student->state) &&
-            !is_null($book->book->sku)
+            !is_null($sku)
         ) {
             $deliverAbleStatus = BookDeliveryLog::DELIVERABLE;
         }
@@ -369,6 +365,7 @@ class EnrollmentsBooksDispatch extends Command
             $bookDeliveryCountCheck = BookDeliveryLog::query()
                 ->where('student_id', '=', $enrollment->student_id)
                 ->where('bootcamp_id', '=', $enrollment->bootcamp_id)
+                ->with(['book'])
                 ->get();
 
             if ($bookDeliveryCountCheck->count() === 0) {
@@ -398,14 +395,9 @@ class EnrollmentsBooksDispatch extends Command
                 $bookDeliveryCountCheck
                     ->where('is_sent', '=', BookDeliveryLog::NOT_SENT)
                     ->map(function ($log) use ($enrollment) {
-                        // get the book from $books where the id is equal to the book_id of the $log
-                        $getBook = $enrollment->bootcamp->booksMapping
-                            ->where('book_id', $log->book_id)
-                            ->first();
-
                         $deliverAbleStatus = $this->getBookDeliverableStatus(
                             $enrollment,
-                            $getBook
+                            $log?->book?->sku
                         );
 
                         BookDeliveryLog::query()
@@ -417,8 +409,8 @@ class EnrollmentsBooksDispatch extends Command
                                     $enrollment->student->full_name,
                                 'phone_number' => $enrollment->student->phone,
                                 'student_email' => $enrollment->student->email,
-                                'sku' => $getBook?->book?->sku,
-                                'book_name' => $getBook?->book?->name,
+                                'sku' => $log?->book?->sku,
+                                'book_name' => $log?->book?->name,
                                 'address' => $enrollment->student->address,
                                 'city' => $enrollment->student->city,
                                 'state' => $enrollment->student->state,
@@ -440,7 +432,7 @@ class EnrollmentsBooksDispatch extends Command
     {
         $deliverAbleStatus = $this->getBookDeliverableStatus(
             $enrollment,
-            $mapping
+            $mapping?->book?->sku
         );
         BookDeliveryLog::query()->create([
             'book_id' => $mapping->book_id,
