@@ -1030,131 +1030,143 @@ class RolesAndPermissionsSeeder extends Seeder
             'parent_id' => $hard_copy_delivery->id
         ]);
         // pc details
-        $pc_details = Permission::create([
-            'name' => 'pc-details',
-            'display_name' => 'PC Details',
-            'guard_name' => 'sanctum',
-            'display_endpoint' => 'pc/pc-details'
-        ]);
-        Permission::create([
-            'name' => 'pc-details.index',
-            'display_name' => 'PC Details List',
-            'guard_name' => 'sanctum',
-            'parent_id' => $pc_details->id
-        ]);
-        Permission::create([
-            'name' => 'pc-details.details',
-            'display_name' => 'PC Details',
-            'guard_name' => 'sanctum',
-            'parent_id' => $pc_details->id
-        ]);
-        Permission::create([
-            'name' => 'pc-details.currentAllocation',
-            'display_name' => 'PC-Details.Current-Allocation',
-            'guard_name' => 'sanctum',
-            'parent_id' => $pc_details->id
-        ]);
-        Permission::create([
-            'name' => 'pc-details.allAllocation',
-            'display_name' => 'PC-Details.All-Allocation',
-            'guard_name' => 'sanctum',
-            'parent_id' => $pc_details->id
-        ]);
-        Permission::create([
-            'name' => 'pc-details.onSchedule',
-            'display_name' => 'PC-Details.On-Schedule',
-            'guard_name' => 'sanctum',
-            'parent_id' => $pc_details->id
-        ]);
-        Permission::create([
-            'name' => 'pc-details.missed',
-            'display_name' => 'PC-Details.Missed',
-            'guard_name' => 'sanctum',
-            'parent_id' => $pc_details->id
-        ]);
-        Permission::create([
-            'name' => 'pc-details.slipped',
-            'display_name' => 'PC-Details.Slipped',
-            'guard_name' => 'sanctum',
-            'parent_id' => $pc_details->id
-        ]);
-        Permission::create([
-            'name' => 'pc-details.upcoming',
-            'display_name' => 'PC-Details.Upcoming',
-            'guard_name' => 'sanctum',
-            'parent_id' => $pc_details->id
-        ]);
+        // $pc_details = Permission::create([
+        //     'name' => 'pc-details',
+        //     'display_name' => 'PC Details',
+        //     'guard_name' => 'sanctum',
+        //     'display_endpoint' => 'pc/pc-details'
+        // ]);
+        // Permission::create([
+        //     'name' => 'pc-details.index',
+        //     'display_name' => 'PC Details List',
+        //     'guard_name' => 'sanctum',
+        //     'parent_id' => $pc_details->id
+        // ]);
+        // Permission::create([
+        //     'name' => 'pc-details.details',
+        //     'display_name' => 'PC Details',
+        //     'guard_name' => 'sanctum',
+        //     'parent_id' => $pc_details->id
+        // ]);
+        // Permission::create([
+        //     'name' => 'pc-details.currentAllocation',
+        //     'display_name' => 'PC-Details.Current-Allocation',
+        //     'guard_name' => 'sanctum',
+        //     'parent_id' => $pc_details->id
+        // ]);
+        // Permission::create([
+        //     'name' => 'pc-details.allAllocation',
+        //     'display_name' => 'PC-Details.All-Allocation',
+        //     'guard_name' => 'sanctum',
+        //     'parent_id' => $pc_details->id
+        // ]);
+        // Permission::create([
+        //     'name' => 'pc-details.onSchedule',
+        //     'display_name' => 'PC-Details.On-Schedule',
+        //     'guard_name' => 'sanctum',
+        //     'parent_id' => $pc_details->id
+        // ]);
+        // Permission::create([
+        //     'name' => 'pc-details.missed',
+        //     'display_name' => 'PC-Details.Missed',
+        //     'guard_name' => 'sanctum',
+        //     'parent_id' => $pc_details->id
+        // ]);
+        // Permission::create([
+        //     'name' => 'pc-details.slipped',
+        //     'display_name' => 'PC-Details.Slipped',
+        //     'guard_name' => 'sanctum',
+        //     'parent_id' => $pc_details->id
+        // ]);
+        // Permission::create([
+        //     'name' => 'pc-details.upcoming',
+        //     'display_name' => 'PC-Details.Upcoming',
+        //     'guard_name' => 'sanctum',
+        //     'parent_id' => $pc_details->id
+        // ]);
         // my allocation
         $my_allocation = Permission::create([
-            'name' => 'My-Allocation',
-            'display_name' => 'My-Allocation',
+            'name' => 'my_allocation',
+            'display_name' => 'My Allocation',
             'guard_name' => 'sanctum',
             'display_endpoint' => 'pc/allocation'
         ]);
         Permission::create([
-            'name' => 'my-allocation.index',
-            'display_name' => 'my-allocation.index',
+            'name' => 'my_allocation.index',
+            'display_name' => 'My Allocation List',
             'guard_name' => 'sanctum',
             'parent_id' => $my_allocation->id
         ]);
         Permission::create([
-            'name' => 'my-allocation.recentlyAdded',
-            'display_name' => 'my-allocation.recently-added',
+            'name' => 'my_allocation.updateCallDetails',
+            'display_name' => 'Update Call Details',
             'guard_name' => 'sanctum',
             'parent_id' => $my_allocation->id
         ]);
-        Permission::create([
-            'name' => 'my-allocation.currentAllocation',
-            'display_name' => 'my-allocation.current-allocation',
-            'guard_name' => 'sanctum',
-            'parent_id' => $my_allocation->id
-        ]);
-        Permission::create([
-            'name' => 'my-allocation.allAllocation',
-            'display_name' => 'my-allocation.all-allocation',
-            'guard_name' => 'sanctum',
-            'parent_id' => $my_allocation->id
-        ]);
-        Permission::create([
-            'name' => 'my-allocation.onSchedule',
-            'display_name' => 'my-allocation.on-schedule',
-            'guard_name' => 'sanctum',
-            'parent_id' => $my_allocation->id
-        ]);
-        Permission::create([
-            'name' => 'my-allocation.missed',
-            'display_name' => 'my-allocation.missed',
-            'guard_name' => 'sanctum',
-            'parent_id' => $my_allocation->id
-        ]);
-        Permission::create([
-            'name' => 'my-allocation.slipped',
-            'display_name' => 'my-allocation.slipped',
-            'guard_name' => 'sanctum',
-            'parent_id' => $my_allocation->id
-        ]);
-        Permission::create([
-            'name' => 'my-allocation.upcoming',
-            'display_name' => 'my-allocation.upcoming',
-            'guard_name' => 'sanctum',
-            'parent_id' => $my_allocation->id
-        ]);
+        // Permission::create([
+        //     'name' => 'my-allocation.recentlyAdded',
+        //     'display_name' => 'my-allocation.recently-added',
+        //     'guard_name' => 'sanctum',
+        //     'parent_id' => $my_allocation->id
+        // ]);
+        // Permission::create([
+        //     'name' => 'my-allocation.currentAllocation',
+        //     'display_name' => 'my-allocation.current-allocation',
+        //     'guard_name' => 'sanctum',
+        //     'parent_id' => $my_allocation->id
+        // ]);
+        // Permission::create([
+        //     'name' => 'my-allocation.allAllocation',
+        //     'display_name' => 'my-allocation.all-allocation',
+        //     'guard_name' => 'sanctum',
+        //     'parent_id' => $my_allocation->id
+        // ]);
+        // Permission::create([
+        //     'name' => 'my-allocation.onSchedule',
+        //     'display_name' => 'my-allocation.on-schedule',
+        //     'guard_name' => 'sanctum',
+        //     'parent_id' => $my_allocation->id
+        // ]);
+        // Permission::create([
+        //     'name' => 'my-allocation.missed',
+        //     'display_name' => 'my-allocation.missed',
+        //     'guard_name' => 'sanctum',
+        //     'parent_id' => $my_allocation->id
+        // ]);
+        // Permission::create([
+        //     'name' => 'my-allocation.slipped',
+        //     'display_name' => 'my-allocation.slipped',
+        //     'guard_name' => 'sanctum',
+        //     'parent_id' => $my_allocation->id
+        // ]);
+        // Permission::create([
+        //     'name' => 'my-allocation.upcoming',
+        //     'display_name' => 'my-allocation.upcoming',
+        //     'guard_name' => 'sanctum',
+        //     'parent_id' => $my_allocation->id
+        // ]);
         // pc allocation
         $pc_allocation = Permission::create([
-            'name' => 'Pc-allocation',
-            'display_name' => 'Pc-allocation',
+            'name' => 'pc_allocation',
+            'display_name' => 'Pc Allocation',
             'guard_name' => 'sanctum',
             'display_endpoint' => 'pc/list'
         ]);
         Permission::create([
-            'name' => 'pc-allocation.index',
-            'display_name' => 'pc-allocation.index',
+            'name' => 'pc_allocation.index',
+            'display_name' => 'PC List',
             'guard_name' => 'sanctum',
             'parent_id' => $pc_allocation->id
         ]);
         Permission::create([
-            'name' => 'pc-allocation.details',
-            'display_name' => 'pc-allocation.details',
+            'name' => 'pc_allocation.details',
+            'display_name' => 'View PC Master',
+            'guard_name' => 'sanctum',
+            'parent_id' => $pc_allocation->id
+        ]);
+        Permission::create([
+            'name' => 'pc_allocation.performanceCoach',
+            'display_name' => 'Select Performance Coach',
             'guard_name' => 'sanctum',
             'parent_id' => $pc_allocation->id
         ]);
