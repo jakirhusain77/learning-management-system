@@ -167,7 +167,6 @@ trait StudentAssignmentTrait
                 $file->getClientOriginalExtension(),
                 Storage::disk('s3')->url("imports/assignments/{$fileName}"),
                 $file->getContent(),
-                $request->getClientIp(),
                 $this->topicRepo,
                 $this->enrollmentRepo,
                 $this->assignmentRepo,

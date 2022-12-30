@@ -243,6 +243,7 @@ class CourseRepository extends BaseRepository implements
         $limit = request('limit') ?? 10;
         return $this->model
             ::query()
+            ->where('status', Course::STATUS_ACTIVE)
             ->when(
                 !is_null(request('except')) && request()?->input('except') > 0,
                 fn(Builder $builder) => $builder->where(
