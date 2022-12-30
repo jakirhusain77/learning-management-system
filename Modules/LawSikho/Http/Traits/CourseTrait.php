@@ -6,15 +6,11 @@ use DB;
 use Illuminate\Http\JsonResponse;
 use Modules\Bootcamp\Entities\Bootcamp;
 use Modules\Course\Entities\Course;
-use Modules\Course\Http\Requests\Update;
 use Modules\Course\Http\Resources\CourseResource;
 use Modules\CourseCategory\Entities\CourseCategory;
 use Modules\LawSikho\Http\Requests\BootcampRequest;
 use Modules\LawSikho\Http\Requests\UpdateCourseRequest;
 use Modules\LawSikho\Http\Resources\BootcampResource;
-use Modules\LawSikho\Repositories\Interfaces\StudentRepositoryInterface;
-use Str;
-use Throwable;
 use Modules\LawSikho\Http\Resources\BootcampWrittenCourseResource;
 
 trait CourseTrait
@@ -33,6 +29,7 @@ trait CourseTrait
             'data' => BootcampWrittenCourseResource::collection(
                 Course::query()
                     ->select('id', 'course_name')
+                    ->where('status', Course::STATUS_ACTIVE)
                     ->where('course_type', Course::BOOTCAMP_COURSE)
                     ->get()
             ),
@@ -78,19 +75,15 @@ trait CourseTrait
     public function bootcamp_from_lawsikho(BootcampRequest $request)
     {
         $bootcamp = Bootcamp::find($request->id);
-        if($bootcamp){
-            $bootcamp->update(
-                $request->only(
-                    'name',
-                )
-            );
+        if ($bootcamp) {
+            $bootcamp->update($request->only('name'));
             return apiResponse(
                 [
                     'bootcamp' => BootcampResource::make($bootcamp->fresh())
                 ],
                 'Bootcamp updated Successfully'
             );
-        } else{
+        } else {
             $bootcamp = new Bootcamp();
             $bootcamp->id = $request->id;
             $bootcamp->name = $request->name;
