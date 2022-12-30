@@ -11,6 +11,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
+use League\Csv\Exception;
 use League\Csv\Reader;
 use Maatwebsite\Excel\Validators\ValidationException;
 use Modules\Assignment\Entities\Assignment;
@@ -76,6 +77,7 @@ trait StudentAssignmentTrait
     /**
      * @param EnrollmentCsvImportRequest $request
      * @return JsonResponse
+     * @throws Exception
      */
     public function import(EnrollmentCsvImportRequest $request): JsonResponse
     {
@@ -166,7 +168,6 @@ trait StudentAssignmentTrait
                 Storage::disk('s3')->url("imports/assignments/{$fileName}"),
                 $file->getContent(),
                 $request->getClientIp(),
-                json_encode($request->server()),
                 $this->topicRepo,
                 $this->enrollmentRepo,
                 $this->assignmentRepo,
