@@ -43,7 +43,6 @@ class StudentAssignmentCsvImport implements ShouldQueue
         private $fileS3Url,
         private $importFileContent,
         private $ip,
-        private $serverRequest,
         private TopicRepositoryInterface $topicRepo,
         private EnrollmentRepositoryInterface $enrollmentRepo,
         private AssignmentRepositoryInterface $assignmentRepo,
@@ -61,7 +60,6 @@ class StudentAssignmentCsvImport implements ShouldQueue
         $assignmentLog = AssignmentLog::query()->create([
             'process_id' => time(),
             'assignment_type' => AssignmentLog::CSV,
-            'server_request' => $this->serverRequest,
             'csv_file_location' => $this->fileS3Url,
             'created_by' => $this->user->id,
             'created_at' => now()
