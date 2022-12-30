@@ -105,8 +105,8 @@ class EnrollmentsBooksDispatch extends Command
                 $log->pin_code
             ]);
             $log->update([
-                'is_sent' => BookDeliveryLog::SENT,
-                'sent_on' => today()->format('Y-m-d'),
+                'is_sent' => BookDeliveryLog::NOT_SENT,
+                'sent_on' => null,
                 'is_deliverable' => BookDeliveryLog::DELIVERABLE
             ]);
         }
@@ -248,33 +248,7 @@ class EnrollmentsBooksDispatch extends Command
                     }
                 }
 
-                $bookDeliveryCountCheck
-                    ->where('is_sent', '=', BookDeliveryLog::NOT_SENT)
-                    ->map(function ($log) use ($enrollment) {
-                        $deliverAbleStatus = $this->getBookDeliverableStatus(
-                            $enrollment,
-                            $log?->book?->sku
-                        );
-
-                        BookDeliveryLog::query()
-                            ->where('id', $log->id)
-                            ->update([
-                                'student_code' =>
-                                    $enrollment->student->reg_code,
-                                'student_name' =>
-                                    $enrollment->student->full_name,
-                                'phone_number' => $enrollment->student->phone,
-                                'student_email' => $enrollment->student->email,
-                                'sku' => $log?->book?->sku,
-                                'book_name' => $log?->book?->name,
-                                'address' => $enrollment->student->address,
-                                'city' => $enrollment->student->city,
-                                'state' => $enrollment->student->state,
-                                'country' => $enrollment->student->country,
-                                'pin_code' => $enrollment->student->pin_code,
-                                'is_deliverable' => $deliverAbleStatus
-                            ]);
-                    });
+                $this->updateLogs($bookDeliveryCountCheck, $enrollment);
             }
         }
     }
@@ -383,33 +357,7 @@ class EnrollmentsBooksDispatch extends Command
                     }
                 }
 
-                $bookDeliveryCountCheck
-                    ->where('is_sent', '=', BookDeliveryLog::NOT_SENT)
-                    ->map(function ($log) use ($enrollment) {
-                        $deliverAbleStatus = $this->getBookDeliverableStatus(
-                            $enrollment,
-                            $log?->book?->sku
-                        );
-
-                        BookDeliveryLog::query()
-                            ->where('id', $log->id)
-                            ->update([
-                                'student_code' =>
-                                    $enrollment->student->reg_code,
-                                'student_name' =>
-                                    $enrollment->student->full_name,
-                                'phone_number' => $enrollment->student->phone,
-                                'student_email' => $enrollment->student->email,
-                                'sku' => $log?->book?->sku,
-                                'book_name' => $log?->book?->name,
-                                'address' => $enrollment->student->address,
-                                'city' => $enrollment->student->city,
-                                'state' => $enrollment->student->state,
-                                'country' => $enrollment->student->country,
-                                'pin_code' => $enrollment->student->pin_code,
-                                'is_deliverable' => $deliverAbleStatus
-                            ]);
-                    });
+                $this->updateLogs($bookDeliveryCountCheck, $enrollment);
             }
         }
     }
@@ -483,5 +431,43 @@ class EnrollmentsBooksDispatch extends Command
             'sent_on' => null,
             'is_deliverable' => $deliverAbleStatus
         ]);
+    }
+
+    /**
+     * @param \Illuminate\Database\Eloquent\Collection|array $bookDeliveryCountCheck
+     * @param mixed $enrollment
+     * @return void
+     */
+    private function updateLogs(
+        \Illuminate\Database\Eloquent\Collection|array $bookDeliveryCountCheck,
+        mixed $enrollment
+    ): void {
+        $logs = $bookDeliveryCountCheck
+            ->where('is_sent', '=', BookDeliveryLog::NOT_SENT)
+            ->all();
+
+        foreach ($logs as $log) {
+            $deliverAbleStatus = $this->getBookDeliverableStatus(
+                $enrollment,
+                $log?->book?->sku
+            );
+
+            BookDeliveryLog::query()
+                ->where('id', $log->id)
+                ->update([
+                    'student_code' => $enrollment->student->reg_code,
+                    'student_name' => $enrollment->student->full_name,
+                    'phone_number' => $enrollment->student->phone,
+                    'student_email' => $enrollment->student->email,
+                    'sku' => $log?->book?->sku,
+                    'book_name' => $log?->book?->name,
+                    'address' => $enrollment->student->address,
+                    'city' => $enrollment->student->city,
+                    'state' => $enrollment->student->state,
+                    'country' => $enrollment->student->country,
+                    'pin_code' => $enrollment->student->pin_code,
+                    'is_deliverable' => $deliverAbleStatus
+                ]);
+        }
     }
 }
