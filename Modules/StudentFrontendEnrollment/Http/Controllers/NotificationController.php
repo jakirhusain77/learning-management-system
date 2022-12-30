@@ -25,12 +25,13 @@ class NotificationController extends Controller
     {
         $rows = 15;
         if (request()?->has('rows')) {
-            $rows = (int)request('rows');
+            $rows = (int) request('rows');
         }
 
         $query = auth('student')
             ->user()
             ?->notification_user()
+            ->orderByDesc('created_at')
             ->when(
                 !is_null(request('tag')),
                 fn(Builder $builder) => $builder->where(function (
@@ -107,7 +108,7 @@ class NotificationController extends Controller
                 ->getData()->data,
             'meta' => [
                 'total' => $query->toBase()->getCountForPagination(),
-                'current' => (int)(request('page') ?? 1),
+                'current' => (int) (request('page') ?? 1),
                 'perPage' => $rows
             ]
         ]);
@@ -235,9 +236,9 @@ class NotificationController extends Controller
                                     $item->user_type ===
                                     NotificationComment::USER_TYPE_2
                                         ? Student::query()
-                                        ->where('id', $item->created_by)
-                                        ->first(['id', 'full_name'])
-                                        ->full_name
+                                            ->where('id', $item->created_by)
+                                            ->first(['id', 'full_name'])
+                                            ->full_name
                                         : $item->user?->first_name,
                                 'numberOfReplies' => $item->children_count,
                                 'subComments' => $item->children->map(function (
@@ -253,12 +254,12 @@ class NotificationController extends Controller
                                             $item->user_type ===
                                             NotificationComment::USER_TYPE_2
                                                 ? Student::query()
-                                                ->where(
-                                                    'id',
-                                                    $item->created_by
-                                                )
-                                                ->first(['id', 'full_name'])
-                                                ->full_name
+                                                    ->where(
+                                                        'id',
+                                                        $item->created_by
+                                                    )
+                                                    ->first(['id', 'full_name'])
+                                                    ->full_name
                                                 : $item->user?->first_name
                                     ];
                                 })
@@ -266,7 +267,7 @@ class NotificationController extends Controller
                         }
                     ),
                     'activityAlertCount' =>
-                        (int)$notificationUser->notification->new_comments
+                        (int) $notificationUser->notification->new_comments
                 ]
             ]);
         }
@@ -323,7 +324,7 @@ class NotificationController extends Controller
                 'numbersOfComments' =>
                     $notificationUser->notification->comment_count,
                 'activityAlertCount' =>
-                    (int)$notificationUser->notification->new_comments
+                    (int) $notificationUser->notification->new_comments
             ]
         ]);
     }
@@ -335,9 +336,8 @@ class NotificationController extends Controller
      */
     public function storeComment(
         StoreStudentNotificationCommentRequest $request,
-        NotificationUser                       $notificationUser
-    ): JsonResponse
-    {
+        NotificationUser $notificationUser
+    ): JsonResponse {
         NotificationComment::query()->create([
             'notification_id' => $notificationUser->notification->id,
             'comment' => $request->input('comment'),
