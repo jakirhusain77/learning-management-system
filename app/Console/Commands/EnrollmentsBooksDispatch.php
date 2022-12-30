@@ -139,18 +139,12 @@ class EnrollmentsBooksDispatch extends Command
     private function updateTheBookDeliveryLogsWithStandAloneEnrollments(): void
     {
         $enrollments = Enrollment::query()
-            ->select([
-                'id',
-                'student_id',
-                'course_id',
-                'batch_id',
-                'bootcamp_id',
-                'bootcamp_name'
-            ])
+            ->select(['id', 'student_id', 'course_id', 'batch_id'])
             ->where(
                 fn(Builder $builder) => $builder
                     ->where('created_at', '>', Carbon::make('2022-11-22'))
                     ->where('status', '=', Enrollment::ACTIVE)
+                    ->where('type', '=', Enrollment::NORMAL_ENROLLMENT)
                     ->whereNull('bootcamp_id')
                     ->whereNull('package_id')
                     ->whereDoesntHave('bookDeliveryLog')
@@ -201,8 +195,12 @@ class EnrollmentsBooksDispatch extends Command
 
         foreach ($enrollments as $enrollment) {
             $bookDeliveryCountCheck = BookDeliveryLog::query()
-                ->where('student_id', '=', $enrollment->student_id)
-                ->where('course_id', '=', $enrollment->course_id)
+                ->where(
+                    fn(Builder $builder) => $builder
+                        ->where('student_id', '=', $enrollment->student_id)
+                        ->where('course_id', '=', $enrollment->course_id)
+                        ->whereNull('bootcamp_id')
+                )
                 ->with(['book'])
                 ->get();
 
@@ -225,8 +223,9 @@ class EnrollmentsBooksDispatch extends Command
                 }
             } else {
                 if (
+                    $enrollment?->course?->courseBooksMapping &&
                     $enrollment?->course?->courseBooksMapping->count() >
-                    $bookDeliveryCountCheck->count()
+                        $bookDeliveryCountCheck->count()
                 ) {
                     // get the book id which is not in the book delivery log from the $enrollment->bootcamp->booksMapping
                     $books = $enrollment?->course?->courseBooksMapping
@@ -310,21 +309,14 @@ class EnrollmentsBooksDispatch extends Command
     private function updateTheBookDeliveryLogsWithBootcampEnrollments(): void
     {
         $enrollments = Enrollment::query()
-            ->select([
-                'id',
-                'student_id',
-                'course_id',
-                'batch_id',
-                'bootcamp_id',
-                'bootcamp_name'
-            ])
+            ->select(['id', 'student_id', 'bootcamp_id', 'bootcamp_name'])
             ->where(
                 fn(Builder $builder) => $builder
                     ->where('created_at', '>', Carbon::make('2022-04-16'))
                     ->where('status', '=', Enrollment::ACTIVE)
                     ->whereNotNull('bootcamp_id')
+                    ->where('type', '=', Enrollment::BOOTCAMP_ENROLLMENT)
             )
-            ->withCount(['books'])
             ->with([
                 'student' => function ($query) {
                     $query->select([
@@ -353,9 +345,6 @@ class EnrollmentsBooksDispatch extends Command
                 },
                 'bootcamp.booksMapping.book' => function ($query) {
                     $query->select(['id', 'name', 'sku', 'is_send_able']);
-                },
-                'batch' => function ($query) {
-                    $query->select(['id', 'batch_date']);
                 }
             ])
             ->groupBy(['student_id', 'bootcamp_id'])
@@ -365,6 +354,7 @@ class EnrollmentsBooksDispatch extends Command
             $bookDeliveryCountCheck = BookDeliveryLog::query()
                 ->where('student_id', '=', $enrollment->student_id)
                 ->where('bootcamp_id', '=', $enrollment->bootcamp_id)
+                ->whereNull('course_id')
                 ->with(['book'])
                 ->get();
 
@@ -376,8 +366,9 @@ class EnrollmentsBooksDispatch extends Command
                 }
             } else {
                 if (
+                    $enrollment?->bootcamp?->booksMapping &&
                     $enrollment->bootcamp->booksMapping->count() >
-                    $bookDeliveryCountCheck->count()
+                        $bookDeliveryCountCheck->count()
                 ) {
                     // get the book id which is not in the book delivery log from the $enrollment->bootcamp->booksMapping
                     $books = $enrollment->bootcamp->booksMapping
