@@ -25,8 +25,8 @@ class BootcampRequest extends FormRequest
     public function rules()
     {
         return [
-            'id'   => ['required', 'integer'],
-            'name' => ['required', 'string', 'min: 2', 'max:100'],
+            'id' => ['required', 'integer'],
+            'name' => ['required', 'string', 'min:1', 'max:255']
         ];
     }
 }

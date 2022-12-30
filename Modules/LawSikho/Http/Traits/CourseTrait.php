@@ -72,9 +72,13 @@ trait CourseTrait
         );
     }
 
-    public function bootcamp_from_lawsikho(BootcampRequest $request)
+    /**
+     * @param BootcampRequest $request
+     * @return JsonResponse
+     */
+    public function bootcamp_from_lawsikho(BootcampRequest $request): JsonResponse
     {
-        $bootcamp = Bootcamp::find($request->id);
+        $bootcamp = Bootcamp::query()->find($request->id);
         if ($bootcamp) {
             $bootcamp->update($request->only('name'));
             return apiResponse(
@@ -83,18 +87,18 @@ trait CourseTrait
                 ],
                 'Bootcamp updated Successfully'
             );
-        } else {
-            $bootcamp = new Bootcamp();
-            $bootcamp->id = $request->id;
-            $bootcamp->name = $request->name;
-            $bootcamp->save();
-
-            return apiResponse(
-                [
-                    'bootcamp' => BootcampResource::make($bootcamp->fresh())
-                ],
-                'Bootcamp Added Successfully'
-            );
         }
+
+        $bootcamp = Bootcamp::query()->create([
+            'id' => $request->id,
+            'name' => $request->name
+        ]);
+
+        return apiResponse(
+            [
+                'bootcamp' => BootcampResource::make($bootcamp->fresh())
+            ],
+            'Bootcamp Added Successfully'
+        );
     }
 }

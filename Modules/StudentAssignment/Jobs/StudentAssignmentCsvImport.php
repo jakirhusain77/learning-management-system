@@ -42,7 +42,6 @@ class StudentAssignmentCsvImport implements ShouldQueue
         private $fileExtension,
         private $fileS3Url,
         private $importFileContent,
-        private $ip,
         private TopicRepositoryInterface $topicRepo,
         private EnrollmentRepositoryInterface $enrollmentRepo,
         private AssignmentRepositoryInterface $assignmentRepo,
