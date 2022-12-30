@@ -105,8 +105,8 @@ class EnrollmentsBooksDispatch extends Command
                 $log->pin_code
             ]);
             $log->update([
-                'is_sent' => BookDeliveryLog::NOT_SENT,
-                'sent_on' => null,
+                'is_sent' => BookDeliveryLog::SENT,
+                'sent_on' => today()->format('Y-m-d'),
                 'is_deliverable' => BookDeliveryLog::DELIVERABLE
             ]);
         }
