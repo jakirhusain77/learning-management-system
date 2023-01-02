@@ -284,7 +284,10 @@ class ResultCSVExport implements ShouldQueue
                     $this->request['student']
                 )
             )
-            ->when(Arr::has($this->request, 'submitted_date_from'), function (
+            ->when(Arr::has($this->request, 'submitted_date_from') && 
+            $this->checkSubmittedDatesForIndex([
+                'submitted_date_from' => $this->request['submitted_date_from']
+            ]), function (
                 Builder $builder
             ) {
                 $submittedDateFrom = Carbon::make(
@@ -442,6 +445,19 @@ class ResultCSVExport implements ShouldQueue
         )->validate();
 
         return true;
+    }
+
+    private function checkSubmittedDatesForIndex($data): array
+    {
+        $validatedData = Validator::make($data, [
+            'submitted_date_from' => ['required', 'date_format:Y-m-d'],
+            'submitted_date_to' => [
+                'nullable',
+                'date_format:Y-m-d',
+                'after:submitted_date_from'
+            ]
+        ])->validate();
+        return $validatedData;
     }
 
     private function checkAssignmentType($data): bool

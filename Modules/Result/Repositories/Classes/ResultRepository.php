@@ -204,7 +204,11 @@ class ResultRepository extends BaseRepository implements
                     request('student')
                 )
             )
-            ->when(!is_null(request('submitted_date_from')), function (
+            ->when(
+                !is_null(request('submitted_date_from')) &&
+                $this->checkSubmittedDatesForIndex([
+                    'submitted_date_from' => request('submitted_date_from')
+                ]), function (
                 Builder $builder
             ) {
                 $submittedDateFrom = Carbon::make(
@@ -767,6 +771,19 @@ class ResultRepository extends BaseRepository implements
         )->validate();
 
         return true;
+    }
+
+    private function checkSubmittedDatesForIndex($data): array
+    {
+        $validatedData = Validator::make($data, [
+            'submitted_date_from' => ['required', 'date_format:Y-m-d'],
+            'submitted_date_to' => [
+                'nullable',
+                'date_format:Y-m-d',
+                'after:submitted_date_from'
+            ]
+        ])->validate();
+        return $validatedData;
     }
 
     private function checkSubmittedDatesForZip($data): array
