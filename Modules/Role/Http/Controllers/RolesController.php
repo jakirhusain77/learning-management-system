@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
+use Modules\Permission\Entities\Permission;
 use Modules\Role\Http\Requests\Store;
 use Modules\Role\Http\Requests\TransferToNewRoleRequest;
 use Modules\Role\Http\Requests\Update;
@@ -41,12 +42,15 @@ class RolesController extends Controller
             $rows = (int) request('rows');
         }
 
-        return RoleCollectionResource::collection(
+        return RoleCollectionResource::customCollection(
             $this->roleRepository->allWithSearch(
                 ['*'],
-                [],
+                ['permissions', 'users'],
                 request()?->has('rows') ? request('rows') : 15
-            )
+            ),
+            Permission::query()
+                ->whereNull('parent_id')
+                ->get()
         )->additional([
             'meta' => [
                 'total' => $this->roleRepository->allWithSearchTotal(),
