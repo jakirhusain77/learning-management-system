@@ -87,16 +87,18 @@ class ResultCSVExport implements ShouldQueue
         ];
 
         // CHECK MAX SCORES NUMBER FOR RESULT TABLE
-        $exercise_count = [];
-        foreach ($this->getResults() as $result) {
-            $exercise = $result->resultExerciseScores;
-            $exercise_count[] = count($exercise);
-        }
-        $max_count = max($exercise_count);
-        if ($max_count > 0) {
-            $scores = [];
-            for ($i = 1; $i <= $max_count; $i++) {
-                $headers[] = 'Score - ' . $i;
+        if(count($this->getResults()) > 0){
+            $exercise_count = [];
+            foreach ($this->getResults() as $result) {
+                $exercise = $result->resultExerciseScores;
+                $exercise_count[] = count($exercise);
+            }
+            $max_count = max($exercise_count);
+            if ($max_count > 0) {
+                $scores = [];
+                for ($i = 1; $i <= $max_count; $i++) {
+                    $headers[] = 'Score - ' . $i;
+                }
             }
         }
 
@@ -123,8 +125,10 @@ class ResultCSVExport implements ShouldQueue
             ];
 
             // GET RESULT EXERCISES SCORE & PUT IT IN CSV'S COLUMN
-            foreach ($result->resultExerciseScores as $score) {
-                $output[] = $score->obtain_marks;
+            if(count($this->getResults()) > 0){
+                foreach ($result->resultExerciseScores as $score) {
+                    $output[] = $score->obtain_marks;
+                }
             }
 
             fputcsv($handle, $output);
@@ -284,7 +288,10 @@ class ResultCSVExport implements ShouldQueue
                     $this->request['student']
                 )
             )
-            ->when(Arr::has($this->request, 'submitted_date_from'), function (
+            ->when(Arr::has($this->request, 'submitted_date_from') && 
+            $this->checkSubmittedDatesForIndex([
+                'submitted_date_from' => $this->request['submitted_date_from']
+            ]), function (
                 Builder $builder
             ) {
                 $submittedDateFrom = Carbon::make(
@@ -442,6 +449,19 @@ class ResultCSVExport implements ShouldQueue
         )->validate();
 
         return true;
+    }
+
+    private function checkSubmittedDatesForIndex($data): array
+    {
+        $validatedData = Validator::make($data, [
+            'submitted_date_from' => ['required', 'date_format:Y-m-d'],
+            'submitted_date_to' => [
+                'nullable',
+                'date_format:Y-m-d',
+                'after:submitted_date_from'
+            ]
+        ])->validate();
+        return $validatedData;
     }
 
     private function checkAssignmentType($data): bool

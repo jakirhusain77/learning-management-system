@@ -11,17 +11,6 @@ class PermissionsForRoleResource extends JsonResource
 {
     protected static $rolePermissions;
 
-    public static function customCollection(
-        $resource,
-        $data
-    ): AnonymousResourceCollection {
-        //you can add as many params as you want.
-        self::$rolePermissions = $data;
-        return parent::collection($resource);
-    }
-
-    //I made custom function that returns collection type
-
     /**
      * @param Request $request
      * @return array
@@ -45,5 +34,16 @@ class PermissionsForRoleResource extends JsonResource
             ),
             'checked' => self::$rolePermissions->contains($this->id)
         ];
+    }
+
+    //I made custom function that returns collection type
+
+    public static function customCollection(
+        $resource,
+        $data
+    ): AnonymousResourceCollection {
+        //you can add as many params as you want.
+        self::$rolePermissions = $data;
+        return parent::collection($resource);
     }
 }

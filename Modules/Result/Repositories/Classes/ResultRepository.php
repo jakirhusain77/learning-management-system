@@ -40,52 +40,6 @@ class ResultRepository extends BaseRepository implements
         return $this->searchQuery($relations)->cursorPaginate($count, $columns);
     }
 
-    /**
-     * @param array $relations
-     * @return mixed
-     */
-    public function allWithTotalSearch(array $relations = []): mixed
-    {
-        return $this->searchQuery($relations)->count();
-    }
-
-    /**
-     * @param array $relations
-     * @return mixed
-     */
-    public function allWithSearchSubmittedCount(array $relations = []): mixed
-    {
-        return $this->searchQuery($relations)
-            ->where('status', Result::ACTIVE)
-            ->where('evaluation_due_date', '>', now()->format('Y-m-d'))
-            ->count();
-    }
-
-    /**
-     * @param array $relations
-     * @return mixed
-     */
-    public function allWithSearchBacklogCount(array $relations = []): mixed
-    {
-        return $this->searchQuery($relations)
-            ->where('status', Result::ACTIVE)
-            ->where('status', '!=', Result::EVALUATED)
-            ->whereDate('evaluation_due_date', '<', now()->format('Y-m-d'))
-            // ->whereRaw('ADDDATE(submitted_date, INTERVAL 7 DAY) < CURDATE()')
-            ->count();
-    }
-
-    /**
-     * @param array $relations
-     * @return mixed
-     */
-    public function allWithSearchEvaluatedCount(array $relations = []): mixed
-    {
-        return $this->searchQuery($relations)
-            ->where('status', Result::EVALUATED)
-            ->count();
-    }
-
     protected function searchQuery($relations)
     {
         return $this->model
@@ -204,28 +158,32 @@ class ResultRepository extends BaseRepository implements
                     request('student')
                 )
             )
-            ->when(!is_null(request('submitted_date_from')), function (
-                Builder $builder
-            ) {
-                $submittedDateFrom = Carbon::make(
-                    request('submitted_date_from')
-                )?->format('Y-m-d');
-                if (!is_null(request('submitted_date_to'))) {
-                    $submittedDateTo = Carbon::make(
-                        request('submitted_date_to')
+            ->when(
+                !is_null(request('submitted_date_from')) &&
+                    $this->checkSubmittedDatesForIndex([
+                        'submitted_date_from' => request('submitted_date_from')
+                    ]),
+                function (Builder $builder) {
+                    $submittedDateFrom = Carbon::make(
+                        request('submitted_date_from')
                     )?->format('Y-m-d');
-                    return $builder->whereBetween('submitted_date', [
-                        $submittedDateFrom,
-                        $submittedDateTo
-                    ]);
-                }
+                    if (!is_null(request('submitted_date_to'))) {
+                        $submittedDateTo = Carbon::make(
+                            request('submitted_date_to')
+                        )?->format('Y-m-d');
+                        return $builder->whereBetween('submitted_date', [
+                            $submittedDateFrom,
+                            $submittedDateTo
+                        ]);
+                    }
 
-                return $builder->where(
-                    'submitted_date',
-                    '>=',
-                    $submittedDateFrom
-                );
-            })
+                    return $builder->where(
+                        'submitted_date',
+                        '>=',
+                        $submittedDateFrom
+                    );
+                }
+            )
             ->when(
                 !is_null(request('submitted_date_to')) &&
                     !request('submitted_date_from'),
@@ -338,6 +296,118 @@ class ResultRepository extends BaseRepository implements
             ->latest('id');
     }
 
+    private function checkEvaluationStatus($data): bool
+    {
+        Validator::make(
+            ['type' => $data],
+            [
+                'type' => [
+                    Rule::in([
+                        'All',
+                        'Evaluation Due',
+                        'Evaluation OverDue',
+                        'Evaluation Completed'
+                    ])
+                ]
+            ]
+        )->validate();
+
+        return true;
+    }
+
+    private function checkAssignmentType($data): bool
+    {
+        Validator::make(
+            ['type' => $data],
+            [
+                'type' => [
+                    'integer',
+                    Rule::in([
+                        Assignment::TYPE_SUBJECTIVE,
+                        Assignment::TYPE_WRITTEN
+                    ])
+                ]
+            ]
+        )->validate();
+
+        return true;
+    }
+
+    private function checkBatchIds($data): bool
+    {
+        Validator::make(
+            ['ids' => $data],
+            ['ids' => ['array'], 'ids.*' => ['exists:course_batches,id']],
+            [
+                'ids.array' => 'Batch ids should be an array',
+                'ids.*.exists' => 'Id should exist in the course batches'
+            ]
+        )->validate();
+
+        return true;
+    }
+
+    private function checkSubmittedDatesForIndex($data): array
+    {
+        $validatedData = Validator::make($data, [
+            'submitted_date_from' => ['required', 'date_format:Y-m-d'],
+            'submitted_date_to' => [
+                'nullable',
+                'date_format:Y-m-d',
+                'after:submitted_date_from'
+            ]
+        ])->validate();
+        return $validatedData;
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithTotalSearch(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchSubmittedCount(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->where('status', Result::ACTIVE)
+            ->where('evaluation_due_date', '>', now()->format('Y-m-d'))
+            ->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchBacklogCount(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->where(function ($query) {
+                $query
+                    ->where('status', '=', Result::ACTIVE)
+                    ->orWhere('status', '=', Result::RESUBMIT);
+            })
+            ->whereDate('evaluation_due_date', '<', now()->format('Y-m-d'))
+            ->count();
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchEvaluatedCount(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->where('status', Result::EVALUATED)
+            ->count();
+    }
+
     /**
      * @param array $columns
      * @param array $relations
@@ -395,14 +465,6 @@ class ResultRepository extends BaseRepository implements
             ->with($relations)
             ->latest()
             ->get($columns);
-    }
-
-    /**
-     * @return mixed
-     */
-    public function getPendinAssignmentcount(): mixed
-    {
-        return $this->searchQueryForRoundRobin()->count();
     }
 
     protected function searchQueryForRoundRobin()
@@ -626,6 +688,14 @@ class ResultRepository extends BaseRepository implements
     }
 
     /**
+     * @return mixed
+     */
+    public function getPendinAssignmentcount(): mixed
+    {
+        return $this->searchQueryForRoundRobin()->count();
+    }
+
+    /**
      * @param array $columns
      * @param array $relations
      * @return Collection
@@ -704,95 +774,6 @@ class ResultRepository extends BaseRepository implements
             ]);
     }
 
-    private function checkBatchIds($data): bool
-    {
-        Validator::make(
-            ['ids' => $data],
-            ['ids' => ['array'], 'ids.*' => ['exists:course_batches,id']],
-            [
-                'ids.array' => 'Batch ids should be an array',
-                'ids.*.exists' => 'Id should exist in the course batches'
-            ]
-        )->validate();
-
-        return true;
-    }
-
-    private function checkCourseIds($data): bool
-    {
-        Validator::make(
-            ['ids' => $data],
-            ['ids' => ['array'], 'ids.*' => ['exists:courses,id']],
-            [
-                'ids.array' => 'Course id should be an array',
-                'ids.*.exists' => 'Id should exist in the courses'
-            ]
-        )->validate();
-
-        return true;
-    }
-
-    private function checkAssignmentType($data): bool
-    {
-        Validator::make(
-            ['type' => $data],
-            [
-                'type' => [
-                    'integer',
-                    Rule::in([
-                        Assignment::TYPE_SUBJECTIVE,
-                        Assignment::TYPE_WRITTEN
-                    ])
-                ]
-            ]
-        )->validate();
-
-        return true;
-    }
-
-    private function checkEvaluationStatus($data): bool
-    {
-        Validator::make(
-            ['type' => $data],
-            [
-                'type' => [
-                    Rule::in([
-                        'All',
-                        'Evaluation Due',
-                        'Evaluation OverDue',
-                        'Evaluation Completed'
-                    ])
-                ]
-            ]
-        )->validate();
-
-        return true;
-    }
-
-    private function checkSubmittedDatesForZip($data): array
-    {
-        $validatedData = Validator::make($data, [
-            'submitted_date_from' => ['required', 'date_format:Y-m-d'],
-            'submitted_date_to' => [
-                'nullable',
-                'date_format:Y-m-d',
-                'after:submitted_date_from'
-            ]
-        ])->validate();
-        if (
-            $validatedData['submitted_date_to'] &&
-            Carbon::make($validatedData['submitted_date_to'])?->lt(
-                Carbon::make($validatedData['submitted_date_from'])?->addDays(6)
-            )
-        ) {
-            return $validatedData;
-        }
-        $validatedData['submitted_date_to'] = Carbon::make(
-            $validatedData['submitted_date_from']
-        )?->addDays(7);
-        return $validatedData;
-    }
-
     /**
      * @return Collection
      */
@@ -824,6 +805,30 @@ class ResultRepository extends BaseRepository implements
                     ->format('Y-m-d')
             )
             ->get();
+    }
+
+    private function checkSubmittedDatesForZip($data): array
+    {
+        $validatedData = Validator::make($data, [
+            'submitted_date_from' => ['required', 'date_format:Y-m-d'],
+            'submitted_date_to' => [
+                'nullable',
+                'date_format:Y-m-d',
+                'after:submitted_date_from'
+            ]
+        ])->validate();
+        if (
+            $validatedData['submitted_date_to'] &&
+            Carbon::make($validatedData['submitted_date_to'])?->lt(
+                Carbon::make($validatedData['submitted_date_from'])?->addDays(6)
+            )
+        ) {
+            return $validatedData;
+        }
+        $validatedData['submitted_date_to'] = Carbon::make(
+            $validatedData['submitted_date_from']
+        )?->addDays(7);
+        return $validatedData;
     }
 
     /**
@@ -892,5 +897,19 @@ class ResultRepository extends BaseRepository implements
     public function totalResults(): int
     {
         return $this->model::query()->count();
+    }
+
+    private function checkCourseIds($data): bool
+    {
+        Validator::make(
+            ['ids' => $data],
+            ['ids' => ['array'], 'ids.*' => ['exists:courses,id']],
+            [
+                'ids.array' => 'Course id should be an array',
+                'ids.*.exists' => 'Id should exist in the courses'
+            ]
+        )->validate();
+
+        return true;
     }
 }
