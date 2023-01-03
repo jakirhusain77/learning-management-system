@@ -625,6 +625,12 @@ class ClassController extends Controller
                                     ->select('student_id')
                                     ->where('course_id', $course['course_id'])
                                     ->where('batch_id', $batch)
+                                    ->where('status', Enrollment::ACTIVE)
+                                    ->whereRelation(
+                                        'student',
+                                        'status',
+                                        Student::ACTIVE
+                                    )
                                     ->get();
                                 foreach ($students->toArray() as $student) {
                                     $participants = new ClassParticipants();
@@ -688,6 +694,12 @@ class ClassController extends Controller
                             $students = Enrollment::query()
                                 ->where('course_id', $course['course_id'])
                                 ->where('batch_id', $batch)
+                                ->where('status', Enrollment::ACTIVE)
+                                ->whereRelation(
+                                    'student',
+                                    'status',
+                                    Student::ACTIVE
+                                )
                                 ->get();
                             foreach ($students->toArray() as $student) {
                                 $participants = new ClassParticipants();
