@@ -65,12 +65,8 @@ class TelescopeServiceProvider extends TelescopeApplicationServiceProvider
      */
     protected function gate(): void
     {
-        Gate::define('viewTelescope', static function ($user) {
-            return in_array($user->email, [
-                'dipanjan@lawikho.in',
-                'umair@lawsikho.in',
-                'admin@ipleaders.in'
-            ]);
+        Gate::define('viewTelescope', static function ($user = null) {
+            return true;
         });
     }
 }
