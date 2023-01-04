@@ -105,24 +105,24 @@ class AuthController extends Controller
             })
             ->log('log in');
 
-        // if (is_null($user->edmingle_id)) {
-        //     $loginLms = $this->lmsCurl(1, [
-        //         'JSONString' =>
-        //             '{ "username": "subhadeep@lawsikho.in", "password": "9804053550", "persistent_login": true }'
-        //     ]);
-        //     if (count($loginLms['user']) > 0) {
-        //         $getUser = $this->lmsCurl(
-        //             2,
-        //             ['apikey:' . $loginLms['user']['apikey'], 'ORGID: 792'],
-        //             $user->email
-        //         );
-        //         if (count($getUser['tutors']) > 0) {
-        //             $update = User::where('id', $user->id)->update([
-        //                 'edmingle_id' => $getUser['tutors'][0]['user_id']
-        //             ]);
-        //         }
-        //     }
-        // }
+        if (is_null($user->edmingle_id)) {
+            $loginLms = $this->lmsCurl(1, [
+                'JSONString' =>
+                    '{ "username": "subhadeep@lawsikho.in", "password": "9804053550", "persistent_login": true }'
+            ]);
+            if (count($loginLms['user']) > 0) {
+                $getUser = $this->lmsCurl(
+                    2,
+                    ['apikey:' . $loginLms['user']['apikey'], 'ORGID: 792'],
+                    $user->email
+                );
+                if (count($getUser['tutors']) > 0) {
+                    $update = User::where('id', $user->id)->update([
+                        'edmingle_id' => $getUser['tutors'][0]['user_id']
+                    ]);
+                }
+            }
+        }
         // UPDATE LAST LOGIN TIME
         $user->update(['last_login' => now()]);
 
