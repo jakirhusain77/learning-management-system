@@ -43,26 +43,59 @@ class ClassNotificationToStudentsTwoHoursBeforeCommand extends Command
      */
     public function handle(): int
     {
-        $hour = now()->addHours(2)->format('H');
+        $hour = now()
+            ->addHours(2)
+            ->format('H');
 
-        $now = now()->format("Y-m-d");
+        $now = now()->format('Y-m-d');
         $startTime = $now . ' ' . $hour . ':00:00';
         $endTime = $now . ' ' . $hour . ':59:59';
         $classes = ClassOccurranceDate::query()
             ->where(function (Builder $query) use ($startTime, $endTime) {
-                $query->whereRelation('classes', 'status', '=', Classes::ONN)
-                    ->whereRelation('students', 'status', '=', Student::ACTIVE)
+                $query
+                    ->whereRelation('classes', 'status', '=', Classes::ONN)
                     ->whereBetween('class_start', [$startTime, $endTime]);
-            })->with(['classes', 'classes.classCourse', 'classes.classCourse.classCourseBatch', 'students.enrollments'])->lazy(200);
+            })
+            ->with([
+                'classes',
+                'classes.classCourse',
+                'classes.classCourse.classCourseBatch',
+                'students.enrollments'
+            ])
+            ->lazy(200);
 
         foreach ($classes as $class) {
-            foreach ($class->students as $student) {
-                $enrollment = $student->enrollments->where('status', Enrollment::ACTIVE)
-                    ->whereIn('course_id', $class->classes->classCourse->pluck('course_id')->toArray())
-                    ->whereIn('batch_id', $class->classes->classCourse->first()->classCourseBatch->pluck(['batch_id'])->toArray())->first();
-
-                if ($enrollment) {
-                    $student->notify(new ClassNotificationToStudentsAtNight($class, $student));
+            foreach (
+                $class->classes->classCourse->toArray()
+                as $key => $course
+            ) {
+                foreach ($course['class_course_batch'] as $batch) {
+                    $students = Student::query()
+                        ->where('status', Student::ACTIVE)
+                        ->whereRelation(
+                            'enrollments',
+                            'course_id',
+                            $course['course_id']
+                        )
+                        ->whereRelation(
+                            'enrollments',
+                            'batch_id',
+                            $batch['batch_id']
+                        )
+                        ->whereRelation(
+                            'enrollments',
+                            'status',
+                            Enrollment::ACTIVE
+                        )
+                        ->get();
+                    foreach ($students as $student) {
+                        $student->notify(
+                            new ClassNotificationToStudentsAtNight(
+                                $class,
+                                $student
+                            )
+                        );
+                    }
                 }
             }
         }
