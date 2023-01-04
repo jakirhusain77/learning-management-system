@@ -67,7 +67,11 @@ class StudentController extends Controller
             $this->studentRepo->allWithSearch(
                 $data['data'] ?? [],
                 ['*'],
-                ['enrollments'],
+                [
+                    'enrollments.batch',
+                    'enrollments.course',
+                    'enrollments.batchAssigner'
+                ],
                 $rows
             )
         )->additional([
