@@ -20,14 +20,19 @@ class NotificationController extends Controller
     {
         $rows = 15;
         if (request()?->has('rows')) {
-            $rows = (int)request('rows');
+            $rows = (int) request('rows');
         }
 
         return NotificationResource::collection(
             $this->notificationRepo->allWithSearch(
                 ['*'],
                 [
-                    'category'
+                    'category',
+                    'tags.notificationTag',
+                    'channel.notification_channel',
+                    'course_notification.courses',
+                    'batch_notification.batches',
+                    'package_notification.packages'
                 ],
                 request()?->has('rows') ? request('rows') : 15
             )
