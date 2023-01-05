@@ -504,7 +504,7 @@ trait StudentAssignmentTrait
                         ];
 
                         if ($pragPer && $pragPer >= 40) {
-                            $postArr1['status'] = Result::ACTIVE;
+                            $postArr1['status'] = Result::RESUBMIT;
 
                             // UPDATE STUDENT ASSIGNMENT TABLE
                             $arrUpdateAssignment = [

@@ -122,17 +122,15 @@ class StudentIndexResource extends JsonResource
                                 'enrollment_code_created_at' =>
                                     $enrollment->enrollment_code_created_at,
                                 'status' => $enrollment->status,
-                                'batch_assigner' => $enrollment->batchAssigner?->only([
-                                    'id',
-                                    'first_name',
-                                    'last_name'
-                                ]),
+                                'batch_assigner' => $enrollment->batchAssigner?->only(
+                                    ['id', 'first_name', 'last_name']
+                                )
                             ]
                         ]
                     ]);
                 } else {
                     $tree->map(function ($item, $key) use ($tree, $enrollment) {
-                        if ($item['name'] = $enrollment->bootcamp_name) {
+                        if ($item['name'] === $enrollment->bootcamp_name) {
                             $newParentArray = collect($tree[$key]);
                             $newArray = collect($tree[$key]['courses']);
                             $newArray->push([
@@ -143,11 +141,9 @@ class StudentIndexResource extends JsonResource
                                 'enrollment_code_created_at' =>
                                     $enrollment->enrollment_code_created_at,
                                 'status' => $enrollment->status,
-                                'batch_assigner' => $enrollment->batchAssigner?->only([
-                                    'id',
-                                    'first_name',
-                                    'last_name'
-                                ])
+                                'batch_assigner' => $enrollment->batchAssigner?->only(
+                                    ['id', 'first_name', 'last_name']
+                                )
                             ]);
                             $newParentArray['courses'] = $newArray
                                 ->unique()
