@@ -24,6 +24,7 @@ class EnrollmentBootcampResource extends JsonResource
             'NumberOfCourse' => Enrollment::query()
                 ->where('bootcamp_id', $this->bootcamp_id)
                 ->where('student_id', $this->student_id)
+                ->where('status', Enrollment::ACTIVE)
                 ->count()
         ];
     }
