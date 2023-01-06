@@ -31,7 +31,9 @@ class StudentResource extends JsonResource
                     'address',
                     'state',
                     'country',
-                    'gender'
+                    'gender',
+                    'city',
+                    'pin_code'
                 ])
             ),
             'linkedin_link' => $this->linked_in_link,
