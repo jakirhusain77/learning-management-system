@@ -132,7 +132,7 @@ class CoachRepository extends BaseRepository implements CoachRepositoryInterface
             ->with($relations)
             ->with('roles')
             ->whereHas('roles', function ($q) {
-                $q->where('name', 'Career Guide/ Mentor');
+                $q->where('name', 'Performance Coach');
             })
             ->latest('id');
     }

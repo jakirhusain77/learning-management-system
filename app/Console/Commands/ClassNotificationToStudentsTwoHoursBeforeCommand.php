@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Modules\Class\Entities\Classes;
 use Modules\Class\Entities\ClassOccurranceDate;
 use Modules\Class\Notifications\ClassNotificationToStudentsAtNight;
+use Modules\Class\Notifications\ClassNotificationToStudentsBeforeTwoHours;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Student\Entities\Student;
 
@@ -90,7 +91,7 @@ class ClassNotificationToStudentsTwoHoursBeforeCommand extends Command
                         ->get();
                     foreach ($students as $student) {
                         $student->notify(
-                            new ClassNotificationToStudentsAtNight(
+                            new ClassNotificationToStudentsBeforeTwoHours(
                                 $class,
                                 $student
                             )

@@ -163,6 +163,8 @@ trait CourseCompletionMasterTrait
         foreach ($resultsSubjective as $result) {
             $obtained_marks_Subjective[] = $result['obtain_marks'];
         }
+        // ORDER THE MARKS AS DESCENDING
+        rsort($obtained_marks_Subjective);
 
         /** THIS BELOW PART WILL OPEN WHEN BOOTCAMP IS RIGHTLY IMPLEMENTED: Mayukh(06.05.22) */
 
@@ -333,6 +335,8 @@ trait CourseCompletionMasterTrait
                 foreach ($resultsWritten as $result) {
                     $obtained_marks_written[] = $result['obtain_marks'];
                 }
+                // ORDER THE MARKS AS DESCENDING
+                rsort($obtained_marks_written);
 
                 $totalWriScore = array_sum(
                     count($obtained_marks_written) > $minWri

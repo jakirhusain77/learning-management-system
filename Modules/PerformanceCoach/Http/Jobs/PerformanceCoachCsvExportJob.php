@@ -160,7 +160,7 @@ class PerformanceCoachCsvExportJob implements ShouldQueue
             ->with(['pcAllocatedStudents.performanceCoach'])
             ->with('roles')
             ->whereHas('roles', function ($q) {
-                $q->where('name', 'Career Guide/ Mentor');
+                $q->where('name', 'Performance Coach');
             })
             ->latest('id')
             ->lazy();
