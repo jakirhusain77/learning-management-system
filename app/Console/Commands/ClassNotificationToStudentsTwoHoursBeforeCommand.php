@@ -97,6 +97,7 @@ class ClassNotificationToStudentsTwoHoursBeforeCommand extends Command
                     $q->where('status' , Student::ACTIVE);
                 }])->where('package_id', $package['package_id'])
                     ->where('status' , Enrollment::ACTIVE)
+                    ->groupBy('student_id')
                     ->get();
                 foreach ($enrollments as $enrollment) {
                     if($enrollment->student->status == Student::ACTIVE){
