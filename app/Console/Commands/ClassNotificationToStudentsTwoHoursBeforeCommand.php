@@ -71,29 +71,39 @@ class ClassNotificationToStudentsTwoHoursBeforeCommand extends Command
                 as $key => $course
             ) {
                 foreach ($course['class_course_batch'] as $batch) {
-                    $students = Student::query()
-                        ->where('status', Student::ACTIVE)
-                        ->whereRelation(
-                            'enrollments',
-                            'course_id',
-                            $course['course_id']
-                        )
-                        ->whereRelation(
-                            'enrollments',
-                            'batch_id',
-                            $batch['batch_id']
-                        )
-                        ->whereRelation(
-                            'enrollments',
-                            'status',
-                            Enrollment::ACTIVE
-                        )
+                    $enrollments = Enrollment::with(['student' =>function( $q ){
+                        $q->where('status' , Student::ACTIVE);
+                    }])->where('course_id', $course['course_id'])
+                        ->where('batch_id' ,$batch['batch_id'])
+                        ->where('status' , Enrollment::ACTIVE)
                         ->get();
-                    foreach ($students as $student) {
-                        $student->notify(
+                    foreach ($enrollments as $enrollment) {
+                        if($enrollment->student->status == Student::ACTIVE){
+                            $enrollment->student->notify(
+                                new ClassNotificationToStudentsBeforeTwoHours(
+                                    $class,
+                                    $enrollment->student
+                                )
+                            );
+                        }
+                    }
+                }
+            }
+            // for package
+            foreach($class->classes->classPackage->toArray()
+                as $key => $package
+            ){
+                $enrollments = Enrollment::with(['student' =>function( $q ){
+                    $q->where('status' , Student::ACTIVE);
+                }])->where('package_id', $package['package_id'])
+                    ->where('status' , Enrollment::ACTIVE)
+                    ->get();
+                foreach ($enrollments as $enrollment) {
+                    if($enrollment->student->status == Student::ACTIVE){
+                        $enrollment->student->notify(
                             new ClassNotificationToStudentsBeforeTwoHours(
                                 $class,
-                                $student
+                                $enrollment->student
                             )
                         );
                     }
