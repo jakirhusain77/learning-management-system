@@ -24,7 +24,7 @@ class ClassNotificationToStudentsAtNightCommand extends Command
      *
      * @var string
      */
-    protected $description = 'This command will send notification to students at night about their tomorrow classes';
+    protected $description = 'This command will send notification to students at night about their tomorrow classes :9th Jan 2023';
 
     /**
      * Create a new command instance.

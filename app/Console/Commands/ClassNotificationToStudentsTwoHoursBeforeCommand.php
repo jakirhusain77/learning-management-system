@@ -24,7 +24,7 @@ class ClassNotificationToStudentsTwoHoursBeforeCommand extends Command
      *
      * @var string
      */
-    protected $description = 'This command will send notification to students which have the class in the next two hours';
+    protected $description = 'This command will send notification to students which have the class in the next two hours :9th Jan 2023';
 
     /**
      * Create a new command instance.
