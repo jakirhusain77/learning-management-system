@@ -495,6 +495,11 @@ trait PCMasterTrait
                                 '=',
                                 Student::ACTIVE
                             )
+                            ->where(
+                                'performance_coach_id',
+                                '=',
+                                auth()->user()->id
+                            )
                             ->whereNotNull('call_initiated_on')
                             ->whereColumn(
                                 'overdue_on',
@@ -517,6 +522,11 @@ trait PCMasterTrait
                                 '=',
                                 Student::ACTIVE
                             )
+                            ->where(
+                                'performance_coach_id',
+                                '=',
+                                auth()->user()->id
+                            )
                             ->whereNull('call_initiated_on')
                             ->where('overdue_on', '<', today()->format('Y-m-d'))
                     )
@@ -534,6 +544,11 @@ trait PCMasterTrait
                                 'status',
                                 '=',
                                 Student::ACTIVE
+                            )
+                            ->where(
+                                'performance_coach_id',
+                                '=',
+                                auth()->user()->id
                             )
                             ->whereNotNull('call_initiated_on')
                             ->whereColumn(
@@ -556,6 +571,11 @@ trait PCMasterTrait
                                 'status',
                                 '=',
                                 Student::ACTIVE
+                            )
+                            ->where(
+                                'performance_coach_id',
+                                '=',
+                                auth()->user()->id
                             )
                             ->whereNull('call_initiated_on')
                             ->where(
