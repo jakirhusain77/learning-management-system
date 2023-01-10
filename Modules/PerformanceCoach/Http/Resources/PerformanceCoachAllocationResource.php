@@ -25,6 +25,7 @@ class PerformanceCoachAllocationResource extends JsonResource
                 $this->enrollment_form_filled_at
             ),
             'allocatedPc' => $this->performanceCoach?->user->full_name,
+            // 'allocatedPc' => $this->getPerformanceCoach($this->performanceCoach),
             'batchStatus' =>
                 $this->enrollments->whereNotNull('batch_id')->count() > 0
                     ? 'Y'
@@ -68,6 +69,13 @@ class PerformanceCoachAllocationResource extends JsonResource
                 ->values()
                 ->all()
         ];
+    }
+
+    private function getPerformanceCoach($performance_coach){
+        return $performance_coach;
+        if(!is_null($performance_coach)){
+            return $performance_coach?->user->full_name;
+        }
     }
 
     /**
