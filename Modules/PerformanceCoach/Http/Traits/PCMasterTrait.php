@@ -482,9 +482,9 @@ trait PCMasterTrait
             )
         )->additional([
             'meta' => [
-                'allAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationCount($callType),
-                'currentAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationCurrentAllocationCount($callType),
-                'recentlyAdded' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationRecentlyAddedCount($callType),
+                'allAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationCount($callType=null),
+                'currentAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationCurrentAllocationCount($callType=null),
+                'recentlyAdded' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationRecentlyAddedCount($callType=null),
                 'onSchedule' => PerformanceCoachCallSchedule::query()
                     ->where(
                         fn(Builder $query) => $query
