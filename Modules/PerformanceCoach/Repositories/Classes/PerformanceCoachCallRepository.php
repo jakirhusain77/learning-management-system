@@ -330,6 +330,14 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                 })
             )
             ->when(
+                !is_null(request('allocationType')) &&
+                    request('allocationType') === 'recentlyAdded',
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('created_at', '>', auth()->user()->last_login);
+                })
+            )
+            ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
