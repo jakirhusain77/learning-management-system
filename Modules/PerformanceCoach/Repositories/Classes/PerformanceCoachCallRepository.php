@@ -625,7 +625,8 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                 })
             )
             ->with($relations)
-            ->latest('id');
+            ->orderBy('id', 'ASC')
+            ->latest();
     }
 
     /**
