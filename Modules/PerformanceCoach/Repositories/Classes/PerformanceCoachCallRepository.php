@@ -342,19 +342,27 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('student.id', 'LIKE', '%' . request('search') . '%')
-                        ->orWhere(
-                            'student.email',
+                        ->whereRelation(
+                            'student', 
+                            'id',
+                            'LIKE', 
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'student',
+                            'email',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
-                        ->orWhere(
-                            'student.full_name',
+                        ->orWhereRelation(
+                            'student',
+                            'full_name',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
-                        ->orWhere(
-                            'student.phone',
+                        ->orWhereRelation(
+                            'student',
+                            'phone',
                             'LIKE',
                             '%' . request('search') . '%'
                         );

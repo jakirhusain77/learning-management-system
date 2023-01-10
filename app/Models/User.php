@@ -163,7 +163,7 @@ class User extends Authenticatable
             'performance_coach_students',
             'performance_coach_id',
             'student_id'
-        );
+        )->wherePivot('status', 1);
     }
 
     /**
