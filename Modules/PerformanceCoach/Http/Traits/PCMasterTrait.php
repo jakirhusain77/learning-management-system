@@ -463,6 +463,7 @@ trait PCMasterTrait
     public function pc_dashboard_call_schedule($callType)
     {
         // Available values : onSchedule, missed, slipped, upcoming
+        $type = $callType;
         $rows = 15;
         if (request()?->has('rows')) {
             $rows = (int) request('rows');
@@ -592,7 +593,7 @@ trait PCMasterTrait
                 // 'total' => $this->enrollmentRepo->allWithTotalSearch(),
                 // 'active' => $this->enrollmentRepo->allWithActiveSearch(),
                 // 'deactive' => $this->enrollmentRepo->allWithDeactiveSearch(),
-                'range' => $this->calculateRangeForCursorsss($rows, $callType)
+                'range' => $this->calculateRangeForCursorsss($rows, $type)
             ]
         ]);
     }
@@ -601,7 +602,7 @@ trait PCMasterTrait
      * @param $rows
      * @return array
      */
-    public function calculateRangeForCursorsss($rows, $callType): array
+    public function calculateRangeForCursorsss($rows, $callType): mixed
     {
         $totalRecordsCount = $this->performanceCoachCallRepository->allWithSearchWithOutPaginationCountsss($callType);
         if (request()?->has('cursor')) {
