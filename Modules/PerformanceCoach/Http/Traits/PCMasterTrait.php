@@ -276,7 +276,7 @@ trait PCMasterTrait
                 $pccs = new PerformanceCoachCallSchedule();
                 $pccs->student_id = $stuId;
                 $pccs->performance_coach_id = $pcId;
-                $pccs->type = PerformanceCoachCallSchedule::TYPE_WEEKLY;
+                $pccs->type = PerformanceCoachCallSchedule::TYPE_MONTHLY;
                 $pccs->due_on = $stdate;
                 $pccs->overdue_on = $dueDate;
                 $pccs->save();
