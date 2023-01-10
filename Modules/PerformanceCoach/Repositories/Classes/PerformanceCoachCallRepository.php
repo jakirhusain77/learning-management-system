@@ -467,6 +467,7 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder
                     ->where('status', '=', PerformanceCoachCallSchedule::ACTIVE)
                     ->whereRelation('student', 'status', '=', Student::ACTIVE)
+                    ->where('performance_coach_id', '=', auth()->user()->id)
             )
             ->when(
                 !is_null($callType) &&
