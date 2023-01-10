@@ -121,6 +121,7 @@ class PerformanceCoachCsvExportJob implements ShouldQueue
     private function getPerformanceCoaches(): LazyCollection
     {
         return User::query()
+            ->where('status', '!=', User::USER_DISABLED)
             ->when(
                 Arr::has($this->request, 'search'),
                 fn(Builder $builder) => $builder->where(function ($query) {
