@@ -287,7 +287,7 @@ class User extends Authenticatable
         return $this->hasMany(
             PerformanceCoachStudents::class,
             'performance_coach_id'
-        );
+        )->where('status', 1);
     }
 
     /**
