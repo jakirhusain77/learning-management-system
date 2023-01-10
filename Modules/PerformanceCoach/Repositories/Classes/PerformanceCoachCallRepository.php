@@ -97,21 +97,25 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                 ) {
                     $query
                         ->whereRelation(
+                            'student',
                             'id',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
+                            'student',
                             'email',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
+                            'student',
                             'full_name',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
+                            'student',
                             'phone',
                             'LIKE',
                             '%' . request('search') . '%'
@@ -179,18 +183,26 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
-                        ->orWhere(
+                        ->whereRelation(
+                            'student',
+                            'id', 
+                            'LIKE', 
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'student',
                             'email',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
-                        ->orWhere(
+                        ->orWhereRelation(
+                            'student',
                             'full_name',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
-                        ->orWhere(
+                        ->orWhereRelation(
+                            'student',
                             'phone',
                             'LIKE',
                             '%' . request('search') . '%'
@@ -529,22 +541,26 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                 ) {
                     $query
                         ->whereRelation(
-                            'student.id',
+                            'student',
+                            'id',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
-                            'student.email',
+                            'student',
+                            'email',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
-                            'student.full_name',
+                            'student',
+                            'full_name',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
-                            'student.phone',
+                            'student',
+                            'phone',
                             'LIKE',
                             '%' . request('search') . '%'
                         );
