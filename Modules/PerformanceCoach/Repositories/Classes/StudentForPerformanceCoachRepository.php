@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\PerformanceCoach\Repositories\Interfaces\StudentForPerformanceCoachRepositoryInterface;
 use Modules\Student\Entities\Student;
 
@@ -88,12 +89,12 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
                 request('startDate') && request('startDate') !== '',
                 function (Builder $builder) {
                     $dateFrom = Carbon::make(request('startDate'))?->format(
-                        'Y-m-d'
+                        'Y-m-d 00:00:01'
                     );
                     if (request('endDate') && request('endDate') !== '') {
                         return $builder->whereBetween('created_at', [
                             $dateFrom,
-                            Carbon::make(request('endDate'))?->format('Y-m-d')
+                            Carbon::make(request('endDate'))?->format('Y-m-d 23:59:59')
                         ]);
                     }
 
@@ -305,10 +306,17 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = []
     ): int {
-        return $this->searchQueryForDetails(
-            $relations,
-            $performanceCoachId
-        )->count($columns);
+        return PerformanceCoachStudents
+                    ::query()
+                    ->where('performance_coach_id', $performanceCoachId)
+                    ->where('status', 1)
+                    ->whereRelation(
+                        'student',
+                        'status',
+                        '=',
+                        Student::ACTIVE
+                    )
+                    ->count();
     }
 
     /**
@@ -326,6 +334,18 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
                 'performance_coach_id',
                 '=',
                 $performanceCoachId
+            )
+            ->whereRelation(
+                'performanceCoach',
+                'first_batch_starting_date',
+                '<=',
+                today()->format('Y-m-d')
+            )
+            ->whereRelation(
+                'performanceCoach',
+                'longest_batch_end_date',
+                '>=',
+                today()->format('Y-m-d')
             )
             ->when(
                 !is_null(request('allocationType')) &&

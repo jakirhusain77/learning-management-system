@@ -276,7 +276,7 @@ trait PCMasterTrait
                 $pccs = new PerformanceCoachCallSchedule();
                 $pccs->student_id = $stuId;
                 $pccs->performance_coach_id = $pcId;
-                $pccs->type = PerformanceCoachCallSchedule::TYPE_WEEKLY;
+                $pccs->type = PerformanceCoachCallSchedule::TYPE_MONTHLY;
                 $pccs->due_on = $stdate;
                 $pccs->overdue_on = $dueDate;
                 $pccs->save();
@@ -340,6 +340,7 @@ trait PCMasterTrait
                                 '=',
                                 Student::ACTIVE
                             )
+                            ->where('performance_coach_id', auth()->user()->id)
                             ->whereNotNull('call_initiated_on')
                             ->whereColumn(
                                 'overdue_on',
@@ -362,6 +363,7 @@ trait PCMasterTrait
                                 '=',
                                 Student::ACTIVE
                             )
+                            ->where('performance_coach_id', auth()->user()->id)
                             ->whereNull('call_initiated_on')
                             ->where('overdue_on', '<', today()->format('Y-m-d'))
                     )
@@ -380,6 +382,7 @@ trait PCMasterTrait
                                 '=',
                                 Student::ACTIVE
                             )
+                            ->where('performance_coach_id', auth()->user()->id)
                             ->whereNotNull('call_initiated_on')
                             ->whereColumn(
                                 'overdue_on',
@@ -402,6 +405,7 @@ trait PCMasterTrait
                                 '=',
                                 Student::ACTIVE
                             )
+                            ->where('performance_coach_id', auth()->user()->id)
                             ->whereNull('call_initiated_on')
                             ->where(
                                 'overdue_on',
@@ -459,6 +463,7 @@ trait PCMasterTrait
     public function pc_dashboard_call_schedule($callType)
     {
         // Available values : onSchedule, missed, slipped, upcoming
+        $type = $callType;
         $rows = 15;
         if (request()?->has('rows')) {
             $rows = (int) request('rows');
@@ -478,9 +483,9 @@ trait PCMasterTrait
             )
         )->additional([
             'meta' => [
-                'allAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationCount($callType),
-                'currentAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationCurrentAllocationCount($callType),
-                'recentlyAdded' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationRecentlyAddedCount($callType),
+                'allAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationCount($callType=null),
+                'currentAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationCurrentAllocationCount($callType=null),
+                'recentlyAdded' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationRecentlyAddedCount($callType=null),
                 'onSchedule' => PerformanceCoachCallSchedule::query()
                     ->where(
                         fn(Builder $query) => $query
@@ -494,6 +499,11 @@ trait PCMasterTrait
                                 'status',
                                 '=',
                                 Student::ACTIVE
+                            )
+                            ->where(
+                                'performance_coach_id',
+                                '=',
+                                auth()->user()->id
                             )
                             ->whereNotNull('call_initiated_on')
                             ->whereColumn(
@@ -517,6 +527,11 @@ trait PCMasterTrait
                                 '=',
                                 Student::ACTIVE
                             )
+                            ->where(
+                                'performance_coach_id',
+                                '=',
+                                auth()->user()->id
+                            )
                             ->whereNull('call_initiated_on')
                             ->where('overdue_on', '<', today()->format('Y-m-d'))
                     )
@@ -534,6 +549,11 @@ trait PCMasterTrait
                                 'status',
                                 '=',
                                 Student::ACTIVE
+                            )
+                            ->where(
+                                'performance_coach_id',
+                                '=',
+                                auth()->user()->id
                             )
                             ->whereNotNull('call_initiated_on')
                             ->whereColumn(
@@ -557,6 +577,11 @@ trait PCMasterTrait
                                 '=',
                                 Student::ACTIVE
                             )
+                            ->where(
+                                'performance_coach_id',
+                                '=',
+                                auth()->user()->id
+                            )
                             ->whereNull('call_initiated_on')
                             ->where(
                                 'overdue_on',
@@ -568,7 +593,7 @@ trait PCMasterTrait
                 // 'total' => $this->enrollmentRepo->allWithTotalSearch(),
                 // 'active' => $this->enrollmentRepo->allWithActiveSearch(),
                 // 'deactive' => $this->enrollmentRepo->allWithDeactiveSearch(),
-                'range' => $this->calculateRangeForCursorsss($rows, $callType)
+                'range' => $this->calculateRangeForCursorsss($rows, $type)
             ]
         ]);
     }
@@ -577,7 +602,7 @@ trait PCMasterTrait
      * @param $rows
      * @return array
      */
-    public function calculateRangeForCursorsss($rows, $callType): array
+    public function calculateRangeForCursorsss($rows, $callType): mixed
     {
         $totalRecordsCount = $this->performanceCoachCallRepository->allWithSearchWithOutPaginationCountsss($callType);
         if (request()?->has('cursor')) {

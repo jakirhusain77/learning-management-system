@@ -171,7 +171,7 @@ class Student extends Authenticatable
      */
     public function performanceCoach(): HasOne
     {
-        return $this->hasOne(PerformanceCoachStudents::class, 'student_id');
+        return $this->hasOne(PerformanceCoachStudents::class, 'student_id')->where('status', 1)->orderBy('id', 'DESC');
     }
 
     /**
