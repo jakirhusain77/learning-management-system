@@ -720,7 +720,7 @@ trait StudentAssignmentTrait
     public function re_submit(
         Request $request,
         StudentAssignment $studentAssignment
-    ): JsonResponse {
+    ): mixed {
         Validator::make($request->all(), [
             'result_id' => ['required', 'exists:results,id'],
             'reason' => ['required'],
@@ -728,55 +728,55 @@ trait StudentAssignmentTrait
         ])->validate();
 
         if (
-            ($studentAssignment->status !== StudentAssignment::STATUS_SUBMITTED) || 
-            ($studentAssignment->status !== StudentAssignment::STATUS_RESUBMITTED)
-        ) {
-            return apiResponse(
-                [],
-                'Can not re-submit a non submitted assignment',
-                403
-            );
-        }
-        $resubmitData = DB::transaction(function () use (
-            $request,
-            $studentAssignment
-        ) {
-            if ($request['reason'] == 1) {
-                $reason = Result::REASON_ONE;
-            }
-            if ($request['reason'] == 2) {
-                $reason = Result::REASON_TWO;
-            }
-            if ($request['reason'] == 3) {
-                $reason = Result::REASON_THREE;
-            }
-            if ($request['reason'] == 4) {
-                $reason = Result::REASON_FOUR;
-            }
-
-            $this->resultRepo->update($request['result_id'], [
-                'status' => Result::RESUBMIT,
-                'reason' => $reason,
-                'resubmission_feedback' => $request['feedback'] ?? null
-            ]);
-
-            $updateArr['status'] = StudentAssignment::STATUS_ACTIVE;
-
-            if ($studentAssignment->submit_counter <= 3) {
-                $updateArr['submit_counter'] =
-                    $studentAssignment->submit_counter + 1;
-            }
-
-            return $studentAssignment->update($updateArr);
-        });
-
-        return $resubmitData
-            ? apiResponse(
-                $resubmitData,
-                'Assignment status changed to re-submit successfully',
-                200
-            )
-            : apiResponse([], 'Some Error Occurred', 500);
+            ($studentAssignment->status == StudentAssignment::STATUS_SUBMITTED) || 
+            ($studentAssignment->status == StudentAssignment::STATUS_RESUBMITTED && $studentAssignment->assignment->plagiarism == 1)
+        ){
+            $resubmitData = DB::transaction(function () use (
+                $request,
+                $studentAssignment
+            ) {
+                if ($request['reason'] == 1) {
+                    $reason = Result::REASON_ONE;
+                }
+                if ($request['reason'] == 2) {
+                    $reason = Result::REASON_TWO;
+                }
+                if ($request['reason'] == 3) {
+                    $reason = Result::REASON_THREE;
+                }
+                if ($request['reason'] == 4) {
+                    $reason = Result::REASON_FOUR;
+                }
+    
+                $this->resultRepo->update($request['result_id'], [
+                    'status' => Result::RESUBMIT,
+                    'reason' => $reason,
+                    'resubmission_feedback' => $request['feedback'] ?? null
+                ]);
+    
+                $updateArr['status'] = StudentAssignment::STATUS_ACTIVE;
+    
+                if ($studentAssignment->submit_counter <= 3) {
+                    $updateArr['submit_counter'] =
+                        $studentAssignment->submit_counter + 1;
+                }
+    
+                return $studentAssignment->update($updateArr);
+            });
+    
+            return $resubmitData
+                ? apiResponse(
+                    $resubmitData,
+                    'Assignment status changed to re-submit successfully',
+                    200
+                )
+                : apiResponse([], 'Some Error Occurred', 500);
+        } 
+        return apiResponse(
+            [],
+            'Can not re-submit a non submitted assignment',
+            403
+        );
     }
 
     /**
