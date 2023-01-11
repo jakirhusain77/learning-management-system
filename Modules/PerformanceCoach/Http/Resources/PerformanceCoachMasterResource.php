@@ -35,6 +35,18 @@ class PerformanceCoachMasterResource extends JsonResource
                                 '=',
                                 $this->id
                             )
+                            ->whereRelation(
+                                'performanceCoach',
+                                'first_batch_starting_date',
+                                '<=',
+                                today()->format('Y-m-d')
+                            )
+                            ->whereRelation(
+                                'performanceCoach',
+                                'longest_batch_end_date',
+                                '>=',
+                                today()->format('Y-m-d')
+                            )
                             ->when(
                                 !is_null(request('allocationType')) &&
                                     request('allocationType') === 'currentAllocation',

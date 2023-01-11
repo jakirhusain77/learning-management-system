@@ -97,21 +97,25 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                 ) {
                     $query
                         ->whereRelation(
+                            'student',
                             'id',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
+                            'student',
                             'email',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
+                            'student',
                             'full_name',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
+                            'student',
                             'phone',
                             'LIKE',
                             '%' . request('search') . '%'
@@ -119,7 +123,8 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                 })
             )
             ->with($relations)
-            ->latest('id');
+            ->orderBy('id', 'ASC')
+            ->latest();
     }
 
     /**
@@ -178,18 +183,26 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
-                        ->orWhere(
+                        ->whereRelation(
+                            'student',
+                            'id', 
+                            'LIKE', 
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'student',
                             'email',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
-                        ->orWhere(
+                        ->orWhereRelation(
+                            'student',
                             'full_name',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
-                        ->orWhere(
+                        ->orWhereRelation(
+                            'student',
                             'phone',
                             'LIKE',
                             '%' . request('search') . '%'
@@ -277,9 +290,17 @@ class PerformanceCoachCallRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = []
     ): int {
-        return $this->searchQueryForDetailss(
-            $relations,
-        )->count($columns);
+        return PerformanceCoachStudents
+                    ::query()
+                    ->where('performance_coach_id', auth()->user()->id)
+                    ->where('status', 1)
+                    ->whereRelation(
+                        'student',
+                        'status',
+                        '=',
+                        Student::ACTIVE
+                    )
+                    ->count();
     }
 
     /**
@@ -287,7 +308,19 @@ class PerformanceCoachCallRepository extends BaseRepository implements
      */
     public function allWithSearchForDetailssWithOutPaginationCurrentAllocationCount(
     ): int {
-        return $this->searchQueryForDetailss([])->count();
+        return PerformanceCoachStudents
+                    ::query()
+                    ->where('performance_coach_id', auth()->user()->id)
+                    ->where('status', 1)
+                    ->whereRelation(
+                        'student',
+                        'status',
+                        '=',
+                        Student::ACTIVE
+                    )
+                    ->where('first_batch_starting_date', '<=', now())
+                    ->where('longest_batch_end_date', '>=', now())
+                    ->count();
     }
 
     /**
@@ -295,7 +328,16 @@ class PerformanceCoachCallRepository extends BaseRepository implements
      */
     public function allWithSearchForDetailssWithOutPaginationRecentlyAddedCount(
         ): int {
-            return $this->searchQueryForDetailss([])
+            return PerformanceCoachStudents
+                    ::query()
+                    ->where('performance_coach_id', auth()->user()->id)
+                    ->where('status', 1)
+                    ->whereRelation(
+                        'student',
+                        'status',
+                        '=',
+                        Student::ACTIVE
+                    )
                     ->where('created_at', '>', auth()->user()->last_login)
                     ->count();
         }
@@ -305,6 +347,7 @@ class PerformanceCoachCallRepository extends BaseRepository implements
         return PerformanceCoachStudents
             ::query()
             ->where('performance_coach_id', auth()->user()->id)
+            ->where('status', 1)
             ->whereRelation(
                 'student',
                 'status',
@@ -329,22 +372,38 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                 })
             )
             ->when(
+                !is_null(request('allocationType')) &&
+                    request('allocationType') === 'recentlyAdded',
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('created_at', '>', auth()->user()->last_login);
+                })
+            )
+            ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('student.id', 'LIKE', '%' . request('search') . '%')
-                        ->orWhere(
-                            'student.email',
+                        ->whereRelation(
+                            'student', 
+                            'id',
+                            'LIKE', 
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'student',
+                            'email',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
-                        ->orWhere(
-                            'student.full_name',
+                        ->orWhereRelation(
+                            'student',
+                            'full_name',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
-                        ->orWhere(
-                            'student.phone',
+                        ->orWhereRelation(
+                            'student',
+                            'phone',
                             'LIKE',
                             '%' . request('search') . '%'
                         );
@@ -429,9 +488,17 @@ class PerformanceCoachCallRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = []
     ): int {
-        return $this->searchQueryForDetailsss(
-            $relations, $callType
-        )->count($columns);
+        return PerformanceCoachStudents
+                    ::query()
+                    ->where('performance_coach_id', auth()->user()->id)
+                    ->where('status', 1)
+                    ->whereRelation(
+                        'student',
+                        'status',
+                        '=',
+                        Student::ACTIVE
+                    )
+                    ->count();
     }
 
     /**
@@ -442,7 +509,19 @@ class PerformanceCoachCallRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = []
     ): int {
-        return $this->searchQueryForDetailsss($relations, $callType)->count($columns);
+        return PerformanceCoachStudents
+            ::query()
+            ->where('performance_coach_id', auth()->user()->id)
+            ->where('status', 1)
+            ->whereRelation(
+                'student',
+                'status',
+                '=',
+                Student::ACTIVE
+            )
+            ->where('first_batch_starting_date', '<=', now())
+            ->where('longest_batch_end_date', '>=', now())
+            ->count();
     }
 
     /**
@@ -453,7 +532,16 @@ class PerformanceCoachCallRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = []
     ): int {
-        return $this->searchQueryForDetailsss($relations, $callType)
+        return PerformanceCoachStudents
+                    ::query()
+                    ->where('performance_coach_id', auth()->user()->id)
+                    ->where('status', 1)
+                    ->whereRelation(
+                        'student',
+                        'status',
+                        '=',
+                        Student::ACTIVE
+                    )
                     ->where('created_at', '>', auth()->user()->last_login)
                     ->count();
     }
@@ -466,6 +554,7 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder
                     ->where('status', '=', PerformanceCoachCallSchedule::ACTIVE)
                     ->whereRelation('student', 'status', '=', Student::ACTIVE)
+                    ->where('performance_coach_id', '=', auth()->user()->id)
             )
             ->when(
                 !is_null($callType) &&
@@ -510,29 +599,34 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                 ) {
                     $query
                         ->whereRelation(
-                            'student.id',
+                            'student',
+                            'id',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
-                            'student.email',
+                            'student',
+                            'email',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
-                            'student.full_name',
+                            'student',
+                            'full_name',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
-                            'student.phone',
+                            'student',
+                            'phone',
                             'LIKE',
                             '%' . request('search') . '%'
                         );
                 })
             )
             ->with($relations)
-            ->latest('id');
+            ->orderBy('id', 'ASC')
+            ->latest();
     }
 
     /**

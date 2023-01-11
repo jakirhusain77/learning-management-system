@@ -291,17 +291,17 @@ class StudentRepository extends BaseRepository implements
                     }
                 });
             })
-            ->when($this->checkQuestion(4, $data, false) === 1, function (
+            ->when($this->checkQuestion(86, $data, false) === 1, function (
                 Builder $builder
             ) use ($data) {
                 $builder->whereHas('enrollmentQuestionAnswers', function (
                     Builder $query
                 ) use ($data) {
-                    $question = $this->checkQuestion(4, $data, true);
+                    $question = $this->checkQuestion(86, $data, true);
                     if ($question['question_operator'] === 'or') {
-                        $this->whereWithOr($query, 4, $question['options']);
+                        $this->whereWithOr($query, 86, $question['options']);
                     } else {
-                        $this->whereWithAnd($query, 4, $question['options']);
+                        $this->whereWithAnd($query, 86, $question['options']);
                     }
                 });
             })
@@ -319,17 +319,17 @@ class StudentRepository extends BaseRepository implements
                     }
                 });
             })
-            ->when($this->checkQuestion(7, $data, false) === 1, function (
+            ->when($this->checkQuestion(80, $data, false) === 1, function (
                 Builder $builder
             ) use ($data) {
                 $builder->whereHas('enrollmentQuestionAnswers', function (
                     Builder $query
                 ) use ($data) {
-                    $question = $this->checkQuestion(7, $data, true);
+                    $question = $this->checkQuestion(80, $data, true);
                     if ($question['question_operator'] === 'or') {
-                        $this->whereWithOr($query, 7, $question['options']);
+                        $this->whereWithOr($query, 80, $question['options']);
                     } else {
-                        $this->whereWithAnd($query, 7, $question['options']);
+                        $this->whereWithAnd($query, 80, $question['options']);
                     }
                 });
             })
@@ -389,17 +389,17 @@ class StudentRepository extends BaseRepository implements
                     }
                 });
             })
-            ->when($this->checkQuestion(64, $data, false) === 1, function (
+            ->when($this->checkQuestion(77, $data, false) === 1, function (
                 Builder $builder
             ) use ($data) {
                 $builder->whereHas('enrollmentQuestionAnswers', function (
                     Builder $query
                 ) use ($data) {
-                    $question = $this->checkQuestion(64, $data, true);
+                    $question = $this->checkQuestion(77, $data, true);
                     if ($question['question_operator'] === 'or') {
-                        $this->whereWithOr($query, 64, $question['options']);
+                        $this->whereWithOr($query, 77, $question['options']);
                     } else {
-                        $this->whereWithAnd($query, 64, $question['options']);
+                        $this->whereWithAnd($query, 77, $question['options']);
                     }
                 });
             })

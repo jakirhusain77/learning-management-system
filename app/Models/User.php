@@ -163,7 +163,7 @@ class User extends Authenticatable
             'performance_coach_students',
             'performance_coach_id',
             'student_id'
-        );
+        )->wherePivot('status', 1);
     }
 
     /**
@@ -287,7 +287,7 @@ class User extends Authenticatable
         return $this->hasMany(
             PerformanceCoachStudents::class,
             'performance_coach_id'
-        );
+        )->where('status', 1);
     }
 
     /**
