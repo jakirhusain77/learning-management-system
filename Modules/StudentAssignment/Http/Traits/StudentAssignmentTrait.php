@@ -728,7 +728,8 @@ trait StudentAssignmentTrait
         ])->validate();
 
         if (
-            $studentAssignment->status !== StudentAssignment::STATUS_SUBMITTED
+            ($studentAssignment->status !== StudentAssignment::STATUS_SUBMITTED) || 
+            ($studentAssignment->status !== StudentAssignment::STATUS_RESUBMITTED)
         ) {
             return apiResponse(
                 [],
