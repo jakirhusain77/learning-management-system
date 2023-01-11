@@ -89,12 +89,12 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
                 request('startDate') && request('startDate') !== '',
                 function (Builder $builder) {
                     $dateFrom = Carbon::make(request('startDate'))?->format(
-                        'Y-m-d'
+                        'Y-m-d 00:00:01'
                     );
                     if (request('endDate') && request('endDate') !== '') {
                         return $builder->whereBetween('created_at', [
                             $dateFrom,
-                            Carbon::make(request('endDate'))?->format('Y-m-d')
+                            Carbon::make(request('endDate'))?->format('Y-m-d 23:59:59')
                         ]);
                     }
 
