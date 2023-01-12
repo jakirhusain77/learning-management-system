@@ -62,7 +62,11 @@ class StudentIndexResource extends JsonResource
         return 'N';
     }
 
-    protected function courses($list)
+    /**
+     * @param $list
+     * @return array
+     */
+    protected function courses($list): array
     {
         $enrollments = collect($list);
         $tree = collect([]);
@@ -170,7 +174,11 @@ class StudentIndexResource extends JsonResource
             ->all();
     }
 
-    protected function batch($list)
+    /**
+     * @param $list
+     * @return array|null
+     */
+    protected function batch($list): ?array
     {
         $enrollments = collect($list);
         $tree = collect([]);
