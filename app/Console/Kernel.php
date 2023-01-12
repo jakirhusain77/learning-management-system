@@ -30,7 +30,6 @@ class Kernel extends ConsoleKernel
             ->timezone(env('APP_TIMEZONE'))
             ->dailyAt('00:30');
 
-
         $schedule
             ->command(ClassNotificationToStudentsAtNightCommand::class)
             ->timezone(env('APP_TIMEZONE'))
@@ -40,7 +39,6 @@ class Kernel extends ConsoleKernel
             ->command(ClassNotificationToStudentsTwoHoursBeforeCommand::class)
             ->timezone(env('APP_TIMEZONE'))
             ->hourly();
-
 
         //        $schedule
         //            ->command(SyncDashboardApiData::class)
