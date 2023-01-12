@@ -33,12 +33,12 @@ class Kernel extends ConsoleKernel
         $schedule
             ->command(ClassNotificationToStudentsAtNightCommand::class)
             ->timezone(env('APP_TIMEZONE'))
-            ->everyThirtyMinutes();
+            ->dailyAt('01:30');
 
         $schedule
             ->command(ClassNotificationToStudentsTwoHoursBeforeCommand::class)
             ->timezone(env('APP_TIMEZONE'))
-            ->everyFiveMinutes();
+            ->hourly();
 
         //        $schedule
         //            ->command(SyncDashboardApiData::class)
