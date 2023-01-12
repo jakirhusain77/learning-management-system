@@ -70,7 +70,9 @@ class StudentController extends Controller
                 [
                     'enrollments.batch',
                     'enrollments.course',
-                    'enrollments.batchAssigner'
+                    'enrollments.creator',
+                    'enrollments.batchAssigner',
+                    'tags'
                 ],
                 $rows
             )
