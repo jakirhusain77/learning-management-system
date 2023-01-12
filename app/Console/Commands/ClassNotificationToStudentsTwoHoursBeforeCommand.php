@@ -6,7 +6,6 @@ use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
 use Modules\Class\Entities\Classes;
 use Modules\Class\Entities\ClassOccurranceDate;
-use Modules\Class\Notifications\ClassNotificationToStudentsAtNight;
 use Modules\Class\Notifications\ClassNotificationToStudentsBeforeTwoHours;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Student\Entities\Student;
@@ -71,14 +70,19 @@ class ClassNotificationToStudentsTwoHoursBeforeCommand extends Command
                 as $key => $course
             ) {
                 foreach ($course['class_course_batch'] as $batch) {
-                    $enrollments = Enrollment::with(['student' =>function( $q ){
-                        $q->where('status' , Student::ACTIVE);
-                    }])->where('course_id', $course['course_id'])
-                        ->where('batch_id' ,$batch['batch_id'])
-                        ->where('status' , Enrollment::ACTIVE)
+                    $enrollments = Enrollment::with([
+                        'student' => function ($q) {
+                            $q->where('status', Student::ACTIVE);
+                        }
+                    ])
+                        ->where('course_id', $course['course_id'])
+                        ->where('batch_id', $batch['batch_id'])
+                        ->where('status', Enrollment::ACTIVE)
                         ->get();
                     foreach ($enrollments as $enrollment) {
-                        if($enrollment->student->status == Student::ACTIVE){
+                        if (
+                            $enrollment?->student?->status === Student::ACTIVE
+                        ) {
                             $enrollment->student->notify(
                                 new ClassNotificationToStudentsBeforeTwoHours(
                                     $class,
@@ -90,17 +94,21 @@ class ClassNotificationToStudentsTwoHoursBeforeCommand extends Command
                 }
             }
             // for package
-            foreach($class->classes->classPackage->toArray()
+            foreach (
+                $class->classes->classPackage->toArray()
                 as $key => $package
-            ){
-                $enrollments = Enrollment::with(['student' =>function( $q ){
-                    $q->where('status' , Student::ACTIVE);
-                }])->where('package_id', $package['package_id'])
-                    ->where('status' , Enrollment::ACTIVE)
+            ) {
+                $enrollments = Enrollment::with([
+                    'student' => function ($q) {
+                        $q->where('status', Student::ACTIVE);
+                    }
+                ])
+                    ->where('package_id', $package['package_id'])
+                    ->where('status', Enrollment::ACTIVE)
                     ->groupBy('student_id')
                     ->get();
                 foreach ($enrollments as $enrollment) {
-                    if($enrollment->student->status == Student::ACTIVE){
+                    if ($enrollment?->student?->status === Student::ACTIVE) {
                         $enrollment->student->notify(
                             new ClassNotificationToStudentsBeforeTwoHours(
                                 $class,

@@ -62,14 +62,19 @@ class ClassNotificationToStudentsAtNightCommand extends Command
                 as $key => $course
             ) {
                 foreach ($course['class_course_batch'] as $batch) {
-                    $enrollments = Enrollment::with(['student' =>function( $q ){
-                        $q->where('status' , Student::ACTIVE);
-                    }])->where('course_id', $course['course_id'])
-                        ->where('batch_id' ,$batch['batch_id'])
-                        ->where('status' , Enrollment::ACTIVE)
+                    $enrollments = Enrollment::with([
+                        'student' => function ($q) {
+                            $q->where('status', Student::ACTIVE);
+                        }
+                    ])
+                        ->where('course_id', $course['course_id'])
+                        ->where('batch_id', $batch['batch_id'])
+                        ->where('status', Enrollment::ACTIVE)
                         ->get();
                     foreach ($enrollments as $enrollment) {
-                        if($enrollment->student->status == Student::ACTIVE){
+                        if (
+                            $enrollment?->student?->status === Student::ACTIVE
+                        ) {
                             $enrollment->student->notify(
                                 new ClassNotificationToStudentsAtNight(
                                     $class,
@@ -81,17 +86,21 @@ class ClassNotificationToStudentsAtNightCommand extends Command
                 }
             }
             // for package
-            foreach($class->classes->classPackage->toArray()
+            foreach (
+                $class->classes->classPackage->toArray()
                 as $key => $package
-            ){
-                $enrollments = Enrollment::with(['student' =>function( $q ){
-                    $q->where('status' , Student::ACTIVE);
-                }])->where('package_id', $package['package_id'])
-                    ->where('status' , Enrollment::ACTIVE)
+            ) {
+                $enrollments = Enrollment::with([
+                    'student' => function ($q) {
+                        $q->where('status', Student::ACTIVE);
+                    }
+                ])
+                    ->where('package_id', $package['package_id'])
+                    ->where('status', Enrollment::ACTIVE)
                     ->groupBy('student_id')
                     ->get();
                 foreach ($enrollments as $enrollment) {
-                    if($enrollment->student->status == Student::ACTIVE){
+                    if ($enrollment?->student?->status === Student::ACTIVE) {
                         $enrollment->student->notify(
                             new ClassNotificationToStudentsAtNight(
                                 $class,
