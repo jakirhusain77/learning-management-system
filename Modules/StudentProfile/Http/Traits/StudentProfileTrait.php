@@ -353,7 +353,12 @@ trait StudentProfileTrait
         PersonalInformationRequest $request
     ): JsonResponse {
         $student = auth('student')->user();
-
+        if (!$student) {
+            return response()->json([
+                'message' => 'Profile not updated',
+                'status' => 'error'
+            ]);
+        }
         if ($request->hasFile('profileImage')) {
             $file = $request->file('profileImage');
 
@@ -374,6 +379,16 @@ trait StudentProfileTrait
         if ($request->has('state')) {
             $student->update(['state' => $request->state]);
         }
+        activity()
+            ->on($student)
+            ->by($student)
+            ->withProperties([
+                'name' => $student->full_name,
+                'email' => $student->email,
+                'phone' => $student->phone
+            ])
+            ->event('Student updated')
+            ->log('Student information edited by student himself.');
 
         $student->update([
             'full_name' => $request->name,
