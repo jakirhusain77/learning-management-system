@@ -385,9 +385,13 @@ trait StudentProfileTrait
             ->withProperties([
                 'name' => $student->full_name,
                 'email' => $student->email,
-                'phone' => $student->phone
+                'phone' => $student->phone,
+                'address' => $student->address,
+                'country' => $student->country,
+                'city' => $student->city,
+                'pin_code' => $student->pincode
             ])
-            ->event('Student updated')
+            ->event('Student profile updated')
             ->log('Student information edited by student himself.');
 
         $student->update([

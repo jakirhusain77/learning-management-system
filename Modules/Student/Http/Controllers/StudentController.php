@@ -184,7 +184,7 @@ class StudentController extends Controller
                     'email' => $student->email,
                     'phone' => $student->phone
                 ])
-                ->event('updated')
+                ->event('Student profile updated')
                 ->log('Student information edited by admin');
 
             $this->studentRepo->update(
