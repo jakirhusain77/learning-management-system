@@ -1158,7 +1158,7 @@ trait StudentTrait
 
         vanillaForumAuthentication($student, uniqid('oas', true));
 
-        $student->update(['last_login' => now()]);
+        // $student->update(['last_login' => now()]);
 
         return response()->json([
             'status' => 'success',
