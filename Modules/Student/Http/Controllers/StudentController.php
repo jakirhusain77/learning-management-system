@@ -176,6 +176,17 @@ class StudentController extends Controller
         }
         $request->request->add(['updated_by' => auth()->user()->id]);
         DB::transaction(function () use ($student, $request, $id) {
+            activity()
+                ->on($student)
+                ->by(auth()->user())
+                ->withProperties([
+                    'name' => $student->full_name,
+                    'email' => $student->email,
+                    'phone' => $student->phone
+                ])
+                ->event('Student profile updated')
+                ->log('Student information edited by admin');
+
             $this->studentRepo->update(
                 $id,
                 $request->only(['full_name', 'phone', 'status', 'updated_by'])
