@@ -375,6 +375,41 @@ trait StudentProfileTrait
                 "uploads/students/profile/pic/{$filename}"
             );
         }
+        // CV
+        if ($request->hasFile('cv')) {
+            $file = $request->file('cv');
+
+            $filename =
+                time() .
+                uniqid('pic', true) .
+                $student?->id .
+                '.' .
+                $file->getClientOriginalExtension();
+
+            $file->storeAs('uploads/students/profile/cv', $filename, 's3');
+
+            $student->image = Storage::disk('s3')->url(
+                "uploads/students/profile/cv/{$filename}"
+            );
+        }
+
+        // ID PROOF
+        if ($request->hasFile('profileImage')) {
+            $file = $request->file('profileImage');
+
+            $filename =
+                time() .
+                uniqid('pic', true) .
+                $student?->id .
+                '.' .
+                $file->getClientOriginalExtension();
+
+            $file->storeAs('uploads/students/profile/id_proof', $filename, 's3');
+
+            $student->image = Storage::disk('s3')->url(
+                "uploads/students/profile/id_proof/{$filename}"
+            );
+        }
 
         if ($request->has('state')) {
             $student->update(['state' => $request->state]);
