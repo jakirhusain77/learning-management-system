@@ -13,6 +13,9 @@ class Role extends SpatieRole
 {
     use SoftDeletes;
 
+    public const ACTIVE = 1;
+    public const DEACTIVE = 0;
+
     /**
      * @return BelongsTo
      */
