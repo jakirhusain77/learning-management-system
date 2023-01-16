@@ -110,7 +110,7 @@ class AuthController extends Controller
                 'JSONString' =>
                     '{ "username": "subhadeep@lawsikho.in", "password": "9804053550", "persistent_login": true }'
             ]);
-            if($loginLms['code'] == 200){
+            if ($loginLms['code'] == 200) {
                 if (count($loginLms['user']) > 0) {
                     $getUser = $this->lmsCurl(
                         2,

@@ -11,6 +11,12 @@ Route::middleware(['auth:sanctum', 'json.response'])
             UserController::class,
             'permissions'
         ])->name('permissions.user.index');
+
+        Route::post('/users/status/change', [
+            UserController::class,
+            'changeStatus'
+        ])->name('user.status.change');
+
         Route::get('/users/{user}/activity', [
             UserController::class,
             'activity'
@@ -42,12 +48,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             UserController::class,
             'markSingleAsRead'
         ])->name('users.notifications.mark-single-as-read');
-        Route::get('get-lms', [
-            UserController::class, 'get_lms'
-        ])->name('get-lms');
-        Route::get('search/roles', [
-            UserController::class,
-            'search_roles'
-        ]);
+        Route::get('get-lms', [UserController::class, 'get_lms'])->name(
+            'get-lms'
+        );
+        Route::get('search/roles', [UserController::class, 'search_roles']);
         Route::apiResource('users', 'UserController');
     });

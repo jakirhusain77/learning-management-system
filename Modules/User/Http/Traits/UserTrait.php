@@ -2,12 +2,18 @@
 
 namespace Modules\User\Http\Traits;
 
+use App\Models\User;
+use App\Traits\ActivationAndDeactivationProcess;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Validator;
 use Modules\User\Http\Resources\UserSearchResource;
 
 trait UserTrait
 {
+    use ActivationAndDeactivationProcess;
+
     /**
      * @return AnonymousResourceCollection
      */
@@ -102,5 +108,56 @@ trait UserTrait
             'to' => min($totalRecordsCount, $rows),
             'total' => $totalRecordsCount
         ];
+    }
+
+    /**
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function changeStatus(Request $request): JsonResponse
+    {
+        Validator::make($request->all(), [
+            'user_ids' => ['required', 'array'],
+            'user_ids.*' => ['exists:users,id'],
+            'comment' => ['required', 'string'],
+            'status' => ['required', 'in:activate,deactivate']
+        ])->validate();
+
+        if ($request['status'] === 'deactivate') {
+            User::query()
+                ->whereIn('id', $request['user_ids'])
+                ->update(['status' => User::USER_DISABLED]);
+            // Deactivate Users
+            $this->addActivityLogsAndComments(
+                $request['user_ids'],
+                $request,
+                'user_activation_and_deactivation',
+                User::class,
+                'user_deactivated',
+                0
+            );
+
+            return apiResponse(
+                [],
+                'users deactivated successfully',
+                statusCode: 200
+            );
+        }
+
+        User::query()
+            ->whereIn('id', $request['user_ids'])
+            ->update(['status' => User::USER_APPROVED]);
+
+        // Activate Users
+        $this->addActivityLogsAndComments(
+            $request['user_ids'],
+            $request,
+            'user_activation_and_deactivation',
+            User::class,
+            'user_activated',
+            1
+        );
+
+        return apiResponse([], 'users activated successfully', statusCode: 200);
     }
 }
