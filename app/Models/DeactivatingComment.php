@@ -1,16 +1,20 @@
 <?php
 
 namespace App\Models;
+
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\MorphTo;
 
 class DeactivatingComment extends Model
 {
-    protected $table = 'deactivating_comments';
-    
     public const ACTIVE = 1;
     public const DEACTIVE = 0;
+    protected $table = 'deactivating_comments';
 
-    public function commentable()
+    /**
+     * @return MorphTo
+     */
+    public function commentable(): MorphTo
     {
         return $this->morphTo();
     }
