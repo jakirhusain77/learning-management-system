@@ -32,10 +32,9 @@ class RolesController extends Controller
     private ModelHasRoleRepositoryInterface $modelHasRoleRepo;
 
     public function __construct(
-        RoleRepositoryInterface         $roleRepository,
+        RoleRepositoryInterface $roleRepository,
         ModelHasRoleRepositoryInterface $modelHasRoleRepo
-    )
-    {
+    ) {
         $this->roleRepository = $roleRepository;
         $this->modelHasRoleRepo = $modelHasRoleRepo;
     }
@@ -47,7 +46,7 @@ class RolesController extends Controller
     {
         $rows = 15;
         if (request()?->has('rows')) {
-            $rows = (int)request('rows');
+            $rows = (int) request('rows');
         }
 
         return RoleCollectionResource::customCollection(
@@ -176,8 +175,7 @@ class RolesController extends Controller
 
     public function transferToOther(
         TransferToNewRoleRequest $request
-    ): JsonResponse
-    {
+    ): JsonResponse {
         if (
             $this->roleRepository
                 ->findById($request->current_id)
@@ -210,7 +208,7 @@ class RolesController extends Controller
     {
         Validator::make($request->all(), [
             'roles_ids' => ['required', 'array'],
-            'roles_ids.*' => ['exists:users,id'],
+            'roles_ids.*' => ['exists:roles,id'],
             'comment' => ['required', 'string'],
             'status' => ['required', 'in:activate,deactivate']
         ])->validate();
