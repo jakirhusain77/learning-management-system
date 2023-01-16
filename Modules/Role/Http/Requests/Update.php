@@ -12,7 +12,7 @@ class Update extends FormRequest
      *
      * @return bool
      */
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
@@ -22,7 +22,7 @@ class Update extends FormRequest
      *
      * @return array
      */
-    public function rules()
+    public function rules(): array
     {
         return [
             'role_id' => ['required', 'integer', 'exists:roles,id'],
@@ -31,7 +31,6 @@ class Update extends FormRequest
                 'string',
                 Rule::unique('roles')->ignore($this->input('role_id'))
             ],
-            'status' => ['required', 'in:0,1'],
             'permissions' => ['required', 'array']
         ];
     }

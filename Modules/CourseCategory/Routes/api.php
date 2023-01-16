@@ -10,6 +10,12 @@ Route::middleware(['auth:sanctum', 'json.response'])
             CourseCategoryController::class,
             'search'
         ])->name('course-categories.search');
+
+        Route::post('/course-categories/status/change', [
+            CourseCategoryController::class,
+            'changeStatus'
+        ])->name('roles.status.change');
+
         Route::get('/search/specific-course-categories', [
             CourseCategoryController::class,
             'searchCourseCategoriesWithArray'

@@ -3,10 +3,15 @@
 namespace Modules\Role\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Models\User;
+use App\Traits\ActivationAndDeactivationProcess;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Validator;
 use Modules\Permission\Entities\Permission;
+use Modules\Role\Entities\Role;
 use Modules\Role\Http\Requests\Store;
 use Modules\Role\Http\Requests\TransferToNewRoleRequest;
 use Modules\Role\Http\Requests\Update;
@@ -18,6 +23,8 @@ use Throwable;
 
 class RolesController extends Controller
 {
+    use ActivationAndDeactivationProcess;
+
     /**
      * @var RoleRepositoryInterface
      */
@@ -191,6 +198,58 @@ class RolesController extends Controller
     public function searchRolesWithArray(): JsonResponse
     {
         return apiResponse($this->roleRepository->searchRolesWithArray());
+    }
+
+    /**
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function changeStatus(Request $request): JsonResponse
+    {
+        Validator::make($request->all(), [
+            'roles_ids' => ['required', 'array'],
+            'roles_ids.*' => ['exists:roles,id'],
+            'comment' => ['required', 'string'],
+            'status' => ['required', 'in:activate,deactivate']
+        ])->validate();
+
+        if ($request['status'] === 'deactivate') {
+            Role::query()
+                ->whereIn('id', $request['roles_ids'])
+                ->update(['status' => Role::DEACTIVE]);
+
+            // Deactivate Users
+            $this->addActivityLogsAndComments(
+                $request['roles_ids'],
+                $request,
+                'role_activation_and_deactivation',
+                Role::class,
+                'role_deactivated',
+                0
+            );
+
+            return apiResponse(
+                [],
+                'roles deactivated successfully',
+                statusCode: 200
+            );
+        }
+
+        Role::query()
+            ->whereIn('id', $request['roles_ids'])
+            ->update(['status' => Role::ACTIVE]);
+
+        // Activate Users
+        $this->addActivityLogsAndComments(
+            $request['roles_ids'],
+            $request,
+            'role_activation_and_deactivation',
+            Role::class,
+            'role_activated',
+            1
+        );
+
+        return apiResponse([], 'roles activated successfully', statusCode: 200);
     }
 
     /**

@@ -27,24 +27,26 @@ trait ActivationAndDeactivationProcess
         string $event,
         int $eventType
     ): void {
-        $activityLogs = collect($ids)->map(function ($id) use (
-            $logName,
-            $subjectType,
-            $event,
-            $request
-        ) {
-            return [
-                'log_name' => $logName,
-                'description' => $request['comment'],
-                'subject_type' => $subjectType,
-                'subject_id' => $id,
-                'event' => $event,
-                'causer_type' => User::class,
-                'causer_id' => auth()->user()->id,
-                'created_at' => now(),
-                'updated_at' => now()
-            ];
-        });
+        $activityLogs = collect($ids)
+            ->unique()
+            ->map(function ($id) use (
+                $logName,
+                $subjectType,
+                $event,
+                $request
+            ) {
+                return [
+                    'log_name' => $logName,
+                    'description' => $request['comment'],
+                    'subject_type' => $subjectType,
+                    'subject_id' => $id,
+                    'event' => $event,
+                    'causer_type' => User::class,
+                    'causer_id' => auth()->user()->id,
+                    'created_at' => now(),
+                    'updated_at' => now()
+                ];
+            });
 
         Activity::query()->insert($activityLogs->toArray());
 

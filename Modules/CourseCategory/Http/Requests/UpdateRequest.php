@@ -21,7 +21,6 @@ class UpdateRequest extends FormRequest
                 'max:255'
             ],
             'add_or_not' => ['required', 'boolean'],
-            'status' => ['nullable', 'boolean'],
             'minimum_exercises' => 'required_if:add_or_not,1|integer|min:0',
             'each_exercises_marks' => 'required_if:add_or_not,1|integer|min:0',
             'min_attempt_exercises_percent' => 'nullable|integer|min:0',
