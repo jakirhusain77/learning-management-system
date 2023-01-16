@@ -326,7 +326,10 @@ class ResultCSVExport implements ShouldQueue
                         ->format('Y-m-d')
                 )
             )
-            ->when(Arr::has($this->request, 'evaluation_date_from'), function (
+            ->when(Arr::has($this->request, 'evaluation_date_from') &&
+            $this->checkEvaluationDate([
+                'evaluation_date_from' => $this->request['evaluation_date_from']
+            ]), function (
                 Builder $builder
             ) {
                 $submittedDateFrom = Carbon::make(
@@ -459,6 +462,19 @@ class ResultCSVExport implements ShouldQueue
                 'nullable',
                 'date_format:Y-m-d',
                 'after:submitted_date_from'
+            ]
+        ])->validate();
+        return $validatedData;
+    }
+
+    private function checkEvaluationDate($data): array
+    {
+        $validatedData = Validator::make($data, [
+            'evaluation_date_from' => ['required', 'date_format:Y-m-d'],
+            'evaluation_date_to' => [
+                'nullable',
+                'date_format:Y-m-d',
+                'after:evaluation_date_from'
             ]
         ])->validate();
         return $validatedData;
