@@ -2,6 +2,9 @@
 
 namespace Modules\Student\Http\Traits;
 
+use App\Models\DeactivatingComment;
+use App\Models\User;
+use App\Traits\ActivationAndDeactivationProcess;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -34,9 +37,12 @@ use Modules\Student\Jobs\EnrollmentFormCSVExportStarted;
 use Modules\Student\Jobs\StudentCSVDownloadStart;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Resources\StudentEnrollmentAssignmentResource;
+use Spatie\Activitylog\Models\Activity;
 
 trait StudentTrait
 {
+    use ActivationAndDeactivationProcess;
+
     /**
      * @param $data
      * @param $rows
@@ -1047,9 +1053,23 @@ trait StudentTrait
     {
         Validator::make($request->all(), [
             'student_ids' => ['required', 'array'],
-            'student_ids.*' => ['exists:students,id']
+            'student_ids.*' => ['exists:students,id'],
+            'comment' => ['required', 'string']
         ])->validate();
+        $studentIds = $request['student_ids'];
+        $authId = auth()->user()->id;
+
+        // Activate Students
         $data = $this->studentRepo->activate($request['student_ids']);
+
+        $this->addActivityLogsAndComments(
+            $studentIds,
+            $request,
+            'student_activation_and_deactivation',
+            Student::class,
+            'student_activated',
+            1
+        );
 
         return apiResponse($data, 'Activated Successfully', statusCode: 200);
     }
@@ -1058,14 +1078,32 @@ trait StudentTrait
      * @param Request $request
      * @return JsonResponse
      */
-    public function deactiveStudent(Request $request): JsonResponse
+    public function deactivateStudent(Request $request): JsonResponse
     {
         Validator::make($request->all(), [
             'student_ids' => ['required', 'array'],
-            'student_ids.*' => ['exists:students,id']
+            'student_ids.*' => ['exists:students,id'],
+            'comment' => ['required', 'string']
         ])->validate();
-        $data = $this->studentRepo->deactivate($request['student_ids']);
-        $data2 = $this->enrollmentRepo->deactivate($request['student_ids']);
+
+        $studentIds = $request['student_ids'];
+        $authId = auth()->user()->id;
+
+        // Deactivate Student
+        $data = $this->studentRepo->deactivate($studentIds);
+
+        $this->addActivityLogsAndComments(
+            $studentIds,
+            $request,
+            'student_activation_and_deactivation',
+            Student::class,
+            'student_deactivated',
+            0
+        );
+
+        // Deactivate Enrollments of the student
+        $data2 = $this->enrollmentRepo->deactivate($studentIds);
+
         return apiResponse(
             [$data, $data2],
             'Deactivated Successfully',
@@ -1189,9 +1227,9 @@ trait StudentTrait
      */
     public function loginAsStudent(Student $student): JsonResponse
     {
-        if($student->status != Student::ACTIVE){
+        if ($student->status != Student::ACTIVE) {
             throw ValidationException::withMessages([
-                'message' => ["This Student is not Active for logging in!"]
+                'message' => ['This Student is not Active for logging in!']
             ]);
         }
 

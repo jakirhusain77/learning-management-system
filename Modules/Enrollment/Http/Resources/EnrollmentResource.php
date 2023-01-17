@@ -2,6 +2,7 @@
 
 namespace Modules\Enrollment\Http\Resources;
 
+use App\Models\DeactivatingComment;
 use App\Models\User;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Request;
@@ -61,7 +62,12 @@ class EnrollmentResource extends JsonResource
             ),
             'reference_package' => $this->referencePackage?->only('name'),
             'batch' => $this->batch?->only('batch_date', 'id'),
-            'student' => $this->student->only('full_name', 'email', 'phone', 'id'),
+            'student' => $this->student->only(
+                'full_name',
+                'email',
+                'phone',
+                'id'
+            ),
             'witten_exercises' => $this->written_assignments_exercise_count,
             'subjective_exercises' =>
                 $this->subjective_assignments_exercise_count,
@@ -75,7 +81,11 @@ class EnrollmentResource extends JsonResource
             'subjective_exercises_completed' => app(
                 CourseCompletionMasterController::class
             )->getSubjectiDoneByStudent($this->student->id, $this->id),
-            'comments' => $this->getComments($this->comments()->orderBy('id', 'desc')->get()),
+            'comments' => $this->getComments(
+                $this->comments()
+                    ->orderBy('id', 'desc')
+                    ->get()
+            ),
             'tags' => $this->tags->pluck('name')
         ];
     }
@@ -91,7 +101,9 @@ class EnrollmentResource extends JsonResource
                     'comment_by' => $user->full_name,
                     'comment' => $value->comment,
                     'comment_type' =>
-                        $value->status == 1 ? 'Active' : 'Deactive',
+                        $value->status == DeactivatingComment::ACTIVE
+                            ? 'Active'
+                            : 'Deactive',
                     'created_at' => $value->created_at->format('Y-m-d H:i:s')
                 ];
             }

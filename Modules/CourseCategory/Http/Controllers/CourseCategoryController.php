@@ -3,9 +3,12 @@
 namespace Modules\CourseCategory\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Traits\ActivationAndDeactivationProcess;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Validator;
 use Modules\Course\Entities\Course;
 use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
 use Modules\CourseBatch\Entities\CourseBatch;
@@ -20,11 +23,12 @@ use Modules\CourseCategory\Http\Resources\SearchCategoryResource;
 use Modules\CourseCategory\Http\Traits\CourseCategoryTrait;
 use Modules\CourseCategory\Repositories\Interfaces\CourseCategoryRepositoryInterface;
 use Modules\CourseCategoryCriteria\Repositories\Interfaces\CourseCategoryCriteriaRepositoryInterface;
+use Modules\Role\Entities\Role;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 
 class CourseCategoryController extends Controller
 {
-    use CourseCategoryTrait;
+    use CourseCategoryTrait, ActivationAndDeactivationProcess;
 
     public function __construct(
         private CourseCategoryRepositoryInterface $courseCategoryRepo,
@@ -122,12 +126,7 @@ class CourseCategoryController extends Controller
 
         $this->courseCategoryRepo->update(
             $id,
-            $request->only([
-                'category_name',
-                'status',
-                'parent_id',
-                'updated_by'
-            ])
+            $request->only(['category_name', 'parent_id', 'updated_by'])
         );
         if ($request['add_or_not'] == 1) {
             if ($courseCategory->criteria) {
@@ -400,6 +399,62 @@ class CourseCategoryController extends Controller
         return calculateThePercentage(
             $totalEnrollmentsCount,
             $totalStudentWhoSubmittedAssignmentsIsZero
+        );
+    }
+
+    /**
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function changeStatus(Request $request): JsonResponse
+    {
+        Validator::make($request->all(), [
+            'category_ids' => ['required', 'array'],
+            'category_ids.*' => ['exists:course_categories,id'],
+            'comment' => ['required', 'string'],
+            'status' => ['required', 'in:activate,deactivate']
+        ])->validate();
+
+        if ($request['status'] === 'deactivate') {
+            CourseCategory::query()
+                ->whereIn('id', $request['category_ids'])
+                ->update(['status' => CourseCategory::DEACTIVE]);
+
+            // Deactivate Users
+            $this->addActivityLogsAndComments(
+                $request['category_ids'],
+                $request,
+                'category_activation_and_deactivation',
+                CourseCategory::class,
+                'category_deactivated',
+                0
+            );
+
+            return apiResponse(
+                [],
+                'categories deactivated successfully',
+                statusCode: 200
+            );
+        }
+
+        CourseCategory::query()
+            ->whereIn('id', $request['category_ids'])
+            ->update(['status' => CourseCategory::ACTIVE]);
+
+        // Activate Users
+        $this->addActivityLogsAndComments(
+            $request['category_ids'],
+            $request,
+            'category_activation_and_deactivation',
+            CourseCategory::class,
+            'category_activated',
+            1
+        );
+
+        return apiResponse(
+            [],
+            'categories activated successfully',
+            statusCode: 200
         );
     }
 }

@@ -20,10 +20,17 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('/search/roles', [RolesController::class, 'search'])->name(
             'roles.search'
         );
+
         Route::post('/roles/transfer-to-other', [
             RolesController::class,
             'transferToOther'
         ])->name('roles.transfer-to-other');
+
+        Route::post('/roles/status/change', [
+            RolesController::class,
+            'changeStatus'
+        ])->name('roles.status.change');
+
         Route::apiResource('roles', 'RolesController');
 
         Route::get('/search/specific-roles', [

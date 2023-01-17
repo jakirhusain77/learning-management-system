@@ -501,6 +501,12 @@ paths:
                   profileImage:
                     type: string
                     format: binary
+                  cv:
+                    type: string
+                    format: binary
+                  id_proof:
+                    type: string
+                    format: binary  
                   name:
                     type: string
                     example: john doe
@@ -641,8 +647,9 @@ paths:
           in: query
           schema:
             type: string
-            example: Y
+            example: All
             enum:
+                - All
                 - Y
                 - N  
         - name: search

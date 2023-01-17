@@ -294,8 +294,7 @@
                                                         <td class="nopad"
                                                             style="font-family:'Open Sans', Avenir, Arial, sans-serif;font-size:16px;text-align:center;padding-left:10px;padding-right:10px;color:#333333;line-height:24px;font-weight:400;-moz-osx-font-smoothing: grayscale;">
 
-                                                            Project {{ $project->id }} Has Been Generated.<br>
-                                                            Thank You For Your Patience
+                                                            New project {{ $project->name }} has been generated.<br>
 
                                                         </td>
                                                     </tr>

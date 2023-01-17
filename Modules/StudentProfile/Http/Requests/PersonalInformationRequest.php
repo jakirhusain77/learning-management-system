@@ -16,7 +16,9 @@ class PersonalInformationRequest extends FormRequest
             'country' => ['required', 'string'],
             'pincode' => ['required', 'integer'],
             'status' => ['nullable', 'string'],
-            'profileImage' => ['nullable', 'mimes:png,jpg,jpeg', 'max:10240']
+            'profileImage' => ['nullable', 'mimes:png,jpg,jpeg', 'max:10240'],
+            'cv' => ['nullable', 'mimes:png,jpg,jpeg,pdf,doc,docs', 'max:10240'],
+            'id_proof' => ['nullable', 'mimes:png,jpg,jpeg', 'max:10240'],
         ];
     }
 
