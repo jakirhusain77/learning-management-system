@@ -51,6 +51,38 @@ class PerformanceCoachCallScheduleController extends Controller
                     $performanceCoachId
                 ),
                 'onSchedule' => PerformanceCoachCallSchedule::query()
+                    ->when(
+                        !is_null(request('search')),
+                        fn(Builder $builder) => $builder->where(function (
+                            Builder $query
+                        ) {
+                            $query
+                                ->whereRelation(
+                                    'student',
+                                    'id',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                )
+                                ->orWhereRelation(
+                                    'student',
+                                    'email',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                )
+                                ->orWhereRelation(
+                                    'student',
+                                    'full_name',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                )
+                                ->orWhereRelation(
+                                    'student',
+                                    'phone',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                );
+                        })
+                    )
                     ->where(
                         fn(Builder $query) => $query
                             ->where(
@@ -78,6 +110,38 @@ class PerformanceCoachCallScheduleController extends Controller
                     )
                     ->count(),
                 'missed' => PerformanceCoachCallSchedule::query()
+                    ->when(
+                        !is_null(request('search')),
+                        fn(Builder $builder) => $builder->where(function (
+                            Builder $query
+                        ) {
+                            $query
+                                ->whereRelation(
+                                    'student',
+                                    'id',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                )
+                                ->orWhereRelation(
+                                    'student',
+                                    'email',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                )
+                                ->orWhereRelation(
+                                    'student',
+                                    'full_name',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                )
+                                ->orWhereRelation(
+                                    'student',
+                                    'phone',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                );
+                        })
+                    )
                     ->where(
                         fn(Builder $query) => $query
                             ->where(
@@ -101,6 +165,38 @@ class PerformanceCoachCallScheduleController extends Controller
                     )
                     ->count(),
                 'slipped' => PerformanceCoachCallSchedule::query()
+                    ->when(
+                        !is_null(request('search')),
+                        fn(Builder $builder) => $builder->where(function (
+                            Builder $query
+                        ) {
+                            $query
+                                ->whereRelation(
+                                    'student',
+                                    'id',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                )
+                                ->orWhereRelation(
+                                    'student',
+                                    'email',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                )
+                                ->orWhereRelation(
+                                    'student',
+                                    'full_name',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                )
+                                ->orWhereRelation(
+                                    'student',
+                                    'phone',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                );
+                        })
+                    )
                     ->where(
                         fn(Builder $query) => $query
                             ->where(
@@ -128,6 +224,38 @@ class PerformanceCoachCallScheduleController extends Controller
                     )
                     ->count(),
                 'upcoming' => PerformanceCoachCallSchedule::query()
+                    ->when(
+                        !is_null(request('search')),
+                        fn(Builder $builder) => $builder->where(function (
+                            Builder $query
+                        ) {
+                            $query
+                                ->whereRelation(
+                                    'student',
+                                    'id',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                )
+                                ->orWhereRelation(
+                                    'student',
+                                    'email',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                )
+                                ->orWhereRelation(
+                                    'student',
+                                    'full_name',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                )
+                                ->orWhereRelation(
+                                    'student',
+                                    'phone',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                );
+                        })
+                    )
                     ->where(
                         fn(Builder $query) => $query
                             ->where(
