@@ -291,7 +291,7 @@ trait CourseCompletionMasterTrait
 
             $subPassPercent = $criteria[0]->subjectiveTotalMark != 0 ? (($totalScore * 100) / $criteria[0]->subjectiveTotalMark) : null;
 
-            if ($complete = 1) {
+            if ($complete == 1) {
                 if (is_null($enrollment->completed_at)) {
                     $update = $this->enrollmentRepo->update($enrollment->id, [
                         'completed_at' => date('Y-m-d H:i:s')
