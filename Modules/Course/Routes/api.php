@@ -48,6 +48,11 @@ Route::middleware(['auth:sanctum', 'json.response'])
             BootcampCourseController::class,
             'update'
         ])->name('bootcamp-course.update');
+
+        Route::post('/bootcamp-course/status/change', [
+            BootcampCourseController::class,
+            'changeStatus'
+        ])->name('bootcamp-course.change.status');
         Route::get('/bootcamp-course', [
             BootcampCourseController::class,
             'index'
