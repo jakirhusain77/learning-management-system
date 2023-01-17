@@ -388,7 +388,7 @@ trait StudentProfileTrait
 
             $file->storeAs('uploads/students/profile/cv', $filename, 's3');
 
-            $student->cv = Storage::disk('s3')->url(
+            $student->cv_title = Storage::disk('s3')->url(
                 "uploads/students/profile/cv/{$filename}"
             );
         }
@@ -406,7 +406,7 @@ trait StudentProfileTrait
 
             $file->storeAs('uploads/students/profile/id_proof', $filename, 's3');
 
-            $student->id_proof = Storage::disk('s3')->url(
+            $student->id_image = Storage::disk('s3')->url(
                 "uploads/students/profile/id_proof/{$filename}"
             );
         }
