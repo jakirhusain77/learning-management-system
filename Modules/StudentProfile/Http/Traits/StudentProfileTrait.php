@@ -388,14 +388,14 @@ trait StudentProfileTrait
 
             $file->storeAs('uploads/students/profile/cv', $filename, 's3');
 
-            $student->image = Storage::disk('s3')->url(
+            $student->cv = Storage::disk('s3')->url(
                 "uploads/students/profile/cv/{$filename}"
             );
         }
 
         // ID PROOF
-        if ($request->hasFile('profileImage')) {
-            $file = $request->file('profileImage');
+        if ($request->hasFile('id_proof')) {
+            $file = $request->file('id_proof');
 
             $filename =
                 time() .
@@ -406,7 +406,7 @@ trait StudentProfileTrait
 
             $file->storeAs('uploads/students/profile/id_proof', $filename, 's3');
 
-            $student->image = Storage::disk('s3')->url(
+            $student->id_proof = Storage::disk('s3')->url(
                 "uploads/students/profile/id_proof/{$filename}"
             );
         }
