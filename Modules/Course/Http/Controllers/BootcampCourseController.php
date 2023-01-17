@@ -2,9 +2,12 @@
 
 namespace Modules\Course\Http\Controllers;
 
+use App\Traits\ActivationAndDeactivationProcess;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Facades\Validator;
 use Modules\Course\Entities\Course;
 use Modules\Course\Http\Requests\Store;
 use Modules\Course\Http\Requests\Update;
@@ -17,7 +20,7 @@ use Throwable;
 
 class BootcampCourseController extends Controller
 {
-    use CourseTrait;
+    use CourseTrait, ActivationAndDeactivationProcess;
 
     public function __construct(
         protected CourseRepositoryInterface $courseRepo,
@@ -45,43 +48,6 @@ class BootcampCourseController extends Controller
                 'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
-    }
-
-    /**
-     * @param Store $request
-     * @return JsonResponse
-     * @throws Throwable
-     */
-    public function store(Store $request): JsonResponse
-    {
-        $request->request->add(['course_type' => Course::BOOTCAMP_COURSE]);
-        $course = $this->createCourse($request);
-        return apiResponse(
-            [
-                'course' => CourseResource::make(
-                    $this->courseRepo->findById($course->id)
-                )
-            ],
-            'Bootcamp Course created successfully',
-            statusCode: 201
-        );
-    }
-
-    /**
-     * @param Update $request
-     * @param Course $course
-     * @return JsonResponse
-     * @throws Throwable
-     */
-    public function update(Update $request, Course $course): JsonResponse
-    {
-        $this->updateCourse($request, $course);
-        return apiResponse(
-            [
-                'course' => CourseResource::make($course->fresh())
-            ],
-            'Bootcamp Course updated successfully'
-        );
     }
 
     /**
@@ -123,5 +89,98 @@ class BootcampCourseController extends Controller
             'to' => min($totalRecordsCount, $rows),
             'total' => $totalRecordsCount
         ];
+    }
+
+    /**
+     * @param Store $request
+     * @return JsonResponse
+     * @throws Throwable
+     */
+    public function store(Store $request): JsonResponse
+    {
+        $request->request->add(['course_type' => Course::BOOTCAMP_COURSE]);
+        $course = $this->createCourse($request);
+        return apiResponse(
+            [
+                'course' => CourseResource::make(
+                    $this->courseRepo->findById($course->id)
+                )
+            ],
+            'Bootcamp Course created successfully',
+            statusCode: 201
+        );
+    }
+
+    /**
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function changeStatus(Request $request): JsonResponse
+    {
+        Validator::make($request->all(), [
+            'courses_ids' => ['required', 'array'],
+            'courses_ids.*' => ['exists:courses,id'],
+            'comment' => ['required', 'string'],
+            'status' => ['required', 'in:activate,deactivate']
+        ])->validate();
+
+        if ($request['status'] === 'deactivate') {
+            Course::query()
+                ->whereIn('id', $request['courses_ids'])
+                ->update(['status' => Course::STATUS_PENDING]);
+
+            // Deactivate Users
+            $this->addActivityLogsAndComments(
+                $request['courses_ids'],
+                $request,
+                'bootcamp_course_activation_and_deactivation',
+                Course::class,
+                'bootcamp_course_deactivated',
+                0
+            );
+
+            return apiResponse(
+                [],
+                'courses deactivated successfully',
+                statusCode: 200
+            );
+        }
+
+        Course::query()
+            ->whereIn('id', $request['courses_ids'])
+            ->update(['status' => Course::STATUS_ACTIVE]);
+
+        // Activate Users
+        $this->addActivityLogsAndComments(
+            $request['courses_ids'],
+            $request,
+            'bootcamp_course_activation_and_deactivation',
+            Course::class,
+            'bootcamp_course_activated',
+            1
+        );
+
+        return apiResponse(
+            [],
+            'courses activated successfully',
+            statusCode: 200
+        );
+    }
+
+    /**
+     * @param Update $request
+     * @param Course $course
+     * @return JsonResponse
+     * @throws Throwable
+     */
+    public function update(Update $request, Course $course): JsonResponse
+    {
+        $this->updateCourse($request, $course);
+        return apiResponse(
+            [
+                'course' => CourseResource::make($course->fresh())
+            ],
+            'Bootcamp Course updated successfully'
+        );
     }
 }
