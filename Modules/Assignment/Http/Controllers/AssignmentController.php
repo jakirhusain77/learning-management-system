@@ -3,18 +3,22 @@
 namespace Modules\Assignment\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Traits\ActivationAndDeactivationProcess;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\Validator;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Assignment\Http\Requests\StoreAssignmentRequest;
 use Modules\Assignment\Http\Requests\UpdateAssignmentRequest;
 use Modules\Assignment\Http\Resources\AssignmentResource;
 use Modules\Assignment\Http\Traits\AssignmentTrait;
+use Modules\Course\Entities\Course;
 use Throwable;
 
 class AssignmentController extends Controller
 {
-    use AssignmentTrait;
+    use AssignmentTrait, ActivationAndDeactivationProcess;
 
     /**
      * @return AnonymousResourceCollection
@@ -26,13 +30,12 @@ class AssignmentController extends Controller
             $rows = (int) request('rows');
         }
         return AssignmentResource::collection(
-            $this->assignmentRepo->allWithSearch(
-                ['*'],
-                $rows
-            )
+            $this->assignmentRepo->allWithSearch(['*'], $rows)
         )->additional([
             'meta' => [
-                'total_assignment' => count($this->assignmentRepo->total_assignment()),
+                'total_assignment' => count(
+                    $this->assignmentRepo->total_assignment()
+                ),
                 'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
@@ -72,6 +75,62 @@ class AssignmentController extends Controller
                 'assignment' => AssignmentResource::make($assignment->fresh())
             ],
             'Assignment updated successfully'
+        );
+    }
+
+    /**
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function changeStatus(Request $request): JsonResponse
+    {
+        Validator::make($request->all(), [
+            'assignment_ids' => ['required', 'array'],
+            'assignment_ids.*' => ['exists:assignments,id'],
+            'comment' => ['required', 'string'],
+            'status' => ['required', 'in:activate,deactivate']
+        ])->validate();
+
+        if ($request['status'] === 'deactivate') {
+            Assignment::query()
+                ->whereIn('id', $request['assignment_ids'])
+                ->update(['status' => Assignment::STATUS_DEACTIVE]);
+
+            // Deactivate Users
+            $this->addActivityLogsAndComments(
+                $request['assignment_ids'],
+                $request,
+                'assignment_activation_and_deactivation',
+                Assignment::class,
+                'assignment_deactivated',
+                0
+            );
+
+            return apiResponse(
+                [],
+                'Assignments deactivated successfully',
+                statusCode: 200
+            );
+        }
+
+        Assignment::query()
+            ->whereIn('id', $request['assignment_ids'])
+            ->update(['status' => Assignment::STATUS_ACTIVE]);
+
+        // Activate Users
+        $this->addActivityLogsAndComments(
+            $request['assignment_ids'],
+            $request,
+            'assignment_activation_and_deactivation',
+            Assignment::class,
+            'assignment_activated',
+            1
+        );
+
+        return apiResponse(
+            [],
+            'Assignments activated successfully',
+            statusCode: 200
         );
     }
 }
