@@ -3,7 +3,6 @@
 namespace Modules\Enrollment\Http\Traits;
 
 use App\Models\DeactivatingComment;
-use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Client\RequestException;
@@ -22,6 +21,7 @@ use Modules\AssignmentTag\Entities\Tag;
 use Modules\Course\Entities\Course;
 use Modules\CourseCategoryCriteria\Entities\CourseCategoryCriteria;
 use Modules\CourseCriteria\Entities\CourseCriteria;
+use Modules\Enrollment\Emails\EnrollmentUpdated;
 use Modules\Enrollment\Emails\PackageEnrollmentCreated;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Http\Requests\EnrollmentCsvImportRequest;
@@ -29,6 +29,7 @@ use Modules\Enrollment\Http\Requests\StoreBatchRequest;
 use Modules\Enrollment\Http\Requests\StoreEnrollmentRequest;
 use Modules\Enrollment\Http\Requests\StorePackageEnrollmentRequest;
 use Modules\Enrollment\Http\Resources\SearchEnrollmentResource;
+use Modules\Enrollment\Jobs\EnrollmentActivatedJob;
 use Modules\Enrollment\Jobs\EnrollmentCsvDownload;
 use Modules\Enrollment\Jobs\EnrollmentCsvImport;
 use Modules\Enrollment\Jobs\InternationalEnrollmentBookCSVDownload;
@@ -81,6 +82,114 @@ trait EnrollmentTrait
             'to' => min($totalRecordsCount, $rows),
             'total' => $totalRecordsCount
         ];
+    }
+
+    /**
+     * @param StoreEnrollmentRequest $request
+     * @param $student
+     * @return Model
+     * @throws RequestException
+     */
+    public function createCourseEnrollment(
+        StoreEnrollmentRequest $request,
+        $student
+    ): Model {
+        $pass_criteria = $this->make_passing_criteria($request['course_id']);
+
+        $is_passing_condition_added = $pass_criteria !== 'null' ? 1 : null;
+
+        // get course_expiry_date
+        $duration_days_count = Course::where(
+            'id',
+            $request['course_id']
+        )->first();
+        $expiry_date = Carbon::now()->addDays(
+            $duration_days_count->duration_days
+        );
+
+        if ($request->has('batch_id')) {
+            $enrollment = $this->enrollmentRepo->create([
+                'course_id' => $request['course_id'],
+                'reference_package' => $request['reference_package'] ?? null,
+                'bootcamp_id' => $request['bootcamp_id'] ?? null,
+                'bootcamp_name' => $request['bootcamp_name'] ?? null,
+                'type' =>
+                    !is_null($request['bootcamp_id']) &&
+                    !is_null($request['bootcamp_name'])
+                        ? Enrollment::BOOTCAMP_ENROLLMENT
+                        : Enrollment::NORMAL_ENROLLMENT,
+                'batch_id' => $request['batch_id'],
+                'passing_criteria' => $pass_criteria,
+                'is_passing_condition_added' => $is_passing_condition_added,
+                'student_id' => $student->id,
+                'status' => $request['status'],
+                'is_certified' => Enrollment::NOT_CERTIFIED,
+                'course_expiry_date' => $expiry_date,
+                'enrollment_expire_at' => $expiry_date,
+                'enrollment_code_created_at' => now(),
+                'ls_order_id' => $request['ls_order_id'] ?? null,
+                'created_by' => $request['created_by'] ?? null
+            ]);
+            $this->enrollmentRepo->update($enrollment->id, [
+                'batch_id' => $request['batch_id'],
+                'enrollment_code' => $this->generateEnrollmentCodeForCourse(
+                    $enrollment->id,
+                    $request['course_id'],
+                    $request['batch_id']
+                ),
+                'batch_assigned_by' => auth()->user()->id
+            ]);
+            //Adding new enrolled student in project group
+            $project = Project::query()
+                ->where('course_id', $request->course_id)
+                ->where('batch_id', $request->batch_id)
+                ->first();
+            if ($project) {
+                if (is_null($enrollment->student->kanboard_id)) {
+                    $createUserResponse = $this->createUser([
+                        'username' => $enrollment->student->email,
+                        'name' => $enrollment->student->full_name,
+                        'email' => $enrollment->student->email,
+                        'role' => 'app-user',
+                        'password' => 'lsmentoradmin'
+                    ]);
+                    $kanboardId = $createUserResponse->json('result');
+                    $enrollment->student->update([
+                        'kanboard_id' => $kanboardId
+                    ]);
+                    $addUser = $this->addGroupMember(
+                        $project->kan_group_id,
+                        $kanboardId
+                    );
+                } else {
+                    $this->addGroupMember(
+                        $project->kan_group_id,
+                        $enrollment->student->kanboard_id
+                    );
+                }
+            }
+
+            return $enrollment;
+        }
+        return $this->enrollmentRepo->create([
+            'course_id' => $request['course_id'],
+            'reference_package' => $request['reference_package'] ?? null,
+            'bootcamp_id' => $request['bootcamp_id'] ?? null,
+            'bootcamp_name' => $request['bootcamp_name'] ?? null,
+            'type' =>
+                !is_null($request['bootcamp_id']) &&
+                !is_null($request['bootcamp_name'])
+                    ? Enrollment::BOOTCAMP_ENROLLMENT
+                    : Enrollment::NORMAL_ENROLLMENT,
+            'passing_criteria' => $pass_criteria,
+            'is_passing_condition_added' => $is_passing_condition_added,
+            'student_id' => $student->id,
+            'status' => $request['status'],
+            'is_certified' => Enrollment::NOT_CERTIFIED,
+            'course_expiry_date' => $expiry_date,
+            'ls_order_id' => $request['ls_order_id'] ?? null,
+            'created_by' => $request['created_by'] ?? null
+        ]);
     }
 
     public function make_passing_criteria($course_id)
@@ -270,111 +379,17 @@ trait EnrollmentTrait
     }
 
     /**
-     * @param StoreEnrollmentRequest $request
-     * @param $student
-     * @return Model
-     * @throws RequestException
+     * @param int $enrollmentId
+     * @param int $courseId
+     * @param int $batchId
+     * @return string
      */
-    public function createCourseEnrollment(
-        StoreEnrollmentRequest $request,
-        $student
-    ): Model {
-        $pass_criteria = $this->make_passing_criteria($request['course_id']);
-
-        $is_passing_condition_added = $pass_criteria !== 'null' ? 1 : null;
-
-        // get course_expiry_date
-        $duration_days_count = Course::where(
-            'id',
-            $request['course_id']
-        )->first();
-        $expiry_date = Carbon::now()->addDays(
-            $duration_days_count->duration_days
-        );
-
-        if ($request->has('batch_id')) {
-            $enrollment = $this->enrollmentRepo->create([
-                'course_id' => $request['course_id'],
-                'reference_package' => $request['reference_package'] ?? null,
-                'bootcamp_id' => $request['bootcamp_id'] ?? null,
-                'bootcamp_name' => $request['bootcamp_name'] ?? null,
-                'type' =>
-                    !is_null($request['bootcamp_id']) &&
-                    !is_null($request['bootcamp_name'])
-                        ? Enrollment::BOOTCAMP_ENROLLMENT
-                        : Enrollment::NORMAL_ENROLLMENT,
-                'batch_id' => $request['batch_id'],
-                'passing_criteria' => $pass_criteria,
-                'is_passing_condition_added' => $is_passing_condition_added,
-                'student_id' => $student->id,
-                'status' => $request['status'],
-                'is_certified' => Enrollment::NOT_CERTIFIED,
-                'course_expiry_date' => $expiry_date,
-                'enrollment_expire_at' => $expiry_date,
-                'enrollment_code_created_at' => now(),
-                'ls_order_id' => $request['ls_order_id'] ?? null,
-                'created_by' => $request['created_by'] ?? null
-            ]);
-            $this->enrollmentRepo->update($enrollment->id, [
-                'batch_id' => $request['batch_id'],
-                'enrollment_code' => $this->generateEnrollmentCodeForCourse(
-                    $enrollment->id,
-                    $request['course_id'],
-                    $request['batch_id']
-                ),
-                'batch_assigned_by' => auth()->user()->id
-            ]);
-            //Adding new enrolled student in project group
-            $project = Project::query()
-                ->where('course_id', $request->course_id)
-                ->where('batch_id', $request->batch_id)
-                ->first();
-            if ($project) {
-                if (is_null($enrollment->student->kanboard_id)) {
-                    $createUserResponse = $this->createUser([
-                        'username' => $enrollment->student->email,
-                        'name' => $enrollment->student->full_name,
-                        'email' => $enrollment->student->email,
-                        'role' => 'app-user',
-                        'password' => 'lsmentoradmin'
-                    ]);
-                    $kanboardId = $createUserResponse->json('result');
-                    $enrollment->student->update([
-                        'kanboard_id' => $kanboardId
-                    ]);
-                    $addUser = $this->addGroupMember(
-                        $project->kan_group_id,
-                        $kanboardId
-                    );
-                } else {
-                    $this->addGroupMember(
-                        $project->kan_group_id,
-                        $enrollment->student->kanboard_id
-                    );
-                }
-            }
-
-            return $enrollment;
-        }
-        return $this->enrollmentRepo->create([
-            'course_id' => $request['course_id'],
-            'reference_package' => $request['reference_package'] ?? null,
-            'bootcamp_id' => $request['bootcamp_id'] ?? null,
-            'bootcamp_name' => $request['bootcamp_name'] ?? null,
-            'type' =>
-                !is_null($request['bootcamp_id']) &&
-                !is_null($request['bootcamp_name'])
-                    ? Enrollment::BOOTCAMP_ENROLLMENT
-                    : Enrollment::NORMAL_ENROLLMENT,
-            'passing_criteria' => $pass_criteria,
-            'is_passing_condition_added' => $is_passing_condition_added,
-            'student_id' => $student->id,
-            'status' => $request['status'],
-            'is_certified' => Enrollment::NOT_CERTIFIED,
-            'course_expiry_date' => $expiry_date,
-            'ls_order_id' => $request['ls_order_id'] ?? null,
-            'created_by' => $request['created_by'] ?? null
-        ]);
+    protected function generateEnrollmentCodeForCourse(
+        int $enrollmentId,
+        int $courseId,
+        int $batchId
+    ): string {
+        return 'LS/' . $courseId . '/' . $batchId . '/' . $enrollmentId;
     }
 
     public function updateStudentCourseEnrollment(
@@ -389,20 +404,6 @@ trait EnrollmentTrait
                 'batch_id' => $request->batch_id
             ]);
         return Enrollment::query()->find($enrollment_with_order_id->id);
-    }
-
-    /**
-     * @param int $enrollmentId
-     * @param int $courseId
-     * @param int $batchId
-     * @return string
-     */
-    protected function generateEnrollmentCodeForCourse(
-        int $enrollmentId,
-        int $courseId,
-        int $batchId
-    ): string {
-        return 'LS/' . $courseId . '/' . $batchId . '/' . $enrollmentId;
     }
 
     /**
@@ -555,15 +556,28 @@ trait EnrollmentTrait
 
         // STORE WHO IS ACTIVATING THE ENROLLMENT WITH COMMENT
         foreach ($data['ids'] as $value) {
-            $dea_comment = new DeactivatingComment();
-            $dea_comment->comment = $data['comment'];
-            $dea_comment->status = DeactivatingComment::ACTIVE;
-            $dea_comment->created_by = auth()->user()->id;
-            $dea_comment->commentable_type =
-                'Modules\Enrollment\Entities\Enrollment';
-            $dea_comment->commentable_id = $value;
-            $dea_comment->save();
+            DeactivatingComment::query()->create([
+                'comment' => $data['comment'],
+                'status' => DeactivatingComment::ACTIVE,
+                'created_by' => auth()->user()->id,
+                'commentable_type' => Enrollment::class,
+                'commentable_id' => $value
+            ]);
         }
+
+        // get all the enrollments with the ids
+
+        $enrollments = Enrollment::query()
+            ->with([
+                'student' => function ($query) {
+                    $query->select('id', 'full_name', 'email');
+                }
+            ])
+            ->select(['id', 'student_id'])
+            ->whereIn('id', $data['ids'])
+            ->get();
+
+        EnrollmentActivatedJob::dispatch($enrollments)->onQueue('default_high');
 
         return $this->apiResponse([], 'Enrollment activated successfully');
     }
@@ -603,27 +617,6 @@ trait EnrollmentTrait
      * @param Request $request
      * @return JsonResponse
      */
-    public function unCertify(Request $request): JsonResponse
-    {
-        $data = Validator::make($request->all(), [
-            'enrollment_ids' => ['required', 'array'],
-            'enrollment_ids.*' => [
-                'required_with:enrollment_ids',
-                'exists:enrollments,id'
-            ]
-        ])->validate();
-
-        $this->enrollmentRepo->updateEnrollmentToUnCertifiedStatus(
-            $data['enrollment_ids']
-        );
-
-        return $this->apiResponse([], 'Enrollments un certified successfully');
-    }
-
-    /**
-     * @param Request $request
-     * @return JsonResponse
-     */
     public function updateCertifiedStatus(Request $request): JsonResponse
     {
         $data = Validator::make($request->all(), [
@@ -645,6 +638,27 @@ trait EnrollmentTrait
         ]);
 
         return $this->apiResponse([], 'Enrollment status updated successfully');
+    }
+
+    /**
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function unCertify(Request $request): JsonResponse
+    {
+        $data = Validator::make($request->all(), [
+            'enrollment_ids' => ['required', 'array'],
+            'enrollment_ids.*' => [
+                'required_with:enrollment_ids',
+                'exists:enrollments,id'
+            ]
+        ])->validate();
+
+        $this->enrollmentRepo->updateEnrollmentToUnCertifiedStatus(
+            $data['enrollment_ids']
+        );
+
+        return $this->apiResponse([], 'Enrollments un certified successfully');
     }
 
     /**
@@ -803,6 +817,38 @@ trait EnrollmentTrait
     }
 
     /**
+     * @param int $enrollmentId
+     * @param int $courseId
+     * @param int $batchId
+     * @param int $packageId
+     * @return string
+     */
+    protected function generateEnrollmentCodeForPackageBatch(
+        int $enrollmentId,
+        int $courseId,
+        int $batchId,
+        int $packageId
+    ): string {
+        $package = Package::query()->find($packageId);
+
+        $packageCode =
+            collect(explode(' ', ucwords($package->name)))
+                ->map(function ($word) {
+                    return substr($word, 0, 1);
+                })
+                ->implode('') . 'P';
+
+        return 'LS/' .
+            $packageCode .
+            '/' .
+            $courseId .
+            '/' .
+            $batchId .
+            '/' .
+            $enrollmentId;
+    }
+
+    /**
      * @return AnonymousResourceCollection
      */
     public function search(): AnonymousResourceCollection
@@ -861,57 +907,6 @@ trait EnrollmentTrait
         return $this->apiResponse(
             [],
             'Enrollments created successfully',
-            statusCode: 201
-        );
-    }
-
-    /**
-     * @param StorePackageEnrollmentRequest $request
-     * @return JsonResponse
-     */
-    public function store_package_enrollment_from_lawsikho(
-        StorePackageEnrollmentRequest $request
-    ): mixed {
-        $request->request->add([
-            'created_by' => auth()->user()->id ?? 1
-        ]);
-
-        // Getting all the course that are associated with the Package
-
-        $packageCourses = $this->packageCourseMappingRepo->coursesWithSpecificPackage(
-            $request['package_id']
-        );
-
-        foreach ($packageCourses as $course) {
-            $this->createPackageEnrollment(
-                $request,
-                $course->course_id,
-                $request['package_id']
-            );
-        }
-
-        if (count($packageCourses) > 0) {
-            // get enrollment data
-            $enrollment = Enrollment::query()
-                ->where('package_id', $request['package_id'])
-                ->where('student_id', $request->student_id)
-                ->whereNotNull('package_id')
-                ->whereNull('batch_id')
-                ->whereNull('bootcamp_id')
-                ->whereNull('bootcamp_name')
-                ->orderBy('id', 'DESC')
-                ->first();
-
-            if ($enrollment) {
-                Mail::to($enrollment->fresh()->student->email)->queue(
-                    new PackageEnrollmentCreated($enrollment?->fresh())
-                );
-            }
-        }
-
-        return $this->apiResponse(
-            [],
-            'Package Enrollments created successfully',
             statusCode: 201
         );
     }
@@ -977,35 +972,54 @@ trait EnrollmentTrait
     }
 
     /**
-     * @param int $enrollmentId
-     * @param int $courseId
-     * @param int $batchId
-     * @param int $packageId
-     * @return string
+     * @param StorePackageEnrollmentRequest $request
+     * @return JsonResponse
      */
-    protected function generateEnrollmentCodeForPackageBatch(
-        int $enrollmentId,
-        int $courseId,
-        int $batchId,
-        int $packageId
-    ): string {
-        $package = Package::query()->find($packageId);
+    public function store_package_enrollment_from_lawsikho(
+        StorePackageEnrollmentRequest $request
+    ): mixed {
+        $request->request->add([
+            'created_by' => auth()->user()->id ?? 1
+        ]);
 
-        $packageCode =
-            collect(explode(' ', ucwords($package->name)))
-                ->map(function ($word) {
-                    return substr($word, 0, 1);
-                })
-                ->implode('') . 'P';
+        // Getting all the course that are associated with the Package
 
-        return 'LS/' .
-            $packageCode .
-            '/' .
-            $courseId .
-            '/' .
-            $batchId .
-            '/' .
-            $enrollmentId;
+        $packageCourses = $this->packageCourseMappingRepo->coursesWithSpecificPackage(
+            $request['package_id']
+        );
+
+        foreach ($packageCourses as $course) {
+            $this->createPackageEnrollment(
+                $request,
+                $course->course_id,
+                $request['package_id']
+            );
+        }
+
+        if (count($packageCourses) > 0) {
+            // get enrollment data
+            $enrollment = Enrollment::query()
+                ->where('package_id', $request['package_id'])
+                ->where('student_id', $request->student_id)
+                ->whereNotNull('package_id')
+                ->whereNull('batch_id')
+                ->whereNull('bootcamp_id')
+                ->whereNull('bootcamp_name')
+                ->orderBy('id', 'DESC')
+                ->first();
+
+            if ($enrollment) {
+                Mail::to($enrollment->fresh()->student->email)->queue(
+                    new PackageEnrollmentCreated($enrollment?->fresh())
+                );
+            }
+        }
+
+        return $this->apiResponse(
+            [],
+            'Package Enrollments created successfully',
+            statusCode: 201
+        );
     }
 
     /**
@@ -1101,36 +1115,6 @@ trait EnrollmentTrait
                 ]);
             }
         );
-    }
-
-    protected function attachTags($request, $student)
-    {
-        if ($request->has('tags')) {
-            $tagIds = [];
-            foreach ($request->tags as $item) {
-                if ($item['key'] == 0) {
-                    if (
-                        !is_null(
-                            Tag::query()
-                                ->where('name', '=', $item['value'])
-                                ->first()
-                        )
-                    ) {
-                        $newTag = $this->tagRepo->create([
-                            'type' => Tag::STUDENT_TAG,
-                            'name' => $item['value'],
-                            'status' => Tag::ACTIVE,
-                            'created_by' => auth()->user()->id
-                        ]);
-                        $tagIds[] = $newTag->id;
-                        //                        $student->tags()->attach($newTag->id, []);
-                    }
-                } elseif ($tag = $this->tagRepo->findById($item['key'])) {
-                    $tagIds[] = $tag->id;
-                }
-            }
-            $student->tags()->sync($tagIds);
-        }
     }
 
     /**
@@ -1512,5 +1496,35 @@ trait EnrollmentTrait
         });
 
         return apiResponse('', 'Bootcamp migrated successfully');
+    }
+
+    protected function attachTags($request, $student)
+    {
+        if ($request->has('tags')) {
+            $tagIds = [];
+            foreach ($request->tags as $item) {
+                if ($item['key'] == 0) {
+                    if (
+                        !is_null(
+                            Tag::query()
+                                ->where('name', '=', $item['value'])
+                                ->first()
+                        )
+                    ) {
+                        $newTag = $this->tagRepo->create([
+                            'type' => Tag::STUDENT_TAG,
+                            'name' => $item['value'],
+                            'status' => Tag::ACTIVE,
+                            'created_by' => auth()->user()->id
+                        ]);
+                        $tagIds[] = $newTag->id;
+                        //                        $student->tags()->attach($newTag->id, []);
+                    }
+                } elseif ($tag = $this->tagRepo->findById($item['key'])) {
+                    $tagIds[] = $tag->id;
+                }
+            }
+            $student->tags()->sync($tagIds);
+        }
     }
 }
