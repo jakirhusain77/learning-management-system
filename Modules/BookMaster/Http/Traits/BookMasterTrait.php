@@ -100,11 +100,8 @@ trait BookMasterTrait
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where('id', 'LIKE', '%' . request('search') . '%')
-                        ->orWhere(
-                            'name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
+                        ->orWhere('name', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere('sku', 'LIKE', '%' . request('search') . '%');
                 })
             );
         return SearchBookResource::collection(
