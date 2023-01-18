@@ -71,10 +71,8 @@ class StudentRepository extends BaseRepository implements
                 )
             )
             ->when(
-                !is_null(
-                    request('package_id') &&
-                        $this->checkPackageIds(request('package_id'))
-                ),
+                !is_null(request('package_id')) &&
+                    $this->checkPackageIds(request('package_id')),
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function ($query) {
