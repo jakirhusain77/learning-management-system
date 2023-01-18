@@ -12,22 +12,27 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use League\Csv\Reader;
 use Modules\AssignmentTag\Entities\Tag;
+use Modules\Bootcamp\Entities\Bootcamp;
 use Modules\Course\Entities\Course;
 use Modules\CourseCategoryCriteria\Entities\CourseCategoryCriteria;
 use Modules\CourseCriteria\Entities\CourseCriteria;
+use Modules\Enrollment\Emails\EnrollmentCreated;
 use Modules\Enrollment\Emails\EnrollmentUpdated;
 use Modules\Enrollment\Emails\PackageEnrollmentCreated;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Http\Requests\EnrollmentCsvImportRequest;
 use Modules\Enrollment\Http\Requests\StoreBatchRequest;
+use Modules\Enrollment\Http\Requests\StoreBootcampEnrollmentRequest;
 use Modules\Enrollment\Http\Requests\StoreEnrollmentRequest;
 use Modules\Enrollment\Http\Requests\StorePackageEnrollmentRequest;
+use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Enrollment\Http\Resources\SearchEnrollmentResource;
 use Modules\Enrollment\Jobs\EnrollmentActivatedJob;
 use Modules\Enrollment\Jobs\EnrollmentCsvDownload;
@@ -38,6 +43,7 @@ use Modules\Enrollment\Jobs\RegularEnrollmentBookCSVDownload;
 use Modules\Package\Entities\Package;
 use Modules\ProjectManagement\Entities\Project;
 use Modules\ProjectManagement\Http\Traits\kanboardTrait;
+use Modules\Student\Entities\Student;
 
 trait EnrollmentTrait
 {
@@ -85,15 +91,13 @@ trait EnrollmentTrait
     }
 
     /**
-     * @param StoreEnrollmentRequest $request
+     * @param $request
      * @param $student
      * @return Model
      * @throws RequestException
      */
-    public function createCourseEnrollment(
-        StoreEnrollmentRequest $request,
-        $student
-    ): Model {
+    public function createCourseEnrollment($request, $student): Model
+    {
         $pass_criteria = $this->make_passing_criteria($request['course_id']);
 
         $is_passing_condition_added = $pass_criteria !== 'null' ? 1 : null;
@@ -912,6 +916,138 @@ trait EnrollmentTrait
     }
 
     /**
+     * @param StoreBootcampEnrollmentRequest $request
+     * @return JsonResponse
+     * @throws \Throwable
+     */
+    public function storeBootcampEnrollment(
+        StoreBootcampEnrollmentRequest $request
+    ): JsonResponse {
+        $request->request->add(['created_by' => auth()->user()->id ?? 1]);
+
+        // Getting all the course that are associated with the Bootcamp
+        $bootcampCourses = Http::get(
+            config('services.lawsikho.url') .
+                '/api/v1/enrollmentForm/getOfferBundle?id=' .
+                $request['bootcamp_id']
+        );
+
+        //get bootcamp with $request['bootcamp_id']
+        $bootcamp = Bootcamp::query()->find($request['bootcamp_id']);
+
+        $request->request->add([
+            'bootcamp_name' => $bootcamp->name,
+            'status' => Enrollment::ACTIVE
+        ]);
+
+        // checking if the email exists in students table
+        if (
+            ($student = $this->studentRepository->find(
+                'email',
+                $request['student_email']
+            )) &&
+            $bootcampCourses->status() === 200 &&
+            !is_null($bootcampCourses->json()['data']['course'])
+        ) {
+            $courses = $bootcampCourses->json()['data']['course'];
+
+            $writtenCourses = $bootcampCourses->json()['data'][
+                'written_course'
+            ];
+
+            // creating simple course enrollments
+
+            if (count($courses) <= 0) {
+                return $this->apiResponse(
+                    [],
+                    $bootcamp->name .
+                        ' bootcamp does not have any courses associated with it',
+                    'error',
+                    422
+                );
+            }
+
+            $this->createEnrollmentsForBootcamp($courses, $request, $student);
+
+            // creating written course enrollments
+            $this->createEnrollmentsForBootcamp(
+                $writtenCourses,
+                $request,
+                $student
+            );
+
+            return $this->apiResponse(
+                [],
+                'Enrollments created successfully',
+                statusCode: 201
+            );
+        }
+
+        $student = $this->studentRepository->create([
+            'full_name' => $request['student_name'],
+            'reg_code' => ' ',
+            'email' => $request['student_email'],
+            'phone' => $request['student_phone'],
+            'password' => $this->studentController->generatePassword([
+                'full_name' => $request['student_name'],
+                'email' => $request['student_email']
+            ]),
+            'status' => Student::ACTIVE,
+            'created_by' => $request['created_by']
+        ]);
+
+        $student->update([
+            'reg_code' => $this->studentController->generateRegistrationCode(
+                $student->id
+            )
+        ]);
+
+        if (
+            $student &&
+            $bootcampCourses->status() === 200 &&
+            !is_null($bootcampCourses->json()['data']['course'])
+        ) {
+            $courses = $bootcampCourses->json()['data']['course'];
+
+            $writtenCourses = $bootcampCourses->json()['data'][
+                'written_course'
+            ];
+
+            // creating simple course enrollments
+            if (count($courses) <= 0) {
+                return $this->apiResponse(
+                    [],
+                    $bootcamp->name .
+                        ' bootcamp does not have any courses associated with it',
+                    'error',
+                    422
+                );
+            }
+
+            $this->createEnrollmentsForBootcamp($courses, $request, $student);
+
+            // creating written course enrollments
+            $this->createEnrollmentsForBootcamp(
+                $writtenCourses,
+                $request,
+                $student
+            );
+
+            return $this->apiResponse(
+                [],
+                'Enrollments created successfully',
+                statusCode: 201
+            );
+        }
+
+        return $this->apiResponse(
+            [],
+            'Enrollments created successfully',
+            statusCode: 201
+        );
+    }
+
+    /**
      * @param $request
      * @param $courseId
      * @param $packageId
@@ -1525,6 +1661,38 @@ trait EnrollmentTrait
                 }
             }
             $student->tags()->sync($tagIds);
+        }
+    }
+
+    /**
+     * @param mixed $courses
+     * @param StoreBootcampEnrollmentRequest $request
+     * @param Model $student
+     * @return void
+     * @throws \Throwable
+     */
+    private function createEnrollmentsForBootcamp(
+        mixed $courses,
+        StoreBootcampEnrollmentRequest $request,
+        Model $student
+    ): void {
+        foreach ($courses as $value) {
+            $request->request->add(['course_id' => $value]);
+            $enrollment = DB::transaction(function () use ($student, $request) {
+                // Attach Tags to Student model
+                $this->attachTags($request, $student);
+
+                $courseEnrollment = $this->createCourseEnrollment(
+                    $request,
+                    $student
+                );
+
+                // sending the mail
+                Mail::to($student->email)->queue(
+                    new EnrollmentCreated($courseEnrollment)
+                );
+                return $courseEnrollment;
+            });
         }
     }
 }
