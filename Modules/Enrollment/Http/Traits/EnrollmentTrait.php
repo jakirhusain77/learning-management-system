@@ -940,16 +940,16 @@ trait EnrollmentTrait
 
         // checking if the email exists in students table
         if (
-            ($student = $this->studentRepository->find(
+            $student = $this->studentRepository->find(
                 'email',
                 $request['student_email']
-            ))
+            )
         ) {
-            if(
+            if (
                 $bootcampCourses->status() === 200 &&
                 $bootcampCourses->json()['status'] === 200 &&
                 !is_null($bootcampCourses->json()['data']['course'])
-            ){
+            ) {
                 $courses = $bootcampCourses->json()['data']['course'];
 
                 $writtenCourses = $bootcampCourses->json()['data'][
@@ -968,7 +968,11 @@ trait EnrollmentTrait
                     );
                 }
 
-                $this->createEnrollmentsForBootcamp($courses, $request, $student);
+                $this->createEnrollmentsForBootcamp(
+                    $courses,
+                    $request,
+                    $student
+                );
 
                 // creating written course enrollments
                 $this->createEnrollmentsForBootcamp(
@@ -1011,14 +1015,12 @@ trait EnrollmentTrait
             )
         ]);
 
-        if (
-            $student
-        ) {
-            if(
+        if ($student) {
+            if (
                 $bootcampCourses->status() === 200 &&
                 $bootcampCourses->json()['status'] === 200 &&
                 !is_null($bootcampCourses->json()['data']['course'])
-            ){
+            ) {
                 $courses = $bootcampCourses->json()['data']['course'];
 
                 $writtenCourses = $bootcampCourses->json()['data'][
@@ -1036,7 +1038,11 @@ trait EnrollmentTrait
                     );
                 }
 
-                $this->createEnrollmentsForBootcamp($courses, $request, $student);
+                $this->createEnrollmentsForBootcamp(
+                    $courses,
+                    $request,
+                    $student
+                );
 
                 // creating written course enrollments
                 $this->createEnrollmentsForBootcamp(
@@ -1757,6 +1763,16 @@ trait EnrollmentTrait
             $request,
             $enrollment->student
         );
+
+        // check if the tag exists with name Additional if not then create
+        $tag = Tag::query()->firstOrCreate([
+            'name' => 'Additional',
+            'type' => Tag::ENROLLMENT_TAG,
+            'status' => Tag::ACTIVE,
+            'created_by' => auth()->user()->id
+        ]);
+
+        $courseEnrollment->tags()->sync([$tag->id]);
 
         // fire an event that says that the additional enrollment is being added to the bootcamp
         event(new BootcampAdditionalEnrollmentAdded($courseEnrollment));
