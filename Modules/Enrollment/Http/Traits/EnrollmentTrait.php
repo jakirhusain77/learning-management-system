@@ -945,41 +945,52 @@ trait EnrollmentTrait
             ($student = $this->studentRepository->find(
                 'email',
                 $request['student_email']
-            )) &&
-            $bootcampCourses->status() === 200 &&
-            !is_null($bootcampCourses->json()['data']['course'])
+            ))
         ) {
-            $courses = $bootcampCourses->json()['data']['course'];
+            if(
+                $bootcampCourses->status() === 200 &&
+                $bootcampCourses->json()['status'] === 200 &&
+                !is_null($bootcampCourses->json()['data']['course'])
+            ){
+                $courses = $bootcampCourses->json()['data']['course'];
 
-            $writtenCourses = $bootcampCourses->json()['data'][
-                'written_course'
-            ];
+                $writtenCourses = $bootcampCourses->json()['data'][
+                    'written_course'
+                ];
 
-            // creating simple course enrollments
+                // creating simple course enrollments
 
-            if (count($courses) <= 0) {
+                if (count($courses) <= 0) {
+                    return $this->apiResponse(
+                        [],
+                        $bootcamp->name .
+                            ' bootcamp does not have any courses associated with it',
+                        'error',
+                        422
+                    );
+                }
+
+                $this->createEnrollmentsForBootcamp($courses, $request, $student);
+
+                // creating written course enrollments
+                $this->createEnrollmentsForBootcamp(
+                    $writtenCourses,
+                    $request,
+                    $student
+                );
+
                 return $this->apiResponse(
                     [],
-                    $bootcamp->name .
-                        ' bootcamp does not have any courses associated with it',
-                    'error',
-                    422
+                    'Enrollments created successfully',
+                    statusCode: 201
                 );
             }
-
-            $this->createEnrollmentsForBootcamp($courses, $request, $student);
-
-            // creating written course enrollments
-            $this->createEnrollmentsForBootcamp(
-                $writtenCourses,
-                $request,
-                $student
-            );
-
             return $this->apiResponse(
                 [],
-                'Enrollments created successfully',
-                statusCode: 201
+                $bootcamp->name .
+                    ' bootcamp does not have any courses associated with it',
+                'error',
+                422
             );
         }
 
@@ -1003,40 +1014,51 @@ trait EnrollmentTrait
         ]);
 
         if (
-            $student &&
-            $bootcampCourses->status() === 200 &&
-            !is_null($bootcampCourses->json()['data']['course'])
+            $student
         ) {
-            $courses = $bootcampCourses->json()['data']['course'];
+            if(
+                $bootcampCourses->status() === 200 &&
+                $bootcampCourses->json()['status'] === 200 &&
+                !is_null($bootcampCourses->json()['data']['course'])
+            ){
+                $courses = $bootcampCourses->json()['data']['course'];
 
-            $writtenCourses = $bootcampCourses->json()['data'][
-                'written_course'
-            ];
+                $writtenCourses = $bootcampCourses->json()['data'][
+                    'written_course'
+                ];
 
-            // creating simple course enrollments
-            if (count($courses) <= 0) {
+                // creating simple course enrollments
+                if (count($courses) <= 0) {
+                    return $this->apiResponse(
+                        [],
+                        $bootcamp->name .
+                            ' bootcamp does not have any courses associated with it',
+                        'error',
+                        422
+                    );
+                }
+
+                $this->createEnrollmentsForBootcamp($courses, $request, $student);
+
+                // creating written course enrollments
+                $this->createEnrollmentsForBootcamp(
+                    $writtenCourses,
+                    $request,
+                    $student
+                );
+
                 return $this->apiResponse(
                     [],
-                    $bootcamp->name .
-                        ' bootcamp does not have any courses associated with it',
-                    'error',
-                    422
+                    'Enrollments created successfully',
+                    statusCode: 201
                 );
             }
-
-            $this->createEnrollmentsForBootcamp($courses, $request, $student);
-
-            // creating written course enrollments
-            $this->createEnrollmentsForBootcamp(
-                $writtenCourses,
-                $request,
-                $student
-            );
-
             return $this->apiResponse(
                 [],
-                'Enrollments created successfully',
-                statusCode: 201
+                $bootcamp->name .
+                    ' bootcamp does not have any courses associated with it',
+                'error',
+                422
             );
         }
 
