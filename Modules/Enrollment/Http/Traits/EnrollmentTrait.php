@@ -2,6 +2,7 @@
 
 namespace Modules\Enrollment\Http\Traits;
 
+use App\Events\BootcampAdditionalEnrollmentAdded;
 use App\Models\DeactivatingComment;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
@@ -24,15 +25,12 @@ use Modules\Course\Entities\Course;
 use Modules\CourseCategoryCriteria\Entities\CourseCategoryCriteria;
 use Modules\CourseCriteria\Entities\CourseCriteria;
 use Modules\Enrollment\Emails\EnrollmentCreated;
-use Modules\Enrollment\Emails\EnrollmentUpdated;
 use Modules\Enrollment\Emails\PackageEnrollmentCreated;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Http\Requests\EnrollmentCsvImportRequest;
 use Modules\Enrollment\Http\Requests\StoreBatchRequest;
 use Modules\Enrollment\Http\Requests\StoreBootcampEnrollmentRequest;
-use Modules\Enrollment\Http\Requests\StoreEnrollmentRequest;
 use Modules\Enrollment\Http\Requests\StorePackageEnrollmentRequest;
-use Modules\Enrollment\Http\Resources\EnrollmentResource;
 use Modules\Enrollment\Http\Resources\SearchEnrollmentResource;
 use Modules\Enrollment\Jobs\EnrollmentActivatedJob;
 use Modules\Enrollment\Jobs\EnrollmentCsvDownload;
@@ -1716,5 +1714,57 @@ trait EnrollmentTrait
                 return $courseEnrollment;
             });
         }
+    }
+
+    /**
+     * @param Request $request
+     * @return JsonResponse
+     * @throws RequestException
+     */
+    public function storeBootcampAdditionalEnrollment(
+        Request $request
+    ): JsonResponse {
+        Validator::make($request->all(), [
+            'bootcamp_id' => ['required', 'exists:bootcamps,id'],
+            'course_id' => ['required', 'exists:courses,id'],
+            'student_id' => ['required', 'exists:students,id']
+        ])->validate();
+
+        //check if the student is already enrolled in the bootcamp
+        $enrollment = Enrollment::query()
+            ->where('student_id', $request['student_id'])
+            ->where('bootcamp_id', $request['bootcamp_id'])
+            ->with(['student', 'course.courseBooksMapping.book'])
+            ->first();
+
+        if (!$enrollment) {
+            return $this->apiResponse(
+                [],
+                'Student is not enrolled in the bootcamp',
+                'error',
+                422
+            );
+        }
+
+        $request->request->add([
+            'created_by' => auth()->user()->id,
+            'status' => Enrollment::ACTIVE,
+            'bootcamp_name' => $enrollment->bootcamp_name
+        ]);
+
+        // create the enrollment for the course and bootcamp
+        $courseEnrollment = $this->createCourseEnrollment(
+            $request,
+            $enrollment->student
+        );
+
+        // fire an event that says that the additional enrollment is being added to the bootcamp
+        event(new BootcampAdditionalEnrollmentAdded($courseEnrollment));
+
+        return $this->apiResponse(
+            [],
+            'Enrollment created successfully',
+            statusCode: 201
+        );
     }
 }

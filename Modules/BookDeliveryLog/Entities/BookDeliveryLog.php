@@ -23,6 +23,9 @@ class BookDeliveryLog extends Model
     public const NORMAL_COURSE = 'NORMAL COURSE';
     public const BOOTCAMP_COURSE = 'BOOTCAMP';
 
+    public const IS_ADDITIONAL = 'IS ADDITIONAL';
+    public const IS_NOT_ADDITIONAL = 'IS NOT ADDITIONAL';
+
     protected $table = 'book_delivery_log';
 
     /**
