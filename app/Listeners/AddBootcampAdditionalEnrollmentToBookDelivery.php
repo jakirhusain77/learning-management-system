@@ -38,7 +38,6 @@ class AddBootcampAdditionalEnrollmentToBookDelivery
                     'book_id' => $mapping->book_id,
                     'bootcamp_id' => $enrollment->bootcamp_id,
                     'student_id' => $enrollment->student_id,
-                    'course_id' => $enrollment->course_id,
                     'student_code' => $enrollment->student->reg_code,
                     'student_name' => $enrollment->student->full_name,
                     'phone_number' => $enrollment->student->phone,
