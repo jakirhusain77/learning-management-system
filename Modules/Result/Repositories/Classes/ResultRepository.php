@@ -193,7 +193,10 @@ class ResultRepository extends BaseRepository implements
                     Carbon::make(request('submitted_date_to'))?->format('Y-m-d')
                 )
             )
-            ->when(!is_null(request('evaluation_date_from')), function (
+            ->when(!is_null(request('evaluation_date_from')) &&
+            $this->checkEvaluationDate([
+                'evaluation_date_from' => request('evaluation_date_from')
+            ]), function (
                 Builder $builder
             ) {
                 $EvaluationDateFrom = Carbon::make(
@@ -313,6 +316,19 @@ class ResultRepository extends BaseRepository implements
         )->validate();
 
         return true;
+    }
+
+    private function checkEvaluationDate($data): array
+    {
+        $validatedData = Validator::make($data, [
+            'evaluation_date_from' => ['required', 'date_format:Y-m-d'],
+            'evaluation_date_to' => [
+                'nullable',
+                'date_format:Y-m-d',
+                'after:evaluation_date_from'
+            ]
+        ])->validate();
+        return $validatedData;
     }
 
     private function checkAssignmentType($data): bool
