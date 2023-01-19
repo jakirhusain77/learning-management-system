@@ -40,6 +40,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'transferToOther'
         ])->name('course.transfer-to-other');
         Route::apiResource('course', 'CourseController');
+        Route::get('courses/except-bootcamp',[
+            CourseController::class, 'courses_except_bootcamp'
+        ]);
         Route::post('/bootcamp-course', [
             BootcampCourseController::class,
             'store'
