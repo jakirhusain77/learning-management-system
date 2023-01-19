@@ -4,6 +4,7 @@ namespace Modules\Course\Http\Traits;
 
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
@@ -16,6 +17,7 @@ use Modules\Course\Http\Resources\SearchCourseResource;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\CourseCategory\Http\Controllers\CourseCategoryController;
 use Modules\CourseFaq\Http\Resources\CourseFaqResource;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Throwable;
 
@@ -683,5 +685,70 @@ trait CourseTrait
                 )->calculateTotalStudentsWhoSubmittedAssignmentsIsZero($batches)
             )
         ]);
+    }
+
+    /**
+     * @return mixed
+     */
+    public function courses_except_bootcamp(Request $request): mixed
+    {
+        $request->validate([
+            'bootcamp_id' => ['required']
+        ],
+        [
+            'bootcamp_id.required' => 'Bootcamp ID is Required'
+        ]);
+
+        $offset = request('offset') ?? 0;
+        $limit = request('limit') ?? 10;
+
+        $courses = Enrollment::where('bootcamp_id', request('bootcamp_id'))->groupBy('course_id')->select('course_id')->get();
+        $course_ids = [];
+        if(count($courses)>0){
+            foreach($courses as $course){
+                array_push($course_ids, $course->course_id);
+            }
+        } else{
+            return [
+                'data' => [],
+                'meta' => [
+                    'total' => 0
+                ]
+            ];
+        }
+
+        $query = Course::query()
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function (
+                    Builder $query
+                ) {
+                    $query
+                        ->where(
+                            'course_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->select(['id', 'course_name'])
+            ->whereNotIn('id', $course_ids)
+            ->offset($offset)
+            ->limit($limit)
+            ->get();
+        if($query->count() > 0){
+            return [
+                'data' => $query,
+                'meta' => [
+                    'total' => $query->count()
+                ]
+            ];
+        }
+        return [
+            'data' => [],
+            'meta' => [
+                'total' => 0
+            ]
+        ];
     }
 }

@@ -158,8 +158,15 @@ trait BootcampBooksTrait
     /**
      * @return AnonymousResourceCollection
      */
-    public function bootcamp_for_specific_students(): AnonymousResourceCollection
+    public function bootcamp_for_specific_students(Request $request): AnonymousResourceCollection
     {
+        $request->validate([
+            'student_id' => ['required']
+        ],
+        [
+            'student_id.required' => 'Student ID is Required'
+        ]);
+
         $offset = request('offset') ?? 0;
         $limit = request('limit') ?? 10;
 
