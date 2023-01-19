@@ -258,10 +258,8 @@ class EnrollmentsBooksDispatch extends Command
      * @param mixed $sku
      * @return int
      */
-    private function getBookDeliverableStatus(
-        mixed $enrollment,
-        mixed $sku
-    ): int {
+    public function getBookDeliverableStatus(mixed $enrollment, mixed $sku): int
+    {
         $deliverAbleStatus = BookDeliveryLog::NOT_DELIVERABLE;
 
         if (
