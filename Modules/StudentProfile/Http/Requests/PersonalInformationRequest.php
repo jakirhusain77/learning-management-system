@@ -3,6 +3,7 @@
 namespace Modules\StudentProfile\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Validation\Rule;
 
 class PersonalInformationRequest extends FormRequest
 {
@@ -16,9 +17,21 @@ class PersonalInformationRequest extends FormRequest
             'country' => ['required', 'string'],
             'pincode' => ['required', 'integer'],
             'status' => ['nullable', 'string'],
-            'profileImage' => ['nullable', 'mimes:png,jpg,jpeg', 'max:10240'],
-            'cv' => ['nullable', 'mimes:pdf,doc,docx', 'max:10240'],
-            'id_proof' => ['nullable', 'mimes:png,jpg,jpeg', 'max:10240']
+            'profileImage' => [
+                Rule::requiredIf($this->user()->image == null),
+                'mimes:png,jpg,jpeg',
+                'max: 10240'
+            ],
+            'cv' => [
+                Rule::requiredIf($this->user()->cv_title == null),
+                'mimes:pdf,doc,docx',
+                'max:10240'
+            ],
+            'id_proof' => [
+                Rule::requiredIf($this->user()->id_image == null),
+                'mimes:png,jpg,jpeg',
+                'max:10240'
+            ],
         ];
     }
 
