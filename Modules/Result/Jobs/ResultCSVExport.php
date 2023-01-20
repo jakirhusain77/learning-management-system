@@ -87,7 +87,7 @@ class ResultCSVExport implements ShouldQueue
         ];
 
         // CHECK MAX SCORES NUMBER FOR RESULT TABLE
-        if(count($this->getResults()) > 0){
+        if (count($this->getResults()) > 0) {
             $exercise_count = [];
             foreach ($this->getResults() as $result) {
                 $exercise = $result->resultExerciseScores;
@@ -125,7 +125,7 @@ class ResultCSVExport implements ShouldQueue
             ];
 
             // GET RESULT EXERCISES SCORE & PUT IT IN CSV'S COLUMN
-            if(count($this->getResults()) > 0){
+            if (count($this->getResults()) > 0) {
                 foreach ($result->resultExerciseScores as $score) {
                     $output[] = $score->obtain_marks;
                 }
@@ -145,7 +145,9 @@ class ResultCSVExport implements ShouldQueue
 
         File::delete($localFileName);
 
-        $this->user->notifyNow(new ResultsCsvCompletedNotification($s3FileUrl, $this->user));
+        $this->user->notifyNow(
+            new ResultsCsvCompletedNotification($s3FileUrl, $this->user)
+        );
 
         Mail::to($this->user->email)->send(
             new EnrollmentCSVCompletedMail(data: $data)
@@ -178,9 +180,9 @@ class ResultCSVExport implements ShouldQueue
             )
             ->when(
                 Arr::has($this->request, 'evaluation_status') &&
-                $this->checkEvaluationStatus(
-                    $this->request['evaluation_status']
-                ),
+                    $this->checkEvaluationStatus(
+                        $this->request['evaluation_status']
+                    ),
                 function (Builder $builder) {
                     if (
                         $this->request['evaluation_status'] ===
@@ -239,9 +241,9 @@ class ResultCSVExport implements ShouldQueue
             )
             ->when(
                 Arr::has($this->request, 'assignment_type') &&
-                $this->checkAssignmentType(
-                    $this->request['assignment_type']
-                ),
+                    $this->checkAssignmentType(
+                        $this->request['assignment_type']
+                    ),
                 fn(Builder $builder) => $builder->where(
                     fn(Builder $query) => $query->whereHas(
                         'student_assignment',
@@ -258,7 +260,7 @@ class ResultCSVExport implements ShouldQueue
             )
             ->when(
                 Arr::has($this->request, 'batch_ids') &&
-                $this->checkBatchIds($this->request['batch_ids']),
+                    $this->checkBatchIds($this->request['batch_ids']),
                 fn(Builder $builder) => $builder->where(
                     fn(Builder $query) => $query->whereHas(
                         'student_assignment',
@@ -280,7 +282,7 @@ class ResultCSVExport implements ShouldQueue
             )
             ->when(
                 Arr::has($this->request, 'student') &&
-                $this->request['student'] !== '',
+                    $this->request['student'] !== '',
                 fn(Builder $builder) => $builder->whereRelation(
                     'student',
                     'id',
@@ -288,36 +290,38 @@ class ResultCSVExport implements ShouldQueue
                     $this->request['student']
                 )
             )
-            ->when(Arr::has($this->request, 'submitted_date_from') && 
-            $this->checkSubmittedDatesForIndex([
-                'submitted_date_from' => $this->request['submitted_date_from']
-            ]), function (
-                Builder $builder
-            ) {
-                $submittedDateFrom = Carbon::make(
-                    $this->request['submitted_date_from']
-                )?->format('Y-m-d');
-                if (Arr::has($this->request, 'submitted_date_to')) {
-                    $submittedDateTo = Carbon::make(
-                        $this->request['submitted_date_to']
-                    )
-                        ?->addDay()
-                        ->format('Y-m-d');
-                    return $builder->whereBetween('submitted_date', [
-                        $submittedDateFrom,
-                        $submittedDateTo
-                    ]);
-                }
+            ->when(
+                Arr::has($this->request, 'submitted_date_from') &&
+                    $this->checkSubmittedDatesForIndex([
+                        'submitted_date_from' =>
+                            $this->request['submitted_date_from']
+                    ]),
+                function (Builder $builder) {
+                    $submittedDateFrom = Carbon::make(
+                        $this->request['submitted_date_from']
+                    )?->format('Y-m-d');
+                    if (Arr::has($this->request, 'submitted_date_to')) {
+                        $submittedDateTo = Carbon::make(
+                            $this->request['submitted_date_to']
+                        )
+                            ?->addDay()
+                            ->format('Y-m-d');
+                        return $builder->whereBetween('submitted_date', [
+                            $submittedDateFrom,
+                            $submittedDateTo
+                        ]);
+                    }
 
-                return $builder->where(
-                    'submitted_date',
-                    '>',
-                    $submittedDateFrom
-                );
-            })
+                    return $builder->where(
+                        'submitted_date',
+                        '>',
+                        $submittedDateFrom
+                    );
+                }
+            )
             ->when(
                 Arr::has($this->request, 'submitted_date_to') &&
-                !Arr::has($this->request, 'submitted_date_from'),
+                    !Arr::has($this->request, 'submitted_date_from'),
                 fn(Builder $builder) => $builder->where(
                     'submitted_date',
                     '<',
@@ -326,36 +330,38 @@ class ResultCSVExport implements ShouldQueue
                         ->format('Y-m-d')
                 )
             )
-            ->when(Arr::has($this->request, 'evaluation_date_from') &&
-            $this->checkEvaluationDate([
-                'evaluation_date_from' => $this->request['evaluation_date_from']
-            ]), function (
-                Builder $builder
-            ) {
-                $submittedDateFrom = Carbon::make(
-                    $this->request['evaluation_date_from']
-                )?->format('Y-m-d');
-                if (Arr::has($this->request, 'evaluation_date_to')) {
-                    $submittedDateTo = Carbon::make(
-                        $this->request['evaluation_date_to']
-                    )
-                        ?->addDay()
-                        ->format('Y-m-d');
-                    return $builder->whereBetween('evaluation_date', [
-                        $submittedDateFrom,
-                        $submittedDateTo
-                    ]);
-                }
+            ->when(
+                Arr::has($this->request, 'evaluation_date_from') &&
+                    $this->checkEvaluationDate([
+                        'evaluation_date_from' =>
+                            $this->request['evaluation_date_from']
+                    ]),
+                function (Builder $builder) {
+                    $submittedDateFrom = Carbon::make(
+                        $this->request['evaluation_date_from']
+                    )?->format('Y-m-d');
+                    if (Arr::has($this->request, 'evaluation_date_to')) {
+                        $submittedDateTo = Carbon::make(
+                            $this->request['evaluation_date_to']
+                        )
+                            ?->addDay()
+                            ->format('Y-m-d');
+                        return $builder->whereBetween('evaluation_date', [
+                            $submittedDateFrom,
+                            $submittedDateTo
+                        ]);
+                    }
 
-                return $builder->where(
-                    'evaluation_date',
-                    '>',
-                    $submittedDateFrom
-                );
-            })
+                    return $builder->where(
+                        'evaluation_date',
+                        '>',
+                        $submittedDateFrom
+                    );
+                }
+            )
             ->when(
                 Arr::has($this->request, 'evaluation_date_to') &&
-                !Arr::has($this->request, 'evaluation_date_from'),
+                    !Arr::has($this->request, 'evaluation_date_from'),
                 fn(Builder $builder) => $builder->where(
                     'evaluation_date',
                     '<',
@@ -366,7 +372,7 @@ class ResultCSVExport implements ShouldQueue
             )
             ->when(
                 Arr::has($this->request, 'search') &&
-                $this->request['search'] !== '',
+                    $this->request['search'] !== '',
                 fn(Builder $builder) => $builder->where(function (
                     Builder $query
                 ) {
@@ -427,7 +433,10 @@ class ResultCSVExport implements ShouldQueue
             )
             ->with([
                 'evaluator',
-                'student_assignment',
+                'student_assignment.enrollment.batch',
+                'student_assignment.enrollment.course',
+                'student_assignment.assignment',
+                'student_assignment.assignment.topic',
                 'student',
                 'resultExerciseScores'
             ])
