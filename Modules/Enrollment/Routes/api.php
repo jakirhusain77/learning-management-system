@@ -37,6 +37,17 @@ Route::middleware(['auth:sanctum', 'json.response'])
             EnrollmentController::class,
             'storePackageEnrollment'
         ])->name('enrollments.package.store');
+
+        Route::post('/enrollments/bootcamp', [
+            EnrollmentController::class,
+            'storeBootcampEnrollment'
+        ])->name('enrollments.bootcamp.store');
+
+        Route::post('/enrollments/bootcamp/additional', [
+            EnrollmentController::class,
+            'storeBootcampAdditionalEnrollment'
+        ])->name('enrollments.bootcamp.additional-course.store');
+
         Route::get('/search/enrollments', [
             EnrollmentController::class,
             'search'

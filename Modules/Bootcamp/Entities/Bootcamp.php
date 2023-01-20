@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\BookMaster\Entities\Book;
 use Modules\Bootcamp\Database\factories\BootcampFactory;
+use Modules\Enrollment\Entities\Enrollment;
 
 class Bootcamp extends Model
 {
@@ -32,5 +33,13 @@ class Bootcamp extends Model
     public function booksMapping(): HasMany
     {
         return $this->hasMany(BootcampBook::class, 'bootcamp_id');
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function enrollments(): HasMany
+    {
+        return $this->hasMany(Enrollment::class, 'bootcamp_id');
     }
 }

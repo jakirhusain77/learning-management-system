@@ -15,6 +15,12 @@ Route::middleware(['auth:sanctum', 'json.response'])
             AssignmentController::class,
             'store'
         ])->name('assignment-library.store');
+
+        Route::post('/assignment-library/status/change', [
+            AssignmentController::class,
+            'changeStatus'
+        ])->name('assignment-library.status.change');
+
         Route::put('/assignment-library/{assignment}', [
             AssignmentController::class,
             'update'

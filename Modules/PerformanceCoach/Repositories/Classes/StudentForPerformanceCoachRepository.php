@@ -316,6 +316,36 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
                         '=',
                         Student::ACTIVE
                     )
+                    ->when(
+                        !is_null(request('search')),
+                        fn(Builder $builder) => $builder->where(function ($query) {
+                            $query
+                                ->whereRelation(
+                                    'student', 
+                                    'id',
+                                    'LIKE', 
+                                    '%' . request('search') . '%'
+                                )
+                                ->orWhereRelation(
+                                    'student',
+                                    'email',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                )
+                                ->orWhereRelation(
+                                    'student',
+                                    'full_name',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                )
+                                ->orWhereRelation(
+                                    'student',
+                                    'phone',
+                                    'LIKE',
+                                    '%' . request('search') . '%'
+                                );
+                        })
+                    )
                     ->count();
     }
 
