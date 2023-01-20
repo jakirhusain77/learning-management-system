@@ -24,7 +24,7 @@ class PersonalInformationRequest extends FormRequest
             ],
             'cv' => [
                 Rule::requiredIf($this->user()->cv_title == null),
-                'mimes:png,jpg,jpeg,pdf,doc,docx',
+                'mimes:pdf,doc,docx',
                 'max:10240'
             ],
             'id_proof' => [
