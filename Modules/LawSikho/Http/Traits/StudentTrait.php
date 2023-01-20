@@ -242,7 +242,7 @@ trait StudentTrait
         if ($check) {
             return [
                 'res' => 'Y',
-                'date' => [
+                'data' => [
                     'p_image' => $check->image ?? null,
                     'id_image' => $check->id_image ?? null,
                     'cv' => $check->cv_title ?? null
