@@ -17,11 +17,7 @@ class PersonalInformationRequest extends FormRequest
             'country' => ['required', 'string'],
             'pincode' => ['required', 'integer'],
             'status' => ['nullable', 'string'],
-            'profileImage' => [
-                Rule::requiredIf($this->user()->image == null),
-                'mimes:png,jpg,jpeg',
-                'max: 10240'
-            ],
+            'profileImage' => ['nullable', 'mimes:png,jpg,jpeg', 'max:10240'],
             'cv' => [
                 Rule::requiredIf($this->user()->cv_title == null),
                 'mimes:pdf,doc,docx',
