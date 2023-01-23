@@ -34,5 +34,9 @@ return [
     'zoom' => [
         'client_key' => env('ZOOM_CLIENT_KEY'),
         'client_secret' => env('ZOOM_CLIENT_SECRET')
+    ],
+
+    'lawsikho' => [
+        'url' => env('MAIN_APP_URL')
     ]
 ];

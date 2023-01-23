@@ -20,7 +20,8 @@ class AuthController extends Controller
         $ivSize = 4,
         $iterations = 1,
         $hashAlgorithm = 'md5'
-    ) {
+    )
+    {
         $targetKeySize = $keySize + $ivSize;
         $derivedBytes = '';
         $numberOfDerivedWords = 0;
@@ -92,6 +93,14 @@ class AuthController extends Controller
         if (!$user || !Hash::check($userPassword, $user->password)) {
             throw ValidationException::withMessages([
                 'email' => ['The provided credentials are incorrect.']
+            ]);
+        }
+
+        // check if user is active or not
+
+        if ($user->status == User::USER_DISABLED) {
+            throw ValidationException::withMessages([
+                'email' => ['Your account is not active.']
             ]);
         }
 

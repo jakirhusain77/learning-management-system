@@ -68,17 +68,15 @@ class ResultResource extends JsonResource
                 $this->submitted_date
             ),
             'evaluator' => $this->getEvaluator($this->evaluator),
-            'defult_evaluator' => app(
-                ResultController::class
-            )->getDefaultEvaluatorDetails(
-                $this->student_assignment->enrollment->course
-                    ->default_evaluator_id
+            'defult_evaluator' => $this->student_assignment?->enrollment?->course?->defaultEvaluator?->only(
+                'id',
+                'first_name',
+                'last_name'
             ),
-            'default_written_evaluator' => app(
-                ResultController::class
-            )->getDefaultEvaluatorDetails(
-                $this->student_assignment->enrollment->course
-                    ->default_written_evaluator_id
+            'default_written_evaluator' => $this->student_assignment?->enrollment?->course?->defaultWritingEvaluator?->only(
+                'id',
+                'first_name',
+                'last_name'
             ),
             'student_assignment' => $this->student_assignment->only(
                 'submission_last_date',
@@ -100,26 +98,31 @@ class ResultResource extends JsonResource
         ];
     }
 
-    private function getEvaluator($evaluator)
+    /**
+     * @param $evaluator
+     * @return array|null
+     */
+    private function getEvaluator($evaluator): ?array
     {
         if (!is_null($evaluator)) {
-            $data = app(ResultController::class)->getEvaluatorPendingDetails(
-                $this->evaluator->id
-            );
-            $pending = $data['pending_assignment'] ?? 0;
-            $backlog = $data['backlog_assignment'] ?? 0;
-            $total_pending = $pending + $backlog; // assignment those are not evaluated for this evaluator
+            // assignment those are not evaluated for this evaluator
             return [
                 'first_name' => $evaluator->first_name,
                 'last_name' => $evaluator->last_name,
-                'pending_count' => $total_pending
+                'pending_count' =>
+                    $evaluator->pending_assignments +
+                    $evaluator->backlog_assignments
             ];
-        } else {
-            return null;
         }
+
+        return null;
     }
 
-    private function get_enrollment_type($enrollment)
+    /**
+     * @param $enrollment
+     * @return string
+     */
+    private function get_enrollment_type($enrollment): string
     {
         if ($enrollment->type == Enrollment::PACKAGE_BATCH_ENROLLMENT) {
             return 'Package With Batch';
@@ -211,8 +214,11 @@ class ResultResource extends JsonResource
         return null;
     }
 
-    private function checkTheStatus(mixed $status, $submitted_date, $evaluation_due_date)
-    {
+    private function checkTheStatus(
+        mixed $status,
+        $submitted_date,
+        $evaluation_due_date
+    ) {
         if (
             ($status === Result::ACTIVE || $status === Result::RESUBMIT) &&
             // now()->gt(Carbon::make($submitted_date)?->addDays(7))

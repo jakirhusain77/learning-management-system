@@ -58,6 +58,7 @@ class EnrollmentsBooksDispatch extends Command
 
         $this->updateTheBookDeliveryLogsWithStandAloneEnrollments();
         $this->updateTheBookDeliveryLogsWithBootcampEnrollments();
+        $this->updateTheBookDeliveryLogsWithBootcampAdditionalEnrollments();
 
         $logs = BookDeliveryLog::query()
             ->where('is_sent', '=', BookDeliveryLog::NOT_SENT)
@@ -148,11 +149,15 @@ class EnrollmentsBooksDispatch extends Command
                     ->whereNull('bootcamp_id')
                     ->whereNull('package_id')
                     ->whereDoesntHave('bookDeliveryLog')
-                    ->orWhereRelation(
+                    ->orWhereHas(
                         'bookDeliveryLog',
-                        'is_sent',
-                        '!=',
-                        BookDeliveryLog::SENT
+                        fn(Builder $builder) => $builder
+                            ->where('is_sent', '!=', BookDeliveryLog::SENT)
+                            ->where(
+                                'is_additional',
+                                '=',
+                                BookDeliveryLog::IS_NOT_ADDITIONAL
+                            )
                     )
             )
             ->with([
@@ -199,6 +204,11 @@ class EnrollmentsBooksDispatch extends Command
                     fn(Builder $builder) => $builder
                         ->where('student_id', '=', $enrollment->student_id)
                         ->where('course_id', '=', $enrollment->course_id)
+                        ->where(
+                            'is_additional',
+                            '=',
+                            BookDeliveryLog::IS_NOT_ADDITIONAL
+                        )
                         ->whereNull('bootcamp_id')
                 )
                 ->with(['book'])
@@ -258,10 +268,8 @@ class EnrollmentsBooksDispatch extends Command
      * @param mixed $sku
      * @return int
      */
-    private function getBookDeliverableStatus(
-        mixed $enrollment,
-        mixed $sku
-    ): int {
+    public function getBookDeliverableStatus(mixed $enrollment, mixed $sku): int
+    {
         $deliverAbleStatus = BookDeliveryLog::NOT_DELIVERABLE;
 
         if (
@@ -328,6 +336,11 @@ class EnrollmentsBooksDispatch extends Command
             $bookDeliveryCountCheck = BookDeliveryLog::query()
                 ->where('student_id', '=', $enrollment->student_id)
                 ->where('bootcamp_id', '=', $enrollment->bootcamp_id)
+                ->where(
+                    'is_additional',
+                    '=',
+                    BookDeliveryLog::IS_NOT_ADDITIONAL
+                )
                 ->whereNull('course_id')
                 ->with(['book'])
                 ->get();
@@ -359,6 +372,53 @@ class EnrollmentsBooksDispatch extends Command
 
                 $this->updateLogs($bookDeliveryCountCheck, $enrollment);
             }
+        }
+    }
+
+    private function updateTheBookDeliveryLogsWithBootcampAdditionalEnrollments(): void
+    {
+        // get the book delivery logs where the is_additional is true
+        $bookDeliveryLogs = BookDeliveryLog::query()
+            ->where(function (Builder $query) {
+                $query
+                    ->where(
+                        'is_additional',
+                        '=',
+                        BookDeliveryLog::IS_ADDITIONAL
+                    )
+                    ->where('is_sent', BookDeliveryLog::NOT_SENT)
+                    ->whereRelation(
+                        'enrollment',
+                        'status',
+                        '=',
+                        Enrollment::ACTIVE
+                    );
+            })
+            ->with(['book', 'enrollment', 'enrollment.student'])
+            ->lazy(300);
+
+        foreach ($bookDeliveryLogs as $log) {
+            $deliverAbleStatus = $this->getBookDeliverableStatus(
+                $log->enrollment,
+                $log?->book?->sku
+            );
+
+            BookDeliveryLog::query()
+                ->where('id', $log->id)
+                ->update([
+                    'student_code' => $log->enrollment->student->reg_code,
+                    'student_name' => $log->enrollment->student->full_name,
+                    'phone_number' => $log->enrollment->student->phone,
+                    'student_email' => $log->enrollment->student->email,
+                    'sku' => $log?->book?->sku,
+                    'book_name' => $log?->book?->name,
+                    'address' => $log->enrollment->student->address,
+                    'city' => $log->enrollment->student->city,
+                    'state' => $log->enrollment->student->state,
+                    'country' => $log->enrollment->student->country,
+                    'pin_code' => $log->enrollment->student->pin_code,
+                    'is_deliverable' => $deliverAbleStatus
+                ]);
         }
     }
 

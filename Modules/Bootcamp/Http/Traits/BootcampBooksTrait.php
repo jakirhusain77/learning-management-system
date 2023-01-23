@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\DB;
 use Modules\Bootcamp\Entities\Bootcamp;
 use Modules\Bootcamp\Entities\BootcampBook;
 use Modules\Bootcamp\Http\Resources\SearchBootcampResource;
+use Modules\Enrollment\Entities\Enrollment;
 
 trait BootcampBooksTrait
 {
@@ -142,6 +143,56 @@ trait BootcampBooksTrait
                             'LIKE',
                             '%' . request('search') . '%'
                         );
+                })
+            );
+        return SearchBootcampResource::collection(
+            $query
+                ->offset($offset)
+                ->limit($limit)
+                ->get()
+        )->additional([
+            'meta' => ['total' => $query->toBase()->getCountForPagination()]
+        ]);
+    }
+
+    /**
+     * @return AnonymousResourceCollection
+     */
+    public function student_specific_bootcamps(Request $request): AnonymousResourceCollection
+    {
+        $request->validate([
+            'student_id' => ['required']
+        ],
+        [
+            'student_id.required' => 'Student ID is Required'
+        ]);
+
+        $offset = request('offset') ?? 0;
+        $limit = request('limit') ?? 10;
+
+        $query = Bootcamp::query()
+            ->select(['id', 'name'])
+            ->whereHas('enrollments')
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->when(
+                !is_null(request('student_id')),
+                fn(Builder $builder) => $builder->where(function ($query){
+                    $query->whereRelation(
+                        'enrollments',
+                        'student_id',
+                        request('student_id')
+                    );
                 })
             );
         return SearchBootcampResource::collection(

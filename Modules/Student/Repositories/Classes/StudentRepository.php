@@ -71,13 +71,12 @@ class StudentRepository extends BaseRepository implements
                 )
             )
             ->when(
-                !is_null(request('package_id')),
+                !is_null(request('package_id')) &&
+                    $this->checkPackageIds(request('package_id')),
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function ($query) {
-                        $query->whereHas('package', function ($query) {
-                            $query->whereIn('id', request('package_id'));
-                        });
+                        $query->whereIn('package_id', request('package_id'));
                     }
                 )
             )
@@ -573,7 +572,30 @@ class StudentRepository extends BaseRepository implements
             ['course_id' => $data],
             [
                 'course_id' => ['array'],
-                'course_id.*' => ['required_with:ids', 'exists:courses,id']
+                'course_id.*' => [
+                    'required_with:course_id',
+                    'exists:courses,id'
+                ]
+            ]
+        )->validate();
+
+        return true;
+    }
+
+    /**
+     * @param $data
+     * @return bool
+     */
+    private function checkPackageIds($data): bool
+    {
+        $validated = Validator::make(
+            ['package_id' => $data],
+            [
+                'package_id' => ['array'],
+                'package_id.*' => [
+                    'required_with:package_id',
+                    'exists:packages,id'
+                ]
             ]
         )->validate();
 
