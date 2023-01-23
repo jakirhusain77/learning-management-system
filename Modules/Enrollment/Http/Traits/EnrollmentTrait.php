@@ -969,6 +969,18 @@ trait EnrollmentTrait
                     );
                 }
 
+                // CHECK IF THIS BOOTCAMP IS ALREADY ASSOCIATED WITH THIS STUDENT
+                $enrollment = Enrollment::where('student_id', $student->id)->where('bootcamp_id', $request->bootcamp_id)->first();
+                if($enrollment){
+                    return $this->apiResponse(
+                        [],
+                        $bootcamp->name .
+                            ' bootcamp already associated with this student',
+                        'error',
+                        422
+                    );
+                }
+
                 $this->createEnrollmentsForBootcamp(
                     $courses,
                     $request,
