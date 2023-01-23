@@ -24,6 +24,7 @@ use Modules\Bootcamp\Entities\Bootcamp;
 use Modules\Course\Entities\Course;
 use Modules\CourseCategoryCriteria\Entities\CourseCategoryCriteria;
 use Modules\CourseCriteria\Entities\CourseCriteria;
+use Modules\Enrollment\Emails\BootcampEnrollmentCreated;
 use Modules\Enrollment\Emails\EnrollmentCreated;
 use Modules\Enrollment\Emails\PackageEnrollmentCreated;
 use Modules\Enrollment\Entities\Enrollment;
@@ -974,6 +975,11 @@ trait EnrollmentTrait
                     $student
                 );
 
+                // sending the mail
+                Mail::to($student->email)->queue(
+                    new BootcampEnrollmentCreated($bootcamp->name, $student)
+                );
+
                 // creating written course enrollments
                 $this->createEnrollmentsForBootcamp(
                     $writtenCourses,
@@ -1043,6 +1049,11 @@ trait EnrollmentTrait
                     $courses,
                     $request,
                     $student
+                );
+
+                // sending the mail
+                Mail::to($student->email)->queue(
+                    new BootcampEnrollmentCreated($bootcamp->name, $student)
                 );
 
                 // creating written course enrollments
@@ -1722,10 +1733,6 @@ trait EnrollmentTrait
                     $student
                 );
 
-                // sending the mail
-                Mail::to($student->email)->queue(
-                    new EnrollmentCreated($courseEnrollment)
-                );
                 return $courseEnrollment;
             });
         }
