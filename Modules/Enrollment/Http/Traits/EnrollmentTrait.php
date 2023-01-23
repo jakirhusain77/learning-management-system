@@ -948,7 +948,7 @@ trait EnrollmentTrait
             if (
                 $bootcampCourses->status() === 200 &&
                 $bootcampCourses->json()['status'] === 200 &&
-                !is_null($bootcampCourses->json()['data']['course'])
+                count($bootcampCourses->json()['data']['course']) > 0
             ) {
                 $courses = $bootcampCourses->json()['data']['course'];
 
@@ -1001,7 +1001,7 @@ trait EnrollmentTrait
         if (
             $bootcampCourses->status() === 200 &&
             $bootcampCourses->json()['status'] === 200 &&
-            !is_null($bootcampCourses->json()['data']['course'])
+            count($bootcampCourses->json()['data']['course']) > 0
         ) {
             $student = $this->studentRepository->create([
                 'full_name' => $request['student_name'],
