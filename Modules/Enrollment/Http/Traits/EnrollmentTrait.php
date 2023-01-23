@@ -996,31 +996,32 @@ trait EnrollmentTrait
             );
         }
 
-        $student = $this->studentRepository->create([
-            'full_name' => $request['student_name'],
-            'reg_code' => ' ',
-            'email' => $request['student_email'],
-            'phone' => $request['student_phone'],
-            'password' => $this->studentController->generatePassword([
+        
+
+        if (
+            $bootcampCourses->status() === 200 &&
+            $bootcampCourses->json()['status'] === 200 &&
+            !is_null($bootcampCourses->json()['data']['course'])
+        ) {
+            $student = $this->studentRepository->create([
                 'full_name' => $request['student_name'],
-                'email' => $request['student_email']
-            ]),
-            'status' => Student::ACTIVE,
-            'created_by' => $request['created_by']
-        ]);
-
-        $student->update([
-            'reg_code' => $this->studentController->generateRegistrationCode(
-                $student->id
-            )
-        ]);
-
-        if ($student) {
-            if (
-                $bootcampCourses->status() === 200 &&
-                $bootcampCourses->json()['status'] === 200 &&
-                !is_null($bootcampCourses->json()['data']['course'])
-            ) {
+                'reg_code' => ' ',
+                'email' => $request['student_email'],
+                'phone' => $request['student_phone'],
+                'password' => $this->studentController->generatePassword([
+                    'full_name' => $request['student_name'],
+                    'email' => $request['student_email']
+                ]),
+                'status' => Student::ACTIVE,
+                'created_by' => $request['created_by']
+            ]);
+    
+            $student->update([
+                'reg_code' => $this->studentController->generateRegistrationCode(
+                    $student->id
+                )
+            ]);
+            if($student){
                 $courses = $bootcampCourses->json()['data']['course'];
 
                 $writtenCourses = $bootcampCourses->json()['data'][
@@ -1056,7 +1057,15 @@ trait EnrollmentTrait
                     'Enrollments created successfully',
                     statusCode: 201
                 );
+            } else{
+                return $this->apiResponse(
+                    [],
+                    'Bootcamp not created',
+                    'error',
+                    422
+                );
             }
+        } else{
             return $this->apiResponse(
                 [],
                 $bootcamp->name .
