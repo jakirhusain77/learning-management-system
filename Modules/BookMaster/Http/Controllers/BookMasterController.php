@@ -108,7 +108,7 @@ class BookMasterController extends Controller
         );
 
         // DELETE & RE ENTER THE COURSE FOR BOOK MASTER
-        $delete = $this->deleteBookCourseMappingData($book->id);
+        $this->deleteBookCourseMappingData($book->id);
 
         for ($i = 0; $i < count($request['course_id']); $i++) {
             $book_course_mapping = $this->create_book_course_mapping(
