@@ -141,7 +141,13 @@ class EnrollmentsBooksDispatch extends Command
     private function updateTheBookDeliveryLogsWithStandAloneEnrollments(): void
     {
         $enrollments = Enrollment::query()
-            ->select(['id', 'student_id', 'course_id', 'batch_id'])
+            ->select([
+                'id',
+                'student_id',
+                'course_id',
+                'batch_id',
+                'created_at'
+            ])
             ->where(
                 fn(Builder $builder) => $builder
                     ->where('created_at', '>', Carbon::make('2022-11-22'))
@@ -296,7 +302,8 @@ class EnrollmentsBooksDispatch extends Command
             !empty($enrollment->student->city) &&
             !empty($enrollment->student->pin_code) &&
             !empty($enrollment->student->state) &&
-            !is_null($sku)
+            !is_null($sku) &&
+            today()->lt(Carbon::make($enrollment->created_at)?->addDays(31))
         ) {
             $deliverAbleStatus = BookDeliveryLog::DELIVERABLE;
         }
@@ -306,7 +313,13 @@ class EnrollmentsBooksDispatch extends Command
     private function updateTheBookDeliveryLogsWithBootcampEnrollments(): void
     {
         $enrollments = Enrollment::query()
-            ->select(['id', 'student_id', 'bootcamp_id', 'bootcamp_name'])
+            ->select([
+                'id',
+                'student_id',
+                'bootcamp_id',
+                'bootcamp_name',
+                'created_at'
+            ])
             ->where(
                 fn(Builder $builder) => $builder
                     ->where('created_at', '>', Carbon::make('2022-04-16'))
