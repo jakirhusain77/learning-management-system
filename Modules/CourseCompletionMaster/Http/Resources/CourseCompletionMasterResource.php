@@ -136,17 +136,9 @@ class CourseCompletionMasterResource extends JsonResource
             if(isset($writing_pass_criteria)){
                 $writtenOutOf = $this->writtenOutOf($writing_pass_criteria) ?? 0;
                 $writtenDoneByStudent = $this->totalWittenExercisesCompleted($writing_course_enrollment->student_id, $writing_course_enrollment->id,$writing_course_enrollment->bootcamp_id);
-                $writtenPassingPercent = $writing_course_enrollment->written_passing_percent ?? 0;
-                $writtenePassingCriteria = $this->writtenPassPercent($writing_pass_criteria) ?? 0;
-                $totalGotPercent = $this->totalGotPercent(
-                    $this->subjective_passing_percent,
-                    $writing_course_enrollment->written_passing_percent
-                );
             } else{
                 $writtenOutOf = 0;
                 $writtenDoneByStudent = 0;
-                $writtenPassingPercent = null;
-                $writtenePassingCriteria = null;
             }
         }
         if($writtenOutOf <= 0){
