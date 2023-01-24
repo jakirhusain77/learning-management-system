@@ -56,13 +56,18 @@ class SyncClassParticipants implements ShouldQueue
                 );
             }
 
-            foreach ($zoomMeetingParticipants['participants'] as $participant) {
-                $this->updateClassParticipantsWithZoomData(
-                    $meetingId,
-                    $classParticipants,
-                    $participant,
-                    $this->classOccurrenceDate
-                );
+            if (!empty($zoomMeetingParticipants['participants'])) {
+                foreach (
+                    $zoomMeetingParticipants['participants']
+                    as $participant
+                ) {
+                    $this->updateClassParticipantsWithZoomData(
+                        $meetingId,
+                        $classParticipants,
+                        $participant,
+                        $this->classOccurrenceDate
+                    );
+                }
             }
         } else {
             $meetingId = $this->classOccurrenceDate->uuid;
@@ -75,10 +80,10 @@ class SyncClassParticipants implements ShouldQueue
 
             $zoomMeetingParticipants = collect($participantsRequest->json());
 
-            $classParticipants = $this->classOccurrenceDate
-                ->classes()
-                ->classParticipants()
-                ->where('classDate', $this->classOccurrenceDate->class_start);
+            $classParticipants = $this->classOccurrenceDate->classes->classParticipants->where(
+                'classDate',
+                $this->classOccurrenceDate->class_start
+            );
 
             // Zoom only returns 300 max participants, so we need to iterate over all records
             if (!empty($zoomMeetingParticipants['next_page_token'])) {
