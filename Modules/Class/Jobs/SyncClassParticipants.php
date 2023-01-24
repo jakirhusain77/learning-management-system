@@ -94,13 +94,18 @@ class SyncClassParticipants implements ShouldQueue
                 );
             }
 
-            foreach ($zoomMeetingParticipants['participants'] as $participant) {
-                $this->updateClassParticipantsWithZoomData(
-                    $meetingId,
-                    $classParticipants,
-                    $participant,
-                    $this->classOccurrenceDate
-                );
+            if (isset($zoomMeetingParticipants['participants'])) {
+                foreach (
+                    $zoomMeetingParticipants['participants']
+                    as $participant
+                ) {
+                    $this->updateClassParticipantsWithZoomData(
+                        $meetingId,
+                        $classParticipants,
+                        $participant,
+                        $this->classOccurrenceDate
+                    );
+                }
             }
         }
 
