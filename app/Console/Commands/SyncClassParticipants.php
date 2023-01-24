@@ -46,11 +46,12 @@ class SyncClassParticipants extends Command
     {
         $classes = ClassOccurranceDate::query()
             ->where('zoom_sync', ClassOccurranceDate::PENDING)
-            ->whereDate('class_start', '<=', today());
+            ->whereDate('class_start', '<=', today())
+            ->get();
 
         foreach ($classes as $class) {
-            $class->classOccurrenceDate->zoom_sync = ClassOccurranceDate::RUNNING;
-            $class->classOccurrenceDate->save();
+            $class->zoom_sync = ClassOccurranceDate::RUNNING;
+            $class->save();
 
             \Modules\Class\Jobs\SyncClassParticipants::dispatchSync($class);
         }
