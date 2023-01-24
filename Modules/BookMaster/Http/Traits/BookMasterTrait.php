@@ -20,7 +20,7 @@ trait BookMasterTrait
         return $this->bookMasterRepo->create([
             'name' => $request['name'],
             'sku' => $request['sku'],
-            'is_send_able' => $request['is_send_able'] ?? 1
+            'is_send_able' => $request['is_send_able']
         ]);
     }
 
