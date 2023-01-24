@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Modules\BookDeliveryLog\Entities\BookDeliveryLog;
+use Modules\BookMaster\Entities\Book;
 use Modules\Enrollment\Emails\EnrollmentNationalBooksDispatchAtNightEmail;
 use Modules\Enrollment\Entities\Enrollment;
 
@@ -195,6 +196,20 @@ class EnrollmentsBooksDispatch extends Command
                     $query->select(['id', 'batch_date']);
                 }
             ])
+            ->whereHas(
+                'course',
+                fn(Builder $builder) => $builder->whereHas(
+                    'courseBooksMapping',
+                    fn(Builder $builder) => $builder->whereHas(
+                        'book',
+                        fn(Builder $builder) => $builder->where(
+                            'is_send_able',
+                            '=',
+                            Book::SEND_ABLE
+                        )
+                    )
+                )
+            )
             ->groupBy(['student_id', 'course_id'])
             ->lazy(200);
 

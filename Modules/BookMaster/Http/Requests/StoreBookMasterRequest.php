@@ -4,6 +4,7 @@ namespace Modules\BookMaster\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
+use Modules\BookMaster\Entities\Book;
 
 class StoreBookMasterRequest extends FormRequest
 {
@@ -12,10 +13,10 @@ class StoreBookMasterRequest extends FormRequest
         return [
             'name' => ['required', 'string', 'max:255'],
             'sku' => ['required', 'string', 'max:255', 'unique:books,sku'],
-            // 'is_send_able' => [
-            //     'required',
-            //     Rule::in([Book::SEND_ABLE, Book::NOT_SEND_ABLE])
-            // ],
+            'is_send_able' => [
+                'required',
+                Rule::in([Book::SEND_ABLE, Book::NOT_SEND_ABLE])
+            ],
             'course_id' => 'required|array',
             'course_id.*.key' => [
                 Rule::requiredIf($this->has('course_id')),
