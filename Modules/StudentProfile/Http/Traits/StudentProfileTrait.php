@@ -349,7 +349,7 @@ trait StudentProfileTrait
 
     /**
      * @param PersonalInformationRequest $request
-     * @return JsonResponse
+     * @return mixed
      */
     public function savePersonalInformation(
         PersonalInformationRequest $request
