@@ -46,7 +46,7 @@ class SyncClassParticipants extends Command
     {
         $classes = ClassOccurranceDate::query()
             ->where('zoom_sync', ClassOccurranceDate::PENDING)
-            ->whereDate('class_start', '<=', today())
+            ->whereDate('class_start', '<', today())
             ->get();
 
         foreach ($classes as $class) {
