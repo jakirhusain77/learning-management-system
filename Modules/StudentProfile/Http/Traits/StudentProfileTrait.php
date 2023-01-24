@@ -4,12 +4,14 @@ namespace Modules\StudentProfile\Http\Traits;
 
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Modules\Country\Entities\Country;
 use Modules\Enrollment\Entities\EnrollmentQuestion;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
 use Modules\State\Entities\State;
 use Modules\Student\Entities\Student;
+use Modules\StudentProfile\Emails\AddressUpdated;
 use Modules\StudentProfile\Entities\KnowAboutLawsikhoQuestion;
 use Modules\StudentProfile\Entities\KnowAboutLawsikhoStudentAnswer;
 use Modules\StudentProfile\Http\Requests\AddressRequest;
@@ -347,11 +349,11 @@ trait StudentProfileTrait
 
     /**
      * @param PersonalInformationRequest $request
-     * @return JsonResponse
+     * @return mixed
      */
     public function savePersonalInformation(
         PersonalInformationRequest $request
-    ): JsonResponse {
+    ): mixed {
         $student = auth('student')->user();
         if (!$student) {
             return response()->json([
@@ -429,6 +431,9 @@ trait StudentProfileTrait
             ->event('Student profile updated')
             ->log('Student information edited by student himself.');
 
+        // SEND MAIL IF ADDRESS CHANGED TO SPECIFIC USERS
+        $this->checkIfAddressChangedMail($student, $request);
+
         $student->update([
             'full_name' => $request->name,
             'phone' => $request->phone,
@@ -442,6 +447,62 @@ trait StudentProfileTrait
             'message' => 'Profile updated successful',
             'status' => 'success'
         ]);
+    }
+
+    private function checkIFAddressChangedMail($student, $request){
+        $changedArray = [];
+        if($student->address != $request->address){
+            array_push($changedArray, [
+                'address' => [
+                    'old_address' => $student->address,
+                    'new_address' => $request->address
+                ]
+            ]);
+        }
+        if($request->has('state')){
+            if($student->state != $request->state){
+                array_push($changedArray, [
+                    'state' => [
+                        'old_state' => $student->state,
+                        'new_state' => $request->state
+                    ]
+                ]);
+            }
+        }
+        if($student->pin_code != $request->pincode){
+            array_push($changedArray, [
+                'pin_code' => [
+                    'old_pin_code' => $student->pin_code,
+                    'new_pin_code' => $request->pincode
+                ]
+            ]);
+        }
+        if($student->city != $request->city){
+            array_push($changedArray, [
+                'city' => [
+                    'old_city' => $student->city,
+                    'new_city' => $request->city
+                ]
+            ]);
+        }
+        if($student->country != $request->country){
+            array_push($changedArray, [
+                'country' => [
+                    'old_country' => $student->country,
+                    'new_country' => $request->country
+                ]
+            ]);
+        }
+        if(count($changedArray)>0){
+            Mail::to([
+                'dipanjan@lawsikho.in',
+                'sudeep@ipleaders.in',
+                'bipul@lawsikho.in',
+            ])->send(
+                new AddressUpdated($changedArray, $student)
+            );
+        }
+        return 0;
     }
 
     public function getUserForEnrollApi()

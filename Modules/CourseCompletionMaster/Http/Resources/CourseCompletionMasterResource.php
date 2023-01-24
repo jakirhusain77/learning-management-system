@@ -47,6 +47,13 @@ class CourseCompletionMasterResource extends JsonResource
             ),
             'course' => $this->course->only(['id', 'course_name']),
             'batch' => $this->batch?->only(['id', 'batch_date']),
+            'submission_subjective_exercise' => $this->get_submission_subjective_exercise(app(CourseCompletionMasterController::class)->getSubjectiDoneByStudent($this->student->id, $this->id), $this->subjectiveOutOf($this->passing_criteria)),
+            'submission_written_exercies'   => $this->get_submission_written_exercise(
+                $this->id,
+                $this->student_id,
+                $this->totalWittenExercisesCompleted($this->student_id, $this->id,$this->bootcamp_id),
+                $this->writtenOutOf($this->passing_criteria) ?? 0,
+            ),
             'project_id' => app(
                 ProjectRepository::class
             )->projectWithSpecificCourseAndBatch(
@@ -100,6 +107,61 @@ class CourseCompletionMasterResource extends JsonResource
             )
             
         ];
+    }
+
+    private function get_submission_written_exercise($enrollment_id, $student_id, $writtenDoneByStudent,$writtenOutOf){
+        // CHECK IF BOOTCAMP ENROLLMENT
+        $bootcamp_enrollment = Enrollment::where('id', $enrollment_id)->first();
+        $writing_course_enrollment = null;
+        if($bootcamp_enrollment->bootcamp_id != null){
+            $bootcamp_id = $bootcamp_enrollment->bootcamp_id;
+            $writing_course_enrollment = Enrollment::query()
+                                        ->when(
+                                            $bootcamp_id,
+                                            fn(Builder $builder) => $builder->whereRelation(
+                                                'course',
+                                                fn(Builder $builder) => $builder->whereRelation(
+                                                    'category',
+                                                    'course_category_id',
+                                                    8
+                                                )
+                                            )
+                                        )
+                                        ->where('student_id', $student_id)
+                                        ->where('bootcamp_id', $bootcamp_id)
+                                        ->first();
+        }
+        if($writing_course_enrollment){
+            $writing_pass_criteria = $writing_course_enrollment->passing_criteria;
+            if(isset($writing_pass_criteria)){
+                $writtenOutOf = $this->writtenOutOf($writing_pass_criteria) ?? 0;
+                $writtenDoneByStudent = $this->totalWittenExercisesCompleted($writing_course_enrollment->student_id, $writing_course_enrollment->id,$writing_course_enrollment->bootcamp_id);
+                $writtenPassingPercent = $writing_course_enrollment->written_passing_percent ?? 0;
+                $writtenePassingCriteria = $this->writtenPassPercent($writing_pass_criteria) ?? 0;
+                $totalGotPercent = $this->totalGotPercent(
+                    $this->subjective_passing_percent,
+                    $writing_course_enrollment->written_passing_percent
+                );
+            } else{
+                $writtenOutOf = 0;
+                $writtenDoneByStudent = 0;
+                $writtenPassingPercent = null;
+                $writtenePassingCriteria = null;
+            }
+        }
+        if($writtenOutOf <= 0){
+            return '0/0(0.00%)';
+        }
+        $percentage = round(($writtenDoneByStudent/$writtenOutOf)*100, 2);
+        return $writtenDoneByStudent . '/' . $writtenOutOf . '(' . $percentage . '%)';
+    }
+
+    private function get_submission_subjective_exercise($subjective_done, $subjective_out_of){
+        if($subjective_out_of <= 0){
+            return '0/0(0.00%)';
+        }
+        $percentage = round(($subjective_done/$subjective_out_of)*100, 2);
+        return $subjective_done . '/' . $subjective_out_of . '(' . $percentage . '%)';
     }
 
     private function getCompleted($completed, $mcq_completed, $passing_criteria){
