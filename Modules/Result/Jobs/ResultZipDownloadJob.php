@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use League\Flysystem\FileNotFoundException;
 use Modules\Result\Emails\ResultZipDownload;
 use Modules\Result\Notifications\ResultZipCompleted;
 use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
@@ -26,10 +27,9 @@ class ResultZipDownloadJob implements ShouldQueue
     private User $user;
 
     public function __construct(
-        User                      $user,
+        User $user,
         ResultRepositoryInterface $resultRepo
-    )
-    {
+    ) {
         $this->resultRepo = $resultRepo;
         $this->user = $user;
     }
@@ -38,8 +38,10 @@ class ResultZipDownloadJob implements ShouldQueue
      * Execute the job.
      *
      * @return void
+     * @throws FileNotFoundException
+     * @throws \Illuminate\Contracts\Filesystem\FileNotFoundException
      */
-    public function handle()
+    public function handle(): void
     {
         $results = $this->resultRepo->resultsForZipDownload();
 
@@ -48,23 +50,48 @@ class ResultZipDownloadJob implements ShouldQueue
             File::makeDirectory(storage_path() . '/tmp', force: true);
         }
         $zip = new ZipArchive();
-        $zip->open(storage_path("tmp/" . $fileName), ZipArchive::CREATE);
+        $zip->open(storage_path('tmp/' . $fileName), ZipArchive::CREATE);
 
         foreach ($results as $item) {
+            $path = Str::after(
+                $item->submitted_file,
+                'https://' .
+                    env('AWS_BUCKET') .
+                    '.s3.' .
+                    env('AWS_DEFAULT_REGION') .
+                    '.amazonaws.com/'
+            );
 
-            $download_file = Http::get($item->submitted_file)->body();
+            try {
+                $fileMetaData = Storage::disk('s3')->getMetadata($path);
+            } catch (FileNotFoundException $e) {
+                continue;
+            }
+
+            try {
+                $download_file = Storage::disk('s3')->get($path);
+            } catch (\Illuminate\Contracts\Filesystem\FileNotFoundException $e) {
+                continue;
+            }
+
             $zip->addFromString(
                 $item->student->full_name .
-                '/' .
-                $item->student_assignment->id .
-                '/' .
-                Str::afterLast($item->submitted_file, '/'),
+                    '/' .
+                    $item->assignment_id .
+                    '/' .
+                    $item->student->full_name .
+                    '_' .
+                    $item->assignment_id .
+                    '_' .
+                    $fileMetaData['filename'] .
+                    '.' .
+                    $fileMetaData['extension'],
                 $download_file
             );
         }
         $zip->close();
 
-        $path = storage_path("tmp/" . $fileName);
+        $path = storage_path('tmp/' . $fileName);
         Storage::disk('s3')->put($fileName, file_get_contents($path));
         sleep(1);
         $s3Url = Storage::disk('s3')->temporaryUrl(
