@@ -6,7 +6,10 @@ use DB;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
+use League\Flysystem\FileNotFoundException;
 use Modules\Assignment\Entities\Assignment;
 use Modules\CourseCompletionMaster\Http\Controllers\CourseCompletionMasterController;
 use Modules\Result\Emails\ResultSendMail;
@@ -17,6 +20,7 @@ use Modules\Result\Jobs\ResultCSVExport;
 use Modules\Result\Jobs\ResultZipDownloadJob;
 use Modules\Result\Notifications\ResultEvaluated;
 use Modules\StudentAssignment\Entities\StudentAssignment;
+use Response;
 
 trait ResultTrait
 {
@@ -69,6 +73,52 @@ trait ResultTrait
             'default_medium'
         );
         return apiResponse('', 'Result Csv file exporting started', 'success');
+    }
+
+    /**
+     * @param Result $result
+     * @return JsonResponse|\Illuminate\Http\Response
+     * @throws \Illuminate\Contracts\Filesystem\FileNotFoundException
+     */
+    public function downloadFile(
+        Result $result
+    ): \Illuminate\Http\Response|JsonResponse {
+        $path = Str::after(
+            $result->submitted_file,
+            'https://' .
+                env('AWS_BUCKET') .
+                '.s3.' .
+                env('AWS_DEFAULT_REGION') .
+                '.amazonaws.com/'
+        );
+
+        try {
+            $fileMetaData = Storage::disk('s3')->getMetadata($path);
+        } catch (FileNotFoundException $e) {
+            return response()->json(
+                [
+                    'message' => 'File not found.'
+                ],
+                404
+            );
+        }
+
+        $headers = [
+            'Content-Type' => $fileMetaData['mimetype'],
+
+            'Content-Disposition' =>
+                'attachment; filename="' .
+                $result->student->full_name .
+                '_' .
+                $result->assignment_id .
+                '_' .
+                $fileMetaData['filename'] .
+                '.' .
+                $fileMetaData['extension'] .
+                '"'
+        ];
+
+        return Response::make(Storage::disk('s3')->get($path), 200, $headers);
     }
 
     /**
