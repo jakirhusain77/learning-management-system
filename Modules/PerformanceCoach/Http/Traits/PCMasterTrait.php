@@ -7,11 +7,13 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\PerformanceCoach\Emails\PCAllocationMail;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallOutcome;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
+use Modules\PerformanceCoach\Entities\PerformanceCoachCategory;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\PerformanceCoach\Http\Jobs\PerformanceCoachCsvExportJob;
 use Modules\PerformanceCoach\Http\Requests\PCAllocationRequest;
@@ -730,35 +732,60 @@ trait PCMasterTrait
         ];
     }
 
-    public function update_call(
-        $performance_coach_call_schedule,
-        Request $request
-    ) {
+    /**
+     * @param $callId
+     * @param Request $request
+     * @return JsonResponse
+     * @throws \Throwable
+     */
+    public function update_call($callId, Request $request): JsonResponse
+    {
         $request->validate([
             'callInitAt' => 'required',
             'duration' => 'required',
+            'callCategory' => ['required', 'string'],
             'outcome' => 'required'
         ]);
-        $pccs = PerformanceCoachCallSchedule::where(
-            'id',
-            $performance_coach_call_schedule
-        )->update([
-            'call_initiated_on' => $request->input('callInitAt'),
-            'call_duration' => $request->input('duration'),
-            'status' => 1
-        ]);
 
-        $pcco = new PerformanceCoachCallOutcome();
-        $pcco->pc_call_schedule_id = $performance_coach_call_schedule;
-        $pcco->outcome = $request->input('outcome');
-        $pcco->save();
+        $category = PerformanceCoachCategory::query()
+            ->where('name', $request->input('callCategory'))
+            ->first();
 
-        if ($pcco) {
-            return [
-                'status' => 'success',
-                'message' => 'Call Update Successful'
-            ];
+        // if the category is not found, return error
+        if (!$category) {
+            return apiResponse('error', 'Call Category Not Found', 404);
         }
+
+        $call = PerformanceCoachCallSchedule::query()
+            ->where('id', $callId)
+            ->with(['callOutcome'])
+            ->first();
+
+        // check if the call outcome is not created
+        if ($call?->callOutcome) {
+            return apiResponse([], 'Call outcome already added.', 'error', 403);
+        }
+
+        DB::transaction(static function () use ($request, $call, $category) {
+            $call?->update([
+                'call_initiated_on' => $request->input('callInitAt'),
+                'category_id' => $category->id,
+                'call_duration' => $request->input('duration'),
+                'status' => 1
+            ]);
+
+            $outcome = PerformanceCoachCallOutcome::query()->create([
+                'pc_call_schedule_id' => $call->id,
+                'outcome' => $request->input('outcome')
+            ]);
+        });
+
+        return apiResponse(
+            'success',
+            'Call Updated Successfully',
+            'success',
+            201
+        );
     }
 
     /**
