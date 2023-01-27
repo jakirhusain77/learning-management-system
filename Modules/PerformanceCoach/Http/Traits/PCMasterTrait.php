@@ -147,7 +147,7 @@ trait PCMasterTrait
             //     // }
             // }
             // if(count($studentId) > 1) {
-                return PCAllocationJob::dispatchSync($pcId, $studentId, auth()->user());
+            PCAllocationJob::dispatch($pcId, $studentId, auth()->user());
             // }
             // PC MAIL
             $user = User::find($pcId);
@@ -158,7 +158,7 @@ trait PCMasterTrait
             );
             return [
                 'status' => 'success',
-                'message' => 'PC Allocation successful'
+                'message' => 'PC Allocation successful, Please Check Notification For Status'
             ];
         }
     }

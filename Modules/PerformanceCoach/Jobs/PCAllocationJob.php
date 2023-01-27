@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Redis;
 use Log;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\Enrollment\Notifications\EnrollmentCsvCompletedNotification;
 use Modules\Notification\Entities\BatchNotification;
 use Modules\Notification\Entities\ChannelNotification;
 use Modules\Notification\Entities\CourseNotification;
@@ -25,6 +26,7 @@ use Modules\Notification\Entities\NotificationUser;
 use Modules\Notification\Entities\PackageNotification;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
+use Modules\PerformanceCoach\Http\Notifications\PerformanceCoachAllocation;
 use Modules\Student\Entities\Student;
 
 class PCAllocationJob implements ShouldQueue
@@ -57,6 +59,7 @@ class PCAllocationJob implements ShouldQueue
 
         if ($studentId) {
             foreach ($studentId as $key => $val) {
+                $student = Student::where('id', $val)->first();
 
                 // CHECK IF THE STUDENT HAS ENROLLMENT
                 $enrollmentAssociatedWithStudent = Enrollment::where('student_id', $val)->first();
@@ -64,7 +67,9 @@ class PCAllocationJob implements ShouldQueue
                     // CHECK IF SAME STUDENT ALLOCATE WITH SAME PC & STATUS IS ACTIVE
                     $pc_students = PerformanceCoachStudents::where('student_id', $val)->where('performance_coach_id', $pcId)->where('status', PerformanceCoachStudents::ACTIVE)->first();
                     if($pc_students){
-                        return 'jhamela enrollments';
+                        $this->user->notifyNow(
+                            new PerformanceCoachAllocation($student->full_name . " already associated with this pc", $this->user)
+                        );
                     } else{
                         // CHECK IF SAME STUDENT ALREADY ALLOCATED & STATUS IS ACTIVE
                         $pc_students = PerformanceCoachStudents::where('student_id', $val)->where('status', PerformanceCoachStudents::ACTIVE)->first();
@@ -90,11 +95,10 @@ class PCAllocationJob implements ShouldQueue
                                     'performance_coach_id' => $pcId
                                 ]);
                             } else{
-                                return 'jhamela';
+                                $this->user->notifyNow(
+                                    new PerformanceCoachAllocation($student->full_name . " already associated with 12 calls", $this->user)
+                                );
                             }
-                            
-
-                            
                         } else{
                             // $update = PerformanceCoachStudents::where('performance_coach_id', $pc_students->performance_coach_id)->where('student_id', $val)->update([
                             //     'status' => PerformanceCoachStudents::DEACTIVE
@@ -121,11 +125,18 @@ class PCAllocationJob implements ShouldQueue
                             $editIs = PerformanceCoachStudents::where('student_id', $val)->where('status', PerformanceCoachStudents::PENDING)->update([
                                 'status' => PerformanceCoachStudents::ACTIVE
                             ]);
+
+                            $this->user->notifyNow(
+                                new PerformanceCoachAllocation($student->full_name . " associated with new pc", $this->user)
+                            );
+                            
                         }
 
                     }
                 } else{
-                    
+                    $this->user->notifyNow(
+                        new PerformanceCoachAllocation($student->full_name . " doesn't have any enrollment", $this->user)
+                    );
                 }
 
                 
