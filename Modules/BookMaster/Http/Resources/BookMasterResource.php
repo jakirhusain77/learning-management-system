@@ -30,7 +30,7 @@ class BookMasterResource extends JsonResource
                     'id',
                     'name',
                     'sku',
-                    'is_sent'
+                    'is_send_able'
                 ])
             ),
             'book_courses' => $this->getBookCourse($this->course_book),
