@@ -193,31 +193,34 @@ class ResultRepository extends BaseRepository implements
                     Carbon::make(request('submitted_date_to'))?->format('Y-m-d')
                 )
             )
-            ->when(!is_null(request('evaluation_date_from')) &&
-            $this->checkEvaluationDate([
-                'evaluation_date_from' => request('evaluation_date_from')
-            ]), function (
-                Builder $builder
-            ) {
-                $EvaluationDateFrom = Carbon::make(
-                    request('evaluation_date_from')
-                )?->format('Y-m-d');
-                if (!is_null(request('evaluation_date_to'))) {
-                    $evaluationDateTo = Carbon::make(
-                        request('evaluation_date_to')
+            ->when(
+                !is_null(request('evaluation_date_from')) &&
+                    $this->checkEvaluationDate([
+                        'evaluation_date_from' => request(
+                            'evaluation_date_from'
+                        )
+                    ]),
+                function (Builder $builder) {
+                    $EvaluationDateFrom = Carbon::make(
+                        request('evaluation_date_from')
                     )?->format('Y-m-d');
-                    return $builder->whereBetween('evaluation_date', [
-                        $EvaluationDateFrom,
-                        $evaluationDateTo
-                    ]);
-                }
+                    if (!is_null(request('evaluation_date_to'))) {
+                        $evaluationDateTo = Carbon::make(
+                            request('evaluation_date_to')
+                        )?->format('Y-m-d');
+                        return $builder->whereBetween('evaluation_date', [
+                            $EvaluationDateFrom,
+                            $evaluationDateTo
+                        ]);
+                    }
 
-                return $builder->where(
-                    'evaluation_date',
-                    '>=',
-                    $EvaluationDateFrom
-                );
-            })
+                    return $builder->where(
+                        'evaluation_date',
+                        '>=',
+                        $EvaluationDateFrom
+                    );
+                }
+            )
             ->when(
                 !is_null(request('evaluation_date_to')) &&
                     !request('evaluation_date_from'),
@@ -809,6 +812,7 @@ class ResultRepository extends BaseRepository implements
                     'submitted_date_from' => $data['submitted_date_from'],
                     'submitted_date_to' => $data['submitted_date_to']
                 ])
+                ->with(['student'])
                 ->get();
         }
         return $this->model
@@ -820,6 +824,7 @@ class ResultRepository extends BaseRepository implements
                     ->subDays(7)
                     ->format('Y-m-d')
             )
+            ->with(['student'])
             ->get();
     }
 

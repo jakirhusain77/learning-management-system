@@ -24,7 +24,12 @@ class PerformanceCoachCallResource extends JsonResource
             'scheduleStartDate' => $this->due_on,
             'scheduleEndDate' => $this->overdue_on,
             'callInitAt' => $this->call_initiated_on,
-            'callType' => $this->type == 1 ? 'Weekly' : 'Monthly',
+            'callCategory' => $this->category?->name,
+            'callOutcome' => $this->callOutcome?->outcome,
+            'callType' =>
+                $this->type === PerformanceCoachCallSchedule::TYPE_WEEKLY
+                    ? 'Weekly'
+                    : 'Monthly',
             'course' => $this->student->enrollments
                 ->whereNull('bootcamp_id')
                 ->whereNull('bootcamp_name')

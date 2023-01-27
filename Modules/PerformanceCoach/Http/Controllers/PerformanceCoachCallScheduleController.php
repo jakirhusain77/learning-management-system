@@ -38,7 +38,9 @@ class PerformanceCoachCallScheduleController extends Controller
                     'student.enrollments.course',
                     'student.enrollments.batch',
                     'student.enrollments.package',
-                    'student.performanceCoach.user'
+                    'student.performanceCoach.user',
+                    'callOutcome',
+                    'category'
                 ],
                 count: $rows
             )

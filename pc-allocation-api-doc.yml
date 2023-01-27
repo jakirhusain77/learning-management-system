@@ -233,6 +233,17 @@ paths:
           description: Search accept student name, email, phone, id
           schema:
             type: string
+        - name: callCategory
+          in: query
+          required: false
+          schema:
+            type: string  
+            enum:
+              - Introduction and Agreement
+              - Discovery
+              - Roadmap
+              - Support and Challenge
+              - Follow-up    
         - name: pcId
           in: path
           required: true
@@ -313,6 +324,17 @@ paths:
           description: Search accept student name, email, phone, id
           schema:
             type: string
+        - name: callCategory
+          in: query
+          required: false
+          schema:
+            type: string  
+            enum:
+              - Introduction and Agreement
+              - Discovery
+              - Roadmap
+              - Support and Challenge
+              - Follow-up    
         - name: callType
           in: path
           required: true
@@ -358,7 +380,10 @@ paths:
                   example: 10-10-2022
                 duration:
                   type: string
-                  example: 120  
+                  example: 120
+                callCategory:
+                  type: string
+                  example: Support and Challenge  
                 outcome:
                   type: string
                   example: text comment
@@ -398,6 +423,61 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/export'              
+  '/call-history/{studentId}/{callType}':
+    get:
+      tags:
+        - PC Allocation
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true 
+        - name: page
+          in: query
+          schema:
+            type: string  
+          example: eyJpZCI6MTE3MzYyLCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9  
+        - name: search
+          in: query
+          description: Search accept student name, email, phone, id
+          schema:
+            type: string
+        - name: callCategory
+          in: query
+          required: false
+          schema:
+            type: string  
+            enum:
+              - Introduction and Agreement
+              - Discovery
+              - Roadmap
+              - Support and Challenge
+              - Follow-up    
+        - name: studentId
+          in: path
+          required: true
+          schema:
+            type: integer     
+        - name: callType
+          in: path
+          required: true
+          schema:
+            type: string  
+            enum:
+              - allCalls
+              - onSchedule
+              - missed
+              - slipped
+              - upcoming
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/callHistoryStatusSuccess'              
 components:
   schemas:
     export:
@@ -600,7 +680,59 @@ components:
                   example: 10
                 to:
                   type: integer
-                  example: 30              
+                  example: 30          
+    callHistoryStatusSuccess:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/CallHistoryStatus'
+        link:
+          type: object
+          properties:
+            next:
+              type: string
+              example: http://assignment-portal-api-staging.lawsikho.in/api/v1/enrollments?cursor=eyJpZCI6MTE3MzQ3LCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9
+            prev:
+              type: string
+              example: http://assignment-portal-api-staging.lawsikho.in/api/v1/enrollments?cursor=eyJpZCI6MTE3MzQ3LCJfcG9pbnRzVG9OZXh0SXRlbXMiOnRydWV9  
+        meta:
+          type: object
+          properties:
+            allCalls:
+              type: integer
+              example: 101
+            onSchedule:
+              type: integer
+              example: 10  
+            missed:
+              type: integer
+              example: 5  
+            slipped:
+              type: integer
+              example: 20  
+            upcoming:
+              type: integer
+              example: 11  
+            per_page:
+              type: integer
+              example: 100
+            path:
+              type: string
+              example: http://assignment-portal-api-staging.lawsikho.in/api/v1/enrollments  
+            range:
+              type: object
+              properties:
+                from:
+                  type: integer
+                  example: 10
+                to:
+                  type: integer
+                  example: 30               
     PcDetailsCallStatusSuccess:
       type: object
       properties:
@@ -778,6 +910,60 @@ components:
         upcoming:
           type: integer
           example: 10
+    CallHistoryStatus:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 10
+        pcName:
+          type: string
+          example: subhadeep B  
+        name:
+          type: string
+          example: john doe  
+        email:
+          type: string
+          example: john@mailinator.com
+        scheduleStartDate:
+          type: string  
+          example: 10-10-2021
+        scheduleEndDate:
+          type: string  
+          example: 10-10-2022 
+        callInitAt:
+          type: string  
+          example: 10-10-2022
+        callCategory:
+          type: string  
+          example: Support and Challenge
+        callOutcome:
+          type: string  
+          example: test comment
+        callType:
+              type: string
+              example: Weekly
+              enum:
+              - Weekly
+              - Monthly
+        oldPc:
+            type: string
+            example: Y
+            enum:
+            - Y
+            - N      
+        course:
+          type: array
+          items:
+            $ref: '#/components/schemas/CoursePCResponse'
+        bootcamp:
+          type: array
+          items:
+            $ref: '#/components/schemas/BootPCResponse' 
+        library:
+          type: array
+          items:
+            $ref: '#/components/schemas/LibPCResponse'            
     PcDetailsCallStatus:
       type: object
       properties:
@@ -799,6 +985,12 @@ components:
         callInitAt:
           type: string  
           example: 10-10-2022
+        callCategory:
+          type: string  
+          example: Support and Challenge
+        callOutcome:
+          type: string  
+          example: test comment
         callType:
               type: string
               example: Weekly

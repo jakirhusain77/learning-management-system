@@ -361,11 +361,17 @@ trait StudentTrait
         ]);
     }
 
+    /**
+     * @param Student $student
+     * @param Package $package
+     * @param $count
+     * @return CursorPaginator
+     */
     private function show_package_enrollments_query(
         Student $student,
         Package $package,
         $count
-    ) {
+    ): CursorPaginator {
         return $this->show_package_enrollments_general_query(
             $student,
             $package
@@ -395,12 +401,14 @@ trait StudentTrait
 
     /**
      * @param $rows
+     * @param Student $student
+     * @param Package $package
      * @return array
      */
     private function calculateRangeForCursorForPackageEnrollments(
         $rows,
-        $student,
-        $package
+        Student $student,
+        Package $package
     ): array {
         $totalRecordsCount = $this->allWithSearchWithOutPaginationCountPackageEnrollments(
             $student,
@@ -444,40 +452,49 @@ trait StudentTrait
         ];
     }
 
+    /**
+     * @param Student $student
+     * @param Package $package
+     * @return int
+     */
     private function allWithSearchWithOutPaginationCountPackageEnrollments(
-        $student,
-        $package
-    ) {
+        Student $student,
+        Package $package
+    ): int {
         return $this->show_package_enrollments_general_query(
             $student,
             $package
         )->count();
     }
 
+    /**
+     * @param int $id
+     * @param Student $student
+     * @param Package $package
+     * @return int
+     */
     private function allWithSearchCountWithNextPageCursorPackageEnrollments(
-        $id,
-        $student,
-        $package
-    ) {
-        return $this->show_package_enrollments_general_query(
-            $id,
-            $student,
-            $package
-        )
+        int $id,
+        Student $student,
+        Package $package
+    ): int {
+        return $this->show_package_enrollments_general_query($student, $package)
             ->where('id', '>=', $id)
             ->count();
     }
 
+    /**
+     * @param $id
+     * @param $student
+     * @param $package
+     * @return int
+     */
     private function allWithSearchCountWithPreviousPageCursorPackageEnrollments(
         $id,
         $student,
         $package
-    ) {
-        return $this->show_package_enrollments_general_query(
-            $id,
-            $student,
-            $package
-        )
+    ): int {
+        return $this->show_package_enrollments_general_query($student, $package)
             ->where('id', '<=', $id)
             ->count();
     }

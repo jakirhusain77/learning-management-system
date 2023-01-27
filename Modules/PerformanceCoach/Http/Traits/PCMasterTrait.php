@@ -7,11 +7,13 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\PerformanceCoach\Emails\PCAllocationMail;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallOutcome;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
+use Modules\PerformanceCoach\Entities\PerformanceCoachCategory;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\PerformanceCoach\Http\Jobs\PerformanceCoachCsvExportJob;
 use Modules\PerformanceCoach\Http\Requests\PCAllocationRequest;
@@ -32,181 +34,15 @@ trait PCMasterTrait
             PCAllocationJob::dispatch($pcId, $studentId, auth()->user());
             // PC MAIL
             $user = User::find($pcId);
-            $data['subject'] = "Hello $user->full_name, You've been assigned to new students";
+            $data[
+                'subject'
+            ] = "Hello $user->full_name, You've been assigned to new students";
             $data['count'] = count($studentId);
-            Mail::to($user->email)->send(
-                new PCAllocationMail(data: $data)
-            );
+            Mail::to($user->email)->send(new PCAllocationMail(data: $data));
             return [
                 'status' => 'success',
                 'message' => 'PC Allocation successful, Please Check Notification For Status'
             ];
-        }
-    }
-
-    public function callSchedular(
-        $startDate,
-        $endDate,
-        $stuId,
-        $pcId,
-        // $endDateCh
-    ) {
-        $diff =
-            strtotime($endDate) - strtotime($startDate) > 0
-                ? (strtotime($endDate) - strtotime($startDate)) / 86400
-                : null;
-
-        if ($diff) {
-            $this->countDate(
-                1,
-                $startDate,
-                $endDate,
-                $stuId,
-                $pcId,
-                // $endDateCh
-            );
-        }
-    }
-
-    public function countDate(
-        $number,
-        $stdate,
-        $endDate,
-        $stuId,
-        $pcId,
-        // $endDateCh
-    ) {
-        // $weeklyLimit = $this->config->item('weeklyLimit');
-        $weeklyLimit = 12;
-        if ($number <= $weeklyLimit) {
-            if ($number == 1) {
-                $stdate = date('Y-m-d', $this->findLastMonday($stdate));
-            }
-            $dueDate = date('Y-m-d', strtotime('+6 day', strtotime($stdate)));
-            if ($dueDate < $endDate) {
-                $pccs = new PerformanceCoachCallSchedule();
-                $pccs->student_id = $stuId;
-                $pccs->performance_coach_id = $pcId;
-                $pccs->type = PerformanceCoachCallSchedule::TYPE_WEEKLY;
-                $pccs->due_on = $stdate;
-                $pccs->overdue_on = $dueDate;
-                $pccs->save();
-
-                $stdate = $dueDate;
-                // if ($endDateCh) {
-                //     // t($stdate,1);
-                //     $pccs = PerformanceCoachCallSchedule::where(
-                //         'student_id',
-                //         $stuId
-                //     )
-                //         ->where('due_on', $stdate)
-                //         ->where('status', PerformanceCoachCallSchedule::ACTIVE)
-                //         ->count();
-                //     if ($pccs == 0) {
-                //         $pccs = new PerformanceCoachCallSchedule();
-                //         $pccs->student_id = $stuId;
-                //         $pccs->performance_coach_id = $pcId;
-                //         $pccs->type = PerformanceCoachCallSchedule::TYPE_WEEKLY;
-                //         $pccs->due_on = $stdate;
-                //         $pccs->overdue_on = $dueDate;
-                //         $pccs->save();
-                //     }
-                //     $stdate = $dueDate;
-                // } else {
-                //     $pccs = new PerformanceCoachCallSchedule();
-                //     $pccs->student_id = $stuId;
-                //     $pccs->performance_coach_id = $pcId;
-                //     $pccs->type = PerformanceCoachCallSchedule::TYPE_WEEKLY;
-                //     $pccs->due_on = $stdate;
-                //     $pccs->overdue_on = $dueDate;
-                //     $pccs->save();
-
-                //     $stdate = $dueDate;
-                // }
-                $this->countDate(
-                    $number + 1,
-                    date('Y-m-d', strtotime('+1 day', strtotime($stdate))),
-                    $endDate,
-                    $stuId,
-                    $pcId,
-                    // $endDateCh
-                );
-            } else {
-                // $pccs = new PerformanceCoachCallSchedule();
-                // $pccs->student_id = $stuId;
-                // $pccs->performance_coach_id = $pcId;
-                // $pccs->type = PerformanceCoachCallSchedule::TYPE_WEEKLY;
-                // $pccs->due_on = $stdate;
-                // $pccs->overdue_on = $dueDate;
-                // $pccs->save();
-
-                return true;
-            }
-        }
-        // } elseif ($number > $weeklyLimit) {
-        //     $dueDate = date('Y-m-d', strtotime('+29 day', strtotime($stdate)));
-        //     if ($dueDate < $endDate) {
-        //         if ($endDateCh) {
-        //             // t($stdate,1);
-        //             $pccs = PerformanceCoachCallSchedule::where(
-        //                 'student_id',
-        //                 $stuId
-        //             )
-        //                 ->where('due_on', $stdate)
-        //                 ->where('status', PerformanceCoachCallSchedule::ACTIVE)
-        //                 ->count();
-        //             if ($pccs == 0) {
-        //                 $pccs = new PerformanceCoachCallSchedule();
-        //                 $pccs->student_id = $stuId;
-        //                 $pccs->performance_coach_id = $pcId;
-        //                 $pccs->type = PerformanceCoachCallSchedule::TYPE_MONTHLY;
-        //                 $pccs->due_on = $stdate;
-        //                 $pccs->overdue_on = $dueDate;
-        //                 $pccs->save();
-        //             }
-        //             $stdate = $dueDate;
-        //         } else {
-        //             $pccs = new PerformanceCoachCallSchedule();
-        //             $pccs->student_id = $stuId;
-        //             $pccs->performance_coach_id = $pcId;
-        //             $pccs->type = PerformanceCoachCallSchedule::TYPE_MONTHLY;
-        //             $pccs->due_on = $stdate;
-        //             $pccs->overdue_on = $dueDate;
-        //             $pccs->save();
-
-        //             $stdate = $dueDate;
-        //         }
-        //         $this->countDate(
-        //             $number + 1,
-        //             date('Y-m-d', strtotime('+1 day', strtotime($stdate))),
-        //             $endDate,
-        //             $stuId,
-        //             $pcId,
-        //             $endDateCh
-        //         );
-        //     } else {
-        //         $pccs = new PerformanceCoachCallSchedule();
-        //         $pccs->student_id = $stuId;
-        //         $pccs->performance_coach_id = $pcId;
-        //         $pccs->type = PerformanceCoachCallSchedule::TYPE_MONTHLY;
-        //         $pccs->due_on = $stdate;
-        //         $pccs->overdue_on = $dueDate;
-        //         $pccs->save();
-
-        //         return true;
-        //     }
-        // }
-    }
-
-    public function findLastMonday($stdate)
-    {
-        if (!is_numeric($stdate)) {
-            $date = strtotime($stdate);
-        }
-        if (date('w', $date) == 1) {
-            return $date;
-        } else {
-            return strtotime('last monday', $date);
         }
     }
 
@@ -229,7 +65,7 @@ trait PCMasterTrait
                     'student.enrollments.batchAssigner',
                     'student.enrollments.course',
                     'student.enrollments.batch',
-                    'student.enrollments.package',
+                    'student.enrollments.package'
                 ],
                 count: $rows
             )
@@ -372,8 +208,13 @@ trait PCMasterTrait
         ];
     }
 
-    public function pc_dashboard_call_schedule($callType)
-    {
+    /**
+     * @param $callType
+     * @return AnonymousResourceCollection
+     */
+    public function pc_dashboard_call_schedule(
+        $callType
+    ): AnonymousResourceCollection {
         // Available values : onSchedule, missed, slipped, upcoming
         $type = $callType;
         $rows = 15;
@@ -390,14 +231,22 @@ trait PCMasterTrait
                     'student.enrollments.course',
                     'student.enrollments.batch',
                     'student.enrollments.package',
+                    'category',
+                    'callOutcome'
                 ],
                 count: $rows
             )
         )->additional([
             'meta' => [
-                'allAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationCount($callType=null),
-                'currentAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationCurrentAllocationCount($callType=null),
-                'recentlyAdded' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationRecentlyAddedCount($callType=null),
+                'allAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationCount(
+                    $callType = null
+                ),
+                'currentAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationCurrentAllocationCount(
+                    $callType = null
+                ),
+                'recentlyAdded' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationRecentlyAddedCount(
+                    $callType = null
+                ),
                 'onSchedule' => PerformanceCoachCallSchedule::query()
                     ->where(
                         fn(Builder $query) => $query
@@ -516,7 +365,9 @@ trait PCMasterTrait
      */
     public function calculateRangeForCursorsss($rows, $callType): mixed
     {
-        $totalRecordsCount = $this->performanceCoachCallRepository->allWithSearchWithOutPaginationCountsss($callType);
+        $totalRecordsCount = $this->performanceCoachCallRepository->allWithSearchWithOutPaginationCountsss(
+            $callType
+        );
         if (request()?->has('cursor')) {
             $cursor = json_decode(base64_decode(request('cursor')));
             if (is_null($cursor)) {
@@ -553,35 +404,60 @@ trait PCMasterTrait
         ];
     }
 
-    public function update_call(
-        $performance_coach_call_schedule,
-        Request $request
-    ) {
+    /**
+     * @param $callId
+     * @param Request $request
+     * @return JsonResponse
+     * @throws \Throwable
+     */
+    public function update_call($callId, Request $request): JsonResponse
+    {
         $request->validate([
             'callInitAt' => 'required',
             'duration' => 'required',
+            'callCategory' => ['required', 'string'],
             'outcome' => 'required'
         ]);
-        $pccs = PerformanceCoachCallSchedule::where(
-            'id',
-            $performance_coach_call_schedule
-        )->update([
-            'call_initiated_on' => $request->input('callInitAt'),
-            'call_duration' => $request->input('duration'),
-            'status' => 1
-        ]);
 
-        $pcco = new PerformanceCoachCallOutcome();
-        $pcco->pc_call_schedule_id = $performance_coach_call_schedule;
-        $pcco->outcome = $request->input('outcome');
-        $pcco->save();
+        $category = PerformanceCoachCategory::query()
+            ->where('name', $request->input('callCategory'))
+            ->first();
 
-        if ($pcco) {
-            return [
-                'status' => 'success',
-                'message' => 'Call Update Successful'
-            ];
+        // if the category is not found, return error
+        if (!$category) {
+            return apiResponse('error', 'Call Category Not Found', 404);
         }
+
+        $call = PerformanceCoachCallSchedule::query()
+            ->where('id', $callId)
+            ->with(['callOutcome'])
+            ->first();
+
+        // check if the call outcome is not created
+        if ($call?->callOutcome) {
+            return apiResponse([], 'Call outcome already added.', 'error', 403);
+        }
+
+        DB::transaction(static function () use ($request, $call, $category) {
+            $call?->update([
+                'call_initiated_on' => $request->input('callInitAt'),
+                'category_id' => $category->id,
+                'call_duration' => $request->input('duration'),
+                'status' => 1
+            ]);
+
+            $outcome = PerformanceCoachCallOutcome::query()->create([
+                'pc_call_schedule_id' => $call->id,
+                'outcome' => $request->input('outcome')
+            ]);
+        });
+
+        return apiResponse(
+            'success',
+            'Call Updated Successfully',
+            'success',
+            201
+        );
     }
 
     /**
