@@ -54,8 +54,6 @@ class PCAllocationJob implements ShouldQueue
     {
         $pcId = $this->pcId;
         $studentId = $this->studentId;
-        $stDateCh = false;
-        $endDateCh = false;
 
         if ($studentId) {
             foreach ($studentId as $key => $val) {
@@ -85,8 +83,6 @@ class PCAllocationJob implements ShouldQueue
                                 $pc_student = new PerformanceCoachStudents();
                                 $pc_student->student_id = $val;
                                 $pc_student->performance_coach_id = $pcId;
-                                $pc_student->first_batch_starting_date = $pc_students->first_batch_starting_date;
-                                $pc_student->longest_batch_end_date = $pc_students->longest_batch_end_date;
                                 $pc_student->created_by = $this->user->id;
                                 $pc_student->save();
 
@@ -100,18 +96,11 @@ class PCAllocationJob implements ShouldQueue
                                 );
                             }
                         } else{
-                            // $update = PerformanceCoachStudents::where('performance_coach_id', $pc_students->performance_coach_id)->where('student_id', $val)->update([
-                            //     'status' => PerformanceCoachStudents::DEACTIVE
-                            // ]);
                             $pcs = new PerformanceCoachStudents();
                             $pcs->student_id = $val;
                             $pcs->performance_coach_id = $pcId;
                             $pcs->status = count($studentId) == 1 ? PerformanceCoachStudents::ACTIVE : PerformanceCoachStudents::PENDING;
                             $pcs->created_by = $this->user->id;
-                            $pcs->first_batch_starting_date = date('Y-m-d H:i:s');
-                            $pcs->longest_batch_end_date = date('Y-m-d H:i:s', strtotime('+90 days'));
-                            // $pcs->first_batch_starting_date = $dateSt[0]->enrollment_code_created_at;
-                            // $pcs->longest_batch_end_date = $dateEnd[0]->course_expiry_date;
                             $pcs->save();
                             
                             $this->callSchedular(
@@ -194,36 +183,6 @@ class PCAllocationJob implements ShouldQueue
                 $pccs->save();
 
                 $stdate = $dueDate;
-                // if ($endDateCh) {
-                //     // t($stdate,1);
-                //     $pccs = PerformanceCoachCallSchedule::where(
-                //         'student_id',
-                //         $stuId
-                //     )
-                //         ->where('due_on', $stdate)
-                //         ->where('status', PerformanceCoachCallSchedule::ACTIVE)
-                //         ->count();
-                //     if ($pccs == 0) {
-                //         $pccs = new PerformanceCoachCallSchedule();
-                //         $pccs->student_id = $stuId;
-                //         $pccs->performance_coach_id = $pcId;
-                //         $pccs->type = PerformanceCoachCallSchedule::TYPE_WEEKLY;
-                //         $pccs->due_on = $stdate;
-                //         $pccs->overdue_on = $dueDate;
-                //         $pccs->save();
-                //     }
-                //     $stdate = $dueDate;
-                // } else {
-                //     $pccs = new PerformanceCoachCallSchedule();
-                //     $pccs->student_id = $stuId;
-                //     $pccs->performance_coach_id = $pcId;
-                //     $pccs->type = PerformanceCoachCallSchedule::TYPE_WEEKLY;
-                //     $pccs->due_on = $stdate;
-                //     $pccs->overdue_on = $dueDate;
-                //     $pccs->save();
-
-                //     $stdate = $dueDate;
-                // }
                 $this->countDate(
                     $number + 1,
                     date('Y-m-d', strtotime('+1 day', strtotime($stdate))),
@@ -233,70 +192,10 @@ class PCAllocationJob implements ShouldQueue
                     // $endDateCh
                 );
             } else {
-                // $pccs = new PerformanceCoachCallSchedule();
-                // $pccs->student_id = $stuId;
-                // $pccs->performance_coach_id = $pcId;
-                // $pccs->type = PerformanceCoachCallSchedule::TYPE_WEEKLY;
-                // $pccs->due_on = $stdate;
-                // $pccs->overdue_on = $dueDate;
-                // $pccs->save();
 
                 return true;
             }
         }
-        // } elseif ($number > $weeklyLimit) {
-        //     $dueDate = date('Y-m-d', strtotime('+29 day', strtotime($stdate)));
-        //     if ($dueDate < $endDate) {
-        //         if ($endDateCh) {
-        //             // t($stdate,1);
-        //             $pccs = PerformanceCoachCallSchedule::where(
-        //                 'student_id',
-        //                 $stuId
-        //             )
-        //                 ->where('due_on', $stdate)
-        //                 ->where('status', PerformanceCoachCallSchedule::ACTIVE)
-        //                 ->count();
-        //             if ($pccs == 0) {
-        //                 $pccs = new PerformanceCoachCallSchedule();
-        //                 $pccs->student_id = $stuId;
-        //                 $pccs->performance_coach_id = $pcId;
-        //                 $pccs->type = PerformanceCoachCallSchedule::TYPE_MONTHLY;
-        //                 $pccs->due_on = $stdate;
-        //                 $pccs->overdue_on = $dueDate;
-        //                 $pccs->save();
-        //             }
-        //             $stdate = $dueDate;
-        //         } else {
-        //             $pccs = new PerformanceCoachCallSchedule();
-        //             $pccs->student_id = $stuId;
-        //             $pccs->performance_coach_id = $pcId;
-        //             $pccs->type = PerformanceCoachCallSchedule::TYPE_MONTHLY;
-        //             $pccs->due_on = $stdate;
-        //             $pccs->overdue_on = $dueDate;
-        //             $pccs->save();
-
-        //             $stdate = $dueDate;
-        //         }
-        //         $this->countDate(
-        //             $number + 1,
-        //             date('Y-m-d', strtotime('+1 day', strtotime($stdate))),
-        //             $endDate,
-        //             $stuId,
-        //             $pcId,
-        //             $endDateCh
-        //         );
-        //     } else {
-        //         $pccs = new PerformanceCoachCallSchedule();
-        //         $pccs->student_id = $stuId;
-        //         $pccs->performance_coach_id = $pcId;
-        //         $pccs->type = PerformanceCoachCallSchedule::TYPE_MONTHLY;
-        //         $pccs->due_on = $stdate;
-        //         $pccs->overdue_on = $dueDate;
-        //         $pccs->save();
-
-        //         return true;
-        //     }
-        // }
     }
 
     public function findLastMonday($stdate)
