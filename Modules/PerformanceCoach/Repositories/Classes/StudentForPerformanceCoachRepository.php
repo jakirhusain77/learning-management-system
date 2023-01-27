@@ -141,8 +141,7 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
                 })
             )
             ->with($relations)
-            ->orderByDesc(
-                Enrollment::query()->select('enrollments.created_at')->whereColumn('enrollments.student_id', 'students.id')->latest()->take(1));
+            ->latest('id');
     }
 
     /**
