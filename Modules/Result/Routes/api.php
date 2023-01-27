@@ -2,6 +2,13 @@
 
 use Modules\Result\Http\Controllers\ResultController;
 
+Route::prefix('v1')
+    ->group(function () {
+        Route::get('/results/file/download/{result}', [
+            ResultController::class,
+            'downloadFile'
+        ])->name('results.file.download');
+    });
 Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
     ->group(function () {

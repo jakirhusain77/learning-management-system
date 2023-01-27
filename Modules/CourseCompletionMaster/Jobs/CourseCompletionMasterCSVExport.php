@@ -73,6 +73,8 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             'Course',
             'Batch',
             'Passing Percentage',
+            'submission_subjective_exercise',
+            'submission_written_exercies',
             'Status',
             'More Info',
             'Enrollment Added At',
@@ -89,6 +91,15 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
                 $ccm->course->course_name,
                 $ccm->batch->batch_date,
                 $ccm->current_percent,
+                $this->get_submission_subjective_exercise(
+                    app(CourseCompletionMasterController::class)->getSubjectiDoneByStudent($ccm->student->id, $ccm->id), $this->subjectiveOutOf($ccm->passing_criteria)
+                ),
+                $this->get_submission_written_exercise(
+                    $ccm->id,
+                    $ccm->student_id,
+                    $this->totalWittenExercisesCompleted($ccm->student_id, $ccm->id,$ccm->bootcamp_id),
+                    $this->writtenOutOf($ccm->passing_criteria) ?? 0,
+                ),
                 $this->getCompleted($ccm->completed, $ccm->mcq_completed, $ccm->passing_criteria),
                 $this->moreTips(
                     $ccm->id,
@@ -251,6 +262,53 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             ])
             ->latest()
             ->lazy();
+    }
+
+    private function get_submission_written_exercise($enrollment_id, $student_id, $writtenDoneByStudent,$writtenOutOf){
+        // CHECK IF BOOTCAMP ENROLLMENT
+        $bootcamp_enrollment = Enrollment::where('id', $enrollment_id)->first();
+        $writing_course_enrollment = null;
+        if($bootcamp_enrollment->bootcamp_id != null){
+            $bootcamp_id = $bootcamp_enrollment->bootcamp_id;
+            $writing_course_enrollment = Enrollment::query()
+                                        ->when(
+                                            $bootcamp_id,
+                                            fn(Builder $builder) => $builder->whereRelation(
+                                                'course',
+                                                fn(Builder $builder) => $builder->whereRelation(
+                                                    'category',
+                                                    'course_category_id',
+                                                    8
+                                                )
+                                            )
+                                        )
+                                        ->where('student_id', $student_id)
+                                        ->where('bootcamp_id', $bootcamp_id)
+                                        ->first();
+        }
+        if($writing_course_enrollment){
+            $writing_pass_criteria = $writing_course_enrollment->passing_criteria;
+            if(isset($writing_pass_criteria)){
+                $writtenOutOf = $this->writtenOutOf($writing_pass_criteria) ?? 0;
+                $writtenDoneByStudent = $this->totalWittenExercisesCompleted($writing_course_enrollment->student_id, $writing_course_enrollment->id,$writing_course_enrollment->bootcamp_id);
+            } else{
+                $writtenOutOf = 0;
+                $writtenDoneByStudent = 0;
+            }
+        }
+        if($writtenOutOf <= 0){
+            return '0/0(0.00%)';
+        }
+        $percentage = round(($writtenDoneByStudent/$writtenOutOf)*100, 2);
+        return $writtenDoneByStudent . '/' . $writtenOutOf . '(' . $percentage . '%)';
+    }
+
+    private function get_submission_subjective_exercise($subjective_done, $subjective_out_of){
+        if($subjective_out_of <= 0){
+            return '0/0(0.00%)';
+        }
+        $percentage = round(($subjective_done/$subjective_out_of)*100, 2);
+        return $subjective_done . '/' . $subjective_out_of . '(' . $percentage . '%)';
     }
 
     private function getCompleted($completed, $mcq_completed, $passing_criteria){

@@ -3,9 +3,11 @@
 namespace Modules\PerformanceCoach\Entities;
 
 use App\Models\User;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasOne;
 use Modules\PerformanceCoach\Database\factories\PerformanceCoachCallScheduleFactory;
 use Modules\Student\Entities\Student;
 
@@ -18,10 +20,161 @@ class PerformanceCoachCallSchedule extends Model
 
     public const TYPE_WEEKLY = 1;
     public const TYPE_MONTHLY = 2;
+    public const NEW_PERFORMANCE_COACH = 'Y';
+    public const OLD_PERFORMANCE_COACH = 'N';
 
     protected static function newFactory(): PerformanceCoachCallScheduleFactory
     {
         return PerformanceCoachCallScheduleFactory::new();
+    }
+
+    /**
+     * @param Builder $query
+     * @param array $filters
+     * @return Builder
+     */
+    public function scopeSearchAndFilter(
+        Builder $query,
+        array $filters
+    ): Builder {
+        return $query->when(
+            $filters['search'] ?? false,
+            fn(Builder $builder, $search) => $builder->where(function (
+                Builder $query
+            ) use ($search) {
+                $query
+                    ->whereRelation(
+                        'student',
+                        'id',
+                        'LIKE',
+                        '%' . $search . '%'
+                    )
+                    ->orWhereRelation(
+                        'student',
+                        'email',
+                        'LIKE',
+                        '%' . $search . '%'
+                    )
+                    ->orWhereRelation(
+                        'student',
+                        'full_name',
+                        'LIKE',
+                        '%' . $search . '%'
+                    )
+                    ->orWhereRelation(
+                        'student',
+                        'phone',
+                        'LIKE',
+                        '%' . $search . '%'
+                    );
+            })
+        );
+    }
+
+    public function scopeFilterAndSearchForStudentCallHistory(
+        Builder $query,
+        array $requestData,
+        $studentID
+    ): Builder {
+        return $query
+            ->isPcAndStudentActive($studentID)
+            ->searchAndFilter($requestData)
+            ->when(
+                array_key_exists('callType', $requestData) &&
+                    $requestData['callType'] === 'onSchedule',
+                fn(Builder $builder) => $builder->where(
+                    fn(Builder $query) => $query->onSchedule()
+                )
+            )
+            ->when(
+                array_key_exists('callType', $requestData) &&
+                    $requestData['callType'] === 'missed',
+                fn(Builder $builder) => $builder->where(
+                    fn(Builder $query) => $query->missedCall()
+                )
+            )
+            ->when(
+                array_key_exists('callType', $requestData) &&
+                    $requestData['callType'] === 'slipped',
+                fn(Builder $builder) => $builder->where(
+                    fn(Builder $query) => $query->slippedCall()
+                )
+            )
+            ->when(
+                array_key_exists('callType', $requestData) &&
+                    $requestData['callType'] === 'upcoming',
+                fn(Builder $builder) => $builder->where(
+                    fn(Builder $query) => $query->upcomingCall()
+                )
+            )
+            ->latest('id');
+    }
+
+    /**
+     * @param Builder $query
+     * @return Builder
+     */
+    public function scopeOnSchedule(Builder $query): Builder
+    {
+        return $query->where(
+            fn(Builder $query) => $query
+                ->whereNotNull('call_initiated_on')
+                ->whereColumn('overdue_on', '>=', 'call_initiated_on')
+        );
+    }
+
+    /**
+     * @param Builder $query
+     * @return Builder
+     */
+    public function scopeMissedCall(Builder $query): Builder
+    {
+        return $query->where(
+            fn(Builder $query) => $query
+                ->whereNull('call_initiated_on')
+                ->where('overdue_on', '<', today()->format('Y-m-d'))
+        );
+    }
+
+    /**
+     * @param Builder $query
+     * @return Builder
+     */
+    public function scopeSlippedCall(Builder $query): Builder
+    {
+        return $query->where(
+            fn(Builder $query) => $query
+                ->whereNotNull('call_initiated_on')
+                ->whereColumn('overdue_on', '<', 'call_initiated_on')
+        );
+    }
+
+    /**
+     * @param Builder $query
+     * @return Builder
+     */
+    public function scopeUpcomingCall(Builder $query): Builder
+    {
+        return $query->where(
+            fn(Builder $query) => $query
+                ->whereNull('call_initiated_on')
+                ->where('overdue_on', '>=', today()->format('Y-m-d'))
+        );
+    }
+
+    /**
+     * @param Builder $query
+     * @param $studentID
+     * @return Builder
+     */
+    public function scopeIsPcAndStudentActive(
+        Builder $query,
+        $studentID
+    ): Builder {
+        return $query
+            ->where('status', '=', self::ACTIVE)
+            ->where('student_id', '=', $studentID)
+            ->whereRelation('student', 'status', '=', Student::ACTIVE);
     }
 
     /**
@@ -38,5 +191,24 @@ class PerformanceCoachCallSchedule extends Model
     public function performanceCoach(): BelongsTo
     {
         return $this->belongsTo(User::class, 'performance_coach_id');
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function category(): BelongsTo
+    {
+        return $this->belongsTo(PerformanceCoachCategory::class, 'category_id');
+    }
+
+    /**
+     * @return HasOne
+     */
+    public function callOutcome(): HasOne
+    {
+        return $this->hasOne(
+            PerformanceCoachCallOutcome::class,
+            'pc_call_schedule_id'
+        );
     }
 }

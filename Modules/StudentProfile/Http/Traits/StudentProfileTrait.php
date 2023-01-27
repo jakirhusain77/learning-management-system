@@ -413,6 +413,9 @@ trait StudentProfileTrait
             );
         }
 
+        // SEND MAIL IF ADDRESS CHANGED TO SPECIFIC USERS
+        $this->checkIfAddressChangedMail($student, $request);
+
         if ($request->has('state')) {
             $student->update(['state' => $request->state]);
         }
@@ -430,9 +433,6 @@ trait StudentProfileTrait
             ])
             ->event('Student profile updated')
             ->log('Student information edited by student himself.');
-
-        // SEND MAIL IF ADDRESS CHANGED TO SPECIFIC USERS
-        $this->checkIfAddressChangedMail($student, $request);
 
         $student->update([
             'full_name' => $request->name,

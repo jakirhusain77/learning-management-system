@@ -7,6 +7,7 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\PerformanceCoach\Http\Resources\PerformanceCoachCallResource;
+use Modules\PerformanceCoach\Http\Resources\StudentCallHistoryResource;
 use Modules\PerformanceCoach\Repositories\Interfaces\PerformanceCoachCallRepositoryInterface;
 use Modules\PerformanceCoach\Repositories\Interfaces\StudentForPerformanceCoachRepositoryInterface;
 use Modules\Student\Entities\Student;
@@ -38,7 +39,9 @@ class PerformanceCoachCallScheduleController extends Controller
                     'student.enrollments.course',
                     'student.enrollments.batch',
                     'student.enrollments.package',
-                    'student.performanceCoach.user'
+                    'student.performanceCoach.user',
+                    'callOutcome',
+                    'category'
                 ],
                 count: $rows
             )
@@ -51,38 +54,7 @@ class PerformanceCoachCallScheduleController extends Controller
                     $performanceCoachId
                 ),
                 'onSchedule' => PerformanceCoachCallSchedule::query()
-                    ->when(
-                        !is_null(request('search')),
-                        fn(Builder $builder) => $builder->where(function (
-                            Builder $query
-                        ) {
-                            $query
-                                ->whereRelation(
-                                    'student',
-                                    'id',
-                                    'LIKE',
-                                    '%' . request('search') . '%'
-                                )
-                                ->orWhereRelation(
-                                    'student',
-                                    'email',
-                                    'LIKE',
-                                    '%' . request('search') . '%'
-                                )
-                                ->orWhereRelation(
-                                    'student',
-                                    'full_name',
-                                    'LIKE',
-                                    '%' . request('search') . '%'
-                                )
-                                ->orWhereRelation(
-                                    'student',
-                                    'phone',
-                                    'LIKE',
-                                    '%' . request('search') . '%'
-                                );
-                        })
-                    )
+                    ->searchAndFilter(request()?->all())
                     ->where(
                         fn(Builder $query) => $query
                             ->where(
@@ -110,38 +82,7 @@ class PerformanceCoachCallScheduleController extends Controller
                     )
                     ->count(),
                 'missed' => PerformanceCoachCallSchedule::query()
-                    ->when(
-                        !is_null(request('search')),
-                        fn(Builder $builder) => $builder->where(function (
-                            Builder $query
-                        ) {
-                            $query
-                                ->whereRelation(
-                                    'student',
-                                    'id',
-                                    'LIKE',
-                                    '%' . request('search') . '%'
-                                )
-                                ->orWhereRelation(
-                                    'student',
-                                    'email',
-                                    'LIKE',
-                                    '%' . request('search') . '%'
-                                )
-                                ->orWhereRelation(
-                                    'student',
-                                    'full_name',
-                                    'LIKE',
-                                    '%' . request('search') . '%'
-                                )
-                                ->orWhereRelation(
-                                    'student',
-                                    'phone',
-                                    'LIKE',
-                                    '%' . request('search') . '%'
-                                );
-                        })
-                    )
+                    ->searchAndFilter(request()?->all())
                     ->where(
                         fn(Builder $query) => $query
                             ->where(
@@ -165,38 +106,7 @@ class PerformanceCoachCallScheduleController extends Controller
                     )
                     ->count(),
                 'slipped' => PerformanceCoachCallSchedule::query()
-                    ->when(
-                        !is_null(request('search')),
-                        fn(Builder $builder) => $builder->where(function (
-                            Builder $query
-                        ) {
-                            $query
-                                ->whereRelation(
-                                    'student',
-                                    'id',
-                                    'LIKE',
-                                    '%' . request('search') . '%'
-                                )
-                                ->orWhereRelation(
-                                    'student',
-                                    'email',
-                                    'LIKE',
-                                    '%' . request('search') . '%'
-                                )
-                                ->orWhereRelation(
-                                    'student',
-                                    'full_name',
-                                    'LIKE',
-                                    '%' . request('search') . '%'
-                                )
-                                ->orWhereRelation(
-                                    'student',
-                                    'phone',
-                                    'LIKE',
-                                    '%' . request('search') . '%'
-                                );
-                        })
-                    )
+                    ->searchAndFilter(request()?->all())
                     ->where(
                         fn(Builder $query) => $query
                             ->where(
@@ -224,38 +134,7 @@ class PerformanceCoachCallScheduleController extends Controller
                     )
                     ->count(),
                 'upcoming' => PerformanceCoachCallSchedule::query()
-                    ->when(
-                        !is_null(request('search')),
-                        fn(Builder $builder) => $builder->where(function (
-                            Builder $query
-                        ) {
-                            $query
-                                ->whereRelation(
-                                    'student',
-                                    'id',
-                                    'LIKE',
-                                    '%' . request('search') . '%'
-                                )
-                                ->orWhereRelation(
-                                    'student',
-                                    'email',
-                                    'LIKE',
-                                    '%' . request('search') . '%'
-                                )
-                                ->orWhereRelation(
-                                    'student',
-                                    'full_name',
-                                    'LIKE',
-                                    '%' . request('search') . '%'
-                                )
-                                ->orWhereRelation(
-                                    'student',
-                                    'phone',
-                                    'LIKE',
-                                    '%' . request('search') . '%'
-                                );
-                        })
-                    )
+                    ->searchAndFilter(request()?->all())
                     ->where(
                         fn(Builder $query) => $query
                             ->where(
@@ -336,5 +215,125 @@ class PerformanceCoachCallScheduleController extends Controller
             'to' => min($totalRecordsCount, $rows),
             'total' => $totalRecordsCount
         ];
+    }
+
+    /**
+     * @param int $studentID ,
+     * @param int $rows
+     * @return array
+     */
+    public function calculateRangeForCursorForStudentCallHistory(
+        int $studentID,
+        int $rows
+    ): array {
+        $totalRecordsCount = PerformanceCoachCallSchedule::filterAndSearchForStudentCallHistory(
+            request()?->all(),
+            $studentID
+        )->count();
+        if (request()?->has('cursor')) {
+            $cursor = json_decode(base64_decode(request('cursor')));
+            if (is_null($cursor)) {
+                return abort(500, 'Cursor value tempered');
+            }
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = PerformanceCoachCallSchedule::filterAndSearchForStudentCallHistory(
+                    request()?->all(),
+                    $studentID
+                )
+                    ->where('id', '>=', $cursor->id)
+                    ->count();
+                return [
+                    'from' => $totalBeforeCursor + 1,
+                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
+                    'total' => $totalRecordsCount
+                ];
+            }
+
+            $totalAfterCursor = PerformanceCoachCallSchedule::filterAndSearchForStudentCallHistory(
+                request()?->all(),
+                $studentID
+            )
+                ->where('id', '<=', $cursor->id)
+                ->count();
+            return [
+                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
+                'to' => $totalRecordsCount - $totalAfterCursor,
+                'total' => $totalRecordsCount
+            ];
+        }
+        return [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
+    }
+
+    /**
+     * @param int $studentID
+     * @return AnonymousResourceCollection
+     */
+    public function studentCallHistory(
+        int $studentID
+    ): AnonymousResourceCollection {
+        $rows = request('rows') ?? 15;
+
+        return StudentCallHistoryResource::collection(
+            PerformanceCoachCallSchedule::query()
+                ->filterAndSearchForStudentCallHistory(
+                    request()?->all(),
+                    $studentID
+                )
+                ->with([
+                    'student.enrollments',
+                    'student.enrollments.batchAssigner',
+                    'student.enrollments.course',
+                    'student.enrollments.batch',
+                    'student.enrollments.package',
+                    'performanceCoach',
+                    'callOutcome',
+                    'category'
+                ])
+                ->cursorPaginate($rows)
+        )->additional([
+            'meta' => [
+                'allCalls' => PerformanceCoachCallSchedule::query()
+                    ->isPcAndStudentActive($studentID)
+                    ->searchAndFilter(request()?->all())
+                    ->count(),
+                'onSchedule' => PerformanceCoachCallSchedule::query()
+                    ->isPcAndStudentActive($studentID)
+                    ->OnSchedule()
+                    ->searchAndFilter(request()?->all())
+                    ->count(),
+                'missed' => PerformanceCoachCallSchedule::query()
+                    ->where(
+                        fn(Builder $query) => $query
+                            ->isPcAndStudentActive($studentID)
+                            ->missedCall()
+                    )
+                    ->searchAndFilter(request()?->all())
+                    ->count(),
+                'slipped' => PerformanceCoachCallSchedule::query()
+                    ->where(
+                        fn(Builder $query) => $query
+                            ->isPcAndStudentActive($studentID)
+                            ->slippedCall()
+                    )
+                    ->searchAndFilter(request()?->all())
+                    ->count(),
+                'upcoming' => PerformanceCoachCallSchedule::query()
+                    ->where(
+                        fn(Builder $query) => $query
+                            ->isPcAndStudentActive($studentID)
+                            ->upcomingCall()
+                    )
+                    ->searchAndFilter(request()?->all())
+                    ->count(),
+                'range' => $this->calculateRangeForCursorForStudentCallHistory(
+                    $studentID,
+                    $rows
+                )
+            ]
+        ]);
     }
 }
