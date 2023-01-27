@@ -50,4 +50,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             PerformanceCoachController::class,
             'export'
         ])->name('performance-coach.export');
+
+        Route::get('/call-history/{student}', [
+            PerformanceCoachCallScheduleController::class,
+            'studentCallHistory'
+        ])->where('studentId', '[0-9]+');
     });

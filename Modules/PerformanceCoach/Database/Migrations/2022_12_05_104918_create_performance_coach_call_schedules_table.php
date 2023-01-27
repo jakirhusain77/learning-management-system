@@ -36,6 +36,9 @@ class CreatePerformanceCoachCallSchedulesTable extends Migration
 
             $table->tinyInteger('type');
             $table
+                ->string('is_old_pc')
+                ->default(PerformanceCoachCallSchedule::NEW_PERFORMANCE_COACH);
+            $table
                 ->tinyInteger('status')
                 ->default(PerformanceCoachCallSchedule::ACTIVE);
             $table->date('due_on');
