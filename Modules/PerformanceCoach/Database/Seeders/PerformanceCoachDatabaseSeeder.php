@@ -4,6 +4,7 @@ namespace Modules\PerformanceCoach\Database\Seeders;
 
 use Illuminate\Database\Seeder;
 use Illuminate\Database\Eloquent\Model;
+use Modules\PerformanceCoach\Entities\PerformanceCoachCategory;
 
 class PerformanceCoachDatabaseSeeder extends Seeder
 {
@@ -12,10 +13,20 @@ class PerformanceCoachDatabaseSeeder extends Seeder
      *
      * @return void
      */
-    public function run()
+    public function run(): void
     {
         Model::unguard();
-
-        // $this->call("OthersTableSeeder");
+        $categories = collect([
+            'Introduction and Agreement',
+            'Discovery',
+            'Roadmap',
+            'Support and Challenge',
+            'Follow-up'
+        ]);
+        $categories->each(static function ($category) {
+            PerformanceCoachCategory::query()->create([
+                'name' => $category
+            ]);
+        });
     }
 }

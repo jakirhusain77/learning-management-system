@@ -112,7 +112,7 @@ interface PerformanceCoachCallRepositoryInterface
      */
     public function allWithSearchForDetailssWithOutPaginationRecentlyAddedCount(): int;
 
-      /**
+    /**
      * @param array $columns
      * @param array $relations
      * @return int
@@ -147,7 +147,7 @@ interface PerformanceCoachCallRepositoryInterface
     ): int;
 
     /**
-     * @param int $performanceCoachId
+     * @param $callType
      * @param array $columns
      * @param array $relations
      * @param int $count
@@ -186,7 +186,7 @@ interface PerformanceCoachCallRepositoryInterface
         $callType
     ): int;
 
-     /**
+    /**
      * @param array $columns
      * @param array $relations
      * @return int

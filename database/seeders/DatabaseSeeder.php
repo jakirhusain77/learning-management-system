@@ -5,6 +5,7 @@ namespace Database\Seeders;
 use Illuminate\Database\Seeder;
 use Modules\BookMaster\Database\Seeders\BookMasterDatabaseSeeder;
 use Modules\Bootcamp\Database\Seeders\BootcampDatabaseSeeder;
+use Modules\PerformanceCoach\Database\Seeders\PerformanceCoachDatabaseSeeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -69,7 +70,8 @@ class DatabaseSeeder extends Seeder
             //            EnrollmentCSVReportSeeder::class,
             ProjectCategorySeeder::class,
             ProjectSeeder::class,
-            StudentAssignmentVideoMappingSeeder::class
+            StudentAssignmentVideoMappingSeeder::class,
+            PerformanceCoachDatabaseSeeder::class
         ]);
     }
 }
