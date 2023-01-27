@@ -7,6 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use JsonSerializable;
+use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 
 class CallScheduleAllocationResource extends JsonResource
 {
@@ -14,9 +15,9 @@ class CallScheduleAllocationResource extends JsonResource
      * Transform the resource into an array.
      *
      * @param Request $request
-     * @return array|Arrayable|JsonSerializable
+     * @return array
      */
-    public function toArray($request)
+    public function toArray($request): array
     {
         return [
             'id' => $this->id,
@@ -25,7 +26,12 @@ class CallScheduleAllocationResource extends JsonResource
             'scheduleStartDate' => $this->due_on,
             'scheduleEndDate' => $this->overdue_on,
             'callInitAt' => $this->call_initiated_on,
-            'callType' => $this->type == 1 ? 'Weekly' : 'Monthly',
+            'callCategory' => $this->category?->name,
+            'callOutcome' => $this->callOutcome?->outcome,
+            'callType' =>
+                $this->type === PerformanceCoachCallSchedule::TYPE_WEEKLY
+                    ? 'Weekly'
+                    : 'Monthly',
             'course' => $this->student->enrollments
                 ->whereNull('bootcamp_id')
                 ->whereNull('bootcamp_name')

@@ -28,6 +28,11 @@ class CreatePerformanceCoachCallSchedulesTable extends Migration
                 ->constrained('users')
                 ->cascadeOnDelete();
 
+            $table
+                ->foreignId('category_id')
+                ->constrained('performance_coach_call_categories')
+                ->cascadeOnDelete();
+
             $table->tinyInteger('type');
             $table->tinyInteger('status')->default(PerformanceCoachCallSchedule::ACTIVE);
             $table->date('due_on');
