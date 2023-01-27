@@ -594,12 +594,7 @@ trait PCMasterTrait
                                 '=',
                                 auth()->user()->id
                             )
-                            ->whereNotNull('call_initiated_on')
-                            ->whereColumn(
-                                'overdue_on',
-                                '>=',
-                                'call_initiated_on'
-                            )
+                            ->onSchedule()
                     )
                     ->count(),
                 'missed' => PerformanceCoachCallSchedule::query()
@@ -621,8 +616,7 @@ trait PCMasterTrait
                                 '=',
                                 auth()->user()->id
                             )
-                            ->whereNull('call_initiated_on')
-                            ->where('overdue_on', '<', today()->format('Y-m-d'))
+                            ->missedCall()
                     )
                     ->count(),
                 'slipped' => PerformanceCoachCallSchedule::query()
@@ -644,12 +638,7 @@ trait PCMasterTrait
                                 '=',
                                 auth()->user()->id
                             )
-                            ->whereNotNull('call_initiated_on')
-                            ->whereColumn(
-                                'overdue_on',
-                                '<',
-                                'call_initiated_on'
-                            )
+                            ->slippedCall()
                     )
                     ->count(),
                 'upcoming' => PerformanceCoachCallSchedule::query()
@@ -671,17 +660,9 @@ trait PCMasterTrait
                                 '=',
                                 auth()->user()->id
                             )
-                            ->whereNull('call_initiated_on')
-                            ->where(
-                                'overdue_on',
-                                '>=',
-                                today()->format('Y-m-d')
-                            )
+                            ->upcomingCall()
                     )
                     ->count(),
-                // 'total' => $this->enrollmentRepo->allWithTotalSearch(),
-                // 'active' => $this->enrollmentRepo->allWithActiveSearch(),
-                // 'deactive' => $this->enrollmentRepo->allWithDeactiveSearch(),
                 'range' => $this->calculateRangeForCursorsss($rows, $type)
             ]
         ]);

@@ -33,12 +33,11 @@ class PerformanceCoachCallRepository extends BaseRepository implements
      * @return CursorPaginator
      */
     public function allWithSearchForDetails(
-        int   $performanceCoachId,
+        int $performanceCoachId,
         array $columns = ['*'],
         array $relations = [],
-        int   $count = 15
-    ): CursorPaginator
-    {
+        int $count = 15
+    ): CursorPaginator {
         return $this->searchQueryForDetails(
             $relations,
             $performanceCoachId
@@ -57,7 +56,7 @@ class PerformanceCoachCallRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('callType')) &&
-                request('callType') === 'onSchedule',
+                    request('callType') === 'onSchedule',
                 fn(Builder $builder) => $builder->where(
                     fn(Builder $query) => $query
                         ->whereNotNull('call_initiated_on')
@@ -66,7 +65,7 @@ class PerformanceCoachCallRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('callType')) &&
-                request('callType') === 'missed',
+                    request('callType') === 'missed',
                 fn(Builder $builder) => $builder->where(
                     fn(Builder $query) => $query
                         ->whereNull('call_initiated_on')
@@ -75,7 +74,7 @@ class PerformanceCoachCallRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('callType')) &&
-                request('callType') === 'slipped',
+                    request('callType') === 'slipped',
                 fn(Builder $builder) => $builder->where(
                     fn(Builder $query) => $query
                         ->whereNotNull('call_initiated_on')
@@ -84,7 +83,7 @@ class PerformanceCoachCallRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('callType')) &&
-                request('callType') === 'upcoming',
+                    request('callType') === 'upcoming',
                 fn(Builder $builder) => $builder->where(
                     fn(Builder $query) => $query
                         ->whereNull('call_initiated_on')
@@ -135,11 +134,10 @@ class PerformanceCoachCallRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchForDetailsWithOutPaginationCount(
-        int   $performanceCoachId,
+        int $performanceCoachId,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQueryForDetails(
             $relations,
             $performanceCoachId
@@ -152,8 +150,7 @@ class PerformanceCoachCallRepository extends BaseRepository implements
      */
     public function allWithSearchForDetailsWithOutPaginationCurrentAllocationCount(
         int $performanceCoachId
-    ): int
-    {
+    ): int {
         return $this->model
             ::query()
             ->where('status', '=', Student::ACTIVE)
@@ -165,7 +162,7 @@ class PerformanceCoachCallRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('allocationType')) &&
-                request('allocationType') === 'currentAllocation',
+                    request('allocationType') === 'currentAllocation',
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->whereRelation(
@@ -223,12 +220,11 @@ class PerformanceCoachCallRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchForDetailsCountWithNextPageCursor(
-        int   $id,
-        int   $performanceCoachId,
+        int $id,
+        int $performanceCoachId,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQueryForDetails($relations, $performanceCoachId)
             ->where('id', '>=', $id)
             ->count($columns);
@@ -242,12 +238,11 @@ class PerformanceCoachCallRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchForDetailsCountWithPreviousPageCursor(
-        int   $id,
-        int   $performanceCoachId,
+        int $id,
+        int $performanceCoachId,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQueryForDetails($relations, $performanceCoachId)
             ->where('id', '<=', $id)
             ->count($columns);
@@ -259,10 +254,9 @@ class PerformanceCoachCallRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchForDetailsTotal(
-        int   $performanceCoachId,
+        int $performanceCoachId,
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQueryForDetails(
             $relations,
             $performanceCoachId
@@ -279,12 +273,12 @@ class PerformanceCoachCallRepository extends BaseRepository implements
     public function allWithSearchForDetailss(
         array $columns = ['*'],
         array $relations = [],
-        int   $count = 15
-    ): CursorPaginator
-    {
-        return $this->searchQueryForDetailss(
-            $relations,
-        )->cursorPaginate($count, $columns);
+        int $count = 15
+    ): CursorPaginator {
+        return $this->searchQueryForDetailss($relations)->cursorPaginate(
+            $count,
+            $columns
+        );
     }
 
     /**
@@ -296,18 +290,11 @@ class PerformanceCoachCallRepository extends BaseRepository implements
     public function allWithSearchForDetailssWithOutPaginationCount(
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
-        return PerformanceCoachStudents
-            ::query()
+    ): int {
+        return PerformanceCoachStudents::query()
             ->where('performance_coach_id', auth()->user()->id)
             ->where('status', 1)
-            ->whereRelation(
-                'student',
-                'status',
-                '=',
-                Student::ACTIVE
-            )
+            ->whereRelation('student', 'status', '=', Student::ACTIVE)
             ->count();
     }
 
@@ -316,16 +303,10 @@ class PerformanceCoachCallRepository extends BaseRepository implements
      */
     public function allWithSearchForDetailssWithOutPaginationCurrentAllocationCount(): int
     {
-        return PerformanceCoachStudents
-            ::query()
+        return PerformanceCoachStudents::query()
             ->where('performance_coach_id', auth()->user()->id)
             ->where('status', 1)
-            ->whereRelation(
-                'student',
-                'status',
-                '=',
-                Student::ACTIVE
-            )
+            ->whereRelation('student', 'status', '=', Student::ACTIVE)
             ->where('first_batch_starting_date', '<=', now())
             ->where('longest_batch_end_date', '>=', now())
             ->count();
@@ -336,35 +317,23 @@ class PerformanceCoachCallRepository extends BaseRepository implements
      */
     public function allWithSearchForDetailssWithOutPaginationRecentlyAddedCount(): int
     {
-        return PerformanceCoachStudents
-            ::query()
+        return PerformanceCoachStudents::query()
             ->where('performance_coach_id', auth()->user()->id)
             ->where('status', 1)
-            ->whereRelation(
-                'student',
-                'status',
-                '=',
-                Student::ACTIVE
-            )
+            ->whereRelation('student', 'status', '=', Student::ACTIVE)
             ->where('created_at', '>', auth()->user()->last_login)
             ->count();
     }
 
     private function searchQueryForDetailss($relations)
     {
-        return PerformanceCoachStudents
-            ::query()
+        return PerformanceCoachStudents::query()
             ->where('performance_coach_id', auth()->user()->id)
             ->where('status', 1)
-            ->whereRelation(
-                'student',
-                'status',
-                '=',
-                Student::ACTIVE
-            )
+            ->whereRelation('student', 'status', '=', Student::ACTIVE)
             ->when(
                 !is_null(request('allocationType')) &&
-                request('allocationType') === 'currentAllocation',
+                    request('allocationType') === 'currentAllocation',
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where(
@@ -381,10 +350,13 @@ class PerformanceCoachCallRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('allocationType')) &&
-                request('allocationType') === 'recentlyAdded',
+                    request('allocationType') === 'recentlyAdded',
                 fn(Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->where('created_at', '>', auth()->user()->last_login);
+                    $query->where(
+                        'created_at',
+                        '>',
+                        auth()->user()->last_login
+                    );
                 })
             )
             ->when(
@@ -429,8 +401,7 @@ class PerformanceCoachCallRepository extends BaseRepository implements
     public function allWithSearchWithOutPaginationCountss(
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQueryForDetailss($relations)->count($columns);
     }
 
@@ -441,11 +412,10 @@ class PerformanceCoachCallRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchCountWithNextPageCursorss(
-        int   $id,
+        int $id,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQueryForDetailss($relations)
             ->where('id', '>=', $id)
             ->count($columns);
@@ -458,11 +428,10 @@ class PerformanceCoachCallRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchCountWithPreviousPageCursorss(
-        int   $id,
+        int $id,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQueryForDetailss($relations)
             ->where('id', '<=', $id)
             ->count($columns);
@@ -480,10 +449,10 @@ class PerformanceCoachCallRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): CursorPaginator
-    {
+    ): CursorPaginator {
         return $this->searchQueryForDetailsss(
-            $relations, $callType
+            $relations,
+            $callType
         )->cursorPaginate($count, $columns);
     }
 
@@ -496,18 +465,11 @@ class PerformanceCoachCallRepository extends BaseRepository implements
         $callType,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
-        return PerformanceCoachStudents
-            ::query()
+    ): int {
+        return PerformanceCoachStudents::query()
             ->where('performance_coach_id', auth()->user()->id)
             ->where('status', 1)
-            ->whereRelation(
-                'student',
-                'status',
-                '=',
-                Student::ACTIVE
-            )
+            ->whereRelation('student', 'status', '=', Student::ACTIVE)
             ->count();
     }
 
@@ -518,18 +480,11 @@ class PerformanceCoachCallRepository extends BaseRepository implements
         $callType,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
-        return PerformanceCoachStudents
-            ::query()
+    ): int {
+        return PerformanceCoachStudents::query()
             ->where('performance_coach_id', auth()->user()->id)
             ->where('status', 1)
-            ->whereRelation(
-                'student',
-                'status',
-                '=',
-                Student::ACTIVE
-            )
+            ->whereRelation('student', 'status', '=', Student::ACTIVE)
             ->where('first_batch_starting_date', '<=', now())
             ->where('longest_batch_end_date', '>=', now())
             ->count();
@@ -542,18 +497,11 @@ class PerformanceCoachCallRepository extends BaseRepository implements
         $callType,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
-        return PerformanceCoachStudents
-            ::query()
+    ): int {
+        return PerformanceCoachStudents::query()
             ->where('performance_coach_id', auth()->user()->id)
             ->where('status', 1)
-            ->whereRelation(
-                'student',
-                'status',
-                '=',
-                Student::ACTIVE
-            )
+            ->whereRelation('student', 'status', '=', Student::ACTIVE)
             ->where('created_at', '>', auth()->user()->last_login)
             ->count();
     }
@@ -569,39 +517,27 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                     ->where('performance_coach_id', '=', auth()->user()->id)
             )
             ->when(
-                !is_null($callType) &&
-                $callType == 'onSchedule',
+                !is_null($callType) && $callType === 'onSchedule',
                 fn(Builder $builder) => $builder->where(
-                    fn(Builder $query) => $query
-                        ->whereNotNull('call_initiated_on')
-                        ->whereColumn('overdue_on', '>=', 'call_initiated_on')
+                    fn(Builder $query) => $query->onSchedule()
                 )
             )
             ->when(
-                !is_null($callType) &&
-                $callType == 'missed',
+                !is_null($callType) && $callType === 'missed',
                 fn(Builder $builder) => $builder->where(
-                    fn(Builder $query) => $query
-                        ->whereNull('call_initiated_on')
-                        ->where('overdue_on', '<', today()->format('Y-m-d'))
+                    fn(Builder $query) => $query->missedCall()
                 )
             )
             ->when(
-                !is_null($callType) &&
-                $callType == 'slipped',
+                !is_null($callType) && $callType === 'slipped',
                 fn(Builder $builder) => $builder->where(
-                    fn(Builder $query) => $query
-                        ->whereNotNull('call_initiated_on')
-                        ->whereColumn('overdue_on', '<', 'call_initiated_on')
+                    fn(Builder $query) => $query->slippedCall()
                 )
             )
             ->when(
-                !is_null($callType) &&
-                $callType == 'upcoming',
+                !is_null($callType) && $callType === 'upcoming',
                 fn(Builder $builder) => $builder->where(
-                    fn(Builder $query) => $query
-                        ->whereNull('call_initiated_on')
-                        ->where('overdue_on', '>=', today()->format('Y-m-d'))
+                    fn(Builder $query) => $query->upcomingCall()
                 )
             )
             ->when(
@@ -650,9 +586,10 @@ class PerformanceCoachCallRepository extends BaseRepository implements
         $callType,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
-        return $this->searchQueryForDetailsss($relations, $callType)->count($columns);
+    ): int {
+        return $this->searchQueryForDetailsss($relations, $callType)->count(
+            $columns
+        );
     }
 
     /**
@@ -666,8 +603,7 @@ class PerformanceCoachCallRepository extends BaseRepository implements
         int $id,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQueryForDetailsss($relations, $callType)
             ->where('id', '>=', $id)
             ->count($columns);
@@ -684,8 +620,7 @@ class PerformanceCoachCallRepository extends BaseRepository implements
         int $id,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQueryForDetailsss($relations, $callType)
             ->where('id', '<=', $id)
             ->count($columns);
