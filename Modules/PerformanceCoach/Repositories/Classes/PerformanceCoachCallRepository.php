@@ -128,6 +128,18 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                             'phone',
                             'LIKE',
                             '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'performanceCoach',
+                            'full_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'performanceCoach',
+                            'email',
+                            'LIKE',
+                            '%' . request('search') . '%'
                         );
                 })
             )

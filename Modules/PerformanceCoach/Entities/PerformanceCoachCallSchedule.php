@@ -66,6 +66,18 @@ class PerformanceCoachCallSchedule extends Model
                         'phone',
                         'LIKE',
                         '%' . $search . '%'
+                    )
+                    ->orWhereRelation(
+                        'performanceCoach',
+                        'full_name',
+                        'LIKE',
+                        '%' . request('search') . '%'
+                    )
+                    ->orWhereRelation(
+                        'performanceCoach',
+                        'email',
+                        'LIKE',
+                        '%' . request('search') . '%'
                     );
             })
         );
