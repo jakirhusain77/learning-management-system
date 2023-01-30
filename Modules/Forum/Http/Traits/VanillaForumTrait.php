@@ -759,7 +759,7 @@ trait VanillaForumTrait
      */
     public function accessToken($email, $password): mixed
     {
-        return Http::post('http://172.105.51.246/plugin/apitoken', [
+        return Http::post(env('VANILLA_FORUM_TOKEN_URL'), [
             'email' => $email,
             'password' => $password
         ])->json();
