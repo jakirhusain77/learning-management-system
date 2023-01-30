@@ -115,7 +115,8 @@ class PerformanceCoachCallSchedule extends Model
                     'LIKE',
                     '%' . request('callCategory') . '%'
                 )
-            );
+            )
+            ->orderBy('id', 'ASC');
     }
 
     /**
