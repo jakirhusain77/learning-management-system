@@ -91,6 +91,15 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                 )
             )
             ->when(
+                !is_null(request('callCategory')),
+                fn(Builder $builder) => $builder->whereRelation(
+                    'category',
+                    'name',
+                    'LIKE',
+                    '%' . request('callCategory') . '%'
+                )
+            )
+            ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function (
                     Builder $query
@@ -333,12 +342,11 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                 !is_null(request('allocationType')) &&
                     request('allocationType') === 'currentAllocation',
                 fn(Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->where(
-                            'status',
-                            '=',
-                            PerformanceCoachStudents::ACTIVE
-                        );
+                    $query->where(
+                        'status',
+                        '=',
+                        PerformanceCoachStudents::ACTIVE
+                    );
                 })
             )
             ->when(
@@ -531,6 +539,15 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                 !is_null($callType) && $callType === 'upcoming',
                 fn(Builder $builder) => $builder->where(
                     fn(Builder $query) => $query->upcomingCall()
+                )
+            )
+            ->when(
+                !is_null(request('callCategory')),
+                fn(Builder $builder) => $builder->whereRelation(
+                    'category',
+                    'name',
+                    'LIKE',
+                    '%' . request('callCategory') . '%'
                 )
             )
             ->when(

@@ -107,7 +107,15 @@ class PerformanceCoachCallSchedule extends Model
                     fn(Builder $query) => $query->upcomingCall()
                 )
             )
-            ->latest('id');
+            ->when(
+                !is_null(request('callCategory')),
+                fn(Builder $builder) => $builder->whereRelation(
+                    'category',
+                    'name',
+                    'LIKE',
+                    '%' . request('callCategory') . '%'
+                )
+            );
     }
 
     /**
