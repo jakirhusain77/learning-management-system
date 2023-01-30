@@ -224,7 +224,7 @@ class PerformanceCoachStudentsController extends Controller
         int $performanceCoachId,
         int $rows
     ): array {
-        $totalRecordsCount = $this->performanceCoachRepository->allWithSearchForDetailsWithOutPaginationCount(
+        $totalRecordsCount = $this->performanceCoachRepository->allWithSearchForDetailsWithOutPaginationCountForPagination(
             $performanceCoachId
         );
         if (request()?->has('cursor')) {
