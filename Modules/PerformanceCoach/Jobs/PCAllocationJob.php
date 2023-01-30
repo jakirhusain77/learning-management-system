@@ -89,8 +89,13 @@ class PCAllocationJob implements ShouldQueue
                                 $pc_student->save();
 
                                 // UPDATE EXISTING CALL WITH NEW PC
-                                $update_call_schedule = PerformanceCoachCallSchedule::where('student_id', $val)->whereNull('call_initiated_on')->update([
+                                PerformanceCoachCallSchedule::where('student_id', $val)->whereNull('call_initiated_on')->update([
                                     'performance_coach_id' => $pcId
+                                ]);
+
+                                // UPDATE OLD CALL WHICH WAS INITIAZED
+                                PerformanceCoachCallSchedule::where('student_id', $val)->whereNotNull('call_initiated_on')->update([
+                                    'is_old_pc' => PerformanceCoachCallSchedule::OLD_PERFORMANCE_COACH
                                 ]);
 
                                 $this->user->notifyNow(
