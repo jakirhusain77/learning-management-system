@@ -255,15 +255,8 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
                     $query
                         ->whereRelation(
                             'performanceCoach',
-                            'first_batch_starting_date',
-                            '<=',
-                            today()->format('Y-m-d')
-                        )
-                        ->whereRelation(
-                            'performanceCoach',
-                            'longest_batch_end_date',
-                            '>=',
-                            today()->format('Y-m-d')
+                            'status',
+                            PerformanceCoachStudents::ACTIVE
                         );
                 })
             )
@@ -304,10 +297,11 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = []
     ): int {
+        return $this->searchQueryForDetails($relations, $performanceCoachId)->count($columns);
         return PerformanceCoachStudents
                     ::query()
                     ->where('performance_coach_id', $performanceCoachId)
-                    ->where('status', 1)
+                    // ->where('status', 1)
                     ->whereRelation(
                         'student',
                         'status',
@@ -365,15 +359,9 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
             )
             ->whereRelation(
                 'performanceCoach',
-                'first_batch_starting_date',
-                '<=',
-                today()->format('Y-m-d')
-            )
-            ->whereRelation(
-                'performanceCoach',
-                'longest_batch_end_date',
-                '>=',
-                today()->format('Y-m-d')
+                'status',
+                '=',
+                PerformanceCoachStudents::ACTIVE
             )
             ->when(
                 !is_null(request('allocationType')) &&
@@ -382,15 +370,9 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
                     $query
                         ->whereRelation(
                             'performanceCoach',
-                            'first_batch_starting_date',
-                            '<=',
-                            today()->format('Y-m-d')
-                        )
-                        ->whereRelation(
-                            'performanceCoach',
-                            'longest_batch_end_date',
-                            '>=',
-                            today()->format('Y-m-d')
+                            'status',
+                            '=',
+                            PerformanceCoachStudents::ACTIVE
                         );
                 })
             )

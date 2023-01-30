@@ -23,10 +23,11 @@ class AllocationResource extends JsonResource
             'id' => $this->student->id,
             'name' => $this->student->full_name,
             'email' => $this->student->email,
-            'startDate' => $this->first_batch_starting_date,
-            'endDate' => $this->longest_batch_end_date,
+            // 'startDate' => $this->first_batch_starting_date,
+            // 'endDate' => $this->longest_batch_end_date,
             'processingInQueue' => $this->status == PerformanceCoachStudents::PENDING ? 'Y' : 'N',
             'recentlyAdded' => $this->created_at > auth()->user()->last_login ? 'Y' : 'N',
+            'status' => $this->status == 1 ? 'active' : 'deactive',
             'course' => $this->student->enrollments
                 ->whereNull('bootcamp_id')
                 ->whereNull('bootcamp_name')

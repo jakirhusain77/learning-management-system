@@ -21,8 +21,9 @@ class PerformanceCoachDetailsAllocationResource extends JsonResource
             'email' => $this->email,
             'stuReg' => $this->reg_code,
             'phone' => $this->phone,
-            'startDate' => $this?->performanceCoach?->first_batch_starting_date,
-            'endDate' => $this?->performanceCoach?->longest_batch_end_date,
+            // 'startDate' => $this?->performanceCoach?->first_batch_starting_date,
+            // 'endDate' => $this?->performanceCoach?->longest_batch_end_date,
+            'status' => $this?->performanceCoach?->status == 1 ? 'active' : 'deactive',
             'processingInQueue' => 'N',
             'course' => $this->enrollments
                 ->whereNull('bootcamp_id')
