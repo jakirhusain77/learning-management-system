@@ -27,9 +27,7 @@ class StudentCallHistoryResource extends JsonResource
             'callInitAt' => $this->call_initiated_on,
             'callCategory' => $this->category?->name,
             'callOutcome' => $this->callOutcome?->outcome,
-            'oldPc' => $this->is_old_pc
-                ? PerformanceCoachCallSchedule::NEW_PERFORMANCE_COACH
-                : PerformanceCoachCallSchedule::OLD_PERFORMANCE_COACH,
+            'oldPc' => $this->is_old_pc,
             'callType' =>
                 $this->type === PerformanceCoachCallSchedule::TYPE_WEEKLY
                     ? 'Weekly'
