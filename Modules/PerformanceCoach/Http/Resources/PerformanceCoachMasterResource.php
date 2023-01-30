@@ -9,6 +9,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use JsonSerializable;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\Student\Entities\Student;
 
 class PerformanceCoachMasterResource extends JsonResource
@@ -37,34 +38,9 @@ class PerformanceCoachMasterResource extends JsonResource
                             )
                             ->whereRelation(
                                 'performanceCoach',
-                                'first_batch_starting_date',
-                                '<=',
-                                today()->format('Y-m-d')
-                            )
-                            ->whereRelation(
-                                'performanceCoach',
-                                'longest_batch_end_date',
-                                '>=',
-                                today()->format('Y-m-d')
-                            )
-                            ->when(
-                                !is_null(request('allocationType')) &&
-                                    request('allocationType') === 'currentAllocation',
-                                fn(Builder $builder) => $builder->where(function ($query) {
-                                    $query
-                                        ->whereRelation(
-                                            'performanceCoach',
-                                            'first_batch_starting_date',
-                                            '<=',
-                                            today()->format('Y-m-d')
-                                        )
-                                        ->whereRelation(
-                                            'performanceCoach',
-                                            'longest_batch_end_date',
-                                            '>=',
-                                            today()->format('Y-m-d')
-                                        );
-                                })
+                                'status',
+                                '=',
+                                PerformanceCoachStudents::ACTIVE
                             )
                             ->when(
                                 !is_null(request('search')),
