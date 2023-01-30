@@ -22,10 +22,13 @@ class PerformanceCoachCallScheduleController extends Controller
 
     /**
      * @param int $performanceCoachId
+     * @param string $callType
      * @return AnonymousResourceCollection
      */
-    public function show(int $performanceCoachId): AnonymousResourceCollection
-    {
+    public function show(
+        int $performanceCoachId,
+        string $callType
+    ): AnonymousResourceCollection {
         $rows = 15;
         if (request()?->has('rows')) {
             $rows = (int) request('rows');
@@ -270,17 +273,21 @@ class PerformanceCoachCallScheduleController extends Controller
 
     /**
      * @param int $studentID
+     * @param string $callType
      * @return AnonymousResourceCollection
      */
     public function studentCallHistory(
-        int $studentID
+        int $studentID,
+        string $callType
     ): AnonymousResourceCollection {
+        $request = request();
+        $request->request->add(['callType' => $callType]);
         $rows = request('rows') ?? 15;
 
         return StudentCallHistoryResource::collection(
             PerformanceCoachCallSchedule::query()
                 ->filterAndSearchForStudentCallHistory(
-                    request()?->all(),
+                    $request->all(),
                     $studentID
                 )
                 ->with([
