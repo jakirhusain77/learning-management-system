@@ -26,8 +26,6 @@ class CreatePerformanceCoachStudentsTable extends Migration
                 ->constrained('users', 'id')
                 ->cascadeOnDelete();
             $table->tinyInteger('status')->default(1);
-            $table->date('first_batch_starting_date');
-            $table->date('longest_batch_end_date');
             $table
                 ->foreignId('created_by')
                 ->constrained('users', 'id')
