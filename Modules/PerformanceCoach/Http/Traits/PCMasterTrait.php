@@ -41,11 +41,6 @@ trait PCMasterTrait
                     if($oldPcFetch != $pcId){
                         $pcChange = true;
                     }
-
-                    // $update = true;
-                    // $fetchDetails = PerformanceCoachStudents::where('student_id', $val)->where('status', PerformanceCoachStudents::ACTIVE)->get();
-
-                    
                 }
                 if (count($studentId) == 1) {
                     if ($pcChange) {
@@ -67,25 +62,34 @@ trait PCMasterTrait
                         $pcs->save();
                         
                         // UPDATE PC
-                        PerformanceCoachCallSchedule::where(
-                            'performance_coach_id',
-                            $oldPcFetch
-                        )
+                        PerformanceCoachCallSchedule::where('student_id', $val)
                             ->whereNull('call_initiated_on')
-                            ->where('student_id', $val)
                             ->update([
                                 'performance_coach_id' => $pcId,
                             ]);
                         // UPDATE is_old_pc
-                        PerformanceCoachCallSchedule::where(
-                            'performance_coach_id',
-                            $oldPcFetch
-                        )
+                        PerformanceCoachCallSchedule::where('student_id', $val)
                             ->whereNotNull('call_initiated_on')
-                            ->where('student_id', $val)
                             ->update([
                                 'is_old_pc' => PerformanceCoachCallSchedule::OLD_PERFORMANCE_COACH,
                             ]);
+                    } else{
+                        $countPCStudent = PerformanceCoachStudents::where('student_id', $val)->first();
+                        if(!$countPCStudent){
+                            $pcs = new PerformanceCoachStudents();
+                            $pcs->student_id = $val;
+                            $pcs->performance_coach_id = $pcId;
+                            $pcs->status = count($studentId) == 1 ? PerformanceCoachStudents::ACTIVE : PerformanceCoachStudents::PENDING;
+                            $pcs->created_by = auth()->user()->id;
+                            $pcs->save();
+
+                            $this->callSchedular(
+                                date('Y-m-d H:i:s'),
+                                date('Y-m-d H:i:s', strtotime('+90 days')),
+                                $val,
+                                $pcId,
+                            );
+                        }
                     }
                 } else{
                     $editIs = PerformanceCoachStudents::where('student_id', $val)->update([
