@@ -31,11 +31,169 @@ trait PCMasterTrait
         $count = 0;
 
         if ($studentId && $pcId) {
+            foreach ($studentId as $key => $val) {
+                $pcChange = false;
+                $update = false;
+                
+                $count_student_pc_mapping = PerformanceCoachStudents::where('student_id', $val)->where('status', PerformanceCoachStudents::ACTIVE)->get();
+                if(count($count_student_pc_mapping) > 0){
+                    $oldPcFetch = $count_student_pc_mapping[0]->performance_coach_id;
+                    if($oldPcFetch != $pcId){
+                        $pcChange = true;
+                    }
+
+                    // $update = true;
+                    // $fetchDetails = PerformanceCoachStudents::where('student_id', $val)->where('status', PerformanceCoachStudents::ACTIVE)->get();
+
+                    
+                }
+                if (count($studentId) == 1) {
+                    if ($pcChange) {
+                        // update portion
+                        $editIs = PerformanceCoachStudents::where('student_id', $val)->update([
+                            'status' => PerformanceCoachStudents::DEACTIVE, // DEACTIVATING THE ROW, IT'S NOT IN CURRENT TABLE. HAVE TO ASK
+                            'updated_by' => auth()->user()->id,
+                            'updated_at' => date('Y-m-d H:i:s', time())
+                        ]);
+
+                        if ($editIs) {
+                            $count++;
+                        }
+                        $pcs = new PerformanceCoachStudents();
+                        $pcs->student_id = $val;
+                        $pcs->performance_coach_id = $pcId;
+                        $pcs->status = count($studentId) == 1 ? PerformanceCoachStudents::ACTIVE : PerformanceCoachStudents::PENDING;
+                        $pcs->created_by = auth()->user()->id;
+                        $pcs->save();
+                        
+                        // UPDATE PC
+                        PerformanceCoachCallSchedule::where(
+                            'performance_coach_id',
+                            $oldPcFetch
+                        )
+                            ->whereNull('call_initiated_on')
+                            ->where('student_id', $val)
+                            ->update([
+                                'performance_coach_id' => $pcId,
+                            ]);
+                        // UPDATE is_old_pc
+                        PerformanceCoachCallSchedule::where(
+                            'performance_coach_id',
+                            $oldPcFetch
+                        )
+                            ->whereNotNull('call_initiated_on')
+                            ->where('student_id', $val)
+                            ->update([
+                                'is_old_pc' => PerformanceCoachCallSchedule::OLD_PERFORMANCE_COACH,
+                            ]);
+                    }
+                } else{
+                    $editIs = PerformanceCoachStudents::where('student_id', $val)->update([
+                        'status' => PerformanceCoachStudents::DEACTIVE, // DEACTIVATING THE ROW, IT'S NOT IN CURRENT TABLE. HAVE TO ASK
+                        'updated_by' => auth()->user()->id,
+                        'updated_at' => date('Y-m-d H:i:s', time())
+                    ]);
+
+                    if ($editIs) {
+                        $count++;
+                    }
+                    
+                    $pcs = new PerformanceCoachStudents();
+                    $pcs->student_id = $val;
+                    $pcs->performance_coach_id = $pcId;
+                    $pcs->status = count($studentId) == 1 ? PerformanceCoachStudents::ACTIVE : PerformanceCoachStudents::PENDING;
+                    $pcs->created_by = auth()->user()->id;
+                    $pcs->save();
+                }
+            }
             PCAllocationJob::dispatch($pcId, $studentId, auth()->user());
+            // PC MAIL
+            $user = User::find($pcId);
+            $data[
+                'subject'
+            ] = "Hello $user->full_name, You've been assigned to " .count($studentId). " new students";
+            $data['count'] = count($studentId);
+            Mail::to($user->email)->send(new PCAllocationMail(data: $data));
             return [
                 'status' => 'success',
                 'message' => 'PC Allocation successful, Please Check Notification For Status'
             ];
+        }
+    }
+
+    public function callSchedular(
+        $startDate,
+        $endDate,
+        $stuId,
+        $pcId,
+        // $endDateCh
+    ) {
+        $diff =
+            strtotime($endDate) - strtotime($startDate) > 0
+                ? (strtotime($endDate) - strtotime($startDate)) / 86400
+                : null;
+
+        if ($diff) {
+            $this->countDate(
+                1,
+                $startDate,
+                $endDate,
+                $stuId,
+                $pcId,
+                // $endDateCh
+            );
+        }
+    }
+
+    public function countDate(
+        $number,
+        $stdate,
+        $endDate,
+        $stuId,
+        $pcId,
+        // $endDateCh
+    ) {
+        // $weeklyLimit = $this->config->item('weeklyLimit');
+        $weeklyLimit = 12;
+        if ($number <= $weeklyLimit) {
+            if ($number == 1) {
+                $stdate = date('Y-m-d', $this->findLastMonday($stdate));
+            }
+            $dueDate = date('Y-m-d', strtotime('+6 day', strtotime($stdate)));
+            if ($dueDate < $endDate) {
+                $pccs = new PerformanceCoachCallSchedule();
+                $pccs->student_id = $stuId;
+                $pccs->performance_coach_id = $pcId;
+                $pccs->type = PerformanceCoachCallSchedule::TYPE_WEEKLY;
+                $pccs->due_on = $stdate;
+                $pccs->overdue_on = $dueDate;
+                $pccs->save();
+
+                $stdate = $dueDate;
+                $this->countDate(
+                    $number + 1,
+                    date('Y-m-d', strtotime('+1 day', strtotime($stdate))),
+                    $endDate,
+                    $stuId,
+                    $pcId,
+                    // $endDateCh
+                );
+            } else {
+
+                return true;
+            }
+        }
+    }
+
+    public function findLastMonday($stdate)
+    {
+        if (!is_numeric($stdate)) {
+            $date = strtotime($stdate);
+        }
+        if (date('w', $date) == 1) {
+            return $date;
+        } else {
+            return strtotime('last monday', $date);
         }
     }
 

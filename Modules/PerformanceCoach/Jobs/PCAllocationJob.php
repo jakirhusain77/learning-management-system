@@ -56,102 +56,48 @@ class PCAllocationJob implements ShouldQueue
         $pcId = $this->pcId;
         $studentId = $this->studentId;
 
-        $counter = 0;
+        $pcId = $this->pcId;
+        $studentId = $this->studentId;
+
         if ($studentId) {
             foreach ($studentId as $key => $val) {
-                $student = Student::where('id', $val)->first();
+                $update = false;
+                $pcChange = false;
 
-                // CHECK IF THE STUDENT HAS ENROLLMENT
-                $enrollmentAssociatedWithStudent = Enrollment::where('student_id', $val)->first();
-                if($enrollmentAssociatedWithStudent){
-                    // CHECK IF SAME STUDENT ALLOCATE WITH SAME PC & STATUS IS ACTIVE
-                    $pc_students = PerformanceCoachStudents::where('student_id', $val)->where('performance_coach_id', $pcId)->where('status', PerformanceCoachStudents::ACTIVE)->first();
-                    if($pc_students){
-                        $this->user->notifyNow(
-                            new PerformanceCoachAllocation($student->full_name . " already associated with this pc", $this->user)
-                        );
-                    } else{
-                        // CHECK IF SAME STUDENT ALREADY ALLOCATED & STATUS IS ACTIVE
-                        $pc_students = PerformanceCoachStudents::where('student_id', $val)->where('status', PerformanceCoachStudents::ACTIVE)->first();
-                        if($pc_students){
-                            // REALLOCATE
-                            $check_associated_call = PerformanceCoachCallSchedule::where('student_id', $val)->whereNotNull('call_initiated_on')->count();
-                            if($check_associated_call < 12){
-                                // DEACTIVE THAT SPECIFIC COLUMN
-                                $pc_students->update([
-                                    'status' => PerformanceCoachStudents::DEACTIVE
-                                ]);
-                                // INSERT NEW COLUMN WITH ACTIVE STATUS
-                                $pc_student = new PerformanceCoachStudents();
-                                $pc_student->student_id = $val;
-                                $pc_student->performance_coach_id = $pcId;
-                                $pc_student->created_by = $this->user->id;
-                                $pc_student->save();
-
-                                // UPDATE EXISTING CALL WITH NEW PC
-                                PerformanceCoachCallSchedule::where('student_id', $val)->whereNull('call_initiated_on')->update([
-                                    'performance_coach_id' => $pcId
-                                ]);
-
-                                // UPDATE OLD CALL WHICH WAS INITIAZED
-                                PerformanceCoachCallSchedule::where('student_id', $val)->whereNotNull('call_initiated_on')->update([
-                                    'is_old_pc' => PerformanceCoachCallSchedule::OLD_PERFORMANCE_COACH
-                                ]);
-
-                                $this->user->notifyNow(
-                                    new PerformanceCoachAllocation($student->full_name . " reallocated", $this->user)
-                                );
-
-                                $counter++;
-                            } else{
-                                $this->user->notifyNow(
-                                    new PerformanceCoachAllocation($student->full_name . " already associated with 12 calls", $this->user)
-                                );
-                            }
-                        } else{
-                            $pcs = new PerformanceCoachStudents();
-                            $pcs->student_id = $val;
-                            $pcs->performance_coach_id = $pcId;
-                            $pcs->status = count($studentId) == 1 ? PerformanceCoachStudents::ACTIVE : PerformanceCoachStudents::PENDING;
-                            $pcs->created_by = $this->user->id;
-                            $pcs->save();
-                            
-                            $this->callSchedular(
-                                date('Y-m-d H:i:s'),
-                                date('Y-m-d H:i:s', strtotime('+90 days')),
-                                $val,
-                                $pcId,
-                                // $endDateCh
-                            );
-
-                            $editIs = PerformanceCoachStudents::where('student_id', $val)->where('status', PerformanceCoachStudents::PENDING)->update([
-                                'status' => PerformanceCoachStudents::ACTIVE
-                            ]);
-
-                            $this->user->notifyNow(
-                                new PerformanceCoachAllocation($student->full_name . " associated with new pc", $this->user)
-                            );
-                            $counter++;
-                        }
-
+                $count_student_pc_mapping = PerformanceCoachCallSchedule::where('student_id', $val)->where('status', PerformanceCoachCallSchedule::ACTIVE)->get();
+                if(count($count_student_pc_mapping) > 0){
+                    $oldPcFetch = $count_student_pc_mapping[0]->performance_coach_id;
+                    if($oldPcFetch != $pcId){
+                        $pcChange = true;
                     }
                 } else{
-                    $this->user->notifyNow(
-                        new PerformanceCoachAllocation($student->full_name . " doesn't have any enrollment", $this->user)
+                    $this->callSchedular(
+                        date('Y-m-d H:i:s'),
+                        date('Y-m-d H:i:s', strtotime('+90 days')),
+                        $val,
+                        $pcId,
                     );
                 }
 
-                
+                if($pcChange) {
+                    // UPDATE PC
+                    PerformanceCoachCallSchedule::where('student_id', $val)
+                        ->whereNull('call_initiated_on')
+                        ->update([
+                            'performance_coach_id' => $pcId,
+                        ]);
+                    // UPDATE is_old_pc
+                    PerformanceCoachCallSchedule::where('student_id', $val)
+                        ->whereNotNull('call_initiated_on')
+                        ->update([
+                            'is_old_pc' => PerformanceCoachCallSchedule::OLD_PERFORMANCE_COACH,
+                        ]);
+                }
+
+                $editIs = PerformanceCoachStudents::where('student_id', $val)->where('status', PerformanceCoachStudents::PENDING)->update([
+                    'status' => PerformanceCoachStudents::ACTIVE
+                ]);
             }
-        }
-        if($counter > 0){
-            // PC MAIL
-            $user = User::find($pcId);
-            $data[
-                'subject'
-            ] = "Hello $user->full_name, You've been assigned to new students";
-            $data['count'] = count($studentId);
-            Mail::to($user->email)->send(new PCAllocationMail(data: $data));
         }
         return true;
     }
