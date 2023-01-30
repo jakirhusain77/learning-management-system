@@ -3,6 +3,7 @@
 namespace Modules\PerformanceCoach\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
+use DB;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
@@ -41,36 +42,29 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
 
     private function searchQuery($relations)
     {
-        return $this->model
-            ::query()
-            ->where('status', '=', Student::ACTIVE)
+        return Enrollment::query()
+            ->select('student_id', DB::raw("MAX(id) as id"))
+            ->whereHas(
+                'student', 
+                function(Builder $builder) {
+                    $builder->where('status', '=', Student::ACTIVE);
+                }
+            )
             ->when(
                 !is_null(request('course')),
-                fn(Builder $builder) => $builder->whereHas(
-                    'enrollments',
-                    function (Builder $builder) {
-                        $builder->whereIn('course_id', request('course'));
-                    }
-                )
+                fn(Builder $builder) => $builder
+                    ->whereIn('course_id', request('course'))
             )
             ->when(
                 !is_null(request('batch')),
-                fn(Builder $builder) => $builder->whereHas(
-                    'enrollments',
-                    function (Builder $builder) {
-                        $builder->whereIn('batch_id', request('batch'));
-                    }
-                )
+                fn(Builder $builder) => $builder
+                    ->whereIn('batch_id', request('batch'))
             )
             ->when(
                 !is_null(request('batchAccess')) &&
                     request('batchAccess') === 'Y',
-                fn(Builder $builder) => $builder->whereHas(
-                    'enrollments',
-                    function (Builder $builder) {
-                        $builder->whereNotNull('batch_id');
-                    }
-                )
+                fn(Builder $builder) => $builder
+                    ->whereNotNull('batch_id')
             )
             ->when(
                 !is_null(request('batchAccess')) &&
@@ -122,18 +116,21 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
-                        ->orWhere(
+                        ->whereRelation('student', 'id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhereRelation(
+                            'student',
                             'email',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
-                        ->orWhere(
+                        ->orWhereRelation(
+                            'student',
                             'full_name',
                             'LIKE',
                             '%' . request('search') . '%'
                         )
-                        ->orWhere(
+                        ->orWhereRelation(
+                            'student',
                             'phone',
                             'LIKE',
                             '%' . request('search') . '%'
@@ -141,7 +138,8 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
                 })
             )
             ->with($relations)
-            ->latest('id');
+            ->latest('id')
+            ->groupBy('student_id');
     }
 
     /**
@@ -153,7 +151,7 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = []
     ): int {
-        return $this->searchQuery($relations)->count($columns);
+        return $this->searchQuery($relations)->get($columns)->count();
     }
 
     /**
@@ -169,7 +167,7 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
     ): int {
         return $this->searchQuery($relations)
             ->where('id', '>=', $id)
-            ->count($columns);
+            ->get($columns)->count();
     }
 
     /**
@@ -185,7 +183,7 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
     ): int {
         return $this->searchQuery($relations)
             ->where('id', '<=', $id)
-            ->count($columns);
+            ->get($columns)->get();
     }
 
     /**
@@ -194,7 +192,7 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
      */
     public function allWithSearchTotal($relations = []): int
     {
-        return $this->searchQuery($relations)->count();
+        return $this->searchQuery($relations)->get()->count();
     }
 
     /**
@@ -204,8 +202,8 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
     public function allWithSearchTotalPcAssigned($relations = []): int
     {
         return $this->searchQuery($relations)
-            ->whereHas('performanceCoach')
-            ->count();
+            ->whereHas('student.performanceCoach')
+            ->get()->count();
     }
 
     /**

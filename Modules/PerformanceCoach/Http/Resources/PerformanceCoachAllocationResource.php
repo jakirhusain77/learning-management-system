@@ -16,21 +16,21 @@ class PerformanceCoachAllocationResource extends JsonResource
     public function toArray($request): array
     {
         return [
-            'id' => $this->id,
-            'name' => $this->full_name,
-            'email' => $this->email,
-            'stuReg' => $this->reg_code,
-            'phone' => $this->phone,
+            'id' => $this->student->id,
+            'name' => $this->student->full_name,
+            'email' => $this->student->email,
+            'stuReg' => $this->student->reg_code,
+            'phone' => $this->student->phone,
             'enrollFormFill' => $this->enrollment_form_filled(
-                $this->enrollment_form_filled_at
+                $this->student->enrollment_form_filled_at
             ),
-            'allocatedPc' => $this->performanceCoach?->user->full_name,
+            'allocatedPc' => $this->student->performanceCoach?->user->full_name,
             // 'allocatedPc' => $this->getPerformanceCoach($this->performanceCoach),
             'batchStatus' =>
-                $this->enrollments->whereNotNull('batch_id')->count() > 0
+                $this->student->enrollments->whereNotNull('batch_id')->count() > 0
                     ? 'Y'
                     : 'N',
-            'course' => $this->enrollments
+            'course' => $this->student->enrollments
                 ->whereNull('bootcamp_id')
                 ->whereNull('bootcamp_name')
                 ->whereNull('package_id')
@@ -48,7 +48,7 @@ class PerformanceCoachAllocationResource extends JsonResource
                 })
                 ->values()
                 ->all(),
-            'bootcamp' => $this->enrollments
+            'bootcamp' => $this->student->enrollments
                 ->whereNotNull('bootcamp_id')
                 ->unique('bootcamp_id')
                 ->map(function ($item) {
@@ -58,7 +58,7 @@ class PerformanceCoachAllocationResource extends JsonResource
                 })
                 ->values()
                 ->all(),
-            'library' => $this->enrollments
+            'library' => $this->student->enrollments
                 ->whereNotNull('package_id')
                 ->unique('package_id')
                 ->map(function ($item) {

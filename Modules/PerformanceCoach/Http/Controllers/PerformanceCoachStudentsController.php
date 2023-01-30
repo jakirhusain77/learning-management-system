@@ -34,11 +34,10 @@ class PerformanceCoachStudentsController extends Controller
         return PerformanceCoachAllocationResource::collection(
             $this->performanceCoachRepository->allWithSearch(
                 relations: [
-                    'enrollments.batchAssigner',
-                    'enrollments.course',
-                    'enrollments.batch',
-                    'enrollments.package',
-                    'performanceCoach.user'
+                    'student.performanceCoach.user',
+                    'student.enrollments',
+                    'student.enrollments.course',
+                    'student.enrollments.batch'
                 ],
                 count: $rows
             )
