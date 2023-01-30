@@ -24,6 +24,7 @@ use Modules\Notification\Entities\NotificationChannel;
 use Modules\Notification\Entities\NotificationTag;
 use Modules\Notification\Entities\NotificationUser;
 use Modules\Notification\Entities\PackageNotification;
+use Modules\PerformanceCoach\Emails\PCAllocationMail;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\PerformanceCoach\Http\Notifications\PerformanceCoachAllocation;
@@ -55,6 +56,7 @@ class PCAllocationJob implements ShouldQueue
         $pcId = $this->pcId;
         $studentId = $this->studentId;
 
+        $counter = 0;
         if ($studentId) {
             foreach ($studentId as $key => $val) {
                 $student = Student::where('id', $val)->first();
@@ -90,6 +92,12 @@ class PCAllocationJob implements ShouldQueue
                                 $update_call_schedule = PerformanceCoachCallSchedule::where('student_id', $val)->whereNull('call_initiated_on')->update([
                                     'performance_coach_id' => $pcId
                                 ]);
+
+                                $this->user->notifyNow(
+                                    new PerformanceCoachAllocation($student->full_name . " reallocated", $this->user)
+                                );
+
+                                $counter++;
                             } else{
                                 $this->user->notifyNow(
                                     new PerformanceCoachAllocation($student->full_name . " already associated with 12 calls", $this->user)
@@ -118,7 +126,7 @@ class PCAllocationJob implements ShouldQueue
                             $this->user->notifyNow(
                                 new PerformanceCoachAllocation($student->full_name . " associated with new pc", $this->user)
                             );
-                            
+                            $counter++;
                         }
 
                     }
@@ -130,6 +138,15 @@ class PCAllocationJob implements ShouldQueue
 
                 
             }
+        }
+        if($counter > 0){
+            // PC MAIL
+            $user = User::find($pcId);
+            $data[
+                'subject'
+            ] = "Hello $user->full_name, You've been assigned to new students";
+            $data['count'] = count($studentId);
+            Mail::to($user->email)->send(new PCAllocationMail(data: $data));
         }
         return true;
     }

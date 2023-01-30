@@ -32,13 +32,6 @@ trait PCMasterTrait
 
         if ($studentId && $pcId) {
             PCAllocationJob::dispatch($pcId, $studentId, auth()->user());
-            // PC MAIL
-            $user = User::find($pcId);
-            $data[
-                'subject'
-            ] = "Hello $user->full_name, You've been assigned to new students";
-            $data['count'] = count($studentId);
-            Mail::to($user->email)->send(new PCAllocationMail(data: $data));
             return [
                 'status' => 'success',
                 'message' => 'PC Allocation successful, Please Check Notification For Status'
