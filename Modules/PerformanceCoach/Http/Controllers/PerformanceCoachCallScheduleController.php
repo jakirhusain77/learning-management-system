@@ -22,13 +22,10 @@ class PerformanceCoachCallScheduleController extends Controller
 
     /**
      * @param int $performanceCoachId
-     * @param string $callType
      * @return AnonymousResourceCollection
      */
-    public function show(
-        int $performanceCoachId,
-        string $callType
-    ): AnonymousResourceCollection {
+    public function show(int $performanceCoachId): AnonymousResourceCollection
+    {
         $rows = 15;
         if (request()?->has('rows')) {
             $rows = (int) request('rows');
