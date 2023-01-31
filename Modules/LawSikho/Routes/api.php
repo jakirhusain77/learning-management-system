@@ -121,4 +121,9 @@ Route::middleware(['json.response'])
             LawSikhoController::class,
             'updateStudentLmsId'
         ])->name('lawsikho.students.lms.update');
+
+        Route::get('check-enrollment', [
+            LawSikhoController::class,
+            'check_enrollment'
+        ])->name('lawsikho.check-enrollment');
     });
