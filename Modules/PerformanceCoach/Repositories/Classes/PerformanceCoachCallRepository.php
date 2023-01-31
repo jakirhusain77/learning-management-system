@@ -91,6 +91,15 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                 )
             )
             ->when(
+                !is_null(request('callCategory')),
+                fn(Builder $builder) => $builder->whereRelation(
+                    'category',
+                    'name',
+                    'LIKE',
+                    '%' . request('callCategory') . '%'
+                )
+            )
+            ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function (
                     Builder $query
@@ -117,6 +126,18 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                         ->orWhereRelation(
                             'student',
                             'phone',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'performanceCoach',
+                            'full_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhereRelation(
+                            'performanceCoach',
+                            'email',
                             'LIKE',
                             '%' . request('search') . '%'
                         );
@@ -293,7 +314,7 @@ class PerformanceCoachCallRepository extends BaseRepository implements
     ): int {
         return PerformanceCoachStudents::query()
             ->where('performance_coach_id', auth()->user()->id)
-            ->where('status', 1)
+            // ->where('status', 1)
             ->whereRelation('student', 'status', '=', Student::ACTIVE)
             ->count();
     }
@@ -307,8 +328,6 @@ class PerformanceCoachCallRepository extends BaseRepository implements
             ->where('performance_coach_id', auth()->user()->id)
             ->where('status', 1)
             ->whereRelation('student', 'status', '=', Student::ACTIVE)
-            ->where('first_batch_starting_date', '<=', now())
-            ->where('longest_batch_end_date', '>=', now())
             ->count();
     }
 
@@ -329,23 +348,17 @@ class PerformanceCoachCallRepository extends BaseRepository implements
     {
         return PerformanceCoachStudents::query()
             ->where('performance_coach_id', auth()->user()->id)
-            ->where('status', 1)
+            // ->where('status', 1)
             ->whereRelation('student', 'status', '=', Student::ACTIVE)
             ->when(
                 !is_null(request('allocationType')) &&
                     request('allocationType') === 'currentAllocation',
                 fn(Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->where(
-                            'first_batch_starting_date',
-                            '<=',
-                            today()->format('Y-m-d')
-                        )
-                        ->where(
-                            'longest_batch_end_date',
-                            '>=',
-                            today()->format('Y-m-d')
-                        );
+                    $query->where(
+                        'status',
+                        '=',
+                        PerformanceCoachStudents::ACTIVE
+                    );
                 })
             )
             ->when(
@@ -538,6 +551,15 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                 !is_null($callType) && $callType === 'upcoming',
                 fn(Builder $builder) => $builder->where(
                     fn(Builder $query) => $query->upcomingCall()
+                )
+            )
+            ->when(
+                !is_null(request('callCategory')),
+                fn(Builder $builder) => $builder->whereRelation(
+                    'category',
+                    'name',
+                    'LIKE',
+                    '%' . request('callCategory') . '%'
                 )
             )
             ->when(

@@ -73,6 +73,18 @@ interface StudentForPerformanceCoachRepositoryInterface
 
     /**
      * @param int $performanceCoachId
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchForDetailsWithOutPaginationCountForPagination(
+        int $performanceCoachId,
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+    /**
+     * @param int $performanceCoachId
      * @return int
      */
     public function allWithSearchForDetailsWithOutPaginationCurrentAllocationCount(

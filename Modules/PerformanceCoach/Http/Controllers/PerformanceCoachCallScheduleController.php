@@ -41,7 +41,8 @@ class PerformanceCoachCallScheduleController extends Controller
                     'student.enrollments.package',
                     'student.performanceCoach.user',
                     'callOutcome',
-                    'category'
+                    'category',
+                    'performanceCoach'
                 ],
                 count: $rows
             )
@@ -270,17 +271,21 @@ class PerformanceCoachCallScheduleController extends Controller
 
     /**
      * @param int $studentID
+     * @param string $callType
      * @return AnonymousResourceCollection
      */
     public function studentCallHistory(
-        int $studentID
+        int $studentID,
+        string $callType
     ): AnonymousResourceCollection {
+        $request = request();
+        $request->request->add(['callType' => $callType]);
         $rows = request('rows') ?? 15;
 
         return StudentCallHistoryResource::collection(
             PerformanceCoachCallSchedule::query()
                 ->filterAndSearchForStudentCallHistory(
-                    request()?->all(),
+                    $request->all(),
                     $studentID
                 )
                 ->with([
