@@ -481,7 +481,6 @@ class PerformanceCoachCallRepository extends BaseRepository implements
     ): int {
         return PerformanceCoachStudents::query()
             ->where('performance_coach_id', auth()->user()->id)
-            ->where('status', 1)
             ->whereRelation('student', 'status', '=', Student::ACTIVE)
             ->count();
     }
@@ -496,6 +495,7 @@ class PerformanceCoachCallRepository extends BaseRepository implements
     ): int {
         return PerformanceCoachStudents::query()
             ->where('performance_coach_id', auth()->user()->id)
+            ->where('status', 1)
             ->whereRelation('student', 'status', '=', Student::ACTIVE)
             ->count();
     }
