@@ -6,6 +6,7 @@ use App\Http\Controllers\Controller;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
+use Log;
 use Maatwebsite\Excel\Excel;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
 use Modules\Enrollment\Emails\EnrollmentCreated;
@@ -458,32 +459,54 @@ class EnrollmentController extends Controller
                         $request->ls_order_id
                     )->first();
                     if ($enrollment_with_order_id) {
+                        echo __LINE__;
+                        return 1;
                         // update student id
-                        $courseEnrollment = $this->updateStudentCourseEnrollment(
-                            $enrollment_with_order_id,
-                            $student,
-                            $request
-                        );
+                        // $courseEnrollment = $this->updateStudentCourseEnrollment(
+                        //     $enrollment_with_order_id,
+                        //     $student,
+                        //     $request
+                        // );
 
                         // sending the mail
-                        Mail::to($student->email)->queue(
-                            new EnrollmentCreated($courseEnrollment)
-                        );
-                        return $courseEnrollment;
+                        // Mail::to($student->email)->queue(
+                        //     new EnrollmentCreated($courseEnrollment)
+                        // );
+                        // return $courseEnrollment;
                     } else {
                         foreach ($request->course_id as $value) {
-                            $request->request->add(['course_id' => $value]);
+                            $newRequest = new StoreEnrollmentRequest();
+                            $newRequest = $request;
+                            $newRequest->request->add(['course_id' => $value]);
+                            $newRequest->request->remove('batch_id');
+
+                            // $request->request->add(['course_id' => $value]);
                             $enrollment = DB::transaction(function () use (
                                 $student,
-                                $request
+                                $newRequest,
+                                $value
                             ) {
                                 // Attach Tags to Student model
-                                $this->attachTags($request, $student);
+                                $this->attachTags($newRequest, $student);
+
+                                // CHECK FOR DEFAULT COURSE
+                                if($newRequest->has('default_course_id') && $newRequest->has('default_batch_id')){
+                                    Log::info([
+                                        'id' => $newRequest->default_course_id,
+                                        'id2' => $newRequest->course_id
+                                    ]);
+                                    if($newRequest->default_course_id == $value){
+                                        $newRequest->request->add(['batch_id' => $newRequest->default_batch_id]);
+                                    }
+                                }
+                                Log::info($newRequest);
 
                                 $courseEnrollment = $this->createCourseEnrollment(
-                                    $request,
+                                    $newRequest,
                                     $student
                                 );
+
+                                $newRequest = null;
 
                                 // sending the mail
                                 Mail::to($student->email)->queue(
@@ -525,10 +548,20 @@ class EnrollmentController extends Controller
                         $request->request->add(['course_id' => $value]);
                         $enrollment = DB::transaction(function () use (
                             $student,
-                            $request
+                            $request,
+                            $value
                         ) {
                             // Attach Tags to Student model
                             $this->attachTags($request, $student);
+
+                            // CHECK FOR DEFAULT COURSE
+                            if($request->has('default_course_id') && $request->has('batch_id')){
+                                if($request->default_course_id == $value){
+                                    $request->request->add(['batch_id' => $request->batch_id]);
+                                } else{
+                                    $request->request->remove('batch_id');
+                                }
+                            }
 
                             $courseEnrollment = $this->createCourseEnrollment(
                                 $request,
@@ -686,10 +719,20 @@ class EnrollmentController extends Controller
                             $request->request->add(['course_id' => $value]);
                             $enrollment = DB::transaction(function () use (
                                 $student,
-                                $request
+                                $request,
+                                $value
                             ) {
                                 // Attach Tags to Student model
                                 $this->attachTags($request, $student);
+
+                                // CHECK FOR DEFAULT COURSE
+                                if($request->has('default_course_id') && $request->has('batch_id')){
+                                    if($request->default_course_id == $value){
+                                        $request->request->add(['batch_id' => $request->batch_id]);
+                                    } else{
+                                        $request->request->remove('batch_id');
+                                    }
+                                }
 
                                 $courseEnrollment = $this->createCourseEnrollment(
                                     $request,
