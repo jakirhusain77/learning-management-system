@@ -35,9 +35,8 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int   $count = 15
-    ): CursorPaginator
-    {
+        int $count = 15
+    ): CursorPaginator {
         return $this->searchQuery($relations)->cursorPaginate($count);
     }
 
@@ -63,21 +62,13 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('batchAccess')) &&
-                request('batchAccess') === 'Y',
+                    request('batchAccess') === 'Y',
                 fn(Builder $builder) => $builder->whereNotNull('batch_id')
             )
             ->when(
                 !is_null(request('batchAccess')) &&
-                request('batchAccess') === 'N',
-                fn(Builder $builder) => $builder
-                    ->whereHas('enrollments')
-                    ->whereNotIn(
-                        'students.id',
-                        Enrollment::query()
-                            ->select('student_id')
-                            ->distinct()
-                            ->whereNotNull('batch_id')
-                    )
+                    request('batchAccess') === 'N',
+                fn(Builder $builder) => $builder->whereNull('batch_id')
             )
             ->when(
                 request('startDate') && request('startDate') !== '',
@@ -99,8 +90,8 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
             )
             ->when(
                 request('endDate') &&
-                request('endDate') !== '' &&
-                !request('startDate'),
+                    request('endDate') !== '' &&
+                    !request('startDate'),
                 fn(Builder $builder) => $builder->where(
                     'created_at',
                     '<=',
@@ -157,8 +148,7 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
     public function allWithSearchWithOutPaginationCount(
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQuery($relations)
             ->get($columns)
             ->count();
@@ -171,11 +161,10 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchCountWithNextPageCursor(
-        int   $id,
+        int $id,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQuery($relations)
             ->where('id', '>=', $id)
             ->get($columns)
@@ -189,15 +178,14 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchCountWithPreviousPageCursor(
-        int   $id,
+        int $id,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
-        return
-            $this->searchQuery($relations)
-                ->where('id', '<=', $id)
-                ->get('id')->count();
+    ): int {
+        return $this->searchQuery($relations)
+            ->where('id', '<=', $id)
+            ->get('id')
+            ->count();
     }
 
     /**
@@ -231,8 +219,7 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
     public function allWithSearchWithOutPagination(
         array $columns = ['*'],
         array $relations = []
-    ): Collection
-    {
+    ): Collection {
         return $this->searchQuery($relations)->get($columns);
     }
 
@@ -244,12 +231,11 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
      * @return CursorPaginator
      */
     public function allWithSearchForDetails(
-        int   $performanceCoachId,
+        int $performanceCoachId,
         array $columns = ['*'],
         array $relations = [],
-        int   $count = 15
-    ): CursorPaginator
-    {
+        int $count = 15
+    ): CursorPaginator {
         return $this->searchQueryForDetails(
             $relations,
             $performanceCoachId
@@ -269,7 +255,7 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('allocationType')) &&
-                request('allocationType') === 'currentAllocation',
+                    request('allocationType') === 'currentAllocation',
                 fn(Builder $builder) => $builder->where(function ($query) use (
                     $performanceCoachId
                 ) {
@@ -314,11 +300,10 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchForDetailsWithOutPaginationCount(
-        int   $performanceCoachId,
+        int $performanceCoachId,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return PerformanceCoachStudents::query()
             ->where('performance_coach_id', $performanceCoachId)
             ->whereRelation('student', 'status', '=', Student::ACTIVE)
@@ -361,8 +346,7 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
      */
     public function allWithSearchForDetailsWithOutPaginationCurrentAllocationCount(
         int $performanceCoachId
-    ): int
-    {
+    ): int {
         return $this->model
             ::query()
             ->where('status', '=', Student::ACTIVE)
@@ -380,7 +364,7 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('allocationType')) &&
-                request('allocationType') === 'currentAllocation',
+                    request('allocationType') === 'currentAllocation',
                 fn(Builder $builder) => $builder->where(function ($query) use (
                     $performanceCoachId
                 ) {
@@ -424,11 +408,10 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchForDetailsWithOutPaginationCountForPagination(
-        int   $performanceCoachId,
+        int $performanceCoachId,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQueryForDetails(
             $relations,
             $performanceCoachId
@@ -443,12 +426,11 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchForDetailsCountWithNextPageCursor(
-        int   $id,
-        int   $performanceCoachId,
+        int $id,
+        int $performanceCoachId,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQueryForDetails($relations, $performanceCoachId)
             ->where('id', '>=', $id)
             ->count($columns);
@@ -462,12 +444,11 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchForDetailsCountWithPreviousPageCursor(
-        int   $id,
-        int   $performanceCoachId,
+        int $id,
+        int $performanceCoachId,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQueryForDetails($relations, $performanceCoachId)
             ->where('id', '<=', $id)
             ->count($columns);
@@ -479,10 +460,9 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchForDetailsTotal(
-        int   $performanceCoachId,
+        int $performanceCoachId,
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQueryForDetails(
             $relations,
             $performanceCoachId
