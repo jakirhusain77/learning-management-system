@@ -88,6 +88,20 @@ class PCAllocationJob implements ShouldQueue
                         ]);
                     // UPDATE is_old_pc
                     PerformanceCoachCallSchedule::where('student_id', $val)
+                        ->where('performance_coach_id', $pcId)
+                        ->whereNotNull('call_initiated_on')
+                        ->update([
+                            'is_old_pc' => PerformanceCoachCallSchedule::NEW_PERFORMANCE_COACH,
+                        ]);
+                    // PerformanceCoachCallSchedule::where('student_id', $val)
+                    //     ->where('performance_coach_id', '!=', $pcId)
+                    //     ->whereNotNull('call_initiated_on')
+                    //     ->update([
+                    //         'is_old_pc' => PerformanceCoachCallSchedule::OLD_PERFORMANCE_COACH,
+                    //     ]);
+                    // UPDATE is_old_pc
+                    PerformanceCoachCallSchedule::where('student_id', $val)
+                        ->where('performance_coach_id', '!=', $pcId)
                         ->whereNotNull('call_initiated_on')
                         ->update([
                             'is_old_pc' => PerformanceCoachCallSchedule::OLD_PERFORMANCE_COACH,
