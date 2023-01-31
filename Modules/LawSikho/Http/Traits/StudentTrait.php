@@ -6,9 +6,13 @@ use DB;
 use Hash;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Mail;
 use Modules\AssignmentTag\Entities\Tag;
+use Modules\Course\Entities\Course;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
+use Modules\Enrollment\Http\Controllers\EnrollmentController;
 use Modules\LawSikho\Http\Requests\StoreStudentRequest;
 use Modules\LawSikho\Http\Requests\UpdateLMSIDRequest;
 use Modules\LawSikho\Http\Requests\UpdateStudentAddressRequest;
@@ -108,6 +112,48 @@ trait StudentTrait
             $student->state = $request->state ?? null;
             $student->save();
 
+            // UPDATING BATCH ID WHILE UPDATING PROFILE FROM LAWSIKHO END
+            if($request->has('batch_id') && $request->has('ap_course_id') && $request->has('ls_order_id')){
+                $checkIfAlreadyAssociate = Enrollment::where('student_id', $student->id)->where('course_id', $request->ap_course_id)->where('batch_id', $request->batch_id)->count();
+                if($checkIfAlreadyAssociate > 0){
+                    return response([
+                        'status' => 'error',
+                        'error' => null,
+                        'data' => 'This Course, & Batch is already associated with this student'
+                    ], 422);
+                } else{
+                    // CHECK IF LS ORDER ID EXIST OR NOT
+                    $checkIfLSOrderIDExist = Enrollment::where('course_id', $request->ap_course_id)->where('ls_order_id', $request->ls_order_id)->where('student_id', $student->id)->whereNull('bootcamp_id')->whereNull('bootcamp_name')->whereNull('package_id')->first();
+                    if($checkIfLSOrderIDExist){
+                        // get course_expiry_date
+                        $duration_days_count = Course::query()
+                            ->where('id', $request->ap_course_id)
+                            ->first();
+                        $expiry_date = Carbon::now()->addDays(
+                            $duration_days_count->duration_days
+                        );
+
+                        $checkIfLSOrderIDExist->update([
+                            'batch_id' => $request->batch_id,
+                            'batch_assigned_by' => auth()->user()->id ?? 1,
+                            'enrollment_expire_at' => $expiry_date,
+                            'enrollment_code' => $this->generateEnrollmentCodeForCourse(
+                                $checkIfLSOrderIDExist->id,
+                                $request->ap_course_id,
+                                $request->batch_id
+                            ),
+                            'enrollment_code_created_at' => now()
+                        ]);
+                    } else{
+                        return response([
+                            'status' => 'error',
+                            'error' => null,
+                            'data' => 'This LS Order ID not exist at all, or not associated with this student, & course'
+                        ], 422);
+                    }
+                }
+            }
+
             if($student){
                 return [
                     'status' => 'success',
@@ -128,6 +174,20 @@ trait StudentTrait
                 'data' => 'No Record Found'
             ], 422);
         }
+    }
+
+    /**
+     * @param int $enrollmentId
+     * @param int $courseId
+     * @param int $batchId
+     * @return string
+     */
+    private function generateEnrollmentCodeForCourse(
+        int $enrollmentId,
+        int $courseId,
+        int $batchId
+    ): string {
+        return 'LS/' . $courseId . '/' . $batchId . '/' . $enrollmentId;
     }
 
     public function get_student_address(Request $request)
