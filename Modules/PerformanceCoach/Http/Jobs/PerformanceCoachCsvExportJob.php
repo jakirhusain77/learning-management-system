@@ -66,8 +66,7 @@ class PerformanceCoachCsvExportJob implements ShouldQueue
             'PC Name',
             'Student Name',
             'Student Email',
-            'Student Phone',
-            'Course tenure'
+            'Student Phone'
         ]);
 
         $this->getPerformanceCoaches()->each(function ($performanceCoach) use (
@@ -80,14 +79,7 @@ class PerformanceCoachCsvExportJob implements ShouldQueue
                     '',
                     $student->full_name,
                     $student->email,
-                    $student->phone,
-                    Carbon::make(
-                        $student->performanceCoach->first_batch_starting_date
-                    )?->format('dS M,Y') .
-                    ' - ' .
-                    Carbon::make(
-                        $student->performanceCoach->longest_batch_end_date
-                    )?->format('dS M,Y')
+                    $student->phone
                 ]);
             }
         });
