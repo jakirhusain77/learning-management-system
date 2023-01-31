@@ -41,7 +41,7 @@ class PerformanceCoachController extends Controller
      */
     public function coach_list_details(): AnonymousResourceCollection
     {
-        $rows = 15;
+        $rows = 500;
         if (request()?->has('rows')) {
             $rows = (int) request('rows');
         }
