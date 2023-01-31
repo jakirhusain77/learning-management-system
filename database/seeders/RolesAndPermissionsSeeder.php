@@ -1148,7 +1148,7 @@ class RolesAndPermissionsSeeder extends Seeder
         // pc allocation
         $pc_allocation = Permission::create([
             'name' => 'pc_allocation',
-            'display_name' => 'Pc Allocation',
+            'display_name' => 'Pc Allocation System',
             'guard_name' => 'sanctum',
             'display_endpoint' => 'pc/list'
         ]);
@@ -1159,16 +1159,23 @@ class RolesAndPermissionsSeeder extends Seeder
             'parent_id' => $pc_allocation->id
         ]);
         Permission::create([
-            'name' => 'pc_allocation.details',
-            'display_name' => 'View PC Master',
-            'guard_name' => 'sanctum',
-            'parent_id' => $pc_allocation->id
-        ]);
-        Permission::create([
             'name' => 'pc_allocation.performanceCoach',
             'display_name' => 'Select Performance Coach',
             'guard_name' => 'sanctum',
             'parent_id' => $pc_allocation->id
+        ]);
+        // pc_master
+        $pc_master = Permission::create([
+            'name' => 'pc_master',
+            'display_name' => 'PC Master',
+            'guard_name' => 'sanctum',
+            'display_endpoint' => 'pc-master'
+        ]);
+        Permission::create([
+            'name' => 'pc-master.index',
+            'display_name' => 'View Details',
+            'guard_name' => 'sanctum',
+            'parent_id' => $pc_master->id
         ]);
 
         // create roles and assign created permissions

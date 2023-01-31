@@ -32,15 +32,9 @@ class PerformanceCoachMasterResource extends JsonResource
                             ->where('status', '=', Student::ACTIVE)
                             ->whereRelation(
                                 'performanceCoach',
-                                'performance_coach_id',
-                                '=',
-                                $this->id
-                            )
-                            ->whereRelation(
-                                'performanceCoach',
-                                'status',
-                                '=',
-                                PerformanceCoachStudents::ACTIVE
+                                fn(Builder $builder) => $builder
+                                    ->where('performance_coach_id', $this->id)
+                                    ->where('status', PerformanceCoachStudents::ACTIVE)
                             )
                             ->when(
                                 !is_null(request('search')),
