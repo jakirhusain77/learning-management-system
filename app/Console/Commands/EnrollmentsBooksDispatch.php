@@ -256,7 +256,7 @@ class EnrollmentsBooksDispatch extends Command
                 if (
                     $enrollment?->course?->courseBooksMapping &&
                     $enrollment?->course?->courseBooksMapping->count() >
-                        $bookDeliveryCountCheck->count()
+                    $bookDeliveryCountCheck->count()
                 ) {
                     // get the book id which is not in the book delivery log from the $enrollment->bootcamp->booksMapping
                     $books = $enrollment?->course?->courseBooksMapping
@@ -383,7 +383,7 @@ class EnrollmentsBooksDispatch extends Command
                 if (
                     $enrollment?->bootcamp?->booksMapping &&
                     $enrollment->bootcamp->booksMapping->count() >
-                        $bookDeliveryCountCheck->count()
+                    $bookDeliveryCountCheck->count()
                 ) {
                     // get the book id which is not in the book delivery log from the $enrollment->bootcamp->booksMapping
                     $books = $enrollment->bootcamp->booksMapping
@@ -493,8 +493,9 @@ class EnrollmentsBooksDispatch extends Command
     private function createNormalCourseBookLog(
         mixed $enrollment,
         mixed $mapping,
-        int $deliverAbleStatus
-    ): void {
+        int   $deliverAbleStatus
+    ): void
+    {
         BookDeliveryLog::query()->create([
             'enrollment_id' => $enrollment->id,
             'book_id' => $mapping->book_id,
@@ -528,8 +529,9 @@ class EnrollmentsBooksDispatch extends Command
      */
     private function updateLogs(
         \Illuminate\Database\Eloquent\Collection|array $bookDeliveryCountCheck,
-        mixed $enrollment
-    ): void {
+        mixed                                          $enrollment
+    ): void
+    {
         $logs = $bookDeliveryCountCheck
             ->where('is_sent', '=', BookDeliveryLog::NOT_SENT)
             ->all();

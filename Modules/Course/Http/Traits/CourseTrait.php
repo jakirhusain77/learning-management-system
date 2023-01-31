@@ -688,34 +688,32 @@ trait CourseTrait
     }
 
     /**
-     * @return mixed
+     * @param Request $request
+     * @return JsonResponse
      */
-    public function courses_except_bootcamp(Request $request): mixed
+    public function courses_except_bootcamp(Request $request): JsonResponse
     {
-        $request->validate([
-            'bootcamp_id' => ['required']
-        ],
-        [
-            'bootcamp_id.required' => 'Bootcamp ID is Required'
-        ]);
+        $request->validate(
+            [
+                'bootcamp_id' => ['required'],
+                'student_id' => ['required', 'exists:students,id']
+            ],
+            [
+                'bootcamp_id.required' => 'Bootcamp ID is Required'
+            ]
+        );
 
         $offset = request('offset') ?? 0;
         $limit = request('limit') ?? 10;
 
-        $courses = Enrollment::where('bootcamp_id', request('bootcamp_id'))->groupBy('course_id')->select('course_id')->get();
-        $course_ids = [];
-        if(count($courses)>0){
-            foreach($courses as $course){
-                array_push($course_ids, $course->course_id);
-            }
-        } else{
-            return [
-                'data' => [],
-                'meta' => [
-                    'total' => 0
-                ]
-            ];
-        }
+        $course_ids = Enrollment::query()
+            ->where('bootcamp_id', request('bootcamp_id'))
+            ->where('student_id', request('student_id'))
+            ->groupBy('course_id')
+            ->select('course_id')
+            ->get()
+            ->pluck('course_id')
+            ->toArray();
 
         $query = Course::query()
             ->when(
@@ -723,12 +721,11 @@ trait CourseTrait
                 fn(Builder $builder) => $builder->where(function (
                     Builder $query
                 ) {
-                    $query
-                        ->where(
-                            'course_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
+                    $query->where(
+                        'course_name',
+                        'LIKE',
+                        '%' . request('search') . '%'
+                    );
                 })
             )
             ->select(['id', 'course_name'])
@@ -736,19 +733,15 @@ trait CourseTrait
             ->offset($offset)
             ->limit($limit)
             ->get();
-        if($query->count() > 0){
-            return [
+
+        return response()->json(
+            [
                 'data' => $query,
                 'meta' => [
                     'total' => $query->count()
                 ]
-            ];
-        }
-        return [
-            'data' => [],
-            'meta' => [
-                'total' => 0
-            ]
-        ];
+            ],
+            200
+        );
     }
 }
