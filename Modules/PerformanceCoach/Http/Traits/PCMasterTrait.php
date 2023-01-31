@@ -26,7 +26,6 @@ trait PCMasterTrait
 {
     public function pc_allocate(PCAllocationRequest $request)
     {
-        // FOR TESTING, WRITING QUERY HERE. WILL UPDATE IT TO REPOSITORY WHEN DONE
         $studentId = $request->input('studentId');
         $pcId = $request->input('pcId');
         $count = 0;
@@ -34,78 +33,19 @@ trait PCMasterTrait
         if ($studentId && $pcId) {
             foreach ($studentId as $key => $val) {
                 $pcChange = false;
-                $stDateCh = false;
-                $endDateCh = false;
                 $update = false;
-
-                $dateSt = Enrollment::where('student_id', $val)
-                    ->where('status', Enrollment::ACTIVE)
-                    ->where('enrollment_code_created_at', '!=', null)
-                    ->where(
-                        'enrollment_code_created_at',
-                        '!=',
-                        '0000-00-00 00:00:00'
-                    )
-                    ->orderBy('enrollment_code_created_at', 'ASC')
-                    ->limit(1)
-                    ->get();
-                $dateEnd = Enrollment::where('student_id', $val)
-                    ->where('status', Enrollment::ACTIVE)
-                    ->where('enrollment_code_created_at', '!=', null)
-                    ->where(
-                        'enrollment_code_created_at',
-                        '!=',
-                        '0000-00-00 00:00:00'
-                    )
-                    ->orderBy('enrollment_code_created_at', 'DESC')
-                    ->limit(1)
-                    ->get();
-
-                if ($dateSt && $dateEnd) {
-                    $count_student_pc_mapping = PerformanceCoachStudents::where(
-                        'student_id',
-                        $val
-                    )
-                        ->where('status', PerformanceCoachStudents::ACTIVE)
-                        ->get();
-                    if (count($count_student_pc_mapping) > 0) {
-                        $oldPcFetch =
-                            $count_student_pc_mapping[0]->performance_coach_id;
-                        if ($oldPcFetch != $pcId) {
-                            $pcChange = true;
-                        }
-
-                        $update = true;
-                        $fetchDetails = PerformanceCoachStudents::where(
-                            'student_id',
-                            $val
-                        )
-                            ->where('status', PerformanceCoachStudents::ACTIVE)
-                            ->get();
-                        $stDateCh =
-                            $fetchDetails[0]['first_batch_starting_date'] !=
-                            date(
-                                'Y-m-d',
-                                strtotime(
-                                    $dateSt[0]['enrollment_code_created_at']
-                                )
-                            )
-                                ? true
-                                : false;
-                        $endDateCh =
-                            $fetchDetails[0]['longest_batch_end_date'] !=
-                            date(
-                                'Y-m-d',
-                                strtotime($dateEnd[0]['course_expiry_date'])
-                            )
-                                ? true
-                                : false;
-
+                
+                $count_student_pc_mapping = PerformanceCoachStudents::where('student_id', $val)->where('status', PerformanceCoachStudents::ACTIVE)->get();
+                if(count($count_student_pc_mapping) > 0){
+                    $oldPcFetch = $count_student_pc_mapping[0]->performance_coach_id;
+                    if($oldPcFetch != $pcId){
+                        $pcChange = true;
+                    }
+                }
+                if (count($studentId) == 1) {
+                    if ($pcChange) {
                         // update portion
-                        $editIs = PerformanceCoachStudents::where(
-                            'student_id',
-                            $val
-                        )->update([
+                        $editIs = PerformanceCoachStudents::where('student_id', $val)->update([
                             'status' => PerformanceCoachStudents::DEACTIVE, // DEACTIVATING THE ROW, IT'S NOT IN CURRENT TABLE. HAVE TO ASK
                             'updated_by' => auth()->user()->id,
                             'updated_at' => date('Y-m-d H:i:s', time())
@@ -114,105 +54,73 @@ trait PCMasterTrait
                         if ($editIs) {
                             $count++;
                         }
-                    }
-                    if (
-                        $dateSt[0]['enrollment_code_created_at'] &&
-                        $dateEnd[0]['course_expiry_date']
-                    ) {
                         $pcs = new PerformanceCoachStudents();
                         $pcs->student_id = $val;
                         $pcs->performance_coach_id = $pcId;
-                        $pcs->status =
-                            count($studentId) == 1
-                                ? PerformanceCoachStudents::ACTIVE
-                                : PerformanceCoachStudents::PENDING;
+                        $pcs->status = count($studentId) == 1 ? PerformanceCoachStudents::ACTIVE : PerformanceCoachStudents::PENDING;
                         $pcs->created_by = auth()->user()->id;
-                        $pcs->first_batch_starting_date =
-                            $dateSt[0]->enrollment_code_created_at;
-                        $pcs->longest_batch_end_date =
-                            $dateEnd[0]->course_expiry_date;
                         $pcs->save();
-                        $count++;
-                    }
-                    if (count($studentId) == 1) {
-                        if ($pcChange) {
-                            PerformanceCoachCallSchedule::where(
-                                'performance_coach_id',
-                                $oldPcFetch
-                            )
-                                ->where('student_id', $val)
-                                ->update([
-                                    'status' =>
-                                        PerformanceCoachCallSchedule::DEACTIVE
-                                ]);
-                            $this->callSchedular(
-                                $dateSt[0]['enrollment_code_created_at'],
-                                $dateEnd[0]['course_expiry_date'],
-                                $val,
-                                $pcId,
-                                $endDateCh
-                            );
-                        } elseif ($stDateCh) {
-                            PerformanceCoachCallSchedule::where(
-                                'student_id',
-                                $val
-                            )->update([
-                                'status' =>
-                                    PerformanceCoachCallSchedule::DEACTIVE
+                        
+                        // UPDATE PC
+                        PerformanceCoachCallSchedule::where('student_id', $val)
+                            ->whereNull('call_initiated_on')
+                            ->update([
+                                'performance_coach_id' => $pcId,
                             ]);
+                        // UPDATE is_old_pc
+                        PerformanceCoachCallSchedule::where('student_id', $val)
+                            ->whereNotNull('call_initiated_on')
+                            ->update([
+                                'is_old_pc' => PerformanceCoachCallSchedule::OLD_PERFORMANCE_COACH,
+                            ]);
+                    } else{
+                        $countPCStudent = PerformanceCoachStudents::where('student_id', $val)->first();
+                        if(!$countPCStudent){
+                            $pcs = new PerformanceCoachStudents();
+                            $pcs->student_id = $val;
+                            $pcs->performance_coach_id = $pcId;
+                            $pcs->status = count($studentId) == 1 ? PerformanceCoachStudents::ACTIVE : PerformanceCoachStudents::PENDING;
+                            $pcs->created_by = auth()->user()->id;
+                            $pcs->save();
+
                             $this->callSchedular(
-                                $dateSt[0]['enrollment_code_created_at'],
-                                $dateEnd[0]['course_expiry_date'],
+                                date('Y-m-d H:i:s'),
+                                date('Y-m-d H:i:s', strtotime('+90 days')),
                                 $val,
                                 $pcId,
-                                $endDateCh
-                            );
-                        } elseif ($endDateCh) {
-                            $endDate = date(
-                                'Y-m-d',
-                                strtotime($dateEnd[0]['course_expiry_date'])
-                            );
-                            PerformanceCoachCallSchedule::where(
-                                'student_id',
-                                $val
-                            )
-                                ->where('overdue_on', '>', $endDate)
-                                ->update([
-                                    'status' =>
-                                        PerformanceCoachCallSchedule::DEACTIVE
-                                ]);
-                            $this->callSchedular(
-                                $dateSt[0]['enrollment_code_created_at'],
-                                $dateEnd[0]['course_expiry_date'],
-                                $val,
-                                $pcId,
-                                $endDateCh
-                            );
-                        } elseif (!$update) {
-                            $this->callSchedular(
-                                $dateSt[0]['enrollment_code_created_at'],
-                                $dateEnd[0]['course_expiry_date'],
-                                $val,
-                                $pcId,
-                                $endDateCh
                             );
                         }
                     }
+                } else{
+                    $editIs = PerformanceCoachStudents::where('student_id', $val)->update([
+                        'status' => PerformanceCoachStudents::DEACTIVE, // DEACTIVATING THE ROW, IT'S NOT IN CURRENT TABLE. HAVE TO ASK
+                        'updated_by' => auth()->user()->id,
+                        'updated_at' => date('Y-m-d H:i:s', time())
+                    ]);
+
+                    if ($editIs) {
+                        $count++;
+                    }
+                    
+                    $pcs = new PerformanceCoachStudents();
+                    $pcs->student_id = $val;
+                    $pcs->performance_coach_id = $pcId;
+                    $pcs->status = count($studentId) == 1 ? PerformanceCoachStudents::ACTIVE : PerformanceCoachStudents::PENDING;
+                    $pcs->created_by = auth()->user()->id;
+                    $pcs->save();
                 }
             }
-            if (count($studentId) > 1) {
-                PCAllocationJob::dispatch($pcId, $studentId, auth()->user());
-            }
+            PCAllocationJob::dispatch($pcId, $studentId, auth()->user());
             // PC MAIL
             $user = User::find($pcId);
             $data[
                 'subject'
-            ] = "Hello $user->full_name, You've been assigned to new students";
+            ] = "Hello $user->full_name, You've been assigned to " .count($studentId). " new students";
             $data['count'] = count($studentId);
             Mail::to($user->email)->send(new PCAllocationMail(data: $data));
             return [
                 'status' => 'success',
-                'message' => 'PC Allocation successful'
+                'message' => 'PC Allocation successful, Please Check Notification For Status'
             ];
         }
     }
@@ -222,7 +130,7 @@ trait PCMasterTrait
         $endDate,
         $stuId,
         $pcId,
-        $endDateCh
+        // $endDateCh
     ) {
         $diff =
             strtotime($endDate) - strtotime($startDate) > 0
@@ -236,7 +144,7 @@ trait PCMasterTrait
                 $endDate,
                 $stuId,
                 $pcId,
-                $endDateCh
+                // $endDateCh
             );
         }
     }
@@ -247,7 +155,7 @@ trait PCMasterTrait
         $endDate,
         $stuId,
         $pcId,
-        $endDateCh
+        // $endDateCh
     ) {
         // $weeklyLimit = $this->config->item('weeklyLimit');
         $weeklyLimit = 12;
@@ -257,45 +165,6 @@ trait PCMasterTrait
             }
             $dueDate = date('Y-m-d', strtotime('+6 day', strtotime($stdate)));
             if ($dueDate < $endDate) {
-                if ($endDateCh) {
-                    // t($stdate,1);
-                    $pccs = PerformanceCoachCallSchedule::where(
-                        'student_id',
-                        $stuId
-                    )
-                        ->where('due_on', $stdate)
-                        ->where('status', PerformanceCoachCallSchedule::ACTIVE)
-                        ->count();
-                    if ($pccs == 0) {
-                        $pccs = new PerformanceCoachCallSchedule();
-                        $pccs->student_id = $stuId;
-                        $pccs->performance_coach_id = $pcId;
-                        $pccs->type = PerformanceCoachCallSchedule::TYPE_WEEKLY;
-                        $pccs->due_on = $stdate;
-                        $pccs->overdue_on = $dueDate;
-                        $pccs->save();
-                    }
-                    $stdate = $dueDate;
-                } else {
-                    $pccs = new PerformanceCoachCallSchedule();
-                    $pccs->student_id = $stuId;
-                    $pccs->performance_coach_id = $pcId;
-                    $pccs->type = PerformanceCoachCallSchedule::TYPE_WEEKLY;
-                    $pccs->due_on = $stdate;
-                    $pccs->overdue_on = $dueDate;
-                    $pccs->save();
-
-                    $stdate = $dueDate;
-                }
-                $this->countDate(
-                    $number + 1,
-                    date('Y-m-d', strtotime('+1 day', strtotime($stdate))),
-                    $endDate,
-                    $stuId,
-                    $pcId,
-                    $endDateCh
-                );
-            } else {
                 $pccs = new PerformanceCoachCallSchedule();
                 $pccs->student_id = $stuId;
                 $pccs->performance_coach_id = $pcId;
@@ -304,58 +173,16 @@ trait PCMasterTrait
                 $pccs->overdue_on = $dueDate;
                 $pccs->save();
 
-                return true;
-            }
-        } elseif ($number > $weeklyLimit) {
-            $dueDate = date('Y-m-d', strtotime('+29 day', strtotime($stdate)));
-            if ($dueDate < $endDate) {
-                if ($endDateCh) {
-                    // t($stdate,1);
-                    $pccs = PerformanceCoachCallSchedule::where(
-                        'student_id',
-                        $stuId
-                    )
-                        ->where('due_on', $stdate)
-                        ->where('status', PerformanceCoachCallSchedule::ACTIVE)
-                        ->count();
-                    if ($pccs == 0) {
-                        $pccs = new PerformanceCoachCallSchedule();
-                        $pccs->student_id = $stuId;
-                        $pccs->performance_coach_id = $pcId;
-                        $pccs->type =
-                            PerformanceCoachCallSchedule::TYPE_MONTHLY;
-                        $pccs->due_on = $stdate;
-                        $pccs->overdue_on = $dueDate;
-                        $pccs->save();
-                    }
-                    $stdate = $dueDate;
-                } else {
-                    $pccs = new PerformanceCoachCallSchedule();
-                    $pccs->student_id = $stuId;
-                    $pccs->performance_coach_id = $pcId;
-                    $pccs->type = PerformanceCoachCallSchedule::TYPE_MONTHLY;
-                    $pccs->due_on = $stdate;
-                    $pccs->overdue_on = $dueDate;
-                    $pccs->save();
-
-                    $stdate = $dueDate;
-                }
+                $stdate = $dueDate;
                 $this->countDate(
                     $number + 1,
                     date('Y-m-d', strtotime('+1 day', strtotime($stdate))),
                     $endDate,
                     $stuId,
                     $pcId,
-                    $endDateCh
+                    // $endDateCh
                 );
             } else {
-                $pccs = new PerformanceCoachCallSchedule();
-                $pccs->student_id = $stuId;
-                $pccs->performance_coach_id = $pcId;
-                $pccs->type = PerformanceCoachCallSchedule::TYPE_MONTHLY;
-                $pccs->due_on = $stdate;
-                $pccs->overdue_on = $dueDate;
-                $pccs->save();
 
                 return true;
             }

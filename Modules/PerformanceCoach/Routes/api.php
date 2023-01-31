@@ -28,7 +28,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
             PerformanceCoachController::class,
             'pc_dashboard_call_schedule'
         ]);
-        Route::put('update-call/{callId}', [
+        Route::patch('update-call/{callId}', [
             PerformanceCoachController::class,
             'update_call'
         ]);
@@ -51,7 +51,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'export'
         ])->name('performance-coach.export');
 
-        Route::get('/call-history/{student}', [
+        Route::get('/call-history/{student}/{callType}', [
             PerformanceCoachCallScheduleController::class,
             'studentCallHistory'
         ])->where('studentId', '[0-9]+');

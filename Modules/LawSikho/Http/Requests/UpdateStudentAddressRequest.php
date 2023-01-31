@@ -20,6 +20,8 @@ class UpdateStudentAddressRequest extends FormRequest
             'city' => ['required', 'max:255'],
             'country' => ['required', 'max:255'],
             'zip_code' => ['required', 'max:255'],
+            'batch_id' => ['nullable', 'integer', 'exists:course_batches,id'],
+            'ap_course_id' => ['nullable', 'integer', 'exists:courses,id']
         ];
     }
 

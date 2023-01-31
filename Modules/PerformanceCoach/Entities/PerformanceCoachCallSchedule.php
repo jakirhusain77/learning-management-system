@@ -20,8 +20,8 @@ class PerformanceCoachCallSchedule extends Model
 
     public const TYPE_WEEKLY = 1;
     public const TYPE_MONTHLY = 2;
-    public const NEW_PERFORMANCE_COACH = 'Y';
-    public const OLD_PERFORMANCE_COACH = 'N';
+    public const NEW_PERFORMANCE_COACH = 'N';
+    public const OLD_PERFORMANCE_COACH = 'Y';
 
     protected static function newFactory(): PerformanceCoachCallScheduleFactory
     {
@@ -66,6 +66,18 @@ class PerformanceCoachCallSchedule extends Model
                         'phone',
                         'LIKE',
                         '%' . $search . '%'
+                    )
+                    ->orWhereRelation(
+                        'performanceCoach',
+                        'full_name',
+                        'LIKE',
+                        '%' . request('search') . '%'
+                    )
+                    ->orWhereRelation(
+                        'performanceCoach',
+                        'email',
+                        'LIKE',
+                        '%' . request('search') . '%'
                     );
             })
         );
@@ -107,7 +119,16 @@ class PerformanceCoachCallSchedule extends Model
                     fn(Builder $query) => $query->upcomingCall()
                 )
             )
-            ->latest('id');
+            ->when(
+                !is_null(request('callCategory')),
+                fn(Builder $builder) => $builder->whereRelation(
+                    'category',
+                    'name',
+                    'LIKE',
+                    '%' . request('callCategory') . '%'
+                )
+            )
+            ->orderBy('id', 'ASC');
     }
 
     /**

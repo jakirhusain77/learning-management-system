@@ -79,6 +79,22 @@ if (!function_exists('vanillaForumAuthentication')) {
                 }
             }
 
+            if (
+                (!is_null($admin) && is_null($admin->forum_text)) ||
+                is_null($admin->forum_token_time)
+            ) {
+                $createAccessToken = app(ForumController::class)->accessToken(
+                    env('VANILLA_ADMIN_USERNAME'),
+                    env('VANILLA_ADMIN_PASSWORD')
+                );
+                if ($createAccessToken) {
+                    $admin->update([
+                        'forum_text' => $createAccessToken['access_token'],
+                        'forum_token_time' => now()
+                    ]);
+                }
+            }
+
             if (!is_null($student->forum_pass)) {
                 $createStudentAccessTokenRequest = app(
                     ForumController::class
