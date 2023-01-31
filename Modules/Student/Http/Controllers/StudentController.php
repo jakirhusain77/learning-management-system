@@ -194,11 +194,6 @@ class StudentController extends Controller
                 $id,
                 $request->only(['full_name', 'phone', 'status', 'updated_by'])
             );
-            if ($request->input('status') == Student::PENDING) {
-                $student
-                    ->enrollments()
-                    ->update(['status' => Enrollment::PENDING]);
-            }
             $this->syncTags($request, $student);
             if ($request->has('remove_tags')) {
                 $student->tags()->detach();
