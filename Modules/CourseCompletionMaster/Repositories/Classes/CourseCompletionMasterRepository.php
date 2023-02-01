@@ -131,38 +131,6 @@ class CourseCompletionMasterRepository extends BaseRepository implements
                 )
             )
             ->when(
-                !is_null(request('completed_passing_criteria')) &&
-                    request('completed_passing_criteria') === 'completed',
-                fn(Builder $builder) => $builder->where(
-                    'completed',
-                    Enrollment::COMPLETED
-                )
-            )
-            ->when(
-                !is_null(request('completed_passing_criteria')) &&
-                    request('completed_passing_criteria') === 'not_completed',
-                fn(Builder $builder) => $builder->where(
-                    'completed',
-                    Enrollment::NOT_COMPLETED
-                )
-            )
-            ->when(
-                !is_null(request('check_lms_mcq')) &&
-                    request('check_lms_mcq') === 'completed',
-                fn(Builder $builder) => $builder
-                    ->where('passing_criteria', 'LIKE', '%"lms_mcq":"Y"%')
-                    ->orWhere('passing_criteria', 'LIKE', '%"lms_mcq":"1"%')
-                    ->where('mcq_completed', Enrollment::MCQ_COMPLETED)
-            )
-            ->when(
-                !is_null(request('check_lms_mcq')) &&
-                    request('check_lms_mcq') === 'not_completed',
-                fn(Builder $builder) => $builder
-                    ->where('passing_criteria', 'LIKE', '%"lms_mcq":"N"%')
-                    ->orWhere('passing_criteria', 'LIKE', '%"lms_mcq":"1"%')
-                    ->where('mcq_completed', Enrollment::MCQ_NOT_COMPLETED)
-            )
-            ->when(
                 !is_null(request('course_id')),
                 fn(Builder $builder) => $builder->whereIn(
                     'course_id',
@@ -220,6 +188,38 @@ class CourseCompletionMasterRepository extends BaseRepository implements
                     'student_id',
                     request('student_id')
                 )
+            )
+            ->when(
+                !is_null(request('completed_passing_criteria')) &&
+                    request('completed_passing_criteria') === 'completed',
+                fn(Builder $builder) => $builder->where(
+                    'completed',
+                    Enrollment::COMPLETED
+                )
+            )
+            ->when(
+                !is_null(request('completed_passing_criteria')) &&
+                    request('completed_passing_criteria') === 'not_completed',
+                fn(Builder $builder) => $builder->where(
+                    'completed',
+                    Enrollment::NOT_COMPLETED
+                )
+            )
+            ->when(
+                !is_null(request('check_lms_mcq')) &&
+                    request('check_lms_mcq') === 'completed',
+                fn(Builder $builder) => $builder
+                    ->where('passing_criteria', 'LIKE', '%"lms_mcq":"Y"%')
+                    ->orWhere('passing_criteria', 'LIKE', '%"lms_mcq":"1"%')
+                    ->where('mcq_completed', Enrollment::MCQ_COMPLETED)
+            )
+            ->when(
+                !is_null(request('check_lms_mcq')) &&
+                    request('check_lms_mcq') === 'not_completed',
+                fn(Builder $builder) => $builder
+                    ->where('passing_criteria', 'LIKE', '%"lms_mcq":"N"%')
+                    ->orWhere('passing_criteria', 'LIKE', '%"lms_mcq":"1"%')
+                    ->where('mcq_completed', Enrollment::MCQ_NOT_COMPLETED)
             )
             ->when(
                 !is_null(request('search')),
