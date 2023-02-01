@@ -151,6 +151,7 @@ class CourseCompletionMasterRepository extends BaseRepository implements
                     request('check_lms_mcq') === 'completed',
                 fn(Builder $builder) => $builder
                     ->where('passing_criteria', 'LIKE', '%"lms_mcq":"Y"%')
+                    ->orWhere('passing_criteria', 'LIKE', '%"lms_mcq":"1"%')
                     ->where('mcq_completed', Enrollment::MCQ_COMPLETED)
             )
             ->when(
@@ -158,6 +159,7 @@ class CourseCompletionMasterRepository extends BaseRepository implements
                     request('check_lms_mcq') === 'not_completed',
                 fn(Builder $builder) => $builder
                     ->where('passing_criteria', 'LIKE', '%"lms_mcq":"N"%')
+                    ->orWhere('passing_criteria', 'LIKE', '%"lms_mcq":"1"%')
                     ->where('mcq_completed', Enrollment::MCQ_NOT_COMPLETED)
             )
             ->when(
