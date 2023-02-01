@@ -38,6 +38,15 @@ trait StudentTrait
         }
         $email = Student::where('email', $request->email)->first();
         if ($email) {
+            if($request->address != null){
+                $email->update([
+                    'state' => $request->state ?? $email->state,
+                    'city' => $request->city ?? $email->city,
+                    'address' => $request->address ?? $email->address,
+                    'pin_code' => $request->zipcode ?? $email->pin_code,
+                    'country' => $request->country ?? $email->country,
+                ]);
+            }
             return apiResponse(
                 [
                     'student' => $email
