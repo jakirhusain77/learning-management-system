@@ -45,6 +45,9 @@ class ResultRepository extends BaseRepository implements
     {
         return $this->model
             ::query()
+            ->selectRaw(
+                '*, if(`results`.`evaluation_date` is null and `results`.`evaluation_due_date` < curdate(),to_days(curdate()) - to_days(`results`.`evaluation_due_date`),0) AS `backlog_days`'
+            )
             ->where('latest', Result::ACTIVE)
             ->where(function ($query) {
                 $query->where(function ($query) {
@@ -300,7 +303,7 @@ class ResultRepository extends BaseRepository implements
                 })
             )
             ->with($relations)
-            ->latest('id');
+            ->latest('backlog_days');
     }
 
     private function checkEvaluationStatus($data): bool
