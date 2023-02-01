@@ -118,12 +118,12 @@ class ResultController extends Controller
             )
         )->additional([
             'meta' => [
-                'total' => $this->resultRepo->allWithTotalSearch(),
+                //                'total' => $this->resultRepo->allWithTotalSearch(),
                 'all_assignments' => $this->resultRepo->getPendinAssignmentcount(),
                 'submitted' => $this->resultRepo->allWithSearchSubmittedCount(),
                 'evaluated' => $this->resultRepo->allWithSearchEvaluatedCount(),
-                'backlog' => $this->resultRepo->allWithSearchBacklogCount(),
-                'range' => $this->calculateRangeForCursor($rows)
+                'backlog' => $this->resultRepo->allWithSearchBacklogCount()
+                //                'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
     }

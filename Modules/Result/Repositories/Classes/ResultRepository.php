@@ -5,6 +5,7 @@ namespace Modules\Result\Repositories\Classes;
 use App\Repositories\RepositoryClasses\BaseRepository;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\CursorPaginator;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Validator;
@@ -30,14 +31,14 @@ class ResultRepository extends BaseRepository implements
      * @param array $columns
      * @param array $relations
      * @param int $count
-     * @return CursorPaginator
+     * @return LengthAwarePaginator
      */
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): CursorPaginator {
-        return $this->searchQuery($relations)->cursorPaginate($count, $columns);
+    ): LengthAwarePaginator {
+        return $this->searchQuery($relations)->paginate($count, $columns);
     }
 
     protected function searchQuery($relations)
