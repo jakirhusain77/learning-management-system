@@ -38,7 +38,11 @@ class ResultRepository extends BaseRepository implements
         array $relations = [],
         int $count = 15
     ): LengthAwarePaginator {
-        return $this->searchQuery($relations)->paginate($count, $columns);
+        return $this->searchQuery($relations)->paginate(
+            $count,
+            $columns,
+            'cursor'
+        );
     }
 
     protected function searchQuery($relations)
