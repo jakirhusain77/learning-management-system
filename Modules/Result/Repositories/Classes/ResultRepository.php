@@ -50,7 +50,7 @@ class ResultRepository extends BaseRepository implements
         return $this->model
             ::query()
             ->selectRaw(
-                '*, if(`results`.`evaluation_date` is null and `results`.`evaluation_due_date` < curdate(),to_days(curdate()) - to_days(`results`.`evaluation_due_date`),0) AS `backlog_days`'
+                '*, if(`results`.`status` != 5 and `results`.`evaluation_date` is null and `results`.`evaluation_due_date` < curdate(),to_days(curdate()) - to_days(`results`.`evaluation_due_date`),0) AS `backlog_days`'
             )
             ->where('latest', Result::ACTIVE)
             ->where(function ($query) {
