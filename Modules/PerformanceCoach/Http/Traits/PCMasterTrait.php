@@ -440,21 +440,21 @@ trait PCMasterTrait
         if (request()?->has('rows')) {
             $rows = (int) request('rows');
         }
-
+        $data = $this->performanceCoachCallRepository->allWithSearchForDetailsss(
+            callType: $callType,
+            columns: ['*'],
+            relations: [
+                'student.enrollments.batchAssigner',
+                'student.enrollments.course',
+                'student.enrollments.batch',
+                'student.enrollments.package',
+                'category',
+                'callOutcome'
+            ],
+            count: $rows
+        );
         return CallScheduleAllocationResource::collection(
-            $this->performanceCoachCallRepository->allWithSearchForDetailsss(
-                callType: $callType,
-                columns: ['*'],
-                relations: [
-                    'student.enrollments.batchAssigner',
-                    'student.enrollments.course',
-                    'student.enrollments.batch',
-                    'student.enrollments.package',
-                    'category',
-                    'callOutcome'
-                ],
-                count: $rows
-            )
+            $data
         )->additional([
             'meta' => [
                 'allAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationCount(
@@ -554,7 +554,11 @@ trait PCMasterTrait
                             ->upcomingCall()
                     )
                     ->count(),
-                'range' => $this->calculateRangeForCursorsss($rows, $type)
+                'range' => [
+                    'from' => $data->firstItem(),
+                    'to' => $data->lastItem(),
+                    'total' => $data->total()
+                ]
             ]
         ]);
     }

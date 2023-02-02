@@ -5,6 +5,7 @@ namespace Modules\Result\Repositories\Classes;
 use App\Repositories\RepositoryClasses\BaseRepository;
 use Carbon\Carbon;
 use Illuminate\Contracts\Pagination\CursorPaginator;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Facades\Validator;
@@ -30,20 +31,27 @@ class ResultRepository extends BaseRepository implements
      * @param array $columns
      * @param array $relations
      * @param int $count
-     * @return CursorPaginator
+     * @return LengthAwarePaginator
      */
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): CursorPaginator {
-        return $this->searchQuery($relations)->cursorPaginate($count, $columns);
+    ): LengthAwarePaginator {
+        return $this->searchQuery($relations)->paginate(
+            $count,
+            $columns,
+            'cursor'
+        );
     }
 
     protected function searchQuery($relations)
     {
         return $this->model
             ::query()
+            ->selectRaw(
+                '*, if(`results`.`status` != 5 and `results`.`evaluation_date` is null and `results`.`evaluation_due_date` < curdate(),to_days(curdate()) - to_days(`results`.`evaluation_due_date`),0) AS `backlog_days`'
+            )
             ->where('latest', Result::ACTIVE)
             ->where(function ($query) {
                 $query->where(function ($query) {
@@ -299,7 +307,7 @@ class ResultRepository extends BaseRepository implements
                 })
             )
             ->with($relations)
-            ->latest('id');
+            ->latest('backlog_days');
     }
 
     private function checkEvaluationStatus($data): bool

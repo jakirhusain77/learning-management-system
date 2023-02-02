@@ -3,6 +3,7 @@
 namespace Modules\PerformanceCoach\Repositories\Interfaces;
 
 use Illuminate\Contracts\Pagination\CursorPaginator;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Collection;
 
 interface StudentForPerformanceCoachRepositoryInterface
@@ -11,13 +12,13 @@ interface StudentForPerformanceCoachRepositoryInterface
      * @param array|string[] $columns
      * @param array $relations
      * @param int $count
-     * @return CursorPaginator
+     * @return LengthAwarePaginator
      */
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): CursorPaginator;
+    ): LengthAwarePaginator;
 
     /**
      * @param array $columns

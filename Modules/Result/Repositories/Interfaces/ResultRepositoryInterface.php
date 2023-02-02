@@ -3,6 +3,7 @@
 namespace Modules\Result\Repositories\Interfaces;
 
 use Illuminate\Contracts\Pagination\CursorPaginator;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Collection;
 
 interface ResultRepositoryInterface
@@ -45,13 +46,13 @@ interface ResultRepositoryInterface
      * @param array $columns
      * @param array $relations
      * @param int $count
-     * @return CursorPaginator
+     * @return LengthAwarePaginator
      */
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): CursorPaginator;
+    ): LengthAwarePaginator;
 
     /**
      * @param array $relations

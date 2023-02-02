@@ -11,6 +11,7 @@ use Log;
 use Mail;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
+use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Entities\EnrollmentQuestion;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
 use Modules\LawSikho\Http\Requests\EnrollmentCodeRequest;
@@ -174,6 +175,69 @@ trait EnrollmentTrait
     public function generate_enrollment_code(EnrollmentCodeRequest $request)
     {
         return 'LS/' . $request->course_id .'/'. $request->batch_id .'/'. $request->ls_order_id;
+    }
+
+    public function check_enrollment(Request $request)
+    {
+        $request->validate([
+            'course_id' => ['nullable', 'exists:course_batches,id'],
+            'batch_id' => ['nullable', 'exists:course_batches,id'],
+            'ls_order_id' => ['nullable', 'exists:enrollments,ls_order_id'],
+            'email_id' => ['nullable', 'exists:students,email']
+        ]);
+
+        $student_id = Student::where('email', $request->email_id)->first();
+        if($student_id){
+            if($request->has('course_id') && $request->has('batch_id') && $student_id->id){
+                $checkIfEnrollmentExist = Enrollment::query()
+                                        ->where('course_id', $request->course_id)
+                                        ->where('batch_id', $request->batch_id)
+                                        ->where('student_id', $student_id->id)
+                                        ->first();
+                if($checkIfEnrollmentExist){
+                    return response([
+                        'status' => 'success',
+                        'error' => null,
+                        'message' => 'Found enrollment associated with these course, batch, & email',
+                        'data' => 1
+                    ], 200);
+                }
+                return response([
+                    'status' => 'error',
+                    'error' => null,
+                    'message' => 'No enrollment is associated with these course, batch, email',
+                    'data' => 0
+                ], 422);
+            }
+        }
+        
+
+        if(!$request->has('course_id') && !$request->has('batch_id') && $request->has('ls_order_id')){
+            $checkIfEnrollmentExist = Enrollment::query()
+                                    ->where('ls_order_id', $request->ls_order_id)
+                                    ->first();
+            if($checkIfEnrollmentExist){
+                return response([
+                    'status' => 'success',
+                    'error' => null,
+                    'message' => 'Found enrollment associated with this ls order id',
+                    'data' => 1
+                ], 200);
+            }
+            return response([
+                'status' => 'error',
+                'error' => null,
+                'message' => 'No enrollment is associated with this ls order id',
+                'data' => 0
+            ], 422);
+        }
+
+        return response([
+            'status' => 'error',
+            'error' => null,
+            'message' => 'You have to pass essential values',
+            'data' => 'You have to pass essential values'
+        ], 422);
     }
 
 }

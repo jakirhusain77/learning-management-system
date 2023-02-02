@@ -30,22 +30,26 @@ class PerformanceCoachStudentsController extends Controller
         if (request()?->has('rows')) {
             $rows = (int) request('rows');
         }
-
+        $data = $this->performanceCoachRepository->allWithSearch(
+            relations: [
+                'performanceCoach.user',
+                'enrollments',
+                'enrollments.course',
+                'enrollments.batch',
+                'enrollments.package'
+            ],
+            count: $rows
+        );
         return PerformanceCoachAllocationResource::collection(
-            $this->performanceCoachRepository->allWithSearch(
-                relations: [
-                    'student.performanceCoach.user',
-                    'student.enrollments',
-                    'student.enrollments.course',
-                    'student.enrollments.batch'
-                ],
-                count: $rows
-            )
+            $data
         )->additional([
             'meta' => [
-                'total' => $this->performanceCoachRepository->allWithSearchTotal(),
                 'allocatedPc' => $this->performanceCoachRepository->allWithSearchTotalPcAssigned(),
-                'range' => $this->calculateRangeForCursor($rows)
+                'range' => [
+                    'from' => $data->firstItem(),
+                    'to' => $data->lastItem(),
+                    'total' => $data->total()
+                ]
             ]
         ]);
     }

@@ -2,6 +2,7 @@
 
 namespace Modules\CourseCompletionMaster\Http\Controllers;
 
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
 use Modules\CourseCompletionMaster\Http\Resources\CourseCompletionMasterResource;
 use Modules\CourseCompletionMaster\Http\Traits\CourseCompletionMasterTrait;
@@ -11,9 +12,9 @@ class CourseCompletionMasterController extends Controller
     use CourseCompletionMasterTrait;
 
     /**
-     * @return mixed
+     * @return AnonymousResourceCollection
      */
-    public function index(): mixed
+    public function index(): AnonymousResourceCollection
     {
         $rows = 15;
         if (request()?->has('rows')) {
@@ -22,12 +23,7 @@ class CourseCompletionMasterController extends Controller
         return CourseCompletionMasterResource::collection(
             $this->courseCompletionMasterRepo->allWithSearch(
                 ['*'],
-                [
-                    'student',
-                    'course',
-                    'batch',
-                    
-                ],
+                ['student', 'course', 'batch'],
                 $rows
             )
         )->additional([

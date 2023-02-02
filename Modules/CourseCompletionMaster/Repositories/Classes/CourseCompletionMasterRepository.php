@@ -27,12 +27,11 @@ class CourseCompletionMasterRepository extends BaseRepository implements
      * @param ResultExerciseScore $resultExerciseScore
      */
     public function __construct(
-        Enrollment          $enrollment,
-        Result              $result,
+        Enrollment $enrollment,
+        Result $result,
         ResultExerciseScore $resultExerciseScore,
-        ClassParticipants   $classParticipants
-    )
-    {
+        ClassParticipants $classParticipants
+    ) {
         $this->enrollment = $enrollment;
         $this->result = $result;
         $this->classParticipants = $classParticipants;
@@ -48,9 +47,8 @@ class CourseCompletionMasterRepository extends BaseRepository implements
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int   $count = 15
-    ): CursorPaginator
-    {
+        int $count = 15
+    ): CursorPaginator {
         return $this->searchQuery($relations)->cursorPaginate($count, $columns);
     }
 
@@ -62,8 +60,7 @@ class CourseCompletionMasterRepository extends BaseRepository implements
     public function allWithSearchWithOutPaginationCount(
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQuery($relations)->count($columns);
     }
 
@@ -74,11 +71,10 @@ class CourseCompletionMasterRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchCountWithNextPageCursor(
-        int   $id,
+        int $id,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQuery($relations)
             ->where('id', '>=', $id)
             ->count($columns);
@@ -91,11 +87,10 @@ class CourseCompletionMasterRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchCountWithPreviousPageCursor(
-        int   $id,
+        int $id,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQuery($relations)
             ->where('id', '<=', $id)
             ->count($columns);
@@ -118,8 +113,7 @@ class CourseCompletionMasterRepository extends BaseRepository implements
     public function allWithoutPaginationWithSearch(
         array $columns = ['*'],
         array $relations = []
-    ): mixed
-    {
+    ): mixed {
         return $this->searchQuery($relations)->get($columns);
     }
 
@@ -152,16 +146,18 @@ class CourseCompletionMasterRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('course_category')),
-                fn(Builder $builder) => $builder->whereHas(
-                    'course',
-                    function (Builder $builder) {
-                        $builder->whereIn('course_category_id', request('course_category'));
-                    }
-                )
+                fn(Builder $builder) => $builder->whereHas('course', function (
+                    Builder $builder
+                ) {
+                    $builder->whereIn(
+                        'course_category_id',
+                        request('course_category')
+                    );
+                })
             )
             ->when(
                 !is_null(request('max_percent')) &&
-                !is_null(request('min_percent')),
+                    !is_null(request('min_percent')),
                 fn(Builder $builder) => $builder->whereBetween(
                     'current_percent',
                     [request('min_percent'), request('max_percent')]
@@ -169,18 +165,21 @@ class CourseCompletionMasterRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('start_date')) &&
-                !is_null(request('end_date')),
-                fn(Builder $builder) => $builder->whereBetween(
-                    'created_at',
-                    [request('start_date') . " 00:00:00", request('end_date') . ' 23:59:59']
-                )
+                    !is_null(request('end_date')),
+                fn(Builder $builder) => $builder->whereBetween('created_at', [
+                    request('start_date') . ' 00:00:00',
+                    request('end_date') . ' 23:59:59'
+                ])
             )
             ->when(
                 !is_null(request('course_expiry_start_date')) &&
-                !is_null(request('course_expiry_end_date')),
+                    !is_null(request('course_expiry_end_date')),
                 fn(Builder $builder) => $builder->whereBetween(
                     'course_expiry_date',
-                    [request('course_expiry_start_date') . " 00:00:00", request('course_expiry_end_date') . ' 23:59:59']
+                    [
+                        request('course_expiry_start_date') . ' 00:00:00',
+                        request('course_expiry_end_date') . ' 23:59:59'
+                    ]
                 )
             )
             ->when(
@@ -189,6 +188,38 @@ class CourseCompletionMasterRepository extends BaseRepository implements
                     'student_id',
                     request('student_id')
                 )
+            )
+            ->when(
+                !is_null(request('completed_passing_criteria')) &&
+                    request('completed_passing_criteria') === 'completed',
+                fn(Builder $builder) => $builder->where(
+                    'completed',
+                    Enrollment::COMPLETED
+                )
+            )
+            ->when(
+                !is_null(request('completed_passing_criteria')) &&
+                    request('completed_passing_criteria') === 'not_completed',
+                fn(Builder $builder) => $builder->where(
+                    'completed',
+                    Enrollment::NOT_COMPLETED
+                )
+            )
+            ->when(
+                !is_null(request('check_lms_mcq')) &&
+                    request('check_lms_mcq') === 'completed',
+                fn(Builder $builder) => $builder
+                    ->where('passing_criteria', 'LIKE', '%"lms_mcq":"Y"%')
+                    ->orWhere('passing_criteria', 'LIKE', '%"lms_mcq":"1"%')
+                    ->where('mcq_completed', Enrollment::MCQ_COMPLETED)
+            )
+            ->when(
+                !is_null(request('check_lms_mcq')) &&
+                    request('check_lms_mcq') === 'not_completed',
+                fn(Builder $builder) => $builder
+                    ->where('passing_criteria', 'LIKE', '%"lms_mcq":"N"%')
+                    ->orWhere('passing_criteria', 'LIKE', '%"lms_mcq":"1"%')
+                    ->where('mcq_completed', Enrollment::MCQ_NOT_COMPLETED)
             )
             ->when(
                 !is_null(request('search')),
@@ -243,8 +274,7 @@ class CourseCompletionMasterRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): mixed
-    {
+    ): mixed {
         return $this->resultExerciseScore
             ::query()
             ->whereRelation('result', 'student_id', '=', $student_id)
@@ -276,7 +306,10 @@ class CourseCompletionMasterRepository extends BaseRepository implements
                 $query->whereHas('student_assignment', function ($query) {
                     $query->whereHas('enrollment', function ($query) {
                         $query->whereHas('course', function ($query) {
-                            $query->where('course_type', Course::BOOTCAMP_COURSE);
+                            $query->where(
+                                'course_type',
+                                Course::BOOTCAMP_COURSE
+                            );
                         });
                     });
                 });
@@ -297,8 +330,7 @@ class CourseCompletionMasterRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): mixed
-    {
+    ): mixed {
         return $this->resultExerciseScore
             ::query()
             ->whereRelation('result', 'student_id', $student_id)
@@ -341,8 +373,7 @@ class CourseCompletionMasterRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): mixed
-    {
+    ): mixed {
         return $this->resultExerciseScore
             ::query()
             ->whereRelation('result', 'student_id', $student_id)
@@ -383,8 +414,7 @@ class CourseCompletionMasterRepository extends BaseRepository implements
         array $assignment_ids,
         array $columns = ['*'],
         array $relations = []
-    ): mixed
-    {
+    ): mixed {
         return $this->resultExerciseScore
             ::query()
             ->select('obtain_marks')
@@ -423,8 +453,7 @@ class CourseCompletionMasterRepository extends BaseRepository implements
         array $assignment_ids,
         array $columns = ['*'],
         array $relations = []
-    ): mixed
-    {
+    ): mixed {
         return $this->resultExerciseScore
             ::query()
             ->select('obtain_marks')
@@ -463,8 +492,7 @@ class CourseCompletionMasterRepository extends BaseRepository implements
         array $assignment_ids,
         array $columns = ['*'],
         array $relations = []
-    ): mixed
-    {
+    ): mixed {
         return $this->resultExerciseScore
             ::query()
             ->select('obtain_marks')
@@ -505,16 +533,12 @@ class CourseCompletionMasterRepository extends BaseRepository implements
         $batch_id,
         array $columns = ['*'],
         array $relations = []
-    ): mixed
-    {
-        return $this->classParticipants::query()
+    ): mixed {
+        return $this->classParticipants
+            ::query()
             ->where('student_id', $student_id)
             ->where('is_attended', '!=', 'P')
-            ->whereRelation(
-                'classes',
-                'status',
-                Classes::ONN
-            )
+            ->whereRelation('classes', 'status', Classes::ONN)
             ->whereRelation(
                 'classes',
                 fn(Builder $builder) => $builder->whereRelation(
@@ -550,16 +574,12 @@ class CourseCompletionMasterRepository extends BaseRepository implements
         $course_id,
         $batch_id,
         array $relations = []
-    ): mixed
-    {
-        return $this->classParticipants::query()
+    ): mixed {
+        return $this->classParticipants
+            ::query()
             ->where('student_id', $student_id)
             ->where('is_attended', 'Y')
-            ->whereRelation(
-                'classes',
-                'status',
-                Classes::ONN
-            )
+            ->whereRelation('classes', 'status', Classes::ONN)
             ->whereRelation(
                 'classes',
                 fn(Builder $builder) => $builder->whereRelation(
@@ -595,16 +615,12 @@ class CourseCompletionMasterRepository extends BaseRepository implements
         $course_id,
         $batch_id,
         array $relations = []
-    ): mixed
-    {
-        return $this->classParticipants::query()
+    ): mixed {
+        return $this->classParticipants
+            ::query()
             ->where('student_id', $student_id)
             ->where('is_attended', 'N')
-            ->whereRelation(
-                'classes',
-                'status',
-                Classes::ONN
-            )
+            ->whereRelation('classes', 'status', Classes::ONN)
             ->whereRelation(
                 'classes',
                 fn(Builder $builder) => $builder->whereRelation(
@@ -626,6 +642,4 @@ class CourseCompletionMasterRepository extends BaseRepository implements
             )
             ->count();
     }
-
-
 }

@@ -47,83 +47,79 @@ class ResultController extends Controller
         if (request()?->has('rows')) {
             $rows = (int) request('rows');
         }
-        return ResultResource::collection(
-            $this->resultRepo->allWithSearch(
-                ['*'],
-                [
-                    'evaluator' => function ($query) {
-                        $query->withCount([
-                            'evaluator_results as pending_assignments' => function (
-                                $query
-                            ) {
-                                $query
-                                    ->where(function ($query) {
-                                        $query
-                                            ->where(
-                                                'status',
-                                                '=',
-                                                Result::ACTIVE
-                                            )
-                                            ->orWhere(
-                                                'status',
-                                                '=',
-                                                Result::RESUBMIT
-                                            );
-                                    })
-                                    ->where(
-                                        'evaluation_due_date',
-                                        '>',
-                                        now()->format('Y-m-d')
-                                    );
-                            },
-                            'evaluator_results as backlog_assignments' => function (
-                                $query
-                            ) {
-                                $query
-                                    ->where(function ($query) {
-                                        $query
-                                            ->where(
-                                                'status',
-                                                '=',
-                                                Result::ACTIVE
-                                            )
-                                            ->orWhere(
-                                                'status',
-                                                '=',
-                                                Result::RESUBMIT
-                                            );
-                                    })
-                                    ->whereDate(
-                                        'evaluation_due_date',
-                                        '<',
-                                        now()->format('Y-m-d')
-                                    );
-                            }
-                        ]);
-                    },
-                    'resultExerciseScores',
-                    'student_assignment.assignment.topic',
-                    'student_assignment.enrollment.course.defaultEvaluator',
-                    'student_assignment.enrollment.course.defaultWritingEvaluator',
-                    'student_assignment.enrollment' => function ($query) {
-                        $query
-                            ->with(['batch'])
-                            ->withSum(
-                                'studentAssignments as total_exercises',
-                                'number_of_exercises'
-                            );
-                    }
-                ],
-                $rows
-            )
-        )->additional([
+        $data = $this->resultRepo->allWithSearch(
+            ['*'],
+            [
+                'evaluator' => function ($query) {
+                    $query->withCount([
+                        'evaluator_results as pending_assignments' => function (
+                            $query
+                        ) {
+                            $query
+                                ->where(function ($query) {
+                                    $query
+                                        ->where('status', '=', Result::ACTIVE)
+                                        ->orWhere(
+                                            'status',
+                                            '=',
+                                            Result::RESUBMIT
+                                        );
+                                })
+                                ->where(
+                                    'evaluation_due_date',
+                                    '>',
+                                    now()->format('Y-m-d')
+                                );
+                        },
+                        'evaluator_results as backlog_assignments' => function (
+                            $query
+                        ) {
+                            $query
+                                ->where(function ($query) {
+                                    $query
+                                        ->where('status', '=', Result::ACTIVE)
+                                        ->orWhere(
+                                            'status',
+                                            '=',
+                                            Result::RESUBMIT
+                                        );
+                                })
+                                ->whereDate(
+                                    'evaluation_due_date',
+                                    '<',
+                                    now()->format('Y-m-d')
+                                );
+                        }
+                    ]);
+                },
+                'resultExerciseScores',
+                'student_assignment.assignment.topic',
+                'student_assignment.enrollment.course.defaultEvaluator',
+                'student_assignment.enrollment.course.defaultWritingEvaluator',
+                'student_assignment.enrollment' => function ($query) {
+                    $query
+                        ->with(['batch'])
+                        ->withSum(
+                            'studentAssignments as total_exercises',
+                            'number_of_exercises'
+                        );
+                }
+            ],
+            $rows
+        );
+        return ResultResource::collection($data)->additional([
             'meta' => [
-                'total' => $this->resultRepo->allWithTotalSearch(),
                 'all_assignments' => $this->resultRepo->getPendinAssignmentcount(),
                 'submitted' => $this->resultRepo->allWithSearchSubmittedCount(),
                 'evaluated' => $this->resultRepo->allWithSearchEvaluatedCount(),
                 'backlog' => $this->resultRepo->allWithSearchBacklogCount(),
-                'range' => $this->calculateRangeForCursor($rows)
+                'next_page_url' => $data->nextPageUrl(),
+                'prev_page_url' => $data->previousPageUrl(),
+                'range' => [
+                    'from' => $data->firstItem(),
+                    'to' => $data->lastItem(),
+                    'total' => $data->total()
+                ]
             ]
         ]);
     }
