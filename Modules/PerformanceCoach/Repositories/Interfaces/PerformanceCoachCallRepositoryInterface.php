@@ -3,6 +3,7 @@
 namespace Modules\PerformanceCoach\Repositories\Interfaces;
 
 use Illuminate\Contracts\Pagination\CursorPaginator;
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 
 interface PerformanceCoachCallRepositoryInterface
 {
@@ -11,14 +12,14 @@ interface PerformanceCoachCallRepositoryInterface
      * @param array $columns
      * @param array $relations
      * @param int $count
-     * @return CursorPaginator
+     * @return LengthAwarePaginator
      */
     public function allWithSearchForDetails(
         int $performanceCoachId,
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): CursorPaginator;
+    ): LengthAwarePaginator;
 
     /**
      * @param int $performanceCoachId
@@ -151,14 +152,14 @@ interface PerformanceCoachCallRepositoryInterface
      * @param array $columns
      * @param array $relations
      * @param int $count
-     * @return CursorPaginator
+     * @return LengthAwarePaginator
      */
     public function allWithSearchForDetailsss(
         $callType,
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): CursorPaginator;
+    ): LengthAwarePaginator;
 
     /**
      * @param int $performanceCoachId
