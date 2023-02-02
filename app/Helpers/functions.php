@@ -1,5 +1,6 @@
 <?php
 
+use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
 
 if (! function_exists('apiResponse')) {
@@ -63,3 +64,19 @@ if (! function_exists('calculateThePercentage')) {
         return round(($value / $total) * 100, 2);
     }
 }
+
+if (! function_exists('rangeForPagination')) {
+    /**
+     * @param $data
+     * @return array
+     */
+    function rangeForPagination(LengthAwarePaginator $data): array
+    {
+        return [
+            'from' => $data->firstItem() ?? 0,
+            'to' => $data->lastItem() ?? 0,
+            'total' => $data->total()
+        ];
+    }
+}
+
