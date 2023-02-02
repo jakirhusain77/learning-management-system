@@ -32,10 +32,10 @@ class PerformanceCoachStudentsController extends Controller
         }
         $data = $this->performanceCoachRepository->allWithSearch(
             relations: [
-                'student.performanceCoach.user',
-                'student.enrollments',
-                'student.enrollments.course',
-                'student.enrollments.batch'
+                'performanceCoach.user',
+                'enrollments',
+                'enrollments.course',
+                'enrollments.batch'
             ],
             count: $rows
         );

@@ -16,21 +16,20 @@ class PerformanceCoachAllocationResource extends JsonResource
     public function toArray($request): array
     {
         return [
-            'id' => $this->student->id,
-            'name' => $this->student->full_name,
-            'email' => $this->student->email,
-            'stuReg' => $this->student->reg_code,
-            'phone' => $this->student->phone,
+            'id' => $this->id,
+            'name' => $this->full_name,
+            'email' => $this->email,
+            'stuReg' => $this->reg_code,
+            'phone' => $this->phone,
             'enrollFormFill' => $this->enrollment_form_filled(
-                $this->student->enrollment_form_filled_at
+                $this->enrollment_form_filled_at
             ),
-            'allocatedPc' => $this->student->performanceCoach?->user->full_name,
-            // 'allocatedPc' => $this->getPerformanceCoach($this->performanceCoach),
+            'allocatedPc' => $this->performanceCoach?->user->full_name,
             'batchStatus' =>
-                $this->student->enrollments->whereNotNull('batch_id')->count() > 0
+                $this->enrollments->whereNotNull('batch_id')->count() > 0
                     ? 'Y'
                     : 'N',
-            'course' => $this->student->enrollments
+            'course' => $this->enrollments
                 ->whereNull('bootcamp_id')
                 ->whereNull('bootcamp_name')
                 ->whereNull('package_id')
@@ -48,7 +47,7 @@ class PerformanceCoachAllocationResource extends JsonResource
                 })
                 ->values()
                 ->all(),
-            'bootcamp' => $this->student->enrollments
+            'bootcamp' => $this->enrollments
                 ->whereNotNull('bootcamp_id')
                 ->unique('bootcamp_id')
                 ->map(function ($item) {
@@ -58,7 +57,7 @@ class PerformanceCoachAllocationResource extends JsonResource
                 })
                 ->values()
                 ->all(),
-            'library' => $this->student->enrollments
+            'library' => $this->enrollments
                 ->whereNotNull('package_id')
                 ->unique('package_id')
                 ->map(function ($item) {
@@ -69,13 +68,6 @@ class PerformanceCoachAllocationResource extends JsonResource
                 ->values()
                 ->all()
         ];
-    }
-
-    private function getPerformanceCoach($performance_coach){
-        return $performance_coach;
-        if(!is_null($performance_coach)){
-            return $performance_coach?->user->full_name;
-        }
     }
 
     /**
