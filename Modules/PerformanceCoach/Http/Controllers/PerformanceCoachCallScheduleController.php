@@ -280,23 +280,24 @@ class PerformanceCoachCallScheduleController extends Controller
         $request->request->add(['callType' => $callType]);
         $rows = request('rows') ?? 15;
 
+        $data = PerformanceCoachCallSchedule::query()
+            ->filterAndSearchForStudentCallHistory(
+                $request->all(),
+                $studentID
+            )
+            ->with([
+                'student.enrollments',
+                'student.enrollments.batchAssigner',
+                'student.enrollments.course',
+                'student.enrollments.batch',
+                'student.enrollments.package',
+                'performanceCoach',
+                'callOutcome',
+                'category'
+            ])
+            ->paginate($rows, ['*'], 'cursor');
         return StudentCallHistoryResource::collection(
-            PerformanceCoachCallSchedule::query()
-                ->filterAndSearchForStudentCallHistory(
-                    $request->all(),
-                    $studentID
-                )
-                ->with([
-                    'student.enrollments',
-                    'student.enrollments.batchAssigner',
-                    'student.enrollments.course',
-                    'student.enrollments.batch',
-                    'student.enrollments.package',
-                    'performanceCoach',
-                    'callOutcome',
-                    'category'
-                ])
-                ->cursorPaginate($rows)
+            $data
         )->additional([
             'meta' => [
                 'allCalls' => PerformanceCoachCallSchedule::query()
@@ -332,10 +333,7 @@ class PerformanceCoachCallScheduleController extends Controller
                     )
                     ->searchAndFilter(request()?->all())
                     ->count(),
-                'range' => $this->calculateRangeForCursorForStudentCallHistory(
-                    $studentID,
-                    $rows
-                )
+                'range' => rangeForPagination($data)
             ]
         ]);
     }
