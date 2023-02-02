@@ -81,10 +81,10 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
             ->when(
                 !is_null(request('batchAccess')) &&
                     request('batchAccess') === 'N',
-                fn(Builder $builder) => $builder->whereRelation(
+                fn(Builder $builder) => $builder->whereDoesntHave(
                     'enrollments',
                     function (Builder $builder) {
-                        $builder->whereNull('batch_id');
+                        $builder->whereNotNull('batch_id');
                     }
                 )
             )
