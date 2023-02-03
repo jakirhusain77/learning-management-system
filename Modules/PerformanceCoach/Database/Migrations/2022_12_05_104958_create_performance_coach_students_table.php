@@ -26,7 +26,6 @@ class CreatePerformanceCoachStudentsTable extends Migration
                 ->constrained('users', 'id')
                 ->cascadeOnDelete();
             $table->tinyInteger('status')->default(1);
-            $table->timestamp('last_recently_added_visit')->nullable();
             $table
                 ->foreignId('created_by')
                 ->constrained('users', 'id')
