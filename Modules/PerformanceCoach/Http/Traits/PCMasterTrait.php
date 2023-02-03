@@ -286,6 +286,14 @@ trait PCMasterTrait
             ],
             count: $rows
         );
+        // RECENTLY ADDED COUNT
+        $recentlyAdded = PerformanceCoachStudents::query()
+            ->where('performance_coach_id', auth()->user()->id)
+            ->where('status', PerformanceCoachStudents::ACTIVE)
+            ->whereRelation('student', 'status', '=', Student::ACTIVE)
+            ->whereNull('last_recently_added_visit')
+            ->count();
+        // UPDATE 'last_recently_added_visit' COLUMN IF ACTIVE AND HAVE 'recentlyAdded' condition
         if(request()?->has('allocationType') && request()?->allocationType == "recentlyAdded"){
             PerformanceCoachStudents::where('status', PerformanceCoachStudents::ACTIVE)->where('performance_coach_id', auth()->user()->id)->update([
                 'last_recently_added_visit' => now()
@@ -297,7 +305,8 @@ trait PCMasterTrait
             'meta' => [
                 'allAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailssWithOutPaginationCount(),
                 'currentAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailssWithOutPaginationCurrentAllocationCount(),
-                'recentlyAdded' => $this->performanceCoachCallRepository->allWithSearchForDetailssWithOutPaginationRecentlyAddedCount(),
+                'recentlyAdded' => $recentlyAdded,
+                // 'recentlyAdded' => $this->performanceCoachCallRepository->allWithSearchForDetailssWithOutPaginationRecentlyAddedCount(),
                 'onSchedule' => PerformanceCoachCallSchedule::query()
                     ->where(
                         fn(Builder $query) => $query
