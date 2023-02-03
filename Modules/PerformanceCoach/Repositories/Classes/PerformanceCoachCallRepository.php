@@ -339,9 +339,9 @@ class PerformanceCoachCallRepository extends BaseRepository implements
     {
         return PerformanceCoachStudents::query()
             ->where('performance_coach_id', auth()->user()->id)
-            ->where('status', 1)
+            ->where('status', PerformanceCoachStudents::ACTIVE)
             ->whereRelation('student', 'status', '=', Student::ACTIVE)
-            ->where('created_at', '>', auth()->user()->last_login)
+            ->whereNull('last_recently_added_visit')
             ->count();
     }
 
@@ -362,14 +362,23 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                     );
                 })
             )
+            // ->when(
+            //     !is_null(request('allocationType')) &&
+            //         request('allocationType') === 'recentlyAdded',
+            //     fn(Builder $builder) => $builder->where(function ($query) {
+            //         $query->where(
+            //             'created_at',
+            //             '>',
+            //             auth()->user()->last_login
+            //         );
+            //     })
+            // )
             ->when(
                 !is_null(request('allocationType')) &&
                     request('allocationType') === 'recentlyAdded',
                 fn(Builder $builder) => $builder->where(function ($query) {
-                    $query->where(
-                        'created_at',
-                        '>',
-                        auth()->user()->last_login
+                    $query->whereNull(
+                        'last_recently_added_visit'
                     );
                 })
             )
@@ -511,9 +520,9 @@ class PerformanceCoachCallRepository extends BaseRepository implements
     ): int {
         return PerformanceCoachStudents::query()
             ->where('performance_coach_id', auth()->user()->id)
-            ->where('status', 1)
+            ->where('status', PerformanceCoachStudents::ACTIVE)
             ->whereRelation('student', 'status', '=', Student::ACTIVE)
-            ->where('created_at', '>', auth()->user()->last_login)
+            ->whereNull('last_recently_added_visit')
             ->count();
     }
 
