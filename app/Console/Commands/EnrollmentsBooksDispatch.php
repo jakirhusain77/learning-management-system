@@ -4,6 +4,7 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
@@ -85,7 +86,8 @@ class EnrollmentsBooksDispatch extends Command
             'City',
             'State',
             'Country',
-            'Pin Code'
+            'Pin Code',
+            'Enrollment Creation Date'
         ]);
 
         foreach ($logs as $log) {
@@ -104,7 +106,8 @@ class EnrollmentsBooksDispatch extends Command
                 $log->city,
                 $log->state,
                 $log->country,
-                $log->pin_code
+                $log->pin_code,
+                $log->enrollment_creation_date
             ]);
             $log->update([
                 'is_sent' => BookDeliveryLog::SENT,
@@ -256,7 +259,7 @@ class EnrollmentsBooksDispatch extends Command
                 if (
                     $enrollment?->course?->courseBooksMapping &&
                     $enrollment?->course?->courseBooksMapping->count() >
-                    $bookDeliveryCountCheck->count()
+                        $bookDeliveryCountCheck->count()
                 ) {
                     // get the book id which is not in the book delivery log from the $enrollment->bootcamp->booksMapping
                     $books = $enrollment?->course?->courseBooksMapping
@@ -308,6 +311,83 @@ class EnrollmentsBooksDispatch extends Command
             $deliverAbleStatus = BookDeliveryLog::DELIVERABLE;
         }
         return $deliverAbleStatus;
+    }
+
+    /**
+     * @param mixed $enrollment
+     * @param mixed $mapping
+     * @param int $deliverAbleStatus
+     * @return void
+     */
+    private function createNormalCourseBookLog(
+        mixed $enrollment,
+        mixed $mapping,
+        int $deliverAbleStatus
+    ): void {
+        BookDeliveryLog::query()->create([
+            'enrollment_id' => $enrollment->id,
+            'book_id' => $mapping->book_id,
+            'bootcamp_id' => $enrollment->bootcamp_id,
+            'student_id' => $enrollment->student_id,
+            'course_id' => $enrollment->course_id,
+            'student_code' => $enrollment->student->reg_code,
+            'student_name' => $enrollment->student->full_name,
+            'phone_number' => $enrollment->student->phone,
+            'student_email' => $enrollment->student->email,
+            'course_type' => BookDeliveryLog::NORMAL_COURSE,
+            'batch' => $enrollment->batch?->batch_date,
+            'course_or_bootcamp_name' => $enrollment->course->course_name,
+            'sku' => $mapping->book->sku,
+            'book_name' => $mapping->book->name,
+            'address' => $enrollment->student->address,
+            'city' => $enrollment->student->city,
+            'state' => $enrollment->student->state,
+            'country' => $enrollment->student->country,
+            'pin_code' => $enrollment->student->pin_code,
+            'is_sent' => BookDeliveryLog::NOT_SENT,
+            'sent_on' => null,
+            'is_deliverable' => $deliverAbleStatus,
+            'enrollment_creation_date' => $enrollment->created_at
+        ]);
+    }
+
+    /**
+     * @param Collection|array $bookDeliveryCountCheck
+     * @param mixed $enrollment
+     * @return void
+     */
+    private function updateLogs(
+        Collection|array $bookDeliveryCountCheck,
+        mixed $enrollment
+    ): void {
+        $logs = $bookDeliveryCountCheck
+            ->where('is_sent', '=', BookDeliveryLog::NOT_SENT)
+            ->all();
+
+        foreach ($logs as $log) {
+            $deliverAbleStatus = $this->getBookDeliverableStatus(
+                $enrollment,
+                $log?->book?->sku
+            );
+
+            BookDeliveryLog::query()
+                ->where('id', $log->id)
+                ->update([
+                    'student_code' => $enrollment->student->reg_code,
+                    'student_name' => $enrollment->student->full_name,
+                    'phone_number' => $enrollment->student->phone,
+                    'student_email' => $enrollment->student->email,
+                    'sku' => $log?->book?->sku,
+                    'book_name' => $log?->book?->name,
+                    'address' => $enrollment->student->address,
+                    'city' => $enrollment->student->city,
+                    'state' => $enrollment->student->state,
+                    'country' => $enrollment->student->country,
+                    'pin_code' => $enrollment->student->pin_code,
+                    'is_deliverable' => $deliverAbleStatus,
+                    'enrollment_creation_date' => $enrollment->created_at
+                ]);
+        }
     }
 
     private function updateTheBookDeliveryLogsWithBootcampEnrollments(): void
@@ -383,7 +463,7 @@ class EnrollmentsBooksDispatch extends Command
                 if (
                     $enrollment?->bootcamp?->booksMapping &&
                     $enrollment->bootcamp->booksMapping->count() >
-                    $bookDeliveryCountCheck->count()
+                        $bookDeliveryCountCheck->count()
                 ) {
                     // get the book id which is not in the book delivery log from the $enrollment->bootcamp->booksMapping
                     $books = $enrollment->bootcamp->booksMapping
@@ -401,6 +481,41 @@ class EnrollmentsBooksDispatch extends Command
                 $this->updateLogs($bookDeliveryCountCheck, $enrollment);
             }
         }
+    }
+
+    /**
+     * @param mixed $enrollment
+     * @param mixed $mapping
+     * @return void
+     */
+    private function createBookLog(mixed $enrollment, mixed $mapping): void
+    {
+        $deliverAbleStatus = $this->getBookDeliverableStatus(
+            $enrollment,
+            $mapping?->book?->sku
+        );
+        BookDeliveryLog::query()->create([
+            'book_id' => $mapping->book_id,
+            'bootcamp_id' => $enrollment->bootcamp_id,
+            'student_id' => $enrollment->student_id,
+            'student_code' => $enrollment->student->reg_code,
+            'student_name' => $enrollment->student->full_name,
+            'phone_number' => $enrollment->student->phone,
+            'student_email' => $enrollment->student->email,
+            'course_type' => BookDeliveryLog::BOOTCAMP_COURSE,
+            'course_or_bootcamp_name' => $enrollment->bootcamp?->name,
+            'sku' => $mapping->book->sku,
+            'book_name' => $mapping->book->name,
+            'address' => $enrollment->student->address,
+            'city' => $enrollment->student->city,
+            'state' => $enrollment->student->state,
+            'country' => $enrollment->student->country,
+            'pin_code' => $enrollment->student->pin_code,
+            'is_sent' => BookDeliveryLog::NOT_SENT,
+            'sent_on' => null,
+            'is_deliverable' => $deliverAbleStatus,
+            'enrollment_creation_date' => $enrollment->created_at
+        ]);
     }
 
     private function updateTheBookDeliveryLogsWithBootcampAdditionalEnrollments(): void
@@ -445,118 +560,8 @@ class EnrollmentsBooksDispatch extends Command
                     'state' => $log->enrollment->student->state,
                     'country' => $log->enrollment->student->country,
                     'pin_code' => $log->enrollment->student->pin_code,
-                    'is_deliverable' => $deliverAbleStatus
-                ]);
-        }
-    }
-
-    /**
-     * @param mixed $enrollment
-     * @param mixed $mapping
-     * @return void
-     */
-    private function createBookLog(mixed $enrollment, mixed $mapping): void
-    {
-        $deliverAbleStatus = $this->getBookDeliverableStatus(
-            $enrollment,
-            $mapping?->book?->sku
-        );
-        BookDeliveryLog::query()->create([
-            'book_id' => $mapping->book_id,
-            'bootcamp_id' => $enrollment->bootcamp_id,
-            'student_id' => $enrollment->student_id,
-            'student_code' => $enrollment->student->reg_code,
-            'student_name' => $enrollment->student->full_name,
-            'phone_number' => $enrollment->student->phone,
-            'student_email' => $enrollment->student->email,
-            'course_type' => BookDeliveryLog::BOOTCAMP_COURSE,
-            'course_or_bootcamp_name' => $enrollment->bootcamp?->name,
-            'sku' => $mapping->book->sku,
-            'book_name' => $mapping->book->name,
-            'address' => $enrollment->student->address,
-            'city' => $enrollment->student->city,
-            'state' => $enrollment->student->state,
-            'country' => $enrollment->student->country,
-            'pin_code' => $enrollment->student->pin_code,
-            'is_sent' => BookDeliveryLog::NOT_SENT,
-            'sent_on' => null,
-            'is_deliverable' => $deliverAbleStatus
-        ]);
-    }
-
-    /**
-     * @param mixed $enrollment
-     * @param mixed $mapping
-     * @param int $deliverAbleStatus
-     * @return void
-     */
-    private function createNormalCourseBookLog(
-        mixed $enrollment,
-        mixed $mapping,
-        int   $deliverAbleStatus
-    ): void
-    {
-        BookDeliveryLog::query()->create([
-            'enrollment_id' => $enrollment->id,
-            'book_id' => $mapping->book_id,
-            'bootcamp_id' => $enrollment->bootcamp_id,
-            'student_id' => $enrollment->student_id,
-            'course_id' => $enrollment->course_id,
-            'student_code' => $enrollment->student->reg_code,
-            'student_name' => $enrollment->student->full_name,
-            'phone_number' => $enrollment->student->phone,
-            'student_email' => $enrollment->student->email,
-            'course_type' => BookDeliveryLog::NORMAL_COURSE,
-            'batch' => $enrollment->batch?->batch_date,
-            'course_or_bootcamp_name' => $enrollment->course->course_name,
-            'sku' => $mapping->book->sku,
-            'book_name' => $mapping->book->name,
-            'address' => $enrollment->student->address,
-            'city' => $enrollment->student->city,
-            'state' => $enrollment->student->state,
-            'country' => $enrollment->student->country,
-            'pin_code' => $enrollment->student->pin_code,
-            'is_sent' => BookDeliveryLog::NOT_SENT,
-            'sent_on' => null,
-            'is_deliverable' => $deliverAbleStatus
-        ]);
-    }
-
-    /**
-     * @param \Illuminate\Database\Eloquent\Collection|array $bookDeliveryCountCheck
-     * @param mixed $enrollment
-     * @return void
-     */
-    private function updateLogs(
-        \Illuminate\Database\Eloquent\Collection|array $bookDeliveryCountCheck,
-        mixed                                          $enrollment
-    ): void
-    {
-        $logs = $bookDeliveryCountCheck
-            ->where('is_sent', '=', BookDeliveryLog::NOT_SENT)
-            ->all();
-
-        foreach ($logs as $log) {
-            $deliverAbleStatus = $this->getBookDeliverableStatus(
-                $enrollment,
-                $log?->book?->sku
-            );
-
-            BookDeliveryLog::query()
-                ->where('id', $log->id)
-                ->update([
-                    'student_code' => $enrollment->student->reg_code,
-                    'student_name' => $enrollment->student->full_name,
-                    'phone_number' => $enrollment->student->phone,
-                    'student_email' => $enrollment->student->email,
-                    'sku' => $log?->book?->sku,
-                    'book_name' => $log?->book?->name,
-                    'address' => $enrollment->student->address,
-                    'city' => $enrollment->student->city,
-                    'state' => $enrollment->student->state,
-                    'country' => $enrollment->student->country,
-                    'pin_code' => $enrollment->student->pin_code,
-                    'is_deliverable' => $deliverAbleStatus
+                    'is_deliverable' => $deliverAbleStatus,
+                    'enrollment_creation_date' => $log->enrollment->created_at
                 ]);
         }
     }
