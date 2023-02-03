@@ -269,30 +269,44 @@ trait PCMasterTrait
      * @param int $id
      * @return AnonymousResourceCollection
      */
-    public function pc_dashboard_allocation(): AnonymousResourceCollection
+    public function pc_dashboard_allocation(): mixed
     {
         $rows = 15;
         if (request()?->has('rows')) {
             $rows = (int) request('rows');
         }
-
+        $data = $this->performanceCoachCallRepository->allWithSearchForDetailss(
+            ['*'],
+            relations: [
+                'student',
+                'student.enrollments.batchAssigner',
+                'student.enrollments.course',
+                'student.enrollments.batch',
+                'student.enrollments.package'
+            ],
+            count: $rows
+        );
+        // RECENTLY ADDED COUNT
+        $recentlyAdded = PerformanceCoachStudents::query()
+            ->where('performance_coach_id', auth()->user()->id)
+            ->where('status', PerformanceCoachStudents::ACTIVE)
+            ->whereRelation('student', 'status', '=', Student::ACTIVE)
+            ->whereNull('last_recently_added_visit')
+            ->count();
+        // UPDATE 'last_recently_added_visit' COLUMN IF ACTIVE AND HAVE 'recentlyAdded' condition
+        if(request()?->has('allocationType') && request()?->allocationType == "recentlyAdded"){
+            PerformanceCoachStudents::where('status', PerformanceCoachStudents::ACTIVE)->where('performance_coach_id', auth()->user()->id)->update([
+                'last_recently_added_visit' => now()
+            ]);
+        }
         return AllocationResource::collection(
-            $this->performanceCoachCallRepository->allWithSearchForDetailss(
-                ['*'],
-                relations: [
-                    'student',
-                    'student.enrollments.batchAssigner',
-                    'student.enrollments.course',
-                    'student.enrollments.batch',
-                    'student.enrollments.package'
-                ],
-                count: $rows
-            )
+            $data
         )->additional([
             'meta' => [
                 'allAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailssWithOutPaginationCount(),
                 'currentAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailssWithOutPaginationCurrentAllocationCount(),
-                'recentlyAdded' => $this->performanceCoachCallRepository->allWithSearchForDetailssWithOutPaginationRecentlyAddedCount(),
+                'recentlyAdded' => $recentlyAdded,
+                // 'recentlyAdded' => $this->performanceCoachCallRepository->allWithSearchForDetailssWithOutPaginationRecentlyAddedCount(),
                 'onSchedule' => PerformanceCoachCallSchedule::query()
                     ->where(
                         fn(Builder $query) => $query

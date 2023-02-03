@@ -5,6 +5,7 @@ namespace Modules\StudentAssignment\Http\Traits;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -484,9 +485,8 @@ trait StudentAssignmentTrait
                             'plagiarism_result' => $pragPer,
                             'plagiarism_result_file' => $pragReference,
                             'submitted_date' => date('Y-m-d H:i:s', time()),
-                            'evaluation_due_date' => date(
-                                'Y-m-d H:i:s',
-                                strtotime('+7 days')
+                            'evaluation_due_date' => $this->calculateEvaluationDueDate(
+                                $studentAssignment->submission_last_date
                             ),
                             'submitted_file' => $fileS3Path,
                             'unicheck_details' => $unicheck_details,
@@ -575,9 +575,8 @@ trait StudentAssignmentTrait
                             $studentAssignment->enrollment->student_id,
                         'assignment_id' => $studentAssignment->id,
                         'submitted_date' => date('Y-m-d H:i:s', time()),
-                        'evaluation_due_date' => date(
-                            'Y-m-d H:i:s',
-                            strtotime('+7 days')
+                        'evaluation_due_date' => $this->calculateEvaluationDueDate(
+                            $studentAssignment->submission_last_date
                         ),
                         'submitted_file' => Storage::disk('s3')->url(
                             "uploads/assignments/submitted/{$fileName}"
@@ -728,9 +727,11 @@ trait StudentAssignmentTrait
         ])->validate();
 
         if (
-            ($studentAssignment->status == StudentAssignment::STATUS_SUBMITTED) || 
-            ($studentAssignment->status == StudentAssignment::STATUS_RESUBMITTED && $studentAssignment->assignment->plagiarism == 1)
-        ){
+            $studentAssignment->status == StudentAssignment::STATUS_SUBMITTED ||
+            ($studentAssignment->status ==
+                StudentAssignment::STATUS_RESUBMITTED &&
+                $studentAssignment->assignment->plagiarism == 1)
+        ) {
             $resubmitData = DB::transaction(function () use (
                 $request,
                 $studentAssignment
@@ -747,23 +748,23 @@ trait StudentAssignmentTrait
                 if ($request['reason'] == 4) {
                     $reason = Result::REASON_FOUR;
                 }
-    
+
                 $this->resultRepo->update($request['result_id'], [
                     'status' => Result::RESUBMIT,
                     'reason' => $reason,
                     'resubmission_feedback' => $request['feedback'] ?? null
                 ]);
-    
+
                 $updateArr['status'] = StudentAssignment::STATUS_ACTIVE;
-    
+
                 if ($studentAssignment->submit_counter <= 3) {
                     $updateArr['submit_counter'] =
                         $studentAssignment->submit_counter + 1;
                 }
-    
+
                 return $studentAssignment->update($updateArr);
             });
-    
+
             return $resubmitData
                 ? apiResponse(
                     $resubmitData,
@@ -771,7 +772,7 @@ trait StudentAssignmentTrait
                     200
                 )
                 : apiResponse([], 'Some Error Occurred', 500);
-        } 
+        }
         return apiResponse(
             [],
             'Can not re-submit a non submitted assignment',
@@ -888,5 +889,22 @@ trait StudentAssignmentTrait
                 }
             }
         }
+    }
+
+    /**
+     * @param $submissionLastDate
+     * @return string
+     */
+    private function calculateEvaluationDueDate($submissionLastDate): string
+    {
+        $submissionLastDate = Carbon::make($submissionLastDate);
+
+        if ($submissionLastDate?->gt(today())) {
+            return $submissionLastDate->addDays(7)->format('Y-m-d 23:59:59');
+        }
+
+        return today()
+            ->addDays(7)
+            ->format('Y-m-d 23:59:59');
     }
 }

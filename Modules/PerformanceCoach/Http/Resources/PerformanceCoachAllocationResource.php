@@ -4,6 +4,7 @@ namespace Modules\PerformanceCoach\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 
 class PerformanceCoachAllocationResource extends JsonResource
 {
@@ -24,7 +25,8 @@ class PerformanceCoachAllocationResource extends JsonResource
             'enrollFormFill' => $this->enrollment_form_filled(
                 $this->enrollment_form_filled_at
             ),
-            'allocatedPc' => $this->performanceCoach?->user->full_name,
+            // 'allocatedPc' => $this->performanceCoach?->user->full_name,
+            'allocatedPc' => $this->getPerformanceCoach($this->id),
             'batchStatus' =>
                 $this->enrollments->whereNotNull('batch_id')->count() > 0
                     ? 'Y'
@@ -68,6 +70,13 @@ class PerformanceCoachAllocationResource extends JsonResource
                 ->values()
                 ->all()
         ];
+    }
+
+    protected function getPerformanceCoach($student_id){
+        $pc = PerformanceCoachStudents::where('student_id', $student_id)->where('status', PerformanceCoachStudents::ACTIVE)->first();
+        if($pc){
+            return $pc->user->full_name;
+        }
     }
 
     /**

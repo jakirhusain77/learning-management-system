@@ -307,7 +307,8 @@ class ResultRepository extends BaseRepository implements
                 })
             )
             ->with($relations)
-            ->latest('backlog_days');
+            ->latest('backlog_days')
+            ->orderBy('submitted_date');
     }
 
     private function checkEvaluationStatus($data): bool
