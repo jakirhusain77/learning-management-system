@@ -32,6 +32,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             PerformanceCoachController::class,
             'update_call'
         ]);
+        Route::patch('update-call-link/{callId}', [
+            PerformanceCoachController::class,
+            'update_call_link'
+        ]);
         Route::get('pc-allocation', [
             PerformanceCoachStudentsController::class,
             'index'

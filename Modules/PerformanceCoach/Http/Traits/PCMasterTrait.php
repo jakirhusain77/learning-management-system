@@ -681,6 +681,39 @@ trait PCMasterTrait
     }
 
     /**
+     * @param $callId
+     * @param Request $request
+     * @return JsonResponse
+     * @throws \Throwable
+     */
+    public function update_call_link($callId, Request $request): JsonResponse
+    {
+        $request->validate([
+            'link' => ['nullable', 'url', 'starts_with:https://drive.google.com/']
+        ]);
+
+        $call = PerformanceCoachCallSchedule::query()
+            ->where('id', $callId)
+            ->with(['callOutcome'])
+            ->first();
+
+        if(!$call?->callOutcome){
+            return apiResponse([], 'Call outcome not found.', 'error', 403);
+        } else{
+            $call?->callOutcome->update([
+                'link' => $request->input('link')
+            ]);
+        }
+
+        return apiResponse(
+            'success',
+            'Call Updated Successfully',
+            'success',
+            200
+        );
+    }
+
+    /**
      * @param $rows
      * @return array
      */
