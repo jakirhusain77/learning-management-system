@@ -2,8 +2,10 @@
 
 namespace Modules\StudentProfile\Entities;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasOne;
+use Modules\StudentProfile\Database\factories\KnowAboutLawsikhoStudentAnswerFactory;
 
 class KnowAboutLawsikhoStudentAnswer extends Model
 {
@@ -12,9 +14,17 @@ class KnowAboutLawsikhoStudentAnswer extends Model
     protected $fillable = [];
 
     protected $table = 'know_about_lawsikho_student_answer';
-    
-    protected static function newFactory()
+
+    /**
+     * @return KnowAboutLawsikhoStudentAnswerFactory
+     */
+    protected static function newFactory(): KnowAboutLawsikhoStudentAnswerFactory
     {
-        return \Modules\StudentProfile\Database\factories\KnowAboutLawsikhoStudentAnswerFactory::new();
+        return KnowAboutLawsikhoStudentAnswerFactory::new();
+    }
+
+    public function question(): HasOne
+    {
+        return $this->hasOne(KnowAboutLawsikhoQuestion::class, 'answer_id');
     }
 }

@@ -24,7 +24,8 @@ trait StudentProfileTrait
 
     public function __construct(
         StudentProfileRepositoryInterface $studentProfileRepo
-    ) {
+    )
+    {
         $this->studentProfileRepo = $studentProfileRepo;
     }
 
@@ -72,81 +73,79 @@ trait StudentProfileTrait
         ]);
     }
 
-    public function getEnrollFormData()
+    /**
+     * @return JsonResponse
+     */
+    public function getEnrollFormData(): JsonResponse
     {
-        $data = EnrollmentQuestionAnswer::where(
-            'student_id',
-            auth('student')->user()->id
-        )->get();
+        $data = EnrollmentQuestionAnswer::query()
+            ->where('student_id', auth('student')->user()->id)
+            ->with(['question'])
+            ->get();
 
         $question_answer = [];
         // check if logged in user has data
-        if (count($data) > 0) {
-            foreach ($data as $value) {
-                $question = EnrollmentQuestion::where(
-                    'id',
-                    $value->question_id
-                )->first();
-
-                $qstn = [
-                    'question' => $question->question,
-                    'users_response' => $value->answer
-                ];
-
-                array_push($question_answer, $qstn);
-            }
+        foreach ($data as $value) {
+            $question_answer[] = [
+                'question' => $value->question->question,
+                'users_response' => $value->answer
+            ];
         }
 
-        $kno_abt_ls = KnowAboutLawsikhoStudentAnswer::where(
-            'student_id',
-            auth('student')->user()->id
-        )->get();
+        $kno_abt_ls = KnowAboutLawsikhoStudentAnswer::query()
+            ->where('student_id', auth('student')->user()->id)
+            ->with(['question'])
+            ->get();
+
         $know_about_lawsikho = [];
         $know_about_lawsikho_ids = [];
-        foreach ($kno_abt_ls as $kal) {
-            $question = KnowAboutLawsikhoQuestion::where(
-                'id',
-                $kal->answer_id
-            )->first();
 
-            array_push($know_about_lawsikho, $question->question);
-            array_push($know_about_lawsikho_ids, $question->id);
+        foreach ($kno_abt_ls as $kal) {
+            $know_about_lawsikho[] = $kal->question->question;
+            $know_about_lawsikho_ids[] = $kal->question->id;
         }
-        $student_info = Student::where(
-            'id',
-            auth('student')->user()->id
-        )->first();
-        $generate_student = [
-            'address' => $student_info->address,
-            'birthday' => $student_info->date_of_birth,
-            'city' => $student_info->city,
-            'country' => $student_info->country,
-            'cv_title' => $student_info->cv_title,
-            'enrollform_data' => '',
-            'enrollmentform_id' => '',
-            'father' => $student_info->father_name,
-            'gender' => '',
-            'id_image' => $student_info->id_image,
-            'image' => $student_info->image,
-            'know_abt_lawsikho' => json_encode($know_about_lawsikho_ids),
-            'linkedin_profile' => $student_info->linked_in_link,
-            'other_abt_lawsikho' => '',
-            'state' => $student_info->state,
-            'zipcode' => ''
-        ];
-        $details = [
-            $generate_student,
-            'knwabtLawsikho' => $know_about_lawsikho,
-            'qstnAns' => $question_answer
-        ];
-        $final_array = ['details' => $details, 'responseCode' => 1];
+        $student_info = Student::query()
+            ->where('id', auth('student')->user()->id)
+            ->first();
+
+        if (!empty($student_info)) {
+            $generate_student = [
+                'address' => $student_info->address,
+                'birthday' => $student_info->date_of_birth,
+                'city' => $student_info->city,
+                'country' => $student_info->country,
+                'cv_title' => $student_info->cv_title,
+                'enrollform_data' => '',
+                'enrollmentform_id' => '',
+                'father' => $student_info->father_name,
+                'gender' => '',
+                'id_image' => $student_info->id_image,
+                'image' => $student_info->image,
+                'know_abt_lawsikho' => json_encode($know_about_lawsikho_ids),
+                'linkedin_profile' => $student_info->linked_in_link,
+                'other_abt_lawsikho' => '',
+                'state' => $student_info->state,
+                'zipcode' => ''
+            ];
+
+            $details = [
+                $generate_student,
+                'knwabtLawsikho' => $know_about_lawsikho,
+                'qstnAns' => $question_answer
+            ];
+        }
 
         // final result
-        $res = ['status' => 1, 'data' => $final_array, 'error' => null];
-
-        return $res;
+        return response()->json([
+            'status' => 1,
+            'data' => ['details' => $details ?? [], 'responseCode' => 1],
+            'error' => null
+        ]);
     }
 
+    /**
+     * @return array
+     */
     public function enrollment_form_details()
     {
         $data = EnrollmentQuestionAnswer::where(
@@ -353,7 +352,8 @@ trait StudentProfileTrait
      */
     public function savePersonalInformation(
         PersonalInformationRequest $request
-    ): mixed {
+    ): mixed
+    {
         $student = auth('student')->user();
         if (!$student) {
             return response()->json([
@@ -406,7 +406,11 @@ trait StudentProfileTrait
                 '.' .
                 $file->getClientOriginalExtension();
 
-            $file->storeAs('uploads/students/profile/id_proof', $filename, 's3');
+            $file->storeAs(
+                'uploads/students/profile/id_proof',
+                $filename,
+                's3'
+            );
 
             $student->id_image = Storage::disk('s3')->url(
                 "uploads/students/profile/id_proof/{$filename}"
@@ -449,9 +453,10 @@ trait StudentProfileTrait
         ]);
     }
 
-    private function checkIFAddressChangedMail($student, $request){
+    private function checkIFAddressChangedMail($student, $request)
+    {
         $changedArray = [];
-        if($student->address != $request->address){
+        if ($student->address != $request->address) {
             array_push($changedArray, [
                 'address' => [
                     'old_address' => $student->address,
@@ -459,8 +464,8 @@ trait StudentProfileTrait
                 ]
             ]);
         }
-        if($request->has('state')){
-            if($student->state != $request->state){
+        if ($request->has('state')) {
+            if ($student->state != $request->state) {
                 array_push($changedArray, [
                     'state' => [
                         'old_state' => $student->state,
@@ -469,7 +474,7 @@ trait StudentProfileTrait
                 ]);
             }
         }
-        if($student->pin_code != $request->pincode){
+        if ($student->pin_code != $request->pincode) {
             array_push($changedArray, [
                 'pin_code' => [
                     'old_pin_code' => $student->pin_code,
@@ -477,7 +482,7 @@ trait StudentProfileTrait
                 ]
             ]);
         }
-        if($student->city != $request->city){
+        if ($student->city != $request->city) {
             array_push($changedArray, [
                 'city' => [
                     'old_city' => $student->city,
@@ -485,7 +490,7 @@ trait StudentProfileTrait
                 ]
             ]);
         }
-        if($student->country != $request->country){
+        if ($student->country != $request->country) {
             array_push($changedArray, [
                 'country' => [
                     'old_country' => $student->country,
@@ -493,14 +498,12 @@ trait StudentProfileTrait
                 ]
             ]);
         }
-        if(count($changedArray)>0){
+        if (count($changedArray) > 0) {
             Mail::to([
                 'dipanjan@lawsikho.in',
                 'sudeep@ipleaders.in',
-                'bipul@lawsikho.in',
-            ])->send(
-                new AddressUpdated($changedArray, $student)
-            );
+                'bipul@lawsikho.in'
+            ])->send(new AddressUpdated($changedArray, $student));
         }
         return 0;
     }
