@@ -634,7 +634,8 @@ trait PCMasterTrait
             'callInitAt' => 'required',
             'duration' => 'required',
             'callCategory' => ['required', 'string'],
-            'outcome' => 'required'
+            'outcome' => 'required',
+            'link' => ['required', 'url', 'starts_with:https://docs.google.com/,https://drive.google.com/']
         ]);
 
         $category = PerformanceCoachCategory::query()
@@ -666,7 +667,8 @@ trait PCMasterTrait
 
             $outcome = PerformanceCoachCallOutcome::query()->create([
                 'pc_call_schedule_id' => $call->id,
-                'outcome' => $request->input('outcome')
+                'outcome' => $request->input('outcome'),
+                'link' => $request->input('link')
             ]);
         });
 

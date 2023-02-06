@@ -22,6 +22,7 @@ class CreatePerformanceCoachCallOutcomesTable extends Migration
                 ->constrained('performance_coach_call_schedules')
                 ->cascadeOnDelete();
             $table->longText('outcome');
+            $table->longText('link');
             $table->timestamps();
         });
     }
