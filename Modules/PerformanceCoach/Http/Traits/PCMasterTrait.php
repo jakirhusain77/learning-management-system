@@ -688,6 +688,7 @@ trait PCMasterTrait
      */
     public function update_call_link($callId, Request $request): JsonResponse
     {
+        $user = auth()->user();
         $request->validate([
             'link' => ['nullable', 'url', 'starts_with:https://drive.google.com/']
         ]);
@@ -696,10 +697,32 @@ trait PCMasterTrait
             ->where('id', $callId)
             ->with(['callOutcome'])
             ->first();
+        
+        if($call?->performance_coach_id !== auth()->user()->id) {
+            return response()->json(
+                [
+                    'status' => 'error',
+                    'message' => 'Unauthorized to do this action',
+                    'data' => null
+                ],
+                422
+            );
+        }
 
         if(!$call?->callOutcome){
             return apiResponse([], 'Call outcome not found.', 'error', 403);
         } else{
+            activity()
+                ->on($user)
+                ->by($user)
+                ->withProperties([
+                    'name' => $user->full_name,
+                    'email' => $user->email,
+                    'previous_link' => $call?->callOutcome->link,
+                    'new_link' =>  $request->input('link')
+                ])
+                ->event('PC Call Link Updated')
+                ->log('PC Call Link edited by user himself.');
             $call?->callOutcome->update([
                 'link' => $request->input('link')
             ]);
