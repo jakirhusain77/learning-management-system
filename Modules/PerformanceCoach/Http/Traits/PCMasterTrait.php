@@ -635,7 +635,7 @@ trait PCMasterTrait
             'duration' => 'required',
             'callCategory' => ['required', 'string'],
             'outcome' => 'required',
-            'link' => ['required', 'url', 'starts_with:https://drive.google.com/']
+            'link' => ['nullable', 'url', 'starts_with:https://drive.google.com/']
         ]);
 
         $category = PerformanceCoachCategory::query()
