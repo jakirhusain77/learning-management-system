@@ -459,17 +459,22 @@ class EnrollmentController extends Controller
                         $request->ls_order_id
                     )->first();
                     if ($enrollment_with_order_id) {
+                        $changeStudentID=false;
+                        if($enrollment_with_order_id->student_id != $student->id){
+                            $changeStudentID = true;
+                        }
                         // update student id
-                        $courseEnrollment = $this->updateStudentCourseEnrollment(
+                        $courseEnrollment = $this->updateStudentCourseEnrollmentFromLawsikho(
                             $enrollment_with_order_id,
-                            $student,
-                            $request
+                            $student
                         );
 
-                        // sending the mail
-                        Mail::to($student->email)->queue(
-                            new EnrollmentCreated($courseEnrollment)
-                        );
+                        if($changeStudentID){
+                            // sending the mail
+                            Mail::to($student->email)->queue(
+                                new EnrollmentCreated($courseEnrollment)
+                            );
+                        }
                         return $courseEnrollment;
                     } else {
                         foreach ($request->course_id as $value) {
@@ -706,17 +711,22 @@ class EnrollmentController extends Controller
                         $request->ls_order_id
                     )->first();
                     if ($enrollment_with_order_id) {
+                        $changeStudentID=false;
+                        if($enrollment_with_order_id->student_id != $student->id){
+                            $changeStudentID = true;
+                        }
                         // update student id
-                        $courseEnrollment = $this->updateStudentCourseEnrollment(
+                        $courseEnrollment = $this->updateStudentCourseEnrollmentFromLawsikho(
                             $enrollment_with_order_id,
-                            $student,
-                            $request
+                            $student
                         );
 
-                        // sending the mail
-                        Mail::to($student->email)->queue(
-                            new EnrollmentCreated($courseEnrollment)
-                        );
+                        if($changeStudentID){
+                            // sending the mail
+                            Mail::to($student->email)->queue(
+                                new EnrollmentCreated($courseEnrollment)
+                            );
+                        }
                         return $courseEnrollment;
                     } else {
                         foreach ($request->course_id as $value) {

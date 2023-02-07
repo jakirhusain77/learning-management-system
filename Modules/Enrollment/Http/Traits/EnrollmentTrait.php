@@ -404,7 +404,19 @@ trait EnrollmentTrait
             ->where('ls_order_id', $enrollment_with_order_id->ls_order_id)
             ->update([
                 'student_id' => $student->id,
-                'batch_id' => $request->batch_id
+                'batch_id' => $request->batch_id ?? $enrollment_with_order_id->batch_id
+            ]);
+        return Enrollment::query()->find($enrollment_with_order_id->id);
+    }
+
+    public function updateStudentCourseEnrollmentFromLawsikho(
+        $enrollment_with_order_id,
+        $student
+    ) {
+        Enrollment::query()
+            ->where('ls_order_id', $enrollment_with_order_id->ls_order_id)
+            ->update([
+                'student_id' => $student->id,
             ]);
         return Enrollment::query()->find($enrollment_with_order_id->id);
     }
