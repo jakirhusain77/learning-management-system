@@ -46,9 +46,7 @@ class UpdateCourseCompletionMaster extends Command
     {
         $this->alert('Course Completion Master Score Update Started');
 
-        $enrollments = Enrollment::query()
-            ->where('id', '<', 10)
-            ->lazy(3);
+        $enrollments = Enrollment::query()->lazy();
 
         foreach ($enrollments as $enrollment) {
             app(CourseCompletionMasterController::class)->marksheetCalculation(
