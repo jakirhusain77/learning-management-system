@@ -24,6 +24,8 @@ class PerformanceCoachCallResource extends JsonResource
             'scheduleStartDate' => $this->due_on,
             'scheduleEndDate' => $this->overdue_on,
             'callInitAt' => $this->call_initiated_on,
+            'callDuration' => $this->call_duration,
+            'recordingUrl' => $this->callOutcome?->link,
             'callCategory' => $this->category?->name,
             'callOutcome' => $this->callOutcome?->outcome,
             'callType' =>
