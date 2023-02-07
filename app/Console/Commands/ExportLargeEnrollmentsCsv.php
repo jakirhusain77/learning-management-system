@@ -123,6 +123,6 @@ class ExportLargeEnrollmentsCsv extends Command
     {
         return Enrollment::query()
             ->orderByDesc('id')
-            ->lazy(200);
+            ->lazy();
     }
 }
