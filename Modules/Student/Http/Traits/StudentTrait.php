@@ -1255,7 +1255,14 @@ trait StudentTrait
         activity()
             ->causedBy($user)
             ->performedOn($student)
-            ->log("logged in as student id {$student->id}");
+            ->withProperties([
+                'student_email' => $student->email,
+                'student_id' => $student->id,
+                'user_email' => $user->email,
+                'user_id' => $user->id
+            ])
+            ->event('Student Logged In!')
+            ->log("{$user->email} logged in as student {$student->email}");
 
         $token =
             $student->id .
@@ -1271,6 +1278,21 @@ trait StudentTrait
             'status' => 'success',
             'token' => $token
         ]);
+    }
+
+    /**
+     * @param $id
+     * @return JsonResponse
+     */
+    public function activity($id): mixed
+    {
+        if (!$this->studentRepo->findById($id)) {
+            return apiResponse([], 'Student Not Found', 'error', 404);
+        }
+        return $this->logOfStudent(
+            ['id', 'description', 'causer_id', 'event', 'created_at'],
+            $id
+        );
     }
 
     /**

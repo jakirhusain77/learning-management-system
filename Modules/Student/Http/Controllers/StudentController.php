@@ -3,6 +3,7 @@
 namespace Modules\Student\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Http\Traits\ActivityLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -28,7 +29,7 @@ use Throwable;
 
 class StudentController extends Controller
 {
-    use StudentTrait;
+    use StudentTrait, ActivityLog;
 
     public function __construct(
         protected StudentRepositoryInterface $studentRepo,
