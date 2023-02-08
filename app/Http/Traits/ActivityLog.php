@@ -62,4 +62,34 @@ trait ActivityLog
                 ->paginate(15, $columns)
         );
     }
+
+    public function logOfRole($columns=['*'], $id)
+    {
+        return ActivityResource::collection(
+            Activity::query()
+                ->where(function ($query) use($id){
+                    $query
+                        ->where(function($query) use($id){
+                            $query->where('subject_id', '=', $id)
+                                ->where('subject_type', '=', 'Modules\Role\Entities\Role');
+                        });
+                })
+                ->paginate(15, $columns)
+        );
+    }
+
+    public function logOfCourseCategory($columns=['*'], $id)
+    {
+        return ActivityResource::collection(
+            Activity::query()
+                ->where(function ($query) use($id){
+                    $query
+                        ->where(function($query) use($id){
+                            $query->where('subject_id', '=', $id)
+                                ->where('subject_type', '=', 'Modules\CourseCategory\Entities\CourseCategory');
+                        });
+                })
+                ->paginate(15, $columns)
+        );
+    }
 }

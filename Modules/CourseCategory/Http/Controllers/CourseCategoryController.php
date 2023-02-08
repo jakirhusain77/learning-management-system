@@ -3,6 +3,7 @@
 namespace Modules\CourseCategory\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Http\Traits\ActivityLog;
 use App\Traits\ActivationAndDeactivationProcess;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
@@ -28,7 +29,7 @@ use Modules\StudentAssignment\Entities\StudentAssignment;
 
 class CourseCategoryController extends Controller
 {
-    use CourseCategoryTrait, ActivationAndDeactivationProcess;
+    use CourseCategoryTrait, ActivationAndDeactivationProcess, ActivityLog;
 
     public function __construct(
         private CourseCategoryRepositoryInterface $courseCategoryRepo,
@@ -192,6 +193,15 @@ class CourseCategoryController extends Controller
                 statusCode: 422
             );
         }
+        $actionBy = auth()->user();
+        activity()
+            ->on($category)
+            ->by($actionBy)
+            ->withProperties([
+                'course_category_id' => $category->id
+            ])
+            ->event('Course Category Deleted')
+            ->log('Course Category');
         $this->courseCategoryRepo->delete($id);
 
         return $this->apiResponse([], 'Course Category deleted successfully');

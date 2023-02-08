@@ -42,4 +42,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
         )->name('course-categories.courses.performance.total');
 
         Route::apiResource('course-categories', 'CourseCategoryController');
+
+        Route::get('/course-categories/{category_id}/activity', [
+            CourseCategoryController::class,
+            'activity'
+        ])->name('roles.activity');
     });
