@@ -1281,6 +1281,21 @@ trait StudentTrait
     }
 
     /**
+     * @param $id
+     * @return JsonResponse
+     */
+    public function activity($id): mixed
+    {
+        if (!$this->studentRepo->findById($id)) {
+            return apiResponse([], 'Student Not Found', 'error', 404);
+        }
+        return $this->logOfStudent(
+            ['id', 'description', 'causer_id', 'event', 'created_at'],
+            $id
+        );
+    }
+
+    /**
      * @param $request
      * @param $student
      * @return void
