@@ -271,7 +271,11 @@ class CourseBatchController extends Controller
         return response()->json([
             'data' => ActivityLogResource::collection(
                 Activity::forSubject($courseBatch)
-                    ->with(['causer'])
+                    ->with([
+                        'causer' => function ($query) {
+                            $query->select('id', 'full_name');
+                        }
+                    ])
                     ->get()
             )
         ]);
