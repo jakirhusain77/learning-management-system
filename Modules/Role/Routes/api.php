@@ -37,4 +37,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             RolesController::class,
             'searchRolesWithArray'
         ])->name('roles.specific.search');
+
+        Route::get('/roles/{role_id}/activity', [
+            RolesController::class,
+            'activity'
+        ])->name('roles.activity');
     });
