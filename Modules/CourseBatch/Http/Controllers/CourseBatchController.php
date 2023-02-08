@@ -3,17 +3,26 @@
 namespace Modules\CourseBatch\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\ActivityLogResource;
+use App\Traits\ActivationAndDeactivationProcess;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Response;
+use Illuminate\Support\Facades\Validator;
+use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\CourseBatch\Http\Requests\StoreRequest;
 use Modules\CourseBatch\Http\Requests\UpdateRequest;
 use Modules\CourseBatch\Http\Resources\CourseBatchResource;
 use Modules\CourseBatch\Http\Resources\SearchCourseBatchResource;
 use Modules\CourseBatch\Repositories\Interfaces\CourseBatchesRepositoryInterface;
+use Modules\Role\Entities\Role;
+use Spatie\Activitylog\Models\Activity;
 
 class CourseBatchController extends Controller
 {
+    use ActivationAndDeactivationProcess;
+
     private CourseBatchesRepositoryInterface $courseBatchesRepo;
 
     public function __construct(
@@ -93,7 +102,6 @@ class CourseBatchController extends Controller
         $request->request->add(['updated_by' => auth()->user()->id]);
         $this->courseBatchesRepo->update($id, [
             'batch_date' => $request['batch_date'],
-            'status' => $request['status'],
             'start_date' => $request['start_date'] ?? $batch->start_date,
             'date_of_compilation' =>
                 $request['date_of_compilation'] ?? $batch->date_of_compilation,
@@ -196,5 +204,76 @@ class CourseBatchController extends Controller
             'to' => min($totalRecordsCount, $rows),
             'total' => $totalRecordsCount
         ];
+    }
+
+    /**
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function changeStatus(Request $request): JsonResponse
+    {
+        Validator::make($request->all(), [
+            'batch_ids' => ['required', 'array'],
+            'batch_ids.*' => ['exists:course_batches,id', 'integer'],
+            'comment' => ['required', 'string'],
+            'status' => ['required', 'in:activate,deactivate']
+        ])->validate();
+
+        if ($request['status'] === 'deactivate') {
+            CourseBatch::query()
+                ->whereIn('id', $request['batch_ids'])
+                ->update(['status' => CourseBatch::STATUS_PENDING]);
+
+            // Deactivate Course Batches
+            $this->addActivityLogsAndComments(
+                $request['batch_ids'],
+                $request,
+                'batch_activation_and_deactivation',
+                CourseBatch::class,
+                'batch_deactivated',
+                0
+            );
+
+            return apiResponse(
+                [],
+                'course batches deactivated successfully',
+                statusCode: 200
+            );
+        }
+
+        CourseBatch::query()
+            ->whereIn('id', $request['batch_ids'])
+            ->update(['status' => CourseBatch::STATUS_ACTIVE]);
+
+        // Activate Course Batches
+        $this->addActivityLogsAndComments(
+            $request['batch_ids'],
+            $request,
+            'batch_activation_and_deactivation',
+            CourseBatch::class,
+            'batch_activated',
+            1
+        );
+
+        return apiResponse(
+            [],
+            'course batches activated successfully',
+            statusCode: 200
+        );
+    }
+
+    /**
+     * @param CourseBatch $courseBatch
+     * @return JsonResponse
+     */
+    public function activityLogs(CourseBatch $courseBatch): JsonResponse
+    {
+        return response()->json([
+            'data' => ActivityLogResource::collection(
+                Activity::forSubject($courseBatch)
+                    ->with(['causer'])
+                    ->get()
+            )
+        ]);
     }
 }

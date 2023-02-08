@@ -6,7 +6,16 @@ use Modules\CourseBatch\Http\Controllers\CourseBatchController;
 Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
     ->group(function () {
+        Route::get('/course-batches/{courseBatch}/logs', [
+            CourseBatchController::class,
+            'activityLogs'
+        ])->name('course-batches.logs');
         Route::apiResource('course-batches', 'CourseBatchController');
+        Route::post('/course-batches/status/change', [
+            CourseBatchController::class,
+            'changeStatus'
+        ])->name('course-batches.status.change');
+
         Route::get('/search/course-batches', [
             CourseBatchController::class,
             'search'
