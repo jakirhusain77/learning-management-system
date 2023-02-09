@@ -45,33 +45,41 @@ trait ActivityLog
         array $columns = ['*']
     ): AnonymousResourceCollection {
         $date = request('historical_date') ?? date('Y-m-d');
-        return ActivityResponse::customCollection(
-            Activity::query()
-                ->whereDate('created_at', '=', $date)
-                ->where(function (Builder $builder) use ($id) {
-                    $builder
-                        ->whereMorphRelation(
-                            'causer',
-                            User::class,
-                            'causer_id',
-                            $id
-                        )
-                        ->orWhereMorphRelation(
-                            'subject',
-                            User::class,
-                            'subject_id',
-                            $id
-                        );
-                })
-                ->latest('id')
-                ->with([
-                    'causer' => function ($query) {
-                        $query->select('id', 'full_name');
-                    }
-                ])
-                ->paginate(15),
-            $id
-        );
+        $paginator = Activity::query()
+            ->whereDate('created_at', '=', $date)
+            ->where(function (Builder $builder) use ($id) {
+                $builder
+                    ->whereMorphRelation(
+                        'causer',
+                        User::class,
+                        'causer_id',
+                        $id
+                    )
+                    ->orWhereMorphRelation(
+                        'subject',
+                        User::class,
+                        'subject_id',
+                        $id
+                    );
+            })
+            ->latest('id')
+            ->with([
+                'causer' => function ($query) {
+                    $query->select('id', 'full_name');
+                }
+            ])
+            ->paginate(15);
+        return ActivityResponse::customCollection($paginator, $id)->additional([
+            'meta' => [
+                'next_page_url' => $paginator->nextPageUrl(),
+                'prev_page_url' => $paginator->previousPageUrl(),
+                'range' => [
+                    'from' => $paginator->firstItem(),
+                    'to' => $paginator->lastItem(),
+                    'total' => $paginator->total()
+                ]
+            ]
+        ]);
     }
 
     public function logOfStudent($columns = ['*'], $id)
