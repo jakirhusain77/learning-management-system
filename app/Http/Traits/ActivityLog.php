@@ -68,7 +68,7 @@ trait ActivityLog
                     $query->select('id', 'full_name');
                 }
             ])
-            ->paginate(15);
+            ->paginate(15, pageName: 'cursor');
         return ActivityResponse::customCollection($paginator, $id)->additional([
             'meta' => [
                 'next_page_url' => $paginator->nextPageUrl(),
