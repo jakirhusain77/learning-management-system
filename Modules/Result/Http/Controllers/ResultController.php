@@ -120,7 +120,7 @@ class ResultController extends Controller
                     'to' => $data->lastItem(),
                     'total' => $data->total()
                 ],
-                'evaluator' => auth()->user()->getRoleNames()->first() === "evaluator" ? true : false
+                'evaluator' => auth()->user()->getRoleNames()->first() == "Evaluator" ? true : false
             ]
         ]);
     }
