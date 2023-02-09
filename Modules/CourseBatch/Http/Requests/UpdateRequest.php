@@ -19,7 +19,6 @@ class UpdateRequest extends FormRequest
                 'string',
                 'max:255'
             ],
-            'status' => 'required|boolean',
             'start_date' => 'nullable|date|date_format:Y-m-d',
             'date_of_compilation' =>
                 'nullable|date|date_format:Y-m-d|after:start_date'

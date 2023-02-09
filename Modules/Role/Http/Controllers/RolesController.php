@@ -3,6 +3,7 @@
 namespace Modules\Role\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Http\Traits\ActivityLog;
 use App\Models\User;
 use App\Traits\ActivationAndDeactivationProcess;
 use Illuminate\Http\JsonResponse;
@@ -23,7 +24,7 @@ use Throwable;
 
 class RolesController extends Controller
 {
-    use ActivationAndDeactivationProcess;
+    use ActivationAndDeactivationProcess, ActivityLog;
 
     /**
      * @var RoleRepositoryInterface
@@ -154,6 +155,15 @@ class RolesController extends Controller
                 statusCode: 422
             );
         }
+        $actionBy = auth()->user();
+        activity()
+            ->on($role)
+            ->by($actionBy)
+            ->withProperties([
+                'role_id' => $role->id
+            ])
+            ->event('Role Deleted')
+            ->log('Role Deleted');
         $this->roleRepository->delete($id);
         return $this->apiResponse([], 'Role deleted successfully');
     }
@@ -291,5 +301,20 @@ class RolesController extends Controller
             'to' => min($totalRecordsCount, $rows),
             'total' => $totalRecordsCount
         ];
+    }
+
+    /**
+     * @param $id
+     * @return JsonResponse
+     */
+    public function activity($id): mixed
+    {
+        if (!$this->roleRepository->findById($id)) {
+            return apiResponse([], 'Role Not Found', 'error', 404);
+        }
+        return $this->logOfRole(
+            ['id', 'description', 'causer_id', 'event', 'created_at'],
+            $id
+        );
     }
 }

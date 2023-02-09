@@ -40,7 +40,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'transferToOther'
         ])->name('course.transfer-to-other');
         Route::apiResource('course', 'CourseController');
-        Route::get('courses/except_bootcamp',[
+        Route::get('courses/except_bootcamp', [
             CourseController::class, 'courses_except_bootcamp'
         ]);
         Route::post('/bootcamp-course', [
@@ -56,6 +56,12 @@ Route::middleware(['auth:sanctum', 'json.response'])
             BootcampCourseController::class,
             'changeStatus'
         ])->name('bootcamp-course.change.status');
+
+        Route::get('/bootcamp-course/{course}/logs', [
+            BootcampCourseController::class,
+            'activityLogs'
+        ])->name('bootcamp-course.logs');
+
         Route::get('/bootcamp-course', [
             BootcampCourseController::class,
             'index'

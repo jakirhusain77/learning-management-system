@@ -2,6 +2,7 @@
 
 namespace Modules\Course\Http\Controllers;
 
+use App\Http\Resources\ActivityLogResource;
 use App\Traits\ActivationAndDeactivationProcess;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -16,6 +17,7 @@ use Modules\Course\Http\Traits\CourseTrait;
 use Modules\Course\Repositories\Interfaces\CourseEvaluatorMappingRepositoryInterface;
 use Modules\Course\Repositories\Interfaces\CourseMentorMappingRepositoryInterface;
 use Modules\Course\Repositories\Interfaces\CourseRepositoryInterface;
+use Spatie\Activitylog\Models\Activity;
 use Throwable;
 
 class BootcampCourseController extends Controller
@@ -165,6 +167,25 @@ class BootcampCourseController extends Controller
             'courses activated successfully',
             statusCode: 200
         );
+    }
+
+    /**
+     * @param Course $course
+     * @return JsonResponse
+     */
+    public function activityLogs(Course $course): JsonResponse
+    {
+        return response()->json([
+            'data' => ActivityLogResource::collection(
+                Activity::forSubject($course)
+                    ->with([
+                        'causer' => function ($query) {
+                            $query->select('id', 'full_name');
+                        }
+                    ])
+                    ->get()
+            )
+        ]);
     }
 
     /**

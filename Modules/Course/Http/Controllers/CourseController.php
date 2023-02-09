@@ -113,6 +113,16 @@ class CourseController extends Controller
         if (!$this->courseRepo->findById($id)) {
             return apiResponse([], 'Course Not Found', 'error', 404);
         }
+        $actionBy = auth()->user();
+        $course = $this->courseRepo->findById($id);
+        activity()
+            ->on($course)
+            ->by($actionBy)
+            ->withProperties([
+                'course_id' => $course->id
+            ])
+            ->event('Course Deleted')
+            ->log('Course');
         $this->courseRepo->delete($id);
         return apiResponse([], 'Course deleted successfully');
     }

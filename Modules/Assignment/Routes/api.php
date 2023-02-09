@@ -21,6 +21,11 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'changeStatus'
         ])->name('assignment-library.status.change');
 
+        Route::get('/assignment-library/{assignment}/logs', [
+            AssignmentController::class,
+            'activityLogs'
+        ])->name('bootcamp-course.logs');
+
         Route::put('/assignment-library/{assignment}', [
             AssignmentController::class,
             'update'

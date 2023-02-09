@@ -3,11 +3,8 @@
 namespace App\Console\Commands\LiveDbSeeding;
 
 use Illuminate\Console\Command;
-use Illuminate\Support\Facades\DB;
-use Modules\Course\Entities\Course;
 use Modules\CourseCompletionMaster\Http\Controllers\CourseCompletionMasterController;
 use Modules\Enrollment\Entities\Enrollment;
-use Modules\Student\Entities\Student;
 
 class UpdateCourseCompletionMaster extends Command
 {
@@ -49,9 +46,9 @@ class UpdateCourseCompletionMaster extends Command
     {
         $this->alert('Course Completion Master Score Update Started');
 
-        $enrollments = Enrollment::whereIn('id', [22])->get();
+        $enrollments = Enrollment::query()->lazy();
 
-        foreach($enrollments as $enrollment){
+        foreach ($enrollments as $enrollment) {
             app(CourseCompletionMasterController::class)->marksheetCalculation(
                 $enrollment
             );

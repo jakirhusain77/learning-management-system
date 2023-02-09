@@ -387,6 +387,9 @@ paths:
                 outcome:
                   type: string
                   example: text comment
+                link:
+                  type: string
+                  example: https://drive.google.com/
       responses:
         '200':
           description: success
@@ -400,6 +403,45 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/callErrorResponse'
+  '/update-call-link/{callId}':
+    patch:
+      tags:
+        - PC Allocation
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true  
+        - name: callId
+          in: path
+          required: true
+          schema:
+            type: integer   
+      requestBody:
+        required: true
+        content:
+          formdata:
+            schema:
+              type: object
+              properties:
+                link:
+                  type: string
+                  example: https://drive.google.com/
+      responses:
+        '200':
+          description: success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/callResponse'   
+        '422':
+          description: You don't have adequate permissions to access this resource
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/callErrorResponse'              
   '/pc-master/export':
     get:
       tags:
@@ -985,6 +1027,12 @@ components:
         callInitAt:
           type: string  
           example: 10-10-2022
+        callDuration:
+          type: string  
+          example: 12:30
+        recordingUrl:
+          type: string  
+          example: https://drive.google.com/
         callCategory:
           type: string  
           example: Support and Challenge

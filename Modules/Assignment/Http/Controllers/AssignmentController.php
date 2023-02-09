@@ -3,6 +3,7 @@
 namespace Modules\Assignment\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Http\Resources\ActivityLogResource;
 use App\Traits\ActivationAndDeactivationProcess;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -13,7 +14,7 @@ use Modules\Assignment\Http\Requests\StoreAssignmentRequest;
 use Modules\Assignment\Http\Requests\UpdateAssignmentRequest;
 use Modules\Assignment\Http\Resources\AssignmentResource;
 use Modules\Assignment\Http\Traits\AssignmentTrait;
-use Modules\Course\Entities\Course;
+use Spatie\Activitylog\Models\Activity;
 use Throwable;
 
 class AssignmentController extends Controller
@@ -56,25 +57,6 @@ class AssignmentController extends Controller
             ],
             'Assignment created successfully',
             statusCode: 201
-        );
-    }
-
-    /**
-     * @param UpdateAssignmentRequest $request
-     * @param Assignment $assignment
-     * @return JsonResponse
-     * @throws Throwable
-     */
-    public function update(
-        UpdateAssignmentRequest $request,
-        Assignment $assignment
-    ): JsonResponse {
-        $this->updateAssignment($request, $assignment);
-        return apiResponse(
-            [
-                'assignment' => AssignmentResource::make($assignment->fresh())
-            ],
-            'Assignment updated successfully'
         );
     }
 
@@ -132,5 +114,43 @@ class AssignmentController extends Controller
             'Assignments activated successfully',
             statusCode: 200
         );
+    }
+
+    /**
+     * @param UpdateAssignmentRequest $request
+     * @param Assignment $assignment
+     * @return JsonResponse
+     * @throws Throwable
+     */
+    public function update(
+        UpdateAssignmentRequest $request,
+        Assignment $assignment
+    ): JsonResponse {
+        $this->updateAssignment($request, $assignment);
+        return apiResponse(
+            [
+                'assignment' => AssignmentResource::make($assignment->fresh())
+            ],
+            'Assignment updated successfully'
+        );
+    }
+
+    /**
+     * @param Assignment $assignment
+     * @return JsonResponse
+     */
+    public function activityLogs(Assignment $assignment): JsonResponse
+    {
+        return response()->json([
+            'data' => ActivityLogResource::collection(
+                Activity::forSubject($assignment)
+                    ->with([
+                        'causer' => function ($query) {
+                            $query->select('id', 'full_name');
+                        }
+                    ])
+                    ->get()
+            )
+        ]);
     }
 }

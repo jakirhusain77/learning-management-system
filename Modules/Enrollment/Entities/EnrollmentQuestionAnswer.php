@@ -19,7 +19,10 @@ class EnrollmentQuestionAnswer extends Model
         'answer' => 'array'
     ];
 
-    protected static function newFactory()
+    /**
+     * @return EnrollmentQuestionAnswerFactory
+     */
+    protected static function newFactory(): EnrollmentQuestionAnswerFactory
     {
         return EnrollmentQuestionAnswerFactory::new();
     }

@@ -194,4 +194,19 @@ trait CourseCategoryTrait
             ])
             ->latest('id');
     }
+
+    /**
+     * @param $id
+     * @return JsonResponse
+     */
+    public function activity($id): mixed
+    {
+        if (!$this->courseCategoryRepo->findById($id)) {
+            return apiResponse([], 'Course Category Not Found', 'error', 404);
+        }
+        return $this->logOfCourseCategory(
+            ['id', 'description', 'causer_id', 'event', 'created_at'],
+            $id
+        );
+    }
 }

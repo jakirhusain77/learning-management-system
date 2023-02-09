@@ -452,6 +452,16 @@ class StudentAssignmentController extends Controller
                 404
             );
         }
+        $user = auth()->user();
+        activity()
+            ->on($studentAssignment)
+            ->by($user)
+            ->withProperties([
+                'student_assignment_id' => $studentAssignment->id,
+                'assignment_id' => $studentAssignment->assignment_id
+            ])
+            ->event('Student Assignment Deleted')
+            ->log('Student Assignment Deleted');
         $studentAssignment->delete();
         return apiResponse([], 'Student Assignment deleted successfully');
     }

@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
 use Modules\BookMaster\Entities\Book;
 use Modules\Class\Entities\ClassOccurranceDate;
+use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\CourseCategory\Entities\CourseCategory;
 use Modules\Notification\Entities\NotificationUser;
 use Modules\Topic\Entities\TopicDocDetail;
@@ -54,6 +55,7 @@ class RouteServiceProvider extends ServiceProvider
         });
 
         Route::model('courseCategory', CourseCategory::class);
+        Route::model('courseBatch', CourseBatch::class);
         Route::model('classOccurranceDate', ClassOccurranceDate::class);
         Route::model('notificationUser', NotificationUser::class);
         Route::model('topicDocDetail', TopicDocDetail::class);
