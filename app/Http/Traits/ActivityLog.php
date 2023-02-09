@@ -2,7 +2,8 @@
 
 namespace App\Http\Traits;
 
-use Modules\Student\Entities\Student;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\Student\Http\Resources\ActivityResource;
 use Modules\User\Http\Resources\ActivityResponse;
 use Spatie\Activitylog\Models\Activity;
@@ -33,61 +34,97 @@ trait ActivityLog
         );
     }
 
-    public function logListOfUser($columns = ['*'], $id)
-    {
+    /**
+     * @param $id
+     * @param array $columns
+     * @return AnonymousResourceCollection
+     */
+    public function logListOfUser(
+        $id,
+        array $columns = ['*']
+    ): AnonymousResourceCollection {
         $date = request('historical_date') ?? date('Y-m-d');
-        return ActivityResponse::collection(
+        return ActivityResponse::customCollection(
             Activity::query()
                 ->where('causer_id', '=', $id)
+                ->orWhere(function (Builder $builder) use ($id) {
+                    $builder
+                        ->where('subject_id', '=', $id)
+                        ->where('subject_type', '=', 'App\Models\User');
+                })
                 ->whereDate('created_at', '=', $date)
-                ->paginate(15, $columns)
+                ->with([
+                    'causer' => function ($query) {
+                        $query->select('id', 'full_name');
+                    }
+                ])
+                ->paginate(15),
+            $id
         );
     }
 
-    public function logOfStudent($columns=['*'], $id)
+    public function logOfStudent($columns = ['*'], $id)
     {
         return ActivityResource::collection(
             Activity::query()
-                ->where(function ($query) use($id){
+                ->where(function ($query) use ($id) {
                     $query
-                        ->where(function ($query) use($id){
-                            $query->where('causer_id', '=', $id)
-                                ->where('causer_type', '=', 'Modules\Student\Entities\Student');
+                        ->where(function ($query) use ($id) {
+                            $query
+                                ->where('causer_id', '=', $id)
+                                ->where(
+                                    'causer_type',
+                                    '=',
+                                    'Modules\Student\Entities\Student'
+                                );
                         })
-                        ->orWhere(function($query) use($id){
-                            $query->where('subject_id', '=', $id)
-                                ->where('subject_type', '=', 'Modules\Student\Entities\Student');
+                        ->orWhere(function ($query) use ($id) {
+                            $query
+                                ->where('subject_id', '=', $id)
+                                ->where(
+                                    'subject_type',
+                                    '=',
+                                    'Modules\Student\Entities\Student'
+                                );
                         });
                 })
                 ->paginate(15, $columns)
         );
     }
 
-    public function logOfRole($columns=['*'], $id)
+    public function logOfRole($columns = ['*'], $id)
     {
         return ActivityResource::collection(
             Activity::query()
-                ->where(function ($query) use($id){
-                    $query
-                        ->where(function($query) use($id){
-                            $query->where('subject_id', '=', $id)
-                                ->where('subject_type', '=', 'Modules\Role\Entities\Role');
-                        });
+                ->where(function ($query) use ($id) {
+                    $query->where(function ($query) use ($id) {
+                        $query
+                            ->where('subject_id', '=', $id)
+                            ->where(
+                                'subject_type',
+                                '=',
+                                'Modules\Role\Entities\Role'
+                            );
+                    });
                 })
                 ->paginate(15, $columns)
         );
     }
 
-    public function logOfCourseCategory($columns=['*'], $id)
+    public function logOfCourseCategory($columns = ['*'], $id)
     {
         return ActivityResource::collection(
             Activity::query()
-                ->where(function ($query) use($id){
-                    $query
-                        ->where(function($query) use($id){
-                            $query->where('subject_id', '=', $id)
-                                ->where('subject_type', '=', 'Modules\CourseCategory\Entities\CourseCategory');
-                        });
+                ->where(function ($query) use ($id) {
+                    $query->where(function ($query) use ($id) {
+                        $query
+                            ->where('subject_id', '=', $id)
+                            ->where(
+                                'subject_type',
+                                '=',
+                                'Modules\CourseCategory\Entities\CourseCategory'
+                            );
+                    });
                 })
                 ->paginate(15, $columns)
         );

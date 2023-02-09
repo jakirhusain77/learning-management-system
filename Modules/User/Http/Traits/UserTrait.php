@@ -42,17 +42,19 @@ trait UserTrait
 
     /**
      * @param $id
-     * @return JsonResponse
+     * @return JsonResponse|AnonymousResourceCollection
      */
-    public function activity($id): mixed
+    public function activity($id): JsonResponse|AnonymousResourceCollection
     {
         if (!$this->userRepository->findById($id)) {
             return apiResponse([], 'User Not Found', 'error', 404);
         }
-        return $this->logListOfUser(
-            ['id', 'description', 'causer_id', 'created_at'],
-            $id
-        );
+        return $this->logListOfUser($id, [
+            'id',
+            'description',
+            'causer_id',
+            'created_at'
+        ]);
     }
 
     /**
