@@ -47,6 +47,7 @@ class ResultRepository extends BaseRepository implements
 
     protected function searchQuery($relations)
     {
+        $isEvaluator = auth()->user()->getRoleNames()->first() ?? null;
         return $this->model
             ::query()
             ->selectRaw(
@@ -59,6 +60,13 @@ class ResultRepository extends BaseRepository implements
                     $query->where('status', '!=', Result::DEACTIVE);
                 });
             })
+            ->when(
+                !is_null($isEvaluator) && $isEvaluator === "evaluator",
+                fn(Builder $builder) => $builder->where(
+                    'evaluator_id',
+                    auth()->user()->id
+                )
+            )
             ->when(
                 !is_null(request('evaluator')),
                 fn(Builder $builder) => $builder->where(
