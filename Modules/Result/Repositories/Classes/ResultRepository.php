@@ -61,7 +61,7 @@ class ResultRepository extends BaseRepository implements
                 });
             })
             ->when(
-                !is_null($isEvaluator) && $isEvaluator === "evaluator",
+                !is_null($isEvaluator) && $isEvaluator == "Evaluator",
                 fn(Builder $builder) => $builder->where(
                     'evaluator_id',
                     auth()->user()->id
