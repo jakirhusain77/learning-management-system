@@ -312,6 +312,20 @@ trait NotificationTrait
      */
     public function delete_comment(Request $request): JsonResponse
     {
+        $notification_comment = NotificationComment::findOrFail($request->comment_id);
+        $user = auth()->user();
+        activity()
+            ->on($notification_comment)
+            ->by($user)
+            ->withProperties([
+                'comment_id' => $notification_comment->id,
+                'notification_id' => $notification_comment->notification_id,
+                'comment' => $notification_comment->comment,
+                'created_by' => $notification_comment->created_by,
+                'user_type' => $notification_comment->user_type
+            ])
+            ->event('Notification Comment Deleted')
+            ->log('Notification Comment Deleted');
         NotificationComment::find($request->comment_id)->delete();
         NotificationComment::where('parent_id', $request->comment_id)->delete();
         return apiResponse([], 'Comment deleted successfully');

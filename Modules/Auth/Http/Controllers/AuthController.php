@@ -139,6 +139,7 @@ class AuthController extends Controller
 
         return $this->apiResponse(
             data: [
+                'id' => $user->id,
                 'email' => $user->email,
                 'title' => $user->title,
                 'first_name' => $user->first_name,
