@@ -2,6 +2,7 @@
 
 namespace App\Http\Traits;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\Student\Http\Resources\ActivityResource;
@@ -46,13 +47,22 @@ trait ActivityLog
         $date = request('historical_date') ?? date('Y-m-d');
         return ActivityResponse::customCollection(
             Activity::query()
-                ->where('causer_id', '=', $id)
-                ->orWhere(function (Builder $builder) use ($id) {
-                    $builder
-                        ->where('subject_id', '=', $id)
-                        ->where('subject_type', '=', 'App\Models\User');
-                })
                 ->whereDate('created_at', '=', $date)
+                ->where(function (Builder $builder) use ($id) {
+                    $builder
+                        ->whereMorphRelation(
+                            'causer',
+                            User::class,
+                            'causer_id',
+                            $id
+                        )
+                        ->orWhereMorphRelation(
+                            'subject',
+                            User::class,
+                            'subject_id',
+                            $id
+                        );
+                })
                 ->with([
                     'causer' => function ($query) {
                         $query->select('id', 'full_name');
