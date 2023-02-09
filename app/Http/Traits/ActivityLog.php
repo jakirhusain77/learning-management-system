@@ -63,6 +63,7 @@ trait ActivityLog
                             $id
                         );
                 })
+                ->latest('id')
                 ->with([
                     'causer' => function ($query) {
                         $query->select('id', 'full_name');
