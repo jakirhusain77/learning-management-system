@@ -22,9 +22,10 @@ class StudentExportWithEnrollmentForm implements
     protected $data;
     private StudentRepositoryInterface $studentRepo;
 
-    public function __construct(StudentRepositoryInterface $studentRepo)
+    public function __construct(StudentRepositoryInterface $studentRepo, $data)
     {
         $this->studentRepo = $studentRepo;
+        $this->data = $data;
     }
 
     /**

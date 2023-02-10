@@ -973,7 +973,7 @@ trait StudentTrait
      */
     public function export_with_enrollment_form(Request $request): JsonResponse
     {
-        $data = Validator::make($request->all(), [
+        $requestData = Validator::make($request->all(), [
             'data' => ['nullable', 'array'],
             'data.*.question_id' => [
                 'required_with:data',
@@ -998,7 +998,10 @@ trait StudentTrait
 
         $this->excel
             ->queue(
-                new StudentExportWithEnrollmentForm($this->studentRepo),
+                new StudentExportWithEnrollmentForm(
+                    $this->studentRepo,
+                    $requestData
+                ),
                 "exports/tmp/enrollments-form/{$filename}",
                 's3'
             )
