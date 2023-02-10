@@ -2,8 +2,6 @@
 
 namespace Modules\Student\Http\Traits;
 
-use App\Models\DeactivatingComment;
-use App\Models\User;
 use App\Traits\ActivationAndDeactivationProcess;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -31,13 +29,10 @@ use Modules\Student\Http\Resources\SearchStudentResource;
 use Modules\Student\Http\Resources\StudentCustomSearchResource;
 use Modules\Student\Http\Resources\StudentEnrollmentShowResource;
 use Modules\Student\Http\Resources\StudentResource;
-use Modules\Student\Jobs\CreateEnrollmentFormDataCSV;
 use Modules\Student\Jobs\EnrollmentFormCSVDownload;
-use Modules\Student\Jobs\EnrollmentFormCSVExportStarted;
 use Modules\Student\Jobs\StudentCSVDownloadStart;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Resources\StudentEnrollmentAssignmentResource;
-use Spatie\Activitylog\Models\Activity;
 
 trait StudentTrait
 {
@@ -974,8 +969,9 @@ trait StudentTrait
 
     /**
      * @param Request $request
+     * @return JsonResponse
      */
-    public function export_with_enrollment_form(Request $request)
+    public function export_with_enrollment_form(Request $request): JsonResponse
     {
         $data = Validator::make($request->all(), [
             'data' => ['nullable', 'array'],
@@ -1000,8 +996,6 @@ trait StudentTrait
             "exports/tmp/enrollments-form/{$filename}"
         );
 
-        EnrollmentFormCSVExportStarted::dispatch($data, auth()->user());
-
         $this->excel
             ->queue(
                 new StudentExportWithEnrollmentForm($this->studentRepo),
@@ -1014,52 +1008,6 @@ trait StudentTrait
             'Enrollment Form Csv file exporting started',
             'success'
         );
-
-        $filename = time() . 'Student.csv';
-        $file = $this->excel->store(
-            new StudentExportWithEnrollmentForm($this->studentRepo, $request),
-            'uploads/enrollment-form-data/' . $filename,
-            'public'
-        );
-        $attachemntFile = asset(
-            'storage/uploads/enrollment-form-data/' . $filename
-        );
-
-        CreateEnrollmentFormDataCSV::dispatch($attachemntFile, auth()->user());
-
-        return apiResponse([], 'Sending CSV File To Your Inbox');
-
-        // return $attachemntFile;
-
-        // $data["email"] = "aatmaninfotech@gmail.com";
-        // $data["title"] = "From ItSolutionStuff.com";
-        // $data["body"] = "This is Demo";
-
-        // Mail::to('fahimsultan@gmail.com')->send(new EnrollmentFormDataMail($attachemntFile));
-        // exit;
-
-        // Mail::send(['text'=>'mail'], $data, function($message) {
-        //     $message->to('abc@gmail.com', 'Tutorials Point')->subject
-        //        ('Laravel Basic Testing Mail');
-        //     $message->from('xyz@gmail.com','Virat Gandhi');
-        //  });
-        //  return 1;
-
-        // Mail::send('emails.students.enrollment_form_data', $data, function($message)use($attachemntFile, $data) {
-        //     $message->to($data["email"], $data["email"])
-        //             ->subject($data["title"])
-        //             ->attach($attachemntFile);
-
-        // });
-        // return 'ok';
-        // $file = $this->excel->store(
-        //     new StudentExportWithEnrollmentForm($this->studentRepo, $request),
-        //     $filename,
-        //     Excel::CSV
-        // );
-
-        // $file->store('uploads/enrollment-form-data/', $filename, 'public');
-        // return $file;
     }
 
     /**
@@ -1296,27 +1244,29 @@ trait StudentTrait
     }
 
     /**
-     * @param $request
-     * @param $student
-     * @return void
+     * @param Student $student
+     * @return JsonResponse
      */
-    protected function attachTags($request, $student): void
+    public function bootcamps(Student $student): JsonResponse
     {
-        if ($request->has('tags')) {
-            foreach ($request->tags as $item) {
-                if ($item['key'] == 0) {
-                    $newTag = $this->tagRepo->create([
-                        'type' => Tag::STUDENT_TAG,
-                        'name' => $item['value'],
-                        'status' => Tag::ACTIVE,
-                        'created_by' => auth()->user()->id
-                    ]);
-                    $student->tags()->attach($newTag->id, []);
-                } elseif ($tag = $this->tagRepo->findById($item['key'])) {
-                    $student->tags()->attach($tag->id, []);
-                }
-            }
-        }
+        return apiResponse(
+            $student
+                ->enrollments()
+                ->whereNotNull('bootcamp_id')
+                ->select(['bootcamp_id', 'bootcamp_name'])
+                ->when(
+                    \request()?->has('except') && \request()?->input('except'),
+                    fn(Builder $builder) => $builder->where(
+                        'bootcamp_id',
+                        '!=',
+                        \request()?->input('except')
+                    )
+                )
+                ->get()
+                ->unique('bootcamp_id')
+                ->values()
+                ->all()
+        );
     }
 
     // public function loginAsStudent($student_id)
@@ -1373,6 +1323,30 @@ trait StudentTrait
      * @param $student
      * @return void
      */
+    protected function attachTags($request, $student): void
+    {
+        if ($request->has('tags')) {
+            foreach ($request->tags as $item) {
+                if ($item['key'] == 0) {
+                    $newTag = $this->tagRepo->create([
+                        'type' => Tag::STUDENT_TAG,
+                        'name' => $item['value'],
+                        'status' => Tag::ACTIVE,
+                        'created_by' => auth()->user()->id
+                    ]);
+                    $student->tags()->attach($newTag->id, []);
+                } elseif ($tag = $this->tagRepo->findById($item['key'])) {
+                    $student->tags()->attach($tag->id, []);
+                }
+            }
+        }
+    }
+
+    /**
+     * @param $request
+     * @param $student
+     * @return void
+     */
     protected function syncTags($request, $student): void
     {
         if ($request->has('tags')) {
@@ -1403,31 +1377,5 @@ trait StudentTrait
             ]
         ];
         return $res;
-    }
-
-    /**
-     * @param Student $student
-     * @return JsonResponse
-     */
-    public function bootcamps(Student $student): JsonResponse
-    {
-        return apiResponse(
-            $student
-                ->enrollments()
-                ->whereNotNull('bootcamp_id')
-                ->select(['bootcamp_id', 'bootcamp_name'])
-                ->when(
-                    \request()?->has('except') && \request()?->input('except'),
-                    fn(Builder $builder) => $builder->where(
-                        'bootcamp_id',
-                        '!=',
-                        \request()?->input('except')
-                    )
-                )
-                ->get()
-                ->unique('bootcamp_id')
-                ->values()
-                ->all()
-        );
     }
 }
