@@ -33,6 +33,10 @@ Route::middleware(['json.response'])
             LawSikhoController::class,
             'update_lms'
         ])->name('lawsikho.update_lms');
+        Route::post('revoke-access', [
+            LawSikhoController::class,
+            'revoke_access'
+        ])->name('revoke_access');
 
         /** Bootcamp */
         Route::post('bootcamp_from_lawsikho', [
