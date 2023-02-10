@@ -380,4 +380,61 @@ trait StudentTrait
             ], 422);
         }
     }
+
+    public function revoke_access(Request $request)
+    {
+        $request->validate([
+            'ls_order_id' => ['required', 'exists:enrollments,ls_order_id'],
+            'email' => ['nullable', 'exists:students,email'],
+        ]);
+        // GET ENROLLMENT INFORMATION AGAINST LS ORDER ID
+        $getEnrollment = Enrollment::where('ls_order_id', $request->ls_order_id)->first();
+        if($getEnrollment){
+            // GET STUDENT INFO AGAINST THE ENROLLMENT
+            $getStudent = Student::where('id', $getEnrollment->student_id)->first();
+
+            // GET DISTINCT LS ORDER ID ENROLLMENT AGAINST STUDENT
+            $enrollments = Enrollment::where('student_id', $getStudent->id)
+                        ->where(function ($query) use ($request) {
+                            $query
+                                ->where(function ($query) use ($request) {
+                                    $query
+                                        ->where('ls_order_id', '!=', $request->ls_order_id);
+                                })
+                                ->orWhere(function ($query) {
+                                    $query
+                                        ->whereNull('ls_order_id');
+                                });
+                        })
+                        ->count();
+            if($enrollments > 0){
+                Enrollment::where('student_id', $getStudent->id)->where('ls_order_id', $request->ls_order_id)->update([
+                    'status' => Enrollment::PENDING
+                ]);
+                return response([
+                    'status' => 'success',
+                    'error' => null,
+                    'message' => 'Enrollment Deactivated since student is old'
+                ], 200);
+            } else{
+                $getStudent->update([
+                    'status' => Student::DISABLED
+                ]);
+                Enrollment::where('student_id', $getStudent->id)->where('ls_order_id', $request->ls_order_id)->update([
+                    'status' => Enrollment::PENDING
+                ]);
+                return response([
+                    'status' => 'success',
+                    'error' => null,
+                    'message' => 'Student & Enrollment Deactivated'
+                ], 200);
+            }
+        } else{
+            return response([
+                'status' => 'error',
+                'error' => null,
+                'message' => 'No Record Found Against This LS Order ID'
+            ], 422);
+        }
+    }
 }
