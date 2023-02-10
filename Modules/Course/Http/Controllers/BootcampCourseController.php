@@ -171,20 +171,35 @@ class BootcampCourseController extends Controller
 
     /**
      * @param Course $course
-     * @return JsonResponse
+     * @return mixed
      */
-    public function activityLogs(Course $course): JsonResponse
+    public function activityLogs(Course $course): mixed
     {
-        return response()->json([
-            'data' => ActivityLogResource::collection(
-                Activity::forSubject($course)
-                    ->with([
-                        'causer' => function ($query) {
-                            $query->select('id', 'full_name');
-                        }
-                    ])
-                    ->get()
-            )
+        $rows = 15;
+        $columns = ['*'];
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+        $paginator = Activity::forSubject($course)
+            ->with([
+                'causer' => function ($query) {
+                    $query->select('id', 'full_name');
+                }
+            ])
+            ->orderBy('id', 'DESC')
+            ->paginate($rows, $columns, 'cursor');
+        return ActivityLogResource::collection(
+            $paginator
+        )->additional([
+            'meta' => [
+                'next_page_url' => $paginator->nextPageUrl(),
+                'prev_page_url' => $paginator->previousPageUrl(),
+                'range' => [
+                    'from' => $paginator->firstItem(),
+                    'to' => $paginator->lastItem(),
+                    'total' => $paginator->total()
+                ]
+            ]
         ]);
     }
 

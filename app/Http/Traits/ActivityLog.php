@@ -28,12 +28,27 @@ trait ActivityLog
 
     public function logListOfAuthUser($columns = ['*'], $userId = null)
     {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+        $paginator = Activity::query()
+            ->where('causer_id', '=', $userId ?? auth()->user()->id)
+            ->orderBy('id', 'DESC')
+            ->paginate($rows, $columns, 'cursor');
         return ActivityResponse::collection(
-            Activity::query()
-                ->where('causer_id', '=', $userId ?? auth()->user()->id)
-                ->orderBy('id', 'DESC')
-                ->paginate(15, $columns, 'cursor')
-        );
+            $paginator
+        )->additional([
+            'meta' => [
+                'next_page_url' => $paginator->nextPageUrl(),
+                'prev_page_url' => $paginator->previousPageUrl(),
+                'range' => [
+                    'from' => $paginator->firstItem(),
+                    'to' => $paginator->lastItem(),
+                    'total' => $paginator->total()
+                ]
+            ]
+        ]);
     }
 
     /**
@@ -45,6 +60,10 @@ trait ActivityLog
         $id,
         array $columns = ['*']
     ): AnonymousResourceCollection {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
         $date = request('historical_date') ?? date('Y-m-d');
         $paginator = Activity::query()
             ->whereDate('created_at', '=', $date)
@@ -70,7 +89,7 @@ trait ActivityLog
                 }
             ])
             ->orderBy('id', 'DESC')
-            ->paginate(15, pageName: 'cursor');
+            ->paginate($rows, pageName: 'cursor');
         return ActivityResponse::customCollection($paginator, $id)->additional([
             'meta' => [
                 'next_page_url' => $paginator->nextPageUrl(),
@@ -86,71 +105,114 @@ trait ActivityLog
 
     public function logOfStudent($columns = ['*'], $id)
     {
-        return ActivityResource::collection(
-            Activity::query()
-                ->where(function ($query) use ($id) {
-                    $query
-                        ->where(function ($query) use ($id) {
-                            $query
-                                ->where('causer_id', '=', $id)
-                                ->where(
-                                    'causer_type',
-                                    '=',
-                                    'Modules\Student\Entities\Student'
-                                );
-                        })
-                        ->orWhere(function ($query) use ($id) {
-                            $query
-                                ->where('subject_id', '=', $id)
-                                ->where(
-                                    'subject_type',
-                                    '=',
-                                    'Modules\Student\Entities\Student'
-                                );
-                        });
-                })
-                ->orderBy('id', 'DESC')
-                ->paginate(15, $columns, 'cursor')
-        );
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+        $paginator = Activity::query()
+            ->where(function ($query) use ($id) {
+                $query
+                    ->where(function ($query) use ($id) {
+                        $query
+                            ->where('causer_id', '=', $id)
+                            ->where(
+                                'causer_type',
+                                '=',
+                                'Modules\Student\Entities\Student'
+                            );
+                    })
+                    ->orWhere(function ($query) use ($id) {
+                        $query
+                            ->where('subject_id', '=', $id)
+                            ->where(
+                                'subject_type',
+                                '=',
+                                'Modules\Student\Entities\Student'
+                            );
+                    });
+            })
+            ->orderBy('id', 'DESC')
+            ->paginate($rows, $columns, 'cursor');
+        return ActivityResource::collection($paginator)->additional([
+            'meta' => [
+                'next_page_url' => $paginator->nextPageUrl(),
+                'prev_page_url' => $paginator->previousPageUrl(),
+                'range' => [
+                    'from' => $paginator->firstItem(),
+                    'to' => $paginator->lastItem(),
+                    'total' => $paginator->total()
+                ]
+            ]
+        ]);
     }
 
     public function logOfRole($columns = ['*'], $id)
     {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+        $paginator = Activity::query()
+            ->where(function ($query) use ($id) {
+                $query->where(function ($query) use ($id) {
+                    $query
+                        ->where('subject_id', '=', $id)
+                        ->where(
+                            'subject_type',
+                            '=',
+                            'Modules\Role\Entities\Role'
+                        );
+                });
+            })
+            ->orderBy('id', 'DESC')
+            ->paginate($rows, $columns, 'cursor');
         return ActivityResource::collection(
-            Activity::query()
-                ->where(function ($query) use ($id) {
-                    $query->where(function ($query) use ($id) {
-                        $query
-                            ->where('subject_id', '=', $id)
-                            ->where(
-                                'subject_type',
-                                '=',
-                                'Modules\Role\Entities\Role'
-                            );
-                    });
-                })
-                ->orderBy('id', 'DESC')
-                ->paginate(15, $columns, 'cursor')
-        );
+            $paginator
+        )->additional([
+            'meta' => [
+                'next_page_url' => $paginator->nextPageUrl(),
+                'prev_page_url' => $paginator->previousPageUrl(),
+                'range' => [
+                    'from' => $paginator->firstItem(),
+                    'to' => $paginator->lastItem(),
+                    'total' => $paginator->total()
+                ]
+            ]
+        ]);
     }
 
     public function logOfCourseCategory($columns = ['*'], $id)
     {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+        $paginator = Activity::query()
+            ->where(function ($query) use ($id) {
+                $query->where(function ($query) use ($id) {
+                    $query
+                        ->where('subject_id', '=', $id)
+                        ->where(
+                            'subject_type',
+                            '=',
+                            'Modules\CourseCategory\Entities\CourseCategory'
+                        );
+                });
+            })
+            ->orderBy('id', 'DESC')
+            ->paginate($rows, $columns, 'cursor');
         return ActivityResource::collection(
-            Activity::query()
-                ->where(function ($query) use ($id) {
-                    $query->where(function ($query) use ($id) {
-                        $query
-                            ->where('subject_id', '=', $id)
-                            ->where(
-                                'subject_type',
-                                '=',
-                                'Modules\CourseCategory\Entities\CourseCategory'
-                            );
-                    });
-                })
-                ->orderBy('id', 'DESC')
-                ->paginate(15, $columns, 'cursor')
-        );
+            $paginator
+        )->additional([
+            'meta' => [
+                'next_page_url' => $paginator->nextPageUrl(),
+                'prev_page_url' => $paginator->previousPageUrl(),
+                'range' => [
+                    'from' => $paginator->firstItem(),
+                    'to' => $paginator->lastItem(),
+                    'total' => $paginator->total()
+                ]
+            ]
+        ]);
     }
 }
