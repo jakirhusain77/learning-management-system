@@ -629,7 +629,7 @@ class EnrollmentController extends Controller
                         )->first();
                         if ($enrollment_with_order_id) {
                             // update student id
-                            $courseEnrollment = $this->updateStudentCourseEnrollment(
+                            $courseEnrollment = $this->updateStudentSingleCourseEnrollmentFromLawsikho(
                                 $enrollment_with_order_id,
                                 $student,
                                 $request
@@ -826,7 +826,7 @@ class EnrollmentController extends Controller
                     )->first();
                     if ($enrollment_with_order_id) {
                         // update student id
-                        $courseEnrollment = $this->updateStudentCourseEnrollment(
+                        $courseEnrollment = $this->updateStudentSingleCourseEnrollmentFromLawsikho(
                             $enrollment_with_order_id,
                             $student,
                             $request
