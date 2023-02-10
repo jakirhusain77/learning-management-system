@@ -409,6 +409,21 @@ trait EnrollmentTrait
         return Enrollment::query()->find($enrollment_with_order_id->id);
     }
 
+    public function updateStudentSingleCourseEnrollmentFromLawsikho(
+        $enrollment_with_order_id,
+        $student,
+        $request
+    ) {
+        Enrollment::query()
+            ->where('ls_order_id', $enrollment_with_order_id->ls_order_id)
+            ->update([
+                'student_id' => $student->id,
+                'status' => Enrollment::ACTIVE
+            ]);
+        $student->update(['status' => Student::ACTIVE]);
+        return Enrollment::query()->find($enrollment_with_order_id->id);
+    }
+
     public function updateStudentCourseEnrollmentFromLawsikho(
         $enrollment_with_order_id,
         $student
@@ -417,7 +432,9 @@ trait EnrollmentTrait
             ->where('ls_order_id', $enrollment_with_order_id->ls_order_id)
             ->update([
                 'student_id' => $student->id,
+                'status' => Enrollment::ACTIVE
             ]);
+        $student->update(['status' => Student::ACTIVE]);
         return Enrollment::query()->find($enrollment_with_order_id->id);
     }
 
