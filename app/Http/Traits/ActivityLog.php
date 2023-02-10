@@ -31,7 +31,8 @@ trait ActivityLog
         return ActivityResponse::collection(
             Activity::query()
                 ->where('causer_id', '=', $userId ?? auth()->user()->id)
-                ->paginate(15, $columns)
+                ->orderBy('id', 'DESC')
+                ->paginate(15, $columns, 'cursor')
         );
     }
 
@@ -68,6 +69,7 @@ trait ActivityLog
                     $query->select('id', 'full_name');
                 }
             ])
+            ->orderBy('id', 'DESC')
             ->paginate(15, pageName: 'cursor');
         return ActivityResponse::customCollection($paginator, $id)->additional([
             'meta' => [
@@ -107,7 +109,8 @@ trait ActivityLog
                                 );
                         });
                 })
-                ->paginate(15, $columns)
+                ->orderBy('id', 'DESC')
+                ->paginate(15, $columns, 'cursor')
         );
     }
 
@@ -126,7 +129,8 @@ trait ActivityLog
                             );
                     });
                 })
-                ->paginate(15, $columns)
+                ->orderBy('id', 'DESC')
+                ->paginate(15, $columns, 'cursor')
         );
     }
 
@@ -145,7 +149,8 @@ trait ActivityLog
                             );
                     });
                 })
-                ->paginate(15, $columns)
+                ->orderBy('id', 'DESC')
+                ->paginate(15, $columns, 'cursor')
         );
     }
 }
