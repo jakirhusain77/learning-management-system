@@ -46,5 +46,5 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('/course-categories/{category_id}/activity', [
             CourseCategoryController::class,
             'activity'
-        ])->name('roles.activity');
+        ])->name('course-categories.activity');
     });

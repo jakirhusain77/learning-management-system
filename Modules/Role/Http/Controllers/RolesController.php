@@ -4,7 +4,6 @@ namespace Modules\Role\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Http\Traits\ActivityLog;
-use App\Models\User;
 use App\Traits\ActivationAndDeactivationProcess;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -70,6 +69,47 @@ class RolesController extends Controller
     }
 
     /**
+     * @param $rows
+     * @return array
+     */
+    public function calculateRangeForCursor($rows): array
+    {
+        $totalRecordsCount = $this->roleRepository->allWithSearchWithOutPaginationCount();
+        if (request()?->has('cursor')) {
+            $cursor = json_decode(base64_decode(request('cursor')));
+            if (is_null($cursor)) {
+                return abort(500, 'Cursor value tempered');
+            }
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = $this->roleRepository->allWithSearchCountWithNextPageCursor(
+                    $cursor->id,
+                    ['*']
+                );
+                return [
+                    'from' => $totalBeforeCursor + 1,
+                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
+                    'total' => $totalRecordsCount
+                ];
+            }
+
+            $totalAfterCursor = $this->roleRepository->allWithSearchCountWithPreviousPageCursor(
+                $cursor->id,
+                ['*']
+            );
+            return [
+                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
+                'to' => $totalRecordsCount - $totalAfterCursor,
+                'total' => $totalRecordsCount
+            ];
+        }
+        return [
+            'from' => 1,
+            'to' => min($totalRecordsCount, $rows),
+            'total' => $totalRecordsCount
+        ];
+    }
+
+    /**
      * @param Store $request
      * @return JsonResponse
      * @throws Throwable
@@ -92,7 +132,13 @@ class RolesController extends Controller
 
         return $this->apiResponse(
             [
-                'role' => RoleResource::make($role->fresh())
+                'role' => RoleResource::customMake(
+                    $role->fresh(),
+                    Permission::query()
+                        ->whereNull('parent_id')
+                        ->with(['children'])
+                        ->get()
+                )
             ],
             'Roles created successfully',
             statusCode: 201
@@ -108,34 +154,17 @@ class RolesController extends Controller
         if (!($role = $this->roleRepository->findById($id))) {
             return $this->apiResponse([], 'Role Not Found', 'error', 404);
         }
-        return $this->apiResponse(['role' => RoleResource::make($role)]);
-    }
 
-    /**
-     * @param Update $request
-     * @param $id
-     * @return JsonResponse
-     * @throws Throwable
-     */
-    public function update(Update $request, $id): JsonResponse
-    {
-        if (!($role = $this->roleRepository->findById($id))) {
-            return $this->apiResponse([], 'Role Not Found', 'error', 404);
-        }
-        $request->request->add(['updated_by' => auth()->user()->id]);
-
-        DB::transaction(function ($result) use ($role, $id, $request) {
-            $this->roleRepository->update(
-                $id,
-                $request->except('permissions', 'role_id')
-            );
-            $role->syncPermissions($request->only('permissions'));
-        });
-
-        return $this->apiResponse(
-            ['role' => RoleResource::make($role->fresh())],
-            'Role updated successfully'
-        );
+        $role->load(['permissions']);
+        return $this->apiResponse([
+            'role' => RoleResource::customMake(
+                $role,
+                Permission::query()
+                    ->whereNull('parent_id')
+                    ->with(['children'])
+                    ->get()
+            )
+        ]);
     }
 
     /**
@@ -263,44 +292,38 @@ class RolesController extends Controller
     }
 
     /**
-     * @param $rows
-     * @return array
+     * @param Update $request
+     * @param $id
+     * @return JsonResponse
+     * @throws Throwable
      */
-    public function calculateRangeForCursor($rows): array
+    public function update(Update $request, $id): JsonResponse
     {
-        $totalRecordsCount = $this->roleRepository->allWithSearchWithOutPaginationCount();
-        if (request()?->has('cursor')) {
-            $cursor = json_decode(base64_decode(request('cursor')));
-            if (is_null($cursor)) {
-                return abort(500, 'Cursor value tempered');
-            }
-            if ($cursor->_pointsToNextItems === true) {
-                $totalBeforeCursor = $this->roleRepository->allWithSearchCountWithNextPageCursor(
-                    $cursor->id,
-                    ['*']
-                );
-                return [
-                    'from' => $totalBeforeCursor + 1,
-                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
-                    'total' => $totalRecordsCount
-                ];
-            }
-
-            $totalAfterCursor = $this->roleRepository->allWithSearchCountWithPreviousPageCursor(
-                $cursor->id,
-                ['*']
-            );
-            return [
-                'from' => $totalRecordsCount - ($rows + $totalAfterCursor - 1),
-                'to' => $totalRecordsCount - $totalAfterCursor,
-                'total' => $totalRecordsCount
-            ];
+        if (!($role = $this->roleRepository->findById($id))) {
+            return $this->apiResponse([], 'Role Not Found', 'error', 404);
         }
-        return [
-            'from' => 1,
-            'to' => min($totalRecordsCount, $rows),
-            'total' => $totalRecordsCount
-        ];
+        $request->request->add(['updated_by' => auth()->user()->id]);
+
+        DB::transaction(function ($result) use ($role, $id, $request) {
+            $this->roleRepository->update(
+                $id,
+                $request->except('permissions', 'role_id')
+            );
+            $role->syncPermissions($request->only('permissions'));
+        });
+
+        return $this->apiResponse(
+            [
+                'role' => RoleResource::customMake(
+                    $role->fresh(),
+                    Permission::query()
+                        ->whereNull('parent_id')
+                        ->with(['children'])
+                        ->get()
+                )
+            ],
+            'Role updated successfully'
+        );
     }
 
     /**
