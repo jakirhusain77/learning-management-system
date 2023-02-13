@@ -4,10 +4,10 @@ namespace Modules\Student\Jobs;
 
 use App\Models\User;
 use Illuminate\Bus\Queueable;
-use Illuminate\Queue\SerializesModels;
-use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
+use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Mail;
 use Modules\Student\Emails\EnrollmentFormCSVCompletedMail;
 
@@ -30,8 +30,10 @@ class EnrollmentFormCSVDownload implements ShouldQueue
      *
      * @return void
      */
-    public function handle()
+    public function handle(): void
     {
-        Mail::to($this->user->email)->queue(new EnrollmentFormCSVCompletedMail(data: $this->data));
+        Mail::to($this->user->email)->send(
+            new EnrollmentFormCSVCompletedMail(data: $this->data)
+        );
     }
 }

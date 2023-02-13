@@ -2,8 +2,6 @@
 
 namespace Modules\Student\Exports;
 
-use Carbon\Carbon;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Collection;
 use Maatwebsite\Excel\Concerns\Exportable;
 use Maatwebsite\Excel\Concerns\FromCollection;
@@ -21,12 +19,13 @@ class StudentExportWithEnrollmentForm implements
 {
     use Exportable;
 
-    private StudentRepositoryInterface $studentRepo;
     protected $data;
+    private StudentRepositoryInterface $studentRepo;
 
-    public function __construct(StudentRepositoryInterface $studentRepo)
+    public function __construct(StudentRepositoryInterface $studentRepo, $data)
     {
         $this->studentRepo = $studentRepo;
+        $this->data = $data;
     }
 
     /**
@@ -42,18 +41,22 @@ class StudentExportWithEnrollmentForm implements
 
     public function headings(): array
     {
-        $questions = EnrollmentQuestion::all();
+        $questions = EnrollmentQuestion::query()
+            ->whereHas('answer')
+            ->get();
         $headingsArray = [
             'Student Id',
             'Name',
             'Email',
             'Mobile',
+            'Cv Link',
+            'Linkedin Link',
             'Courses',
             'Batches',
-            'enrollment_form_filled',
+            'enrollment_form_filled'
         ];
-        foreach($questions as $value){
-            array_push($headingsArray, $value->question);
+        foreach ($questions as $value) {
+            $headingsArray[] = $value->question;
         }
         return $headingsArray;
     }
@@ -86,25 +89,25 @@ class StudentExportWithEnrollmentForm implements
             $student->full_name,
             $student->email,
             $student->phone,
-            // $student->address,
-            // $student->pin_code,
-            // $student->status,
+            $student->cv_title,
+            $student->linked_in_link,
             $Courses,
             $Batches,
             count($enrollment_form_filled) > 0 ? 'Y' : 'N'
         ];
 
-        $questions = EnrollmentQuestion::all();
+        $questions = EnrollmentQuestion::query()
+            ->whereHas('answer')
+            ->get();
         $enrollment_form_data = $student->enrollmentQuestionAnswers;
-        foreach($questions as $value){
-            // array_push($answerArray, $enrollment_form_data[0]->answer);
+        foreach ($questions as $value) {
             $answer = [];
-            foreach($enrollment_form_data as $enrollment_value){
-                if($value->id === $enrollment_value->question_id){
-                    $answer = implode(",", $enrollment_value->answer);
+            foreach ($enrollment_form_data as $enrollment_value) {
+                if ($value->id === $enrollment_value->question_id) {
+                    $answer = implode(',', $enrollment_value->answer);
                 }
             }
-            array_push($answerArray, $answer);
+            $answerArray[] = $answer;
         }
 
         return $answerArray;

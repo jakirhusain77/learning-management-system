@@ -30,6 +30,7 @@ class StudentInternalNotesRepository extends BaseRepository implements
         return $this->model
             ::query()
             ->where('student_id', $id)
+            ->with(['creator'])
             ->get();
     }
 }

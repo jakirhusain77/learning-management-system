@@ -2,11 +2,9 @@
 
 namespace Modules\InternalNotes\Http\Resources;
 
-use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
-use JsonSerializable;
 
 class StudentInternalNotesResource extends JsonResource
 {
@@ -14,9 +12,9 @@ class StudentInternalNotesResource extends JsonResource
      * Transform the resource into an array.
      *
      * @param Request $request
-     * @return array|Arrayable|JsonSerializable
+     * @return array
      */
-    public function toArray($request)
+    public function toArray($request): array
     {
         return [
             $this->merge(
@@ -25,8 +23,18 @@ class StudentInternalNotesResource extends JsonResource
                     'updated_by'
                 ])
             ),
-            'creator' => $this->creator->only('id', 'first_name', 'last_name', 'email'),
-            'updater' => $this->updater?->only('id', 'first_name', 'last_name', 'email')
+            'creator' => $this->creator?->only(
+                'id',
+                'first_name',
+                'last_name',
+                'email'
+            ),
+            'updater' => $this->updater?->only(
+                'id',
+                'first_name',
+                'last_name',
+                'email'
+            )
         ];
     }
 }

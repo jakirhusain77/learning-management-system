@@ -1030,6 +1030,18 @@ class ClassController extends Controller
             } else {
                 return apiResponse([], 'No Record Found');
             }
+            // keeping log
+            $user = auth()->user();
+            $class = Classes::findOrFail($class->id);
+            activity()
+                ->on($class)
+                ->by($user)
+                ->withProperties([
+                    'class_id' => $class->id,
+                    'canceled_by' => $user->id
+                ])
+                ->event('Class Canceled')
+                ->log('Class Canceled');
             return apiResponse($data, 'Class deleted successfully');
         }
         return apiResponse([], 'Some error occurred!!', 500);
