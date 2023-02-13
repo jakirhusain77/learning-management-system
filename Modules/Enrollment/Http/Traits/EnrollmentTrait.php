@@ -1840,4 +1840,19 @@ trait EnrollmentTrait
             statusCode: 201
         );
     }
+
+    /**
+     * @param $id
+     * @return JsonResponse
+     */
+    public function activity($id): mixed
+    {
+        if (!$this->enrollmentRepo->findById($id)) {
+            return apiResponse([], 'Enrollment Not Found', 'error', 404);
+        }
+        return $this->logOfEnrollment(
+            ['id', 'description', 'causer_id', 'event', 'created_at'],
+            $id
+        );
+    }
 }
