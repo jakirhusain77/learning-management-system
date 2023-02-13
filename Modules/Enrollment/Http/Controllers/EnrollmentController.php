@@ -3,6 +3,7 @@
 namespace Modules\Enrollment\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use App\Http\Traits\ActivityLog;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
@@ -26,7 +27,7 @@ use Throwable;
 
 class EnrollmentController extends Controller
 {
-    use EnrollmentTrait;
+    use EnrollmentTrait, ActivityLog;
 
     public function __construct(
         private EnrollmentRepositoryInterface $enrollmentRepo,

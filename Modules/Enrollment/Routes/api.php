@@ -81,6 +81,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             EnrollmentController::class,
             'activate'
         ])->name('enrollments.make.active');
+        Route::get('/enrollments/{enrollment_id}/activity', [
+            EnrollmentController::class,
+            'activity'
+        ])->name('enrollment.activity');
 
         Route::get('enrollment-csv-report', [
             EnrollmentCSVReportController::class,
