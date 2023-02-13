@@ -905,7 +905,6 @@ class EnrollmentController extends Controller
         // ACTIVITY
         if($request->status == Enrollment::ACTIVE){
             $event = "Enrollment Activated";
-            $log = "Enrollment";
         }
         $actionBy = auth()->user();
         activity()
@@ -915,7 +914,7 @@ class EnrollmentController extends Controller
                 'enrollment_id' => $enrollment->id,
             ])
             ->event($event ?? 'Enrollment Deactivated')
-            ->log($log ?? 'Enrollment');
+            ->log($request->comment);
 
         Mail::to($enrollment->student->email)->queue(
             new EnrollmentUpdated($request->get('status'))
