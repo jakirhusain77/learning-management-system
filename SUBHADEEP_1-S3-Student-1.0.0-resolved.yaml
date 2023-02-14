@@ -2616,15 +2616,290 @@ paths:
           content:
             application/json:
               schema:
-                $ref: '#/components/schemas/lms'              
+                $ref: '#/components/schemas/lms'             
+  '/pc-call-schedule/{callType}':
+    get:
+      tags:
+        - PC Allocation
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true 
+        - name: search
+          in: query
+          schema:
+            type: string  
+        - name: page
+          in: query
+          schema:
+            type: integer  
+          example: 5  
+        - name: callType
+          in: path
+          required: true
+          schema:
+            type: string  
+            enum:
+              - All
+              - onSchedule
+              - missed
+              - slipped
+              - upcoming 
+        - name: callCategory
+          in: query
+          required: false
+          schema:
+            type: string  
+            enum:
+              - Introduction and Agreement
+              - Discovery
+              - Roadmap
+              - Support and Challenge
+              - Follow-up      
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CallScheduleData'              
+  '/share-feedback/{callId}':
+    patch:
+      tags:
+        - PC Allocation
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true  
+        - name: callId
+          in: path
+          required: true
+          schema:
+            type: integer   
+      requestBody:
+        required: true
+        content:
+          formdata:
+            schema:
+              type: object
+              properties:
+                rating:
+                  type: number
+                  example: 5
+                desc:
+                  type: string
+                  example: test comments
+      responses:
+        '200':
+          description: success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/callResponse'   
+        '422':
+          description: You don't have adequate permissions to access this resource
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/callErrorResponse'  
+  '/get-call-date':
+    get:
+      tags:
+        - PC Allocation
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true
+      responses:
+        '200':
+          description: ok
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/scheduleDateData'              
+  '/book-slot':
+    post:
+      tags:
+        - PC Allocation
+      parameters: 
+        - in: header
+          name: auth-token
+          description: The JWT access token which the frontend was awarded when it logged in earlier.
+          schema:
+            type: string
+          required: true   
+      requestBody:
+        required: true
+        content:
+          formdata:
+            schema:
+              type: object
+              properties:
+                stDate:
+                  type: string
+                  example: 10-10-2023
+                endDate:
+                  type: string
+                  example: 15-10-2023  
+                note:
+                  type: string
+                  example: test comments
+      responses:
+        '200':
+          description: success
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/callResponse'   
+        '422':
+          description: You don't have adequate permissions to access this resource
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/callErrorResponse'              
 components:
   schemas:
+    callResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success
+        message:
+          type: string
+          example: Successfully slot booked
+    callErrorResponse:
+      type: object
+      properties:
+        status:
+          type: string
+          example: error
+        message:
+          type: string
+          example: Unsuccessful! Please try again
+    CallScheduleData:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success        
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/PcDetailsCallStatus'
+        meta:
+          type: object
+          properties:
+            total:
+              type: integer
+              example: 100
+            current:
+              type: integer
+              example: 5  
+            perPage:
+              type: integer
+              example: 15    
+            currentPc:
+              type: string
+              example: subhadeep
+            allCalls:
+              type: integer
+              example: 10
+            onSchedule:
+              type: integer
+              example: 10  
+            missed:
+              type: integer
+              example: 5  
+            slipped:
+              type: integer
+              example: 20  
+            upcoming:
+              type: integer
+              example: 11  
+    PcDetailsCallStatus:
+      type: object
+      properties:
+        id:
+          type: integer
+          example: 10
+        pcName:
+          type: string
+          example: john doe  
+        pcEmail:
+          type: string
+          example: john@mailinator.com
+        scheduleStartDate:
+          type: string  
+          example: 10-10-2021
+        scheduleEndDate:
+          type: string  
+          example: 10-10-2022 
+        callInitAt:
+          type: string  
+          example: 10-10-2022
+        callDuration:
+          type: string  
+          example: 12:30
+        recordingUrl:
+          type: string  
+          example: https://drive.google.com/
+        callCategory:
+          type: string  
+          example: Support and Challenge
+        callOutcome:
+          type: string  
+          example: test comment
+        callType:
+          type: string
+          example: Weekly
+          enum:
+          - Weekly
+          - Monthly
+        oldPc:
+          type: string
+          example: Y
+          enum:
+          - Y
+          - N      
+        callFeedbackRate:
+          type: number  
+          example: 5
+        callFeedbackDesc:
+          type: string  
+          example: test comment  
+        allowShareFeedback:
+          type: string
+          example: Y
+          enum:
+          - Y
+          - N 
     lms:
       type: object
       properties:
         token:
           type: string
           example: 1|98gKr5YbITWK5qGqWGgEy8Xja7FLJAlCaNAcHuAa
+    scheduleDateData:
+      type: object
+      properties:
+        status:
+          type: string
+          example: success        
+        data:
+          type: array
+          items:
+            type: string
+          example: ["10-10-2023", "11-10-2023", "12-10-2023"]      
     Notifications:
       type: object
       properties:
