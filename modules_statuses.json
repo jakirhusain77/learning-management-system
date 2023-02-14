@@ -50,5 +50,6 @@
     "BookMaster": true,
     "Bootcamp": true,
     "BookDeliveryLog": true,
-    "PerformanceCoach": true
+    "PerformanceCoach": true,
+    "StudentPerformanceCoach": true
 }

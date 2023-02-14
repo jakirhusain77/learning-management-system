@@ -1,0 +1,13 @@
+{
+    "name": "StudentPerformanceCoach",
+    "alias": "studentperformancecoach",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\StudentPerformanceCoach\\Providers\\StudentPerformanceCoachServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}
