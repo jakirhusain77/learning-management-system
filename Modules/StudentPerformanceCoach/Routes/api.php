@@ -1,0 +1,26 @@
+<?php
+
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use Modules\StudentPerformanceCoach\Http\Controllers\StudentPerformanceCoachController;
+
+Route::middleware(['auth:student', 'json.response'])
+    ->prefix('student/v1')
+    ->group(function () {
+        Route::get('/pc-call-schedule/{callType}', [
+            StudentPerformanceCoachController::class,
+            'studentCallHistory'
+        ]);
+        Route::patch('/share-feedback/{callId}', [
+            StudentPerformanceCoachController::class,
+            'shareFeedback'
+        ]);
+        Route::get('/get-call-date', [
+            StudentPerformanceCoachController::class,
+            'getCallDate'
+        ]);
+        Route::post('/book-slot', [
+            StudentPerformanceCoachController::class,
+            'bookSlot'
+        ]);
+    });
