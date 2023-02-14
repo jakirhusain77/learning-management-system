@@ -20,6 +20,7 @@ use Modules\AssignmentTag\Entities\Tag;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Entities\EnrollmentQuestion;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
+use Modules\Enrollment\Jobs\InternationalEnrollmentBookCSVDownload;
 use Modules\Package\Entities\Package;
 use Modules\Result\Entities\Result;
 use Modules\Student\Emails\StudentPasswordGeneration;
@@ -30,6 +31,7 @@ use Modules\Student\Http\Resources\StudentCustomSearchResource;
 use Modules\Student\Http\Resources\StudentEnrollmentShowResource;
 use Modules\Student\Http\Resources\StudentResource;
 use Modules\Student\Jobs\EnrollmentFormCSVDownload;
+use Modules\Student\Jobs\InternationalStudentsBookCsvJob;
 use Modules\Student\Jobs\StudentCSVDownloadStart;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Resources\StudentEnrollmentAssignmentResource;
@@ -965,6 +967,35 @@ trait StudentTrait
         )->onQueue('default_medium');
 
         return apiResponse('', 'Student Csv file exporting started');
+    }
+
+    /**
+     * @param Request $request
+     * @return JsonResponse
+     */
+    public function exportBooksForInternationalStudents(
+        Request $request
+    ): JsonResponse {
+        Validator::make($request->all(), [
+            'data' => ['nullable', 'array'],
+            'data.*.question_id' => [
+                'required_with:data',
+                'exists:enrollment_questions,id'
+            ],
+            'data.*.question_operator' => ['required_with:data', 'in:and,or'],
+            'data.*.options' => ['required_with:data', 'array'],
+            'data.*.options.*' => ['required_with:data', 'string']
+        ])->validate();
+
+        InternationalStudentsBookCsvJob::dispatch(
+            $request->all(),
+            auth()->user()
+        )->onQueue('default_medium');
+
+        return apiResponse(
+            '',
+            'International students books csv file exporting started'
+        );
     }
 
     /**
