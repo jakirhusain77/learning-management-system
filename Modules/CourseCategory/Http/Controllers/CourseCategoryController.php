@@ -436,7 +436,7 @@ class CourseCategoryController extends Controller
                 $request,
                 'category_activation_and_deactivation',
                 CourseCategory::class,
-                'category_deactivated',
+                'category deactivated',
                 0
             );
 
@@ -457,7 +457,7 @@ class CourseCategoryController extends Controller
             $request,
             'category_activation_and_deactivation',
             CourseCategory::class,
-            'category_activated',
+            'category activated',
             1
         );
 

@@ -263,7 +263,7 @@ class RolesController extends Controller
                 $request,
                 'role_activation_and_deactivation',
                 Role::class,
-                'role_deactivated',
+                'role deactivated',
                 0
             );
 
@@ -284,7 +284,7 @@ class RolesController extends Controller
             $request,
             'role_activation_and_deactivation',
             Role::class,
-            'role_activated',
+            'role activated',
             1
         );
 
