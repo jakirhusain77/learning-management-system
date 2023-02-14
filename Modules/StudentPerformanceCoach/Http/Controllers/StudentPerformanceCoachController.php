@@ -78,7 +78,7 @@ class StudentPerformanceCoachController extends Controller
                     )
                     ->searchAndFilter(request()?->all())
                     ->count(),
-                'currentPc' => auth()->user()->performanceCoach,
+                'currentPc' => auth()->user()->performanceCoach?->user?->full_name,
                 'total' => $data->total(),
                 'current' => 1,
                 'perPage' => $rows,
