@@ -1066,7 +1066,7 @@ trait StudentTrait
             $request,
             'student_activation_and_deactivation',
             Student::class,
-            'student_activated',
+            'student activated',
             1
         );
 
@@ -1096,7 +1096,7 @@ trait StudentTrait
             $request,
             'student_activation_and_deactivation',
             Student::class,
-            'student_deactivated',
+            'student deactivated',
             0
         );
 
