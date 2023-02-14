@@ -84,7 +84,7 @@ class AssignmentController extends Controller
                 $request,
                 'assignment_activation_and_deactivation',
                 Assignment::class,
-                'assignment_deactivated',
+                'assignment deactivated',
                 0
             );
 
@@ -105,7 +105,7 @@ class AssignmentController extends Controller
             $request,
             'assignment_activation_and_deactivation',
             Assignment::class,
-            'assignment_activated',
+            'assignment activated',
             1
         );
 
