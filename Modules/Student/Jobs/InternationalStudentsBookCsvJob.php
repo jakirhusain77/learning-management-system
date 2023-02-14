@@ -12,7 +12,6 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Modules\BookDeliveryLog\Entities\BookDeliveryLog;
-use Modules\Enrollment\Emails\EnrollmentNationalBooksDispatchAtNightEmail;
 use Modules\Student\Emails\InternationalStudentBooksCsvMail;
 use Modules\Student\Entities\Student;
 
@@ -118,9 +117,9 @@ class InternationalStudentsBookCsvJob implements ShouldQueue
 
         $emailData = [
             'user_name' => $this->user->full_name,
-            'csv_from_listing' => 'International Student',
+            'csv_from_listing' => 'International students books',
             'subject2' =>
-                'International students books Csv export downloaded file',
+                'International students books csv export downloaded file',
             'file_name' => $filename,
             'path' => $storageInstance->url($fileS3Path . '/' . $filename)
         ];
