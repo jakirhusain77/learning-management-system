@@ -3,6 +3,8 @@
 namespace Modules\Student\Entities;
 
 use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
@@ -31,13 +33,20 @@ use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\ProjectManagement\Entities\ProjectTaskStudentFiles;
 use Modules\Result\Entities\Result;
 use Modules\Result\Entities\ResultExerciseScore;
+use Modules\Result\Entities\StudentResultVideoMapping;
 use Modules\Student\Database\factories\StudentFactory;
+use Modules\Student\Http\Traits\CheckListingFiltersValidation;
 use Modules\StudentAssignment\Entities\StudentAssignment;
+use Modules\Topic\Entities\StudentAssignmentVideoMapping;
 use Spatie\Tags\HasTags;
 
 class Student extends Authenticatable
 {
-    use HasFactory, HasApiTokens, HasTags, Notifiable;
+    use HasFactory,
+        HasApiTokens,
+        HasTags,
+        Notifiable,
+        CheckListingFiltersValidation;
 
     public const PENDING = 0;
     public const DISABLED = 2;
@@ -52,9 +61,511 @@ class Student extends Authenticatable
         'last_login' => 'datetime'
     ];
 
-    protected static function newFactory()
+    /**
+     * @return StudentFactory
+     */
+    protected static function newFactory(): StudentFactory
     {
         return StudentFactory::new();
+    }
+
+    public function scopeWithSearchAndFilters(
+        Builder $query,
+        array $filters,
+        Collection $data
+    ): Builder {
+        return $query
+            ->when(
+                !is_null($filters['student_id'] ?? null),
+                fn(Builder $builder) => $builder->where(function ($query) use (
+                    $filters
+                ) {
+                    $query->where('id', $filters['student_id']);
+                })
+            )
+            ->when(
+                !is_null($filters['course_id'] ?? null) &&
+                    is_null($filters['batch_id'] ?? null) &&
+                    $this->checkCourseIds($filters['course_id']),
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function (Builder $builder) use ($filters) {
+                        $builder
+                            ->whereNull('package_id')
+                            ->whereIn('course_id', $filters['course_id']);
+                    }
+                )
+            )
+            ->when(
+                !is_null($filters['package_id'] ?? null) &&
+                    $this->checkPackageIds($filters['package_id']),
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function ($query) use ($filters) {
+                        $query->whereIn('package_id', $filters['package_id']);
+                    }
+                )
+            )
+            ->when(
+                !is_null($filters['course_id'] ?? null) &&
+                    !is_null($filters['batch_id'] ?? null) &&
+                    $this->checkCourseIds($filters['course_id']),
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function (Builder $builder) use ($filters) {
+                        $builder
+                            ->whereNull('package_id')
+                            ->whereIn('course_id', $filters['course_id'])
+                            ->whereIn('batch_id', $filters['batch_id']);
+                    }
+                )
+            )
+            ->when(
+                !is_null($filters['batch_id'] ?? null) &&
+                    is_null($filters['course_id'] ?? null),
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function (Builder $builder) use ($filters) {
+                        $builder
+                            ->whereNull('package_id')
+                            ->whereIn('batch_id', $filters['batch_id']);
+                    }
+                )
+            )
+            ->when(
+                !is_null($filters['bootcamp_name'] ?? null),
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function (Builder $builder) use ($filters) {
+                        $builder->whereIn(
+                            'bootcamp_id',
+                            $filters['bootcamp_name']
+                        );
+                    }
+                )
+            )
+            ->when(
+                !is_null($filters['is_batch_associated'] ?? null) &&
+                    $filters['is_batch_associated'] == 'Y',
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function (Builder $builder) {
+                        $builder->whereNotNull('batch_id');
+                    }
+                )
+            )
+            ->when(
+                !is_null($filters['is_batch_associated'] ?? null) &&
+                    $filters['is_batch_associated'] == 'N',
+                fn(Builder $builder) => $builder
+                    ->whereHas('enrollments')
+                    ->whereNotIn(
+                        'students.id',
+                        Enrollment::query()
+                            ->select('student_id')
+                            ->distinct()
+                            ->whereNotNull('batch_id')
+                    )
+            )
+            ->when(
+                !is_null($filters['enrollment_form_filled'] ?? null),
+                function (Builder $builder) use ($filters) {
+                    if ($filters['enrollment_form_filled'] === 'Yes') {
+                        $builder->whereNotNull('enrollment_form_filled_at');
+                    } else {
+                        $builder->whereNull('enrollment_form_filled_at');
+                    }
+                }
+            )
+            ->when(
+                !is_null($filters['enrollment_created_date_from'] ?? null) &&
+                    !is_null($filters['enrollment_created_date_to'] ?? null) &&
+                    $this->checkEnrollmentDate([
+                        'enrollment_created_date_to' =>
+                            $filters['enrollment_created_date_to'],
+                        'enrollment_created_date_from' =>
+                            $filters['enrollment_created_date_from']
+                    ]),
+                fn(Builder $builder) => $builder->whereRelation(
+                    'enrollments',
+                    function (Builder $builder) use ($filters) {
+                        $builder->whereBetween('created_at', [
+                            Carbon::make(
+                                $filters['enrollment_created_date_from']
+                            ),
+                            Carbon::make(
+                                $filters['enrollment_created_date_to']
+                            )?->addDay()
+                        ]);
+                    }
+                )
+            )
+            ->when(
+                !is_null($filters['student_created_date_from'] ?? null) &&
+                    !is_null($filters['student_created_date_to'] ?? null) &&
+                    $this->checkStudentDate([
+                        'student_created_date_to' =>
+                            $filters['student_created_date_to'],
+                        'student_created_date_from' =>
+                            $filters['student_created_date_from']
+                    ]),
+                fn(Builder $builder) => $builder->whereBetween('created_at', [
+                    Carbon::make($filters['student_created_date_from']),
+                    Carbon::make($filters['student_created_date_to'])?->addDay()
+                ])
+            )
+            ->when(
+                !is_null(
+                    $filters['enrollment_form_filled_date_from'] ?? null
+                ) &&
+                    !is_null(
+                        $filters['enrollment_form_filled_date_to'] ?? null
+                    ) &&
+                    $this->checkEnrollmentFormFilledDate([
+                        'enrollment_form_filled_date_to' =>
+                            $filters['enrollment_form_filled_date_to'],
+                        'enrollment_form_filled_date_from' =>
+                            $filters['enrollment_form_filled_date_from']
+                    ]),
+                fn(Builder $builder) => $builder->whereBetween(
+                    'enrollment_form_filled_at',
+                    [
+                        Carbon::make(
+                            $filters['enrollment_form_filled_date_from']
+                        ),
+                        Carbon::make(
+                            $filters['enrollment_form_filled_date_to']
+                        )?->addDay()
+                    ]
+                )
+            )
+            ->when($this->checkQuestion(98, $data, false) === 1, function (
+                Builder $builder
+            ) use ($data) {
+                $builder->whereHas('enrollmentQuestionAnswers', function (
+                    Builder $query
+                ) use ($data) {
+                    $question = $this->checkQuestion(98, $data, true);
+                    if ($question['question_operator'] === 'or') {
+                        $this->whereWithOr($query, 98, $question['options']);
+                    } else {
+                        $this->whereWithAnd($query, 98, $question['options']);
+                    }
+                });
+            })
+            ->when($this->checkQuestion(1, $data, false) === 1, function (
+                Builder $builder
+            ) use ($data) {
+                $builder->whereHas('enrollmentQuestionAnswers', function (
+                    Builder $query
+                ) use ($data) {
+                    $question = $this->checkQuestion(1, $data, true);
+                    if ($question['question_operator'] === 'or') {
+                        $this->whereWithOr($query, 1, $question['options']);
+                    } else {
+                        $this->whereWithAnd($query, 1, $question['options']);
+                    }
+                });
+            })
+            ->when($this->checkQuestion(88, $data, false) === 1, function (
+                Builder $builder
+            ) use ($data) {
+                $builder->whereHas('enrollmentQuestionAnswers', function (
+                    Builder $query
+                ) use ($data) {
+                    $question = $this->checkQuestion(88, $data, true);
+                    if ($question['question_operator'] === 'or') {
+                        $this->whereWithOr($query, 88, $question['options']);
+                    } else {
+                        $this->whereWithAnd($query, 88, $question['options']);
+                    }
+                });
+            })
+            ->when($this->checkQuestion(83, $data, false) === 1, function (
+                Builder $builder
+            ) use ($data) {
+                $builder->whereHas('enrollmentQuestionAnswers', function (
+                    Builder $query
+                ) use ($data) {
+                    $question = $this->checkQuestion(83, $data, true);
+                    if ($question['question_operator'] === 'or') {
+                        $this->whereWithOr($query, 83, $question['options']);
+                    } else {
+                        $this->whereWithAnd($query, 83, $question['options']);
+                    }
+                });
+            })
+            ->when($this->checkQuestion(82, $data, false) === 1, function (
+                Builder $builder
+            ) use ($data) {
+                $builder->whereHas('enrollmentQuestionAnswers', function (
+                    Builder $query
+                ) use ($data) {
+                    $question = $this->checkQuestion(82, $data, true);
+                    if ($question['question_operator'] === 'or') {
+                        $this->whereWithOr($query, 82, $question['options']);
+                    } else {
+                        $this->whereWithAnd($query, 82, $question['options']);
+                    }
+                });
+            })
+            ->when($this->checkQuestion(86, $data, false) === 1, function (
+                Builder $builder
+            ) use ($data) {
+                $builder->whereHas('enrollmentQuestionAnswers', function (
+                    Builder $query
+                ) use ($data) {
+                    $question = $this->checkQuestion(86, $data, true);
+                    if ($question['question_operator'] === 'or') {
+                        $this->whereWithOr($query, 86, $question['options']);
+                    } else {
+                        $this->whereWithAnd($query, 86, $question['options']);
+                    }
+                });
+            })
+            ->when($this->checkQuestion(92, $data, false) === 1, function (
+                Builder $builder
+            ) use ($data) {
+                $builder->whereHas('enrollmentQuestionAnswers', function (
+                    Builder $query
+                ) use ($data) {
+                    $question = $this->checkQuestion(92, $data, true);
+                    if ($question['question_operator'] === 'or') {
+                        $this->whereWithOr($query, 92, $question['options']);
+                    } else {
+                        $this->whereWithAnd($query, 92, $question['options']);
+                    }
+                });
+            })
+            ->when($this->checkQuestion(80, $data, false) === 1, function (
+                Builder $builder
+            ) use ($data) {
+                $builder->whereHas('enrollmentQuestionAnswers', function (
+                    Builder $query
+                ) use ($data) {
+                    $question = $this->checkQuestion(80, $data, true);
+                    if ($question['question_operator'] === 'or') {
+                        $this->whereWithOr($query, 80, $question['options']);
+                    } else {
+                        $this->whereWithAnd($query, 80, $question['options']);
+                    }
+                });
+            })
+            ->when($this->checkQuestion(79, $data, false) === 1, function (
+                Builder $builder
+            ) use ($data) {
+                $builder->whereHas('enrollmentQuestionAnswers', function (
+                    Builder $query
+                ) use ($data) {
+                    $question = $this->checkQuestion(79, $data, true);
+                    if ($question['question_operator'] === 'or') {
+                        $this->whereWithOr($query, 79, $question['options']);
+                    } else {
+                        $this->whereWithAnd($query, 79, $question['options']);
+                    }
+                });
+            })
+            ->when($this->checkQuestion(81, $data, false) === 1, function (
+                Builder $builder
+            ) use ($data) {
+                $builder->whereHas('enrollmentQuestionAnswers', function (
+                    Builder $query
+                ) use ($data) {
+                    $question = $this->checkQuestion(81, $data, true);
+                    if ($question['question_operator'] === 'or') {
+                        $this->whereWithOr($query, 81, $question['options']);
+                    } else {
+                        $this->whereWithAnd($query, 81, $question['options']);
+                    }
+                });
+            })
+            ->when($this->checkQuestion(87, $data, false) === 1, function (
+                Builder $builder
+            ) use ($data) {
+                $builder->whereHas('enrollmentQuestionAnswers', function (
+                    Builder $query
+                ) use ($data) {
+                    $question = $this->checkQuestion(87, $data, true);
+                    if ($question['question_operator'] === 'or') {
+                        $this->whereWithOr($query, 87, $question['options']);
+                    } else {
+                        $this->whereWithAnd($query, 87, $question['options']);
+                    }
+                });
+            })
+            ->when($this->checkQuestion(95, $data, false) === 1, function (
+                Builder $builder
+            ) use ($data) {
+                $builder->whereHas('enrollmentQuestionAnswers', function (
+                    Builder $query
+                ) use ($data) {
+                    $question = $this->checkQuestion(95, $data, true);
+                    if ($question['question_operator'] === 'or') {
+                        $this->whereWithOr($query, 95, $question['options']);
+                    } else {
+                        $this->whereWithAnd($query, 95, $question['options']);
+                    }
+                });
+            })
+            ->when($this->checkQuestion(77, $data, false) === 1, function (
+                Builder $builder
+            ) use ($data) {
+                $builder->whereHas('enrollmentQuestionAnswers', function (
+                    Builder $query
+                ) use ($data) {
+                    $question = $this->checkQuestion(77, $data, true);
+                    if ($question['question_operator'] === 'or') {
+                        $this->whereWithOr($query, 77, $question['options']);
+                    } else {
+                        $this->whereWithAnd($query, 77, $question['options']);
+                    }
+                });
+            })
+            ->when($this->checkQuestion(78, $data, false) === 1, function (
+                Builder $builder
+            ) use ($data) {
+                $builder->whereHas('enrollmentQuestionAnswers', function (
+                    Builder $query
+                ) use ($data) {
+                    $question = $this->checkQuestion(78, $data, true);
+                    if ($question['question_operator'] === 'or') {
+                        $this->whereWithOr($query, 78, $question['options']);
+                    } else {
+                        $this->whereWithAnd($query, 78, $question['options']);
+                    }
+                });
+            })
+            ->when($this->checkQuestion(15, $data, false) === 1, function (
+                Builder $builder
+            ) use ($data) {
+                $builder->whereHas('enrollmentQuestionAnswers', function (
+                    Builder $query
+                ) use ($data) {
+                    $question = $this->checkQuestion(15, $data, true);
+                    if ($question['question_operator'] === 'or') {
+                        $this->whereWithOr($query, 15, $question['options']);
+                    } else {
+                        $this->whereWithAnd($query, 15, $question['options']);
+                    }
+                });
+            })
+            ->when($this->checkQuestion(16, $data, false) === 1, function (
+                Builder $builder
+            ) use ($data) {
+                $builder->whereHas('enrollmentQuestionAnswers', function (
+                    Builder $query
+                ) use ($data) {
+                    $question = $this->checkQuestion(16, $data, true);
+                    if ($question['question_operator'] === 'or') {
+                        $this->whereWithOr($query, 16, $question['options']);
+                    } else {
+                        $this->whereWithAnd($query, 16, $question['options']);
+                    }
+                });
+            })
+            ->when($this->checkQuestion(17, $data, false) === 1, function (
+                Builder $builder
+            ) use ($data) {
+                $builder->whereHas('enrollmentQuestionAnswers', function (
+                    Builder $query
+                ) use ($data) {
+                    $question = $this->checkQuestion(17, $data, true);
+                    if ($question['question_operator'] === 'or') {
+                        $this->whereWithOr($query, 17, $question['options']);
+                    } else {
+                        $this->whereWithAnd($query, 17, $question['options']);
+                    }
+                });
+            })
+            ->when(
+                !is_null($filters['country'] ?? null),
+                fn(Builder $builder) => $builder->where(function ($query) use (
+                    $filters
+                ) {
+                    $query->whereIn('country', $filters['country']);
+                })
+            )
+            ->when(
+                !is_null($filters['state'] ?? null),
+                fn(Builder $builder) => $builder->where(function ($query) use (
+                    $filters
+                ) {
+                    $query->whereIn('state', $filters['state']);
+                })
+            )
+            ->when(
+                !is_null($filters['search'] ?? null),
+                fn(Builder $builder) => $builder->where(function ($query) use (
+                    $filters
+                ) {
+                    $query
+                        ->where(
+                            'reg_code',
+                            'LIKE',
+                            '%' . $filters['search'] . '%'
+                        )
+                        ->orWhere(
+                            'full_name',
+                            'LIKE',
+                            '%' . $filters['search'] . '%'
+                        )
+                        ->orWhere(
+                            'email',
+                            'LIKE',
+                            '%' . $filters['search'] . '%'
+                        )
+                        ->orWhere(
+                            'phone',
+                            'LIKE',
+                            '%' . $filters['search'] . '%'
+                        );
+                })
+            )
+            ->when(
+                !is_null($filters['is_active'] ?? null) &&
+                    $filters['is_active'] == 1,
+                fn(Builder $builder) => $builder->where('status', 1)
+            )
+            ->when(
+                !is_null($filters['enrollment_status'] ?? null) &&
+                    $filters['enrollment_status'] == 1,
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function ($query) {
+                        $query->where('status', Enrollment::ACTIVE);
+                    }
+                )
+            );
+    }
+
+    /**
+     * @param Builder $query
+     * @param $questionId
+     * @param $options
+     * @return void
+     */
+    private function whereWithOr(Builder $query, $questionId, $options): void
+    {
+        $query
+            ->where('question_id', $questionId)
+            ->whereJsonContains('answer', $options[0]);
+        foreach ($options as $item) {
+            $query->orWhereJsonContains('answer', $item);
+        }
+    }
+
+    /**
+     * @param Builder $query
+     * @param $questionId
+     * @param $options
+     * @return void
+     */
+    private function whereWithAnd(Builder $query, $questionId, $options): void
+    {
+        $query->where('question_id', '=', $questionId);
+        foreach ($options as $item) {
+            $query->whereJsonContains('answer', $item);
+        }
     }
 
     /**
@@ -113,6 +624,8 @@ class Student extends Authenticatable
         return $this->belongsTo(User::class, 'created_by');
     }
 
+    // write a hasManyThrough relationship from students to resultExercisesScores through results
+
     /**
      * @return BelongsTo
      */
@@ -129,7 +642,6 @@ class Student extends Authenticatable
         return $this->hasMany(Result::class);
     }
 
-    // write a hasManyThrough relationship from students to resultExercisesScores through results
     public function resultExercisesScores(): HasManyThrough
     {
         return $this->hasManyThrough(
@@ -171,7 +683,10 @@ class Student extends Authenticatable
      */
     public function performanceCoach(): HasOne
     {
-        return $this->hasOne(PerformanceCoachStudents::class, 'student_id')->orderBy('id', 'DESC');
+        return $this->hasOne(
+            PerformanceCoachStudents::class,
+            'student_id'
+        )->orderBy('id', 'DESC');
         // return $this->hasOne(PerformanceCoachStudents::class, 'student_id')->where('status', 1)->orderBy('id', 'DESC');
     }
 

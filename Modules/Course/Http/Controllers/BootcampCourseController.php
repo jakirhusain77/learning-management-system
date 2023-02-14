@@ -137,7 +137,7 @@ class BootcampCourseController extends Controller
                 $request,
                 'bootcamp_course_activation_and_deactivation',
                 Course::class,
-                'bootcamp_course_deactivated',
+                'bootcamp course deactivated',
                 0
             );
 
@@ -158,7 +158,7 @@ class BootcampCourseController extends Controller
             $request,
             'bootcamp_course_activation_and_deactivation',
             Course::class,
-            'bootcamp_course_activated',
+            'bootcamp course activated',
             1
         );
 

@@ -1005,7 +1005,16 @@ components:
         library:
           type: array
           items:
-            $ref: '#/components/schemas/LibPCResponse'            
+            $ref: '#/components/schemas/LibPCResponse'  
+        callFeedbackRate:
+          type: number  
+          example: 5
+        callFeedbackDesc:
+          type: string  
+          example: test comment
+        feedBackNote:
+          type: string  
+          example: test comment  
     PcDetailsCallStatus:
       type: object
       properties:
@@ -1039,12 +1048,24 @@ components:
         callOutcome:
           type: string  
           example: test comment
+        bookingNote:
+          type: string  
+          example: test comment  
         callType:
               type: string
               example: Weekly
               enum:
               - Weekly
               - Monthly
+        callFeedbackRate:
+          type: number  
+          example: 5
+        callFeedbackDesc:
+          type: string  
+          example: test comment     
+        feedBackNote:
+          type: string  
+          example: test comment  
         course:
           type: array
           items:

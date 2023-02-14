@@ -1,0 +1,211 @@
+<?php
+
+namespace Modules\StudentPerformanceCoach\Http\Controllers;
+
+use Illuminate\Contracts\Support\Renderable;
+use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
+use Illuminate\Routing\Controller;
+use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
+use Modules\PerformanceCoach\Http\Resources\StudentCallHistoryResource;
+use Modules\StudentPerformanceCoach\Http\Resources\StudentCallHistoryResourcePC;
+
+class StudentPerformanceCoachController extends Controller
+{
+    /**
+     * @param string $callType
+     * @return AnonymousResourceCollection
+     */
+    public function studentCallHistory(string $callType): AnonymousResourceCollection
+    {
+        $request = request();
+        $request->request->add(['callType' => $callType]);
+        $rows = request('rows') ?? 15;
+        $studentID = auth()->user()->id;
+
+        $data = PerformanceCoachCallSchedule::query()
+            ->filterAndSearchForStudentCallHistory(
+                $request->all(),
+                $studentID
+            )
+            ->with([
+                'student.enrollments',
+                'student.enrollments.batchAssigner',
+                'student.enrollments.course',
+                'student.enrollments.batch',
+                'student.enrollments.package',
+                'performanceCoach',
+                'callOutcome',
+                'category'
+            ])
+            ->paginate($rows, ['*'], 'cursor');
+        return StudentCallHistoryResourcePC::collection(
+            $data
+        )->additional([
+            'meta' => [
+                'allCalls' => PerformanceCoachCallSchedule::query()
+                    ->isPcAndStudentActive($studentID)
+                    ->searchAndFilter(request()?->all())
+                    ->count(),
+                'onSchedule' => PerformanceCoachCallSchedule::query()
+                    ->isPcAndStudentActive($studentID)
+                    ->OnSchedule()
+                    ->searchAndFilter(request()?->all())
+                    ->count(),
+                'missed' => PerformanceCoachCallSchedule::query()
+                    ->where(
+                        fn(Builder $query) => $query
+                            ->isPcAndStudentActive($studentID)
+                            ->missedCall()
+                    )
+                    ->searchAndFilter(request()?->all())
+                    ->count(),
+                'slipped' => PerformanceCoachCallSchedule::query()
+                    ->where(
+                        fn(Builder $query) => $query
+                            ->isPcAndStudentActive($studentID)
+                            ->slippedCall()
+                    )
+                    ->searchAndFilter(request()?->all())
+                    ->count(),
+                'upcoming' => PerformanceCoachCallSchedule::query()
+                    ->where(
+                        fn(Builder $query) => $query
+                            ->isPcAndStudentActive($studentID)
+                            ->upcomingCall()
+                    )
+                    ->searchAndFilter(request()?->all())
+                    ->count(),
+                'currentPc' => auth()->user()->performanceCoach?->user?->full_name,
+                'total' => $data->total(),
+                'current' => 1,
+                'perPage' => $rows,
+                // 'range' => rangeForPagination($data)
+            ]
+        ]);
+    }
+
+    /**
+     * @param $callId
+     * @param Request $request
+     * @throws \Throwable
+     */
+    public function shareFeedback($callId, Request $request)
+    {
+        $user = auth()->user();
+        $request->validate([
+            'rating' => ['required'],
+            'desc' => ['required']
+        ]);
+
+        $call = PerformanceCoachCallSchedule::query()
+            ->where('id', $callId)
+            ->with(['callOutcome'])
+            ->first();
+        
+        if($call?->student_id !== auth()->user()->id) {
+            return response()->json(
+                [
+                    'status' => 'error',
+                    'message' => 'Unauthorized to do this action',
+                    'data' => null
+                ],
+                422
+            );
+        }
+
+        if(!$call?->callOutcome){
+            return apiResponse([], 'Call outcome not found.', 'error', 403);
+        } else{
+            if($call?->callOutcome->feedback_rating){
+                return apiResponse([], 'Rating Already Added', 'error', 403);
+            }
+            activity()
+                ->on($user)
+                ->by($user)
+                ->withProperties([
+                    'name' => $user->full_name,
+                    'email' => $user->email,
+                    'rating' => $request->input('rating'),
+                    'description' =>  $request->input('description')
+                ])
+                ->event('Rating Added')
+                ->log('Call Rating Added By Student');
+            $call?->callOutcome->update([
+                'feedback_rating' => $request->input('rating'),
+                'feedback_description' => $request->input('desc')
+            ]);
+        }
+
+        return apiResponse(
+            'success',
+            'Rating Added Successfully',
+            'success',
+            200
+        );
+    }
+
+    public function getCallDate()
+    {
+        $studentID = auth()->user()->id;
+
+        $call = PerformanceCoachCallSchedule::query()
+            ->where('student_id', $studentID)
+            ->select('due_on', 'overdue_on')
+            ->get();
+        $dates = [];
+        if(!is_null($call)){
+            foreach($call as $value){
+                array_push($dates, $value->due_on);
+                array_push($dates, $value->overdue_on);
+            }
+        }
+        $report_starting_date=date(min($dates));
+        $report_ending_date=date(max($dates));
+        $report_starting_date1=date('Y-m-d',strtotime($report_starting_date.'-1 day'));
+        while (strtotime($report_starting_date1)<strtotime($report_ending_date))
+        {
+
+            $report_starting_date1=date('Y-m-d',strtotime($report_starting_date1.'+1 day'));
+            $dates[]=$report_starting_date1;
+        } 
+        return [
+            'status' => 'success',
+            'data' => $dates
+        ];
+    }
+
+    public function bookSlot(Request $request)
+    {
+        $request->validate([
+            'stDate'    => ['required'],
+            'endDate'   => ['required'],
+            'note'      => ['required']
+        ],
+        [
+            'stDate.required'   => 'The start date field is required',
+            'endDate.required'  => 'The end date field is required',
+            'note.required'     => 'The note field is required'
+        ]);
+        $getStudentPC = PerformanceCoachStudents::where('student_id', auth()->user()->id)->where('status', PerformanceCoachStudents::ACTIVE)->first();
+        if($getStudentPC){
+            $pccs = new PerformanceCoachCallSchedule();
+            $pccs->student_id = auth()->user()->id;
+            $pccs->performance_coach_id = $getStudentPC->performance_coach_id;
+            $pccs->type = PerformanceCoachCallSchedule::TYPE_WEEKLY;
+            $pccs->is_old_pc = PerformanceCoachCallSchedule::NEW_PERFORMANCE_COACH;
+            $pccs->due_on = date('Y-m-d', strtotime($request->stDate));
+            $pccs->overdue_on = date('Y-m-d', strtotime($request->endDate));
+            $pccs->note = $request->note;
+            $pccs->save();
+
+            return [
+                'status' => 'success',
+                'message' => 'Successfully slot booked'
+            ];
+        }
+        return apiResponse([], 'No Active PC Found For You', 'error', 403);
+    }
+}
