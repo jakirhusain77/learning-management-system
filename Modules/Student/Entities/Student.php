@@ -84,6 +84,22 @@ class Student extends Authenticatable
                 })
             )
             ->when(
+                !is_null($filters['residence'] ?? null),
+                fn(Builder $builder) => $builder->where(function ($query) use (
+                    $filters
+                ) {
+                    if ($filters['residence'] == 'international') {
+                        $query->whereNotIn('country', [
+                            'india',
+                            'India',
+                            'INDIA'
+                        ]);
+                    } else {
+                        $query->whereIn('country', ['india', 'India', 'INDIA']);
+                    }
+                })
+            )
+            ->when(
                 !is_null($filters['course_id'] ?? null) &&
                     is_null($filters['batch_id'] ?? null) &&
                     $this->checkCourseIds($filters['course_id']),
