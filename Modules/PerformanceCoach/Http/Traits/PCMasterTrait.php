@@ -15,6 +15,7 @@ use Modules\PerformanceCoach\Entities\PerformanceCoachCallOutcome;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCategory;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
+use Modules\PerformanceCoach\Entities\PerformanceCoachSuspendedCategory;
 use Modules\PerformanceCoach\Http\Jobs\PerformanceCoachCsvExportJob;
 use Modules\PerformanceCoach\Http\Requests\PCAllocationRequest;
 use Modules\PerformanceCoach\Http\Resources\AllocationResource;
@@ -635,7 +636,7 @@ trait PCMasterTrait
             'duration' => 'required',
             'callCategory' => ['required', 'string'],
             'outcome' => 'required',
-            'link' => ['nullable', 'url', 'starts_with:https://drive.google.com/']
+            'link' => ['nullable', 'url', 'starts_with:https://drive.google.com/'],
         ]);
 
         $category = PerformanceCoachCategory::query()
@@ -645,6 +646,17 @@ trait PCMasterTrait
         // if the category is not found, return error
         if (!$category) {
             return apiResponse('error', 'Call Category Not Found', 404);
+        }
+
+        $suspended_category = null;
+        if($request->has('callSuspended')){
+            $callSuspended = PerformanceCoachSuspendedCategory::query()
+                ->where('name', $request->input('callSuspended'))
+                ->first();
+            if (!$callSuspended) {
+                return apiResponse('error', 'Suspended Category Not Found', 404);
+            }
+            $suspended_category = $callSuspended->id;
         }
 
         $call = PerformanceCoachCallSchedule::query()
@@ -657,10 +669,11 @@ trait PCMasterTrait
             return apiResponse([], 'Call outcome already added.', 'error', 403);
         }
 
-        DB::transaction(static function () use ($request, $call, $category) {
+        DB::transaction(static function () use ($request, $call, $category, $suspended_category) {
             $call?->update([
                 'call_initiated_on' => $request->input('callInitAt'),
                 'category_id' => $category->id,
+                'suspended_category_id' => $suspended_category,
                 'call_duration' => $request->input('duration'),
                 'status' => 1
             ]);

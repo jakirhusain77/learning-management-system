@@ -223,6 +223,14 @@ class PerformanceCoachCallSchedule extends Model
     }
 
     /**
+     * @return BelongsTo
+     */
+    public function suspended_category(): BelongsTo
+    {
+        return $this->belongsTo(PerformanceCoachSuspendedCategory::class, 'suspended_category_id');
+    }
+
+    /**
      * @return HasOne
      */
     public function callOutcome(): HasOne

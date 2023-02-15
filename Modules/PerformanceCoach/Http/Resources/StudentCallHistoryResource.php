@@ -34,6 +34,7 @@ class StudentCallHistoryResource extends JsonResource
                 $this->type === PerformanceCoachCallSchedule::TYPE_WEEKLY
                     ? 'Weekly'
                     : 'Monthly',
+            'callSuspended' => $this->suspended_category?->name,
             'course' => $this->student->enrollments
                 ->whereNull('bootcamp_id')
                 ->whereNull('bootcamp_name')
