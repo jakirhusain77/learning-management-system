@@ -101,6 +101,15 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                 )
             )
             ->when(
+                !is_null(request('callSuspended')),
+                fn(Builder $builder) => $builder->whereRelation(
+                    'suspended_category',
+                    'name',
+                    'LIKE',
+                    '%' . request('callSuspended') . '%'
+                )
+            )
+            ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function (
                     Builder $query
@@ -366,7 +375,8 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                 !is_null(request('allocationType')) &&
                     request('allocationType') === 'recentlyAdded',
                 fn(Builder $builder) => $builder->where(function ($query) {
-                    $query->whereNull('last_recently_added_visit')
+                    $query
+                        ->whereNull('last_recently_added_visit')
                         ->where('status', PerformanceCoachStudents::ACTIVE);
                 })
             )
@@ -461,10 +471,11 @@ class PerformanceCoachCallRepository extends BaseRepository implements
         array $relations = [],
         int $count = 15
     ): LengthAwarePaginator {
-        return $this->searchQueryForDetailsss(
-            $relations,
-            $callType
-        )->paginate($count, $columns, 'cursor');
+        return $this->searchQueryForDetailsss($relations, $callType)->paginate(
+            $count,
+            $columns,
+            'cursor'
+        );
     }
 
     /**
@@ -555,6 +566,15 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                     'name',
                     'LIKE',
                     '%' . request('callCategory') . '%'
+                )
+            )
+            ->when(
+                !is_null(request('callSuspended')),
+                fn(Builder $builder) => $builder->whereRelation(
+                    'suspended_category',
+                    'name',
+                    'LIKE',
+                    '%' . request('callSuspended') . '%'
                 )
             )
             ->when(
