@@ -120,12 +120,21 @@ class PerformanceCoachCallSchedule extends Model
                 )
             )
             ->when(
-                !is_null(request('callCategory')),
+                !is_null($requestData['callCategory'] ?? null),
                 fn(Builder $builder) => $builder->whereRelation(
                     'category',
                     'name',
                     'LIKE',
                     '%' . request('callCategory') . '%'
+                )
+            )
+            ->when(
+                !is_null($requestData['callSuspended'] ?? null),
+                fn(Builder $builder) => $builder->whereRelation(
+                    'suspended_category',
+                    'name',
+                    'LIKE',
+                    '%' . $requestData['callSuspended'] . '%'
                 )
             )
             ->orderBy('id', 'ASC');
@@ -227,7 +236,10 @@ class PerformanceCoachCallSchedule extends Model
      */
     public function suspended_category(): BelongsTo
     {
-        return $this->belongsTo(PerformanceCoachSuspendedCategory::class, 'suspended_category_id');
+        return $this->belongsTo(
+            PerformanceCoachSuspendedCategory::class,
+            'suspended_category_id'
+        );
     }
 
     /**
