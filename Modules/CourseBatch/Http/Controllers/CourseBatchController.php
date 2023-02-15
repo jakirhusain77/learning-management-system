@@ -230,7 +230,7 @@ class CourseBatchController extends Controller
                 $request,
                 'batch_activation_and_deactivation',
                 CourseBatch::class,
-                'batch_deactivated',
+                'batch deactivated',
                 0
             );
 
@@ -251,7 +251,7 @@ class CourseBatchController extends Controller
             $request,
             'batch_activation_and_deactivation',
             CourseBatch::class,
-            'batch_activated',
+            'batch activated',
             1
         );
 

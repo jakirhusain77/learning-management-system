@@ -19,6 +19,7 @@ use Modules\LawSikho\Http\Requests\UpdateStudentAddressRequest;
 use Modules\LawSikho\Http\Resources\StudentResource;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
+use App\Models\User;
 use Str;
 use Throwable;
 
@@ -411,6 +412,16 @@ trait StudentTrait
                 Enrollment::where('student_id', $getStudent->id)->where('ls_order_id', $request->ls_order_id)->update([
                     'status' => Enrollment::PENDING
                 ]);
+                $actionBy = User::find(1);
+                $pOn = new Enrollment();
+                activity()
+                    ->performedOn($pOn)
+                    ->by($actionBy)
+                    ->withProperties([
+                        'ls_order_id' => $request->ls_order_id,
+                    ])
+                    ->event('Revoked From Lawsikho')
+                    ->log('enrollment revoked from lawsikho');
                 return response([
                     'status' => 'success',
                     'error' => null,
@@ -423,6 +434,16 @@ trait StudentTrait
                 Enrollment::where('student_id', $getStudent->id)->where('ls_order_id', $request->ls_order_id)->update([
                     'status' => Enrollment::PENDING
                 ]);
+                $actionBy = User::find(1);
+                $pOn = new Enrollment();
+                activity()
+                    ->performedOn($pOn)
+                    ->by($actionBy)
+                    ->withProperties([
+                        'ls_order_id' => $request->ls_order_id,
+                    ])
+                    ->event('Revoked From Lawsikho')
+                    ->log('enrollment & student revoked from lawsikho');
                 return response([
                     'status' => 'success',
                     'error' => null,
