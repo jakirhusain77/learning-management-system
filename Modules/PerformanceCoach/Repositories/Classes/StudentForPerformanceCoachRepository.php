@@ -141,13 +141,11 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
             ->when(
                 !is_null(request('batchMigrate')) &&
                     request('batchMigrate') === 'Y',
-                fn(Builder $builder) => $builder->whereHas('enrollments')
-                ->whereNotIn(
-                    'students.id',
-                    Enrollment::query()
-                        ->select('student_id')
-                        ->distinct()
-                        ->where('is_batch_migrated', Enrollment::BATCH_NOT_MIGRATED)
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function (Builder $builder) {
+                        $builder->where('is_batch_migrated', Enrollment::BATCH_MIGRATED);
+                    }
                 )
             )
             ->when(
