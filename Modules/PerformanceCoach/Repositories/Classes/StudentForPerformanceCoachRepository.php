@@ -144,7 +144,8 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function (Builder $builder) {
-                        $builder->where('is_batch_migrated', Enrollment::BATCH_MIGRATED);
+                        $builder->where('status', Enrollment::ACTIVE)
+                                ->where('is_batch_migrated', Enrollment::BATCH_MIGRATED);
                     }
                 )
             )
@@ -157,27 +158,19 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
                         Enrollment::query()
                             ->select('student_id')
                             ->distinct()
+                            ->where('status', Enrollment::ACTIVE)
                             ->where('is_batch_migrated', Enrollment::BATCH_MIGRATED)
                     )
             )
-            // ->when(
-            //     request('batchMigrate') && request('batchMigrate') === 'Y',
-            //     fn(Builder $builder) => $builder
-            //         ->whereRelation(
-            //             'enrollments',
-            //             'is_batch_migrated',
-            //             Enrollment::BATCH_MIGRATED
-            //         )
-            // )
-            // ->when(
-            //     request('batchMigrate') && request('batchMigrate') === 'N',
-            //     fn(Builder $builder) => $builder
-            //         ->whereHas(
-            //             'enrollments', 
-            //             fn(Builder $builder) => $builder
-            //                 ->where('is_batch_migrated', Enrollment::BATCH_NOT_MIGRATED)
-            //         )
-            // )
+            ->when(
+                !is_null(request('pc')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'performanceCoach',
+                    function(Builder $builder) {
+                        $builder->whereIn('performance_coach_id', request('pc'));
+                    }
+                )
+            )
             ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
