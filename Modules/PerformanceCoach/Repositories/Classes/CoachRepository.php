@@ -39,6 +39,29 @@ class CoachRepository extends BaseRepository implements CoachRepositoryInterface
         return $this->searchQuery($relations)->cursorPaginate($count, $columns);
     }
 
+    /**
+     * @param array $columns
+     * @return Collection
+     */
+    public function searchPCWithArray(
+        array $columns = ['*']
+    ): Collection {
+        return $this->model
+            ::query()
+            ->where('status', '!=', User::USER_DISABLED)
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->whereIn(
+                    'id',
+                    request('search')
+                )
+            )
+            ->whereHas('roles', function ($q) {
+                $q->where('name', 'Performance Coach');
+            })
+            ->get($columns);
+    }
+
     private function searchQuery($relations)
     {
         return $this->model

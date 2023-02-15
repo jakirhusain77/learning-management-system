@@ -36,6 +36,13 @@ class PerformanceCoachController extends Controller
         );
     }
 
+    public function coach_list_with_array_of_id()
+    {
+        return PerformanceCoachResource::collection(
+            $this->coachRepository->searchPCWithArray(['*'])
+        );
+    }
+
     /**
      * @return AnonymousResourceCollection
      */
