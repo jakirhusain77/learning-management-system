@@ -28,7 +28,7 @@ class PerformanceCoachAllocationResource extends JsonResource
             ),
             // 'allocatedPc' => $this->performanceCoach?->user->full_name,
             'allocatedPc' => $this->getPerformanceCoach($this->id),
-            'batchMigrate' => $this->enrollments->where('is_batch_migrated',Enrollment::BATCH_MIGRATED)->count() > 0 ? 'Y' : 'N',
+            'batchMigrate' => $this->enrollments->where('status', Enrollment::ACTIVE)->where('is_batch_migrated',Enrollment::BATCH_MIGRATED)->count() > 0 ? 'Y' : 'N',
             'batchStatus' =>
                 $this->enrollments->whereNotNull('batch_id')->count() > 0
                     ? 'Y'
