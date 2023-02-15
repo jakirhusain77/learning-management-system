@@ -127,6 +127,18 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
                 )
             )
             ->when(
+                request('pcAllocate') && request('pcAllocate') === 'Y',
+                fn(Builder $builder) => $builder->whereHas(
+                    'performanceCoach'
+                )
+            )
+            ->when(
+                request('pcAllocate') && request('pcAllocate') === 'N',
+                fn(Builder $builder) => $builder->whereDoesntHave(
+                    'performanceCoach'
+                )
+            )
+            ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
