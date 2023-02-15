@@ -68,7 +68,31 @@ paths:
             enum:
                 - All
                 - Y
-                - N     
+                - N 
+        - name: pcAllocate
+          in: query
+          required: false
+          schema:
+            type: string  
+            enum:
+              - Y
+              - N  
+        - name: batchMigrate
+          in: query
+          required: false
+          schema:
+            type: string  
+            enum:
+              - Y
+              - N      
+        - name: pc[]
+          in: query
+          description: Pass Pc names in array to filtering
+          schema:
+            type: array
+            items:
+              type: string
+            example: ["sn", "subhadeep"]         
       responses:
         '200':
           description: ok
@@ -243,7 +267,15 @@ paths:
               - Discovery
               - Roadmap
               - Support and Challenge
-              - Follow-up    
+              - Follow-up
+        - name: callSuspended
+          in: query
+          required: false
+          schema:
+            type: string  
+            enum:
+              - On hold
+              - Student declined      
         - name: pcId
           in: path
           required: true
@@ -334,7 +366,15 @@ paths:
               - Discovery
               - Roadmap
               - Support and Challenge
-              - Follow-up    
+              - Follow-up  
+        - name: callSuspended
+          in: query
+          required: false
+          schema:
+            type: string  
+            enum:
+              - On hold
+              - Student declined      
         - name: callType
           in: path
           required: true
@@ -387,6 +427,9 @@ paths:
                 outcome:
                   type: string
                   example: text comment
+                callSuspended:
+                  type: string
+                  example: Student declined  
                 link:
                   type: string
                   example: https://drive.google.com/
@@ -496,7 +539,15 @@ paths:
               - Discovery
               - Roadmap
               - Support and Challenge
-              - Follow-up    
+              - Follow-up 
+        - name: callSuspended
+          in: query
+          required: false
+          schema:
+            type: string  
+            enum:
+              - On hold
+              - Student declined  
         - name: studentId
           in: path
           required: true
@@ -988,6 +1039,12 @@ components:
               enum:
               - Weekly
               - Monthly
+        callSuspended:
+            type: string
+            example: On hold
+            enum:
+            - On hold
+            - Student declined      
         oldPc:
             type: string
             example: Y
@@ -1057,6 +1114,12 @@ components:
               enum:
               - Weekly
               - Monthly
+        callSuspended:
+            type: string
+            example: On hold
+            enum:
+            - On hold
+            - Student declined      
         callFeedbackRate:
           type: number  
           example: 5
@@ -1144,6 +1207,12 @@ components:
         allocatedPc:
           type: string  
           example: Subhadeep bose  
+        batchMigrate:
+          type: string
+          example: Y
+          enum:
+            - Y
+            - N  
         course:
           type: array
           items:
