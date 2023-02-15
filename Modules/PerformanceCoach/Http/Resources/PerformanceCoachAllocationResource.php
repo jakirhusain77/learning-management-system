@@ -5,6 +5,7 @@ namespace Modules\PerformanceCoach\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
+use Modules\Enrollment\Entities\Enrollment;
 
 class PerformanceCoachAllocationResource extends JsonResource
 {
@@ -27,6 +28,7 @@ class PerformanceCoachAllocationResource extends JsonResource
             ),
             // 'allocatedPc' => $this->performanceCoach?->user->full_name,
             'allocatedPc' => $this->getPerformanceCoach($this->id),
+            'batchMigrate' => $this->enrollments->where('is_batch_migrated',Enrollment::BATCH_MIGRATED)->count() > 0 ? 'Y' : 'N',
             'batchStatus' =>
                 $this->enrollments->whereNotNull('batch_id')->count() > 0
                     ? 'Y'

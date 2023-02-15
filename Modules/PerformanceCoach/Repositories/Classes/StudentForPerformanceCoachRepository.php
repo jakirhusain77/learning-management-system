@@ -127,6 +127,58 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
                 )
             )
             ->when(
+                request('pcAllocate') && request('pcAllocate') === 'Y',
+                fn(Builder $builder) => $builder->whereHas(
+                    'performanceCoach'
+                )
+            )
+            ->when(
+                request('pcAllocate') && request('pcAllocate') === 'N',
+                fn(Builder $builder) => $builder->whereDoesntHave(
+                    'performanceCoach'
+                )
+            )
+            ->when(
+                !is_null(request('batchMigrate')) &&
+                    request('batchMigrate') === 'Y',
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function (Builder $builder) {
+                        $builder->where('is_batch_migrated', Enrollment::BATCH_MIGRATED);
+                    }
+                )
+            )
+            ->when(
+                !is_null(request('batchMigrate')) &&
+                    request('batchMigrate') === 'N',
+                    fn(Builder $builder) => $builder->whereHas('enrollments')
+                    ->whereNotIn(
+                        'students.id',
+                        Enrollment::query()
+                            ->select('student_id')
+                            ->distinct()
+                            ->where('is_batch_migrated', Enrollment::BATCH_MIGRATED)
+                    )
+            )
+            // ->when(
+            //     request('batchMigrate') && request('batchMigrate') === 'Y',
+            //     fn(Builder $builder) => $builder
+            //         ->whereRelation(
+            //             'enrollments',
+            //             'is_batch_migrated',
+            //             Enrollment::BATCH_MIGRATED
+            //         )
+            // )
+            // ->when(
+            //     request('batchMigrate') && request('batchMigrate') === 'N',
+            //     fn(Builder $builder) => $builder
+            //         ->whereHas(
+            //             'enrollments', 
+            //             fn(Builder $builder) => $builder
+            //                 ->where('is_batch_migrated', Enrollment::BATCH_NOT_MIGRATED)
+            //         )
+            // )
+            ->when(
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
