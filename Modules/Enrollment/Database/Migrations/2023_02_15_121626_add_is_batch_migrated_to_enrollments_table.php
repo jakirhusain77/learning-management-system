@@ -5,7 +5,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Migrations\Migration;
 use Modules\Enrollment\Entities\Enrollment;
 
-class AddIsBatchAssociatedToEnrollmentsTable extends Migration
+class AddIsBatchMigratedToEnrollmentsTable extends Migration
 {
     /**
      * Run the migrations.
@@ -15,7 +15,9 @@ class AddIsBatchAssociatedToEnrollmentsTable extends Migration
     public function up()
     {
         Schema::table('enrollments', function (Blueprint $table) {
-            $table->tinyInteger('is_batch_associated')->default(Enrollment::BATCH_NOT_MIGRATED)->after('batch_assigned_by');
+            Schema::table('enrollments', function (Blueprint $table) {
+                $table->tinyInteger('is_batch_migrated')->default(Enrollment::BATCH_NOT_MIGRATED)->after('batch_assigned_by');
+            });
         });
     }
 
@@ -27,7 +29,7 @@ class AddIsBatchAssociatedToEnrollmentsTable extends Migration
     public function down()
     {
         Schema::table('enrollments', function (Blueprint $table) {
-            $table->dropColumn('is_batch_associated');
+            $table->dropColumn('is_batch_migrated');
         });
     }
 }
