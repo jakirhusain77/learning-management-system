@@ -46,7 +46,8 @@ class PerformanceCoachAllocationResource extends JsonResource
                             'id',
                             'first_name',
                             'last_name'
-                        ])
+                        ]),
+                        'status' => $enrollment->status
                     ];
                 })
                 ->values()
@@ -56,7 +57,8 @@ class PerformanceCoachAllocationResource extends JsonResource
                 ->unique('bootcamp_id')
                 ->map(function ($item) {
                     return [
-                        'bootcamp' => $item['bootcamp_name']
+                        'bootcamp' => $item['bootcamp_name'],
+                        'status' => $item['status']
                     ];
                 })
                 ->values()
