@@ -5,6 +5,7 @@ namespace Modules\Class\Jobs;
 use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
@@ -111,6 +112,10 @@ class SyncClassParticipants implements ShouldQueue
 
         $this->classOccurrenceDate->zoom_sync = ClassOccurranceDate::SUCCESS;
         $this->classOccurrenceDate->save();
+        ClassParticipants::query()
+            ->where('class_id', $this->classOccurrenceDate->classes->id)
+            ->where('is_attended', ClassParticipants::PENDING)
+            ->update(['is_attended' => ClassParticipants::ABSENT]);
     }
 
     /**
