@@ -32,6 +32,7 @@ class PerformanceCoachCallResource extends JsonResource
                 $this->type === PerformanceCoachCallSchedule::TYPE_WEEKLY
                     ? 'Weekly'
                     : 'Monthly',
+            'callSuspended' => $this->suspended_category?->name,
             'course' => $this->student->enrollments
                 ->whereNull('bootcamp_id')
                 ->whereNull('bootcamp_name')
@@ -45,7 +46,8 @@ class PerformanceCoachCallResource extends JsonResource
                             'id',
                             'first_name',
                             'last_name'
-                        ])
+                        ]),
+                        'status' => $enrollment->status
                     ];
                 })
                 ->values()
@@ -55,7 +57,8 @@ class PerformanceCoachCallResource extends JsonResource
                 ->unique('bootcamp_id')
                 ->map(function ($item) {
                     return [
-                        'bootcamp' => $item['bootcamp_name']
+                        'bootcamp' => $item['bootcamp_name'],
+                        'status' => $item['status']
                     ];
                 })
                 ->values()

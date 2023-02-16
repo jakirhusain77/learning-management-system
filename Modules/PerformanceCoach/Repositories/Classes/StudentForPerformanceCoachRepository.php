@@ -3,7 +3,6 @@
 namespace Modules\PerformanceCoach\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
-use DB;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
@@ -49,7 +48,11 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
     {
         return Student::query()
             ->where('status', '=', Student::ACTIVE)
-            ->whereHas('enrollments')
+            ->whereHas(
+                'enrollments',
+                fn(Builder $builder) => $builder
+                    ->where('status', Enrollment::ACTIVE)
+            )
             ->when(
                 !is_null(request('course')),
                 fn(Builder $builder) => $builder->whereRelation(
@@ -124,6 +127,59 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
                     'created_at',
                     '<=',
                     Carbon::make(request('endDate'))?->format('Y-m-d')
+                )
+            )
+            ->when(
+                request('pcAllocate') && request('pcAllocate') === 'Y',
+                fn(Builder $builder) => $builder->whereHas('performanceCoach')
+            )
+            ->when(
+                request('pcAllocate') && request('pcAllocate') === 'N',
+                fn(Builder $builder) => $builder->whereDoesntHave(
+                    'performanceCoach'
+                )
+            )
+            ->when(
+                !is_null(request('batchMigrate')) &&
+                    request('batchMigrate') === 'Y',
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function (Builder $builder) {
+                        $builder
+                            ->where('status', Enrollment::ACTIVE)
+                            ->where(
+                                'is_batch_migrated',
+                                Enrollment::BATCH_MIGRATED
+                            );
+                    }
+                )
+            )
+            ->when(
+                !is_null(request('batchMigrate')) &&
+                    request('batchMigrate') === 'N',
+                fn(Builder $builder) => $builder
+                    ->whereHas('enrollments')
+                    ->whereNotIn(
+                        'students.id',
+                        Enrollment::query()
+                            ->select('student_id')
+                            ->distinct()
+                            ->where('status', Enrollment::ACTIVE)
+                            ->where(
+                                'is_batch_migrated',
+                                Enrollment::BATCH_MIGRATED
+                            )
+                    )
+            )
+            ->when(
+                !is_null(request('pc')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'performanceCoaches',
+                    function (Builder $builder) {
+                        $builder
+                            ->where('status', PerformanceCoachStudents::ACTIVE)
+                            ->whereIn('performance_coach_id', request('pc'));
+                    }
                 )
             )
             ->when(

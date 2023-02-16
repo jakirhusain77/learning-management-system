@@ -3,10 +3,13 @@
 namespace Modules\PerformanceCoach\Http\Resources;
 
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 
 class PerformanceCoachDetailsAllocationResource extends JsonResource
 {
+    protected static $pc_id;
     /**
      * Transform the resource into an array.
      *
@@ -21,9 +24,7 @@ class PerformanceCoachDetailsAllocationResource extends JsonResource
             'email' => $this->email,
             'stuReg' => $this->reg_code,
             'phone' => $this->phone,
-            // 'startDate' => $this?->performanceCoach?->first_batch_starting_date,
-            // 'endDate' => $this?->performanceCoach?->longest_batch_end_date,
-            'status' => $this?->performanceCoach?->status == 1 ? 'active' : 'deactive',
+            'status' => $this?->performanceCoaches->where('performance_coach_id', self::$pc_id)?->first()?->status == PerformanceCoachStudents::ACTIVE ? 'active' : 'deactive',
             'processingInQueue' => 'N',
             'course' => $this->enrollments
                 ->whereNull('bootcamp_id')
@@ -38,7 +39,8 @@ class PerformanceCoachDetailsAllocationResource extends JsonResource
                             'id',
                             'first_name',
                             'last_name'
-                        ])
+                        ]),
+                        'status' => $enrollment->status
                     ];
                 })
                 ->values()
@@ -48,7 +50,8 @@ class PerformanceCoachDetailsAllocationResource extends JsonResource
                 ->unique('bootcamp_id')
                 ->map(function ($item) {
                     return [
-                        'bootcamp' => $item['bootcamp_name']
+                        'bootcamp' => $item['bootcamp_name'],
+                        'status' => $item['status']
                     ];
                 })
                 ->values()
@@ -64,5 +67,14 @@ class PerformanceCoachDetailsAllocationResource extends JsonResource
                 ->values()
                 ->all()
         ];
+    }
+
+    public static function customCollection(
+        $resource,
+        $data
+    ): AnonymousResourceCollection {
+        //you can add as many params as you want.
+        self::$pc_id = $data;
+        return parent::collection($resource);
     }
 }

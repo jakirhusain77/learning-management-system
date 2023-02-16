@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\PerformanceCoach\Http\Resources\PerformanceCoachAllocationResource;
 use Modules\PerformanceCoach\Http\Resources\PerformanceCoachDetailsAllocationResource;
 use Modules\PerformanceCoach\Http\Traits\PCMasterTrait;
@@ -106,7 +107,7 @@ class PerformanceCoachStudentsController extends Controller
             $rows = (int) request('rows');
         }
 
-        return PerformanceCoachDetailsAllocationResource::collection(
+        return PerformanceCoachDetailsAllocationResource::customCollection(
             $this->performanceCoachRepository->allWithSearchForDetails(
                 $id,
                 relations: [
@@ -114,10 +115,11 @@ class PerformanceCoachStudentsController extends Controller
                     'enrollments.course',
                     'enrollments.batch',
                     'enrollments.package',
-                    'performanceCoach.user'
+                    'performanceCoaches'
                 ],
                 count: $rows
-            )
+            ),
+            $id
         )->additional([
             'meta' => [
                 'allAllocation' => $this->performanceCoachRepository->allWithSearchForDetailsWithOutPaginationCount(

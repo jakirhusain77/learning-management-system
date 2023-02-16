@@ -1416,7 +1416,8 @@ trait EnrollmentTrait
             );
             $this->enrollmentRepo->update($newEnrollment->id, [
                 'batch_id' => $validated['batch_id'],
-                'enrollment_code' => $enrollmentCode
+                'enrollment_code' => $enrollmentCode, 
+                'is_batch_migrated' => Enrollment::BATCH_MIGRATED
             ]);
             //Adding new enrolled student in project group
             $project = Project::query()

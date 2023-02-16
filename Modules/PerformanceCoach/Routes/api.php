@@ -12,6 +12,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             PerformanceCoachController::class,
             'coach_list'
         ])->name('performance_coach.coach_list');
+        Route::get('search/pc-allocation/coach-select/with-array-of-id', [
+            PerformanceCoachController::class,
+            'coach_list_with_array_of_id'
+        ]);
         Route::get('/pc-master', [
             PerformanceCoachController::class,
             'coach_list_details'

@@ -50,6 +50,9 @@ class Enrollment extends Model
     public const ELIGIBLE = 'Eligible';
     public const NOT_ELIGIBLE = 'Not Eligible';
 
+    public const BATCH_MIGRATED = 1;
+    public const BATCH_NOT_MIGRATED = 0;
+
     protected static function newFactory()
     {
         return EnrollmentFactory::new();
