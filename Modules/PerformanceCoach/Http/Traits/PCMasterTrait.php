@@ -183,7 +183,8 @@ trait PCMasterTrait
         $pc_student = PerformanceCoachStudents::where('student_id', $student_id)->where('performance_coach_id', $pc_id)->where('status', PerformanceCoachStudents::DEACTIVE)->first();
         if($pc_student){
             $pc_student->update([
-                'status' => PerformanceCoachStudents::ACTIVE
+                'status' => PerformanceCoachStudents::ACTIVE,
+                'last_recently_added_visit' => null
             ]);
             return true;
         }
