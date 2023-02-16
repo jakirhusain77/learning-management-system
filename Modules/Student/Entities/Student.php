@@ -706,6 +706,14 @@ class Student extends Authenticatable
         // return $this->hasOne(PerformanceCoachStudents::class, 'student_id')->where('status', 1)->orderBy('id', 'DESC');
     }
 
+    public function performanceCoaches(): HasMany
+    {
+        return $this->hasMany(
+            PerformanceCoachStudents::class,
+            'student_id'
+        );
+    }
+
     /**
      * @return HasMany
      */

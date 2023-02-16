@@ -107,7 +107,7 @@ class PerformanceCoachStudentsController extends Controller
             $rows = (int) request('rows');
         }
 
-        return PerformanceCoachDetailsAllocationResource::collection(
+        return PerformanceCoachDetailsAllocationResource::customCollection(
             $this->performanceCoachRepository->allWithSearchForDetails(
                 $id,
                 relations: [
@@ -115,13 +115,11 @@ class PerformanceCoachStudentsController extends Controller
                     'enrollments.course',
                     'enrollments.batch',
                     'enrollments.package',
-                    'performanceCoach' => function($query){
-                        $query->where('status', PerformanceCoachStudents::ACTIVE);
-                    },
-                    'performanceCoach.user'
+                    'performanceCoaches'
                 ],
                 count: $rows
-            )
+            ),
+            $id
         )->additional([
             'meta' => [
                 'allAllocation' => $this->performanceCoachRepository->allWithSearchForDetailsWithOutPaginationCount(
