@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\PerformanceCoach\Http\Resources\PerformanceCoachAllocationResource;
 use Modules\PerformanceCoach\Http\Resources\PerformanceCoachDetailsAllocationResource;
 use Modules\PerformanceCoach\Http\Traits\PCMasterTrait;
@@ -114,6 +115,9 @@ class PerformanceCoachStudentsController extends Controller
                     'enrollments.course',
                     'enrollments.batch',
                     'enrollments.package',
+                    'performanceCoach' => function($query){
+                        $query->where('status', PerformanceCoachStudents::ACTIVE);
+                    },
                     'performanceCoach.user'
                 ],
                 count: $rows
