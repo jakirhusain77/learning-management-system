@@ -48,7 +48,11 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
     {
         return Student::query()
             ->where('status', '=', Student::ACTIVE)
-            ->whereHas('enrollments')
+            ->whereHas(
+                'enrollments',
+                fn(Builder $builder) => $builder
+                    ->where('status', Enrollment::ACTIVE)
+            )
             ->when(
                 !is_null(request('course')),
                 fn(Builder $builder) => $builder->whereRelation(
