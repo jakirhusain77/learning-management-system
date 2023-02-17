@@ -26,7 +26,7 @@ class InternalNotesHistoryResource extends JsonResource
                     'created_by',
                 ])
             ),
-            'creator' => $this->creator->only('id', 'first_name', 'last_name')
+            'creator' => $this->creator?->only('id', 'first_name', 'last_name')
         ];
     }
 }
