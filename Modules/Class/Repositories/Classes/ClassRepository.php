@@ -13,8 +13,7 @@ use Modules\Class\Entities\ClassParticipants;
 use Modules\Class\Entities\ZoomUsers;
 use Modules\Class\Repositories\Interfaces\ClassRepositoryInterface;
 
-class ClassRepository extends BaseRepository implements
-    ClassRepositoryInterface
+class ClassRepository extends BaseRepository implements ClassRepositoryInterface
 {
     /**
      *
@@ -23,13 +22,16 @@ class ClassRepository extends BaseRepository implements
      * @param ClassParticipants $model3
      * @param ZoomUsers $zoom_model
      */
-    public function __construct(Classes $model, ClassOccurranceDate $model2, ClassParticipants $model3, ZoomUsers $zoom_model)
-    {
+    public function __construct(
+        Classes $model,
+        ClassOccurranceDate $model2,
+        ClassParticipants $model3,
+        ZoomUsers $zoom_model
+    ) {
         $this->model = $model;
         $this->model2 = $model2;
         $this->model3 = $model3;
         $this->zoom_model = $zoom_model;
-
     }
 
     /**
@@ -40,9 +42,11 @@ class ClassRepository extends BaseRepository implements
     public function getZoomUsers(
         array $columns = ['*'],
         array $relations = []
-    ): mixed
-    {
-        return $this->zoom_model::query()->latest()->get(['id', 'first_name', 'last_name', 'email']);
+    ): mixed {
+        return $this->zoom_model
+            ::query()
+            ->latest()
+            ->get(['id', 'first_name', 'last_name', 'email']);
     }
 
     /**
@@ -55,11 +59,12 @@ class ClassRepository extends BaseRepository implements
         $email,
         array $columns = ['*'],
         array $relations = []
-    ): mixed
-    {
-        return $this->zoom_model::query()->where('email', 'LIKE', $email)->count();
+    ): mixed {
+        return $this->zoom_model
+            ::query()
+            ->where('email', 'LIKE', $email)
+            ->count();
     }
-
 
     /**
      * @param array|string[] $columns
@@ -70,12 +75,10 @@ class ClassRepository extends BaseRepository implements
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int   $count = 15
-    ): CursorPaginator
-    {
+        int $count = 15
+    ): CursorPaginator {
         return $this->searchQuery($relations)->cursorPaginate($count, $columns);
     }
-
 
     /**
      * @param array $columns
@@ -85,8 +88,7 @@ class ClassRepository extends BaseRepository implements
     public function allWithSearchWithOutPaginationCount(
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQuery($relations)->count($columns);
     }
 
@@ -98,10 +100,9 @@ class ClassRepository extends BaseRepository implements
      */
     public function allWithSearchCountWithNextPageCursor(
         string $class_start,
-        array  $columns = ['*'],
-        array  $relations = []
-    ): int
-    {
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
         return $this->searchQuery($relations)
             ->where('class_start', '>=', $class_start)
             ->count($columns);
@@ -115,10 +116,9 @@ class ClassRepository extends BaseRepository implements
      */
     public function allWithSearchCountWithPreviousPageCursor(
         string $class_start,
-        array  $columns = ['*'],
-        array  $relations = []
-    ): int
-    {
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
         return $this->searchQuery($relations)
             ->where('class_start', '<=', $class_start)
             ->count($columns);
@@ -141,8 +141,7 @@ class ClassRepository extends BaseRepository implements
     public function allWithSearchWithOutPgination(
         array $columns = ['*'],
         array $relations = []
-    ): mixed
-    {
+    ): mixed {
         return $this->searchQuery($relations)->get($columns);
     }
 
@@ -201,26 +200,12 @@ class ClassRepository extends BaseRepository implements
                         );
                 })
             )
-            // ->when(
-            //     !is_null(request('min_date')) && !is_null(request('max_date')),
-            //     fn(Builder $builder) => $builder->whereHas(
-            //         'classes',
-            //         fn(Builder $builder) => $builder->whereBetween(
-            //             'created_at', [
-            //                 date('Y-m-d', strtotime(request('min_date'))) . ' 00:00:00',
-            //                 date('Y-m-d', strtotime(request('max_date'))) . ' 23:59:59'
-            //             ]
-            //         )
-            //     )
-            // )
             ->when(
                 !is_null(request('min_date')) && !is_null(request('max_date')),
-                fn(Builder $builder) => $builder->whereBetween(
-                    'class_start', [
-                        date('Y-m-d', strtotime(request('min_date'))) . ' 00:00:00',
-                        date('Y-m-d', strtotime(request('max_date'))) . ' 23:59:59'
-                    ]
-                )
+                fn(Builder $builder) => $builder->whereBetween('class_start', [
+                    date('Y-m-d', strtotime(request('min_date'))) . ' 00:00:00',
+                    date('Y-m-d', strtotime(request('max_date'))) . ' 23:59:59'
+                ])
             )
             ->when(
                 !is_null(request('status')),
@@ -303,7 +288,23 @@ class ClassRepository extends BaseRepository implements
                 )
             )
             ->with($relations)
-//            ->orderBy('class_start', 'DESC')
+            ->withCount([
+                'classParticipants as attended_participants' => function (
+                    Builder $builder
+                ) {
+                    $builder->where('is_attended', ClassParticipants::ATTENDED);
+                },
+                'classParticipants as absent_participants' => function (
+                    Builder $builder
+                ) {
+                    $builder->where('is_attended', ClassParticipants::ABSENT);
+                },
+                'classParticipants as pending_participants' => function (
+                    Builder $builder
+                ) {
+                    $builder->where('is_attended', ClassParticipants::PENDING);
+                }
+            ])
             ->latest('class_start');
     }
 
@@ -321,9 +322,12 @@ class ClassRepository extends BaseRepository implements
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): CursorPaginator
-    {
-        return $this->searchQueryClassDetails($relations, $class_id, $date)->cursorPaginate($count, $columns);
+    ): CursorPaginator {
+        return $this->searchQueryClassDetails(
+            $relations,
+            $class_id,
+            $date
+        )->cursorPaginate($count, $columns);
     }
 
     /**
@@ -332,9 +336,16 @@ class ClassRepository extends BaseRepository implements
      * @param array $relations
      * @return mixed
      */
-    public function allClassDetailsWithSearchTotal($class_id, $date, array $relations = []): mixed
-    {
-        return $this->searchQueryClassDetails($relations, $class_id, $date)->count();
+    public function allClassDetailsWithSearchTotal(
+        $class_id,
+        $date,
+        array $relations = []
+    ): mixed {
+        return $this->searchQueryClassDetails(
+            $relations,
+            $class_id,
+            $date
+        )->count();
     }
 
     /**
@@ -349,9 +360,12 @@ class ClassRepository extends BaseRepository implements
         $date,
         array $columns = ['*'],
         array $relations = []
-    ): mixed
-    {
-        return $this->searchQueryClassDetails($relations, $class_id, $date)->get($columns);
+    ): mixed {
+        return $this->searchQueryClassDetails(
+            $relations,
+            $class_id,
+            $date
+        )->get($columns);
     }
 
     private function searchQueryClassDetails($relations, $class_id, $date)
@@ -360,11 +374,7 @@ class ClassRepository extends BaseRepository implements
             ::query()
             ->where('class_id', $class_id)
             ->where('classDate', $date)
-            ->whereRelation(
-                'classes',
-                'status',
-                Classes::ONN
-            )
+            ->whereRelation('classes', 'status', Classes::ONN)
             ->when(
                 !is_null(request('csat_filled_up')),
                 fn(Builder $builder) => $builder->where(
@@ -388,14 +398,12 @@ class ClassRepository extends BaseRepository implements
                             'full_name',
                             'LIKE',
                             '%' . request('search') . '%'
-
                         )
                         ->orWhereRelation(
                             'student',
                             'email',
                             'LIKE',
                             '%' . request('search') . '%'
-
                         );
                 })
             )
@@ -411,8 +419,7 @@ class ClassRepository extends BaseRepository implements
     public function getCancelledClass(
         array $columns = ['*'],
         array $relations = []
-    ): mixed
-    {
+    ): mixed {
         return $this->searchQuery($relations)
             ->WhereHas(
                 'classes',
@@ -420,7 +427,6 @@ class ClassRepository extends BaseRepository implements
             )
             ->count();
     }
-
 
     /**
      * @param array|string[] $columns
@@ -430,22 +436,15 @@ class ClassRepository extends BaseRepository implements
     public function getUpcomingClass(
         array $columns = ['*'],
         array $relations = []
-    ): mixed
-    {
+    ): mixed {
         return $this->searchQuery($relations)
-            ->where(
-                'class_start',
-                '>=',
-                date('Y-m-d H:i:s')
-
-            )
+            ->where('class_start', '>=', date('Y-m-d H:i:s'))
             ->WhereHas(
                 'classes',
                 fn(Builder $builder) => $builder->where('status', Classes::ONN)
             )
             ->count();
     }
-
 
     /**
      * @param array|string[] $columns
@@ -455,15 +454,9 @@ class ClassRepository extends BaseRepository implements
     public function getCompletedClass(
         array $columns = ['*'],
         array $relations = []
-    ): mixed
-    {
+    ): mixed {
         return $this->searchQuery($relations)
-            ->where(
-                'class_start',
-                '<',
-                date('Y-m-d H:i:s')
-
-            )
+            ->where('class_start', '<', date('Y-m-d H:i:s'))
             ->WhereHas(
                 'classes',
                 fn(Builder $builder) => $builder->where('status', Classes::ONN)
@@ -479,12 +472,14 @@ class ClassRepository extends BaseRepository implements
     public function getRescheduledClass(
         array $columns = ['*'],
         array $relations = []
-    ): mixed
-    {
+    ): mixed {
         return $this->searchQuery($relations)
             ->WhereHas(
                 'classes',
-                fn(Builder $builder) => $builder->where('schedule_changed', Classes::ONN)
+                fn(Builder $builder) => $builder->where(
+                    'schedule_changed',
+                    Classes::ONN
+                )
             )
             ->count();
     }
@@ -497,14 +492,9 @@ class ClassRepository extends BaseRepository implements
     public function getTotalStudent(
         array $columns = ['*'],
         array $relations = []
-    ): mixed
-    {
+    ): mixed {
         return $this->searchQueryStudentCount($relations)
-            ->WhereRelation(
-                'classes',
-                'status',
-                Classes::ONN
-            )
+            ->WhereRelation('classes', 'status', Classes::ONN)
             ->count();
     }
 
@@ -516,14 +506,9 @@ class ClassRepository extends BaseRepository implements
     public function getTotalAttendedStudent(
         array $columns = ['*'],
         array $relations = []
-    ): mixed
-    {
+    ): mixed {
         return $this->searchQueryStudentCount($relations)
-            ->WhereRelation(
-                'classes',
-                'status',
-                Classes::ONN
-            )
+            ->WhereRelation('classes', 'status', Classes::ONN)
             ->where('is_attended', ClassParticipants::ATTENDED)
             ->count();
     }
@@ -536,19 +521,14 @@ class ClassRepository extends BaseRepository implements
     public function getTotalAbsentStudent(
         array $columns = ['*'],
         array $relations = []
-    ): mixed
-    {
+    ): mixed {
         return $this->searchQueryStudentCount($relations)
-            ->WhereRelation(
-                'classes',
-                'status',
-                Classes::ONN
-            )
+            ->WhereRelation('classes', 'status', Classes::ONN)
             ->where('is_attended', ClassParticipants::ABSENT)
             ->count();
     }
 
-    private function searchQueryStudentCount($relations,)
+    private function searchQueryStudentCount($relations)
     {
         return $this->model3
             ::query()
@@ -575,14 +555,12 @@ class ClassRepository extends BaseRepository implements
                             'full_name',
                             'LIKE',
                             '%' . request('search') . '%'
-
                         )
                         ->orWhereRelation(
                             'student',
                             'email',
                             'LIKE',
                             '%' . request('search') . '%'
-
                         );
                 })
             )
@@ -591,9 +569,12 @@ class ClassRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->whereHas(
                     'classes',
                     fn(Builder $builder) => $builder->whereBetween(
-                        'created_at', [
-                            date('Y-m-d', strtotime(request('min_date'))) . ' 00:00:00',
-                            date('Y-m-d', strtotime(request('max_date'))) . ' 23:59:59'
+                        'created_at',
+                        [
+                            date('Y-m-d', strtotime(request('min_date'))) .
+                            ' 00:00:00',
+                            date('Y-m-d', strtotime(request('max_date'))) .
+                            ' 23:59:59'
                         ]
                     )
                 )
@@ -670,9 +651,7 @@ class ClassRepository extends BaseRepository implements
      * @param array $columns
      * @return Collection
      */
-    public function searchClassesWithArray(
-        array $columns = ['*']
-    ): Collection
+    public function searchClassesWithArray(array $columns = ['*']): Collection
     {
         return $this->model
             ::query()
@@ -693,9 +672,17 @@ class ClassRepository extends BaseRepository implements
      * @param array $relations
      * @return int
      */
-    public function classDetailsWithOutPaginationCount(mixed $class_id, mixed $date, array $columns = ['*'], array $relations = [],): int
-    {
-        return $this->searchQueryClassDetails($relations, $class_id, $date)->count($columns);
+    public function classDetailsWithOutPaginationCount(
+        mixed $class_id,
+        mixed $date,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQueryClassDetails(
+            $relations,
+            $class_id,
+            $date
+        )->count($columns);
     }
 
     /**
@@ -706,8 +693,13 @@ class ClassRepository extends BaseRepository implements
      * @param array $relations
      * @return int
      */
-    public function classDetailsCountWithNextPageCursor(int $id, mixed $class_id, mixed $date, array $columns = ['*'], array $relations = []): int
-    {
+    public function classDetailsCountWithNextPageCursor(
+        int $id,
+        mixed $class_id,
+        mixed $date,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
         return $this->searchQueryClassDetails($relations, $class_id, $date)
             ->where('id', '>=', $id)
             ->count($columns);
@@ -721,8 +713,13 @@ class ClassRepository extends BaseRepository implements
      * @param array $relations
      * @return int
      */
-    public function classDetailsCountWithPreviousPageCursor(int $id, mixed $class_id, mixed $date, array $columns = ['*'], array $relations = []): int
-    {
+    public function classDetailsCountWithPreviousPageCursor(
+        int $id,
+        mixed $class_id,
+        mixed $date,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
         return $this->searchQueryClassDetails($relations, $class_id, $date)
             ->where('id', '<=', $id)
             ->count($columns);
