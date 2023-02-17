@@ -2,8 +2,8 @@
 
 namespace Modules\Class\Http\Resources;
 
-use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use Modules\Class\Entities\ZoomUsers;
 use Modules\Class\Http\Controllers\ClassController;
@@ -15,7 +15,7 @@ class ClassResource extends JsonResource
      * @param Request $request
      * @return array
      */
-    public function toArray($request)
+    public function toArray($request): array
     {
         return [
             $this->merge(
@@ -24,17 +24,33 @@ class ClassResource extends JsonResource
                     'updated_at',
                     'created_by',
                     'updated_by',
+                    'class_occurrance_date',
+                    'class_course',
+                    'class_package',
+                    'class_expert',
+                    'class_host',
+                    'class_topic_and_type',
+                    'creator'
                 ])
             ),
-            'zoom_account_details' => ZoomUsers::query()->where('id',$this->zoom_account)->get(['first_name','last_name','email']),
-            "occurrence" => ClassReportOccurrenceDataResource::collection($this->classOccurranceDate),
-            "course" =>app(ClassCSATController::class)->getCourseBatch($this->classCourse),
-            // "packages" => ClassPackageResource::collection($this->classPackage),
-            "packages" => app(ClassController::class)->getPackage($this->classPackage),
-            "expert" => ClassExpertResource::collection($this->classExpert),
-            "host" => ClassHostResource::collection($this->classHost),
-            "topic_and_type" => ClassTopicAndTypeResource::collection($this->classTopicAndType),
-            "created_by" => $this->creator->only(['id','full_name'])
+            'zoom_account_details' => ZoomUsers::query()
+                ->where('id', $this->zoom_account)
+                ->get(['first_name', 'last_name', 'email']),
+            'occurrence' => ClassReportOccurrenceDataResource::collection(
+                $this->classOccurranceDate
+            ),
+            'course' => app(ClassCSATController::class)->getCourseBatch(
+                $this->classCourse
+            ),
+            'packages' => app(ClassController::class)->getPackage(
+                $this->classPackage
+            ),
+            'expert' => ClassExpertResource::collection($this->classExpert),
+            'host' => ClassHostResource::collection($this->classHost),
+            'topic_and_type' => ClassTopicAndTypeResource::collection(
+                $this->classTopicAndType
+            ),
+            'created_by' => $this->creator->only(['id', 'full_name'])
         ];
     }
 }

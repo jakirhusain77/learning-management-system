@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
+use function Clue\StreamFilter\fun;
 
 class PermissionsForRoleResource extends JsonResource
 {
@@ -24,12 +25,13 @@ class PermissionsForRoleResource extends JsonResource
                     'updated_at',
                     'pivot',
                     'created_by',
+                    'children',
                     'updated_by',
                     'guard_name'
                 ])
             ),
             'child' => self::customCollection(
-                $this->children,
+                $this->whenLoaded('children'),
                 self::$rolePermissions
             ),
             'checked' => self::$rolePermissions->contains($this->id)

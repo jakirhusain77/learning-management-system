@@ -98,8 +98,8 @@ class EnrollmentResource extends JsonResource
                 $user = User::find($value->created_by);
                 $final_array[] = [
                     'id' => $value->id,
-                    'comment_by' => $user->full_name,
-                    'comment' => $value->comment,
+                    'comment_by' => $user?->full_name,
+                    'comment' => $value?->comment,
                     'comment_type' =>
                         $value->status == DeactivatingComment::ACTIVE
                             ? 'Active'

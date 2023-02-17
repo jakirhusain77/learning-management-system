@@ -28,6 +28,7 @@ class RoleResource extends JsonResource
                     'deleted_at',
                     'created_by',
                     'updated_by',
+                    'permissions',
                     'pivot',
                     'guard_name'
                 ])
