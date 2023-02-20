@@ -8,6 +8,7 @@ use Modules\StudentFrontendEnrollment\Http\Controllers\EvaluatorCSATController;
 use Modules\StudentFrontendEnrollment\Http\Controllers\FiltersController;
 use Modules\StudentFrontendEnrollment\Http\Controllers\NotificationController;
 use Modules\StudentFrontendEnrollment\Http\Controllers\NPSController;
+use Modules\StudentFrontendEnrollment\Http\Controllers\PerformanceCoachCSATController;
 use Modules\StudentFrontendEnrollment\Http\Controllers\StudentFrontendEnrollmentController;
 use Modules\StudentFrontendEnrollment\Http\Controllers\TaskController;
 
@@ -185,6 +186,21 @@ Route::middleware(['auth:student', 'json.response'])
         ])
             ->name('student.nps.submit')
             ->where('enrollment', '[0-9]+');
+
+        // PC CSAT
+        Route::get('/call-csat/{pc_call_schedule_id}', [
+            PerformanceCoachCSATController::class,
+            'performanceCoachCSATFormReason'
+        ])
+            ->name('student.pc-csat.questions')
+            ->where('callId', '[0-9]+');
+
+        Route::post('/call-csat/{pc_call_schedule_id}/submit', [
+            PerformanceCoachCSATController::class,
+            'submit'
+        ])
+            ->name('student.pc-csat.submit')
+            ->where('callId', '[0-9]+');
 
         /**
          * Previous routes

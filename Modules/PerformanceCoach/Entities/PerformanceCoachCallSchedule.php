@@ -7,8 +7,10 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Modules\PerformanceCoach\Database\factories\PerformanceCoachCallScheduleFactory;
+use Modules\PerformanceCoachCSAT\Entities\PerformanceCoachCSATForm;
 use Modules\Student\Entities\Student;
 
 class PerformanceCoachCallSchedule extends Model
@@ -251,5 +253,13 @@ class PerformanceCoachCallSchedule extends Model
             PerformanceCoachCallOutcome::class,
             'pc_call_schedule_id'
         );
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function studentcsatform(): HasMany
+    {
+        return $this->hasMany(PerformanceCoachCSATForm::class, 'call_id', 'id');
     }
 }
