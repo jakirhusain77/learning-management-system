@@ -235,6 +235,10 @@ class StudentClassesController extends Controller
                                             'student_id',
                                             auth('student')->user()->id
                                         )
+                                        ->where(
+                                            'email',
+                                            auth('student')->user()->email
+                                        )
                                         ->first()->is_attended,
                                     'course_batch' => $filteredItem->classes->classCourse
                                         ->filter(function ($course) use (

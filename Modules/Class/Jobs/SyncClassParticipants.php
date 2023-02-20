@@ -168,38 +168,43 @@ class SyncClassParticipants implements ShouldQueue
         $participant,
         $classOccurrenceDate
     ): void {
-        $studentParticipant = ClassParticipants::query()
-            ->where('email', '=', $participant['user_email'])
-            ->where('class_id', $classOccurrenceDate->class_id)
+        $student = Student::query()
+            ->where('email', $participant['user_email'])
             ->first();
-        if ($studentParticipant && $participant['status'] === 'in_meeting') {
-            $studentParticipant->update([
-                'zoom_meetng_id' => $meetingId,
-                'zoom_user_id' => $participant['user_id'],
-                'join_time' => $participant['join_time'],
-                'leave_time' => $participant['leave_time'],
-                'duration' => $participant['duration'],
-                'is_attended' => 'Y'
-            ]);
-        } else {
-            $student = Student::query()
-                ->where('email', $participant['user_email'])
+        if ($student) {
+            $studentParticipant = ClassParticipants::query()
+                ->where('student_id', '=', $student->id)
+                ->where('class_id', $classOccurrenceDate->class_id)
                 ->first();
-            if ($student && $participant['status'] === 'in_meeting') {
-                ClassParticipants::query()->create([
-                    'student_id' => $student->id,
-                    'name' => $student->full_name,
-                    'email' => $participant['user_email'],
-                    'class_id' => $classOccurrenceDate->class_id,
+            if (
+                $studentParticipant &&
+                $participant['status'] === 'in_meeting'
+            ) {
+                $studentParticipant->update([
                     'zoom_meetng_id' => $meetingId,
                     'zoom_user_id' => $participant['user_id'],
                     'join_time' => $participant['join_time'],
                     'leave_time' => $participant['leave_time'],
-                    'is_attended' => 'Y',
                     'duration' => $participant['duration'],
-                    'classDate' => $classOccurrenceDate->class_start,
-                    'timeMappingId' => $classOccurrenceDate->id
+                    'is_attended' => 'Y'
                 ]);
+            } else {
+                if ($student && $participant['status'] === 'in_meeting') {
+                    ClassParticipants::query()->create([
+                        'student_id' => $student->id,
+                        'name' => $student->full_name,
+                        'email' => $participant['user_email'],
+                        'class_id' => $classOccurrenceDate->class_id,
+                        'zoom_meetng_id' => $meetingId,
+                        'zoom_user_id' => $participant['user_id'],
+                        'join_time' => $participant['join_time'],
+                        'leave_time' => $participant['leave_time'],
+                        'is_attended' => 'Y',
+                        'duration' => $participant['duration'],
+                        'classDate' => $classOccurrenceDate->class_start,
+                        'timeMappingId' => $classOccurrenceDate->id
+                    ]);
+                }
             }
         }
     }
