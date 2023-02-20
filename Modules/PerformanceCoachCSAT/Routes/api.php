@@ -1,18 +1,26 @@
 <?php
 
-use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Route;
+use Modules\PerformanceCoachCSAT\Http\Controllers\PerformanceCoachCSATController;
 
-/*
-|--------------------------------------------------------------------------
-| API Routes
-|--------------------------------------------------------------------------
-|
-| Here is where you can register API routes for your application. These
-| routes are loaded by the RouteServiceProvider within a group which
-| is assigned the "api" middleware group. Enjoy building your API!
-|
-*/
-
-Route::middleware('auth:api')->get('/performancecoachcsat', function (Request $request) {
-    return $request->user();
-});
+Route::middleware(['auth:sanctum', 'json.response'])
+    ->prefix('v1')
+    ->group(function () {
+        Route::get('/evaluator-csat/export', [
+            PerformanceCoachCSATController::class,
+            'export'
+        ])->name('evaluator-csat.export');
+        Route::get('evaluator-csat/questions', [
+            PerformanceCoachCSATController::class,
+            'getCSATFormReason'
+        ])->name('evaluator-csat.questions');
+        Route::get('evaluator-csat-graph-index', [
+            PerformanceCoachCSATController::class,
+            'graph_index'
+        ])->name('evaluator-csat.graph_index');
+        Route::post('evaluator-csat/check-available', [
+            PerformanceCoachCSATController::class,
+            'checkAvailable'
+        ])->name('evaluator-csat.check-available');
+        Route::apiResource('evaluator-csat', 'PerformanceCoachCSATController');
+    });
