@@ -81,24 +81,20 @@ trait PerformanceCoachCSATTrait
     public function getCSATQuestionsAccordingToRating($rating): mixed
     {
         if ($rating >= 4) {
-            $question = PerformanceCoachCSATFormReasonResource::make(
-                $this->PerformanceCoachCSATFormReasonRepository->findById(17)
-            );
-        }
-
-        if ($rating == 3) {
-            $question = PerformanceCoachCSATFormReasonResource::make(
-                $this->PerformanceCoachCSATFormReasonRepository->findById(12)
-            );
-        }
-
-        if ($rating < 3) {
-            $question = PerformanceCoachCSATFormReasonResource::make(
+            return PerformanceCoachCSATFormReasonResource::make(
                 $this->PerformanceCoachCSATFormReasonRepository->findById(1)
             );
         }
 
-        return $question;
+        if ($rating == 3) {
+            return PerformanceCoachCSATFormReasonResource::make(
+                $this->PerformanceCoachCSATFormReasonRepository->findById(2)
+            );
+        }
+
+        return PerformanceCoachCSATFormReasonResource::make(
+            $this->PerformanceCoachCSATFormReasonRepository->findById(3)
+        );
     }
 
     /**
@@ -124,7 +120,9 @@ trait PerformanceCoachCSATTrait
                 "exports/tmp/evaluator-csat/{$filename}",
                 's3'
             )
-            ->chain([new PerformanceCoachCSATCSVDownload(request()?->user(), $data)]);
+            ->chain([
+                new PerformanceCoachCSATCSVDownload(request()?->user(), $data)
+            ]);
         return apiResponse(
             '',
             'PerformanceCoach CSAT Csv file exporting started',

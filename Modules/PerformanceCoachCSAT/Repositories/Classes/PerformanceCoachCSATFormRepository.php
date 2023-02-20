@@ -44,7 +44,7 @@ class PerformanceCoachCSATFormRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->WhereRelation(
+                        ->whereRelation(
                             'student',
                             'full_name',
                             'LIKE',
@@ -57,7 +57,7 @@ class PerformanceCoachCSATFormRepository extends BaseRepository implements
                             '%' . request('search') . '%'
                         )
                         ->orWhereRelation(
-                            'evaluator',
+                            'performanceCoach',
                             'full_name',
                             'LIKE',
                             '%' . request('search') . '%'
@@ -65,60 +65,13 @@ class PerformanceCoachCSATFormRepository extends BaseRepository implements
                 })
             )
             ->when(
-                !is_null(request('evaluator_id')),
-                fn(Builder $builder) => $builder->where(function ($query) {
-                    $query->WhereRelation(
-                        'evaluator',
-                        'id',
-                        'LIKE',
-                        request('evaluator_id') . '%'
-                    );
-                })
-            )
-            ->when(
-                !is_null(request('batch_id')),
-                fn(Builder $builder) => $builder->whereHas('result', function (
-                    $query
-                ) {
-                    $query->whereHas('student_assignment', function ($query) {
-                        $query->whereHas('enrollment', function ($query) {
-                            $query->whereHas('batch', function ($query) {
-                                $query->whereIn('id', request('batch_id'));
-                            });
-                        });
-                    });
-                })
-            )
-            ->when(
-                !is_null(request('package_id')),
-                fn(Builder $builder) => $builder->whereHas('result', function (
-                    $query
-                ) {
-                    $query->whereHas('student_assignment', function ($query) {
-                        $query->whereHas('enrollment', function ($query) {
-                            $query->whereRelation(
-                                'package',
-                                'id',
-                                '=',
-                                request('package_id')
-                            );
-                        });
-                    });
-                })
-            )
-            ->when(
-                !is_null(request('course_id')),
-                fn(Builder $builder) => $builder->whereHas('result', function (
-                    $query
-                ) {
-                    $query->whereHas('student_assignment', function ($query) {
-                        $query->whereHas('enrollment', function ($query) {
-                            $query->whereHas('course', function ($query) {
-                                $query->whereIn('id', request('course_id'));
-                            });
-                        });
-                    });
-                })
+                !is_null(request('pcId')) && is_array(request('pcId')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'performanceCoach',
+                    function (Builder $builder) {
+                        $builder->whereIn('id', request('pcId'));
+                    }
+                )
             )
             ->when(
                 !is_null(request('up_rating')) &&

@@ -28,11 +28,9 @@ class PerformanceCoachCSATController extends Controller
             $this->PerformanceCoachCSATFormRepository->allWithSearch(
                 ['*'],
                 [
-                    'result.student_assignment.enrollment.batch',
-                    'result.student_assignment.enrollment.course',
-                    'result.student_assignment.enrollment.package',
                     'student',
-                    'evaluator'
+                    'performanceCoach',
+                    'performanceCoachCSATFormReasonMapping.performanceCoachCSATFormReason'
                 ],
                 $rows
             )
