@@ -121,6 +121,15 @@ class PerformanceCoachCallSchedule extends Model
                     fn(Builder $query) => $query->upcomingCall()
                 )
             )
+            ->filterWithCategoryAndSuspension($requestData)
+            ->orderBy('id', 'ASC');
+    }
+
+    public function scopeFilterWithCategoryAndSuspension(
+        Builder $query,
+        array $requestData
+    ): Builder {
+        return $query
             ->when(
                 !is_null($requestData['callCategory'] ?? null),
                 fn(Builder $builder) => $builder->whereRelation(
@@ -138,8 +147,7 @@ class PerformanceCoachCallSchedule extends Model
                     'LIKE',
                     '%' . $requestData['callSuspended'] . '%'
                 )
-            )
-            ->orderBy('id', 'ASC');
+            );
     }
 
     /**
