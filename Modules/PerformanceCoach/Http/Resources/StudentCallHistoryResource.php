@@ -29,6 +29,8 @@ class StudentCallHistoryResource extends JsonResource
             'recordingUrl' => $this->callOutcome?->link,
             'callCategory' => $this->category?->name,
             'callOutcome' => $this->callOutcome?->outcome,
+            'reportReason' => $this->callOutcome?->issue_reason,
+            'reportComment' => $this->callOutcome?->issue_comment,
             'oldPc' => $this->is_old_pc,
             'callType' =>
                 $this->type === PerformanceCoachCallSchedule::TYPE_WEEKLY

@@ -30,6 +30,8 @@ class CallScheduleAllocationResource extends JsonResource
             'recordingUrl' => $this->callOutcome?->link,
             'callCategory' => $this->category?->name,
             'callOutcome' => $this->callOutcome?->outcome,
+            'reportReason' => $this->callOutcome?->issue_reason,
+            'reportComment' => $this->callOutcome?->issue_comment,
             'callType' =>
                 $this->type === PerformanceCoachCallSchedule::TYPE_WEEKLY
                     ? 'Weekly'
