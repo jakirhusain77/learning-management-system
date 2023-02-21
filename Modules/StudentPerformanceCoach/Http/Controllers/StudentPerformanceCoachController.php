@@ -28,11 +28,7 @@ class StudentPerformanceCoachController extends Controller
         $data = PerformanceCoachCallSchedule::query()
             ->filterAndSearchForStudentCallHistory($request->all(), $studentID)
             ->with([
-                'student.enrollments',
-                'student.enrollments.batchAssigner',
-                'student.enrollments.course',
-                'student.enrollments.batch',
-                'student.enrollments.package',
+                'student',
                 'performanceCoach',
                 'callOutcome',
                 'category',
@@ -44,12 +40,18 @@ class StudentPerformanceCoachController extends Controller
             'meta' => [
                 'allCalls' => PerformanceCoachCallSchedule::query()
                     ->isPcAndStudentActive($studentID)
-                    ->searchAndFilter(request()?->all())
+                    ->filterAndSearchForStudentCallHistory(
+                        request()?->all(),
+                        $studentID
+                    )
                     ->count(),
                 'onSchedule' => PerformanceCoachCallSchedule::query()
                     ->isPcAndStudentActive($studentID)
                     ->OnSchedule()
-                    ->searchAndFilter(request()?->all())
+                    ->filterAndSearchForStudentCallHistory(
+                        request()?->all(),
+                        $studentID
+                    )
                     ->count(),
                 'missed' => PerformanceCoachCallSchedule::query()
                     ->where(
@@ -57,7 +59,10 @@ class StudentPerformanceCoachController extends Controller
                             ->isPcAndStudentActive($studentID)
                             ->missedCall()
                     )
-                    ->searchAndFilter(request()?->all())
+                    ->filterAndSearchForStudentCallHistory(
+                        request()?->all(),
+                        $studentID
+                    )
                     ->count(),
                 'slipped' => PerformanceCoachCallSchedule::query()
                     ->where(
@@ -65,7 +70,10 @@ class StudentPerformanceCoachController extends Controller
                             ->isPcAndStudentActive($studentID)
                             ->slippedCall()
                     )
-                    ->searchAndFilter(request()?->all())
+                    ->filterAndSearchForStudentCallHistory(
+                        request()?->all(),
+                        $studentID
+                    )
                     ->count(),
                 'upcoming' => PerformanceCoachCallSchedule::query()
                     ->where(
@@ -73,7 +81,10 @@ class StudentPerformanceCoachController extends Controller
                             ->isPcAndStudentActive($studentID)
                             ->upcomingCall()
                     )
-                    ->searchAndFilter(request()?->all())
+                    ->filterAndSearchForStudentCallHistory(
+                        request()?->all(),
+                        $studentID
+                    )
                     ->count(),
                 'currentPc' => auth()->user()->performanceCoach?->user
                     ?->full_name,
@@ -156,8 +167,8 @@ class StudentPerformanceCoachController extends Controller
             ->where('id', $callId)
             ->with(['callOutcome'])
             ->first();
-        
-        if($call?->student_id !== auth()->user()->id) {
+
+        if ($call?->student_id !== auth()->user()->id) {
             return response()->json(
                 [
                     'status' => 'error',
@@ -168,10 +179,10 @@ class StudentPerformanceCoachController extends Controller
             );
         }
 
-        if(!$call?->callOutcome){
+        if (!$call?->callOutcome) {
             return apiResponse([], 'Call outcome not found.', 'error', 403);
-        } else{
-            if($call?->callOutcome->issue_reason){
+        } else {
+            if ($call?->callOutcome->issue_reason) {
                 return apiResponse([], 'Issue Already Reported', 'error', 403);
             }
             activity()
@@ -181,7 +192,7 @@ class StudentPerformanceCoachController extends Controller
                     'name' => $user->full_name,
                     'email' => $user->email,
                     'issue_reason' => $request->input('reason'),
-                    'issue_comment' =>  $request->input('comment')
+                    'issue_comment' => $request->input('comment')
                 ])
                 ->event('Issue Added')
                 ->log('Call Issue Added By Student');
