@@ -20,17 +20,22 @@ class PerformanceCoachCSATFormResource extends JsonResource
         return [
             $this->merge(
                 Arr::only(parent::toArray($request), [
+                    'id',
                     'rating',
                     'other_option',
-                    'comment',
-                    'status'
+                    // 'comment',
+                    // 'status'
                 ])
             ),
-            'student' => $this->student?->only('full_name', 'email'),
-            'allocatedPc' => $this->performanceCoach?->only('id', 'full_name'),
+            'name' => $this->student?->full_name,
+            'email' => $this->student?->email,
+            'stuReg' => $this->student?->reg_code,
+            'student' => $this->student?->full_name,
+            'allocatedPc' => $this->performanceCoach?->full_name,
+            'submitted_date' => $this->created_at,
             'question' => app(
                 PerformanceCoachCSATController::class
-            )->getCSATQuestionsAccordingToRating($this->rating),
+            )->getCSATQuestionsAccordingToRating($this->rating)?->question,
             'reasons' => $this->performanceCoachCSATFormReasonMapping->map(
                 function ($item) {
                     return [
