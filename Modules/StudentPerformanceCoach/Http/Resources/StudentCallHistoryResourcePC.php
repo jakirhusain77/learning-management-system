@@ -74,10 +74,21 @@ class StudentCallHistoryResourcePC extends JsonResource
 
     private function checkReportAvailability(array $data): string
     {
+        // if (
+        //     is_null($data['call_initiated_on']) &&
+        //     Carbon::make($data['overdue_on'])->lessThan(today()) &&
+        //     is_null($data['reason'])
+        // ) {
+        //     return 'Y';
+        // }
         if (
-            is_null($data['call_initiated_on']) &&
+            (is_null($data['call_initiated_on']) &&
             Carbon::make($data['overdue_on'])->lessThan(today()) &&
-            is_null($data['reason'])
+            is_null($data['reason'])) || (
+                !is_null($data['call_initiated_on']) && 
+                is_null($data['reason']) && 
+                Carbon::make($data['overdue_on'])->lessThan(Carbon::make($data['call_initiated_on']))
+            )
         ) {
             return 'Y';
         }
