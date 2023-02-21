@@ -34,8 +34,8 @@ class StudentCallHistoryResourcePC extends JsonResource
                 $this->type === PerformanceCoachCallSchedule::TYPE_WEEKLY
                     ? 'Weekly'
                     : 'Monthly',
-            'reportReason' => $this->callOutcome?->issue_reason,
-            'reportComment' => $this->callOutcome?->issue_comment,
+            'reportReason' => $this->issue_reason,
+            'reportComment' => $this->issue_comment,
             'allowCsat' => $this->checkCSATAvailability([
                 'csat_count' => $this->csat_count,
                 'call_initiated_on' => $this->call_initiated_on,
