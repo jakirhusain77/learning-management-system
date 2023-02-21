@@ -236,7 +236,7 @@ class StudentClassesController extends Controller
                                                 'student_id',
                                                 auth('student')->user()->id
                                             )
-                                            ->where(
+                                            ->orWhere(
                                                 'email',
                                                 auth('student')->user()->email
                                             )
