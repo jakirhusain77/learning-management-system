@@ -42,7 +42,7 @@ class StudentCallHistoryResourcePC extends JsonResource
                 'overdue_on' => $this->overdue_on
             ]),
             'allowReport' => $this->checkReportAvailability([
-                'reason' => $this->callOutcome?->issue_reason,
+                'reason' => $this->issue_reason,
                 'call_initiated_on' => $this->call_initiated_on,
                 'overdue_on' => $this->overdue_on
             ])
