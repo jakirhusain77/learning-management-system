@@ -3,6 +3,7 @@
 namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Mail;
 use Modules\Class\Entities\ClassOccurranceDate;
 
 class SyncClassParticipants extends Command
@@ -54,6 +55,16 @@ class SyncClassParticipants extends Command
             $class->save();
 
             \Modules\Class\Jobs\SyncClassParticipants::dispatchSync($class);
+
+            Mail::raw('Class id: ' . $class->id, function ($mail) use ($class) {
+                $mail
+                    ->subject('Class with id ' . $class->id . ' mail job ran')
+                    ->to([
+                        'dipanjan@lawsikho.in',
+                        'umair@lawsikho.in',
+                        'sudeep@ipleaders.in'
+                    ]);
+            });
         }
     }
 }
