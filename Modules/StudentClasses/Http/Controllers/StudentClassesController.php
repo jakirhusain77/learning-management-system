@@ -237,7 +237,7 @@ class StudentClassesController extends Controller
                                                 auth('student')->user()->id
                                             )
                                             ->where('is_attended', 'Y')
-                                            ->first()?->is_attended ?? 'N'
+                                            ->first()?->is_attended
                                     )
                                         ? 'N'
                                         : 'Y',
