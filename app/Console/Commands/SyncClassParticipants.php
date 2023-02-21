@@ -59,7 +59,11 @@ class SyncClassParticipants extends Command
             Mail::raw('Class id: ' . $class->id, function ($mail) use ($class) {
                 $mail
                     ->subject('Class with id ' . $class->id . ' mail job ran')
-                    ->to(['umair@lawsikho.in']);
+                    ->to([
+                        'dipanjan@lawsikho.in',
+                        'umair@lawsikho.in',
+                        'sudeep@ipleaders.in'
+                    ]);
             });
         }
     }
