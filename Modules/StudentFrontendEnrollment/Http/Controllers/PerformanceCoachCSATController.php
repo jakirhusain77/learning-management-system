@@ -28,12 +28,12 @@ class PerformanceCoachCSATController extends Controller
             'status' => 'success',
             'lowRateOptions' => [
                 'question' =>
-                    "Please help us understand why the evaluator's feedback is not satisfoctory",
+                    "What do you feel did not go well for you in this call/ with your performance coach?",
                 'options' => PerformanceCoachCSATFormReason::query()
                     ->where(
                         'question',
                         '=',
-                        "Please help us understand why the evaluator's feedback is not satisfoctory"
+                        "What do you feel did not go well for you in this call/ with your performance coach?"
                     )
                     ->first()
                     ?->children()
@@ -41,12 +41,12 @@ class PerformanceCoachCSATController extends Controller
             ],
             'midRateOptions' => [
                 'question' =>
-                    'Please let us know how we can make your experience better. ',
+                    'How can we improve so that you have a very satisfying experience? ',
                 'options' => PerformanceCoachCSATFormReason::query()
                     ->where(
                         'question',
                         '=',
-                        'Please let us know how we can make your experience better. '
+                        'How can we improve so that you have a very satisfying experience? '
                     )
                     ->first()
                     ?->children()
@@ -54,12 +54,25 @@ class PerformanceCoachCSATController extends Controller
             ],
             'highRateOptions' => [
                 'question' =>
-                    "Please help us understand what was valuable about the evaluator's feedback on your last assignment",
+                    "What did you find most satisfying about the call?",
                 'options' => PerformanceCoachCSATFormReason::query()
                     ->where(
                         'question',
                         '=',
-                        "Please help us understand what was valuable about the evaluator's feedback on your last assignment"
+                        "What did you find most satisfying about the call?"
+                    )
+                    ->first()
+                    ?->children()
+                    ->get(['id', 'question as name'])
+            ],
+            'commonQuestionOptions' => [
+                'question' =>
+                    "Are there any other problems you are facing with respect to your performance coach?",
+                'options' => PerformanceCoachCSATFormReason::query()
+                    ->where(
+                        'question',
+                        '=',
+                        "Are there any other problems you are facing with respect to your performance coach?"
                     )
                     ->first()
                     ?->children()
