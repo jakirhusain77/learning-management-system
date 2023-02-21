@@ -40,18 +40,14 @@ class StudentPerformanceCoachController extends Controller
             'meta' => [
                 'allCalls' => PerformanceCoachCallSchedule::query()
                     ->isPcAndStudentActive($studentID)
-                    ->filterAndSearchForStudentCallHistory(
-                        request()?->all(),
-                        $studentID
-                    )
+                    ->searchAndFilter(request()?->all())
+                    ->filterWithCategoryAndSuspension(request()->all())
                     ->count(),
                 'onSchedule' => PerformanceCoachCallSchedule::query()
                     ->isPcAndStudentActive($studentID)
                     ->OnSchedule()
-                    ->filterAndSearchForStudentCallHistory(
-                        request()?->all(),
-                        $studentID
-                    )
+                    ->searchAndFilter(request()?->all())
+                    ->filterWithCategoryAndSuspension(request()->all())
                     ->count(),
                 'missed' => PerformanceCoachCallSchedule::query()
                     ->where(
@@ -59,10 +55,8 @@ class StudentPerformanceCoachController extends Controller
                             ->isPcAndStudentActive($studentID)
                             ->missedCall()
                     )
-                    ->filterAndSearchForStudentCallHistory(
-                        request()?->all(),
-                        $studentID
-                    )
+                    ->searchAndFilter(request()?->all())
+                    ->filterWithCategoryAndSuspension(request()->all())
                     ->count(),
                 'slipped' => PerformanceCoachCallSchedule::query()
                     ->where(
@@ -70,10 +64,8 @@ class StudentPerformanceCoachController extends Controller
                             ->isPcAndStudentActive($studentID)
                             ->slippedCall()
                     )
-                    ->filterAndSearchForStudentCallHistory(
-                        request()?->all(),
-                        $studentID
-                    )
+                    ->searchAndFilter(request()?->all())
+                    ->filterWithCategoryAndSuspension(request()->all())
                     ->count(),
                 'upcoming' => PerformanceCoachCallSchedule::query()
                     ->where(
@@ -81,10 +73,8 @@ class StudentPerformanceCoachController extends Controller
                             ->isPcAndStudentActive($studentID)
                             ->upcomingCall()
                     )
-                    ->filterAndSearchForStudentCallHistory(
-                        request()?->all(),
-                        $studentID
-                    )
+                    ->searchAndFilter(request()?->all())
+                    ->filterWithCategoryAndSuspension(request()->all())
                     ->count(),
                 'currentPc' => auth()->user()->performanceCoach?->user
                     ?->full_name,
