@@ -258,7 +258,7 @@ class PerformanceCoachCallSchedule extends Model
     /**
      * @return HasMany
      */
-    public function studentcsatform(): HasMany
+    public function studentCsatForm(): HasMany
     {
         return $this->hasMany(PerformanceCoachCSATForm::class, 'call_id', 'id');
     }

@@ -4,7 +4,6 @@ namespace Modules\Student\Database\factories;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
-use Illuminate\Support\Facades\Hash;
 use Modules\Student\Entities\Student;
 
 class StudentFactory extends Factory
@@ -39,7 +38,7 @@ class StudentFactory extends Factory
             'phone' => $this->faker->unique()->phoneNumber(),
             'kanboard_id' => $this->faker->randomElement([706, 707]),
             'enrollment_form_filled_at' => $this->faker->dateTime(),
-            'password' => Hash::make('57nDHkxUUF06o'),
+            'password' => bcrypt('password'),
             'forum_id' => null,
             'status' => $this->faker->randomElement([
                 Student::PENDING,

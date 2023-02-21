@@ -26,15 +26,17 @@ class StudentCallHistoryResourcePC extends JsonResource
             'callDuration' => $this->call_duration,
             'recordingUrl' => $this->callOutcome?->link,
             'callCategory' => $this->category?->name,
+            'callSuspended' => $this->suspended_category?->name,
             'callOutcome' => $this->callOutcome?->outcome,
             'oldPc' => $this->is_old_pc,
             'callType' =>
                 $this->type === PerformanceCoachCallSchedule::TYPE_WEEKLY
                     ? 'Weekly'
                     : 'Monthly',
-            'callFeedbackRate' => $this->callOutcome?->feedback_rate,
-            'callFeedbackDesc' => $this->callOutcome?->feedback_description,
-            'allowShareFeedback' => $this->callOutcome?->feedback_rate ? 'Y' : 'N'
+            'reportReason' => $this->callOutcome?->feedback_rate,
+            'reportComment' => $this->callOutcome?->feedback_description,
+            'allowCsat' => $this->csat_count > 0 ? 'N' : 'Y',
+            'allowReport' => $this->callOutcome?->feedback_rate ? 'Y' : 'N'
         ];
     }
 }

@@ -2,14 +2,13 @@
 
 namespace Modules\StudentPerformanceCoach\Http\Controllers;
 
-use Illuminate\Contracts\Support\Renderable;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
-use Modules\PerformanceCoach\Http\Resources\StudentCallHistoryResource;
 use Modules\StudentPerformanceCoach\Http\Resources\StudentCallHistoryResourcePC;
 
 class StudentPerformanceCoachController extends Controller
@@ -18,18 +17,16 @@ class StudentPerformanceCoachController extends Controller
      * @param string $callType
      * @return AnonymousResourceCollection
      */
-    public function studentCallHistory(string $callType): AnonymousResourceCollection
-    {
+    public function studentCallHistory(
+        string $callType
+    ): AnonymousResourceCollection {
         $request = request();
         $request->request->add(['callType' => $callType]);
         $rows = request('rows') ?? 15;
         $studentID = auth()->user()->id;
 
         $data = PerformanceCoachCallSchedule::query()
-            ->filterAndSearchForStudentCallHistory(
-                $request->all(),
-                $studentID
-            )
+            ->filterAndSearchForStudentCallHistory($request->all(), $studentID)
             ->with([
                 'student.enrollments',
                 'student.enrollments.batchAssigner',
@@ -38,12 +35,12 @@ class StudentPerformanceCoachController extends Controller
                 'student.enrollments.package',
                 'performanceCoach',
                 'callOutcome',
-                'category'
+                'category',
+                'suspended_category'
             ])
+            ->withCount(['studentCsatForm as csat_count'])
             ->paginate($rows, ['*'], 'cursor');
-        return StudentCallHistoryResourcePC::collection(
-            $data
-        )->additional([
+        return StudentCallHistoryResourcePC::collection($data)->additional([
             'meta' => [
                 'allCalls' => PerformanceCoachCallSchedule::query()
                     ->isPcAndStudentActive($studentID)
@@ -78,11 +75,11 @@ class StudentPerformanceCoachController extends Controller
                     )
                     ->searchAndFilter(request()?->all())
                     ->count(),
-                'currentPc' => auth()->user()->performanceCoach?->user?->full_name,
-                'total' => $data->total(),
+                'currentPc' => auth()->user()->performanceCoach?->user
+                    ?->full_name,
                 'current' => 1,
                 'perPage' => $rows,
-                // 'range' => rangeForPagination($data)
+                'range' => rangeForPagination($data)
             ]
         ]);
     }
@@ -90,7 +87,7 @@ class StudentPerformanceCoachController extends Controller
     /**
      * @param $callId
      * @param Request $request
-     * @throws \Throwable
+     * @return JsonResponse
      */
     public function shareFeedback($callId, Request $request)
     {
@@ -104,8 +101,8 @@ class StudentPerformanceCoachController extends Controller
             ->where('id', $callId)
             ->with(['callOutcome'])
             ->first();
-        
-        if($call?->student_id !== auth()->user()->id) {
+
+        if ($call?->student_id !== auth()->user()->id) {
             return response()->json(
                 [
                     'status' => 'error',
@@ -116,10 +113,10 @@ class StudentPerformanceCoachController extends Controller
             );
         }
 
-        if(!$call?->callOutcome){
+        if (!$call?->callOutcome) {
             return apiResponse([], 'Call outcome not found.', 'error', 403);
-        } else{
-            if($call?->callOutcome->feedback_rating){
+        } else {
+            if ($call?->callOutcome->feedback_rating) {
                 return apiResponse([], 'Rating Already Added', 'error', 403);
             }
             activity()
@@ -129,7 +126,7 @@ class StudentPerformanceCoachController extends Controller
                     'name' => $user->full_name,
                     'email' => $user->email,
                     'rating' => $request->input('rating'),
-                    'description' =>  $request->input('description')
+                    'description' => $request->input('description')
                 ])
                 ->event('Rating Added')
                 ->log('Call Rating Added By Student');
@@ -156,21 +153,27 @@ class StudentPerformanceCoachController extends Controller
             ->select('due_on', 'overdue_on')
             ->get();
         $dates = [];
-        if(!is_null($call)){
-            foreach($call as $value){
+        if (!is_null($call)) {
+            foreach ($call as $value) {
                 array_push($dates, $value->due_on);
                 array_push($dates, $value->overdue_on);
             }
         }
-        $report_starting_date=date(min($dates));
-        $report_ending_date=date(max($dates));
-        $report_starting_date1=date('Y-m-d',strtotime($report_starting_date.'-1 day'));
-        while (strtotime($report_starting_date1)<strtotime($report_ending_date))
-        {
-
-            $report_starting_date1=date('Y-m-d',strtotime($report_starting_date1.'+1 day'));
-            $dates[]=$report_starting_date1;
-        } 
+        $report_starting_date = date(min($dates));
+        $report_ending_date = date(max($dates));
+        $report_starting_date1 = date(
+            'Y-m-d',
+            strtotime($report_starting_date . '-1 day')
+        );
+        while (
+            strtotime($report_starting_date1) < strtotime($report_ending_date)
+        ) {
+            $report_starting_date1 = date(
+                'Y-m-d',
+                strtotime($report_starting_date1 . '+1 day')
+            );
+            $dates[] = $report_starting_date1;
+        }
         return [
             'status' => 'success',
             'data' => $dates
@@ -179,23 +182,31 @@ class StudentPerformanceCoachController extends Controller
 
     public function bookSlot(Request $request)
     {
-        $request->validate([
-            'stDate'    => ['required'],
-            'endDate'   => ['required'],
-            'note'      => ['required']
-        ],
-        [
-            'stDate.required'   => 'The start date field is required',
-            'endDate.required'  => 'The end date field is required',
-            'note.required'     => 'The note field is required'
-        ]);
-        $getStudentPC = PerformanceCoachStudents::where('student_id', auth()->user()->id)->where('status', PerformanceCoachStudents::ACTIVE)->first();
-        if($getStudentPC){
+        $request->validate(
+            [
+                'stDate' => ['required'],
+                'endDate' => ['required'],
+                'note' => ['required']
+            ],
+            [
+                'stDate.required' => 'The start date field is required',
+                'endDate.required' => 'The end date field is required',
+                'note.required' => 'The note field is required'
+            ]
+        );
+        $getStudentPC = PerformanceCoachStudents::where(
+            'student_id',
+            auth()->user()->id
+        )
+            ->where('status', PerformanceCoachStudents::ACTIVE)
+            ->first();
+        if ($getStudentPC) {
             $pccs = new PerformanceCoachCallSchedule();
             $pccs->student_id = auth()->user()->id;
             $pccs->performance_coach_id = $getStudentPC->performance_coach_id;
             $pccs->type = PerformanceCoachCallSchedule::TYPE_WEEKLY;
-            $pccs->is_old_pc = PerformanceCoachCallSchedule::NEW_PERFORMANCE_COACH;
+            $pccs->is_old_pc =
+                PerformanceCoachCallSchedule::NEW_PERFORMANCE_COACH;
             $pccs->due_on = date('Y-m-d', strtotime($request->stDate));
             $pccs->overdue_on = date('Y-m-d', strtotime($request->endDate));
             $pccs->note = $request->note;
