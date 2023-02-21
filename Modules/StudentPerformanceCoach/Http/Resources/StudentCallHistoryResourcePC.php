@@ -59,6 +59,15 @@ class StudentCallHistoryResourcePC extends JsonResource
             $data['csat_count'] <= 0
         ) {
             return 'Y';
+        } elseif (
+            !is_null($data['call_initiated_on']) &&
+            !is_null($data['overdue_on']) &&
+            Carbon::make($data['overdue_on'])->lessThan(
+                Carbon::make($data['call_initiated_on'])
+            ) &&
+            $data['csat_count'] <= 0
+        ) {
+            return 'Y';
         }
         return 'N';
     }
@@ -68,15 +77,6 @@ class StudentCallHistoryResourcePC extends JsonResource
         if (
             is_null($data['call_initiated_on']) &&
             Carbon::make($data['overdue_on'])->lessThan(today()) &&
-            is_null($data['reason'])
-        ) {
-            return 'Y';
-        } elseif (
-            !is_null($data['call_initiated_on']) &&
-            !is_null($data['overdue_on']) &&
-            Carbon::make($data['overdue_on'])->lessThan(
-                Carbon::make($data['call_initiated_on'])
-            ) &&
             is_null($data['reason'])
         ) {
             return 'Y';
