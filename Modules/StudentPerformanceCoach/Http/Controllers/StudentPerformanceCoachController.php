@@ -155,7 +155,6 @@ class StudentPerformanceCoachController extends Controller
 
         $call = PerformanceCoachCallSchedule::query()
             ->where('id', $callId)
-            ->with(['callOutcome'])
             ->first();
 
         if ($call?->student_id !== auth()->user()->id) {
@@ -169,12 +168,9 @@ class StudentPerformanceCoachController extends Controller
             );
         }
 
-        if (!$call?->callOutcome) {
-            return apiResponse([], 'Call outcome not found.', 'error', 403);
-        } else {
-            if ($call?->callOutcome->issue_reason) {
-                return apiResponse([], 'Issue Already Reported', 'error', 403);
-            }
+        if ($call?->issue_reason) {
+            return apiResponse([], 'Issue Already Reported', 'error', 403);
+        } else{
             activity()
                 ->on($user)
                 ->by($user)
@@ -186,7 +182,7 @@ class StudentPerformanceCoachController extends Controller
                 ])
                 ->event('Issue Added')
                 ->log('Call Issue Added By Student');
-            $call?->callOutcome->update([
+            $call?->update([
                 'issue_reason' => $request->input('reason'),
                 'issue_comment' => $request->input('comment')
             ]);
