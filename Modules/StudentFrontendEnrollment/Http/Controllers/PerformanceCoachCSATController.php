@@ -21,8 +21,9 @@ class PerformanceCoachCSATController extends Controller
      * @param Result $result
      * @return JsonResponse
      */
-    public function performanceCoachCSATFormReason(PerformanceCoachCallSchedule $performance_coach_call_schedule): mixed
-    {
+    public function performanceCoachCSATFormReason(
+        PerformanceCoachCallSchedule $performance_coach_call_schedule
+    ): mixed {
         return response()->json([
             'status' => 'success',
             'lowRateOptions' => [
@@ -74,7 +75,9 @@ class PerformanceCoachCSATController extends Controller
         SubmitPerformanceCoachCSATRequest $request,
         PerformanceCoachCallSchedule $performance_coach_call_schedule
     ): JsonResponse {
-        if ($performance_coach_call_schedule->student_id !== auth()->user()->id) {
+        if (
+            $performance_coach_call_schedule->student_id !== auth()->user()->id
+        ) {
             return response()->json(
                 [
                     'status' => 'error',
@@ -84,27 +87,35 @@ class PerformanceCoachCSATController extends Controller
                 422
             );
         }
-        if ($performance_coach_call_schedule->studentcsatform()->count() >= 1) {
+        if ($performance_coach_call_schedule->studentCsatForm()->count() >= 1) {
             return response()->json(
                 [
                     'status' => 'error',
-                    'message' => 'Performance Coach Call CSAT already submitted',
+                    'message' =>
+                        'Performance Coach Call CSAT already submitted',
                     'data' => null
                 ],
                 422
             );
         }
 
-        DB::transaction(static function () use ($request, $performance_coach_call_schedule) {
-            $cast = $performance_coach_call_schedule->studentcsatform()->create([
-                'student_id' => $performance_coach_call_schedule->student_id,
-                'call_id' => $performance_coach_call_schedule->id,
-                'performance_coach_id' => $performance_coach_call_schedule->performance_coach_id,
-                'rating' => $request->input('rating'),
-                'other_option' => $request->input('other'),
-                'comment' => $request->input('comment'),
-                'status' => PerformanceCoachCSATForm::STATUS_TYPE_1
-            ]);
+        DB::transaction(static function () use (
+            $request,
+            $performance_coach_call_schedule
+        ) {
+            $cast = $performance_coach_call_schedule
+                ->studentCsatForm()
+                ->create([
+                    'student_id' =>
+                        $performance_coach_call_schedule->student_id,
+                    'call_id' => $performance_coach_call_schedule->id,
+                    'performance_coach_id' =>
+                        $performance_coach_call_schedule->performance_coach_id,
+                    'rating' => $request->input('rating'),
+                    'other_option' => $request->input('other'),
+                    'comment' => $request->input('comment'),
+                    'status' => PerformanceCoachCSATForm::STATUS_TYPE_1
+                ]);
 
             foreach ($request->input('reasons') as $reason) {
                 $cast
