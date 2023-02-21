@@ -3,7 +3,7 @@
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
 
-if (! function_exists('apiResponse')) {
+if (!function_exists('apiResponse')) {
     /**
      * @param $data
      * @param string $message
@@ -16,7 +16,8 @@ if (! function_exists('apiResponse')) {
         string $message = 'Success',
         string $status = 'success',
         int $statusCode = 200
-    ): JsonResponse {
+    ): JsonResponse
+    {
         $response = [
             'data' => $data,
             'message' => $message,
@@ -27,7 +28,7 @@ if (! function_exists('apiResponse')) {
     }
 }
 
-if (! function_exists('studentApiResponse')) {
+if (!function_exists('studentApiResponse')) {
     /**
      * @param $data
      * @param string|null $error
@@ -38,7 +39,8 @@ if (! function_exists('studentApiResponse')) {
         $data,
         string $error = null,
         int $status = 1
-    ): JsonResponse {
+    ): JsonResponse
+    {
         $response = [
             'status' => $status,
             'data' => $data,
@@ -49,7 +51,7 @@ if (! function_exists('studentApiResponse')) {
     }
 }
 
-if (! function_exists('calculateThePercentage')) {
+if (!function_exists('calculateThePercentage')) {
     /**
      * @param $total
      * @param $value
@@ -65,9 +67,9 @@ if (! function_exists('calculateThePercentage')) {
     }
 }
 
-if (! function_exists('rangeForPagination')) {
+if (!function_exists('rangeForPagination')) {
     /**
-     * @param $data
+     * @param LengthAwarePaginator $data
      * @return array
      */
     function rangeForPagination(LengthAwarePaginator $data): array
@@ -79,4 +81,3 @@ if (! function_exists('rangeForPagination')) {
         ];
     }
 }
-

@@ -15,6 +15,10 @@ Route::middleware(['auth:student', 'json.response'])
             StudentPerformanceCoachController::class,
             'shareFeedback'
         ]);
+        Route::patch('/issue-report/{callId}', [
+            StudentPerformanceCoachController::class,
+            'issueReport'
+        ]);
         Route::get('/get-call-date', [
             StudentPerformanceCoachController::class,
             'getCallDate'
