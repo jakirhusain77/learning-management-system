@@ -4,6 +4,7 @@ namespace Modules\StudentPerformanceCoach\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Carbon;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 
 class StudentCallHistoryResourcePC extends JsonResource
@@ -33,10 +34,53 @@ class StudentCallHistoryResourcePC extends JsonResource
                 $this->type === PerformanceCoachCallSchedule::TYPE_WEEKLY
                     ? 'Weekly'
                     : 'Monthly',
-            'reportReason' => $this->callOutcome?->feedback_rate,
-            'reportComment' => $this->callOutcome?->feedback_description,
-            'allowCsat' => $this->csat_count > 0 ? 'N' : 'Y',
-            'allowReport' => $this->callOutcome?->feedback_rate ? 'Y' : 'N'
+            'reportReason' => $this->callOutcome?->issue_reason,
+            'reportComment' => $this->callOutcome?->issue_comment,
+            'allowCsat' => $this->checkCSATAvailability([
+                'csat_count' => $this->csat_count,
+                'call_initiated_on' => $this->call_initiated_on,
+                'overdue_on' => $this->overdue_on
+            ]),
+            'allowReport' => $this->checkReportAvailability([
+                'reason' => $this->callOutcome?->issue_reason,
+                'call_initiated_on' => $this->call_initiated_on,
+                'overdue_on' => $this->overdue_on
+            ])
         ];
+    }
+
+    private function checkCSATAvailability(array $data): string
+    {
+        if (
+            !is_null($data['call_initiated_on']) &&
+            Carbon::make($data['overdue_on'])->greaterThanOrEqualTo(
+                Carbon::make($data['call_initiated_on'])
+            ) &&
+            $data['csat_count'] <= 0
+        ) {
+            return 'Y';
+        }
+        return 'N';
+    }
+
+    private function checkReportAvailability(array $data): string
+    {
+        if (
+            is_null($data['call_initiated_on']) &&
+            Carbon::make($data['overdue_on'])->lessThan(today()) &&
+            is_null($data['reason'])
+        ) {
+            return 'Y';
+        } elseif (
+            !is_null($data['call_initiated_on']) &&
+            !is_null($data['overdue_on']) &&
+            Carbon::make($data['overdue_on'])->lessThan(
+                Carbon::make($data['call_initiated_on'])
+            ) &&
+            is_null($data['reason'])
+        ) {
+            return 'Y';
+        }
+        return 'N';
     }
 }
