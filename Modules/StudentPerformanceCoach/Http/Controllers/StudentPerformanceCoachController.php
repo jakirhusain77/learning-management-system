@@ -144,6 +144,61 @@ class StudentPerformanceCoachController extends Controller
         );
     }
 
+    public function issueReport($callId, Request $request)
+    {
+        $user = auth()->user();
+        $request->validate([
+            'reason' => ['required'],
+            'comment' => ['required']
+        ]);
+
+        $call = PerformanceCoachCallSchedule::query()
+            ->where('id', $callId)
+            ->with(['callOutcome'])
+            ->first();
+        
+        if($call?->student_id !== auth()->user()->id) {
+            return response()->json(
+                [
+                    'status' => 'error',
+                    'message' => 'Unauthorized to do this action',
+                    'data' => null
+                ],
+                422
+            );
+        }
+
+        if(!$call?->callOutcome){
+            return apiResponse([], 'Call outcome not found.', 'error', 403);
+        } else{
+            if($call?->callOutcome->issue_reason){
+                return apiResponse([], 'Issue Already Reported', 'error', 403);
+            }
+            activity()
+                ->on($user)
+                ->by($user)
+                ->withProperties([
+                    'name' => $user->full_name,
+                    'email' => $user->email,
+                    'issue_reason' => $request->input('reason'),
+                    'issue_comment' =>  $request->input('comment')
+                ])
+                ->event('Issue Added')
+                ->log('Call Issue Added By Student');
+            $call?->callOutcome->update([
+                'issue_reason' => $request->input('reason'),
+                'issue_comment' => $request->input('comment')
+            ]);
+        }
+
+        return apiResponse(
+            'success',
+            'Issue Reported Successfully',
+            'success',
+            200
+        );
+    }
+
     public function getCallDate()
     {
         $studentID = auth()->user()->id;

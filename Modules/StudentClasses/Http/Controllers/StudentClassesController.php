@@ -230,12 +230,20 @@ class StudentClassesController extends Controller
                                         $filteredItem->classes->duration, // occurrence -> class -> duration
                                     'classLink' =>
                                         $filteredItem->classes->zoom_join_url, // occurrence -> class -> zoom_join_url
-                                    'attendance' => $filteredItem->classParticipants
-                                        ->where(
-                                            'student_id',
-                                            auth('student')->user()->id
-                                        )
-                                        ->first()->is_attended,
+                                    'attendance' => is_null(
+                                        $filteredItem->classParticipants
+                                            ->where(
+                                                'student_id',
+                                                auth('student')->user()->id
+                                            )
+                                            ->where(
+                                                'email',
+                                                auth('student')->user()->email
+                                            )
+                                            ->first()?->is_attended
+                                    )
+                                        ? 'N'
+                                        : 'Y',
                                     'course_batch' => $filteredItem->classes->classCourse
                                         ->filter(function ($course) use (
                                             $studentBatches

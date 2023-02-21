@@ -2,10 +2,8 @@
 
 namespace Modules\Class\Jobs;
 
-use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
@@ -45,14 +43,10 @@ class SyncClassParticipants implements ShouldQueue
 
             $zoomMeetingParticipants = collect($participantsRequest->json());
 
-            $classParticipants =
-                $this->classOccurrenceDate->classes->classParticipants;
-
             // Zoom only returns 300 max participants, so we need to iterate over all records
             if (!empty($zoomMeetingParticipants['next_page_token'])) {
                 $this->updateTheNextPageParticipants(
                     $meetingId,
-                    $classParticipants,
                     $zoomMeetingParticipants['next_page_token']
                 );
             }
@@ -64,7 +58,6 @@ class SyncClassParticipants implements ShouldQueue
                 ) {
                     $this->updateClassParticipantsWithZoomData(
                         $meetingId,
-                        $classParticipants,
                         $participant,
                         $this->classOccurrenceDate
                     );
@@ -102,7 +95,6 @@ class SyncClassParticipants implements ShouldQueue
                 ) {
                     $this->updateClassParticipantsWithZoomData(
                         $meetingId,
-                        $classParticipants,
                         $participant,
                         $this->classOccurrenceDate
                     );
@@ -134,13 +126,11 @@ class SyncClassParticipants implements ShouldQueue
 
     /**
      * @param $meetingId
-     * @param $classParticipants
      * @param $nextPageToken
      * @return void
      */
     private function updateTheNextPageParticipants(
         $meetingId,
-        $classParticipants,
         $nextPageToken
     ): void {
         $participantsRequest = Http::withToken(
@@ -154,7 +144,6 @@ class SyncClassParticipants implements ShouldQueue
         foreach ($zoomMeetingParticipants['participants'] as $participant) {
             $this->updateClassParticipantsWithZoomData(
                 $meetingId,
-                $classParticipants,
                 $participant,
                 $this->classOccurrenceDate
             );
@@ -163,7 +152,6 @@ class SyncClassParticipants implements ShouldQueue
         if (!empty($zoomMeetingParticipants['next_page_token'])) {
             $this->updateTheNextPageParticipants(
                 $meetingId,
-                $classParticipants,
                 $zoomMeetingParticipants['next_page_token']
             );
         }
@@ -171,47 +159,52 @@ class SyncClassParticipants implements ShouldQueue
 
     /**
      * @param $meetingId
-     * @param $classParticipants
      * @param $participant
      * @param $classOccurrenceDate
      * @return void
      */
     protected function updateClassParticipantsWithZoomData(
         $meetingId,
-        $classParticipants,
         $participant,
         $classOccurrenceDate
     ): void {
-        $studentParticipant = $classParticipants
-            ->where('email', '=', $participant['user_email'])
+        $student = Student::query()
+            ->where('email', $participant['user_email'])
             ->first();
-        if ($studentParticipant) {
-            $studentParticipant->update([
-                'zoom_meetng_id' => $meetingId,
-                'zoom_user_id' => $participant['user_id'],
-                'join_time' => $participant['join_time'],
-                'leave_time' => $participant['leave_time'],
-                'duration' => $participant['duration'],
-                'is_attended' => 'Y'
-            ]);
-        } else {
-            $student = Student::query()
-                ->where('email', $participant['user_email'])
+        if ($student) {
+            $studentParticipant = ClassParticipants::query()
+                ->where('student_id', '=', $student->id)
+                ->where('class_id', $classOccurrenceDate->class_id)
                 ->first();
-            if ($student) {
-                ClassParticipants::query()->create([
-                    'student_id' => $student->id,
-                    'name' => $student->full_name,
-                    'email' => $participant['user_email'],
-                    'class_id' => $classOccurrenceDate->class_id,
+            if (
+                $studentParticipant &&
+                $participant['status'] === 'in_meeting'
+            ) {
+                $studentParticipant->update([
                     'zoom_meetng_id' => $meetingId,
                     'zoom_user_id' => $participant['user_id'],
                     'join_time' => $participant['join_time'],
                     'leave_time' => $participant['leave_time'],
-                    'is_attended' => 'Y',
                     'duration' => $participant['duration'],
-                    'classDate' => $classOccurrenceDate->class_start
+                    'is_attended' => 'Y'
                 ]);
+            } else {
+                if ($student && $participant['status'] === 'in_meeting') {
+                    ClassParticipants::query()->create([
+                        'student_id' => $student->id,
+                        'name' => $student->full_name,
+                        'email' => $participant['user_email'],
+                        'class_id' => $classOccurrenceDate->class_id,
+                        'zoom_meetng_id' => $meetingId,
+                        'zoom_user_id' => $participant['user_id'],
+                        'join_time' => $participant['join_time'],
+                        'leave_time' => $participant['leave_time'],
+                        'is_attended' => 'Y',
+                        'duration' => $participant['duration'],
+                        'classDate' => $classOccurrenceDate->class_start,
+                        'timeMappingId' => $classOccurrenceDate->id
+                    ]);
+                }
             }
         }
     }
