@@ -55,7 +55,7 @@ class NewStudentResultResource extends JsonResource
             ],
             'resultScore' => $this->getResultScore($this->resultExerciseScores),
             'evaluator' => [
-                'name' => $this->evaluator->full_name,
+                'name' => $this->evaluator->full_name ?? null,
                 'email' => $this->evaluator->email,
                 'phone' => $this->evaluator->phone
             ]

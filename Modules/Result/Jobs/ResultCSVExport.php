@@ -119,7 +119,7 @@ class ResultCSVExport implements ShouldQueue
                 $result->plagiarism_result,
                 $result->submitted_date,
                 $result->evaluator->first_name ??
-                null . ' ' . $result->evaluator->last_name,
+                null . ' ' . $result->evaluator->last_name ?? null,
                 $result->evaluation_date,
                 $result->waive_marks
             ];
