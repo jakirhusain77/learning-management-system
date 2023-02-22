@@ -82,18 +82,18 @@ trait PerformanceCoachCSATTrait
     {
         if ($rating >= 4) {
             return PerformanceCoachCSATFormReasonResource::make(
-                $this->PerformanceCoachCSATFormReasonRepository->findById(1)
+                $this->PerformanceCoachCSATFormReasonRepository->findById(13)
             );
         }
 
         if ($rating == 3) {
             return PerformanceCoachCSATFormReasonResource::make(
-                $this->PerformanceCoachCSATFormReasonRepository->findById(2)
+                $this->PerformanceCoachCSATFormReasonRepository->findById(8)
             );
         }
 
         return PerformanceCoachCSATFormReasonResource::make(
-            $this->PerformanceCoachCSATFormReasonRepository->findById(3)
+            $this->PerformanceCoachCSATFormReasonRepository->findById(1)
         );
     }
 
