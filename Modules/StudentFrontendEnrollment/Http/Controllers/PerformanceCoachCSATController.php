@@ -46,7 +46,7 @@ class PerformanceCoachCSATController extends Controller
                     ->where(
                         'question',
                         '=',
-                        'How can we improve so that you have a very satisfying experience? '
+                        'What can we do to improve our services to you?'
                     )
                     ->first()
                     ?->children()
