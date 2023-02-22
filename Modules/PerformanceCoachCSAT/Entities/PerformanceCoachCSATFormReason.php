@@ -15,6 +15,9 @@ class PerformanceCoachCSATFormReason extends Model
 
     protected $guarded = [];
 
+    public const COMMON = 'Y';
+    public const NOT_COMMON = 'N';
+
     protected static function newFactory(): PerformanceCoachCSATFormReasonFactory
     {
         return PerformanceCoachCSATFormReasonFactory::new();

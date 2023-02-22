@@ -26,7 +26,7 @@ class PerformanceCoachCSATFormResource extends JsonResource
                     'id',
                     'rating',
                     'other_option',
-                    // 'comment',
+                    'comment',
                     // 'status'
                 ])
             ),
@@ -39,12 +39,13 @@ class PerformanceCoachCSATFormResource extends JsonResource
             'question' => app(
                 PerformanceCoachCSATController::class
             )->getCSATQuestionsAccordingToRating($this->rating)?->question,
-            'reasons' => $this->performanceCoachCSATFormReasonMapping->map(
+            'reasons' => $this->performanceCoachCSATFormReasonMapping->filter(function ($item) {
+                return $item['performanceCoachCSATFormReason']['is_common'] != 'Y';
+            })->map(
                 function ($item) {
                     return [
                         'id' => $item['performanceCoachCSATFormReason']['id'],
-                        'question' =>
-                            $item['performanceCoachCSATFormReason']['question']
+                        'question' => $item['performanceCoachCSATFormReason']['question']
                     ];
                 }
             ),
@@ -86,7 +87,7 @@ class PerformanceCoachCSATFormResource extends JsonResource
             foreach($reasons as $value){
                 $checkCommon = PerformanceCoachCSATFormReason::where('id', $value->reason_id)->where('parent_id', $parent_question_id)->first();
                 if($checkCommon){
-                    $checkCommon = PerformanceCoachCSATFormReason::where('id', $parent_question_id)->first();
+                    // $checkCommon = PerformanceCoachCSATFormReason::where('id', $value->reason_id)->where('parent_id', $parent_question_id)->first();
                     array_push($result, [
                         'id' => $checkCommon->id,
                         'question' => $checkCommon->question
