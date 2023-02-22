@@ -5,7 +5,6 @@ namespace Modules\PerformanceCoachCSAT\Emails;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Contracts\Queue\ShouldQueue;
 
 class PerformanceCoachCSATCSVCompletedMail extends Mailable
 {
@@ -30,6 +29,8 @@ class PerformanceCoachCSATCSVCompletedMail extends Mailable
      */
     public function build()
     {
-        return $this->subject($this->data['subject2'])->view('emails.csv.export.csv_export_completed')->with('data', $this->data);
+        return $this->subject($this->data['subject2'])
+            ->view('emails.csv.export.csv_export_completed')
+            ->with('data', $this->data);
     }
 }
