@@ -61,7 +61,7 @@ class PerformanceCoachCSATFormResource extends JsonResource
     {
         $reasons = PerformanceCoachCSATFormReasonMaping::where('csat_id', $csat_id)->get();
         if($reasons->count() > 0){
-            $parent_question_id = 17;
+            $parent_question_id = 18;
             $common_question = false;
             foreach($reasons as $value){
                 $checkCommon = PerformanceCoachCSATFormReason::where('id', $value->reason_id)->where('parent_id', $parent_question_id)->first();
