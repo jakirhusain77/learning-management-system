@@ -43,26 +43,30 @@ class PerformanceCoachCSATFormReasonSeeder extends Seeder
             'parent_id' => 1
         ]);
         PerformanceCoachCSATFormReason::factory()->create([
+            'question' => 'Other',
+            'parent_id' => 1
+        ]);
+        PerformanceCoachCSATFormReason::factory()->create([
             'question' =>
-                'How can we improve so that you have a very satisfying experience? ',
+                'What can we do to improve our services to you?',
             'parent_id' => null
         ]);
         PerformanceCoachCSATFormReason::factory()->create([
-            'question' => 'Have the coach more equipped on my roadmap',
-            'parent_id' => 7
+            'question' => 'I could not understand the roadmap clearly - the coach needs to be able to explain it better',
+            'parent_id' => 8
         ]);
         PerformanceCoachCSATFormReason::factory()->create([
             'question' =>
-                'Have the coach be more flexible with my schedules',
-            'parent_id' => 7
+                'The coach needs to assist me better in breaking down my goals into weekly actionables',
+            'parent_id' => 8
         ]);
         PerformanceCoachCSATFormReason::factory()->create([
-            'question' => 'Have the coach understand my issues and concerns more deeply',
-            'parent_id' => 7
+            'question' => 'The coach did not show empathy',
+            'parent_id' => 8
         ]);
         PerformanceCoachCSATFormReason::factory()->create([
-            'question' => 'Have the coach more time to spend with me',
-            'parent_id' => 7
+            'question' => 'The coach was not able to resolve my doubts',
+            'parent_id' => 8
         ]);
         PerformanceCoachCSATFormReason::factory()->create([
             'question' =>
@@ -72,21 +76,21 @@ class PerformanceCoachCSATFormReasonSeeder extends Seeder
         PerformanceCoachCSATFormReason::factory()->create([
             'question' =>
                 'I could connect the plan to my overall career outcomes',
-            'parent_id' => 12
+            'parent_id' => 13
         ]);
         PerformanceCoachCSATFormReason::factory()->create([
             'question' =>
                 'My weekly action plan is very clear after the call',
-            'parent_id' => 12
+            'parent_id' => 13
         ]);
         PerformanceCoachCSATFormReason::factory()->create([
-            'question' => 'The call led to increase in my motivation and confidence levels ',
-            'parent_id' => 12
+            'question' => 'The call led to increase in my motivation and confidence levels',
+            'parent_id' => 13
         ]);
         PerformanceCoachCSATFormReason::factory()->create([
             'question' =>
                 'My performance coach was patient and explained things very clearly, including answering my doubts',
-            'parent_id' => 12
+            'parent_id' => 13
         ]);
         PerformanceCoachCSATFormReason::factory()->create([
             'question' => 'Are there any other problems you are facing with respect to your performance coach?',
@@ -97,11 +101,11 @@ class PerformanceCoachCSATFormReasonSeeder extends Seeder
             'parent_id' => 18
         ]);
         PerformanceCoachCSATFormReason::factory()->create([
-            'question' => 'My performance coach frequently rescheduled/cancelled the calls ',
+            'question' => 'My performance coach frequently rescheduled/cancelled the calls',
             'parent_id' => 18
         ]);
         PerformanceCoachCSATFormReason::factory()->create([
-            'question' => 'I am not receiving a weekly call from my performance coach ',
+            'question' => 'I am not receiving a weekly call from my performance coach',
             'parent_id' => 18
         ]);
         PerformanceCoachCSATFormReason::factory()->create([
@@ -109,8 +113,11 @@ class PerformanceCoachCSATFormReasonSeeder extends Seeder
             'parent_id' => 18
         ]);
         PerformanceCoachCSATFormReason::factory()->create([
-            'question' => 'The coach called me when I was not available, but after that the coach was not available despite my calling back  
-            ',
+            'question' => 'The coach called me when I was not available, but after that the coach was not available despite my calling back',
+            'parent_id' => 18
+        ]);
+        PerformanceCoachCSATFormReason::factory()->create([
+            'question' => 'Other',
             'parent_id' => 18
         ]);
     }

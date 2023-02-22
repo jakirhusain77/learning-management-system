@@ -24,7 +24,7 @@ class StudentCallHistoryResourcePC extends JsonResource
             'scheduleStartDate' => $this->due_on,
             'scheduleEndDate' => $this->overdue_on,
             'callInitAt' => $this->call_initiated_on,
-            'callDuration' => $this->call_duration,
+            'callDuration' => $this->getCallDuration($this->call_duration),
             'recordingUrl' => $this->callOutcome?->link,
             'callCategory' => $this->category?->name,
             'callSuspended' => $this->suspended_category?->name,
@@ -47,6 +47,15 @@ class StudentCallHistoryResourcePC extends JsonResource
                 'overdue_on' => $this->overdue_on
             ])
         ];
+    }
+
+    private function getCallDuration($getCallDuration){
+        if(!is_null($getCallDuration)){
+            $time = floor($getCallDuration / 60).':'.($getCallDuration -   floor($getCallDuration / 60) * 60);
+            $explode = explode(":", $time);
+            return $explode[0] . "hr " . $explode[1] . "min";
+        }
+        return null;
     }
 
     private function checkCSATAvailability(array $data): string
