@@ -103,21 +103,24 @@ trait PerformanceCoachCSATTrait
     public function export(): JsonResponse
     {
         $filename =
-            'evaluator-csat-' . time() . request()?->user()->id . '.csv';
+            'performance-coach-csat-' .
+            time() .
+            request()?->user()->id .
+            '.csv';
 
         $data['user_name'] = auth()->user()->full_name;
         $data['csv_from_listing'] = 'PerformanceCoach CSAT';
-        $data['subject1'] = 'PerformanceCoach CSAT CSV Export Started';
-        $data['subject2'] = 'PerformanceCoach CSAT CSV Export file Download';
+        $data['subject1'] = 'Performance Coach CSAT CSV Export Started';
+        $data['subject2'] = 'Performance Coach CSAT CSV Export file Download';
         $data['file_name'] = $filename;
         $data['path'] = Storage::disk('s3')->url(
-            "exports/tmp/evaluator-csat/{$filename}"
+            "exports/tmp/performance-coach-csat/{$filename}"
         );
 
         $this->excel
             ->queue(
                 new PerformanceCoachCSATExport(),
-                "exports/tmp/evaluator-csat/{$filename}",
+                "exports/tmp/performance-coach-csat/{$filename}",
                 's3'
             )
             ->chain([
@@ -125,7 +128,7 @@ trait PerformanceCoachCSATTrait
             ]);
         return apiResponse(
             '',
-            'PerformanceCoach CSAT Csv file exporting started',
+            'Performance Coach CSAT Csv file exporting started',
             'success'
         );
     }
