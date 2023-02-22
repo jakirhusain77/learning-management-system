@@ -236,10 +236,7 @@ class StudentClassesController extends Controller
                                                 'student_id',
                                                 auth('student')->user()->id
                                             )
-                                            ->where(
-                                                'email',
-                                                auth('student')->user()->email
-                                            )
+                                            ->where('is_attended', 'Y')
                                             ->first()?->is_attended
                                     )
                                         ? 'N'
