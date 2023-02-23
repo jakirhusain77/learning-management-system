@@ -6,6 +6,7 @@ use App\Traits\ActivationAndDeactivationProcess;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
+use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -20,8 +21,8 @@ use Modules\AssignmentTag\Entities\Tag;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Entities\EnrollmentQuestion;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
-use Modules\Enrollment\Jobs\InternationalEnrollmentBookCSVDownload;
 use Modules\Package\Entities\Package;
+use Modules\ProjectManagement\Http\Traits\kanboardTrait;
 use Modules\Result\Entities\Result;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
@@ -39,6 +40,7 @@ use Modules\StudentAssignment\Http\Resources\StudentEnrollmentAssignmentResource
 trait StudentTrait
 {
     use ActivationAndDeactivationProcess;
+    use kanboardTrait;
 
     /**
      * @param $data
@@ -1351,6 +1353,42 @@ trait StudentTrait
 
     //     return $res;
     // }
+
+    /**
+     * @param Request $request
+     * @param Student $student
+     * @return JsonResponse
+     * @throws RequestException
+     */
+    public function updateEmail(
+        Request $request,
+        Student $student
+    ): JsonResponse {
+        $validatedData = $request->validate([
+            'email' => ['required', 'email', 'max:255', 'unique:students,email']
+        ]);
+
+        // check if the student has a kanboard id
+        if (!is_null($student->kanboard_id)) {
+            $kanboardRequest = $this->updateUser([
+                'id' => $student->kanboard_id,
+                'username' => $validatedData['email'],
+                'email' => $validatedData['email']
+            ]);
+
+            // check if the request was not successful
+            if ($kanboardRequest->json()['result'] === false) {
+                return apiResponse(
+                    [],
+                    'project management user email update unsuccessful',
+                    'error'
+                );
+            }
+        }
+
+        $student->update(['email' => $validatedData['email']]);
+        return apiResponse([], 'Student email updated successfully');
+    }
 
     /**
      * @param $request
