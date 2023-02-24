@@ -42,5 +42,8 @@ class PerformanceCoachDatabaseSeeder extends Seeder
                 'name' => $category
             ]);
         });
+
+
+        $this->call(PerformanceCoachSlotTableSeeder::class);
     }
 }

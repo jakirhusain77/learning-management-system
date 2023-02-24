@@ -6,6 +6,7 @@ use Illuminate\Database\Seeder;
 use Modules\BookMaster\Database\Seeders\BookMasterDatabaseSeeder;
 use Modules\Bootcamp\Database\Seeders\BootcampDatabaseSeeder;
 use Modules\PerformanceCoach\Database\Seeders\PerformanceCoachDatabaseSeeder;
+use Modules\PerformanceCoach\Database\Seeders\PerformanceCoachSlotTableSeeder;
 
 class DatabaseSeeder extends Seeder
 {
@@ -72,7 +73,8 @@ class DatabaseSeeder extends Seeder
             ProjectSeeder::class,
             StudentAssignmentVideoMappingSeeder::class,
             PerformanceCoachDatabaseSeeder::class,
-            PerformanceCoachCSATFormReasonSeeder::class
+            PerformanceCoachCSATFormReasonSeeder::class,
+            PerformanceCoachSlotTableSeeder::class
         ]);
     }
 }
