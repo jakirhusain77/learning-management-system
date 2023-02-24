@@ -14,6 +14,11 @@ class AddSlotUpdatedByToPerformanceCoachCallSchedulesTable extends Migration
     public function up()
     {
         Schema::table('performance_coach_call_schedules', function (Blueprint $table) {
+            $table
+                ->foreignId('slot_id')
+                ->nullable()
+                ->constrained('performance_coach_slots')
+                ->cascadeOnDelete();
             $table->string('slot_updated_by')->nullable();
         });
     }
@@ -26,6 +31,7 @@ class AddSlotUpdatedByToPerformanceCoachCallSchedulesTable extends Migration
     public function down()
     {
         Schema::table('performance_coach_call_schedules', function (Blueprint $table) {
+            $table->dropColumn('slot_id');
             $table->dropColumn('slot_updated_by');
         });
     }
