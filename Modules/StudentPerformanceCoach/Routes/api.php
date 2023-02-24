@@ -33,4 +33,8 @@ Route::middleware(['auth:student', 'json.response'])
             StudentPerformanceCoachController::class,
             'bookSlot'
         ]);
+        Route::get('schedule-log/{call_id}', [
+            StudentPerformanceCoachController::class,
+            'schedule_log'
+        ]);
     });

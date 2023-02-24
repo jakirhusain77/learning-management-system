@@ -45,7 +45,12 @@ class StudentCallHistoryResourcePC extends JsonResource
                 'reason' => $this->issue_reason,
                 'call_initiated_on' => $this->call_initiated_on,
                 'overdue_on' => $this->overdue_on
-            ])
+            ]),
+            'isScheduleUpdated' => $this->slot_id ? 'Y' : 'N',
+            'isScheduleEditable' => $this->slot_id ? 'Y' : 'N',
+            'isConflict' => 'Y',
+            'bookingDate' => '23-04-2023',
+            'bookingTime' => '12-13'
         ];
     }
 

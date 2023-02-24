@@ -91,6 +91,20 @@ class StudentPerformanceCoachController extends Controller
         ]);
     }
 
+    public function schedule_log($callId)
+    {
+        return [
+            "status"=> "success",
+            "fixed-slots"=> [
+                "status"=> "success",
+                "comment"=> "test comment",
+                "name"=> "subhadeep",
+                "bookSlotOn"=> "10-10-2023 12-13",
+                "dateTime"=> "10-10-2023 12:20"
+            ]
+        ];
+    }
+
     /**
      * @param $callId
      * @param Request $request
