@@ -15,8 +15,8 @@ class CreatePerformanceCoachSlotsTable extends Migration
     {
         Schema::create('performance_coach_slots', function (Blueprint $table) {
             $table->id();
-            $table->string('start_time')->unique();
-            $table->string('end_time')->unique();
+            $table->time('start_time')->unique();
+            $table->time('end_time')->unique();
             $table->timestamps();
         });
     }

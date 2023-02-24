@@ -22,8 +22,8 @@ class PerformanceCoachSlotFactory extends Factory
     public function definition(): array
     {
         return [
-            'start_time' => $this->faker->name(),
-            'end_time' => $this->faker->name()
+            'start_time' => $this->faker->unique()->time('H:i'),
+            'end_time' => $this->faker->unique()->time('H:i')
         ];
     }
 }
