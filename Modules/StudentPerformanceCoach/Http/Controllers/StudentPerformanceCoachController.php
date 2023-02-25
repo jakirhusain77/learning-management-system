@@ -15,7 +15,9 @@ use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\PerformanceCoach\Entities\PerformanceCoachRange;
 use Modules\PerformanceCoach\Entities\PerformanceCoachSlot;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
+use Modules\StudentPerformanceCoach\Http\Resources\CallLogResource;
 use Modules\StudentPerformanceCoach\Http\Resources\StudentCallHistoryResourcePC;
+use Spatie\Activitylog\Models\Activity;
 
 class StudentPerformanceCoachController extends Controller
 {
@@ -94,15 +96,48 @@ class StudentPerformanceCoachController extends Controller
 
     public function schedule_log($callId)
     {
+        $rows = 15;
+        if (request()?->has('rows')) {
+            $rows = (int) request('rows');
+        }
+        $columns = ['*'];
+        $paginator = Activity::query()
+            ->where(
+                'subject_type',
+                '=',
+                'Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedules'
+            )
+            ->where(
+                'subject_id',
+                '=',
+                $callId
+            )
+            // ->where(function ($query) use ($id) {
+            //     $query
+            //         ->where(function ($query) use ($id) {
+            //             $query
+            //                 ->where('causer_id', '=', $id)
+            //                 ->where(
+            //                     'causer_type',
+            //                     '=',
+            //                     'Modules\Student\Entities\Student'
+            //                 );
+            //         })
+            //         ->orWhere(function ($query) use ($id) {
+            //             $query
+            //                 ->where('subject_id', '=', $id)
+            //                 ->where(
+            //                     'subject_type',
+            //                     '=',
+            //                     'Modules\Student\Entities\Student'
+            //                 );
+            //         });
+            // })
+            ->orderBy('id', 'DESC')
+            ->get();
         return [
-            "status"=> "success",
-            "fixed-slots"=> [
-                "status"=> "success",
-                "comment"=> "test comment",
-                "name"=> "subhadeep",
-                "bookSlotOn"=> "10-10-2023 12-13",
-                "dateTime"=> "10-10-2023 12:20"
-            ]
+            'status' => 'success',
+            'fixed_slots' => CallLogResource::collection($paginator)
         ];
     }
 
