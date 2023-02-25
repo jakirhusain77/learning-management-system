@@ -28,4 +28,12 @@ class PerformanceCoachSlot extends Model
     {
         return $this->hasMany(PerformanceCoachCallSchedule::class, 'slot_id', 'id');
     }
+
+    /**
+     * @return HasMany
+     */
+    public function pc_block_slots(): HasMany
+    {
+        return $this->hasMany(PerformanceCoachBlockSlot::class, 'slot_id', 'id');
+    }
 }
