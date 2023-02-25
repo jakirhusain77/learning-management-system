@@ -38,7 +38,8 @@ class StudentPerformanceCoachController extends Controller
                 'performanceCoach',
                 'callOutcome',
                 'category',
-                'suspended_category'
+                'suspended_category',
+                'slot'
             ])
             ->withCount(['studentCsatForm as csat_count'])
             ->paginate($rows, ['*'], 'cursor');

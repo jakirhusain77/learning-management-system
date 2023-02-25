@@ -49,9 +49,15 @@ class StudentCallHistoryResourcePC extends JsonResource
             'isScheduleUpdated' => $this->slot_id ? 'Y' : 'N',
             'isScheduleEditable' => $this->slot_id ? 'Y' : 'N',
             'isConflict' => 'Y',
-            'bookingDate' => '23-04-2023',
-            'bookingTime' => '12-13'
+            'bookingDate' => $this->booked_on, // which date(have to add a new column for this date in call schedules table[discussed with dipanjan da])
+            'bookingTime' => $this->getBookingTime($this->slot)
         ];
+    }
+
+    private function getBookingTime($slot){
+        if(!is_null($slot)){
+            return $slot->start_time;
+        }
     }
 
     private function getCallDuration($getCallDuration){

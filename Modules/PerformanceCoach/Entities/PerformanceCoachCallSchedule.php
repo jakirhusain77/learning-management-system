@@ -273,4 +273,12 @@ class PerformanceCoachCallSchedule extends Model
     {
         return $this->hasMany(PerformanceCoachCSATForm::class, 'call_id', 'id');
     }
+
+    /**
+     * @return belongsTo
+     */
+    public function slot(): BelongsTo
+    {
+        return $this->belongsTo(PerformanceCoachSlot::class, 'slot_id', 'id');
+    }
 }

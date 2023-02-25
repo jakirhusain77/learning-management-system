@@ -4,6 +4,7 @@ namespace Modules\PerformanceCoach\Entities;
 
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Modules\PerformanceCoach\Database\factories\PerformanceCoachSlotFactory;
 
 class PerformanceCoachSlot extends Model
@@ -18,5 +19,13 @@ class PerformanceCoachSlot extends Model
     protected static function newFactory()
     {
         return PerformanceCoachSlotFactory::new();
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function pc_call_schedules(): HasMany
+    {
+        return $this->hasMany(PerformanceCoachCallSchedule::class, 'slot_id', 'id');
     }
 }
