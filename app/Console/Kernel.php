@@ -23,7 +23,7 @@ class Kernel extends ConsoleKernel
         $schedule
             ->command(SyncClassParticipants::class)
             ->timezone(env('APP_TIMEZONE'))
-            ->dailyAt('23:30');
+            ->dailyAt('01:00');
 
         $schedule
             ->command(EnrollmentsBooksDispatch::class)
