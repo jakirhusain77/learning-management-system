@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\PerformanceCoach\Http\Controllers\PerformanceCoachCallScheduleController;
 use Modules\PerformanceCoach\Http\Controllers\PerformanceCoachController;
 use Modules\PerformanceCoach\Http\Controllers\PerformanceCoachStudentsController;
+use Modules\StudentPerformanceCoach\Http\Controllers\StudentPerformanceCoachController;
 
 Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
@@ -63,4 +64,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             PerformanceCoachCallScheduleController::class,
             'studentCallHistory'
         ])->where('studentId', '[0-9]+');
+
+        // NEW API ADDED WHICH WAS ASSIGNED TO UMAIR
+        Route::get('/slots/{date}', [
+            StudentPerformanceCoachController::class,
+            'slotsIndex'
+        ]);
     });
