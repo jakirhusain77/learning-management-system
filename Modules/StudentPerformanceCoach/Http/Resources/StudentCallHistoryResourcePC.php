@@ -5,6 +5,7 @@ namespace Modules\StudentPerformanceCoach\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Carbon;
+use Modules\PerformanceCoach\Entities\PerformanceCoachBlockSlot;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 
 class StudentCallHistoryResourcePC extends JsonResource
@@ -45,8 +46,35 @@ class StudentCallHistoryResourcePC extends JsonResource
                 'reason' => $this->issue_reason,
                 'call_initiated_on' => $this->call_initiated_on,
                 'overdue_on' => $this->overdue_on
-            ])
+            ]),
+            'isScheduleUpdated' => $this->slot_id ? 'Y' : 'N',
+            'isScheduleEditable' => $this->slot_id ? 'Y' : 'N',
+            'isConflict' => $this->getIfConflicted($this->booked_call, $this->slot, $this->performance_coach_id),
+            'bookingDate' => $this->booked_call, // which date(have to add a new column for this date in call schedules table[discussed with dipanjan da])
+            'bookingTime' => $this->getBookingTime($this->slot)
         ];
+    }
+
+    private function getIfConflicted($booked_date, $booked_slot, $pc_id){
+        if(!is_null($booked_date) && !is_null($booked_slot)){
+            $block_slots = PerformanceCoachBlockSlot::where('performance_coach_id', $pc_id)->get();
+            if($block_slots->count() > 0){
+                foreach($block_slots as $value){
+                    if($value->start_date == $booked_date || $value->end_date == $booked_date){
+                        if($value->slot->start_time == $booked_slot->start_time || $value->slot->end_time == $booked_slot->end_time){
+                            return 'Y';
+                        }
+                    }
+                }
+            }
+        }
+        return 'N';
+    }
+
+    private function getBookingTime($slot){
+        if(!is_null($slot)){
+            return $slot->start_time;
+        }
     }
 
     private function getCallDuration($getCallDuration){

@@ -25,6 +25,9 @@ class PerformanceCoachCallSchedule extends Model
     public const NEW_PERFORMANCE_COACH = 'N';
     public const OLD_PERFORMANCE_COACH = 'Y';
 
+    public const STUDENT = 'student';
+    public const PC = 'pc';
+
     protected static function newFactory(): PerformanceCoachCallScheduleFactory
     {
         return PerformanceCoachCallScheduleFactory::new();
@@ -269,5 +272,13 @@ class PerformanceCoachCallSchedule extends Model
     public function studentCsatForm(): HasMany
     {
         return $this->hasMany(PerformanceCoachCSATForm::class, 'call_id', 'id');
+    }
+
+    /**
+     * @return belongsTo
+     */
+    public function slot(): BelongsTo
+    {
+        return $this->belongsTo(PerformanceCoachSlot::class, 'slot_id', 'id');
     }
 }

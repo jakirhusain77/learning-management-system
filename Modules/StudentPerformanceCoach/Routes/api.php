@@ -23,8 +23,18 @@ Route::middleware(['auth:student', 'json.response'])
             StudentPerformanceCoachController::class,
             'getCallDate'
         ]);
+
+        Route::get('/slots/{date}', [
+            StudentPerformanceCoachController::class,
+            'slotsIndex'
+        ]);
+
         Route::post('/book-slot', [
             StudentPerformanceCoachController::class,
             'bookSlot'
+        ]);
+        Route::get('schedule-log/{call_id}', [
+            StudentPerformanceCoachController::class,
+            'schedule_log'
         ]);
     });
