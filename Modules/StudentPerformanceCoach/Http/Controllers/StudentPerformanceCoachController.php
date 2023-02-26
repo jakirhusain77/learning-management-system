@@ -393,6 +393,7 @@ class StudentPerformanceCoachController extends Controller
             'range-slots' => $ranges->map(function ($item) {
                 return [
                     'rangeId' => $item['id'],
+                    'rangeText' => $item['range_text'],
                     'slot' => Carbon::make($item['range_time'])->format('H')
                 ];
             })
@@ -464,6 +465,7 @@ class StudentPerformanceCoachController extends Controller
             'range-slots' => $ranges->map(function ($item) {
                 return [
                     'rangeId' => $item['id'],
+                    'rangeText' => $item['range_text'],
                     'slot' => Carbon::make($item['range_time'])->format('H')
                 ];
             })
