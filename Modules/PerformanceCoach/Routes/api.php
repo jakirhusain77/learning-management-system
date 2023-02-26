@@ -70,4 +70,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             StudentPerformanceCoachController::class,
             'slotsIndex'
         ]);
+
+        Route::get('/slots/{date}', [
+            StudentPerformanceCoachController::class,
+            'slotsIndex2'
+        ]);
     });
