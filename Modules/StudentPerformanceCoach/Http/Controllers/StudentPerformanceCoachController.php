@@ -2,6 +2,7 @@
 
 namespace Modules\StudentPerformanceCoach\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -346,6 +347,77 @@ class StudentPerformanceCoachController extends Controller
             ->load('performanceCoaches');
 
         $performanceCoachId = $student->performanceCoaches
+            ->where('status', PerformanceCoachStudents::ACTIVE)
+            ->first()?->id;
+
+        $slots = PerformanceCoachSlot::query()
+            ->where('start_time', '>', $currentTime)
+            ->get();
+
+        $ranges = PerformanceCoachRange::query()
+            ->where('range_time', '>', $currentTime)
+            ->get();
+
+        $performanceCoachBlockedSlot = PerformanceCoachBlockSlot::query()
+            ->where('performance_coach_id', $performanceCoachId)
+            ->whereDate('start_date', '>=', $date)
+            ->where('end_date', '<=', $date)
+            ->get()
+            ->pluck('slot_id');
+
+        $calls = PerformanceCoachCallSchedule::query()
+            ->where('performance_coach_id', $performanceCoachId)
+            ->whereNotNull('slot_id')
+            ->select(['slot_id'])
+            ->whereDate('overdue_on', $date)
+            ->get()
+            ->pluck('slot_id');
+
+        return response()->json([
+            'status' => 'success',
+            'fixed-slots' => $slots->map(function ($item) use (
+                $calls,
+                $performanceCoachBlockedSlot
+            ) {
+                return [
+                    'slotId' => $item['id'],
+                    'start-time' => $item['start_time'],
+                    'end_time' => $item['end_time'],
+                    'availability' => $this->checkSlotAvailability(
+                        $item,
+                        $performanceCoachBlockedSlot,
+                        $calls
+                    )
+                ];
+            }),
+            'range-slots' => $ranges->map(function ($item) {
+                return [
+                    'rangeId' => $item['id'],
+                    'slot' => Carbon::make($item['range_time'])->format('H')
+                ];
+            })
+        ]);
+    }
+
+    /**
+     * @param string $date
+     * @return JsonResponse
+     */
+    public function slotsIndex2(string $date): JsonResponse
+    {
+        $validatedData = Validator::make(
+            ['date' => $date],
+            ['date' => ['required', 'date', 'date_format:Y-m-d']]
+        )->validate();
+
+        $currentTime = now()->format('H:i:00');
+
+        // $student = auth('student')
+        //     ->user()
+        //     ->load('performanceCoaches');
+
+        $performanceCoachId = User::query()
+            ->where('id', auth()->user()->id)
             ->where('status', PerformanceCoachStudents::ACTIVE)
             ->first()?->id;
 
