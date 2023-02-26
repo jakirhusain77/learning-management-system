@@ -28,6 +28,10 @@ Route::middleware(['auth:student', 'json.response'])
             StudentPerformanceCoachController::class,
             'slotsIndex'
         ]);
+        Route::get('date-range-slots', [
+            StudentPerformanceCoachController::class,
+            'getSlotsAndRanges'
+        ]);
 
         Route::post('/book-slot', [
             StudentPerformanceCoachController::class,

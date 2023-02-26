@@ -393,6 +393,7 @@ class StudentPerformanceCoachController extends Controller
             'range-slots' => $ranges->map(function ($item) {
                 return [
                     'rangeId' => $item['id'],
+                    'rangeText' => $item['range_text'],
                     'slot' => Carbon::make($item['range_time'])->format('H')
                 ];
             })
@@ -464,6 +465,38 @@ class StudentPerformanceCoachController extends Controller
             'range-slots' => $ranges->map(function ($item) {
                 return [
                     'rangeId' => $item['id'],
+                    'rangeText' => $item['range_text'],
+                    'slot' => Carbon::make($item['range_time'])->format('H')
+                ];
+            })
+        ]);
+    }
+
+    /**
+     * @param string $date
+     * @return JsonResponse
+     */
+    public function getSlotsAndRanges(): JsonResponse
+    {
+        $slots = PerformanceCoachSlot::query()
+            ->get();
+        $ranges = PerformanceCoachRange::query()
+            ->get();
+
+        return response()->json([
+            'status' => 'success',
+            'fixed-slots' => $slots->map(function ($item) {
+                return [
+                    'slotId' => $item['id'],
+                    'start-time' => $item['start_time'],
+                    'end_time' => $item['end_time'],
+                    'availability' => null
+                ];
+            }),
+            'range-slots' => $ranges->map(function ($item) {
+                return [
+                    'rangeId' => $item['id'],
+                    'rangeText' => $item['range_text'],
                     'slot' => Carbon::make($item['range_time'])->format('H')
                 ];
             })

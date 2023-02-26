@@ -75,4 +75,8 @@ Route::middleware(['auth:sanctum', 'json.response'])
             StudentPerformanceCoachController::class,
             'slotsIndex2'
         ]);
+        Route::get('date-range-slots', [
+            StudentPerformanceCoachController::class,
+            'getSlotsAndRanges'
+        ]);
     });
