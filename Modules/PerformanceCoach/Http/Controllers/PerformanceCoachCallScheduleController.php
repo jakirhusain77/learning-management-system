@@ -383,6 +383,27 @@ class PerformanceCoachCallScheduleController extends Controller
         ]);
     }
 
+    /**
+     * @param $pcId
+     * @param $startDate
+     * @param $endDate
+     * @param $slotId
+     * @return void
+     */
+    private function markUnAvailability(
+        $pcId,
+        $startDate,
+        $endDate,
+        $slotId
+    ): void {
+        PerformanceCoachBlockSlot::query()->create([
+            'performance_coach_id' => $pcId,
+            'start_date' => $startDate,
+            'end_date' => $endDate,
+            'slot_id' => $slotId
+        ]);
+    }
+
     public function markUnavailable(Request $request): JsonResponse
     {
         $request->validate([
@@ -435,24 +456,37 @@ class PerformanceCoachCallScheduleController extends Controller
         ]);
     }
 
-    /**
-     * @param $pcId
-     * @param $startDate
-     * @param $endDate
-     * @param $slotId
-     * @return void
-     */
-    private function markUnAvailability(
-        $pcId,
-        $startDate,
-        $endDate,
-        $slotId
-    ): void {
-        PerformanceCoachBlockSlot::query()->create([
-            'performance_coach_id' => $pcId,
-            'start_date' => $startDate,
-            'end_date' => $endDate,
-            'slot_id' => $slotId
+    public function updateBookSlot(
+        Request $request,
+        PerformanceCoachCallSchedule $performanceCoachCallSchedule
+    ): JsonResponse {
+        $request->validate([
+            'callDate' => ['required', 'date', 'date_format:Y-m-d'],
+            'comment' => ['required', 'string'],
+            'slotId' => [
+                'required',
+                'exists:performance_coach_slots,id',
+                'integer'
+            ]
+        ]);
+
+        $performanceCoachCallSchedule->update([
+            'due_on' => $request->callDate,
+            'overdue_on' => $request->callDate,
+            'slot_id' => $request->slotId,
+            'slot_updated_by' => PerformanceCoachCallSchedule::PC
+        ]);
+
+        activity('performance coach re-scheduled history')
+            ->causedBy(auth()->user())
+            ->on($performanceCoachCallSchedule)
+            ->event('call re-scheduled')
+            ->withProperty('bookSlotOn', now()->format('Y-m-d H:i:s'))
+            ->log($request->comment);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Slot updated successfully'
         ]);
     }
 }
