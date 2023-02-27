@@ -563,8 +563,69 @@ class StudentPerformanceCoachController extends Controller
      * @param string $date
      * @return JsonResponse
      */
-    public function getSlotsAndRanges(): JsonResponse
+    public function getSlotsAndRanges($stDate=null, $endDate=null): mixed
     {
+        if(!is_null($stDate) && !is_null($endDate)){
+            $validatedData = Validator::make(
+                ['stDate' => $stDate],
+                ['stDate' => ['required', 'date', 'date_format:Y-m-d']],
+                ['endDate' => $endDate],
+                ['endDate' => ['required', 'date', 'date_format:Y-m-d']]
+            )->validate();
+
+            $currentTime = now()->format('H:i:00');
+
+            $performanceCoachId = User::query()
+                ->where('id', auth()->user()->id)
+                ->where('status', PerformanceCoachStudents::ACTIVE)
+                ->first()?->id;
+
+            $slots = PerformanceCoachSlot::query()
+                ->where('start_time', '>', $currentTime)
+                ->get();
+
+            $ranges = PerformanceCoachRange::query()
+                ->where('range_time', '>', $currentTime)
+                ->get();
+
+            $performanceCoachBlockedSlot = PerformanceCoachBlockSlot::query()
+                ->where('performance_coach_id', $performanceCoachId)
+                ->whereDate('start_date', '>=', $endDate)
+                ->where('end_date', '<=', $stDate)
+                ->get()
+                ->pluck('slot_id');
+
+            $calls = PerformanceCoachCallSchedule::query()
+                ->where('performance_coach_id', $performanceCoachId)
+                ->whereNotNull('slot_id')
+                ->select(['slot_id'])
+                ->whereBetween('overdue_on', [$stDate, $endDate])
+                ->get()
+                ->pluck('slot_id');
+
+            return response()->json([
+                'status' => 'success',
+                'fixed-slots' => $slots->map(function ($item) use (
+                    $calls,
+                    $performanceCoachBlockedSlot
+                ) {
+                    return [
+                        'slotId' => $item['id'],
+                        'start-time' => Carbon::make($item['start_time'])->format(
+                            'H:i'
+                        ),
+                        'end-time' => Carbon::make($item['end_time'])->format(
+                            'H:i'
+                        ),
+                        'availability' => $this->checkSlotAvailability(
+                            $item,
+                            $performanceCoachBlockedSlot,
+                            $calls
+                        )
+                    ];
+                })
+            ]);
+        }
         $slots = PerformanceCoachSlot::query()->get();
         $ranges = PerformanceCoachRange::query()->get();
 
