@@ -22,6 +22,7 @@ class PerformanceCoachCallSchedule extends Model
 
     public const TYPE_WEEKLY = 1;
     public const TYPE_MONTHLY = 2;
+    public const TYPE_STUDENT_BOOKED = 3;
     public const NEW_PERFORMANCE_COACH = 'N';
     public const OLD_PERFORMANCE_COACH = 'Y';
 

@@ -18,6 +18,7 @@ class UserSeeder extends Seeder
             'email' => 'admin@ipleaders.in',
             'first_name' => 'Umair',
             'email_verified_at' => now(),
+            'status' => User::USER_APPROVED,
             'forum_text' => 'va.h08ma6eedBWDrSwRP-qWQOAY92u4Bq7E.LpAxYw.a9dXBUf'
         ]);
         $user->assignRole('super-admin');
