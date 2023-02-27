@@ -48,11 +48,43 @@ class StudentCallHistoryResourcePC extends JsonResource
                 'overdue_on' => $this->overdue_on
             ]),
             'isScheduleUpdated' => $this->slot_id ? 'Y' : 'N',
-            'isScheduleEditable' => $this->slot_id ? 'N' : 'Y',
+            'isScheduleEditable' => $this->getIfEditable($this, $this->slot_id),
             'isConflict' => $this->getIfConflicted($this->overdue_on, $this->slot, $this->performance_coach_id),
             'bookingDate' => $this->overdue_on, // which date(have to add a new column for this date in call schedules table[discussed with dipanjan da])
             'bookingTime' => $this->getBookingTime($this->slot)
         ];
+    }
+
+    private function getIfEditable($pc_call_schedule, $slot_id){
+        // if(!$slot_id){
+        //     return 'Y';
+        // }
+        $editable = PerformanceCoachCallSchedule::query()
+            ->where('id', $pc_call_schedule->id)
+            ->whereNull('call_initiated_on')
+            ->where('overdue_on', '>=', today()->format('Y-m-d'))
+            ->whereNull('slot_id')
+            ->count();
+        if($editable > 0){
+            return 'Y';
+        }
+        $editable = PerformanceCoachCallSchedule::query()
+            ->where('id', $pc_call_schedule->id)
+            ->whereNull('call_initiated_on')
+            ->where('overdue_on', '>=', today()->format('Y-m-d'))
+            ->whereNotNull('slot_id')
+            ->where('type', '!=', PerformanceCoachCallSchedule::TYPE_STUDENT_BOOKED)
+            ->where('slot_updated_by', PerformanceCoachCallSchedule::STUDENT)
+            ->count();
+        if($editable > 0){
+            return 'Y';
+        }
+        $editable = PerformanceCoachCallSchedule::where('id', $pc_call_schedule->id)->where('type', PerformanceCoachCallSchedule::TYPE_STUDENT_BOOKED)->count();
+        if($editable > 0){
+            return 'Y';
+        }
+        return 'N';
+            
     }
 
     private function getIfConflicted($overdue_on, $booked_slot, $pc_id){
