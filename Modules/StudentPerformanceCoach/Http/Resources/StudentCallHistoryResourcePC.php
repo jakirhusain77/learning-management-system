@@ -48,7 +48,7 @@ class StudentCallHistoryResourcePC extends JsonResource
                 'overdue_on' => $this->overdue_on
             ]),
             'isScheduleUpdated' => $this->slot_id ? 'Y' : 'N',
-            'isScheduleEditable' => $this->slot_id ? 'Y' : 'N',
+            'isScheduleEditable' => $this->slot_id ? 'N' : 'Y',
             'isConflict' => $this->getIfConflicted($this->overdue_on, $this->slot, $this->performance_coach_id),
             'bookingDate' => $this->booked_call, // which date(have to add a new column for this date in call schedules table[discussed with dipanjan da])
             'bookingTime' => $this->getBookingTime($this->slot)
