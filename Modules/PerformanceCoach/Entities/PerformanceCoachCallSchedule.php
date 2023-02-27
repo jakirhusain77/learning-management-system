@@ -151,6 +151,34 @@ class PerformanceCoachCallSchedule extends Model
                     'LIKE',
                     '%' . $requestData['callSuspended'] . '%'
                 )
+            )
+            ->when(
+                !is_null(request('conflictCall')) && request('conflictCall') == 'Y',
+                fn(Builder $builder) => $builder->whereHas(
+                    'performanceCoach',
+                    fn(Builder $builder) => $builder->whereHas(
+                        'blocked_slots',
+                        fn(Builder $builder) => $builder
+                            ->whereColumn('performance_coach_block_slots.slot_id', '=', 'performance_coach_call_schedules.slot_id')
+                            ->whereColumn('performance_coach_call_schedules.overdue_on', '>=', 'performance_coach_block_slots.start_date')
+                            ->whereColumn('performance_coach_call_schedules.overdue_on', '<=', 'performance_coach_block_slots.end_date')
+                    )
+                )
+            )
+            ->when(
+                !is_null(request('conflictCall')) && request('conflictCall') == 'N',
+                fn(Builder $builder) => $builder->whereHas(
+                    'performanceCoach',
+                    fn(Builder $builder) => $builder
+                        ->whereHas(
+                            'blocked_slots',
+                            fn(Builder $builder) => $builder
+                                ->whereColumn('performance_coach_block_slots.slot_id', '=', 'performance_coach_call_schedules.slot_id')
+                                ->whereColumn('performance_coach_call_schedules.overdue_on', '<', 'performance_coach_block_slots.start_date')
+                                ->orWhereColumn('performance_coach_call_schedules.overdue_on', '>', 'performance_coach_block_slots.end_date')
+                        )
+                        ->orWhereDoesntHave('blocked_slots')
+                )
             );
     }
 
