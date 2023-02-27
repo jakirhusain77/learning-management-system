@@ -34,7 +34,7 @@ class CallScheduleAllocationResource extends JsonResource
             'reportReason' => $this->issue_reason,
             'reportComment' => $this->issue_comment,
             'isScheduleUpdated' => $this->slot_id ? 'Y' : 'N',
-            'isScheduleEditable' => $this->slot_id ? 'N' : 'Y',
+            'isScheduleEditable' => $this->getIfEditable($this, $this->slot_id),
             'isConflict' => $this->getIfConflicted($this->overdue_on, $this->slot, $this->performance_coach_id),
             'bookingDate' => $this->overdue_on, // which date(have to add a new column for this date in call schedules table[discussed with dipanjan da])
             'bookingTime' => $this->getBookingTime($this->slot),
@@ -84,6 +84,19 @@ class CallScheduleAllocationResource extends JsonResource
                 ->values()
                 ->all()
         ];
+    }
+
+    private function getIfEditable($pc_call_schedule, $slot_id){
+        $editable = PerformanceCoachCallSchedule::query()
+            ->where('id', $pc_call_schedule->id)
+            ->whereNull('call_initiated_on')
+            ->where('overdue_on', '>=', today()->format('Y-m-d'))
+            ->count();
+        if($editable > 0){
+            return 'Y';
+        }
+        return 'N';
+            
     }
 
     private function getIfConflicted($overdue_on, $booked_slot, $pc_id){
