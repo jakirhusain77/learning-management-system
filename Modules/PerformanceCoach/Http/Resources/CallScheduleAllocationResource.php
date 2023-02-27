@@ -95,8 +95,9 @@ class CallScheduleAllocationResource extends JsonResource
         if(!$pc_call_schedule->slot_id){
             return 'N';
         }
-        return $pc_call_schedule;
-        return $pc_call_schedule->whereNull('call_initiated_on')->where('overdue_on', '>=', today()->format('Y-m-d'))->get();
+        // if(is_null($pc_call_schedule->call_initiated_on))
+        // return $pc_call_schedule->id;
+        return $pc_call_schedule->whereNull('call_initiated_on')->where('overdue_on', '>=', today()->format('Y-m-d'));
             
     }
 
