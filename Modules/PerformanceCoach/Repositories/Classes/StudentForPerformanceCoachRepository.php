@@ -50,8 +50,33 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
             ->where('status', '=', Student::ACTIVE)
             ->whereHas(
                 'enrollments',
-                fn(Builder $builder) => $builder
-                    ->where('status', Enrollment::ACTIVE)
+                fn(Builder $builder) => $builder->where(
+                    'status',
+                    Enrollment::ACTIVE
+                )
+            )
+            ->when(
+                !is_null(request('course')) && !is_null(request('batch')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function (Builder $builder) {
+                        $builder
+                            ->whereNull('package_id')
+                            ->whereIn('course_id', request('course'))
+                            ->whereIn('batch_id', request('batch'));
+                    }
+                )
+            )
+            ->when(
+                !is_null(request('batch')) && is_null(request('course')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function (Builder $builder) {
+                        $builder
+                            ->whereNull('package_id')
+                            ->whereIn('batch_id', request('batch'));
+                    }
+                )
             )
             ->when(
                 !is_null(request('course')),
