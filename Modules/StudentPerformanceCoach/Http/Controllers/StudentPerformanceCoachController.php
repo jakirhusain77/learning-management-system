@@ -28,8 +28,7 @@ class StudentPerformanceCoachController extends Controller
      */
     public function studentCallHistory(
         string $callType
-    ): AnonymousResourceCollection
-    {
+    ): AnonymousResourceCollection {
         $request = request();
         $request->request->add(['callType' => $callType]);
         $rows = request('rows') ?? 15;
@@ -100,7 +99,7 @@ class StudentPerformanceCoachController extends Controller
     {
         $rows = 15;
         if (request()?->has('rows')) {
-            $rows = (int)request('rows');
+            $rows = (int) request('rows');
         }
         $columns = ['*'];
         $paginator = Activity::query()
@@ -353,6 +352,62 @@ class StudentPerformanceCoachController extends Controller
         ]);
     }
 
+    public function updateBookSlot(
+        Request $request,
+        PerformanceCoachCallSchedule $performanceCoachCallSchedule
+    ): JsonResponse {
+        $request->validate([
+            'callDate' => ['required', 'date', 'date_format:Y-m-d'],
+            'comment' => ['required', 'string'],
+            'slotId' => [
+                'required_without:rangeId',
+                'exists:performance_coach_slots,id',
+                'integer'
+            ],
+            'rangeId' => [
+                'required_without:slotId',
+                'exists:performance_coach_ranges,id',
+                'integer'
+            ]
+        ]);
+
+        if (
+            $performanceCoachCallSchedule->type ===
+                PerformanceCoachCallSchedule::TYPE_MONTHLY ||
+            $performanceCoachCallSchedule->type ===
+                PerformanceCoachCallSchedule::TYPE_WEEKLY
+        ) {
+            return response()->json(
+                [
+                    'status' => 'error',
+                    'message' =>
+                        'Cannot update a weekly or monthly schedule calls'
+                ],
+                422
+            );
+        }
+
+        $performanceCoachCallSchedule->update([
+            'due_on' => $request->callDate,
+            'overdue_on' => $request->callDate,
+            'slot_id' => $request->slotId ?? null,
+            'range_id' => $request->rangeId ?? null,
+            'slot_updated_by' => PerformanceCoachCallSchedule::STUDENT
+        ]);
+
+        activity('performance coach re-scheduled history')
+            ->causedBy(auth('student')->user())
+            ->on($performanceCoachCallSchedule)
+            ->event('call re-scheduled')
+            ->withProperty('bookSlotOn', now()->format('Y-m-d H:i:s'))
+            ->log($request->comment);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Slot updated successfully'
+        ]);
+    }
+
     /**
      * @param string $date
      * @return JsonResponse
@@ -405,8 +460,12 @@ class StudentPerformanceCoachController extends Controller
             ) {
                 return [
                     'slotId' => $item['id'],
-                    'start-time' => $item['start_time'],
-                    'end_time' => $item['end_time'],
+                    'start-time' => Carbon::make($item['start_time'])->format(
+                        'H:i'
+                    ),
+                    'end_time' => Carbon::make($item['end_time'])->format(
+                        'H:i'
+                    ),
                     'availability' => $this->checkSlotAvailability(
                         $item,
                         $performanceCoachBlockedSlot,
@@ -477,8 +536,12 @@ class StudentPerformanceCoachController extends Controller
             ) {
                 return [
                     'slotId' => $item['id'],
-                    'start-time' => $item['start_time'],
-                    'end_time' => $item['end_time'],
+                    'start-time' => Carbon::make($item['start_time'])->format(
+                        'H:i'
+                    ),
+                    'end_time' => Carbon::make($item['end_time'])->format(
+                        'H:i'
+                    ),
                     'availability' => $this->checkSlotAvailability(
                         $item,
                         $performanceCoachBlockedSlot,
@@ -510,8 +573,12 @@ class StudentPerformanceCoachController extends Controller
             'fixed-slots' => $slots->map(function ($item) {
                 return [
                     'slotId' => $item['id'],
-                    'start-time' => $item['start_time'],
-                    'end_time' => $item['end_time'],
+                    'start-time' => Carbon::make($item['start_time'])->format(
+                        'H:i'
+                    ),
+                    'end_time' => Carbon::make($item['end_time'])->format(
+                        'H:i'
+                    ),
                     'availability' => null
                 ];
             }),
@@ -529,8 +596,7 @@ class StudentPerformanceCoachController extends Controller
         $item,
         $performanceCoachBlockedSlot,
         $calls
-    )
-    {
+    ) {
         if (in_array($item['id'], $performanceCoachBlockedSlot->toArray())) {
             return PerformanceCoachSlot::NOT_AVAILABLE;
         }

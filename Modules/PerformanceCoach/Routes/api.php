@@ -89,4 +89,14 @@ Route::middleware(['auth:sanctum', 'json.response'])
             StudentPerformanceCoachController::class,
             'schedule_log'
         ]);
+
+        Route::post('mark-unavailablity', [
+            PerformanceCoachCallScheduleController::class,
+            'markUnavailable'
+        ]);
+
+        Route::patch('/book-slot/{pc_call_schedule_id}', [
+            PerformanceCoachCallScheduleController::class,
+            'updateBookSlot'
+        ]);
     });
