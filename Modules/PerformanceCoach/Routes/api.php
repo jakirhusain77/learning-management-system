@@ -79,4 +79,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             StudentPerformanceCoachController::class,
             'getSlotsAndRanges'
         ]);
+
+        Route::post('check-conflict-schedule', [
+            PerformanceCoachCallScheduleController::class,
+            'checkConflictSchedule'
+        ]);
     });
