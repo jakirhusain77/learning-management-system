@@ -84,4 +84,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             PerformanceCoachCallScheduleController::class,
             'checkConflictSchedule'
         ]);
+
+        Route::get('schedule-log/{call_id}', [
+            StudentPerformanceCoachController::class,
+            'schedule_log'
+        ]);
     });

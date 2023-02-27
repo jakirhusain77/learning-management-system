@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\MorphOne;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
@@ -25,6 +26,7 @@ use Modules\Enrollment\Entities\EnrollmentCSVReport;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
 use Modules\Notification\Entities\NotificationComment;
 use Modules\Package\Entities\Package;
+use Modules\PerformanceCoach\Entities\PerformanceCoachBlockSlot;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\Result\Entities\Result;
@@ -299,5 +301,17 @@ class User extends Authenticatable
     public function sendPasswordResetNotification($token): void
     {
         $this->notify(new ResetPasswordNotification($token));
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function blocked_slots(): HasMany
+    {
+        return $this->hasMany(
+            PerformanceCoachBlockSlot::class,
+            'performance_coach_id',
+            'id',
+        );
     }
 }

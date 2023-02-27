@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Modules\PerformanceCoach\Database\factories\PerformanceCoachCallScheduleFactory;
 use Modules\PerformanceCoachCSAT\Entities\PerformanceCoachCSATForm;
@@ -150,6 +151,34 @@ class PerformanceCoachCallSchedule extends Model
                     'name',
                     'LIKE',
                     '%' . $requestData['callSuspended'] . '%'
+                )
+            )
+            ->when(
+                !is_null(request('conflictCall')) && request('conflictCall') == 'Y',
+                fn(Builder $builder) => $builder->whereHas(
+                    'performanceCoach',
+                    fn(Builder $builder) => $builder->whereHas(
+                        'blocked_slots',
+                        fn(Builder $builder) => $builder
+                            ->whereColumn('performance_coach_block_slots.slot_id', '=', 'performance_coach_call_schedules.slot_id')
+                            ->whereColumn('performance_coach_call_schedules.overdue_on', '>=', 'performance_coach_block_slots.start_date')
+                            ->whereColumn('performance_coach_call_schedules.overdue_on', '<=', 'performance_coach_block_slots.end_date')
+                    )
+                )
+            )
+            ->when(
+                !is_null(request('conflictCall')) && request('conflictCall') == 'N',
+                fn(Builder $builder) => $builder->whereHas(
+                    'performanceCoach',
+                    fn(Builder $builder) => $builder
+                        ->whereHas(
+                            'blocked_slots',
+                            fn(Builder $builder) => $builder
+                                ->whereColumn('performance_coach_block_slots.slot_id', '=', 'performance_coach_call_schedules.slot_id')
+                                ->whereColumn('performance_coach_call_schedules.overdue_on', '<', 'performance_coach_block_slots.start_date')
+                                ->orWhereColumn('performance_coach_call_schedules.overdue_on', '>', 'performance_coach_block_slots.end_date')
+                        )
+                        ->orWhereDoesntHave('blocked_slots')
                 )
             );
     }
