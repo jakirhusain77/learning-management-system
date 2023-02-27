@@ -3,8 +3,11 @@
 namespace Modules\PerformanceCoach\Http\Controllers;
 
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
+use Modules\PerformanceCoach\Entities\PerformanceCoachBlockSlot;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\PerformanceCoach\Http\Resources\PerformanceCoachCallResource;
 use Modules\PerformanceCoach\Http\Resources\StudentCallHistoryResource;
@@ -45,9 +48,7 @@ class PerformanceCoachCallScheduleController extends Controller
             ],
             count: $rows
         );
-        return PerformanceCoachCallResource::collection(
-            $data
-        )->additional([
+        return PerformanceCoachCallResource::collection($data)->additional([
             'meta' => [
                 'allAllocation' => $this->performanceCoachRepository->allWithSearchForDetailsWithOutPaginationCount(
                     $performanceCoachId
@@ -281,10 +282,7 @@ class PerformanceCoachCallScheduleController extends Controller
         $rows = request('rows') ?? 15;
 
         $data = PerformanceCoachCallSchedule::query()
-            ->filterAndSearchForStudentCallHistory(
-                $request->all(),
-                $studentID
-            )
+            ->filterAndSearchForStudentCallHistory($request->all(), $studentID)
             ->with([
                 'student.enrollments',
                 'student.enrollments.batchAssigner',
@@ -296,9 +294,7 @@ class PerformanceCoachCallScheduleController extends Controller
                 'category'
             ])
             ->paginate($rows, ['*'], 'cursor');
-        return StudentCallHistoryResource::collection(
-            $data
-        )->additional([
+        return StudentCallHistoryResource::collection($data)->additional([
             'meta' => [
                 'allCalls' => PerformanceCoachCallSchedule::query()
                     ->isPcAndStudentActive($studentID)
@@ -335,6 +331,75 @@ class PerformanceCoachCallScheduleController extends Controller
                     ->count(),
                 'range' => rangeForPagination($data)
             ]
+        ]);
+    }
+
+    public function checkConflictSchedule(Request $request): JsonResponse
+    {
+        $request->validate([
+            'startDate' => [
+                'required',
+                'date',
+                'date_format:Y-m-d',
+                'before_or_equal:endDate'
+            ],
+            'endDate' => [
+                'required',
+                'date',
+                'date_format:Y-m-d',
+                'after_or_equal:startDate'
+            ],
+            'slotId' => [
+                'required',
+                'exists:performance_coach_slots,id',
+                'integer'
+            ]
+        ]);
+
+        $callCount = PerformanceCoachCallSchedule::query()
+            ->where(function (builder $builder) use ($request) {
+                $builder
+                    ->where('slot_id', $request->slotId)
+                    ->where('overdue_on', '>=', $request->startDate)
+                    ->where('overdue_on', '<=', $request->endDate);
+            })
+            ->count();
+
+        if ($callCount > 0) {
+            return apiResponse([], 'conflict', 'error', 409);
+        }
+
+        $this->markUnAvailability(
+            auth()->user()->id,
+            $request->startDate,
+            $request->endDate,
+            $request->slotId
+        );
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Availability updated successfully'
+        ]);
+    }
+
+    /**
+     * @param $pcId
+     * @param $startDate
+     * @param $endDate
+     * @param $slotId
+     * @return void
+     */
+    private function markUnAvailability(
+        $pcId,
+        $startDate,
+        $endDate,
+        $slotId
+    ): void {
+        PerformanceCoachBlockSlot::query()->create([
+            'performance_coach_id' => $pcId,
+            'start_date' => $startDate,
+            'end_date' => $endDate,
+            'slot_id' => $slotId
         ]);
     }
 }
