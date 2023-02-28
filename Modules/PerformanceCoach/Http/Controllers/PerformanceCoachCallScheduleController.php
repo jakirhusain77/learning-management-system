@@ -25,17 +25,18 @@ class PerformanceCoachCallScheduleController extends Controller
     }
 
     /**
-     * @param User $performanceCoach
+     * @param User $user
      * @return AnonymousResourceCollection
      */
-    public function show(User $performanceCoach): AnonymousResourceCollection
+    public function show(User $user): AnonymousResourceCollection
     {
+        dump($user->id);
         $rows = 15;
         if (request()?->has('rows')) {
             $rows = (int) request('rows');
         }
         $data = $this->performanceCoachCallRepository->allWithSearchForDetails(
-            $performanceCoach->id,
+            $user->id,
             relations: [
                 'student.enrollments',
                 'student.enrollments.batchAssigner',
@@ -51,12 +52,12 @@ class PerformanceCoachCallScheduleController extends Controller
         );
         return PerformanceCoachCallResource::collection($data)->additional([
             'meta' => [
-                'pcName' => $performanceCoach->full_name,
+                'pcName' => $user->full_name,
                 'allAllocation' => $this->performanceCoachRepository->allWithSearchForDetailsWithOutPaginationCount(
-                    $performanceCoach->id
+                    $user->id
                 ),
                 'currentAllocation' => $this->performanceCoachRepository->allWithSearchForDetailsWithOutPaginationCurrentAllocationCount(
-                    $performanceCoach->id
+                    $user->id
                 ),
                 'onSchedule' => PerformanceCoachCallSchedule::query()
                     ->searchAndFilter(request()?->all())
@@ -73,11 +74,7 @@ class PerformanceCoachCallScheduleController extends Controller
                                 '=',
                                 Student::ACTIVE
                             )
-                            ->where(
-                                'performance_coach_id',
-                                '=',
-                                $performanceCoach->id
-                            )
+                            ->where('performance_coach_id', '=', $user->id)
                             ->whereNotNull('call_initiated_on')
                             ->whereColumn(
                                 'overdue_on',
@@ -101,11 +98,7 @@ class PerformanceCoachCallScheduleController extends Controller
                                 '=',
                                 Student::ACTIVE
                             )
-                            ->where(
-                                'performance_coach_id',
-                                '=',
-                                $performanceCoach->id
-                            )
+                            ->where('performance_coach_id', '=', $user->id)
                             ->whereNull('call_initiated_on')
                             ->where('overdue_on', '<', today()->format('Y-m-d'))
                     )
@@ -125,11 +118,7 @@ class PerformanceCoachCallScheduleController extends Controller
                                 '=',
                                 Student::ACTIVE
                             )
-                            ->where(
-                                'performance_coach_id',
-                                '=',
-                                $performanceCoach->id
-                            )
+                            ->where('performance_coach_id', '=', $user->id)
                             ->whereNotNull('call_initiated_on')
                             ->whereColumn(
                                 'overdue_on',
@@ -153,11 +142,7 @@ class PerformanceCoachCallScheduleController extends Controller
                                 '=',
                                 Student::ACTIVE
                             )
-                            ->where(
-                                'performance_coach_id',
-                                '=',
-                                $performanceCoach->id
-                            )
+                            ->where('performance_coach_id', '=', $user->id)
                             ->whereNull('call_initiated_on')
                             ->where(
                                 'overdue_on',
