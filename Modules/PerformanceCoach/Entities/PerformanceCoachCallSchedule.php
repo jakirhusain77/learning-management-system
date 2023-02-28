@@ -125,6 +125,30 @@ class PerformanceCoachCallSchedule extends Model
                     fn(Builder $query) => $query->upcomingCall()
                 )
             )
+            ->when(
+                array_key_exists('callType', $requestData) &&
+                    $requestData['callType'] === 'upcoming' &&
+                    array_key_exists('upcomingCallDaysRange', $requestData) &&
+                    $requestData['upcomingCallDaysRange'] > 0,
+                fn(Builder $builder) => $builder->where(
+                    'overdue_on',
+                    '<=',
+                    today()
+                        ->addDays($requestData['upcomingCallDaysRange'])
+                        ->format('Y-m-d')
+                )
+            )
+            ->when(
+                array_key_exists('callType', $requestData) &&
+                    $requestData['callType'] === 'upcoming' &&
+                    array_key_exists('upcomingCallDaysRange', $requestData) &&
+                    $requestData['upcomingCallDaysRange'] == 0,
+                fn(Builder $builder) => $builder->where(
+                    'overdue_on',
+                    '=',
+                    today()->format('Y-m-d')
+                )
+            )
             ->filterWithCategoryAndSuspension($requestData)
             ->orderBy('id', 'ASC');
     }

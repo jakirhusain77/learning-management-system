@@ -149,6 +149,26 @@ class PerformanceCoachCallScheduleController extends Controller
                                 today()->format('Y-m-d')
                             )
                     )
+                    ->when(
+                        request()->has('upcomingCallDaysRange') &&
+                            request('upcomingCallDaysRange') > 0,
+                        fn(Builder $builder) => $builder->where(
+                            'overdue_on',
+                            '<=',
+                            today()
+                                ->addDays(request('upcomingCallDaysRange'))
+                                ->format('Y-m-d')
+                        )
+                    )
+                    ->when(
+                        request()->has('upcomingCallDaysRange') &&
+                            request('upcomingCallDaysRange') == 0,
+                        fn(Builder $builder) => $builder->where(
+                            'overdue_on',
+                            '=',
+                            today()->format('Y-m-d')
+                        )
+                    )
                     ->count(),
                 'range' => rangeForPagination($data)
             ]
@@ -314,6 +334,26 @@ class PerformanceCoachCallScheduleController extends Controller
                             ->upcomingCall()
                     )
                     ->searchAndFilter(request()?->all())
+                    ->when(
+                        request()->has('upcomingCallDaysRange') &&
+                            request('upcomingCallDaysRange') > 0,
+                        fn(Builder $builder) => $builder->where(
+                            'overdue_on',
+                            '<=',
+                            today()
+                                ->addDays(request('upcomingCallDaysRange'))
+                                ->format('Y-m-d')
+                        )
+                    )
+                    ->when(
+                        request()->has('upcomingCallDaysRange') &&
+                            request('upcomingCallDaysRange') == 0,
+                        fn(Builder $builder) => $builder->where(
+                            'overdue_on',
+                            '=',
+                            today()->format('Y-m-d')
+                        )
+                    )
                     ->count(),
                 'range' => rangeForPagination($data)
             ]
