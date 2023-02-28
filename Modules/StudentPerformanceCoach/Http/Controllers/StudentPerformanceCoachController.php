@@ -28,8 +28,7 @@ class StudentPerformanceCoachController extends Controller
      */
     public function studentCallHistory(
         string $callType
-    ): AnonymousResourceCollection
-    {
+    ): AnonymousResourceCollection {
         $request = request();
         $request->request->add(['callType' => $callType]);
         $rows = request('rows') ?? 15;
@@ -100,7 +99,7 @@ class StudentPerformanceCoachController extends Controller
     {
         $rows = 15;
         if (request()?->has('rows')) {
-            $rows = (int)request('rows');
+            $rows = (int) request('rows');
         }
         $columns = ['*'];
         $paginator = Activity::query()
@@ -354,10 +353,9 @@ class StudentPerformanceCoachController extends Controller
     }
 
     public function updateBookSlot(
-        Request                      $request,
+        Request $request,
         PerformanceCoachCallSchedule $performanceCoachCallSchedule
-    ): JsonResponse
-    {
+    ): JsonResponse {
         $request->validate([
             'callDate' => ['required', 'date', 'date_format:Y-m-d'],
             'comment' => ['nullable', 'string'],
@@ -375,11 +373,11 @@ class StudentPerformanceCoachController extends Controller
 
         if (
             $performanceCoachCallSchedule->slot_updated_by ===
-            PerformanceCoachCallSchedule::PC &&
+                PerformanceCoachCallSchedule::PC &&
             ($performanceCoachCallSchedule->type ===
                 PerformanceCoachCallSchedule::TYPE_MONTHLY ||
                 $performanceCoachCallSchedule->type ===
-                PerformanceCoachCallSchedule::TYPE_WEEKLY)
+                    PerformanceCoachCallSchedule::TYPE_WEEKLY)
         ) {
             return response()->json(
                 [
@@ -399,9 +397,10 @@ class StudentPerformanceCoachController extends Controller
                 'slot_updated_by' => PerformanceCoachCallSchedule::STUDENT
             ]);
         } else {
+            $bookedCall = $performanceCoachCallSchedule->overdue_on;
             $performanceCoachCallSchedule->update([
                 'overdue_on' => $request->callDate,
-                'booked_call' => $performanceCoachCallSchedule->overdue_on,
+                'booked_call' => $bookedCall,
                 'slot_id' => $request->slotId ?? null,
                 'range_id' => $request->rangeId ?? null,
                 'slot_updated_by' => PerformanceCoachCallSchedule::STUDENT
@@ -684,8 +683,7 @@ class StudentPerformanceCoachController extends Controller
         $item,
         $performanceCoachBlockedSlot,
         $calls
-    )
-    {
+    ) {
         if (in_array($item['id'], $performanceCoachBlockedSlot->toArray())) {
             return PerformanceCoachSlot::NOT_AVAILABLE;
         }

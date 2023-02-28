@@ -506,9 +506,10 @@ class PerformanceCoachCallScheduleController extends Controller
                 'slot_updated_by' => PerformanceCoachCallSchedule::PC
             ]);
         } else {
+            $bookedCall = $performanceCoachCallSchedule->overdue_on;
             $performanceCoachCallSchedule->update([
                 'overdue_on' => $request->callDate,
-                'booked_call' => $performanceCoachCallSchedule->overdue_on,
+                'booked_call' => $bookedCall,
                 'slot_id' => $request->slotId,
                 'slot_updated_by' => PerformanceCoachCallSchedule::PC
             ]);
