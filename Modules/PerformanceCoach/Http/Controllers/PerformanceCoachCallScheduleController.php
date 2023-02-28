@@ -349,7 +349,8 @@ class PerformanceCoachCallScheduleController extends Controller
                 'date_format:Y-m-d',
                 'after_or_equal:startDate'
             ],
-            'slotId' => [
+            'slotId' => ['array', 'required'],
+            'slotId.*' => [
                 'required',
                 'exists:performance_coach_slots,id',
                 'integer'
@@ -359,7 +360,7 @@ class PerformanceCoachCallScheduleController extends Controller
         $callCount = PerformanceCoachCallSchedule::query()
             ->where(function (builder $builder) use ($request) {
                 $builder
-                    ->where('slot_id', $request->slotId)
+                    ->whereIn('slot_id', $request->slotId)
                     ->where('performance_coach_id', auth()->user()->id)
                     ->where('overdue_on', '>=', $request->startDate)
                     ->where('overdue_on', '<=', $request->endDate);
@@ -370,12 +371,14 @@ class PerformanceCoachCallScheduleController extends Controller
             return apiResponse([], 'conflict', 'error', 409);
         }
 
-        $this->markUnAvailability(
-            auth()->user()->id,
-            $request->startDate,
-            $request->endDate,
-            $request->slotId
-        );
+        foreach ($request->slotId as $slot) {
+            $this->markUnAvailability(
+                auth()->user()->id,
+                $request->startDate,
+                $request->endDate,
+                $slot
+            );
+        }
 
         return response()->json([
             'status' => 'success',
