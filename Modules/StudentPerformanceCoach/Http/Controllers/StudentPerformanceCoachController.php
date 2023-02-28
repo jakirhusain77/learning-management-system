@@ -360,7 +360,7 @@ class StudentPerformanceCoachController extends Controller
     {
         $request->validate([
             'callDate' => ['required', 'date', 'date_format:Y-m-d'],
-            'comment' => ['required', 'string'],
+            'comment' => ['nullable', 'string'],
             'slotId' => [
                 'required_without:rangeId',
                 'exists:performance_coach_slots,id',
@@ -399,12 +399,14 @@ class StudentPerformanceCoachController extends Controller
             'slot_updated_by' => PerformanceCoachCallSchedule::STUDENT
         ]);
 
-        activity('performance coach re-scheduled history')
-            ->causedBy(auth('student')->user())
-            ->on($performanceCoachCallSchedule)
-            ->event('call re-scheduled')
-            ->withProperty('bookSlotOn', now()->format('Y-m-d H:i:s'))
-            ->log($request->comment);
+        if ($request->has('comment')) {
+            activity('performance coach re-scheduled history')
+                ->causedBy(auth('student')->user())
+                ->on($performanceCoachCallSchedule)
+                ->event('call re-scheduled')
+                ->withProperty('bookSlotOn', now()->format('Y-m-d H:i:s'))
+                ->log($request->comment);
+        }
 
         return response()->json([
             'status' => 'success',
