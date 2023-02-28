@@ -462,7 +462,7 @@ class PerformanceCoachCallScheduleController extends Controller
     ): JsonResponse {
         $request->validate([
             'callDate' => ['required', 'date', 'date_format:Y-m-d'],
-            'comment' => ['required', 'string'],
+            'comment' => ['nullable', 'string'],
             'slotId' => [
                 'required',
                 'exists:performance_coach_slots,id',
@@ -477,12 +477,14 @@ class PerformanceCoachCallScheduleController extends Controller
             'slot_updated_by' => PerformanceCoachCallSchedule::PC
         ]);
 
-        activity('performance coach re-scheduled history')
-            ->causedBy(auth()->user())
-            ->on($performanceCoachCallSchedule)
-            ->event('call re-scheduled')
-            ->withProperty('bookSlotOn', now()->format('Y-m-d H:i:s'))
-            ->log($request->comment);
+        if ($request->has('comment')) {
+            activity('performance coach re-scheduled history')
+                ->causedBy(auth()->user())
+                ->on($performanceCoachCallSchedule)
+                ->event('call re-scheduled')
+                ->withProperty('bookSlotOn', now()->format('Y-m-d H:i:s'))
+                ->log($request->comment);
+        }
 
         return response()->json([
             'status' => 'success',

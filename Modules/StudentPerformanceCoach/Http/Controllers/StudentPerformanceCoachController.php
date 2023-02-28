@@ -372,10 +372,12 @@ class StudentPerformanceCoachController extends Controller
         ]);
 
         if (
-            $performanceCoachCallSchedule->type ===
+            $performanceCoachCallSchedule->slot_updated_by ===
+                PerformanceCoachCallSchedule::PC &&
+            ($performanceCoachCallSchedule->type ===
                 PerformanceCoachCallSchedule::TYPE_MONTHLY ||
-            $performanceCoachCallSchedule->type ===
-                PerformanceCoachCallSchedule::TYPE_WEEKLY
+                $performanceCoachCallSchedule->type ===
+                    PerformanceCoachCallSchedule::TYPE_WEEKLY)
         ) {
             return response()->json(
                 [
@@ -563,9 +565,9 @@ class StudentPerformanceCoachController extends Controller
      * @param string $date
      * @return JsonResponse
      */
-    public function getSlotsAndRanges($stDate=null, $endDate=null): mixed
+    public function getSlotsAndRanges($stDate = null, $endDate = null): mixed
     {
-        if(!is_null($stDate) && !is_null($endDate)){
+        if (!is_null($stDate) && !is_null($endDate)) {
             $validatedData = Validator::make(
                 ['stDate' => $stDate],
                 ['stDate' => ['required', 'date', 'date_format:Y-m-d']],
@@ -611,9 +613,9 @@ class StudentPerformanceCoachController extends Controller
                 ) {
                     return [
                         'slotId' => $item['id'],
-                        'start-time' => Carbon::make($item['start_time'])->format(
-                            'H:i'
-                        ),
+                        'start-time' => Carbon::make(
+                            $item['start_time']
+                        )->format('H:i'),
                         'end-time' => Carbon::make($item['end_time'])->format(
                             'H:i'
                         ),
