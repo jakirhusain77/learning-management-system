@@ -422,36 +422,36 @@ class PerformanceCoachCallScheduleController extends Controller
                 'date_format:Y-m-d',
                 'after_or_equal:startDate'
             ],
-            'slotId' => [
+            'slotId' => ['array', 'required'],
+            'slotId.*' => [
                 'required',
                 'exists:performance_coach_slots,id',
                 'integer'
             ]
         ]);
 
-        $callCount = PerformanceCoachBlockSlot::query()
-            ->where(function (builder $builder) use ($request) {
-                $builder
-                    ->where('performance_coach_id', auth()->user()->id)
-                    ->where('slot_id', $request->slotId)
-                    ->where('start_date', $request->startDate)
-                    ->where('end_date', $request->endDate);
-            })
-            ->count();
+        foreach ($request->slotId as $slot) {
+            $callCount = PerformanceCoachBlockSlot::query()
+                ->where(function (builder $builder) use ($slot, $request) {
+                    $builder
+                        ->where('performance_coach_id', auth()->user()->id)
+                        ->where('slot_id', $slot)
+                        ->where('start_date', $request->startDate)
+                        ->where('end_date', $request->endDate);
+                })
+                ->count();
 
-        if ($callCount > 0) {
-            return response()->json([
-                'status' => 'success',
-                'message' => 'Availability updated successfully'
-            ]);
+            if ($callCount > 0) {
+                continue;
+            }
+
+            $this->markUnAvailability(
+                auth()->user()->id,
+                $request->startDate,
+                $request->endDate,
+                $slot
+            );
         }
-
-        $this->markUnAvailability(
-            auth()->user()->id,
-            $request->startDate,
-            $request->endDate,
-            $request->slotId
-        );
 
         return response()->json([
             'status' => 'success',
