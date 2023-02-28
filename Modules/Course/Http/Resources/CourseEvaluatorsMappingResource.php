@@ -24,7 +24,7 @@ class CourseEvaluatorsMappingResource extends JsonResource
                     'user'
                 ])
             ),
-            'evaluator' => $this->user->only('id', 'first_name', 'last_name')
+            'evaluator' => $this->user?->only('id', 'first_name', 'last_name')
         ];
     }
 }
