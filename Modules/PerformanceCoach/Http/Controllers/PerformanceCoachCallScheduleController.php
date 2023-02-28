@@ -2,6 +2,7 @@
 
 namespace Modules\PerformanceCoach\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -24,17 +25,17 @@ class PerformanceCoachCallScheduleController extends Controller
     }
 
     /**
-     * @param int $performanceCoachId
+     * @param User $performanceCoach
      * @return AnonymousResourceCollection
      */
-    public function show(int $performanceCoachId): AnonymousResourceCollection
+    public function show(User $performanceCoach): AnonymousResourceCollection
     {
         $rows = 15;
         if (request()?->has('rows')) {
             $rows = (int) request('rows');
         }
         $data = $this->performanceCoachCallRepository->allWithSearchForDetails(
-            $performanceCoachId,
+            $performanceCoach->id,
             relations: [
                 'student.enrollments',
                 'student.enrollments.batchAssigner',
@@ -50,11 +51,12 @@ class PerformanceCoachCallScheduleController extends Controller
         );
         return PerformanceCoachCallResource::collection($data)->additional([
             'meta' => [
+                'pcName' => $performanceCoach->full_name,
                 'allAllocation' => $this->performanceCoachRepository->allWithSearchForDetailsWithOutPaginationCount(
-                    $performanceCoachId
+                    $performanceCoach->id
                 ),
                 'currentAllocation' => $this->performanceCoachRepository->allWithSearchForDetailsWithOutPaginationCurrentAllocationCount(
-                    $performanceCoachId
+                    $performanceCoach->id
                 ),
                 'onSchedule' => PerformanceCoachCallSchedule::query()
                     ->searchAndFilter(request()?->all())
@@ -74,7 +76,7 @@ class PerformanceCoachCallScheduleController extends Controller
                             ->where(
                                 'performance_coach_id',
                                 '=',
-                                $performanceCoachId
+                                $performanceCoach->id
                             )
                             ->whereNotNull('call_initiated_on')
                             ->whereColumn(
@@ -102,7 +104,7 @@ class PerformanceCoachCallScheduleController extends Controller
                             ->where(
                                 'performance_coach_id',
                                 '=',
-                                $performanceCoachId
+                                $performanceCoach->id
                             )
                             ->whereNull('call_initiated_on')
                             ->where('overdue_on', '<', today()->format('Y-m-d'))
@@ -126,7 +128,7 @@ class PerformanceCoachCallScheduleController extends Controller
                             ->where(
                                 'performance_coach_id',
                                 '=',
-                                $performanceCoachId
+                                $performanceCoach->id
                             )
                             ->whereNotNull('call_initiated_on')
                             ->whereColumn(
@@ -154,7 +156,7 @@ class PerformanceCoachCallScheduleController extends Controller
                             ->where(
                                 'performance_coach_id',
                                 '=',
-                                $performanceCoachId
+                                $performanceCoach->id
                             )
                             ->whereNull('call_initiated_on')
                             ->where(
