@@ -28,7 +28,8 @@ class StudentPerformanceCoachController extends Controller
      */
     public function studentCallHistory(
         string $callType
-    ): AnonymousResourceCollection {
+    ): AnonymousResourceCollection
+    {
         $request = request();
         $request->request->add(['callType' => $callType]);
         $rows = request('rows') ?? 15;
@@ -99,7 +100,7 @@ class StudentPerformanceCoachController extends Controller
     {
         $rows = 15;
         if (request()?->has('rows')) {
-            $rows = (int) request('rows');
+            $rows = (int)request('rows');
         }
         $columns = ['*'];
         $paginator = Activity::query()
@@ -353,9 +354,10 @@ class StudentPerformanceCoachController extends Controller
     }
 
     public function updateBookSlot(
-        Request $request,
+        Request                      $request,
         PerformanceCoachCallSchedule $performanceCoachCallSchedule
-    ): JsonResponse {
+    ): JsonResponse
+    {
         $request->validate([
             'callDate' => ['required', 'date', 'date_format:Y-m-d'],
             'comment' => ['required', 'string'],
@@ -373,11 +375,11 @@ class StudentPerformanceCoachController extends Controller
 
         if (
             $performanceCoachCallSchedule->slot_updated_by ===
-                PerformanceCoachCallSchedule::PC &&
+            PerformanceCoachCallSchedule::PC &&
             ($performanceCoachCallSchedule->type ===
                 PerformanceCoachCallSchedule::TYPE_MONTHLY ||
                 $performanceCoachCallSchedule->type ===
-                    PerformanceCoachCallSchedule::TYPE_WEEKLY)
+                PerformanceCoachCallSchedule::TYPE_WEEKLY)
         ) {
             return response()->json(
                 [
@@ -431,13 +433,21 @@ class StudentPerformanceCoachController extends Controller
             ->where('status', PerformanceCoachStudents::ACTIVE)
             ->first()?->performance_coach_id;
 
-        $slots = PerformanceCoachSlot::query()
-            ->where('start_time', '>', $currentTime)
-            ->get();
-
-        $ranges = PerformanceCoachRange::query()
-            ->where('range_time', '>', $currentTime)
-            ->get();
+        if (
+            Carbon::make($validatedData['date'])->equalTo(
+                today()->format('Y-m-d')
+            )
+        ) {
+            $slots = PerformanceCoachSlot::query()
+                ->where('start_time', '>', $currentTime)
+                ->get();
+            $ranges = PerformanceCoachRange::query()
+                ->where('range_time', '>', $currentTime)
+                ->get();
+        } else {
+            $slots = PerformanceCoachSlot::all();
+            $ranges = PerformanceCoachRange::all();
+        }
 
         $performanceCoachBlockedSlot = PerformanceCoachBlockSlot::query()
             ->where('performance_coach_id', $performanceCoachId)
@@ -498,22 +508,26 @@ class StudentPerformanceCoachController extends Controller
 
         $currentTime = now()->format('H:i:00');
 
-        // $student = auth('student')
-        //     ->user()
-        //     ->load('performanceCoaches');
-
         $performanceCoachId = User::query()
             ->where('id', auth()->user()->id)
             ->where('status', PerformanceCoachStudents::ACTIVE)
             ->first()?->id;
 
-        $slots = PerformanceCoachSlot::query()
-            ->where('start_time', '>', $currentTime)
-            ->get();
-
-        $ranges = PerformanceCoachRange::query()
-            ->where('range_time', '>', $currentTime)
-            ->get();
+        if (
+            Carbon::make($validatedData['date'])->equalTo(
+                today()->format('Y-m-d')
+            )
+        ) {
+            $slots = PerformanceCoachSlot::query()
+                ->where('start_time', '>', $currentTime)
+                ->get();
+            $ranges = PerformanceCoachRange::query()
+                ->where('range_time', '>', $currentTime)
+                ->get();
+        } else {
+            $slots = PerformanceCoachSlot::all();
+            $ranges = PerformanceCoachRange::all();
+        }
 
         $performanceCoachBlockedSlot = PerformanceCoachBlockSlot::query()
             ->where('performance_coach_id', $performanceCoachId)
@@ -659,7 +673,8 @@ class StudentPerformanceCoachController extends Controller
         $item,
         $performanceCoachBlockedSlot,
         $calls
-    ) {
+    )
+    {
         if (in_array($item['id'], $performanceCoachBlockedSlot->toArray())) {
             return PerformanceCoachSlot::NOT_AVAILABLE;
         }

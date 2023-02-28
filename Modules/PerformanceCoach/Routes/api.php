@@ -68,11 +68,6 @@ Route::middleware(['auth:sanctum', 'json.response'])
         // NEW API ADDED WHICH WAS ASSIGNED TO UMAIR
         Route::get('/slots/{date}', [
             StudentPerformanceCoachController::class,
-            'slotsIndex'
-        ]);
-
-        Route::get('/slots/{date}', [
-            StudentPerformanceCoachController::class,
             'slotsIndex2'
         ]);
         Route::get('date-range-slots/{stDate?}/{endDate?}', [
