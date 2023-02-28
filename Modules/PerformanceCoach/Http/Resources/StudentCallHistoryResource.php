@@ -4,6 +4,7 @@ namespace Modules\PerformanceCoach\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Carbon;
 use Modules\PerformanceCoach\Entities\PerformanceCoachBlockSlot;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 
@@ -36,13 +37,17 @@ class StudentCallHistoryResource extends JsonResource
             'callType' =>
                 $this->type === PerformanceCoachCallSchedule::TYPE_WEEKLY
                     ? 'Weekly'
-                    : 'Monthly',
+                    : 'Booked',
             'callSuspended' => $this->suspended_category?->name,
             'isScheduleUpdated' => $this->slot_id ? 'Y' : 'N',
             'isScheduleEditable' => $this->getIfEditable($this, $this->slot_id),
-            'isConflict' => $this->getIfConflicted($this->overdue_on, $this->slot, $this->performance_coach_id),
+            'isConflict' => $this->getIfConflicted(
+                $this->overdue_on,
+                $this->slot,
+                $this->performance_coach_id
+            ),
             'bookingDate' => $this->overdue_on, // which date(have to add a new column for this date in call schedules table[discussed with dipanjan da])
-            'bookingTime' => $this->getBookingTime($this->slot),
+            'bookingTime' => $this->getBookingTime($this->slot, $this->range),
             'course' => $this->student->enrollments
                 ->whereNull('bootcamp_id')
                 ->whereNull('bootcamp_name')
@@ -86,29 +91,33 @@ class StudentCallHistoryResource extends JsonResource
         ];
     }
 
-    private function getIfEditable($pc_call_schedule, $slot_id){
+    private function getIfEditable($pc_call_schedule, $slot_id)
+    {
         $editable = PerformanceCoachCallSchedule::query()
             ->where('id', $pc_call_schedule->id)
             ->whereNull('call_initiated_on')
             ->where('overdue_on', '>=', today()->format('Y-m-d'))
             ->count();
-        if($editable > 0){
+        if ($editable > 0) {
             return 'Y';
         }
         return 'N';
-            
     }
 
-    private function getIfConflicted($overdue_on, $booked_slot, $pc_id){
-        if(!is_null($overdue_on) && !is_null($booked_slot)){
-            $block_slots = PerformanceCoachBlockSlot::where('performance_coach_id', $pc_id)->get();
-            if($block_slots->count() > 0){
-                foreach($block_slots as $value){
-                    if(
+    private function getIfConflicted($overdue_on, $booked_slot, $pc_id)
+    {
+        if (!is_null($overdue_on) && !is_null($booked_slot)) {
+            $block_slots = PerformanceCoachBlockSlot::where(
+                'performance_coach_id',
+                $pc_id
+            )->get();
+            if ($block_slots->count() > 0) {
+                foreach ($block_slots as $value) {
+                    if (
                         $value->slot_id == $booked_slot->id &&
                         $overdue_on >= $value->start_date &&
                         $overdue_on <= $value->end_date
-                    ){
+                    ) {
                         return 'Y';
                     }
                 }
@@ -117,9 +126,16 @@ class StudentCallHistoryResource extends JsonResource
         return 'N';
     }
 
-    private function getBookingTime($slot){
-        if(!is_null($slot)){
-            return $slot->start_time;
+    private function getBookingTime($slot, $range)
+    {
+        if (!is_null($slot)) {
+            return Carbon::make($slot->start_time)->format('H:i') .
+                '-' .
+                Carbon::make($slot->end_time)->format('H:i');
+        } elseif (!is_null($range)) {
+            return 'After ' . Carbon::make($range->range_time)->format('H');
         }
+
+        return null;
     }
 }
