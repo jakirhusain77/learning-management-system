@@ -7,8 +7,10 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Modules\PerformanceCoach\Database\factories\PerformanceCoachCallScheduleFactory;
+use Modules\PerformanceCoachCSAT\Entities\PerformanceCoachCSATForm;
 use Modules\Student\Entities\Student;
 
 class PerformanceCoachCallSchedule extends Model
@@ -119,6 +121,15 @@ class PerformanceCoachCallSchedule extends Model
                     fn(Builder $query) => $query->upcomingCall()
                 )
             )
+            ->filterWithCategoryAndSuspension($requestData)
+            ->orderBy('id', 'ASC');
+    }
+
+    public function scopeFilterWithCategoryAndSuspension(
+        Builder $query,
+        array $requestData
+    ): Builder {
+        return $query
             ->when(
                 !is_null($requestData['callCategory'] ?? null),
                 fn(Builder $builder) => $builder->whereRelation(
@@ -136,8 +147,7 @@ class PerformanceCoachCallSchedule extends Model
                     'LIKE',
                     '%' . $requestData['callSuspended'] . '%'
                 )
-            )
-            ->orderBy('id', 'ASC');
+            );
     }
 
     /**
@@ -251,5 +261,13 @@ class PerformanceCoachCallSchedule extends Model
             PerformanceCoachCallOutcome::class,
             'pc_call_schedule_id'
         );
+    }
+
+    /**
+     * @return HasMany
+     */
+    public function studentCsatForm(): HasMany
+    {
+        return $this->hasMany(PerformanceCoachCSATForm::class, 'call_id', 'id');
     }
 }

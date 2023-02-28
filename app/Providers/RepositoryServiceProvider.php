@@ -103,6 +103,12 @@ use Modules\PerformanceCoach\Repositories\Classes\StudentForPerformanceCoachRepo
 use Modules\PerformanceCoach\Repositories\Interfaces\CoachRepositoryInterface;
 use Modules\PerformanceCoach\Repositories\Interfaces\PerformanceCoachCallRepositoryInterface;
 use Modules\PerformanceCoach\Repositories\Interfaces\StudentForPerformanceCoachRepositoryInterface;
+use Modules\PerformanceCoachCSAT\Repositories\Classes\PerformanceCoachCSATFormReasonMapingRepository;
+use Modules\PerformanceCoachCSAT\Repositories\Classes\PerformanceCoachCSATFormReasonRepository;
+use Modules\PerformanceCoachCSAT\Repositories\Classes\PerformanceCoachCSATFormRepository;
+use Modules\PerformanceCoachCSAT\Repositories\Interfaces\PerformanceCoachCSATFormReasonMapingRepositoryInterface;
+use Modules\PerformanceCoachCSAT\Repositories\Interfaces\PerformanceCoachCSATFormReasonRepositoryInterface;
+use Modules\PerformanceCoachCSAT\Repositories\Interfaces\PerformanceCoachCSATFormRepositoryInterface;
 use Modules\Permission\Repositories\Classes\PermissionRepository;
 use Modules\Permission\Repositories\Interfaces\PermissionRepositoryInterface;
 use Modules\ProjectManagement\Repositories\Classes\ProjectCategoryRepository;
@@ -353,6 +359,18 @@ class RepositoryServiceProvider extends ServiceProvider
         $this->app->bind(
             EvaluatorCSATFormReasonMapingRepositoryInterface::class,
             EvaluatorCSATFormReasonMapingRepository::class
+        );
+        $this->app->bind(
+            PerformanceCoachCSATFormRepositoryInterface::class,
+            PerformanceCoachCSATFormRepository::class
+        );
+        $this->app->bind(
+            PerformanceCoachCSATFormReasonRepositoryInterface::class,
+            PerformanceCoachCSATFormReasonRepository::class
+        );
+        $this->app->bind(
+            PerformanceCoachCSATFormReasonMapingRepositoryInterface::class,
+            PerformanceCoachCSATFormReasonMapingRepository::class
         );
         $this->app->bind(
             EvaluatorRepositoryInterface::class,

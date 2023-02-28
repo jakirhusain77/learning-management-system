@@ -12,6 +12,7 @@ use Modules\Class\Entities\ClassOccurranceDate;
 use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\CourseCategory\Entities\CourseCategory;
 use Modules\Notification\Entities\NotificationUser;
+use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\Topic\Entities\TopicDocDetail;
 
 class RouteServiceProvider extends ServiceProvider
@@ -60,6 +61,7 @@ class RouteServiceProvider extends ServiceProvider
         Route::model('notificationUser', NotificationUser::class);
         Route::model('topicDocDetail', TopicDocDetail::class);
         Route::model('book_master', Book::class);
+        Route::model('pc_call_schedule_id', PerformanceCoachCallSchedule::class);
     }
 
     /**

@@ -1,0 +1,13 @@
+{
+    "name": "PerformanceCoachCSAT",
+    "alias": "performancecoachcsat",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\PerformanceCoachCSAT\\Providers\\PerformanceCoachCSATServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

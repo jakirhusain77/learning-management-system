@@ -71,7 +71,8 @@ class DatabaseSeeder extends Seeder
             ProjectCategorySeeder::class,
             ProjectSeeder::class,
             StudentAssignmentVideoMappingSeeder::class,
-            PerformanceCoachDatabaseSeeder::class
+            PerformanceCoachDatabaseSeeder::class,
+            PerformanceCoachCSATFormReasonSeeder::class
         ]);
     }
 }

@@ -51,5 +51,6 @@
     "Bootcamp": true,
     "BookDeliveryLog": true,
     "PerformanceCoach": true,
-    "StudentPerformanceCoach": true
+    "StudentPerformanceCoach": true,
+    "PerformanceCoachCSAT": true
 }
