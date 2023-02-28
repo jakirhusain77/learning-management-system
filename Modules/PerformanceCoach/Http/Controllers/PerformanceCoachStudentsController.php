@@ -2,6 +2,7 @@
 
 namespace Modules\PerformanceCoach\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
@@ -97,10 +98,10 @@ class PerformanceCoachStudentsController extends Controller
     }
 
     /**
-     * @param int $id
+     * @param User $user
      * @return AnonymousResourceCollection
      */
-    public function show(int $id): AnonymousResourceCollection
+    public function show(User $user): AnonymousResourceCollection
     {
         $rows = 15;
         if (request()?->has('rows')) {
@@ -109,7 +110,7 @@ class PerformanceCoachStudentsController extends Controller
 
         return PerformanceCoachDetailsAllocationResource::customCollection(
             $this->performanceCoachRepository->allWithSearchForDetails(
-                $id,
+                $user->id,
                 relations: [
                     'enrollments.batchAssigner',
                     'enrollments.course',
@@ -119,14 +120,15 @@ class PerformanceCoachStudentsController extends Controller
                 ],
                 count: $rows
             ),
-            $id
+            $user->id
         )->additional([
             'meta' => [
+                'pcName' => $user->full_name,
                 'allAllocation' => $this->performanceCoachRepository->allWithSearchForDetailsWithOutPaginationCount(
-                    $id
+                    $user->id
                 ),
                 'currentAllocation' => $this->performanceCoachRepository->allWithSearchForDetailsWithOutPaginationCurrentAllocationCount(
-                    $id
+                    $user->id
                 ),
                 'onSchedule' => PerformanceCoachCallSchedule::query()
                     ->where(
@@ -142,7 +144,7 @@ class PerformanceCoachStudentsController extends Controller
                                 '=',
                                 Student::ACTIVE
                             )
-                            ->where('performance_coach_id', '=', $id)
+                            ->where('performance_coach_id', '=', $user->id)
                             ->whereNotNull('call_initiated_on')
                             ->whereColumn(
                                 'overdue_on',
@@ -165,7 +167,7 @@ class PerformanceCoachStudentsController extends Controller
                                 '=',
                                 Student::ACTIVE
                             )
-                            ->where('performance_coach_id', '=', $id)
+                            ->where('performance_coach_id', '=', $user->id)
                             ->whereNull('call_initiated_on')
                             ->where('overdue_on', '<', today()->format('Y-m-d'))
                     )
@@ -184,7 +186,7 @@ class PerformanceCoachStudentsController extends Controller
                                 '=',
                                 Student::ACTIVE
                             )
-                            ->where('performance_coach_id', '=', $id)
+                            ->where('performance_coach_id', '=', $user->id)
                             ->whereNotNull('call_initiated_on')
                             ->whereColumn(
                                 'overdue_on',
@@ -207,7 +209,7 @@ class PerformanceCoachStudentsController extends Controller
                                 '=',
                                 Student::ACTIVE
                             )
-                            ->where('performance_coach_id', '=', $id)
+                            ->where('performance_coach_id', '=', $user->id)
                             ->whereNull('call_initiated_on')
                             ->where(
                                 'overdue_on',
@@ -216,7 +218,10 @@ class PerformanceCoachStudentsController extends Controller
                             )
                     )
                     ->count(),
-                'range' => $this->calculateRangeForCursorForDetail($id, $rows)
+                'range' => $this->calculateRangeForCursorForDetail(
+                    $user->id,
+                    $rows
+                )
             ]
         ]);
     }
