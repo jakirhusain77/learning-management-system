@@ -30,7 +30,6 @@ class PerformanceCoachCallScheduleController extends Controller
      */
     public function show(User $user): AnonymousResourceCollection
     {
-        dump($user->id);
         $rows = 15;
         if (request()?->has('rows')) {
             $rows = (int) request('rows');
