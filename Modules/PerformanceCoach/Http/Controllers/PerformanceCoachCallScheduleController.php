@@ -499,12 +499,20 @@ class PerformanceCoachCallScheduleController extends Controller
             ]
         ]);
 
-        $performanceCoachCallSchedule->update([
-            'overdue_on' => $request->callDate,
-            'booked_call' => $performanceCoachCallSchedule->overdue_on,
-            'slot_id' => $request->slotId,
-            'slot_updated_by' => PerformanceCoachCallSchedule::PC
-        ]);
+        if (!is_null($performanceCoachCallSchedule->booked_call)) {
+            $performanceCoachCallSchedule->update([
+                'overdue_on' => $request->callDate,
+                'slot_id' => $request->slotId,
+                'slot_updated_by' => PerformanceCoachCallSchedule::PC
+            ]);
+        } else {
+            $performanceCoachCallSchedule->update([
+                'overdue_on' => $request->callDate,
+                'booked_call' => $performanceCoachCallSchedule->overdue_on,
+                'slot_id' => $request->slotId,
+                'slot_updated_by' => PerformanceCoachCallSchedule::PC
+            ]);
+        }
 
         if ($request->has('comment')) {
             activity('performance coach re-scheduled history')
