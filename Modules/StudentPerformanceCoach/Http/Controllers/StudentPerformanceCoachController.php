@@ -101,35 +101,11 @@ class StudentPerformanceCoachController extends Controller
         if (request()?->has('rows')) {
             $rows = (int) request('rows');
         }
-        $columns = ['*'];
+
         $paginator = Activity::query()
-            ->where(
-                'subject_type',
-                '=',
-                'Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedules'
-            )
+            ->where('subject_type', '=', PerformanceCoachCallSchedule::class)
             ->where('subject_id', '=', $callId)
-            // ->where(function ($query) use ($id) {
-            //     $query
-            //         ->where(function ($query) use ($id) {
-            //             $query
-            //                 ->where('causer_id', '=', $id)
-            //                 ->where(
-            //                     'causer_type',
-            //                     '=',
-            //                     'Modules\Student\Entities\Student'
-            //                 );
-            //         })
-            //         ->orWhere(function ($query) use ($id) {
-            //             $query
-            //                 ->where('subject_id', '=', $id)
-            //                 ->where(
-            //                     'subject_type',
-            //                     '=',
-            //                     'Modules\Student\Entities\Student'
-            //                 );
-            //         });
-            // })
+            ->with(['causer'])
             ->orderBy('id', 'DESC')
             ->get();
         return [

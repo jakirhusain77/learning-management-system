@@ -21,18 +21,11 @@ class CallLogResource extends JsonResource
         return [
             'id' => $this->id,
             'comment' => $this->description,
-            'name' => $this->getName($this->causer_type, $this->causer_id),
-            'bookSlotOn' => $this->properties ? $this->properties['bookSlotOn'] ?? null : null,
-            'dateTime' => date('Y-m-d H:i', strtotime($this->created_at)),
+            'name' => $this->causer?->full_name,
+            'bookSlotOn' => $this->properties
+                ? $this->properties['bookSlotOn'] ?? null
+                : null,
+            'dateTime' => date('Y-m-d H:i', strtotime($this->created_at))
         ];
-    }
-
-    private function getName($causer_type, $causer_id){
-        if(!is_null($causer_type) && !is_null($causer_id)){
-            if($causer_type == "App\Models\User"){
-                return User::where('id', $causer_id)->first()?->full_name;
-            }
-            return Student::where('id', $causer_id)->first()?->full_name;
-        }
     }
 }
