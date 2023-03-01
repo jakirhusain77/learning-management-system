@@ -3,10 +3,15 @@
 namespace Modules\Result\Entities;
 
 use App\Models\User;
+use Carbon\Carbon;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Facades\Validator;
+use Illuminate\Validation\Rule;
+use Modules\Assignment\Entities\Assignment;
 use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
 use Modules\Result\Database\factories\ResultFactory;
 use Modules\Student\Entities\Student;
@@ -52,6 +57,273 @@ class Result extends Model implements HasMedia
         'evaluation_date' => 'datetime',
         'email_verified_at' => 'datetime'
     ];
+
+    public function scopeSearchAndFilter(
+        Builder $query,
+        User $authUser,
+        array $filters
+    ): Builder {
+        $isEvaluator = $authUser->getRoleNames()->first() ?? null;
+        return $query
+            ->where('latest', Result::ACTIVE)
+            ->where(function ($query) {
+                $query->where(function ($query) {
+                    $query->where('status', '!=', Result::RESUBMIT);
+                    $query->where('status', '!=', Result::DEACTIVE);
+                });
+            })
+            ->when(
+                !is_null($isEvaluator) && $isEvaluator == 'Evaluator',
+                fn(Builder $builder) => $builder->where(
+                    'evaluator_id',
+                    $authUser->id
+                )
+            )
+            ->when(
+                !is_null($filters['evaluator'] ?? null),
+                fn(Builder $builder) => $builder->where(
+                    'evaluator_id',
+                    $filters['evaluator']
+                )
+            )
+            ->when(
+                !is_null($filters['evaluation_status'] ?? null) &&
+                    self::checkEvaluationStatus($filters['evaluation_status']),
+                function (Builder $builder) use ($filters) {
+                    if (
+                        $filters['evaluation_status'] === 'Evaluation OverDue'
+                    ) {
+                        $builder
+                            ->where(function ($query) {
+                                $query
+                                    ->where('status', '=', Result::ACTIVE)
+                                    ->orWhere('status', '=', Result::RESUBMIT);
+                            })
+                            ->whereDate(
+                                'evaluation_due_date',
+                                '<',
+                                now()->format('Y-m-d')
+                            );
+                    } elseif (
+                        $filters['evaluation_status'] === 'Evaluation Due'
+                    ) {
+                        $builder
+                            ->where(function ($query) {
+                                $query
+                                    ->where('status', '=', Result::ACTIVE)
+                                    ->orWhere('status', '=', Result::RESUBMIT);
+                            })
+                            ->where(
+                                'evaluation_due_date',
+                                '>',
+                                now()->format('Y-m-d')
+                            );
+                    } elseif (
+                        $filters['evaluation_status'] === 'Evaluation Completed'
+                    ) {
+                        $builder->where('status', '=', Result::EVALUATED);
+                    }
+                }
+            )
+            ->when(
+                !is_null($filters['student'] ?? null),
+                fn(Builder $builder) => $builder->where(
+                    'student_id',
+                    '=',
+                    $filters['student']
+                )
+            )
+            ->when(
+                !is_null($filters['course_id'] ?? null),
+                fn(Builder $builder) => $builder->where(
+                    fn(Builder $query) => $query->whereHas(
+                        'student_assignment',
+                        function ($query) use ($filters) {
+                            $query->whereHas('enrollment', function (
+                                $query
+                            ) use ($filters) {
+                                $query->whereRelation(
+                                    'course',
+                                    'id',
+                                    '=',
+                                    $filters['course_id']
+                                );
+                            });
+                        }
+                    )
+                )
+            )
+            ->when(
+                !is_null($filters['assignment_type'] ?? null) &&
+                    self::checkAssignmentType($filters['assignment_type']),
+                fn(Builder $builder) => $builder->where(
+                    fn(Builder $query) => $query->whereHas(
+                        'student_assignment',
+                        function (Builder $query) use ($filters) {
+                            $query->whereRelation(
+                                'assignment',
+                                'assignment_type',
+                                '=',
+                                $filters['assignment_type']
+                            );
+                        }
+                    )
+                )
+            )
+            ->when(
+                !is_null($filters['batch_ids'] ?? null) &&
+                    self::checkBatchIds($filters['batch_ids']),
+                fn(Builder $builder) => $builder->whereRelation(
+                    'student_assignment.enrollment.batch',
+                    fn(Builder $query) => $query->whereIn(
+                        'id',
+                        $filters['batch_ids']
+                    )
+                )
+            )
+            ->when(
+                !is_null($filters['submitted_date_from'] ?? null) &&
+                    $this->checkSubmittedDatesForIndex([
+                        'submitted_date_from' => $filters['submitted_date_from']
+                    ]),
+                function (Builder $builder) use ($filters) {
+                    $submittedDateFrom = Carbon::make(
+                        $filters['submitted_date_from']
+                    )?->format('Y-m-d');
+                    if (!is_null($filters['submitted_date_to'] ?? null)) {
+                        $submittedDateTo = Carbon::make(
+                            $filters['submitted_date_to']
+                        )?->format('Y-m-d');
+                        return $builder->whereBetween('submitted_date', [
+                            $submittedDateFrom,
+                            $submittedDateTo
+                        ]);
+                    }
+
+                    return $builder->where(
+                        'submitted_date',
+                        '>=',
+                        $submittedDateFrom
+                    );
+                }
+            )
+            ->when(
+                !is_null($filters['submitted_date_to'] ?? null) &&
+                    !$filters['submitted_date_from'],
+                fn(Builder $builder) => $builder->where(
+                    'submitted_date',
+                    '<=',
+                    Carbon::make($filters['submitted_date_to'])?->format(
+                        'Y-m-d'
+                    )
+                )
+            )
+            ->when(
+                !is_null($filters['evaluation_date_from'] ?? null) &&
+                    self::checkEvaluationDate([
+                        'evaluation_date_from' =>
+                            $filters['evaluation_date_from']
+                    ]),
+                function (Builder $builder) use ($filters) {
+                    $EvaluationDateFrom = Carbon::make(
+                        $filters['evaluation_date_from']
+                    )?->format('Y-m-d');
+                    if (!is_null($filters['evaluation_date_to'] ?? null)) {
+                        $evaluationDateTo = Carbon::make(
+                            $filters['evaluation_date_to']
+                        )?->format('Y-m-d');
+                        return $builder->whereBetween('evaluation_date', [
+                            $EvaluationDateFrom,
+                            $evaluationDateTo
+                        ]);
+                    }
+
+                    return $builder->where(
+                        'evaluation_date',
+                        '>=',
+                        $EvaluationDateFrom
+                    );
+                }
+            )
+            ->when(
+                !is_null($filters['evaluation_date_to'] ?? null) &&
+                    !$filters['evaluation_date_from'],
+                fn(Builder $builder) => $builder->where(
+                    'evaluation_date',
+                    '<=',
+                    Carbon::make($filters['evaluation_date_to'])?->format(
+                        'Y-m-d'
+                    )
+                )
+            )
+            ->when(
+                !is_null($filters['search'] ?? null) &&
+                    $filters['search'] !== '',
+                fn(Builder $builder) => $builder->where(function (
+                    Builder $query
+                ) use ($filters) {
+                    $query
+                        ->whereRelation(
+                            'student',
+                            'full_name',
+                            'LIKE',
+                            '%' . $filters['search'] . '%'
+                        )
+                        ->orWhereRelation(
+                            'student',
+                            'email',
+                            'LIKE',
+                            '%' . $filters['search'] . '%'
+                        )
+                        ->orWhereRelation(
+                            'student_assignment',
+                            'id',
+                            'LIKE',
+                            '%' . '%' . $filters['search'] . '%'
+                        )
+                        ->orWhereHas(
+                            'student_assignment',
+                            fn(Builder $builder) => $builder->whereHas(
+                                'assignment',
+                                fn(Builder $builder) => $builder->whereRelation(
+                                    'topic',
+                                    'title',
+                                    'LIKE',
+                                    '%' . $filters['search'] . '%'
+                                )
+                            )
+                        )
+                        ->orWhereHas(
+                            'student_assignment',
+                            fn(Builder $builder) => $builder->whereRelation(
+                                'assignment',
+                                'topic_id',
+                                'LIKE',
+                                '%' . $filters['search'] . '%'
+                            )
+                        )
+                        ->orWhereHas(
+                            'student_assignment',
+                            fn(Builder $builder) => $builder->whereRelation(
+                                'assignment',
+                                'assignment_code',
+                                'LIKE',
+                                '%' . $filters['search'] . '%'
+                            )
+                        )
+                        ->orWhereHas(
+                            'student_assignment',
+                            fn(Builder $builder) => $builder->whereRelation(
+                                'enrollment',
+                                'enrollment_code',
+                                'LIKE',
+                                '%' . $filters['search'] . '%'
+                            )
+                        )
+                        ->orWhere('assignment_id', $filters['search']);
+                })
+            );
+    }
 
     /**
      * @return BelongsTo
@@ -110,5 +382,69 @@ class Result extends Model implements HasMedia
     public function studentResultVideoMapping(): HasMany
     {
         return $this->hasMany(StudentResultVideoMapping::class, 'result_id');
+    }
+
+    public static function checkEvaluationStatus($data): bool
+    {
+        Validator::make(
+            ['type' => $data],
+            [
+                'type' => [
+                    Rule::in([
+                        'All',
+                        'Evaluation Due',
+                        'Evaluation OverDue',
+                        'Evaluation Completed'
+                    ])
+                ]
+            ]
+        )->validate();
+
+        return true;
+    }
+
+    private static function checkAssignmentType($data): bool
+    {
+        Validator::make(
+            ['type' => $data],
+            [
+                'type' => [
+                    'integer',
+                    Rule::in([
+                        Assignment::TYPE_SUBJECTIVE,
+                        Assignment::TYPE_WRITTEN
+                    ])
+                ]
+            ]
+        )->validate();
+
+        return true;
+    }
+
+    private static function checkBatchIds($data): bool
+    {
+        Validator::make(
+            ['ids' => $data],
+            ['ids' => ['array'], 'ids.*' => ['exists:course_batches,id']],
+            [
+                'ids.array' => 'Batch ids should be an array',
+                'ids.*.exists' => 'Id should exist in the course batches'
+            ]
+        )->validate();
+
+        return true;
+    }
+
+    private static function checkEvaluationDate($data): array
+    {
+        Validator::make($data, [
+            'evaluation_date_from' => ['required', 'date_format:Y-m-d'],
+            'evaluation_date_to' => [
+                'nullable',
+                'date_format:Y-m-d',
+                'after:evaluation_date_from'
+            ]
+        ])->validate();
+        return true;
     }
 }
