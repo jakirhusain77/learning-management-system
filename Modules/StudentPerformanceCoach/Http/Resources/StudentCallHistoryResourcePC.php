@@ -48,7 +48,7 @@ class StudentCallHistoryResourcePC extends JsonResource
                 'overdue_on' => $this->overdue_on
             ]),
             'isScheduleUpdated' => $this->slot_id ? 'Y' : 'N',
-            'isScheduleEditable' => $this->getIfEditable($this, $this->slot_id),
+            'isScheduleEditable' => $this->getIfEditable($this),
             'isConflict' => $this->getIfConflicted(
                 $this->overdue_on,
                 $this->slot,
@@ -59,13 +59,14 @@ class StudentCallHistoryResourcePC extends JsonResource
         ];
     }
 
-    private function getIfEditable($pc_call_schedule, $slot_id)
+    private function getIfEditable($pc_call_schedule): string
     {
         $editable = PerformanceCoachCallSchedule::query()
             ->where('id', $pc_call_schedule->id)
             ->whereNull('call_initiated_on')
             ->where('overdue_on', '>=', today()->format('Y-m-d'))
             ->whereNull('slot_id')
+            ->whereNull('range_id')
             ->count();
         if ($editable > 0) {
             return 'Y';
@@ -74,21 +75,20 @@ class StudentCallHistoryResourcePC extends JsonResource
             ->where('id', $pc_call_schedule->id)
             ->whereNull('call_initiated_on')
             ->where('overdue_on', '>=', today()->format('Y-m-d'))
-            ->whereNotNull('slot_id')
             ->where(
                 'type',
                 '!=',
                 PerformanceCoachCallSchedule::TYPE_STUDENT_BOOKED
             )
             ->where('slot_updated_by', PerformanceCoachCallSchedule::STUDENT)
+            ->whereNotNull('slot_id')
+            ->orWhereNotNull('range_id')
             ->count();
         if ($editable > 0) {
             return 'Y';
         }
-        $editable = PerformanceCoachCallSchedule::where(
-            'id',
-            $pc_call_schedule->id
-        )
+        $editable = PerformanceCoachCallSchedule::query()
+            ->where('id', $pc_call_schedule->id)
             ->where('type', PerformanceCoachCallSchedule::TYPE_STUDENT_BOOKED)
             ->count();
         if ($editable > 0) {
