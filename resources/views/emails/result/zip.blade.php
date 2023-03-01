@@ -296,7 +296,7 @@
 
                                                             Please Find the zip download link below:
                                                             <br />
-                                                            Link- <a href="{{$url}}" target="_blank">Download Here!</a>
+                                                            <a href="{{$url}}" target="_blank">{{$url}}</a>
 
                                                         </td>
                                                     </tr>
