@@ -2,6 +2,7 @@
 
 namespace Modules\StudentPerformanceCoach\Http\Resources;
 
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Carbon;
@@ -59,30 +60,103 @@ class StudentCallHistoryResourcePC extends JsonResource
         ];
     }
 
+    private function getCallDuration($getCallDuration)
+    {
+        if (!is_null($getCallDuration)) {
+            $time =
+                floor($getCallDuration / 60) .
+                ':' .
+                ($getCallDuration - floor($getCallDuration / 60) * 60);
+            $explode = explode(':', $time);
+            return $explode[0] . 'hr ' . $explode[1] . 'min';
+        }
+        return null;
+    }
+
+    private function checkCSATAvailability(array $data): string
+    {
+        if (
+            !is_null($data['call_initiated_on']) &&
+            Carbon::make($data['overdue_on'])->greaterThanOrEqualTo(
+                Carbon::make($data['call_initiated_on'])
+            ) &&
+            $data['csat_count'] <= 0
+        ) {
+            return 'Y';
+        } elseif (
+            !is_null($data['call_initiated_on']) &&
+            !is_null($data['overdue_on']) &&
+            Carbon::make($data['overdue_on'])->lessThan(
+                Carbon::make($data['call_initiated_on'])
+            ) &&
+            $data['csat_count'] <= 0
+        ) {
+            return 'Y';
+        }
+        return 'N';
+    }
+
+    private function checkReportAvailability(array $data): string
+    {
+        if (
+            is_null($data['call_initiated_on']) &&
+            Carbon::make($data['overdue_on'])->lessThan(today()) &&
+            is_null($data['reason'])
+        ) {
+            return 'Y';
+        }
+        return 'N';
+    }
+
     private function getIfEditable($pc_call_schedule): string
     {
         $editable = PerformanceCoachCallSchedule::query()
-            ->where('id', $pc_call_schedule->id)
-            ->whereNull('call_initiated_on')
-            ->where('overdue_on', '>=', today()->format('Y-m-d'))
-            ->whereNull('slot_id')
-            ->whereNull('range_id')
+            ->where(function (Builder $builder) use ($pc_call_schedule) {
+                $builder
+                    ->where('id', $pc_call_schedule->id)
+                    ->whereNull('call_initiated_on')
+                    ->where('overdue_on', '>=', today()->format('Y-m-d'))
+                    ->whereNull('slot_id')
+                    ->whereNull('range_id');
+            })
             ->count();
         if ($editable > 0) {
             return 'Y';
         }
         $editable = PerformanceCoachCallSchedule::query()
-            ->where('id', $pc_call_schedule->id)
-            ->whereNull('call_initiated_on')
-            ->where('overdue_on', '>=', today()->format('Y-m-d'))
-            ->where(
-                'type',
-                '!=',
-                PerformanceCoachCallSchedule::TYPE_STUDENT_BOOKED
-            )
-            ->where('slot_updated_by', PerformanceCoachCallSchedule::STUDENT)
-            ->whereNotNull('slot_id')
-            ->orWhereNotNull('range_id')
+            ->where(function (Builder $builder) use ($pc_call_schedule) {
+                $builder
+                    ->where('id', $pc_call_schedule->id)
+                    ->whereNull('call_initiated_on')
+                    ->where('overdue_on', '>=', today()->format('Y-m-d'))
+                    ->where(
+                        'type',
+                        '!=',
+                        PerformanceCoachCallSchedule::TYPE_STUDENT_BOOKED
+                    )
+                    ->where(
+                        'slot_updated_by',
+                        PerformanceCoachCallSchedule::STUDENT
+                    )
+                    ->whereNotNull('slot_id')
+                    ->orWhereNotNull('range_id');
+            })
+            ->orWhere(function (Builder $builder) use ($pc_call_schedule) {
+                $builder
+                    ->where('id', $pc_call_schedule->id)
+                    ->whereNull('call_initiated_on')
+                    ->where('overdue_on', '>=', today()->format('Y-m-d'))
+                    ->where(
+                        'type',
+                        '!=',
+                        PerformanceCoachCallSchedule::TYPE_STUDENT_BOOKED
+                    )
+                    ->where(
+                        'slot_updated_by',
+                        PerformanceCoachCallSchedule::STUDENT
+                    )
+                    ->whereNotNull('range_id');
+            })
             ->count();
         if ($editable > 0) {
             return 'Y';
@@ -130,53 +204,5 @@ class StudentCallHistoryResourcePC extends JsonResource
         }
 
         return null;
-    }
-
-    private function getCallDuration($getCallDuration)
-    {
-        if (!is_null($getCallDuration)) {
-            $time =
-                floor($getCallDuration / 60) .
-                ':' .
-                ($getCallDuration - floor($getCallDuration / 60) * 60);
-            $explode = explode(':', $time);
-            return $explode[0] . 'hr ' . $explode[1] . 'min';
-        }
-        return null;
-    }
-
-    private function checkCSATAvailability(array $data): string
-    {
-        if (
-            !is_null($data['call_initiated_on']) &&
-            Carbon::make($data['overdue_on'])->greaterThanOrEqualTo(
-                Carbon::make($data['call_initiated_on'])
-            ) &&
-            $data['csat_count'] <= 0
-        ) {
-            return 'Y';
-        } elseif (
-            !is_null($data['call_initiated_on']) &&
-            !is_null($data['overdue_on']) &&
-            Carbon::make($data['overdue_on'])->lessThan(
-                Carbon::make($data['call_initiated_on'])
-            ) &&
-            $data['csat_count'] <= 0
-        ) {
-            return 'Y';
-        }
-        return 'N';
-    }
-
-    private function checkReportAvailability(array $data): string
-    {
-        if (
-            is_null($data['call_initiated_on']) &&
-            Carbon::make($data['overdue_on'])->lessThan(today()) &&
-            is_null($data['reason'])
-        ) {
-            return 'Y';
-        }
-        return 'N';
     }
 }
