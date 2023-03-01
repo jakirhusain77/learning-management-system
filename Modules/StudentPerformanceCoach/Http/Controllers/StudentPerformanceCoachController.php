@@ -606,8 +606,12 @@ class StudentPerformanceCoachController extends Controller
 
             $performanceCoachBlockedSlot = PerformanceCoachBlockSlot::query()
                 ->where('performance_coach_id', $performanceCoachId)
-                ->whereDate('start_date', '>=', $validatedData['startDate'])
-                ->whereDate('end_date', '<=', $validatedData['endDate'])
+                ->whereRaw('? BETWEEN start_date AND end_date', [
+                    $validatedData['startDate']
+                ])
+                ->orWhereRaw('? BETWEEN start_date AND end_date', [
+                    $validatedData['endDate']
+                ])
                 ->get()
                 ->pluck('slot_id');
 
