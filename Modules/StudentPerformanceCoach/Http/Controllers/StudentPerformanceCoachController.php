@@ -562,17 +562,19 @@ class StudentPerformanceCoachController extends Controller
     }
 
     /**
-     * @param string $date
+     * @param $startDate
+     * @param $endDate
      * @return JsonResponse
      */
-    public function getSlotsAndRanges($stDate = null, $endDate = null): mixed
+    public function getSlotsAndRanges($startDate = null, $endDate = null): mixed
     {
-        if (!is_null($stDate) && !is_null($endDate)) {
+        if (!is_null($startDate) && !is_null($endDate)) {
             $validatedData = Validator::make(
-                ['stDate' => $stDate],
-                ['stDate' => ['required', 'date', 'date_format:Y-m-d']],
-                ['endDate' => $endDate],
-                ['endDate' => ['required', 'date', 'date_format:Y-m-d']]
+                ['startDate' => $startDate, 'endDate' => $endDate],
+                [
+                    'startDate' => ['required', 'date', 'date_format:Y-m-d'],
+                    'endDate' => ['required', 'date', 'date_format:Y-m-d']
+                ]
             )->validate();
 
             $currentTime = now()->format('H:i:00');
@@ -582,9 +584,14 @@ class StudentPerformanceCoachController extends Controller
                 ->where('status', PerformanceCoachStudents::ACTIVE)
                 ->first()?->id;
 
-            if(
-                Carbon::make($validatedData['stDate'])->equalTo(today()->format('Y-m-d')) && Carbon::make($endDate)->equalTo(today()->format('Y-m-d'))
-            ){
+            if (
+                Carbon::make($validatedData['startDate'])->equalTo(
+                    today()->format('Y-m-d')
+                ) &&
+                Carbon::make($validatedData['endDate'])->equalTo(
+                    today()->format('Y-m-d')
+                )
+            ) {
                 $slots = PerformanceCoachSlot::query()
                     ->where('start_time', '>', $currentTime)
                     ->get();
@@ -592,16 +599,15 @@ class StudentPerformanceCoachController extends Controller
                 $ranges = PerformanceCoachRange::query()
                     ->where('range_time', '>', $currentTime)
                     ->get();
-            } else{
+            } else {
                 $slots = PerformanceCoachSlot::all();
                 $ranges = PerformanceCoachRange::all();
             }
-            
 
             $performanceCoachBlockedSlot = PerformanceCoachBlockSlot::query()
                 ->where('performance_coach_id', $performanceCoachId)
-                ->whereDate('start_date', '>=', $endDate)
-                ->where('end_date', '<=', $stDate)
+                ->whereDate('start_date', '>=', $validatedData['startDate'])
+                ->whereDate('end_date', '<=', $validatedData['endDate'])
                 ->get()
                 ->pluck('slot_id');
 
@@ -609,7 +615,7 @@ class StudentPerformanceCoachController extends Controller
                 ->where('performance_coach_id', $performanceCoachId)
                 ->whereNotNull('slot_id')
                 ->select(['slot_id'])
-                ->whereBetween('overdue_on', [$stDate, $endDate])
+                ->whereBetween('overdue_on', [$startDate, $endDate])
                 ->get()
                 ->pluck('slot_id');
 
