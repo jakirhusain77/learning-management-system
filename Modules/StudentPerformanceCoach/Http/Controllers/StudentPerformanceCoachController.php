@@ -582,13 +582,21 @@ class StudentPerformanceCoachController extends Controller
                 ->where('status', PerformanceCoachStudents::ACTIVE)
                 ->first()?->id;
 
-            $slots = PerformanceCoachSlot::query()
-                ->where('start_time', '>', $currentTime)
-                ->get();
+            if(
+                Carbon::make($validatedData['stDate'])->equalTo(today()->format('Y-m-d')) && Carbon::make($endDate)->equalTo(today()->format('Y-m-d'))
+            ){
+                $slots = PerformanceCoachSlot::query()
+                    ->where('start_time', '>', $currentTime)
+                    ->get();
 
-            $ranges = PerformanceCoachRange::query()
-                ->where('range_time', '>', $currentTime)
-                ->get();
+                $ranges = PerformanceCoachRange::query()
+                    ->where('range_time', '>', $currentTime)
+                    ->get();
+            } else{
+                $slots = PerformanceCoachSlot::all();
+                $ranges = PerformanceCoachRange::all();
+            }
+            
 
             $performanceCoachBlockedSlot = PerformanceCoachBlockSlot::query()
                 ->where('performance_coach_id', $performanceCoachId)
