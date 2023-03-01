@@ -183,7 +183,7 @@ class Result extends Model implements HasMedia
             )
             ->when(
                 !is_null($filters['submitted_date_from'] ?? null) &&
-                    $this->checkSubmittedDatesForIndex([
+                    self::checkSubmittedDatesForIndex([
                         'submitted_date_from' => $filters['submitted_date_from']
                     ]),
                 function (Builder $builder) use ($filters) {
@@ -435,7 +435,7 @@ class Result extends Model implements HasMedia
         return true;
     }
 
-    private static function checkEvaluationDate($data): array
+    private static function checkEvaluationDate($data): bool
     {
         Validator::make($data, [
             'evaluation_date_from' => ['required', 'date_format:Y-m-d'],
@@ -443,6 +443,19 @@ class Result extends Model implements HasMedia
                 'nullable',
                 'date_format:Y-m-d',
                 'after:evaluation_date_from'
+            ]
+        ])->validate();
+        return true;
+    }
+
+    private function checkSubmittedDatesForIndex($data): bool
+    {
+        Validator::make($data, [
+            'submitted_date_from' => ['required', 'date_format:Y-m-d'],
+            'submitted_date_to' => [
+                'nullable',
+                'date_format:Y-m-d',
+                'after:submitted_date_from'
             ]
         ])->validate();
         return true;
