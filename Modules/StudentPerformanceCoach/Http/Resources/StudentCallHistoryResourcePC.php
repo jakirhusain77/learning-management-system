@@ -138,8 +138,7 @@ class StudentCallHistoryResourcePC extends JsonResource
                         'slot_updated_by',
                         PerformanceCoachCallSchedule::STUDENT
                     )
-                    ->whereNotNull('slot_id')
-                    ->orWhereNotNull('range_id');
+                    ->whereNotNull('slot_id');
             })
             ->orWhere(function (Builder $builder) use ($pc_call_schedule) {
                 $builder
