@@ -90,6 +90,11 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'markUnavailable'
         ]);
 
+        Route::patch('mark-availablity/{slot}', [
+            PerformanceCoachCallScheduleController::class,
+            'markAvailable'
+        ]);
+
         Route::patch('/book-slot/{pc_call_schedule_id}', [
             PerformanceCoachCallScheduleController::class,
             'updateBookSlot'
