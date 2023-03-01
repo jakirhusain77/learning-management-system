@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
+use Illuminate\Support\Carbon;
 use Modules\PerformanceCoach\Entities\PerformanceCoachBlockSlot;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\PerformanceCoach\Http\Resources\PerformanceCoachCallResource;
@@ -479,6 +480,62 @@ class PerformanceCoachCallScheduleController extends Controller
             );
         }
 
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Availability updated successfully'
+        ]);
+    }
+
+    public function markAvailable(Request $request, int $slot)
+    {
+        $request->validate([
+            'date' => ['required', 'date', 'date_format:Y-m-d']
+        ]);
+
+        // get the performance coach ID and slot ID from the request
+        $performanceCoachId = auth()->user()->id;
+
+        // get the date to unblock the slot for
+        $unblockDate = $request['date'];
+
+        // find the block slot record that matches the performance coach, slot ID, and contains the unblock date
+        $blockSlot = PerformanceCoachBlockSlot::query()
+            ->where('performance_coach_id', $performanceCoachId)
+            ->where('slot_id', $slot)
+            ->where('start_date', '<=', $unblockDate)
+            ->where('end_date', '>=', $unblockDate)
+            ->first();
+
+        if ($blockSlot) {
+            if (
+                $blockSlot->start_date === $request['date'] &&
+                $blockSlot->end_date == $request['date']
+            ) {
+                $blockSlot->delete();
+                return response()->json([
+                    'status' => 'success',
+                    'message' => 'Availability updated successfully'
+                ]);
+            }
+
+            PerformanceCoachBlockSlot::query()->create([
+                'performance_coach_id' => $blockSlot->performance_coach_id,
+                'start_date' => Carbon::make($request['date'])
+                    ->addDay()
+                    ->format('Y-m-d'),
+                'end_date' => $blockSlot->end_date,
+                'slot_id' => $slot
+            ]);
+
+            if ($blockSlot->start_date === $request['date']) {
+                $blockSlot->delete();
+            } else {
+                $blockSlot->end_date = Carbon::make($request['date'])
+                    ->subDay()
+                    ->format('Y-m-d');
+                $blockSlot->save();
+            }
+        }
         return response()->json([
             'status' => 'success',
             'message' => 'Availability updated successfully'
