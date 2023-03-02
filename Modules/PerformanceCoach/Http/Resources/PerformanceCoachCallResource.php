@@ -38,7 +38,7 @@ class PerformanceCoachCallResource extends JsonResource
                     : 'Booked',
             'callSuspended' => $this->suspended_category?->name,
             'isScheduleUpdated' => $this->slot_id ? 'Y' : 'N',
-            'isScheduleEditable' => $this->getIfEditable($this, $this->slot_id),
+            'isScheduleEditable' => $this->getIfEditable($this),
             'isConflict' => $this->getIfConflicted(
                 $this->overdue_on,
                 $this->slot,
@@ -89,7 +89,7 @@ class PerformanceCoachCallResource extends JsonResource
         ];
     }
 
-    private function getIfEditable($pc_call_schedule, $slot_id)
+    private function getIfEditable($pc_call_schedule): string
     {
         $editable = PerformanceCoachCallSchedule::query()
             ->where('id', $pc_call_schedule->id)
