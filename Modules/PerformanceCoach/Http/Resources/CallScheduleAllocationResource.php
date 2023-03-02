@@ -42,7 +42,7 @@ class CallScheduleAllocationResource extends JsonResource
                 $this->performance_coach_id
             ),
             'bookingDate' => $this->overdue_on, // which date(have to add a new column for this date in call schedules table[discussed with dipanjan da])
-            'bookingTime' => $this->getBookingTime($this->slot, $this->range),
+            'bookingTime' => $this->getBookingTime($this->slots, $this->range),
             'callType' =>
                 $this->type === PerformanceCoachCallSchedule::TYPE_WEEKLY
                     ? 'Weekly'
@@ -126,14 +126,17 @@ class CallScheduleAllocationResource extends JsonResource
         return 'N';
     }
 
-    private function getBookingTime($slot, $range)
+    private function getBookingTime($slots, $range): ?string
     {
-        if (!is_null($slot)) {
-            return Carbon::make($slot->start_time)->format('H:i') .
-                '-' .
-                Carbon::make($slot->end_time)->format('H:i');
+        if (!is_null($slots) && $slots->count() > 0) {
+            return Carbon::make($slots->first()?->start_time)->format('H:i') .
+                ' - ' .
+                Carbon::make($slots->last()?->end_time)->format('H:i') .
+                ' hrs';
         } elseif (!is_null($range)) {
-            return 'After ' . Carbon::make($range->range_time)->format('H');
+            return 'After ' .
+                Carbon::make($range->range_time)->format('H') .
+                ' hrs';
         }
 
         return null;

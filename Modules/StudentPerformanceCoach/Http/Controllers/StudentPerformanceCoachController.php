@@ -43,9 +43,9 @@ class StudentPerformanceCoachController extends Controller
                 'callOutcome',
                 'category',
                 'suspended_category',
-                'slot'
+                'slots'
             ])
-            ->withCount(['studentCsatForm as csat_count'])
+            ->withCount(['studentCsatForm as csat_count', 'slots'])
             ->paginate($rows, ['*'], 'cursor');
         return StudentCallHistoryResourcePC::collection($data)->additional([
             'meta' => [
