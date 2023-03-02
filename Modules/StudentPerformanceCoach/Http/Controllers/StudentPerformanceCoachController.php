@@ -9,10 +9,11 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Validator;
-use Illuminate\Support\Str;
 use Modules\PerformanceCoach\Entities\PerformanceCoachBlockSlot;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
+use Modules\PerformanceCoach\Entities\PerformanceCoachCallScheduleSlots;
 use Modules\PerformanceCoach\Entities\PerformanceCoachRange;
 use Modules\PerformanceCoach\Entities\PerformanceCoachSlot;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
@@ -28,7 +29,8 @@ class StudentPerformanceCoachController extends Controller
      */
     public function studentCallHistory(
         string $callType
-    ): AnonymousResourceCollection {
+    ): AnonymousResourceCollection
+    {
         $request = request();
         $request->request->add(['callType' => $callType]);
         $rows = request('rows') ?? 15;
@@ -99,7 +101,7 @@ class StudentPerformanceCoachController extends Controller
     {
         $rows = 15;
         if (request()?->has('rows')) {
-            $rows = (int) request('rows');
+            $rows = (int)request('rows');
         }
 
         $paginator = Activity::query()
@@ -267,7 +269,8 @@ class StudentPerformanceCoachController extends Controller
 
         $request->validate([
             'callDate' => ['required', 'date', 'date_format:Y-m-d'],
-            'slotId' => [
+            'slotId' => ['array', 'required_without:rangeId'],
+            'slotId.*' => [
                 'required_without:rangeId',
                 'exists:performance_coach_slots,id',
                 'integer'
@@ -292,35 +295,83 @@ class StudentPerformanceCoachController extends Controller
             );
         }
 
-        //check if the student has a call already schedule with the same details
-        if (
-            $request->has('slotId') &&
-            PerformanceCoachCallSchedule::query()
-                ->where(function (Builder $builder) use ($request, $student) {
-                    $builder
-                        ->where('due_on', $request->callDate)
-                        ->where('overdue_on', $request->callDate)
-                        ->where('slot_id', $request->slotId);
-                })
-                ->count() > 0
-        ) {
-            return apiResponse(
-                [],
-                'Performance coach is already call schedule for this date and time slot',
-                'error'
+
+        if ($request->has('rangeId')) {
+            PerformanceCoachCallSchedule::query()->create([
+                'student_id' => $student->id,
+                'performance_coach_id' => $performanceCoachId,
+                'type' => PerformanceCoachCallSchedule::TYPE_STUDENT_BOOKED,
+                'is_old_pc' =>
+                    PerformanceCoachCallSchedule::NEW_PERFORMANCE_COACH,
+                'due_on' => $request->callDate,
+                'overdue_on' => $request->callDate,
+                'range_id' => $request->rangeId ?? null
+            ]);
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Successfully range booked'
+            ]);
+        }
+
+        // check if the count is less than or equal to 8
+        $slotsCount = count($request['slotId']);
+        if ($slotsCount > 8) {
+            return response()->json(
+                [
+                    'status' => 'error',
+                    'message' => 'Can not book more then 8 slots together.'
+                ],
+                409
             );
         }
 
-        PerformanceCoachCallSchedule::query()->create([
-            'student_id' => $student->id,
-            'performance_coach_id' => $performanceCoachId,
-            'type' => PerformanceCoachCallSchedule::TYPE_STUDENT_BOOKED,
-            'is_old_pc' => PerformanceCoachCallSchedule::NEW_PERFORMANCE_COACH,
-            'due_on' => $request->callDate,
-            'overdue_on' => $request->callDate,
-            'slot_id' => $request->slotId ?? null,
-            'range_id' => $request->rangeId ?? null
-        ]);
+        // sort the array in ascending order
+        $slots = $request['slotId'];
+        sort($slots);
+
+        // loop through the array and check if the values are consecutive
+        for ($i = 0; $i < $slotsCount - 1; $i++) {
+            if ($slots[$i + 1] - $slots[$i] != 1) {
+                return response()->json(
+                    [
+                        'status' => 'error',
+                        'message' =>
+                            'You can only book consecutive slots in a group.'
+                    ],
+                    409
+                );
+            }
+        }
+
+        DB::transaction(function () use (
+            $slots,
+            $request,
+            $performanceCoachId,
+            $student
+        ) {
+            $call = PerformanceCoachCallSchedule::query()->create([
+                'student_id' => $student->id,
+                'performance_coach_id' => $performanceCoachId,
+                'type' => PerformanceCoachCallSchedule::TYPE_STUDENT_BOOKED,
+                'is_old_pc' =>
+                    PerformanceCoachCallSchedule::NEW_PERFORMANCE_COACH,
+                'due_on' => $request->callDate,
+                'overdue_on' => $request->callDate
+            ]);
+
+            $collection = collect($slots)
+                ->map(function ($item) use ($call) {
+                    return [
+                        'call_id' => $call->id,
+                        'slot_id' => $item,
+                        'created_at' => now(),
+                        'updated_at' => now()
+                    ];
+                })
+                ->toArray();
+            PerformanceCoachCallScheduleSlots::query()->insert($collection);
+        });
 
         return response()->json([
             'status' => 'success',
@@ -329,9 +380,10 @@ class StudentPerformanceCoachController extends Controller
     }
 
     public function updateBookSlot(
-        Request $request,
+        Request                      $request,
         PerformanceCoachCallSchedule $performanceCoachCallSchedule
-    ): JsonResponse {
+    ): JsonResponse
+    {
         $request->validate([
             'callDate' => ['required', 'date', 'date_format:Y-m-d'],
             'comment' => ['nullable', 'string'],
@@ -349,11 +401,11 @@ class StudentPerformanceCoachController extends Controller
 
         if (
             $performanceCoachCallSchedule->slot_updated_by ===
-                PerformanceCoachCallSchedule::PC &&
+            PerformanceCoachCallSchedule::PC &&
             ($performanceCoachCallSchedule->type ===
                 PerformanceCoachCallSchedule::TYPE_MONTHLY ||
                 $performanceCoachCallSchedule->type ===
-                    PerformanceCoachCallSchedule::TYPE_WEEKLY)
+                PerformanceCoachCallSchedule::TYPE_WEEKLY)
         ) {
             return response()->json(
                 [
@@ -479,6 +531,23 @@ class StudentPerformanceCoachController extends Controller
                 ];
             })
         ]);
+    }
+
+    private function checkSlotAvailability(
+        $item,
+        $performanceCoachBlockedSlot,
+        $calls
+    )
+    {
+        if (in_array($item['id'], $performanceCoachBlockedSlot->toArray())) {
+            return PerformanceCoachSlot::NOT_AVAILABLE;
+        }
+
+        if (in_array($item['id'], $calls->toArray())) {
+            return PerformanceCoachSlot::BOOKED;
+        }
+
+        return PerformanceCoachSlot::OPEN;
     }
 
     /**
@@ -671,21 +740,5 @@ class StudentPerformanceCoachController extends Controller
                 ];
             })
         ]);
-    }
-
-    private function checkSlotAvailability(
-        $item,
-        $performanceCoachBlockedSlot,
-        $calls
-    ) {
-        if (in_array($item['id'], $performanceCoachBlockedSlot->toArray())) {
-            return PerformanceCoachSlot::NOT_AVAILABLE;
-        }
-
-        if (in_array($item['id'], $calls->toArray())) {
-            return PerformanceCoachSlot::BOOKED;
-        }
-
-        return PerformanceCoachSlot::OPEN;
     }
 }
