@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use Modules\PerformanceCoach\Database\factories\PerformanceCoachCallScheduleFactory;
@@ -41,9 +42,8 @@ class PerformanceCoachCallSchedule extends Model
      */
     public function scopeSearchAndFilter(
         Builder $query,
-        array   $filters
-    ): Builder
-    {
+        array $filters
+    ): Builder {
         return $query->when(
             $filters['search'] ?? false,
             fn(Builder $builder, $search) => $builder->where(function (
@@ -92,46 +92,45 @@ class PerformanceCoachCallSchedule extends Model
 
     public function scopeFilterAndSearchForStudentCallHistory(
         Builder $query,
-        array   $requestData,
-                $studentID
-    ): Builder
-    {
+        array $requestData,
+        $studentID
+    ): Builder {
         return $query
             ->isPcAndStudentActive($studentID)
             ->searchAndFilter($requestData)
             ->when(
                 array_key_exists('callType', $requestData) &&
-                $requestData['callType'] === 'onSchedule',
+                    $requestData['callType'] === 'onSchedule',
                 fn(Builder $builder) => $builder->where(
                     fn(Builder $query) => $query->onSchedule()
                 )
             )
             ->when(
                 array_key_exists('callType', $requestData) &&
-                $requestData['callType'] === 'missed',
+                    $requestData['callType'] === 'missed',
                 fn(Builder $builder) => $builder->where(
                     fn(Builder $query) => $query->missedCall()
                 )
             )
             ->when(
                 array_key_exists('callType', $requestData) &&
-                $requestData['callType'] === 'slipped',
+                    $requestData['callType'] === 'slipped',
                 fn(Builder $builder) => $builder->where(
                     fn(Builder $query) => $query->slippedCall()
                 )
             )
             ->when(
                 array_key_exists('callType', $requestData) &&
-                $requestData['callType'] === 'upcoming',
+                    $requestData['callType'] === 'upcoming',
                 fn(Builder $builder) => $builder->where(
                     fn(Builder $query) => $query->upcomingCall()
                 )
             )
             ->when(
                 array_key_exists('callType', $requestData) &&
-                $requestData['callType'] === 'upcoming' &&
-                array_key_exists('upcomingCallDaysRange', $requestData) &&
-                $requestData['upcomingCallDaysRange'] > 0,
+                    $requestData['callType'] === 'upcoming' &&
+                    array_key_exists('upcomingCallDaysRange', $requestData) &&
+                    $requestData['upcomingCallDaysRange'] > 0,
                 fn(Builder $builder) => $builder->where(
                     'overdue_on',
                     '<=',
@@ -142,9 +141,9 @@ class PerformanceCoachCallSchedule extends Model
             )
             ->when(
                 array_key_exists('callType', $requestData) &&
-                $requestData['callType'] === 'upcoming' &&
-                array_key_exists('upcomingCallDaysRange', $requestData) &&
-                $requestData['upcomingCallDaysRange'] == 0,
+                    $requestData['callType'] === 'upcoming' &&
+                    array_key_exists('upcomingCallDaysRange', $requestData) &&
+                    $requestData['upcomingCallDaysRange'] == 0,
                 fn(Builder $builder) => $builder->where(
                     'overdue_on',
                     '=',
@@ -157,9 +156,8 @@ class PerformanceCoachCallSchedule extends Model
 
     public function scopeFilterWithCategoryAndSuspension(
         Builder $query,
-        array   $requestData
-    ): Builder
-    {
+        array $requestData
+    ): Builder {
         return $query
             ->when(
                 !is_null($requestData['callCategory'] ?? null),
@@ -181,7 +179,7 @@ class PerformanceCoachCallSchedule extends Model
             )
             ->when(
                 !is_null(request('conflictCall')) &&
-                request('conflictCall') == 'Y',
+                    request('conflictCall') == 'Y',
                 fn(Builder $builder) => $builder->whereHas(
                     'performanceCoach',
                     fn(Builder $builder) => $builder->whereHas(
@@ -207,7 +205,7 @@ class PerformanceCoachCallSchedule extends Model
             )
             ->when(
                 !is_null(request('conflictCall')) &&
-                request('conflictCall') == 'N',
+                    request('conflictCall') == 'N',
                 fn(Builder $builder) => $builder->whereHas(
                     'performanceCoach',
                     fn(Builder $builder) => $builder
@@ -294,9 +292,8 @@ class PerformanceCoachCallSchedule extends Model
      */
     public function scopeIsPcAndStudentActive(
         Builder $query,
-                $studentID
-    ): Builder
-    {
+        $studentID
+    ): Builder {
         return $query
             ->where('status', '=', self::ACTIVE)
             ->where('student_id', '=', $studentID)
@@ -363,6 +360,19 @@ class PerformanceCoachCallSchedule extends Model
     public function slot(): BelongsTo
     {
         return $this->belongsTo(PerformanceCoachSlot::class, 'slot_id', 'id');
+    }
+
+    /**
+     * @return belongsToMany
+     */
+    public function slots(): belongsToMany
+    {
+        return $this->belongsToMany(
+            PerformanceCoachCallScheduleSlots::class,
+            'performance_coach_call_schedule_slots',
+            'call_id',
+            'slot_id'
+        );
     }
 
     /**
