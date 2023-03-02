@@ -7,6 +7,7 @@ use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\DB;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
@@ -140,22 +141,33 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                     'performanceCoach',
                     fn(Builder $builder) => $builder->whereHas(
                         'blocked_slots',
-                        fn(Builder $builder) => $builder
-                            ->whereColumn(
-                                'performance_coach_block_slots.slot_id',
-                                '=',
-                                'performance_coach_call_schedules.slot_id'
-                            )
-                            ->whereColumn(
-                                'performance_coach_call_schedules.overdue_on',
-                                '>=',
-                                'performance_coach_block_slots.start_date'
-                            )
-                            ->whereColumn(
-                                'performance_coach_call_schedules.overdue_on',
-                                '<=',
-                                'performance_coach_block_slots.end_date'
-                            )
+                        fn(Builder $builder) => $builder->whereExists(function (
+                            $query
+                        ) {
+                            $query
+                                ->select(DB::raw(1))
+                                ->from('performance_coach_call_schedule_slots')
+                                ->whereColumn(
+                                    'performance_coach_call_schedule_slots.slot_id',
+                                    '=',
+                                    'performance_coach_block_slots.slot_id'
+                                )
+                                ->whereColumn(
+                                    'performance_coach_call_schedule_slots.call_id',
+                                    '=',
+                                    'performance_coach_call_schedules.id'
+                                )
+                                ->whereColumn(
+                                    'performance_coach_call_schedules.overdue_on',
+                                    '>=',
+                                    'performance_coach_block_slots.start_date'
+                                )
+                                ->whereColumn(
+                                    'performance_coach_call_schedules.overdue_on',
+                                    '<=',
+                                    'performance_coach_block_slots.end_date'
+                                );
+                        })
                     )
                 )
             )
@@ -167,22 +179,35 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                     fn(Builder $builder) => $builder
                         ->whereHas(
                             'blocked_slots',
-                            fn(Builder $builder) => $builder
-                                ->whereColumn(
-                                    'performance_coach_block_slots.slot_id',
-                                    '=',
-                                    'performance_coach_call_schedules.slot_id'
-                                )
-                                ->whereColumn(
-                                    'performance_coach_call_schedules.overdue_on',
-                                    '<',
-                                    'performance_coach_block_slots.start_date'
-                                )
-                                ->orWhereColumn(
-                                    'performance_coach_call_schedules.overdue_on',
-                                    '>',
-                                    'performance_coach_block_slots.end_date'
-                                )
+                            fn(Builder $builder) => $builder->whereExists(
+                                function ($query) {
+                                    $query
+                                        ->select(DB::raw(1))
+                                        ->from(
+                                            'performance_coach_call_schedule_slots'
+                                        )
+                                        ->whereColumn(
+                                            'performance_coach_call_schedule_slots.slot_id',
+                                            '=',
+                                            'performance_coach_block_slots.slot_id'
+                                        )
+                                        ->whereColumn(
+                                            'performance_coach_call_schedule_slots.call_id',
+                                            '=',
+                                            'performance_coach_call_schedules.id'
+                                        )
+                                        ->whereColumn(
+                                            'performance_coach_call_schedules.overdue_on',
+                                            '<',
+                                            'performance_coach_block_slots.start_date'
+                                        )
+                                        ->orWhereColumn(
+                                            'performance_coach_call_schedules.overdue_on',
+                                            '>',
+                                            'performance_coach_block_slots.end_date'
+                                        );
+                                }
+                            )
                         )
                         ->orWhereDoesntHave('blocked_slots')
                 )
@@ -686,22 +711,33 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                     'performanceCoach',
                     fn(Builder $builder) => $builder->whereHas(
                         'blocked_slots',
-                        fn(Builder $builder) => $builder
-                            ->whereColumn(
-                                'performance_coach_block_slots.slot_id',
-                                '=',
-                                'performance_coach_call_schedules.slot_id'
-                            )
-                            ->whereColumn(
-                                'performance_coach_call_schedules.overdue_on',
-                                '>=',
-                                'performance_coach_block_slots.start_date'
-                            )
-                            ->whereColumn(
-                                'performance_coach_call_schedules.overdue_on',
-                                '<=',
-                                'performance_coach_block_slots.end_date'
-                            )
+                        fn(Builder $builder) => $builder->whereExists(function (
+                            $query
+                        ) {
+                            $query
+                                ->select(DB::raw(1))
+                                ->from('performance_coach_call_schedule_slots')
+                                ->whereColumn(
+                                    'performance_coach_call_schedule_slots.slot_id',
+                                    '=',
+                                    'performance_coach_block_slots.slot_id'
+                                )
+                                ->whereColumn(
+                                    'performance_coach_call_schedule_slots.call_id',
+                                    '=',
+                                    'performance_coach_call_schedules.id'
+                                )
+                                ->whereColumn(
+                                    'performance_coach_call_schedules.overdue_on',
+                                    '>=',
+                                    'performance_coach_block_slots.start_date'
+                                )
+                                ->whereColumn(
+                                    'performance_coach_call_schedules.overdue_on',
+                                    '<=',
+                                    'performance_coach_block_slots.end_date'
+                                );
+                        })
                     )
                 )
             )
@@ -713,22 +749,35 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                     fn(Builder $builder) => $builder
                         ->whereHas(
                             'blocked_slots',
-                            fn(Builder $builder) => $builder
-                                ->whereColumn(
-                                    'performance_coach_block_slots.slot_id',
-                                    '=',
-                                    'performance_coach_call_schedules.slot_id'
-                                )
-                                ->whereColumn(
-                                    'performance_coach_call_schedules.overdue_on',
-                                    '<',
-                                    'performance_coach_block_slots.start_date'
-                                )
-                                ->orWhereColumn(
-                                    'performance_coach_call_schedules.overdue_on',
-                                    '>',
-                                    'performance_coach_block_slots.end_date'
-                                )
+                            fn(Builder $builder) => $builder->whereExists(
+                                function ($query) {
+                                    $query
+                                        ->select(DB::raw(1))
+                                        ->from(
+                                            'performance_coach_call_schedule_slots'
+                                        )
+                                        ->whereColumn(
+                                            'performance_coach_call_schedule_slots.slot_id',
+                                            '=',
+                                            'performance_coach_block_slots.slot_id'
+                                        )
+                                        ->whereColumn(
+                                            'performance_coach_call_schedule_slots.call_id',
+                                            '=',
+                                            'performance_coach_call_schedules.id'
+                                        )
+                                        ->whereColumn(
+                                            'performance_coach_call_schedules.overdue_on',
+                                            '<',
+                                            'performance_coach_block_slots.start_date'
+                                        )
+                                        ->orWhereColumn(
+                                            'performance_coach_call_schedules.overdue_on',
+                                            '>',
+                                            'performance_coach_block_slots.end_date'
+                                        );
+                                }
+                            )
                         )
                         ->orWhereDoesntHave('blocked_slots')
                 )
