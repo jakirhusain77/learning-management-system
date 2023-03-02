@@ -295,7 +295,6 @@ class StudentPerformanceCoachController extends Controller
             );
         }
 
-
         if ($request->has('rangeId')) {
             PerformanceCoachCallSchedule::query()->create([
                 'student_id' => $student->id,
@@ -387,7 +386,8 @@ class StudentPerformanceCoachController extends Controller
         $request->validate([
             'callDate' => ['required', 'date', 'date_format:Y-m-d'],
             'comment' => ['nullable', 'string'],
-            'slotId' => [
+            'slotId' => ['array', 'required_without:rangeId'],
+            'slotId.*' => [
                 'required_without:rangeId',
                 'exists:performance_coach_slots,id',
                 'integer'
@@ -417,23 +417,105 @@ class StudentPerformanceCoachController extends Controller
             );
         }
 
-        if (!is_null($performanceCoachCallSchedule->booked_call)) {
-            $performanceCoachCallSchedule->update([
-                'overdue_on' => $request->callDate,
-                'slot_id' => $request->slotId ?? null,
-                'range_id' => $request->rangeId ?? null,
-                'slot_updated_by' => PerformanceCoachCallSchedule::STUDENT
-            ]);
-        } else {
-            $bookedCall = $performanceCoachCallSchedule->overdue_on;
-            $performanceCoachCallSchedule->update([
-                'overdue_on' => $request->callDate,
-                'booked_call' => $bookedCall,
-                'slot_id' => $request->slotId ?? null,
-                'range_id' => $request->rangeId ?? null,
-                'slot_updated_by' => PerformanceCoachCallSchedule::STUDENT
+        if ($request->has('rangeId')) {
+            $performanceCoachCallSchedule->slots()->delete();
+
+            if (!is_null($performanceCoachCallSchedule->booked_call)) {
+                $performanceCoachCallSchedule->update([
+                    'overdue_on' => $request->callDate,
+                    'range_id' => $request->rangeId,
+                    'slot_updated_by' => PerformanceCoachCallSchedule::STUDENT
+                ]);
+            } else {
+                $bookedCall = $performanceCoachCallSchedule->overdue_on;
+                $performanceCoachCallSchedule->update([
+                    'overdue_on' => $request->callDate,
+                    'booked_call' => $bookedCall,
+                    'range_id' => $request->rangeId,
+                    'slot_updated_by' => PerformanceCoachCallSchedule::STUDENT
+                ]);
+            }
+
+            if ($request->has('comment')) {
+                activity('performance coach re-scheduled history')
+                    ->causedBy(auth('student')->user())
+                    ->on($performanceCoachCallSchedule)
+                    ->event('call re-scheduled')
+                    ->withProperty('bookSlotOn', now()->format('Y-m-d H:i:s'))
+                    ->log($request->comment);
+            }
+
+            return response()->json([
+                'status' => 'success',
+                'message' => 'Slot updated successfully'
             ]);
         }
+
+        PerformanceCoachCallScheduleSlots::query()->where('call_id', $performanceCoachCallSchedule->id)->delete();
+        
+        // check if the count is less than or equal to 8
+        $slotsCount = count($request['slotId']);
+        if ($slotsCount > 8) {
+            return response()->json(
+                [
+                    'status' => 'error',
+                    'message' => 'Can not book more then 8 slots together.'
+                ],
+                409
+            );
+        }
+
+        // sort the array in ascending order
+        $slots = $request['slotId'];
+        sort($slots);
+
+        // loop through the array and check if the values are consecutive
+        for ($i = 0; $i < $slotsCount - 1; $i++) {
+            if ($slots[$i + 1] - $slots[$i] != 1) {
+                return response()->json(
+                    [
+                        'status' => 'error',
+                        'message' =>
+                            'You can only book consecutive slots in a group.'
+                    ],
+                    409
+                );
+            }
+        }
+
+        DB::transaction(function () use (
+            $slots,
+            $request,
+            $performanceCoachCallSchedule
+        ) {
+            if (!is_null($performanceCoachCallSchedule->booked_call)) {
+                $performanceCoachCallSchedule->update([
+                    'overdue_on' => $request->callDate,
+                    'range_id' => $request->rangeId,
+                    'slot_updated_by' => PerformanceCoachCallSchedule::STUDENT
+                ]);
+            } else {
+                $bookedCall = $performanceCoachCallSchedule->overdue_on;
+                $performanceCoachCallSchedule->update([
+                    'overdue_on' => $request->callDate,
+                    'booked_call' => $bookedCall,
+                    'range_id' => $request->rangeId,
+                    'slot_updated_by' => PerformanceCoachCallSchedule::STUDENT
+                ]);
+            }
+
+            $collection = collect($slots)
+                ->map(function ($item) use ($performanceCoachCallSchedule) {
+                    return [
+                        'call_id' => $performanceCoachCallSchedule->id,
+                        'slot_id' => $item,
+                        'created_at' => now(),
+                        'updated_at' => now()
+                    ];
+                })
+                ->toArray();
+            PerformanceCoachCallScheduleSlots::query()->insert($collection);
+        });
 
         if ($request->has('comment')) {
             activity('performance coach re-scheduled history')

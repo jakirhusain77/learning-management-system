@@ -362,13 +362,10 @@ class PerformanceCoachCallSchedule extends Model
         return $this->belongsTo(PerformanceCoachSlot::class, 'slot_id', 'id');
     }
 
-    /**
-     * @return belongsToMany
-     */
-    public function slots(): belongsToMany
+    public function slots(): BelongsToMany
     {
         return $this->belongsToMany(
-            PerformanceCoachCallScheduleSlots::class,
+            PerformanceCoachSlot::class,
             'performance_coach_call_schedule_slots',
             'call_id',
             'slot_id'
