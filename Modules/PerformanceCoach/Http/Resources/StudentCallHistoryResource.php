@@ -39,7 +39,7 @@ class StudentCallHistoryResource extends JsonResource
                     ? 'Weekly'
                     : 'Booked',
             'callSuspended' => $this->suspended_category?->name,
-            'isScheduleUpdated' => $this->slot_id ? 'Y' : 'N',
+            'isScheduleUpdated' => $this->total_slot > 0 ? 'Y' : 'N',
             'isScheduleEditable' => $this->getIfEditable($this),
             'isConflict' => $this->getIfConflicted(
                 $this->overdue_on,

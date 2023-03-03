@@ -48,7 +48,7 @@ class StudentCallHistoryResourcePC extends JsonResource
                 'call_initiated_on' => $this->call_initiated_on,
                 'overdue_on' => $this->overdue_on
             ]),
-            'isScheduleUpdated' => $this->slot_id ? 'Y' : 'N',
+            'isScheduleUpdated' => $this->total_slot > 0 ? 'Y' : 'N',
             'isScheduleEditable' => $this->getIfEditable($this),
             'isConflict' => $this->getIfConflicted(
                 $this->overdue_on,
@@ -116,7 +116,7 @@ class StudentCallHistoryResourcePC extends JsonResource
                     ->where('id', $pc_call_schedule->id)
                     ->whereNull('call_initiated_on')
                     ->where('overdue_on', '>=', today()->format('Y-m-d'))
-                    ->whereNull('slot_id')
+                    ->whereDoesntHave('slots')
                     ->whereNull('range_id');
             })
             ->count();
@@ -138,7 +138,7 @@ class StudentCallHistoryResourcePC extends JsonResource
                         'slot_updated_by',
                         PerformanceCoachCallSchedule::STUDENT
                     )
-                    ->whereNotNull('slot_id');
+                    ->whereHas('slots');
             })
             ->orWhere(function (Builder $builder) use ($pc_call_schedule) {
                 $builder

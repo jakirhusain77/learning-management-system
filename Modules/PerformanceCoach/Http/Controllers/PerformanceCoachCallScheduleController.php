@@ -31,7 +31,7 @@ class PerformanceCoachCallScheduleController extends Controller
      * @param User $user
      * @return AnonymousResourceCollection
      */
-    public function show(User $user): AnonymousResourceCollection
+    public function show(User $user): mixed
     {
         $rows = 15;
         if (request()?->has('rows')) {
@@ -304,6 +304,7 @@ class PerformanceCoachCallScheduleController extends Controller
                 'category',
                 'slots'
             ])
+            ->withCount('slots as total_slot')
             ->paginate($rows, ['*'], 'cursor');
         return StudentCallHistoryResource::collection($data)->additional([
             'meta' => [
