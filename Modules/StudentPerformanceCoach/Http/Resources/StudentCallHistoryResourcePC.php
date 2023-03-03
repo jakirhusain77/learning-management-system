@@ -55,7 +55,9 @@ class StudentCallHistoryResourcePC extends JsonResource
                 $this->slots->pluck(['id'])->toArray(),
                 $this->performance_coach_id
             ),
-            'bookingDate' => $this->overdue_on, // which date(have to add a new column for this date in call schedules table[discussed with dipanjan da])
+            'bookingDate' => !is_null($this->booked_call)
+                ? $this->overdue_on
+                : $this->booked_call,
             'bookingTime' => $this->getBookingTime($this->slots, $this->range)
         ];
     }
