@@ -391,7 +391,14 @@ class PerformanceCoachCallScheduleController extends Controller
         $callCount = PerformanceCoachCallSchedule::query()
             ->where(function (builder $builder) use ($request) {
                 $builder
-                    ->whereIn('slot_id', $request->slotId)
+                    ->whereHas('slots', function (Builder $builder) use (
+                        $request
+                    ) {
+                        $builder->whereIn(
+                            'performance_coach_slots.id',
+                            $request['slotId']
+                        );
+                    })
                     ->where('performance_coach_id', auth()->user()->id)
                     ->where('overdue_on', '>=', $request->startDate)
                     ->where('overdue_on', '<=', $request->endDate);
