@@ -29,8 +29,7 @@ class StudentPerformanceCoachController extends Controller
      */
     public function studentCallHistory(
         string $callType
-    ): AnonymousResourceCollection
-    {
+    ): AnonymousResourceCollection {
         $request = request();
         $request->request->add(['callType' => $callType]);
         $rows = request('rows') ?? 15;
@@ -46,7 +45,10 @@ class StudentPerformanceCoachController extends Controller
                 'suspended_category',
                 'slots'
             ])
-            ->withCount(['studentCsatForm as csat_count', 'slots as total_slot'])
+            ->withCount([
+                'studentCsatForm as csat_count',
+                'slots as total_slot'
+            ])
             ->paginate($rows, ['*'], 'cursor');
         return StudentCallHistoryResourcePC::collection($data)->additional([
             'meta' => [
@@ -101,7 +103,7 @@ class StudentPerformanceCoachController extends Controller
     {
         $rows = 15;
         if (request()?->has('rows')) {
-            $rows = (int)request('rows');
+            $rows = (int) request('rows');
         }
 
         $paginator = Activity::query()
@@ -304,6 +306,7 @@ class StudentPerformanceCoachController extends Controller
                     PerformanceCoachCallSchedule::NEW_PERFORMANCE_COACH,
                 'due_on' => $request->callDate,
                 'overdue_on' => $request->callDate,
+                'booked_call' => $request->callDate,
                 'range_id' => $request->rangeId ?? null
             ]);
 
@@ -356,7 +359,8 @@ class StudentPerformanceCoachController extends Controller
                 'is_old_pc' =>
                     PerformanceCoachCallSchedule::NEW_PERFORMANCE_COACH,
                 'due_on' => $request->callDate,
-                'overdue_on' => $request->callDate
+                'overdue_on' => $request->callDate,
+                'booked_call' => $request->callDate
             ]);
 
             $collection = collect($slots)
@@ -379,10 +383,9 @@ class StudentPerformanceCoachController extends Controller
     }
 
     public function updateBookSlot(
-        Request                      $request,
+        Request $request,
         PerformanceCoachCallSchedule $performanceCoachCallSchedule
-    ): JsonResponse
-    {
+    ): JsonResponse {
         $request->validate([
             'callDate' => ['required', 'date', 'date_format:Y-m-d'],
             'comment' => ['nullable', 'string'],
@@ -401,11 +404,11 @@ class StudentPerformanceCoachController extends Controller
 
         if (
             $performanceCoachCallSchedule->slot_updated_by ===
-            PerformanceCoachCallSchedule::PC &&
+                PerformanceCoachCallSchedule::PC &&
             ($performanceCoachCallSchedule->type ===
                 PerformanceCoachCallSchedule::TYPE_MONTHLY ||
                 $performanceCoachCallSchedule->type ===
-                PerformanceCoachCallSchedule::TYPE_WEEKLY)
+                    PerformanceCoachCallSchedule::TYPE_WEEKLY)
         ) {
             return response()->json(
                 [
@@ -566,8 +569,7 @@ class StudentPerformanceCoachController extends Controller
         $item,
         $performanceCoachBlockedSlot,
         $calls
-    )
-    {
+    ) {
         if (in_array($item['id'], $performanceCoachBlockedSlot->toArray())) {
             return PerformanceCoachSlot::NOT_AVAILABLE;
         }
@@ -644,15 +646,22 @@ class StudentPerformanceCoachController extends Controller
 
             $performanceCoachBlockedSlot = PerformanceCoachBlockSlot::query()
                 ->where('performance_coach_id', $performanceCoachId)
-                ->whereRaw('? BETWEEN start_date AND end_date', [$validatedData['startDate']])
-                ->orWhereRaw('? BETWEEN start_date AND end_date', [$validatedData['endDate']])
+                ->whereRaw('? BETWEEN start_date AND end_date', [
+                    $validatedData['startDate']
+                ])
+                ->orWhereRaw('? BETWEEN start_date AND end_date', [
+                    $validatedData['endDate']
+                ])
                 ->get()
                 ->pluck('slot_id');
 
             $calls = PerformanceCoachCallSchedule::query()
                 ->where('performance_coach_id', $performanceCoachId)
                 ->whereHas('slots')
-                ->whereBetween('overdue_on', [$validatedData['startDate'], $validatedData['endDate']])
+                ->whereBetween('overdue_on', [
+                    $validatedData['startDate'],
+                    $validatedData['endDate']
+                ])
                 ->select(['id'])
                 ->with(['slots'])
                 ->get()
@@ -671,9 +680,9 @@ class StudentPerformanceCoachController extends Controller
                 ) {
                     return [
                         'slotId' => $item['id'],
-                        'start-time' => Carbon::make($item['start_time'])->format(
-                            'H:i'
-                        ),
+                        'start-time' => Carbon::make(
+                            $item['start_time']
+                        )->format('H:i'),
                         'end_time' => Carbon::make($item['end_time'])->format(
                             'H:i'
                         ),
@@ -686,7 +695,6 @@ class StudentPerformanceCoachController extends Controller
                 })
             ]);
         }
-
 
         $slots = PerformanceCoachSlot::query()->get();
         $ranges = PerformanceCoachRange::query()->get();
@@ -723,10 +731,9 @@ class StudentPerformanceCoachController extends Controller
      */
     private function returnSlots(
         string $currentTime,
-        mixed  $performanceCoachId,
+        mixed $performanceCoachId,
         string $date
-    ): JsonResponse
-    {
+    ): JsonResponse {
         if (Carbon::make($date)->equalTo(today()->format('Y-m-d'))) {
             $slots = PerformanceCoachSlot::query()
                 ->where('start_time', '>', $currentTime)
