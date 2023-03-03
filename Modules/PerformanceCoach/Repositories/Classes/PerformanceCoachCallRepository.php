@@ -257,6 +257,7 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                 })
             )
             ->with($relations)
+            ->withCount('slots as total_slot')
             ->orderBy('id', 'ASC')
             ->latest();
     }
@@ -815,6 +816,7 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                 })
             )
             ->with($relations)
+            ->withcount('slots as total_slot')
             ->orderBy('id', 'ASC')
             ->latest();
     }

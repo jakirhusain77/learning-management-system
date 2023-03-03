@@ -34,7 +34,7 @@ class CallScheduleAllocationResource extends JsonResource
             'callOutcome' => $this->callOutcome?->outcome,
             'reportReason' => $this->issue_reason,
             'reportComment' => $this->issue_comment,
-            'isScheduleUpdated' => $this->slot_id ? 'Y' : 'N',
+            'isScheduleUpdated' => $this->total_slot > 0 ? 'Y' : 'N',
             'isScheduleEditable' => $this->getIfEditable($this),
             'isConflict' => $this->getIfConflicted(
                 $this->overdue_on,
