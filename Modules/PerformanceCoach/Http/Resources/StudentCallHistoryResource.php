@@ -43,7 +43,7 @@ class StudentCallHistoryResource extends JsonResource
             'isScheduleEditable' => $this->getIfEditable($this),
             'isConflict' => $this->getIfConflicted(
                 $this->overdue_on,
-                $this->slot,
+                $this->slots->pluck(['id'])->toArray(),
                 $this->performance_coach_id
             ),
             'bookingDate' => $this->overdue_on, // which date(have to add a new column for this date in call schedules table[discussed with dipanjan da])
@@ -104,20 +104,16 @@ class StudentCallHistoryResource extends JsonResource
         return 'N';
     }
 
-    private function getIfConflicted($overdue_on, $booked_slot, $pc_id)
+    private function getIfConflicted($overdue_on, array $slots, $pc_id): string
     {
-        if (!is_null($overdue_on) && !is_null($booked_slot)) {
-            $block_slots = PerformanceCoachBlockSlot::where(
-                'performance_coach_id',
-                $pc_id
-            )->get();
+        if (!is_null($overdue_on) && !is_null($slots)) {
+            $block_slots = PerformanceCoachBlockSlot::query()
+                ->where('performance_coach_id', $pc_id)
+                ->whereRaw('? BETWEEN start_date AND end_date', [$overdue_on])
+                ->get();
             if ($block_slots->count() > 0) {
                 foreach ($block_slots as $value) {
-                    if (
-                        $value->slot_id == $booked_slot->id &&
-                        $overdue_on >= $value->start_date &&
-                        $overdue_on <= $value->end_date
-                    ) {
+                    if (in_array($value->slot_id, $slots)) {
                         return 'Y';
                     }
                 }
