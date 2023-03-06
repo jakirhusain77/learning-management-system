@@ -7,6 +7,11 @@ use Modules\StudentPerformanceCoach\Http\Controllers\StudentPerformanceCoachCont
 Route::middleware(['auth:student', 'json.response'])
     ->prefix('student/v1')
     ->group(function () {
+        Route::post('issue-report', [
+            StudentPerformanceCoachController::class,
+            'issuePerformanceCoachNotAllocated'
+        ]);
+
         Route::get('/pc-call-schedule/{callType}', [
             StudentPerformanceCoachController::class,
             'studentCallHistory'

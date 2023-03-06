@@ -29,6 +29,7 @@ use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
 use Modules\Notification\Entities\NotificationUser;
 use Modules\NPS\Entities\NPSForm;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStudentReport;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\ProjectManagement\Entities\ProjectTaskStudentFiles;
 use Modules\Result\Entities\Result;
@@ -809,5 +810,13 @@ class Student extends Authenticatable
     public function studentResultVideoMapping(): HasMany
     {
         return $this->hasMany(StudentResultVideoMapping::class, 'student_id');
+    }
+
+    public function performanceCoachReport(): HasOne
+    {
+        return $this->hasOne(
+            PerformanceCoachStudentReport::class,
+            'student_id'
+        );
     }
 }
