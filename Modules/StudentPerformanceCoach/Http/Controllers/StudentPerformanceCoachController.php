@@ -36,7 +36,8 @@ class StudentPerformanceCoachController extends Controller
         $request = request();
         $request->request->add(['callType' => $callType]);
         $rows = request('rows') ?? 15;
-        $studentID = auth()->user()->id;
+        $student = auth('student')->user();
+        $studentID = $student->id;
 
         $data = PerformanceCoachCallSchedule::query()
             ->filterAndSearchForStudentCallHistory($request->all(), $studentID)
@@ -97,7 +98,9 @@ class StudentPerformanceCoachController extends Controller
                     ?->full_name,
                 'current' => 1,
                 'perPage' => $rows,
-                'range' => rangeForPagination($data)
+                'range' => rangeForPagination($data),
+                'reportAnIssueMessage' =>
+                    $student->performanceCoachReport?->comment
             ]
         ]);
     }
