@@ -763,9 +763,9 @@ class StudentPerformanceCoachController extends Controller
                         'start-time' => Carbon::make(
                             $item['start_time']
                         )->format('H:i'),
-                        'end_time' => Carbon::make($item['end_time'])->format(
-                            'H:i'
-                        ),
+                        'end_time' =>
+                            Carbon::make($item['end_time'])->format('H:i') .
+                            ' hrs',
                         'availability' => $this->checkSlotAvailability(
                             $item,
                             $performanceCoachBlockedSlot,
@@ -787,9 +787,8 @@ class StudentPerformanceCoachController extends Controller
                     'start-time' => Carbon::make($item['start_time'])->format(
                         'H:i'
                     ),
-                    'end_time' => Carbon::make($item['end_time'])->format(
-                        'H:i'
-                    ),
+                    'end_time' =>
+                        Carbon::make($item['end_time'])->format('H:i') . ' hrs',
                     'availability' => null
                 ];
             }),
