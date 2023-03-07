@@ -19,7 +19,7 @@ class PerformanceCoachStudentBookOneOnOneEmail extends Mailable
      */
     public function __construct(
         protected User $pc,
-        protected Student $oldPc,
+        protected Student $student,
         protected string $dateTime
     ) {
         //
@@ -34,7 +34,7 @@ class PerformanceCoachStudentBookOneOnOneEmail extends Mailable
     {
         return $this->view('emails.pc.student_book_one_on_one_call', [
             'pc' => $this->pc,
-            'student' => $this->pc,
+            'student' => $this->student,
             'dateTime' => $this->dateTime
         ])->subject(
             '1 on 1 call booked / Call schedule is assigned a new date time'

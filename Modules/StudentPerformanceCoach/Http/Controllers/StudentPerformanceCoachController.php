@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
 use Modules\PerformanceCoach\Emails\PerformanceCoachStudentBookOneOnOneEmail;
+use Modules\PerformanceCoach\Emails\PerformanceCoachStudentCallUpdatedEmail;
 use Modules\PerformanceCoach\Emails\PerformanceCoachStudentReportEmail;
 use Modules\PerformanceCoach\Entities\PerformanceCoachBlockSlot;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
@@ -493,7 +494,7 @@ class StudentPerformanceCoachController extends Controller
 
             $performanceCoach = $performanceCoachCallSchedule->performanceCoach;
             Mail::to($performanceCoach->email)->queue(
-                new PerformanceCoachStudentBookOneOnOneEmail(
+                new PerformanceCoachStudentCallUpdatedEmail(
                     $performanceCoach,
                     $performanceCoachCallSchedule->student,
                     Carbon::make($request->callDate)->format('Y-m-d') .
@@ -579,7 +580,7 @@ class StudentPerformanceCoachController extends Controller
 
             $performanceCoach = $performanceCoachCallSchedule->performanceCoach;
             Mail::to($performanceCoach->email)->queue(
-                new PerformanceCoachStudentBookOneOnOneEmail(
+                new PerformanceCoachStudentCallUpdatedEmail(
                     $performanceCoach,
                     $performanceCoachCallSchedule->student,
                     Carbon::make($request->callDate)->format('Y-m-d') .
