@@ -12,6 +12,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Validator;
+use Modules\PerformanceCoach\Emails\PerformanceCoachStudentBookOneOnOneEmail;
 use Modules\PerformanceCoach\Emails\PerformanceCoachStudentReportEmail;
 use Modules\PerformanceCoach\Entities\PerformanceCoachBlockSlot;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
@@ -304,7 +305,7 @@ class StudentPerformanceCoachController extends Controller
         }
 
         if ($request->has('rangeId')) {
-            PerformanceCoachCallSchedule::query()->create([
+            $call = PerformanceCoachCallSchedule::query()->create([
                 'student_id' => $student->id,
                 'performance_coach_id' => $performanceCoachId,
                 'type' => PerformanceCoachCallSchedule::TYPE_STUDENT_BOOKED,
@@ -315,6 +316,19 @@ class StudentPerformanceCoachController extends Controller
                 'booked_call' => $request->callDate,
                 'range_id' => $request->rangeId ?? null
             ]);
+
+            $performanceCoach = $call->performanceCoach;
+            Mail::to($performanceCoach->email)->queue(
+                new PerformanceCoachStudentBookOneOnOneEmail(
+                    $performanceCoach,
+                    $student,
+                    Carbon::make($request->callDate)->format('Y-m-d') .
+                        ' ' .
+                        'After ' .
+                        $call->range->range_time .
+                        ' hrs'
+                )
+            );
 
             return response()->json([
                 'status' => 'success',
@@ -380,6 +394,25 @@ class StudentPerformanceCoachController extends Controller
                 })
                 ->toArray();
             PerformanceCoachCallScheduleSlots::query()->insert($collection);
+
+            $performanceCoach = $call->performanceCoach;
+
+            Mail::to($performanceCoach->email)->queue(
+                new PerformanceCoachStudentBookOneOnOneEmail(
+                    $performanceCoach,
+                    $student,
+                    Carbon::make($request->callDate)->format('Y-m-d') .
+                        ' ' .
+                        Carbon::make(
+                            $call->slots->first()?->start_time
+                        )->format('H:i') .
+                        ' hrs - ' .
+                        Carbon::make($call->slots->last()?->end_time)->format(
+                            'H:i'
+                        ) .
+                        ' hrs'
+                )
+            );
         });
 
         return response()->json([
@@ -456,6 +489,21 @@ class StudentPerformanceCoachController extends Controller
                     ->log($request->comment);
             }
 
+            $performanceCoachCallSchedule = $performanceCoachCallSchedule->fresh();
+
+            $performanceCoach = $performanceCoachCallSchedule->performanceCoach;
+            Mail::to($performanceCoach->email)->queue(
+                new PerformanceCoachStudentBookOneOnOneEmail(
+                    $performanceCoach,
+                    $performanceCoachCallSchedule->student,
+                    Carbon::make($request->callDate)->format('Y-m-d') .
+                        ' ' .
+                        'After ' .
+                        $performanceCoachCallSchedule->range->range_time .
+                        ' hrs'
+                )
+            );
+
             return response()->json([
                 'status' => 'success',
                 'message' => 'Slot updated successfully'
@@ -526,6 +574,28 @@ class StudentPerformanceCoachController extends Controller
                 })
                 ->toArray();
             PerformanceCoachCallScheduleSlots::query()->insert($collection);
+
+            $performanceCoachCallSchedule = $performanceCoachCallSchedule->fresh();
+
+            $performanceCoach = $performanceCoachCallSchedule->performanceCoach;
+            Mail::to($performanceCoach->email)->queue(
+                new PerformanceCoachStudentBookOneOnOneEmail(
+                    $performanceCoach,
+                    $performanceCoachCallSchedule->student,
+                    Carbon::make($request->callDate)->format('Y-m-d') .
+                        ' ' .
+                        Carbon::make(
+                            $performanceCoachCallSchedule->slots->first()
+                                ?->start_time
+                        )->format('H:i') .
+                        ' hrs - ' .
+                        Carbon::make(
+                            $performanceCoachCallSchedule->slots->last()
+                                ?->end_time
+                        )->format('H:i') .
+                        ' hrs'
+                )
+            );
         });
 
         if ($request->has('comment')) {
