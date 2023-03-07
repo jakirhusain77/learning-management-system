@@ -10,6 +10,8 @@ use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Mail;
+use Modules\PerformanceCoach\Emails\PerformanceCoachCallUpdatedEmail;
 use Modules\PerformanceCoach\Entities\PerformanceCoachBlockSlot;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallScheduleSlots;
@@ -633,6 +635,28 @@ class PerformanceCoachCallScheduleController extends Controller
                 })
                 ->toArray();
             PerformanceCoachCallScheduleSlots::query()->insert($collection);
+
+            $performanceCoachCallSchedule = $performanceCoachCallSchedule->fresh();
+
+            $performanceCoach = $performanceCoachCallSchedule->performanceCoach;
+            Mail::to($performanceCoachCallSchedule->student->email)->queue(
+                new PerformanceCoachCallUpdatedEmail(
+                    $performanceCoach,
+                    $performanceCoachCallSchedule->student,
+                    Carbon::make($request->callDate)->format('Y-m-d') .
+                        ' ' .
+                        Carbon::make(
+                            $performanceCoachCallSchedule->slots->first()
+                                ?->start_time
+                        )->format('H:i') .
+                        ' hrs - ' .
+                        Carbon::make(
+                            $performanceCoachCallSchedule->slots->last()
+                                ?->end_time
+                        )->format('H:i') .
+                        ' hrs'
+                )
+            );
         });
 
         if ($request->has('comment')) {
