@@ -34,7 +34,10 @@ class CallScheduleAllocationResource extends JsonResource
             'callOutcome' => $this->callOutcome?->outcome,
             'reportReason' => $this->issue_reason,
             'reportComment' => $this->issue_comment,
-            'isScheduleUpdated' => $this->total_slot > 0 ? 'Y' : 'N',
+            'isScheduleUpdated' => $this->getIfUpdated(
+                $this->total_slot,
+                $this->range_id
+            ),
             'isScheduleEditable' => $this->getIfEditable($this),
             'isConflict' => $this->getIfConflicted(
                 $this->overdue_on,
@@ -148,5 +151,15 @@ class CallScheduleAllocationResource extends JsonResource
                 ($getCallDuration - floor($getCallDuration / 60) * 60);
         }
         return null;
+    }
+
+    private function getIfUpdated(int $slotsCount, mixed $rangeId): string
+    {
+        if ($slotsCount > 0) {
+            return 'Y';
+        } elseif (!is_null($rangeId)) {
+            return 'Y';
+        }
+        return 'N';
     }
 }

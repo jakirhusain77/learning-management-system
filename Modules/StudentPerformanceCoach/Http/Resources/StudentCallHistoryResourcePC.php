@@ -48,7 +48,10 @@ class StudentCallHistoryResourcePC extends JsonResource
                 'call_initiated_on' => $this->call_initiated_on,
                 'overdue_on' => $this->overdue_on
             ]),
-            'isScheduleUpdated' => $this->total_slot > 0 ? 'Y' : 'N',
+            'isScheduleUpdated' => $this->getIfUpdated(
+                $this->total_slot,
+                $this->range_id
+            ),
             'isScheduleEditable' => $this->getIfEditable($this),
             'isConflict' => $this->getIfConflicted(
                 $this->overdue_on,
@@ -204,5 +207,15 @@ class StudentCallHistoryResourcePC extends JsonResource
         }
 
         return null;
+    }
+
+    private function getIfUpdated(int $slotsCount, mixed $rangeId): string
+    {
+        if ($slotsCount > 0) {
+            return 'Y';
+        } elseif (!is_null($rangeId)) {
+            return 'Y';
+        }
+        return 'N';
     }
 }
