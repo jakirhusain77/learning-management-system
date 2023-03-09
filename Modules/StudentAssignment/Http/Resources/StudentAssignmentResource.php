@@ -233,7 +233,7 @@ class StudentAssignmentResource extends JsonResource
         return $data;
     }
 
-    private function getAssignmentInfo($assignment)
+    private function getAssignmentInfo($assignment): array
     {
         return [
             'topic' => $assignment->topic->only('title'),
@@ -253,7 +253,7 @@ class StudentAssignmentResource extends JsonResource
         ];
     }
 
-    private function get_enrollment_type($enrollment)
+    private function get_enrollment_type($enrollment): string
     {
         if ($enrollment->type == Enrollment::PACKAGE_BATCH_ENROLLMENT) {
             return 'Package With Batch';

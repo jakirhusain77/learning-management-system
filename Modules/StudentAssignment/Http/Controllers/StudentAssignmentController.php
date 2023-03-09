@@ -101,7 +101,9 @@ class StudentAssignmentController extends Controller
                     'assignment.topic' => function ($query) {
                         $query->select(['id', 'title']);
                     },
-                    'assignment.tags',
+                    'assignment.tags' => function ($query) {
+                        $query->with(['creator', 'updater']);
+                    },
                     'results' => function ($query) {
                         $query->with('student_assignment')->latest();
                     },
