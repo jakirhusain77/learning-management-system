@@ -892,7 +892,11 @@ class StudentPerformanceCoachController extends Controller
             'comment' => $validatedData['comment']
         ]);
 
-        Mail::to('mentorships@lawsikho.in')->queue(
+        Mail::to([
+            'saumya@lawsikho.in',
+            'abhyuday@ipleaders.in',
+            'ramanuj@ipleaders.in'
+        ])->queue(
             new PerformanceCoachStudentReportEmail(
                 $student,
                 $validatedData['comment']
