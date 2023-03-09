@@ -221,11 +221,14 @@ class StudentClassesController extends Controller
                                     'className' =>
                                         $filteredItem->classes->class_name, // occurrence -> class -> name
                                     'classStart' => $filteredItem->class_start, // occurrence -> class_start
-                                    'classOver' => Carbon::make(
-                                        $filteredItem->class_start
-                                    )->greaterThan(Carbon::now())
-                                        ? 'N'
-                                        : 'Y',
+                                    'classOver' =>
+                                        Carbon::make(
+                                            $filteredItem->class_start
+                                        )->greaterThan(Carbon::now()) ||
+                                        $filteredItem->zoom_sync ==
+                                            ClassOccurranceDate::PENDING
+                                            ? 'N'
+                                            : 'Y',
                                     'duration' =>
                                         $filteredItem->classes->duration, // occurrence -> class -> duration
                                     'classLink' =>
