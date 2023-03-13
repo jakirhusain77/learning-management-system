@@ -86,6 +86,10 @@ Route::middleware(['json.response'])
             EnrollmentController::class,
             'store_from_lawsikho'
         ])->name('lawsikho.bootcamp_course_enrollment');
+        Route::post('bootcamp-course-enrollment-from-revenue', [
+            EnrollmentController::class,
+            'store_from_revenue'
+        ])->name('lawsikho.bootcamp_course_enrollment');
         Route::post('package-enrollment-lawsikho', [
             EnrollmentController::class,
             'store_package_enrollment_from_lawsikho'
