@@ -239,11 +239,11 @@ trait StudentTrait
     public function generatePassword($request): string
     {
         $password = Str::random(8);
-        Mail::to($request->email)->queue(
+        Mail::to($request['email'])->queue( // WE'VE CHANGED THIS BECAUSE REQUEST IS COMING AS AN ARRAY
             new StudentPasswordGeneration([
-                'full_name' => $request->full_name,
+                'full_name' => $request['full_name'],
                 'password' => $password,
-                'email' => $request->email
+                'email' => $request['email']
             ])
         );
         return Hash::make($password);
