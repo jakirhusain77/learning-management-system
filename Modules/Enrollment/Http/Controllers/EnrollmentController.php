@@ -927,9 +927,9 @@ class EnrollmentController extends Controller
                     } else {
                         foreach ($request->course_id as $value) {
                             $newRequest = new StoreEnrollmentRequest();
-                            $newRequest = $request;
-                            $newRequest->request->add(['course_id' => $value]);
-                            $newRequest->request->remove('batch_id');
+                            $newRequest = $request->except(['course_id', 'batch_id']);
+                            $newRequest['course_id'] = (string) $value;
+                            $newRequest['created_by'] = null;
 
                             // $request->request->add(['course_id' => $value]);
                             $enrollment = DB::transaction(function () use (
@@ -937,6 +937,7 @@ class EnrollmentController extends Controller
                                 $newRequest,
                                 $value
                             ) {
+                                $newRequest = collect($newRequest);
                                 // Attach Tags to Student model
                                 $this->attachTags($newRequest, $student);
 
@@ -966,9 +967,8 @@ class EnrollmentController extends Controller
                             isset($request->writtenassignment_id) &&
                             $request->writtenassignment_id != ''
                         ) {
-                            $request->request->add([
-                                'course_id' => $request->writtenassignment_id
-                            ]);
+                            $request->except(['course_id']);
+                            $request['course_id'] = $request->writtenassignment_id;
                             if($request->has('batch_id')){
                                 $request->request->remove('batch_id');
                             }

@@ -1153,6 +1153,7 @@ trait EnrollmentTrait
             'package_id' => $packageId,
             'type' => Enrollment::PACKAGE_ENROLLMENT,
             'student_id' => $request['student_id'],
+            'ls_order_id' => $request['ls_order_id'] ?? null,
             'passing_criteria' => $pass_criteria,
             'is_passing_condition_added' => $is_passing_condition_added,
             'status' => Enrollment::ACTIVE,
