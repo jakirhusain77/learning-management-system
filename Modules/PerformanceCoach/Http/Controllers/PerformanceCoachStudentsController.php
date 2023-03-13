@@ -38,7 +38,8 @@ class PerformanceCoachStudentsController extends Controller
                 'enrollments',
                 'enrollments.course',
                 'enrollments.batch',
-                'enrollments.package'
+                'enrollments.package',
+                'performanceCoachReport'
             ],
             count: $rows
         );

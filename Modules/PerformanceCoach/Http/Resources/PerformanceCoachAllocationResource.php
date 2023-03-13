@@ -26,9 +26,15 @@ class PerformanceCoachAllocationResource extends JsonResource
             'enrollFormFill' => $this->enrollment_form_filled(
                 $this->enrollment_form_filled_at
             ),
-            // 'allocatedPc' => $this->performanceCoach?->user->full_name,
+            'reportedIssueDetails' => $this->performanceCoachReport?->comment,
             'allocatedPc' => $this->getPerformanceCoach($this->id),
-            'batchMigrate' => $this->enrollments->where('status', Enrollment::ACTIVE)->where('is_batch_migrated',Enrollment::BATCH_MIGRATED)->count() > 0 ? 'Y' : 'N',
+            'batchMigrate' =>
+                $this->enrollments
+                    ->where('status', Enrollment::ACTIVE)
+                    ->where('is_batch_migrated', Enrollment::BATCH_MIGRATED)
+                    ->count() > 0
+                    ? 'Y'
+                    : 'N',
             'batchStatus' =>
                 $this->enrollments->whereNotNull('batch_id')->count() > 0
                     ? 'Y'
@@ -76,9 +82,12 @@ class PerformanceCoachAllocationResource extends JsonResource
         ];
     }
 
-    protected function getPerformanceCoach($student_id){
-        $pc = PerformanceCoachStudents::where('student_id', $student_id)->where('status', PerformanceCoachStudents::ACTIVE)->first();
-        if($pc){
+    protected function getPerformanceCoach($student_id)
+    {
+        $pc = PerformanceCoachStudents::where('student_id', $student_id)
+            ->where('status', PerformanceCoachStudents::ACTIVE)
+            ->first();
+        if ($pc) {
             return $pc->user->full_name;
         }
     }

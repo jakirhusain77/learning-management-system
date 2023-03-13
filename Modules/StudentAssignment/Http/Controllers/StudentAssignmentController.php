@@ -7,7 +7,6 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
-use Illuminate\Support\Facades\URL;
 use Maatwebsite\Excel\Excel;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Assignment\Repositories\Interfaces\AssignmentRepositoryInterface;
@@ -18,7 +17,6 @@ use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Repositories\Interfaces\EnrollmentRepositoryInterface;
 use Modules\Result\Repositories\Interfaces\ResultExerciseScoreRepositoryInterface;
 use Modules\Result\Repositories\Interfaces\ResultRepositoryInterface;
-use Modules\StudentAssignment\Notifications\StudentAssignmentCreated;
 use Modules\StudentAssignment\Emails\BypassLargeData;
 use Modules\StudentAssignment\Emails\StudentAssignmentUpdated;
 use Modules\StudentAssignment\Entities\FirstAssignmentSendLog;
@@ -49,9 +47,9 @@ class StudentAssignmentController extends Controller
     }
 
     /**
-     * @return mixed
+     * @return AnonymousResourceCollection
      */
-    public function index(): mixed
+    public function index(): AnonymousResourceCollection
     {
         $rows = 15;
         if (request()?->has('rows')) {
@@ -103,9 +101,11 @@ class StudentAssignmentController extends Controller
                     'assignment.topic' => function ($query) {
                         $query->select(['id', 'title']);
                     },
-                    'assignment.tags',
+                    'assignment.tags' => function ($query) {
+                        $query->with(['creator', 'updater']);
+                    },
                     'results' => function ($query) {
-                        $query->latest();
+                        $query->with('student_assignment')->latest();
                     },
                     'creator' => function ($query) {
                         $query->select(['id', 'first_name', 'last_name']);
