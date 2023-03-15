@@ -694,9 +694,9 @@ class StudentPerformanceCoachController extends Controller
             ) {
                 return [
                     'slotId' => $item['id'],
-                    'start-time' => Carbon::make($item['start_time'])->format(
-                        'H:i'
-                    ),
+                    'start-time' =>
+                        Carbon::make($item['start_time'])->format('H:i') .
+                        ' hrs',
                     'end_time' =>
                         Carbon::make($item['end_time'])->format('H:i') . ' hrs',
                     'availability' => $this->checkSlotAvailability(
@@ -710,7 +710,8 @@ class StudentPerformanceCoachController extends Controller
                 return [
                     'rangeId' => $item['id'],
                     'rangeText' => $item['range_time'],
-                    'slot' => Carbon::make($item['range_time'])->format('H')
+                    'slot' =>
+                        Carbon::make($item['range_time'])->format('H') . ' hrs'
                 ];
             })
         ]);
@@ -831,9 +832,9 @@ class StudentPerformanceCoachController extends Controller
                 ) {
                     return [
                         'slotId' => $item['id'],
-                        'start-time' => Carbon::make(
-                            $item['start_time']
-                        )->format('H:i'),
+                        'start-time' =>
+                            Carbon::make($item['start_time'])->format('H:i') .
+                            ' hrs',
                         'end_time' =>
                             Carbon::make($item['end_time'])->format('H:i') .
                             ' hrs',
@@ -855,9 +856,9 @@ class StudentPerformanceCoachController extends Controller
             'fixed-slots' => $slots->map(function ($item) {
                 return [
                     'slotId' => $item['id'],
-                    'start-time' => Carbon::make($item['start_time'])->format(
-                        'H:i'
-                    ),
+                    'start-time' =>
+                        Carbon::make($item['start_time'])->format('H:i') .
+                        ' hrs',
                     'end_time' =>
                         Carbon::make($item['end_time'])->format('H:i') . ' hrs',
                     'availability' => null
@@ -867,7 +868,8 @@ class StudentPerformanceCoachController extends Controller
                 return [
                     'rangeId' => $item['id'],
                     'rangeText' => $item['range_time'],
-                    'slot' => Carbon::make($item['range_time'])->format('H')
+                    'slot' =>
+                        Carbon::make($item['range_time'])->format('H') . ' hrs'
                 ];
             })
         ]);

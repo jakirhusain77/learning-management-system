@@ -131,7 +131,7 @@ class StudentCallHistoryResource extends JsonResource
     {
         if (!is_null($slots) && $slots->count() > 0) {
             return Carbon::make($slots->first()?->start_time)->format('H:i') .
-                ' - ' .
+                ' hrs - ' .
                 Carbon::make($slots->last()?->end_time)->format('H:i') .
                 ' hrs';
         } elseif (!is_null($range)) {
