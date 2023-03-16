@@ -63,6 +63,11 @@ class PackageEnrollmentStudentAssignments implements ShouldQueue
                     'created_by' => $value->created_by
                 ]);
 
+                $create_assignment->update([
+                    'assignment_code' =>
+                        'AL-' . $create_assignment->course_id . '-' . $create_assignment->id
+                ]);
+
                 StudentAssignment::query()->create([
                     'enrollment_id' => $this->enrollment->id,
                     'assignment_id' => $create_assignment->id,

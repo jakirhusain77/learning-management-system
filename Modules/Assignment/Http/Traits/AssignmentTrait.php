@@ -25,13 +25,14 @@ trait AssignmentTrait
     private StudentAssignmentRepositoryInterface $studentAssignmentRepo;
 
     public function __construct(
-        AssignmentRepositoryInterface $assignmentRepo,
-        TopicRepositoryInterface $topicRepository,
-        TopicDocDetailRepositoryInterface $topicDocDetailRepo,
-        TagRepositoryInterface $tagRepo,
-        EnrollmentRepositoryInterface $enrollmentRepo,
+        AssignmentRepositoryInterface        $assignmentRepo,
+        TopicRepositoryInterface             $topicRepository,
+        TopicDocDetailRepositoryInterface    $topicDocDetailRepo,
+        TagRepositoryInterface               $tagRepo,
+        EnrollmentRepositoryInterface        $enrollmentRepo,
         StudentAssignmentRepositoryInterface $studentAssignmentRepo
-    ) {
+    )
+    {
         $this->assignmentRepo = $assignmentRepo;
         $this->topicRepository = $topicRepository;
         $this->topicDocDetailRepo = $topicDocDetailRepo;
@@ -115,7 +116,8 @@ trait AssignmentTrait
      */
     public function deactivateMultiple(
         DeactivateMultipleRequest $request
-    ): JsonResponse {
+    ): JsonResponse
+    {
         $this->assignmentRepo->deactivateMultiple($request->ids);
         return apiResponse([], 'Assignments deleted successfully');
     }
@@ -153,6 +155,12 @@ trait AssignmentTrait
                     'created_by'
                 ])
             );
+
+            $assignment->update([
+                'assignment_code' =>
+                    'AL-' . $assignment->course_id . '-' . $assignment->id
+            ]);
+
             if (!empty($request->topic_content)) {
                 foreach ($request->topic_content as $docDetail) {
                     $this->topicDocDetailRepo->create([
