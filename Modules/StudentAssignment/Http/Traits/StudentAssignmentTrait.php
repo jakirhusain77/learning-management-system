@@ -200,7 +200,8 @@ trait StudentAssignmentTrait
      */
     public function destroyMultiple(
         DestroyMultipleRequest $request
-    ): JsonResponse {
+    ): JsonResponse
+    {
         $this->studentAssignmentRepo->deleteMultipleWhereStatusIsNotSubmitted(
             $request->ids
         );
@@ -334,7 +335,7 @@ trait StudentAssignmentTrait
      */
     public function createAssignment($request, $topicId, $enrollment): Model
     {
-        return $this->assignmentRepo->create([
+        $assignment = $this->assignmentRepo->create([
             'course_id' => $enrollment['course_id'],
             'assignment_code' => 'AL-' . $enrollment['course_id'],
             'assignment_type' => $request['assignment_type'],
@@ -346,6 +347,13 @@ trait StudentAssignmentTrait
             'package_id' => $enrollment['package_id'],
             'created_by' => $request['created_by']
         ]);
+
+        $assignment->update([
+            'assignment_code' =>
+                'AL-' . $assignment->course_id . '-' . $assignment->id
+        ]);
+
+        return $assignment->fresh();
     }
 
     /**
@@ -358,7 +366,8 @@ trait StudentAssignmentTrait
         $request,
         $enrollmentId,
         $assignmentId
-    ): Model {
+    ): Model
+    {
         $studentAssignment = $this->studentAssignmentRepo->create([
             'enrollment_id' => $enrollmentId,
             'assignment_id' => $assignmentId,
@@ -390,8 +399,9 @@ trait StudentAssignmentTrait
      */
     public function submit(
         SubmitStudentAssignmentRequest $request,
-        StudentAssignment $studentAssignment
-    ): JsonResponse {
+        StudentAssignment              $studentAssignment
+    ): JsonResponse
+    {
         $pragData = $studentAssignment
             ->results()
             ->latest()
@@ -402,7 +412,7 @@ trait StudentAssignmentTrait
 
         if (
             $studentAssignment->status ===
-                StudentAssignment::STATUS_SUBMITTED &&
+            StudentAssignment::STATUS_SUBMITTED &&
             $pragData['plagiarism_result'] < 40
         ) {
             return apiResponse(
@@ -496,9 +506,7 @@ trait StudentAssignmentTrait
                             'latest' => Result::ACTIVE,
                             // 'status' => Result::ACTIVE,
                             'evaluator_id' =>
-                                $studentAssignment->enrollment->course[
-                                    'default_evaluator_id'
-                                ], //02-04-2020
+                                $studentAssignment->enrollment->course['default_evaluator_id'], //02-04-2020
                             'bootcamp_id' =>
                                 $studentAssignment->enrollment['bootcamp_id']
                         ];
@@ -585,9 +593,7 @@ trait StudentAssignmentTrait
                         'latest' => Result::ACTIVE,
                         'status' => Result::ACTIVE,
                         'evaluator_id' =>
-                            $studentAssignment->enrollment->course[
-                                'default_evaluator_id'
-                            ], //02-04-2020
+                            $studentAssignment->enrollment->course['default_evaluator_id'], //02-04-2020
                         'bootcamp_id' =>
                             $studentAssignment->enrollment['bootcamp_id']
                     ];
@@ -717,9 +723,10 @@ trait StudentAssignmentTrait
      * @throws Throwable
      */
     public function re_submit(
-        Request $request,
+        Request           $request,
         StudentAssignment $studentAssignment
-    ): mixed {
+    ): mixed
+    {
         Validator::make($request->all(), [
             'result_id' => ['required', 'exists:results,id'],
             'reason' => ['required'],
@@ -788,7 +795,8 @@ trait StudentAssignmentTrait
     public function getStudentAssignmentResubmissionList(
         $assignment_id,
         $student_id
-    ): JsonResponse {
+    ): JsonResponse
+    {
         $resubmitData = StudentAssignmentResubmissionResource::collection(
             $this->resultRepo->getStudentAssignmentResubmissionList(
                 $assignment_id,

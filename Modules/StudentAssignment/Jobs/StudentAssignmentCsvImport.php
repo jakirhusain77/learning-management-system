@@ -38,16 +38,17 @@ class StudentAssignmentCsvImport implements ShouldQueue
         kanboardTrait;
 
     public function __construct(
-        private User $user,
-        private $fileExtension,
-        private $fileS3Url,
-        private $importFileContent,
-        private TopicRepositoryInterface $topicRepo,
-        private EnrollmentRepositoryInterface $enrollmentRepo,
-        private AssignmentRepositoryInterface $assignmentRepo,
+        private User                                 $user,
+        private                                      $fileExtension,
+        private                                      $fileS3Url,
+        private                                      $importFileContent,
+        private TopicRepositoryInterface             $topicRepo,
+        private EnrollmentRepositoryInterface        $enrollmentRepo,
+        private AssignmentRepositoryInterface        $assignmentRepo,
         private StudentAssignmentRepositoryInterface $studentAssignmentRepo,
-        private TagRepositoryInterface $tagRepo
-    ) {
+        private TagRepositoryInterface               $tagRepo
+    )
+    {
     }
 
     public function handle()
@@ -172,6 +173,14 @@ class StudentAssignmentCsvImport implements ShouldQueue
                 'word_count' => $row['Word Count'],
                 'created_by' => $this->user->id
             ]);
+
+            $assignment->update([
+                'assignment_code' =>
+                    'AL-' . $assignment->course_id . '-' . $assignment->id
+            ]);
+
+            $assignment = $assignment->fresh();
+
             $tags = explode(',', $row['Tags']);
 
             foreach ($tags as $tag) {
@@ -186,12 +195,12 @@ class StudentAssignmentCsvImport implements ShouldQueue
                 'submission_last_date' =>
                     $this->fileExtension === 'xlsx'
                         ? Carbon::instance(
-                            Date::excelToDateTimeObject($row['Last Date'])
-                        )
+                        Date::excelToDateTimeObject($row['Last Date'])
+                    )
                         : DateTime::createFromFormat(
-                            'd/m/Y',
-                            $row['Last Date']
-                        ),
+                        'd/m/Y',
+                        $row['Last Date']
+                    ),
                 'number_of_exercises' => $row['Exercises'],
                 'created_by' => $this->user->id
             ]);
@@ -202,7 +211,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
 
             return [
                 'assignment_id' => $assignment->id,
-                'assignment_code' => 'AL-' . $enrollment->course_id,
+                'assignment_code' => $assignment->assignment_code,
                 'assignment_type' => $row['Type']
             ];
         });
@@ -218,7 +227,8 @@ class StudentAssignmentCsvImport implements ShouldQueue
         $assignmentLog,
         $enrollment,
         $assignment
-    ): AssignmentLogMapping {
+    ): AssignmentLogMapping
+    {
         return AssignmentLogMapping::query()->create([
             'assignment_log_id' => $assignmentLog->id,
             'enrollment_id' => $enrollment->id,
