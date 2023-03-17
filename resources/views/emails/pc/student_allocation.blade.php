@@ -280,27 +280,37 @@
 
                                                             Dear Learner,
                                                             <br>
+                                                            <br>
 
                                                             Greetings from LawSikho!!
                                                             <br>
-                                                            Your assigned Performance Coach is {{ $pc->full_name }}. She
+                                                            <br>
+                                                            Your assigned Performance Coach is {{ $pc->full_name }}.
+                                                            He/She
                                                             will reach
                                                             out to you at the earliest possible.
                                                             <br>
-
-                                                            Please feel free to book a 1 on 1 call from Student Portal >
-                                                            Performance Coach > “Book an 1 on 1 call” button.
                                                             <br>
 
+                                                            Please feel free to book a 1 on 1 call from <b>Student
+                                                                Portal >
+                                                                Performance Coach > “Book an 1 on 1 call”</b> button.
+                                                            <br>
+                                                            <br>
                                                             (You can book a slot according to your preferred time.)
 
+                                                            <br>
+                                                            <br>
 
                                                             You can also reach out to your assigned Performance Coach on
                                                             this Email Id:-
                                                             {{ $pc->email }}, please keep in cc mentorships@lawsikho.in
 
 
+                                                            <br>
+                                                            <br>
                                                             Regards,
+                                                            <br>
                                                             Performance Coaching Team
 
                                                         </td>
