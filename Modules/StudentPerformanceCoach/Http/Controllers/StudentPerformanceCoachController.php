@@ -96,8 +96,10 @@ class StudentPerformanceCoachController extends Controller
                     ->searchAndFilter(request()?->all())
                     ->filterWithCategoryAndSuspension(request()->all())
                     ->count(),
-                'currentPc' => auth()->user()->performanceCoach?->user
-                    ?->full_name,
+                'currentPc' => $student->performanceCoach?->user?->full_name,
+                'currentPcEmail' => $student->performanceCoach?->user?->email,
+                'currentPcPhone' => $student->performanceCoach?->user?->phone,
+                'currentPcImageUrl' => null,
                 'current' => 1,
                 'perPage' => $rows,
                 'range' => rangeForPagination($data),
