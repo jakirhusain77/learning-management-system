@@ -194,12 +194,6 @@ class StudentCallHistoryResourcePC extends JsonResource
         if ($editable > 0) {
             return 'Y';
         }
-        $editable = PerformanceCoachCallSchedule::query()
-            ->where('id', $pc_call_schedule->id)
-            ->count();
-        if ($editable > 0) {
-            return 'Y';
-        }
         return 'N';
     }
 
