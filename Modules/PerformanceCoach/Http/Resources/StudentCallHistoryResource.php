@@ -49,6 +49,8 @@ class StudentCallHistoryResource extends JsonResource
                 $this->slots->pluck(['id'])->toArray(),
                 $this->performance_coach_id
             ),
+            'callUpdatedBy' => $this->getUpdatedByEnum(),
+            'CallUpdateUserDetails' => $this->getCallUpdater(),
             'bookingDate' => !is_null($this->booked_call)
                 ? $this->overdue_on
                 : $this->booked_call, // which date(have to add a new column for this date in call schedules table[discussed with dipanjan da])
@@ -151,5 +153,40 @@ class StudentCallHistoryResource extends JsonResource
             return 'Y';
         }
         return 'N';
+    }
+
+    /**
+     * @return string|null
+     */
+    private function getUpdatedByEnum(): ?string
+    {
+        if (is_null($this->slot_updated_by)) {
+            return null;
+        }
+        if ($this->slot_updated_by == PerformanceCoachCallSchedule::STUDENT) {
+            return 'Student';
+        }
+        return 'PC';
+    }
+
+    protected function getCallUpdater(): ?array
+    {
+        if (is_null($this->slot_updated_by)) {
+            return null;
+        }
+
+        if ($this->slot_updated_by == PerformanceCoachCallSchedule::STUDENT) {
+            return [
+                'id' => $this->student?->id,
+                'name' => $this->student?->full_name,
+                'email' => $this->student?->email
+            ];
+        }
+
+        return [
+            'id' => $this->performanceCoach?->id,
+            'name' => $this->performanceCoach?->full_name,
+            'email' => $this->performanceCoach?->email
+        ];
     }
 }

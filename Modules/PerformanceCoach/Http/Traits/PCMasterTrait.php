@@ -573,6 +573,7 @@ trait PCMasterTrait
                 'student.enrollments.batch',
                 'student.enrollments.package',
                 'category',
+                'performanceCoach',
                 'callOutcome',
                 'slots'
             ],

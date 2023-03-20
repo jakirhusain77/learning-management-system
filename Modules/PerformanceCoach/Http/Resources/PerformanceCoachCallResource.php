@@ -47,6 +47,8 @@ class PerformanceCoachCallResource extends JsonResource
                 $this->slots->pluck(['id'])->toArray(),
                 $this->performance_coach_id
             ),
+            'callUpdatedBy' => $this->getUpdatedByEnum(),
+            'CallUpdateUserDetails' => $this->getCallUpdater(),
             'bookingDate' => !is_null($this->booked_call)
                 ? $this->overdue_on
                 : $this->booked_call,
@@ -94,6 +96,16 @@ class PerformanceCoachCallResource extends JsonResource
         ];
     }
 
+    private function getIfUpdated(int $slotsCount, mixed $rangeId): string
+    {
+        if ($slotsCount > 0) {
+            return 'Y';
+        } elseif (!is_null($rangeId)) {
+            return 'Y';
+        }
+        return 'N';
+    }
+
     private function getIfEditable($pc_call_schedule): string
     {
         $editable = PerformanceCoachCallSchedule::query()
@@ -125,6 +137,41 @@ class PerformanceCoachCallResource extends JsonResource
         return 'N';
     }
 
+    /**
+     * @return string|null
+     */
+    private function getUpdatedByEnum(): ?string
+    {
+        if (is_null($this->slot_updated_by)) {
+            return null;
+        }
+        if ($this->slot_updated_by == PerformanceCoachCallSchedule::STUDENT) {
+            return 'Student';
+        }
+        return 'PC';
+    }
+
+    protected function getCallUpdater(): ?array
+    {
+        if (is_null($this->slot_updated_by)) {
+            return null;
+        }
+
+        if ($this->slot_updated_by == PerformanceCoachCallSchedule::STUDENT) {
+            return [
+                'id' => $this->student?->id,
+                'name' => $this->student?->full_name,
+                'email' => $this->student?->email
+            ];
+        }
+
+        return [
+            'id' => $this->performanceCoach?->id,
+            'name' => $this->performanceCoach?->full_name,
+            'email' => $this->performanceCoach?->email
+        ];
+    }
+
     private function getBookingTime($slots, $range): ?string
     {
         if (!is_null($slots) && $slots->count() > 0) {
@@ -139,15 +186,5 @@ class PerformanceCoachCallResource extends JsonResource
         }
 
         return null;
-    }
-
-    private function getIfUpdated(int $slotsCount, mixed $rangeId): string
-    {
-        if ($slotsCount > 0) {
-            return 'Y';
-        } elseif (!is_null($rangeId)) {
-            return 'Y';
-        }
-        return 'N';
     }
 }
