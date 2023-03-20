@@ -445,18 +445,24 @@ class StudentPerformanceCoachController extends Controller
         ]);
 
         if (
-            $performanceCoachCallSchedule->slot_updated_by ===
-                PerformanceCoachCallSchedule::PC &&
             ($performanceCoachCallSchedule->type ===
                 PerformanceCoachCallSchedule::TYPE_MONTHLY ||
                 $performanceCoachCallSchedule->type ===
-                    PerformanceCoachCallSchedule::TYPE_WEEKLY)
+                    PerformanceCoachCallSchedule::TYPE_WEEKLY) &&
+            !Carbon::make($request->callDate)->isBetween(
+                Carbon::make($performanceCoachCallSchedule->due_on),
+                Carbon::make(
+                    !is_null($performanceCoachCallSchedule->booked_call)
+                        ? $performanceCoachCallSchedule->booked_call
+                        : $performanceCoachCallSchedule->overdue_on
+                )
+            )
         ) {
             return response()->json(
                 [
                     'status' => 'error',
                     'message' =>
-                        'Cannot update a weekly or monthly schedule calls'
+                        'Cannot schedule weekly or monthly out of the range.'
                 ],
                 422
             );
@@ -513,10 +519,6 @@ class StudentPerformanceCoachController extends Controller
             ]);
         }
 
-        PerformanceCoachCallScheduleSlots::query()
-            ->where('call_id', $performanceCoachCallSchedule->id)
-            ->delete();
-
         // check if the count is less than or equal to 8
         $slotsCount = count($request['slotId']);
         if ($slotsCount > 8) {
@@ -552,6 +554,9 @@ class StudentPerformanceCoachController extends Controller
             $request,
             $performanceCoachCallSchedule
         ) {
+            PerformanceCoachCallScheduleSlots::query()
+                ->where('call_id', $performanceCoachCallSchedule->id)
+                ->delete();
             if (!is_null($performanceCoachCallSchedule->booked_call)) {
                 $performanceCoachCallSchedule->update([
                     'overdue_on' => $request->callDate,

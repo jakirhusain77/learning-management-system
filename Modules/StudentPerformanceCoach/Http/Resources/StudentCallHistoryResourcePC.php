@@ -176,10 +176,6 @@ class StudentCallHistoryResourcePC extends JsonResource
                         '!=',
                         PerformanceCoachCallSchedule::TYPE_STUDENT_BOOKED
                     )
-                    ->where(
-                        'slot_updated_by',
-                        PerformanceCoachCallSchedule::STUDENT
-                    )
                     ->whereHas('slots');
             })
             ->orWhere(function (Builder $builder) use ($pc_call_schedule) {
@@ -192,10 +188,6 @@ class StudentCallHistoryResourcePC extends JsonResource
                         '!=',
                         PerformanceCoachCallSchedule::TYPE_STUDENT_BOOKED
                     )
-                    ->where(
-                        'slot_updated_by',
-                        PerformanceCoachCallSchedule::STUDENT
-                    )
                     ->whereNotNull('range_id');
             })
             ->count();
@@ -204,7 +196,6 @@ class StudentCallHistoryResourcePC extends JsonResource
         }
         $editable = PerformanceCoachCallSchedule::query()
             ->where('id', $pc_call_schedule->id)
-            ->where('type', PerformanceCoachCallSchedule::TYPE_STUDENT_BOOKED)
             ->count();
         if ($editable > 0) {
             return 'Y';
