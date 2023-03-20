@@ -157,6 +157,11 @@ class EnrollmentsBooksDispatch extends Command
                     ->where('created_at', '>', Carbon::make('2022-11-22'))
                     ->where('status', '=', Enrollment::ACTIVE)
                     ->where('type', '=', Enrollment::NORMAL_ENROLLMENT)
+                    ->where(
+                        'is_batch_migrated',
+                        '=',
+                        Enrollment::BATCH_NOT_MIGRATED
+                    )
                     ->whereNull('bootcamp_id')
                     ->whereNull('package_id')
                     ->whereDoesntHave('bookDeliveryLog')
@@ -407,6 +412,11 @@ class EnrollmentsBooksDispatch extends Command
                     ->where('status', '=', Enrollment::ACTIVE)
                     ->whereNotNull('bootcamp_id')
                     ->where('type', '=', Enrollment::BOOTCAMP_ENROLLMENT)
+                    ->where(
+                        'is_batch_migrated',
+                        '=',
+                        Enrollment::BATCH_NOT_MIGRATED
+                    )
             )
             ->with([
                 'student' => function ($query) {
