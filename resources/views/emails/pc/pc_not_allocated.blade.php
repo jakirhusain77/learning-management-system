@@ -299,7 +299,7 @@
                                                             <br>
                                                             Student added note:
                                                             <br>
-                                                            {{ $studentComment }}
+                                                            {!! $studentComment !!}
 
                                                         </td>
                                                     </tr>
