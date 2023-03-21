@@ -230,7 +230,7 @@ class StudentClassesController extends Controller
                                         $filteredItem->classes->duration, // occurrence -> class -> duration
                                     'classLink' =>
                                         $filteredItem->classes->zoom_join_url, // occurrence -> class -> zoom_join_url
-                                    'attendance' => is_null(
+                                    'attendance' => $filteredItem->zoom_sync !== ClassOccurranceDate::SUCCESS ? 'P' : (is_null(
                                         $filteredItem->classParticipants
                                             ->where(
                                                 'student_id',
@@ -239,8 +239,7 @@ class StudentClassesController extends Controller
                                             ->where('is_attended', 'Y')
                                             ->first()?->is_attended
                                     )
-                                        ? 'N'
-                                        : 'Y',
+                                        ? 'N' : 'Y'),
                                     'course_batch' => $filteredItem->classes->classCourse
                                         ->filter(function ($course) use (
                                             $studentBatches
@@ -392,7 +391,7 @@ class StudentClassesController extends Controller
                     $classOccurrenceDate->classes->recommended_reading,
                 'duration' => $classOccurrenceDate->classes->duration,
                 'classLink' => $classOccurrenceDate->classes->zoom_join_url,
-                'attendance' => $classOccurrenceDate->classParticipants
+                'attendance' => $classOccurrenceDate->zoom_sync !== ClassOccurranceDate::SUCCESS ? 'P' : $classOccurrenceDate->classParticipants
                     ->where('student_id', auth('student')->user()->id)
                     ->first()->is_attended,
                 'course_batch' => $classOccurrenceDate->classes->classCourse
