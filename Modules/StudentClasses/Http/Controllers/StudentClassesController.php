@@ -224,11 +224,7 @@ class StudentClassesController extends Controller
                                     'classOver' =>
                                         Carbon::make(
                                             $filteredItem->class_start
-                                        )->greaterThan(Carbon::now()) ||
-                                        $filteredItem->zoom_sync ==
-                                            ClassOccurranceDate::PENDING
-                                            ? 'N'
-                                            : 'Y',
+                                        )->greaterThan(Carbon::now()) ? 'N' : 'Y',
                                     'duration' =>
                                         $filteredItem->classes->duration, // occurrence -> class -> duration
                                     'classLink' =>
@@ -394,7 +390,7 @@ class StudentClassesController extends Controller
                     $classOccurrenceDate->classes->recommended_reading,
                 'duration' => $classOccurrenceDate->classes->duration,
                 'classLink' => $classOccurrenceDate->classes->zoom_join_url,
-                'attendance' => $classOccurrenceDate->classParticipants
+                'attendance' => $classOccurrenceDate->zoom_sync !== ClassOccurranceDate::SUCCESS ? 'P' : $classOccurrenceDate->classParticipants
                     ->where('student_id', auth('student')->user()->id)
                     ->first()->is_attended,
                 'course_batch' => $classOccurrenceDate->classes->classCourse
