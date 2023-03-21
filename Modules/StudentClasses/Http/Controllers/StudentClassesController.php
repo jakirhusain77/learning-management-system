@@ -233,7 +233,7 @@ class StudentClassesController extends Controller
                                         $filteredItem->classes->duration, // occurrence -> class -> duration
                                     'classLink' =>
                                         $filteredItem->classes->zoom_join_url, // occurrence -> class -> zoom_join_url
-                                    'attendance' => (is_null(
+                                    'attendance' => is_null(
                                         $filteredItem->classParticipants
                                             ->where(
                                                 'student_id',
@@ -243,7 +243,7 @@ class StudentClassesController extends Controller
                                             ->first()?->is_attended
                                     )
                                         ? 'N'
-                                        : $filteredItem->zoom_sync === "success") ? 'Y' : 'P',
+                                        : ($filteredItem->zoom_sync === ClassOccurranceDate::SUCCESS ? 'Y' : 'P'),
                                     'course_batch' => $filteredItem->classes->classCourse
                                         ->filter(function ($course) use (
                                             $studentBatches
