@@ -453,6 +453,7 @@ class StudentPerformanceCoachController extends Controller
                 ->on($call)
                 ->event('call re-scheduled')
                 ->withProperty('bookSlotOn', now()->format('Y-m-d H:i:s'))
+                ->withProperty('type', 'new')
                 ->log($request->comment);
 
             $collection = collect($slots)

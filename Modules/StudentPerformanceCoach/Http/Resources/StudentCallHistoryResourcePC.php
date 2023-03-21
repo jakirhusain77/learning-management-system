@@ -171,11 +171,6 @@ class StudentCallHistoryResourcePC extends JsonResource
                     ->where('id', $pc_call_schedule->id)
                     ->whereNull('call_initiated_on')
                     ->where('overdue_on', '>=', today()->format('Y-m-d'))
-                    ->where(
-                        'type',
-                        '!=',
-                        PerformanceCoachCallSchedule::TYPE_STUDENT_BOOKED
-                    )
                     ->whereHas('slots');
             })
             ->orWhere(function (Builder $builder) use ($pc_call_schedule) {
@@ -183,11 +178,6 @@ class StudentCallHistoryResourcePC extends JsonResource
                     ->where('id', $pc_call_schedule->id)
                     ->whereNull('call_initiated_on')
                     ->where('overdue_on', '>=', today()->format('Y-m-d'))
-                    ->where(
-                        'type',
-                        '!=',
-                        PerformanceCoachCallSchedule::TYPE_STUDENT_BOOKED
-                    )
                     ->whereNotNull('range_id');
             })
             ->count();
