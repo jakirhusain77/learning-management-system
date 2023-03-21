@@ -281,6 +281,7 @@ class StudentPerformanceCoachController extends Controller
 
         $request->validate([
             'callDate' => ['required', 'date', 'date_format:Y-m-d'],
+            'comment' => ['required', 'string'],
             'slotId' => ['array', 'required_without:rangeId'],
             'slotId.*' => [
                 'required_without:rangeId',
@@ -319,6 +320,13 @@ class StudentPerformanceCoachController extends Controller
                 'booked_call' => $request->callDate,
                 'range_id' => $request->rangeId ?? null
             ]);
+
+            activity('performance coach re-scheduled history')
+                ->causedBy(auth('student')->user())
+                ->on($call)
+                ->event('call re-scheduled')
+                ->withProperty('bookSlotOn', now()->format('Y-m-d H:i:s'))
+                ->log($request->comment);
 
             $performanceCoach = $call->performanceCoach;
             Mail::to($performanceCoach->email)->queue(
@@ -385,6 +393,13 @@ class StudentPerformanceCoachController extends Controller
                 'overdue_on' => $request->callDate,
                 'booked_call' => $request->callDate
             ]);
+
+            activity('performance coach re-scheduled history')
+                ->causedBy(auth('student')->user())
+                ->on($call)
+                ->event('call re-scheduled')
+                ->withProperty('bookSlotOn', now()->format('Y-m-d H:i:s'))
+                ->log($request->comment);
 
             $collection = collect($slots)
                 ->map(function ($item) use ($call) {
