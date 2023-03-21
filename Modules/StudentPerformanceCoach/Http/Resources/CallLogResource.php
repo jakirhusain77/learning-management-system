@@ -20,6 +20,9 @@ class CallLogResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'type' => $this->properties
+                ? $this->properties['type'] ?? 'reschedule'
+                : null,
             'comment' => $this->description,
             'name' => $this->causer?->full_name,
             'bookSlotOn' => $this->properties
