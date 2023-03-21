@@ -25,7 +25,6 @@ use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\StudentPerformanceCoach\Http\Resources\CallLogResource;
 use Modules\StudentPerformanceCoach\Http\Resources\StudentCallHistoryResourcePC;
 use Spatie\Activitylog\Models\Activity;
-use function Clue\StreamFilter\fun;
 
 class StudentPerformanceCoachController extends Controller
 {
@@ -138,10 +137,12 @@ class StudentPerformanceCoachController extends Controller
         $calls = PerformanceCoachCallSchedule::query()
             ->select(['overdue_on', 'id'])
             ->where(function (Builder $builder) use ($studentId) {
+                $builder->where('student_id', $studentId)->whereHas('slots');
+            })
+            ->orWhere(function (Builder $builder) use ($studentId) {
                 $builder
                     ->where('student_id', $studentId)
-                    ->whereHas('slots')
-                    ->orWhereNotNull('range_id');
+                    ->whereNotNull('range_id');
             })
             ->when(!is_null(\request('pcId')), function (Builder $query) {
                 $query->where('performance_coach_id', \request('pcId'));

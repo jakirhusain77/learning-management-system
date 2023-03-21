@@ -99,4 +99,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             PerformanceCoachCallScheduleController::class,
             'updateBookSlot'
         ]);
+
+        Route::get('/schedule-slots-date', [
+            PerformanceCoachCallScheduleController::class,
+            'scheduleSlotsDates'
+        ]);
     });

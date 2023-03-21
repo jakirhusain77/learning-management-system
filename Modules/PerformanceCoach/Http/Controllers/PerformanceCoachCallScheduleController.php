@@ -697,4 +697,57 @@ class PerformanceCoachCallScheduleController extends Controller
             'message' => 'Slot updated successfully'
         ]);
     }
+
+    public function scheduleSlotsDates()
+    {
+        $pcId = request()->has('pcId') ? request('pcId') : auth()->user()->id;
+
+        $calls = PerformanceCoachCallSchedule::query()
+            ->select(['overdue_on', 'id'])
+            ->where(function (Builder $builder) use ($pcId) {
+                $builder
+                    ->where('performance_coach_id', $pcId)
+                    ->whereHas('slots');
+            })
+            ->orWhere(function (Builder $builder) use ($pcId) {
+                $builder
+                    ->where('performance_coach_id', $pcId)
+                    ->whereNotNull('range_id');
+            })
+            ->when(!is_null(\request('studentId')), function (Builder $query) {
+                $query->where('student_id', \request('studentId'));
+            })
+            ->when(!is_null(\request('stDate')), function (Builder $query) {
+                $query->whereDate(
+                    'overdue_on',
+                    '>=',
+                    Carbon::make(request('stDate'))->format('Y-m-d')
+                );
+            })
+            ->when(
+                !is_null(\request('stDate')) && !is_null(\request('endDate')),
+                function (Builder $query) {
+                    $query
+                        ->whereDate(
+                            'overdue_on',
+                            '>=',
+                            Carbon::make(request('stDate'))->format('Y-m-d')
+                        )
+                        ->whereDate(
+                            'overdue_on',
+                            '<=',
+                            Carbon::make(request('endDate'))->format('Y-m-d')
+                        );
+                }
+            )
+            ->get();
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $calls
+                ->unique('overdue_on')
+                ->pluck('overdue_on')
+                ->toArray()
+        ]);
+    }
 }
