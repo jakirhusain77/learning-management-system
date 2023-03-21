@@ -25,6 +25,7 @@ use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\StudentPerformanceCoach\Http\Resources\CallLogResource;
 use Modules\StudentPerformanceCoach\Http\Resources\StudentCallHistoryResourcePC;
 use Spatie\Activitylog\Models\Activity;
+use function Clue\StreamFilter\fun;
 
 class StudentPerformanceCoachController extends Controller
 {
@@ -126,6 +127,57 @@ class StudentPerformanceCoachController extends Controller
             'status' => 'success',
             'fixed_slots' => CallLogResource::collection($paginator)
         ];
+    }
+
+    public function scheduleSlotsDates()
+    {
+        $studentId = \request()->has('studentId')
+            ? \request('studentId')
+            : auth('student')->user()->id;
+
+        $calls = PerformanceCoachCallSchedule::query()
+            ->select(['overdue_on', 'id'])
+            ->where(function (Builder $builder) use ($studentId) {
+                $builder
+                    ->where('student_id', $studentId)
+                    ->whereHas('slots')
+                    ->orWhereNotNull('range_id');
+            })
+            ->when(!is_null(\request('pcId')), function (Builder $query) {
+                $query->where('performance_coach_id', \request('pcId'));
+            })
+            ->when(!is_null(\request('stDate')), function (Builder $query) {
+                $query->whereDate(
+                    'overdue_on',
+                    '>=',
+                    Carbon::make(request('stDate'))->format('Y-m-d')
+                );
+            })
+            ->when(
+                !is_null(\request('stDate')) && !is_null(\request('endDate')),
+                function (Builder $query) {
+                    $query
+                        ->whereDate(
+                            'overdue_on',
+                            '>=',
+                            Carbon::make(request('stDate'))->format('Y-m-d')
+                        )
+                        ->whereDate(
+                            'overdue_on',
+                            '<=',
+                            Carbon::make(request('endDate'))->format('Y-m-d')
+                        );
+                }
+            )
+            ->get();
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $calls
+                ->unique('overdue_on')
+                ->pluck('overdue_on')
+                ->toArray()
+        ]);
     }
 
     /**
