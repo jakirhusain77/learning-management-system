@@ -104,4 +104,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             PerformanceCoachCallScheduleController::class,
             'scheduleSlotsDates'
         ]);
+
+        Route::get('/pc/export/active-allocation', [
+            PerformanceCoachStudentsController::class,
+            'export'
+        ]);
     });
