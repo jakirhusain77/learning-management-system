@@ -55,6 +55,7 @@ class StudentPerformanceCoachController extends Controller
                 'studentCsatForm as csat_count',
                 'slots as total_slot'
             ])
+            ->orderBy('overdue_on')
             ->paginate($rows, ['*'], 'cursor');
         return StudentCallHistoryResourcePC::collection($data)->additional([
             'meta' => [
