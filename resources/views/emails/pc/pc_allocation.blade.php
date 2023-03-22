@@ -279,7 +279,8 @@
                                                         <td class="em_dark_grey_txt"
                                                             style="font-family:'poppins', Avenir, Arial, sans-serif;font-size:30px;text-align:center;color:#000000;font-weight:700; ">
 
-                                                            You have been assigned to {{ $data['count'] }} new students
+                                                            You have been assigned to {{ $data['count'] }}
+                                                            new {{ count($data['count']) == 1 ? 'student' : 'students' }}
 
                                                         </td>
                                                     </tr>
