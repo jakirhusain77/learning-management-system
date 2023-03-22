@@ -258,8 +258,7 @@ class PerformanceCoachCallRepository extends BaseRepository implements
             )
             ->with($relations)
             ->withCount('slots as total_slot')
-            ->orderBy('id', 'ASC')
-            ->latest();
+            ->orderBy('overdue_on');
     }
 
     /**
@@ -462,7 +461,6 @@ class PerformanceCoachCallRepository extends BaseRepository implements
     {
         return PerformanceCoachStudents::query()
             ->where('performance_coach_id', auth()->user()->id)
-            // ->where('status', 1)
             ->whereRelation('student', 'status', '=', Student::ACTIVE)
             ->when(
                 !is_null(request('allocationType')) &&
@@ -515,7 +513,7 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                 })
             )
             ->with($relations)
-            ->latest('id');
+            ->orderByDesc('created_at');
     }
 
     /**
@@ -817,8 +815,7 @@ class PerformanceCoachCallRepository extends BaseRepository implements
             )
             ->with($relations)
             ->withCount('slots as total_slot')
-            ->orderBy('id', 'ASC')
-            ->latest();
+            ->orderBy('overdue_on');
     }
 
     /**

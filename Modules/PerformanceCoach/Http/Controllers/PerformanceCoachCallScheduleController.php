@@ -307,6 +307,7 @@ class PerformanceCoachCallScheduleController extends Controller
                 'slots'
             ])
             ->withCount('slots as total_slot')
+            ->orderBy('overdue_on')
             ->paginate($rows, ['*'], 'cursor');
         return StudentCallHistoryResource::collection($data)->additional([
             'meta' => [
