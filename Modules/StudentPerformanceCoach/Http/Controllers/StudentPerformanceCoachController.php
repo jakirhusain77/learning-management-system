@@ -34,8 +34,7 @@ class StudentPerformanceCoachController extends Controller
      */
     public function studentCallHistory(
         string $callType
-    ): AnonymousResourceCollection
-    {
+    ): AnonymousResourceCollection {
         $request = request();
         $request->request->add(['callType' => $callType]);
         $rows = request('rows') ?? 15;
@@ -116,7 +115,7 @@ class StudentPerformanceCoachController extends Controller
     {
         $rows = 15;
         if (request()?->has('rows')) {
-            $rows = (int)request('rows');
+            $rows = (int) request('rows');
         }
 
         $paginator = Activity::query()
@@ -140,39 +139,85 @@ class StudentPerformanceCoachController extends Controller
         $calls = PerformanceCoachCallSchedule::query()
             ->select(['overdue_on', 'id'])
             ->where(function (Builder $builder) use ($studentId) {
-                $builder->where('student_id', $studentId)->whereHas('slots');
+                $builder
+                    ->where('student_id', $studentId)
+                    ->whereHas('slots')
+                    ->when(!is_null(\request('pcId')), function (
+                        Builder $query
+                    ) {
+                        $query->where('performance_coach_id', \request('pcId'));
+                    })
+                    ->when(!is_null(\request('stDate')), function (
+                        Builder $query
+                    ) {
+                        $query->whereDate(
+                            'overdue_on',
+                            '>=',
+                            Carbon::make(request('stDate'))->format('Y-m-d')
+                        );
+                    })
+                    ->when(
+                        !is_null(\request('stDate')) &&
+                            !is_null(\request('endDate')),
+                        function (Builder $query) {
+                            $query
+                                ->whereDate(
+                                    'overdue_on',
+                                    '>=',
+                                    Carbon::make(request('stDate'))->format(
+                                        'Y-m-d'
+                                    )
+                                )
+                                ->whereDate(
+                                    'overdue_on',
+                                    '<=',
+                                    Carbon::make(request('endDate'))->format(
+                                        'Y-m-d'
+                                    )
+                                );
+                        }
+                    );
             })
             ->orWhere(function (Builder $builder) use ($studentId) {
                 $builder
                     ->where('student_id', $studentId)
-                    ->whereNotNull('range_id');
-            })
-            ->when(!is_null(\request('pcId')), function (Builder $query) {
-                $query->where('performance_coach_id', \request('pcId'));
-            })
-            ->when(!is_null(\request('stDate')), function (Builder $query) {
-                $query->whereDate(
-                    'overdue_on',
-                    '>=',
-                    Carbon::make(request('stDate'))->format('Y-m-d')
-                );
-            })
-            ->when(
-                !is_null(\request('stDate')) && !is_null(\request('endDate')),
-                function (Builder $query) {
-                    $query
-                        ->whereDate(
+                    ->whereNotNull('range_id')
+                    ->when(!is_null(\request('pcId')), function (
+                        Builder $query
+                    ) {
+                        $query->where('performance_coach_id', \request('pcId'));
+                    })
+                    ->when(!is_null(\request('stDate')), function (
+                        Builder $query
+                    ) {
+                        $query->whereDate(
                             'overdue_on',
                             '>=',
                             Carbon::make(request('stDate'))->format('Y-m-d')
-                        )
-                        ->whereDate(
-                            'overdue_on',
-                            '<=',
-                            Carbon::make(request('endDate'))->format('Y-m-d')
                         );
-                }
-            )
+                    })
+                    ->when(
+                        !is_null(\request('stDate')) &&
+                            !is_null(\request('endDate')),
+                        function (Builder $query) {
+                            $query
+                                ->whereDate(
+                                    'overdue_on',
+                                    '>=',
+                                    Carbon::make(request('stDate'))->format(
+                                        'Y-m-d'
+                                    )
+                                )
+                                ->whereDate(
+                                    'overdue_on',
+                                    '<=',
+                                    Carbon::make(request('endDate'))->format(
+                                        'Y-m-d'
+                                    )
+                                );
+                        }
+                    );
+            })
             ->get();
 
         return response()->json([
@@ -391,10 +436,10 @@ class StudentPerformanceCoachController extends Controller
                     $performanceCoach,
                     $student,
                     Carbon::make($request->callDate)->format('Y-m-d') .
-                    ' ' .
-                    'After ' .
-                    $call->range->range_time .
-                    ' hrs'
+                        ' ' .
+                        'After ' .
+                        $call->range->range_time .
+                        ' hrs'
                 )
             );
 
@@ -478,15 +523,15 @@ class StudentPerformanceCoachController extends Controller
                     $performanceCoach,
                     $student,
                     Carbon::make($request->callDate)->format('Y-m-d') .
-                    ' ' .
-                    Carbon::make(
-                        $call->slots->first()?->start_time
-                    )->format('H:i') .
-                    ' hrs - ' .
-                    Carbon::make($call->slots->last()?->end_time)->format(
-                        'H:i'
-                    ) .
-                    ' hrs'
+                        ' ' .
+                        Carbon::make(
+                            $call->slots->first()?->start_time
+                        )->format('H:i') .
+                        ' hrs - ' .
+                        Carbon::make($call->slots->last()?->end_time)->format(
+                            'H:i'
+                        ) .
+                        ' hrs'
                 )
             );
         });
@@ -498,10 +543,9 @@ class StudentPerformanceCoachController extends Controller
     }
 
     public function updateBookSlot(
-        Request                      $request,
+        Request $request,
         PerformanceCoachCallSchedule $performanceCoachCallSchedule
-    ): JsonResponse
-    {
+    ): JsonResponse {
         $request->validate([
             'callDate' => ['required', 'date', 'date_format:Y-m-d'],
             'comment' => ['nullable', 'string'],
@@ -522,7 +566,7 @@ class StudentPerformanceCoachController extends Controller
             ($performanceCoachCallSchedule->type ===
                 PerformanceCoachCallSchedule::TYPE_MONTHLY ||
                 $performanceCoachCallSchedule->type ===
-                PerformanceCoachCallSchedule::TYPE_WEEKLY) &&
+                    PerformanceCoachCallSchedule::TYPE_WEEKLY) &&
             !Carbon::make($request->callDate)->isBetween(
                 Carbon::make($performanceCoachCallSchedule->due_on),
                 Carbon::make(
@@ -580,10 +624,10 @@ class StudentPerformanceCoachController extends Controller
                     $performanceCoach,
                     $performanceCoachCallSchedule->student,
                     Carbon::make($request->callDate)->format('Y-m-d') .
-                    ' ' .
-                    'After ' .
-                    $performanceCoachCallSchedule->range->range_time .
-                    ' hrs'
+                        ' ' .
+                        'After ' .
+                        $performanceCoachCallSchedule->range->range_time .
+                        ' hrs'
                 )
             );
 
@@ -665,17 +709,17 @@ class StudentPerformanceCoachController extends Controller
                     $performanceCoach,
                     $performanceCoachCallSchedule->student,
                     Carbon::make($request->callDate)->format('Y-m-d') .
-                    ' ' .
-                    Carbon::make(
-                        $performanceCoachCallSchedule->slots->first()
-                            ?->start_time
-                    )->format('H:i') .
-                    ' hrs - ' .
-                    Carbon::make(
-                        $performanceCoachCallSchedule->slots->last()
-                            ?->end_time
-                    )->format('H:i') .
-                    ' hrs'
+                        ' ' .
+                        Carbon::make(
+                            $performanceCoachCallSchedule->slots->first()
+                                ?->start_time
+                        )->format('H:i') .
+                        ' hrs - ' .
+                        Carbon::make(
+                            $performanceCoachCallSchedule->slots->last()
+                                ?->end_time
+                        )->format('H:i') .
+                        ' hrs'
                 )
             );
         });
@@ -731,10 +775,9 @@ class StudentPerformanceCoachController extends Controller
      */
     private function returnSlots(
         string $currentTime,
-        mixed  $performanceCoachId,
+        mixed $performanceCoachId,
         string $date
-    ): JsonResponse
-    {
+    ): JsonResponse {
         if (Carbon::make($date)->equalTo(today()->format('Y-m-d'))) {
             $slots = PerformanceCoachSlot::query()
                 ->where('start_time', '>', $currentTime)
@@ -803,8 +846,7 @@ class StudentPerformanceCoachController extends Controller
         $item,
         $performanceCoachBlockedSlot,
         $calls
-    )
-    {
+    ) {
         if (in_array($item['id'], $performanceCoachBlockedSlot->toArray())) {
             return PerformanceCoachSlot::NOT_AVAILABLE;
         }
