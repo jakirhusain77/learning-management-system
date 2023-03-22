@@ -22,6 +22,7 @@ use Modules\PerformanceCoach\Entities\PerformanceCoachRange;
 use Modules\PerformanceCoach\Entities\PerformanceCoachSlot;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudentReport;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
+use Modules\Student\Entities\Student;
 use Modules\StudentPerformanceCoach\Http\Resources\CallLogResource;
 use Modules\StudentPerformanceCoach\Http\Resources\StudentCallHistoryResourcePC;
 use Spatie\Activitylog\Models\Activity;
@@ -56,6 +57,12 @@ class StudentPerformanceCoachController extends Controller
                 'slots as total_slot'
             ])
             ->orderBy('overdue_on')
+            ->orderBy(
+                Student::select('full_name')->whereColumn(
+                    'students.id',
+                    'performance_coach_call_schedules.student_id'
+                )
+            )
             ->paginate($rows, ['*'], 'cursor');
         return StudentCallHistoryResourcePC::collection($data)->additional([
             'meta' => [

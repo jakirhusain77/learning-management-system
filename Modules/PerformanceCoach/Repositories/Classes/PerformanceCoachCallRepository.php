@@ -258,7 +258,13 @@ class PerformanceCoachCallRepository extends BaseRepository implements
             )
             ->with($relations)
             ->withCount('slots as total_slot')
-            ->orderBy('overdue_on');
+            ->orderBy('overdue_on')
+            ->orderBy(
+                Student::select('full_name')->whereColumn(
+                    'students.id',
+                    'performance_coach_call_schedules.student_id'
+                )
+            );
     }
 
     /**
@@ -815,7 +821,13 @@ class PerformanceCoachCallRepository extends BaseRepository implements
             )
             ->with($relations)
             ->withCount('slots as total_slot')
-            ->orderBy('overdue_on');
+            ->orderBy('overdue_on')
+            ->orderBy(
+                Student::select('full_name')->whereColumn(
+                    'students.id',
+                    'performance_coach_call_schedules.student_id'
+                )
+            );
     }
 
     /**
