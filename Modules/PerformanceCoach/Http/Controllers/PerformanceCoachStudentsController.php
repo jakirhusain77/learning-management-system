@@ -4,10 +4,11 @@ namespace Modules\PerformanceCoach\Http\Controllers;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
-use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
+use Modules\PerformanceCoach\Http\Jobs\PerformanceCoachAllocationsCsvExportJob;
 use Modules\PerformanceCoach\Http\Resources\PerformanceCoachAllocationResource;
 use Modules\PerformanceCoach\Http\Resources\PerformanceCoachDetailsAllocationResource;
 use Modules\PerformanceCoach\Http\Traits\PCMasterTrait;
@@ -273,5 +274,21 @@ class PerformanceCoachStudentsController extends Controller
             'to' => min($totalRecordsCount, $rows),
             'total' => $totalRecordsCount
         ];
+    }
+
+    public function export(): JsonResponse
+    {
+        $request = request();
+
+        PerformanceCoachAllocationsCsvExportJob::dispatch(
+            $request?->user(),
+            $request?->all(),
+            request('pcId') ?? $request?->user()->id
+        )->onQueue('default_medium');
+
+        return apiResponse(
+            '',
+            'CSV export has started, you will receive the link in your mail'
+        );
     }
 }

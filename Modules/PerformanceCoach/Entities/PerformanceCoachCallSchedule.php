@@ -151,8 +151,7 @@ class PerformanceCoachCallSchedule extends Model
                     today()->format('Y-m-d')
                 )
             )
-            ->filterWithCategoryAndSuspension($requestData)
-            ->orderBy('id', 'ASC');
+            ->filterWithCategoryAndSuspension($requestData);
     }
 
     public function scopeFilterWithCategoryAndSuspension(

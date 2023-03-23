@@ -22,6 +22,7 @@ use Modules\PerformanceCoach\Entities\PerformanceCoachRange;
 use Modules\PerformanceCoach\Entities\PerformanceCoachSlot;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudentReport;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
+use Modules\Student\Entities\Student;
 use Modules\StudentPerformanceCoach\Http\Resources\CallLogResource;
 use Modules\StudentPerformanceCoach\Http\Resources\StudentCallHistoryResourcePC;
 use Spatie\Activitylog\Models\Activity;
@@ -55,6 +56,13 @@ class StudentPerformanceCoachController extends Controller
                 'studentCsatForm as csat_count',
                 'slots as total_slot'
             ])
+            ->orderBy('overdue_on')
+            ->orderBy(
+                Student::select('full_name')->whereColumn(
+                    'students.id',
+                    'performance_coach_call_schedules.student_id'
+                )
+            )
             ->paginate($rows, ['*'], 'cursor');
         return StudentCallHistoryResourcePC::collection($data)->additional([
             'meta' => [
@@ -97,6 +105,7 @@ class StudentPerformanceCoachController extends Controller
                     ->filterWithCategoryAndSuspension(request()->all())
                     ->count(),
                 'currentPc' => $student->performanceCoach?->user?->full_name,
+                'currentPcId' => $student->performanceCoach?->user?->id,
                 'currentPcEmail' => $student->performanceCoach?->user?->email,
                 'currentPcPhone' => $student->performanceCoach?->user?->phone,
                 'currentPcImageUrl' => null,
@@ -126,6 +135,105 @@ class StudentPerformanceCoachController extends Controller
             'status' => 'success',
             'fixed_slots' => CallLogResource::collection($paginator)
         ];
+    }
+
+    public function scheduleSlotsDates()
+    {
+        $studentId = \request()->has('studentId')
+            ? \request('studentId')
+            : auth('student')->user()->id;
+
+        $calls = PerformanceCoachCallSchedule::query()
+            ->select(['overdue_on', 'id'])
+            ->where(function (Builder $builder) use ($studentId) {
+                $builder
+                    ->where('student_id', $studentId)
+                    ->whereHas('slots')
+                    ->when(!is_null(\request('pcId')), function (
+                        Builder $query
+                    ) {
+                        $query->where('performance_coach_id', \request('pcId'));
+                    })
+                    ->when(!is_null(\request('stDate')), function (
+                        Builder $query
+                    ) {
+                        $query->whereDate(
+                            'overdue_on',
+                            '>=',
+                            Carbon::make(request('stDate'))->format('Y-m-d')
+                        );
+                    })
+                    ->when(
+                        !is_null(\request('stDate')) &&
+                            !is_null(\request('endDate')),
+                        function (Builder $query) {
+                            $query
+                                ->whereDate(
+                                    'overdue_on',
+                                    '>=',
+                                    Carbon::make(request('stDate'))->format(
+                                        'Y-m-d'
+                                    )
+                                )
+                                ->whereDate(
+                                    'overdue_on',
+                                    '<=',
+                                    Carbon::make(request('endDate'))->format(
+                                        'Y-m-d'
+                                    )
+                                );
+                        }
+                    );
+            })
+            ->orWhere(function (Builder $builder) use ($studentId) {
+                $builder
+                    ->where('student_id', $studentId)
+                    ->whereNotNull('range_id')
+                    ->when(!is_null(\request('pcId')), function (
+                        Builder $query
+                    ) {
+                        $query->where('performance_coach_id', \request('pcId'));
+                    })
+                    ->when(!is_null(\request('stDate')), function (
+                        Builder $query
+                    ) {
+                        $query->whereDate(
+                            'overdue_on',
+                            '>=',
+                            Carbon::make(request('stDate'))->format('Y-m-d')
+                        );
+                    })
+                    ->when(
+                        !is_null(\request('stDate')) &&
+                            !is_null(\request('endDate')),
+                        function (Builder $query) {
+                            $query
+                                ->whereDate(
+                                    'overdue_on',
+                                    '>=',
+                                    Carbon::make(request('stDate'))->format(
+                                        'Y-m-d'
+                                    )
+                                )
+                                ->whereDate(
+                                    'overdue_on',
+                                    '<=',
+                                    Carbon::make(request('endDate'))->format(
+                                        'Y-m-d'
+                                    )
+                                );
+                        }
+                    );
+            })
+            ->get();
+
+        return response()->json([
+            'status' => 'success',
+            'data' => $calls
+                ->unique('overdue_on')
+                ->pluck('overdue_on')
+                ->toArray()
+        ]);
     }
 
     /**
@@ -281,6 +389,7 @@ class StudentPerformanceCoachController extends Controller
 
         $request->validate([
             'callDate' => ['required', 'date', 'date_format:Y-m-d'],
+            'comment' => ['required', 'string'],
             'slotId' => ['array', 'required_without:rangeId'],
             'slotId.*' => [
                 'required_without:rangeId',
@@ -320,6 +429,19 @@ class StudentPerformanceCoachController extends Controller
                 'range_id' => $request->rangeId ?? null
             ]);
 
+            activity('performance coach re-scheduled history')
+                ->causedBy(auth('student')->user())
+                ->on($call)
+                ->event('call re-scheduled')
+                ->withProperty(
+                    'bookSlotOn',
+                    $request->callDate .
+                        ' ' .
+                        getBookingTime($call->slots, $call->range)
+                )
+                ->withProperty('type', 'new')
+                ->log($request->comment);
+
             $performanceCoach = $call->performanceCoach;
             Mail::to($performanceCoach->email)->queue(
                 new PerformanceCoachStudentBookOneOnOneEmail(
@@ -327,9 +449,7 @@ class StudentPerformanceCoachController extends Controller
                     $student,
                     Carbon::make($request->callDate)->format('Y-m-d') .
                         ' ' .
-                        'After ' .
-                        $call->range->range_time .
-                        ' hrs'
+                        getBookingTime($call->slots, $call->range)
                 )
             );
 
@@ -386,6 +506,19 @@ class StudentPerformanceCoachController extends Controller
                 'booked_call' => $request->callDate
             ]);
 
+            activity('performance coach re-scheduled history')
+                ->causedBy(auth('student')->user())
+                ->on($call)
+                ->event('call re-scheduled')
+                ->withProperty(
+                    'bookSlotOn',
+                    $request->callDate .
+                        ' ' .
+                        getBookingTime($call->slots, $call->range)
+                )
+                ->withProperty('type', 'new')
+                ->log($request->comment);
+
             $collection = collect($slots)
                 ->map(function ($item) use ($call) {
                     return [
@@ -399,6 +532,7 @@ class StudentPerformanceCoachController extends Controller
             PerformanceCoachCallScheduleSlots::query()->insert($collection);
 
             $performanceCoach = $call->performanceCoach;
+            $call = $call->fresh();
 
             Mail::to($performanceCoach->email)->queue(
                 new PerformanceCoachStudentBookOneOnOneEmail(
@@ -406,14 +540,7 @@ class StudentPerformanceCoachController extends Controller
                     $student,
                     Carbon::make($request->callDate)->format('Y-m-d') .
                         ' ' .
-                        Carbon::make(
-                            $call->slots->first()?->start_time
-                        )->format('H:i') .
-                        ' hrs - ' .
-                        Carbon::make($call->slots->last()?->end_time)->format(
-                            'H:i'
-                        ) .
-                        ' hrs'
+                        getBookingTime($call->slots, $call->range)
                 )
             );
         });
@@ -445,18 +572,24 @@ class StudentPerformanceCoachController extends Controller
         ]);
 
         if (
-            $performanceCoachCallSchedule->slot_updated_by ===
-                PerformanceCoachCallSchedule::PC &&
             ($performanceCoachCallSchedule->type ===
                 PerformanceCoachCallSchedule::TYPE_MONTHLY ||
                 $performanceCoachCallSchedule->type ===
-                    PerformanceCoachCallSchedule::TYPE_WEEKLY)
+                    PerformanceCoachCallSchedule::TYPE_WEEKLY) &&
+            !Carbon::make($request->callDate)->isBetween(
+                Carbon::make($performanceCoachCallSchedule->due_on),
+                Carbon::make(
+                    !is_null($performanceCoachCallSchedule->booked_call)
+                        ? $performanceCoachCallSchedule->booked_call
+                        : $performanceCoachCallSchedule->overdue_on
+                )
+            )
         ) {
             return response()->json(
                 [
                     'status' => 'error',
                     'message' =>
-                        'Cannot update a weekly or monthly schedule calls'
+                        'Cannot schedule weekly or monthly out of the range.'
                 ],
                 422
             );
@@ -483,14 +616,24 @@ class StudentPerformanceCoachController extends Controller
                 ]);
             }
 
-            if ($request->has('comment')) {
-                activity('performance coach re-scheduled history')
-                    ->causedBy(auth('student')->user())
-                    ->on($performanceCoachCallSchedule)
-                    ->event('call re-scheduled')
-                    ->withProperty('bookSlotOn', now()->format('Y-m-d H:i:s'))
-                    ->log($request->comment);
-            }
+            activity('performance coach re-scheduled history')
+                ->causedBy(auth('student')->user())
+                ->on($performanceCoachCallSchedule)
+                ->event('call re-scheduled')
+                ->withProperty(
+                    'bookSlotOn',
+                    $request->callDate .
+                        ' ' .
+                        getBookingTime(
+                            $performanceCoachCallSchedule->slots,
+                            $performanceCoachCallSchedule->range
+                        )
+                )
+                ->withProperty('type', 'scheduled')
+                ->log(
+                    $request->comment ??
+                        'Preferred date time selected by Student.'
+                );
 
             $performanceCoachCallSchedule = $performanceCoachCallSchedule->fresh();
 
@@ -512,10 +655,6 @@ class StudentPerformanceCoachController extends Controller
                 'message' => 'Slot updated successfully'
             ]);
         }
-
-        PerformanceCoachCallScheduleSlots::query()
-            ->where('call_id', $performanceCoachCallSchedule->id)
-            ->delete();
 
         // check if the count is less than or equal to 8
         $slotsCount = count($request['slotId']);
@@ -552,6 +691,9 @@ class StudentPerformanceCoachController extends Controller
             $request,
             $performanceCoachCallSchedule
         ) {
+            PerformanceCoachCallScheduleSlots::query()
+                ->where('call_id', $performanceCoachCallSchedule->id)
+                ->delete();
             if (!is_null($performanceCoachCallSchedule->booked_call)) {
                 $performanceCoachCallSchedule->update([
                     'overdue_on' => $request->callDate,
@@ -601,14 +743,23 @@ class StudentPerformanceCoachController extends Controller
             );
         });
 
-        if ($request->has('comment')) {
-            activity('performance coach re-scheduled history')
-                ->causedBy(auth('student')->user())
-                ->on($performanceCoachCallSchedule)
-                ->event('call re-scheduled')
-                ->withProperty('bookSlotOn', now()->format('Y-m-d H:i:s'))
-                ->log($request->comment);
-        }
+        activity('performance coach re-scheduled history')
+            ->causedBy(auth('student')->user())
+            ->on($performanceCoachCallSchedule)
+            ->event('call re-scheduled')
+            ->withProperty(
+                'bookSlotOn',
+                $request->callDate .
+                    ' ' .
+                    getBookingTime(
+                        $performanceCoachCallSchedule->slots,
+                        $performanceCoachCallSchedule->range
+                    )
+            )
+            ->withProperty('type', 'scheduled')
+            ->log(
+                $request->comment ?? 'Preferred date time selected by Student.'
+            );
 
         return response()->json([
             'status' => 'success',

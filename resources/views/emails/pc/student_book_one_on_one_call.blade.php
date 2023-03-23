@@ -302,7 +302,8 @@
                                                             on {{ $dateTime }}. If the schedule works for you, you don't
                                                             need to do anything. Otherwise, you could re-schedule
                                                             the call from call schedule screen/listing.
-
+                                                            <br>
+                                                            <br>
                                                             Thank You.
 
                                                         </td>

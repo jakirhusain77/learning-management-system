@@ -53,4 +53,9 @@ Route::middleware(['auth:student', 'json.response'])
             StudentPerformanceCoachController::class,
             'schedule_log'
         ]);
+
+        Route::get('/schedule-slots-date', [
+            StudentPerformanceCoachController::class,
+            'scheduleSlotsDates'
+        ]);
     });

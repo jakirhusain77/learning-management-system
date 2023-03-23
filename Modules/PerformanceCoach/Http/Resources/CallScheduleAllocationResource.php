@@ -25,6 +25,7 @@ class CallScheduleAllocationResource extends JsonResource
             'id' => $this->id,
             'name' => $this->student->full_name,
             'email' => $this->student->email,
+            'phone' => $this->student->phone,
             'scheduleStartDate' => $this->due_on,
             'scheduleEndDate' => $this->booked_call ?? $this->overdue_on,
             'callInitAt' => $this->call_initiated_on,
@@ -44,10 +45,12 @@ class CallScheduleAllocationResource extends JsonResource
                 $this->slots->pluck(['id'])->toArray(),
                 $this->performance_coach_id
             ),
+            'callUpdatedBy' => $this->getUpdatedByEnum(),
+            'CallUpdateUserDetails' => $this->getCallUpdater(),
             'bookingDate' => !is_null($this->booked_call)
                 ? $this->overdue_on
                 : $this->booked_call,
-            'bookingTime' => $this->getBookingTime($this->slots, $this->range),
+            'bookingTime' => getBookingTime($this->slots, $this->range),
             'callType' =>
                 $this->type === PerformanceCoachCallSchedule::TYPE_WEEKLY
                     ? 'Weekly'
@@ -127,22 +130,6 @@ class CallScheduleAllocationResource extends JsonResource
         return 'N';
     }
 
-    private function getBookingTime($slots, $range): ?string
-    {
-        if (!is_null($slots) && $slots->count() > 0) {
-            return Carbon::make($slots->first()?->start_time)->format('H:i') .
-                ' hrs - ' .
-                Carbon::make($slots->last()?->end_time)->format('H:i') .
-                ' hrs';
-        } elseif (!is_null($range)) {
-            return 'After ' .
-                Carbon::make($range->range_time)->format('H') .
-                ' hrs';
-        }
-
-        return null;
-    }
-
     private function getCallDuration($getCallDuration)
     {
         if (!is_null($getCallDuration)) {
@@ -161,5 +148,40 @@ class CallScheduleAllocationResource extends JsonResource
             return 'Y';
         }
         return 'N';
+    }
+
+    /**
+     * @return string|null
+     */
+    private function getUpdatedByEnum(): ?string
+    {
+        if (is_null($this->slot_updated_by)) {
+            return null;
+        }
+        if ($this->slot_updated_by == PerformanceCoachCallSchedule::STUDENT) {
+            return 'Student';
+        }
+        return 'PC';
+    }
+
+    protected function getCallUpdater(): ?array
+    {
+        if (is_null($this->slot_updated_by)) {
+            return null;
+        }
+
+        if ($this->slot_updated_by == PerformanceCoachCallSchedule::STUDENT) {
+            return [
+                'id' => $this->student?->id,
+                'name' => $this->student?->full_name,
+                'email' => $this->student?->email
+            ];
+        }
+
+        return [
+            'id' => $this->performanceCoach?->id,
+            'name' => $this->performanceCoach?->full_name,
+            'email' => $this->performanceCoach?->email
+        ];
     }
 }

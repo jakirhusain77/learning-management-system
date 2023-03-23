@@ -58,10 +58,47 @@ class StudentCallHistoryResourcePC extends JsonResource
                 $this->slots->pluck(['id'])->toArray(),
                 $this->performance_coach_id
             ),
+            'callUpdatedBy' => $this->getUpdatedByEnum(),
+            'CallUpdateUserDetails' => $this->getCallUpdater(),
             'bookingDate' => !is_null($this->booked_call)
                 ? $this->overdue_on
                 : $this->booked_call,
-            'bookingTime' => $this->getBookingTime($this->slots, $this->range)
+            'bookingTime' => getBookingTime($this->slots, $this->range)
+        ];
+    }
+
+    /**
+     * @return string|null
+     */
+    private function getUpdatedByEnum(): ?string
+    {
+        if (is_null($this->slot_updated_by)) {
+            return null;
+        }
+        if ($this->slot_updated_by == PerformanceCoachCallSchedule::STUDENT) {
+            return 'Student';
+        }
+        return 'PC';
+    }
+
+    protected function getCallUpdater(): ?array
+    {
+        if (is_null($this->slot_updated_by)) {
+            return null;
+        }
+
+        if ($this->slot_updated_by == PerformanceCoachCallSchedule::STUDENT) {
+            return [
+                'id' => $this->student?->id,
+                'name' => $this->student?->full_name,
+                'email' => $this->student?->email
+            ];
+        }
+
+        return [
+            'id' => $this->performanceCoach?->id,
+            'name' => $this->performanceCoach?->full_name,
+            'email' => $this->performanceCoach?->email
         ];
     }
 
@@ -134,15 +171,6 @@ class StudentCallHistoryResourcePC extends JsonResource
                     ->where('id', $pc_call_schedule->id)
                     ->whereNull('call_initiated_on')
                     ->where('overdue_on', '>=', today()->format('Y-m-d'))
-                    ->where(
-                        'type',
-                        '!=',
-                        PerformanceCoachCallSchedule::TYPE_STUDENT_BOOKED
-                    )
-                    ->where(
-                        'slot_updated_by',
-                        PerformanceCoachCallSchedule::STUDENT
-                    )
                     ->whereHas('slots');
             })
             ->orWhere(function (Builder $builder) use ($pc_call_schedule) {
@@ -150,24 +178,8 @@ class StudentCallHistoryResourcePC extends JsonResource
                     ->where('id', $pc_call_schedule->id)
                     ->whereNull('call_initiated_on')
                     ->where('overdue_on', '>=', today()->format('Y-m-d'))
-                    ->where(
-                        'type',
-                        '!=',
-                        PerformanceCoachCallSchedule::TYPE_STUDENT_BOOKED
-                    )
-                    ->where(
-                        'slot_updated_by',
-                        PerformanceCoachCallSchedule::STUDENT
-                    )
                     ->whereNotNull('range_id');
             })
-            ->count();
-        if ($editable > 0) {
-            return 'Y';
-        }
-        $editable = PerformanceCoachCallSchedule::query()
-            ->where('id', $pc_call_schedule->id)
-            ->where('type', PerformanceCoachCallSchedule::TYPE_STUDENT_BOOKED)
             ->count();
         if ($editable > 0) {
             return 'Y';
@@ -191,22 +203,6 @@ class StudentCallHistoryResourcePC extends JsonResource
             }
         }
         return 'N';
-    }
-
-    private function getBookingTime($slots, $range): ?string
-    {
-        if (!is_null($slots) && $slots->count() > 0) {
-            return Carbon::make($slots->first()?->start_time)->format('H:i') .
-                ' hrs - ' .
-                Carbon::make($slots->last()?->end_time)->format('H:i') .
-                ' hrs';
-        } elseif (!is_null($range)) {
-            return 'After ' .
-                Carbon::make($range->range_time)->format('H') .
-                ' hrs';
-        }
-
-        return null;
     }
 
     private function getIfUpdated(int $slotsCount, mixed $rangeId): string

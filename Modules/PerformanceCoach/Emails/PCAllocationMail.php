@@ -5,22 +5,18 @@ namespace Modules\PerformanceCoach\Emails;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Contracts\Queue\ShouldQueue;
 
 class PCAllocationMail extends Mailable
 {
     use Queueable, SerializesModels;
-
-    public $data;
 
     /**
      * Create a new message instance.
      *
      * @return void
      */
-    public function __construct($data)
+    public function __construct(public $data)
     {
-        $this->data = $data;
     }
 
     /**
@@ -30,6 +26,8 @@ class PCAllocationMail extends Mailable
      */
     public function build()
     {
-        return $this->subject($this->data['subject'])->view('emails.pc.pc_allocation')->with('data', $this->data);
+        return $this->subject($this->data['subject'])
+            ->view('emails.pc.pc_allocation')
+            ->with('data', $this->data);
     }
 }
