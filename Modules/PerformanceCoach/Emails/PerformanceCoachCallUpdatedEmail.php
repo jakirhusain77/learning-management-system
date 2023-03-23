@@ -20,7 +20,8 @@ class PerformanceCoachCallUpdatedEmail extends Mailable
     public function __construct(
         protected User $pc,
         protected Student $student,
-        protected string $dateTime
+        protected string $dateTime,
+        protected int $slotsCountBeforeUpdate
     ) {
         //
     }
@@ -35,7 +36,8 @@ class PerformanceCoachCallUpdatedEmail extends Mailable
         return $this->view('emails.pc.call_updated', [
             'pc' => $this->pc,
             'student' => $this->student,
-            'dateTime' => $this->dateTime
+            'dateTime' => $this->dateTime,
+            'slotsCountBeforeUpdate' => $this->slotsCountBeforeUpdate
         ])->subject('Call schedule is assigned a new date time');
     }
 }

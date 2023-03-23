@@ -644,6 +644,10 @@ class PerformanceCoachCallScheduleController extends Controller
             $request,
             $performanceCoachCallSchedule
         ) {
+            $slotsCountBeforeUpdate = PerformanceCoachCallScheduleSlots::query()
+                ->where('call_id', $performanceCoachCallSchedule->id)
+                ->count();
+
             PerformanceCoachCallScheduleSlots::query()
                 ->where('call_id', $performanceCoachCallSchedule->id)
                 ->delete();
@@ -692,7 +696,8 @@ class PerformanceCoachCallScheduleController extends Controller
                         $performanceCoachCallSchedule->slots->last()
                             ?->end_time
                     )->format('H:i') .
-                    ' hrs'
+                    ' hrs',
+                    $slotsCountBeforeUpdate
                 )
             );
         });
@@ -704,7 +709,8 @@ class PerformanceCoachCallScheduleController extends Controller
                 ->event('call re-scheduled')
                 ->withProperty(
                     'bookSlotOn',
-                    $request->callDate . ' ' .
+                    $request->callDate .
+                    ' ' .
                     getBookingTime(
                         $performanceCoachCallSchedule->slots,
                         $performanceCoachCallSchedule->range

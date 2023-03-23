@@ -278,7 +278,7 @@
                                                         <td class="em_dark_grey_txt"
                                                             style="font-family:'poppins', Avenir, Arial, sans-serif;font-size:30px;text-align:center;color:#000000;font-weight:700; ">
 
-                                                            Call scheduled/rescheduled (as per requirement)
+                                                            Call {{ $slotsCountBeforeUpdate == 0 ? 'scheduled' : 'rescheduled' }}
 
                                                         </td>
                                                     </tr>
@@ -300,7 +300,8 @@
                                                             <br>
 
                                                             {{ $pc->full_name }}
-                                                            has rescheduled a call with you on {{ $dateTime }}. If the
+                                                            has {{ $slotsCountBeforeUpdate == 0 ? 'scheduled' : 'rescheduled' }}
+                                                            a call with you on {{ $dateTime }}. If the
                                                             schedule works for you,please attend the session on time.
                                                             Else get in touch with your performance coach to request a
                                                             new schedule.
