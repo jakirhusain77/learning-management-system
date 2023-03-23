@@ -17,6 +17,9 @@ class BookDeliveryLog extends Model
     public const SENT = 1;
     public const NOT_SENT = 0;
 
+    public const MANUAL = 1;
+    public const SYSTEM = 0;
+
     public const DELIVERABLE = 1;
     public const NOT_DELIVERABLE = 0;
 
