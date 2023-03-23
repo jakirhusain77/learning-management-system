@@ -629,6 +629,7 @@ class StudentPerformanceCoachController extends Controller
                             $performanceCoachCallSchedule->range
                         )
                 )
+                ->withProperty('type', 'scheduled')
                 ->log(
                     $request->comment ??
                         'Preferred date time selected by Student.'
@@ -755,6 +756,7 @@ class StudentPerformanceCoachController extends Controller
                         $performanceCoachCallSchedule->range
                     )
             )
+            ->withProperty('type', 'scheduled')
             ->log(
                 $request->comment ?? 'Preferred date time selected by Student.'
             );

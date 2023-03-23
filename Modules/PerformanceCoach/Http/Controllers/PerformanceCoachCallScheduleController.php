@@ -709,6 +709,7 @@ class PerformanceCoachCallScheduleController extends Controller
                         $performanceCoachCallSchedule->range
                     )
             )
+            ->withProperty('type', 'scheduled')
             ->log(
                 $request->comment ??
                     'Preferred date time selected by Performance Coach.'
