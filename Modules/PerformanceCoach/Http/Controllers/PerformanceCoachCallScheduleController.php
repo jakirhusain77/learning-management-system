@@ -25,10 +25,9 @@ use Modules\StudentPerformanceCoach\Http\Resources\StudentCallHistoryResourcePC;
 class PerformanceCoachCallScheduleController extends Controller
 {
     public function __construct(
-        protected PerformanceCoachCallRepositoryInterface       $performanceCoachCallRepository,
+        protected PerformanceCoachCallRepositoryInterface $performanceCoachCallRepository,
         protected StudentForPerformanceCoachRepositoryInterface $performanceCoachRepository
-    )
-    {
+    ) {
     }
 
     /**
@@ -39,7 +38,7 @@ class PerformanceCoachCallScheduleController extends Controller
     {
         $rows = 15;
         if (request()?->has('rows')) {
-            $rows = (int)request('rows');
+            $rows = (int) request('rows');
         }
         $data = $this->performanceCoachCallRepository->allWithSearchForDetails(
             $user->id,
@@ -159,7 +158,7 @@ class PerformanceCoachCallScheduleController extends Controller
                     )
                     ->when(
                         request()->has('upcomingCallDaysRange') &&
-                        request('upcomingCallDaysRange') > 0,
+                            request('upcomingCallDaysRange') > 0,
                         fn(Builder $builder) => $builder->where(
                             'overdue_on',
                             '<=',
@@ -170,7 +169,7 @@ class PerformanceCoachCallScheduleController extends Controller
                     )
                     ->when(
                         request()->has('upcomingCallDaysRange') &&
-                        request('upcomingCallDaysRange') == 0,
+                            request('upcomingCallDaysRange') == 0,
                         fn(Builder $builder) => $builder->where(
                             'overdue_on',
                             '=',
@@ -191,8 +190,7 @@ class PerformanceCoachCallScheduleController extends Controller
     public function calculateRangeForCursorForDetail(
         int $performanceCoachId,
         int $rows
-    ): array
-    {
+    ): array {
         $totalRecordsCount = $this->performanceCoachCallRepository->allWithSearchForDetailsWithOutPaginationCount(
             $performanceCoachId
         );
@@ -240,8 +238,7 @@ class PerformanceCoachCallScheduleController extends Controller
     public function calculateRangeForCursorForStudentCallHistory(
         int $studentID,
         int $rows
-    ): array
-    {
+    ): array {
         $totalRecordsCount = PerformanceCoachCallSchedule::filterAndSearchForStudentCallHistory(
             request()?->all(),
             $studentID
@@ -290,10 +287,9 @@ class PerformanceCoachCallScheduleController extends Controller
      * @return AnonymousResourceCollection
      */
     public function studentCallHistory(
-        int    $studentID,
+        int $studentID,
         string $callType
-    ): AnonymousResourceCollection
-    {
+    ): AnonymousResourceCollection {
         $request = request();
         $request->request->add(['callType' => $callType]);
         $rows = request('rows') ?? 15;
@@ -356,7 +352,7 @@ class PerformanceCoachCallScheduleController extends Controller
                     ->searchAndFilter(request()?->all())
                     ->when(
                         request()->has('upcomingCallDaysRange') &&
-                        request('upcomingCallDaysRange') > 0,
+                            request('upcomingCallDaysRange') > 0,
                         fn(Builder $builder) => $builder->where(
                             'overdue_on',
                             '<=',
@@ -367,7 +363,7 @@ class PerformanceCoachCallScheduleController extends Controller
                     )
                     ->when(
                         request()->has('upcomingCallDaysRange') &&
-                        request('upcomingCallDaysRange') == 0,
+                            request('upcomingCallDaysRange') == 0,
                         fn(Builder $builder) => $builder->where(
                             'overdue_on',
                             '=',
@@ -451,8 +447,7 @@ class PerformanceCoachCallScheduleController extends Controller
         $startDate,
         $endDate,
         $slotId
-    ): void
-    {
+    ): void {
         PerformanceCoachBlockSlot::query()->create([
             'performance_coach_id' => $pcId,
             'start_date' => $startDate,
@@ -570,10 +565,9 @@ class PerformanceCoachCallScheduleController extends Controller
     }
 
     public function updateBookSlot(
-        Request                      $request,
+        Request $request,
         PerformanceCoachCallSchedule $performanceCoachCallSchedule
-    ): JsonResponse
-    {
+    ): JsonResponse {
         $request->validate([
             'callDate' => ['required', 'date', 'date_format:Y-m-d'],
             'comment' => ['nullable', 'string'],
@@ -589,7 +583,7 @@ class PerformanceCoachCallScheduleController extends Controller
             ($performanceCoachCallSchedule->type ===
                 PerformanceCoachCallSchedule::TYPE_MONTHLY ||
                 $performanceCoachCallSchedule->type ===
-                PerformanceCoachCallSchedule::TYPE_WEEKLY) &&
+                    PerformanceCoachCallSchedule::TYPE_WEEKLY) &&
             !Carbon::make($request->callDate)->isBetween(
                 Carbon::make($performanceCoachCallSchedule->due_on),
                 Carbon::make(
@@ -686,38 +680,39 @@ class PerformanceCoachCallScheduleController extends Controller
                     $performanceCoach,
                     $performanceCoachCallSchedule->student,
                     Carbon::make($request->callDate)->format('Y-m-d') .
-                    ' ' .
-                    Carbon::make(
-                        $performanceCoachCallSchedule->slots->first()
-                            ?->start_time
-                    )->format('H:i') .
-                    ' hrs - ' .
-                    Carbon::make(
-                        $performanceCoachCallSchedule->slots->last()
-                            ?->end_time
-                    )->format('H:i') .
-                    ' hrs',
+                        ' ' .
+                        Carbon::make(
+                            $performanceCoachCallSchedule->slots->first()
+                                ?->start_time
+                        )->format('H:i') .
+                        ' hrs - ' .
+                        Carbon::make(
+                            $performanceCoachCallSchedule->slots->last()
+                                ?->end_time
+                        )->format('H:i') .
+                        ' hrs',
                     $slotsCountBeforeUpdate
                 )
             );
         });
 
-        if ($request->has('comment')) {
-            activity('performance coach re-scheduled history')
-                ->causedBy(auth('student')->user())
-                ->on($performanceCoachCallSchedule)
-                ->event('call re-scheduled')
-                ->withProperty(
-                    'bookSlotOn',
-                    $request->callDate .
+        activity('performance coach re-scheduled history')
+            ->causedBy(auth('student')->user())
+            ->on($performanceCoachCallSchedule)
+            ->event('call re-scheduled')
+            ->withProperty(
+                'bookSlotOn',
+                $request->callDate .
                     ' ' .
                     getBookingTime(
                         $performanceCoachCallSchedule->slots,
                         $performanceCoachCallSchedule->range
                     )
-                )
-                ->log($request->comment);
-        }
+            )
+            ->log(
+                $request->comment ??
+                    'Preferred date time selected by Performance Coach.'
+            );
 
         return response()->json([
             'status' => 'success',
@@ -751,7 +746,7 @@ class PerformanceCoachCallScheduleController extends Controller
                     })
                     ->when(
                         !is_null(\request('stDate')) &&
-                        !is_null(\request('endDate')),
+                            !is_null(\request('endDate')),
                         function (Builder $query) {
                             $query
                                 ->whereDate(
@@ -791,7 +786,7 @@ class PerformanceCoachCallScheduleController extends Controller
                     })
                     ->when(
                         !is_null(\request('stDate')) &&
-                        !is_null(\request('endDate')),
+                            !is_null(\request('endDate')),
                         function (Builder $query) {
                             $query
                                 ->whereDate(
