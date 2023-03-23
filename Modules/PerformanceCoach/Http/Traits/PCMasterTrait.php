@@ -9,7 +9,6 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
-use Modules\Enrollment\Entities\Enrollment;
 use Modules\PerformanceCoach\Emails\PCAllocationMail;
 use Modules\PerformanceCoach\Emails\PerformanceCoachStudentAllocationEmail;
 use Modules\PerformanceCoach\Emails\PerformanceCoachStudentReAllocationEmail;
@@ -24,6 +23,7 @@ use Modules\PerformanceCoach\Http\Resources\AllocationResource;
 use Modules\PerformanceCoach\Http\Resources\CallScheduleAllocationResource;
 use Modules\PerformanceCoach\Jobs\PCAllocationJob;
 use Modules\Student\Entities\Student;
+use Throwable;
 
 trait PCMasterTrait
 {
@@ -34,9 +34,8 @@ trait PCMasterTrait
         $count = 0;
 
         if ($studentId && $pcId) {
-            foreach ($studentId as $key => $val) {
+            foreach ($studentId as $val) {
                 $pcChange = false;
-                $update = false;
 
                 $count_student_pc_mapping = PerformanceCoachStudents::where(
                     'student_id',
@@ -54,7 +53,7 @@ trait PCMasterTrait
                 if (count($studentId) == 1) {
                     if ($pcChange) {
                         // update portion
-                        $editIs = PerformanceCoachStudents::where(
+                        PerformanceCoachStudents::where(
                             'student_id',
                             $val
                         )->update([
@@ -62,10 +61,6 @@ trait PCMasterTrait
                             'updated_by' => auth()->user()->id,
                             'updated_at' => date('Y-m-d H:i:s', time())
                         ]);
-
-                        if ($editIs) {
-                            $count++;
-                        }
                         // CHECK IF PC ALREADY ASSOCIATE WITH THIS STUDENT
                         if ($this->updatePCCheck($pcId, $val)) {
                             // UPDATE PC
@@ -197,11 +192,13 @@ trait PCMasterTrait
                                 $val,
                                 $pcId
                             );
+                        } else {
+                            $count++;
                         }
                     }
                 } else {
                     if ($pcChange) {
-                        $editIs = PerformanceCoachStudents::where(
+                        PerformanceCoachStudents::where(
                             'student_id',
                             $val
                         )->update([
@@ -209,9 +206,6 @@ trait PCMasterTrait
                             'updated_by' => auth()->user()->id,
                             'updated_at' => date('Y-m-d H:i:s', time())
                         ]);
-                        if ($editIs) {
-                            $count++;
-                        }
                         if (!$this->updatePCCheck($pcId, $val)) {
                             $student = Student::query()
                                 ->where('id', $val)
@@ -243,6 +237,8 @@ trait PCMasterTrait
                                     $oldPc
                                 )
                             );
+                        } else {
+                            $count++;
                         }
                     } else {
                         $countPCStudent = PerformanceCoachStudents::where(
@@ -266,19 +262,25 @@ trait PCMasterTrait
                                     $pcs->user
                                 )
                             );
+                        } else {
+                            $count++;
                         }
                     }
                 }
             }
             PCAllocationJob::dispatch($pcId, $studentId, auth()->user());
+
+            $studentsCount = count($studentId) - $count;
             // PC MAIL
-            $user = User::find($pcId);
-            $data['subject'] =
-                "Hello $user->full_name, You've been assigned to " .
-                count($studentId) .
-                ' new students';
-            $data['count'] = count($studentId);
-            Mail::to($user->email)->send(new PCAllocationMail(data: $data));
+            if ($studentsCount > 0) {
+                $user = User::find($pcId);
+                $data['subject'] = $this->getPcMailAllocationSubject(
+                    $user,
+                    $studentsCount
+                );
+                $data['count'] = $studentsCount;
+                Mail::to($user->email)->send(new PCAllocationMail(data: $data));
+            }
             return [
                 'status' => 'success',
                 'message' =>
@@ -756,7 +758,7 @@ trait PCMasterTrait
      * @param $callId
      * @param Request $request
      * @return JsonResponse
-     * @throws \Throwable
+     * @throws Throwable
      */
     public function update_call($callId, Request $request): JsonResponse
     {
@@ -839,7 +841,7 @@ trait PCMasterTrait
      * @param $callId
      * @param Request $request
      * @return JsonResponse
-     * @throws \Throwable
+     * @throws Throwable
      */
     public function update_call_link($callId, Request $request): JsonResponse
     {
@@ -949,5 +951,23 @@ trait PCMasterTrait
         );
 
         return apiResponse('', 'Performance Coach Csv file exporting started');
+    }
+
+    /**
+     * @param User $user
+     * @param int $studentsCount
+     * @return string
+     */
+    private function getPcMailAllocationSubject(
+        User $user,
+        int $studentsCount
+    ): string {
+        $subject =
+            "Hello $user->full_name, You've been assigned to " .
+            $studentsCount .
+            ' new ';
+
+        $studentStr = $studentsCount == 1 ? 'student' : 'students';
+        return $subject . $studentStr;
     }
 }

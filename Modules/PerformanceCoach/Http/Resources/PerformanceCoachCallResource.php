@@ -52,7 +52,7 @@ class PerformanceCoachCallResource extends JsonResource
             'bookingDate' => !is_null($this->booked_call)
                 ? $this->overdue_on
                 : $this->booked_call,
-            'bookingTime' => $this->getBookingTime($this->slots, $this->range),
+            'bookingTime' => getBookingTime($this->slots, $this->range),
             'course' => $this->student->enrollments
                 ->whereNull('bootcamp_id')
                 ->whereNull('bootcamp_name')
@@ -170,21 +170,5 @@ class PerformanceCoachCallResource extends JsonResource
             'name' => $this->performanceCoach?->full_name,
             'email' => $this->performanceCoach?->email
         ];
-    }
-
-    private function getBookingTime($slots, $range): ?string
-    {
-        if (!is_null($slots) && $slots->count() > 0) {
-            return Carbon::make($slots->first()?->start_time)->format('H:i') .
-                ' hrs - ' .
-                Carbon::make($slots->last()?->end_time)->format('H:i') .
-                ' hrs';
-        } elseif (!is_null($range)) {
-            return 'After ' .
-                Carbon::make($range->range_time)->format('H') .
-                ' hrs';
-        }
-
-        return null;
     }
 }
