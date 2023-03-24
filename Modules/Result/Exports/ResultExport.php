@@ -363,7 +363,7 @@ class ResultExport implements
             $row->student->full_name,
             $row->student_assignment->enrollment->course->course_name,
             $row->student_assignment->enrollment->batch?->batch_date,
-            $row->student_assignment->assignment->assignment_code,
+            $row->student_assignment->id,
             $row->student_assignment->assignment->assignment_type === 0
                 ? 'Subjective'
                 : 'Written',

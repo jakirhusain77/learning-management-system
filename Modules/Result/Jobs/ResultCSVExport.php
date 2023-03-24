@@ -110,7 +110,7 @@ class ResultCSVExport implements ShouldQueue
                 $result->student_assignment->enrollment->course->course_name,
                 $result->student_assignment->enrollment->batch->batch_date ??
                 null,
-                $result->student_assignment->assignment->assignment_code,
+                $result->student_assignment->id,
                 $result->student_assignment->assignment->assignment_type === 0
                     ? 'Subjective'
                     : 'Written',
