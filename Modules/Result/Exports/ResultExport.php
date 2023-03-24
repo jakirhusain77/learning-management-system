@@ -56,7 +56,7 @@ class ResultExport implements
             // })
             ->when(
                 !is_null(request('evaluator')),
-                fn(Builder $builder) => $builder->where(
+                fn (Builder $builder) => $builder->where(
                     'evaluator_id',
                     request('evaluator')
                 )
@@ -92,7 +92,7 @@ class ResultExport implements
             )
             ->when(
                 request('student'),
-                fn(Builder $builder) => $builder->where(
+                fn (Builder $builder) => $builder->where(
                     'student_id',
                     '=',
                     request('student')
@@ -100,8 +100,8 @@ class ResultExport implements
             )
             ->when(
                 !is_null(request('course_id')),
-                fn(Builder $builder) => $builder->where(
-                    fn(Builder $query) => $query->whereHas(
+                fn (Builder $builder) => $builder->where(
+                    fn (Builder $query) => $query->whereHas(
                         'student_assignment',
                         function ($query) {
                             $query->whereHas('enrollment', function ($query) {
@@ -119,8 +119,8 @@ class ResultExport implements
             ->when(
                 !is_null(request('assignment_type')) &&
                 $this->checkAssignmentType(request('assignment_type')),
-                fn(Builder $builder) => $builder->where(
-                    fn(Builder $query) => $query->whereHas(
+                fn (Builder $builder) => $builder->where(
+                    fn (Builder $query) => $query->whereHas(
                         'student_assignment',
                         function (Builder $query) {
                             $query->whereRelation(
@@ -136,9 +136,9 @@ class ResultExport implements
             ->when(
                 !is_null(request('batch_ids')) &&
                 $this->checkBatchIds(request('batch_ids')),
-                fn(Builder $builder) => $builder->whereRelation(
+                fn (Builder $builder) => $builder->whereRelation(
                     'student_assignment.enrollment.batch',
-                    fn(Builder $query) => $query->whereIn(
+                    fn (Builder $query) => $query->whereIn(
                         'id',
                         request('batch_ids')
                     )
@@ -146,7 +146,7 @@ class ResultExport implements
             )
             ->when(
                 request('student') && request('student') !== '',
-                fn(Builder $builder) => $builder->whereRelation(
+                fn (Builder $builder) => $builder->whereRelation(
                     'student',
                     'id',
                     '=',
@@ -180,7 +180,7 @@ class ResultExport implements
             ->when(
                 !is_null(request('submitted_date_to')) &&
                 !request('submitted_date_from'),
-                fn(Builder $builder) => $builder->where(
+                fn (Builder $builder) => $builder->where(
                     'submitted_date',
                     '<',
                     Carbon::make(request('submitted_date_to'))
@@ -215,7 +215,7 @@ class ResultExport implements
             ->when(
                 !is_null(request('evaluation_date_to')) &&
                 !request('evaluation_date_from'),
-                fn(Builder $builder) => $builder->where(
+                fn (Builder $builder) => $builder->where(
                     'evaluation_date',
                     '<',
                     Carbon::make(request('evaluation_date_to'))
@@ -225,7 +225,7 @@ class ResultExport implements
             )
             ->when(
                 request('search') && request('search') !== '',
-                fn(Builder $builder) => $builder->where(function (
+                fn (Builder $builder) => $builder->where(function (
                     Builder $query
                 ) {
                     $query
@@ -243,9 +243,9 @@ class ResultExport implements
                         )
                         ->orWhereHas(
                             'student_assignment',
-                            fn(Builder $builder) => $builder->whereHas(
+                            fn (Builder $builder) => $builder->whereHas(
                                 'assignment',
-                                fn(Builder $builder) => $builder->whereRelation(
+                                fn (Builder $builder) => $builder->whereRelation(
                                     'topic',
                                     'title',
                                     'LIKE',
@@ -255,7 +255,7 @@ class ResultExport implements
                         )
                         ->orWhereHas(
                             'student_assignment',
-                            fn(Builder $builder) => $builder->whereRelation(
+                            fn (Builder $builder) => $builder->whereRelation(
                                 'assignment',
                                 'topic_id',
                                 'LIKE',
@@ -264,7 +264,7 @@ class ResultExport implements
                         )
                         ->orWhereHas(
                             'student_assignment',
-                            fn(Builder $builder) => $builder->whereRelation(
+                            fn (Builder $builder) => $builder->whereRelation(
                                 'assignment',
                                 'assignment_code',
                                 'LIKE',
@@ -273,7 +273,7 @@ class ResultExport implements
                         )
                         ->orWhereHas(
                             'student_assignment',
-                            fn(Builder $builder) => $builder->whereRelation(
+                            fn (Builder $builder) => $builder->whereRelation(
                                 'enrollment',
                                 'enrollment_code',
                                 'LIKE',
@@ -347,6 +347,7 @@ class ResultExport implements
             'Course Name',
             'Batch',
             'Assignment No',
+            'Assignment Code',
             'Exercise Type',
             'Topic',
             'Plagiarism',
@@ -363,6 +364,7 @@ class ResultExport implements
             $row->student->full_name,
             $row->student_assignment->enrollment->course->course_name,
             $row->student_assignment->enrollment->batch?->batch_date,
+            $row->student_assignment->id,
             $row->student_assignment->assignment->assignment_code,
             $row->student_assignment->assignment->assignment_type === 0
                 ? 'Subjective'
