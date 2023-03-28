@@ -1318,7 +1318,7 @@ class RolesAndPermissionsSeeder extends Seeder
 
         $role = Role::create([
             'status' => 1,
-            'name' => 'Career Guide/ Mentor',
+            'name' => 'Performance Coach',
             'guard_name' => 'sanctum'
         ]);
         $role->emailTemplate()->save($emailTemplate);
