@@ -51,6 +51,9 @@ class User extends Authenticatable
     public const USER_PENDING = 3;
     public const USER_APPROVED = 1;
     public const USER_DISABLED = 0;
+    public const USER_PERFORMANCE_COACH_OVER_BURDENED = 'Y';
+    public const USER_PERFORMANCE_COACH_NOT_OVER_BURDENED = 'N';
+    public const USER_PERFORMANCE_COACH_NOT_CHECKED = 'NA';
     public const USER_CSV_EXPORT_NOTIFICATION = 1;
     protected static $logName = 'user';
     protected string $guard_name = 'sanctum';
@@ -311,7 +314,7 @@ class User extends Authenticatable
         return $this->hasMany(
             PerformanceCoachBlockSlot::class,
             'performance_coach_id',
-            'id',
+            'id'
         );
     }
 }

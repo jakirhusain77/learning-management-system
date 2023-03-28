@@ -2,6 +2,7 @@
 
 namespace Modules\PerformanceCoach\Http\Resources;
 
+use App\Models\User;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -18,9 +19,9 @@ class PerformanceCoachMasterResource extends JsonResource
      * Transform the resource into an array.
      *
      * @param Request $request
-     * @return array|Arrayable|JsonSerializable
+     * @return array
      */
-    public function toArray($request)
+    public function toArray($request): array
     {
         return [
             $this->merge(Arr::only(parent::toArray($request), ['id'])),
@@ -113,7 +114,7 @@ class PerformanceCoachMasterResource extends JsonResource
                         ->whereColumn('overdue_on', '<', 'call_initiated_on')
                 )
                 ->count(),
-            'upcoming' => PerformanceCoachCallSchedule::query()
+            'upcoming' => ($upComingCallsCount = PerformanceCoachCallSchedule::query()
                 ->where(
                     fn(Builder $query) => $query
                         ->where(
@@ -153,7 +154,45 @@ class PerformanceCoachMasterResource extends JsonResource
                             )
                         )
                 )
-                ->count()
+                ->count()),
+            'overburdened' => $this->isOverBurdened(
+                $request,
+                $upComingCallsCount,
+                $this->id
+            )
         ];
+    }
+
+    private function isOverBurdened(
+        Request $request,
+        $upComingCalls,
+        $pcId
+    ): string {
+        $requestPcIds = collect($request->get('pcId'));
+
+        $filteredPcId = $requestPcIds->filter(function ($item) use ($pcId) {
+            return $item == $pcId;
+        });
+
+        if ($filteredPcId->count() <= 0) {
+            return User::USER_PERFORMANCE_COACH_NOT_CHECKED;
+        }
+
+        if (
+            !is_null($request->get('eachCallDuration')) &&
+            !is_null($request->get('dailyTotalCallDuration')) &&
+            !is_null($request->get('upcomingCallDaysRange'))
+        ) {
+            $calculatedCallsCount =
+                ($request->get('dailyTotalCallDuration') /
+                    $request->get('eachCallDuration')) *
+                $request->get('upcomingCallDaysRange');
+
+            return $upComingCalls < $calculatedCallsCount
+                ? User::USER_PERFORMANCE_COACH_NOT_OVER_BURDENED
+                : User::USER_PERFORMANCE_COACH_OVER_BURDENED;
+        }
+
+        return User::USER_PERFORMANCE_COACH_NOT_CHECKED;
     }
 }
