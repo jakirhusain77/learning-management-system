@@ -58,9 +58,10 @@ class PerformanceCoachController extends Controller
 
         $validatedData = Validator::make($requestData, [
             'pcId' => ['nullable', 'array'],
-            'pcId.*' => ['required_with:pcId'],
+            'pcId.*' => ['required_with:pcId', 'integer', 'exists:users,id'],
             'dailyTotalCallDuration' => ['nullable', 'integer', 'min:1'],
-            'eachCallDuration' => ['nullable', 'integer', 'min:1']
+            'eachCallDuration' => ['nullable', 'integer', 'min:1'],
+            'upcomingCallDaysRange' => ['nullable', 'integer']
         ])->validate();
 
         $rows = 15;
@@ -76,7 +77,8 @@ class PerformanceCoachController extends Controller
             return apiResponse(
                 '',
                 'Please select a range to view upcoming calls for',
-                'error'
+                'error',
+                422
             );
         }
 
