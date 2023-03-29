@@ -132,7 +132,8 @@ class PerformanceCoachController extends Controller
             $queryBuilder = $performanceCoach->pcAllocatedCalls
                 ->where('status', PerformanceCoachCallSchedule::ACTIVE)
                 ->where('student.status', Student::ACTIVE)
-                ->whereNull('call_initiated_on');
+                ->whereNull('call_initiated_on')
+                ->where('overdue_on', '>=', today()->format('Y-m-d'));
 
             // Filter by upcoming call days range
             if (
@@ -152,12 +153,6 @@ class PerformanceCoachController extends Controller
             ) {
                 $queryBuilder = $queryBuilder->where(
                     'overdue_on',
-                    today()->format('Y-m-d')
-                );
-            } else {
-                $queryBuilder = $queryBuilder->where(
-                    'overdue_on',
-                    '>=',
                     today()->format('Y-m-d')
                 );
             }
