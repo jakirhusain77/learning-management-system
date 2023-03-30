@@ -55,6 +55,7 @@ class BookDeliveryLogController extends Controller
                 'is_sent' => BookDeliveryLog::SENT,
                 'is_deliverable' => BookDeliveryLog::DELIVERABLE,
                 'sent_on' => $request->date,
+                'comment' => $request->comment,
                 'generation_type' => BookDeliveryLog::MANUAL,
                 'updated_by' => auth()->user()->id
             ]);
