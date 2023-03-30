@@ -455,7 +455,7 @@ class ClassController extends Controller
                 $expert->expert_name = $val;
                 $expert->expert_email = $request->expert_email[$key];
                 if (isset($request->expert_linkedin)) {
-                    if ($request->expert_linkedin[$key]) {
+                    if (isset($request->expert_linkedin[$key])) {
                         $expert->linkedin = $request->expert_linkedin[$key];
                     }
                 }
@@ -468,7 +468,7 @@ class ClassController extends Controller
                 $host->host_name = $val;
                 $host->host_email = $request->host_email[$key];
                 if (isset($request->host_linkedin)) {
-                    if ($request->host_linkedin[$key]) {
+                    if (isset($request->host_linkedin[$key])) {
                         $host->linkedin = $request->host_linkedin[$key];
                     }
                 }
