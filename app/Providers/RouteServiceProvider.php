@@ -7,6 +7,7 @@ use Illuminate\Foundation\Support\Providers\RouteServiceProvider as ServiceProvi
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\RateLimiter;
 use Illuminate\Support\Facades\Route;
+use Modules\BookDeliveryLog\Entities\BookDeliveryLog;
 use Modules\BookMaster\Entities\Book;
 use Modules\Class\Entities\ClassOccurranceDate;
 use Modules\CourseBatch\Entities\CourseBatch;
@@ -61,7 +62,11 @@ class RouteServiceProvider extends ServiceProvider
         Route::model('notificationUser', NotificationUser::class);
         Route::model('topicDocDetail', TopicDocDetail::class);
         Route::model('book_master', Book::class);
-        Route::model('pc_call_schedule_id', PerformanceCoachCallSchedule::class);
+        Route::model(
+            'pc_call_schedule_id',
+            PerformanceCoachCallSchedule::class
+        );
+        Route::model('bookDeliveryLog', BookDeliveryLog::class);
     }
 
     /**
