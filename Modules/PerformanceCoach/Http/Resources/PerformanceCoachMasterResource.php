@@ -183,13 +183,15 @@ class PerformanceCoachMasterResource extends JsonResource
             !is_null($request->get('dailyTotalCallDuration')) &&
             !is_null($request->get('upcomingCallDaysRange'))
         ) {
+            $upcomingCallDaysRange =
+                $request->get('upcomingCallDaysRange') == 0
+                    ? 1
+                    : $request->get('upcomingCallDaysRange');
+
             $calculatedCallsCount =
                 ($request->get('dailyTotalCallDuration') /
                     $request->get('eachCallDuration')) *
-                    $request->get('upcomingCallDaysRange') ==
-                0
-                    ? 1
-                    : $request->get('upcomingCallDaysRange');
+                $upcomingCallDaysRange;
 
             return $upComingCalls <= $calculatedCallsCount
                 ? User::USER_PERFORMANCE_COACH_NOT_OVER_BURDENED
