@@ -51,6 +51,16 @@ class Course extends Model
         return $this->hasMany(CourseEvaluatorMapping::class);
     }
 
+    public function courseEvaluators(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            User::class,
+            'course_evaluator_mappings',
+            'course_id',
+            'evaluator_id'
+        );
+    }
+
     /**
      * @return HasMany
      */
@@ -114,7 +124,6 @@ class Course extends Model
     {
         return $this->belongsTo(User::class, 'student_coach_id');
     }
-
 
     /**
      * @return BelongsToMany
@@ -217,7 +226,10 @@ class Course extends Model
      */
     public function courseFeaturedAssignmentMapping(): HasMany
     {
-        return $this->hasMany(CourseFeaturedAssignmentMapping::class, 'course_id');
+        return $this->hasMany(
+            CourseFeaturedAssignmentMapping::class,
+            'course_id'
+        );
     }
 
     /**

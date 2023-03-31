@@ -2,25 +2,28 @@
 
 namespace Modules\Result\Http\Traits;
 
+use App\Models\User;
 use DB;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
 use League\Flysystem\FileNotFoundException;
 use Modules\Assignment\Entities\Assignment;
+use Modules\Course\Entities\Course;
 use Modules\CourseCompletionMaster\Http\Controllers\CourseCompletionMasterController;
 use Modules\Result\Emails\ResultSendMail;
 use Modules\Result\Entities\Result;
 use Modules\Result\Http\Resources\EvaluatorDetailsResource;
-use Modules\Result\Http\Resources\ResultCourseEvaluatorMappingResourse;
 use Modules\Result\Jobs\ResultCSVExport;
 use Modules\Result\Jobs\ResultZipDownloadJob;
 use Modules\Result\Notifications\ResultEvaluated;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Response;
+use function Clue\StreamFilter\fun;
 
 trait ResultTrait
 {
@@ -229,40 +232,72 @@ trait ResultTrait
     }
 
     /**
-     * @param $course_id
+     * @param Course $course
      * @return JsonResponse
      */
-    public function getAllEvaluatorDetails($course_id): JsonResponse
+    public function getAllEvaluatorDetails(Course $course): JsonResponse
     {
-        $evaluator_ids = [];
-        $evaluator_details = [];
-
-        $course = $this->courseRepo
-            ->findById($course_id)
-            ?->only('default_evaluator_id', 'default_written_evaluator_id');
-
-        $mappedEvaluator = ResultCourseEvaluatorMappingResourse::collection(
-            $this->courseEvaluatorMappingRepo->allWithSpecificCourseWithOutPagination(
-                $course_id
-            )
+        $courseMappedEvaluators = $course->evaluators->pluck('evaluator_id');
+        $courseMappedEvaluators->push(
+            $course->default_evaluator_id,
+            $course->default_written_evaluator_id
         );
 
-        array_push(
-            $evaluator_ids,
-            $course['default_evaluator_id'],
-            $course['default_written_evaluator_id']
-        );
+        $evaluators = User::query()
+            ->withCount([
+                'evaluator_results as pending_assignments' => function (
+                    $query
+                ) {
+                    $query
+                        ->where(function ($query) {
+                            $query
+                                ->where('status', '=', Result::ACTIVE)
+                                ->orWhere('status', '=', Result::RESUBMIT);
+                        })
+                        ->where(
+                            'evaluation_due_date',
+                            '>',
+                            now()->format('Y-m-d')
+                        );
+                },
+                'evaluator_results as total_assignment' => function ($query) {
+                    $query->where('latest', 1);
+                },
+                'evaluator_results as backlog_assignments' => function (
+                    $query
+                ) {
+                    $query
+                        ->where(function ($query) {
+                            $query
+                                ->where('status', '=', Result::ACTIVE)
+                                ->orWhere('status', '=', Result::RESUBMIT);
+                        })
+                        ->whereDate(
+                            'evaluation_due_date',
+                            '<',
+                            now()->format('Y-m-d')
+                        );
+                }
+            ])
+            ->whereIn('id', $courseMappedEvaluators->unique()->toArray())
+            ->get()
+            ->map(function ($item) {
+                return [
+                    'pending_assignment' => $item['pending_assignments'],
+                    'backlog_assignment' => $item['backlog_assignments'],
+                    'total_assignment' => $item['total_assignment'],
+                    'evaluator' => EvaluatorDetailsResource::make(
+                        Arr::except($item, [
+                            'total_assignment',
+                            'pending_assignments',
+                            'backlog_assignments'
+                        ])
+                    )
+                ];
+            })
+            ->toArray();
 
-        foreach ($mappedEvaluator as $val) {
-            $evaluator_ids[] = $val['evaluator_id'];
-        }
-        $evaluator_ids = array_unique($evaluator_ids);
-
-        foreach ($evaluator_ids as $id) {
-            $evaluator_details[] = $this->getEvaluatorPendingDetails($id);
-        }
-
-        return apiResponse($evaluator_details, 'Successful');
+        return apiResponse($evaluators, 'Successful');
     }
 
     /**
