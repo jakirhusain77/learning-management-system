@@ -62,7 +62,7 @@ class PerformanceCoachController extends Controller
             'pcId.*' => ['required_with:pcId', 'integer', 'exists:users,id'],
             'dailyTotalCallDuration' => ['nullable', 'integer', 'min:1'],
             'eachCallDuration' => ['nullable', 'integer', 'min:1'],
-            'upcomingCallDaysRange' => ['nullable', 'integer']
+            'upcomingCallWeeklyRange' => ['nullable', 'integer']
         ])->validate();
 
         $rows = 15;
@@ -73,7 +73,7 @@ class PerformanceCoachController extends Controller
         if (
             request()->has('pcId') &&
             count(request('pcId')) > 0 &&
-            is_null(request('upcomingCallDaysRange'))
+            is_null(request('upcomingCallWeeklyRange'))
         ) {
             return apiResponse(
                 '',
@@ -138,19 +138,19 @@ class PerformanceCoachController extends Controller
 
             // Filter by upcoming call days range
             if (
-                request()->has('upcomingCallDaysRange') &&
-                request()->get('upcomingCallDaysRange') > 0
+                request()->has('upcomingCallWeeklyRange') &&
+                request()->get('upcomingCallWeeklyRange') > 0
             ) {
                 $queryBuilder = $queryBuilder->where(
                     'overdue_on',
                     '<=',
                     today()
-                        ->addDays(request()->get('upcomingCallDaysRange'))
+                        ->addDays(request()->get('upcomingCallWeeklyRange'))
                         ->format('Y-m-d')
                 );
             } elseif (
-                request()->has('upcomingCallDaysRange') &&
-                request()->get('upcomingCallDaysRange') == 0
+                request()->has('upcomingCallWeeklyRange') &&
+                request()->get('upcomingCallWeeklyRange') == 0
             ) {
                 $queryBuilder = $queryBuilder->where(
                     'overdue_on',
@@ -164,12 +164,12 @@ class PerformanceCoachController extends Controller
             if (
                 !is_null(request()->get('eachCallDuration')) &&
                 !is_null(request()->get('dailyTotalCallDuration')) &&
-                !is_null(request()->get('upcomingCallDaysRange'))
+                !is_null(request()->get('upcomingCallWeeklyRange'))
             ) {
                 $upcomingCallDaysRange =
-                    request()->get('upcomingCallDaysRange') == 0
+                    request()->get('upcomingCallWeeklyRange') == 0
                         ? 1
-                        : request()->get('upcomingCallDaysRange');
+                        : request()->get('upcomingCallWeeklyRange');
 
                 $calculatedCallsCount =
                     (request()->get('dailyTotalCallDuration') /

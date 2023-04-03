@@ -91,6 +91,23 @@ class PerformanceCoachCallSchedule extends Model
         );
     }
 
+    public function scopeUpcomingWeekCalls(
+        Builder $query,
+        array $requestData
+    ): Builder {
+        return $query->when(
+            array_key_exists('upcomingCallWeeklyRange', $requestData) &&
+                $requestData['upcomingCallWeeklyRange'] > 0,
+            fn(Builder $builder) => $builder->where(
+                'overdue_on',
+                '<=',
+                today()
+                    ->addDays($requestData['upcomingCallWeeklyRange'] * 7)
+                    ->format('Y-m-d')
+            )
+        );
+    }
+
     public function scopeFilterAndSearchForStudentCallHistory(
         Builder $query,
         array $requestData,
@@ -129,26 +146,9 @@ class PerformanceCoachCallSchedule extends Model
             )
             ->when(
                 array_key_exists('callType', $requestData) &&
-                    $requestData['callType'] === 'upcoming' &&
-                    array_key_exists('upcomingCallDaysRange', $requestData) &&
-                    $requestData['upcomingCallDaysRange'] > 0,
-                fn(Builder $builder) => $builder->where(
-                    'overdue_on',
-                    '<=',
-                    today()
-                        ->addDays($requestData['upcomingCallDaysRange'])
-                        ->format('Y-m-d')
-                )
-            )
-            ->when(
-                array_key_exists('callType', $requestData) &&
-                    $requestData['callType'] === 'upcoming' &&
-                    array_key_exists('upcomingCallDaysRange', $requestData) &&
-                    $requestData['upcomingCallDaysRange'] == 0,
-                fn(Builder $builder) => $builder->where(
-                    'overdue_on',
-                    '=',
-                    today()->format('Y-m-d')
+                    $requestData['callType'] === 'upcoming',
+                fn(Builder $builder) => $builder->upcomingWeekCalls(
+                    $requestData
                 )
             )
             ->filterWithCategoryAndSuspension($requestData);

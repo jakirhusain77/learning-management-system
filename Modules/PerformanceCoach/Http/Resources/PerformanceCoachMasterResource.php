@@ -131,28 +131,7 @@ class PerformanceCoachMasterResource extends JsonResource
                         ->where('performance_coach_id', '=', $this->id)
                         ->whereNull('call_initiated_on')
                         ->where('overdue_on', '>=', today()->format('Y-m-d'))
-                        ->when(
-                            $request->has('upcomingCallDaysRange') &&
-                                $request->get('upcomingCallDaysRange') > 0,
-                            fn(Builder $builder) => $builder->where(
-                                'overdue_on',
-                                '<=',
-                                today()
-                                    ->addDays(
-                                        $request->get('upcomingCallDaysRange')
-                                    )
-                                    ->format('Y-m-d')
-                            )
-                        )
-                        ->when(
-                            $request->has('upcomingCallDaysRange') &&
-                                $request->get('upcomingCallDaysRange') == 0,
-                            fn(Builder $builder) => $builder->where(
-                                'overdue_on',
-                                '=',
-                                today()->format('Y-m-d')
-                            )
-                        )
+                        ->upcomingWeekCalls(\request()->all())
                 )
                 ->count()),
             'overburdened' => $this->isOverBurdened(
@@ -181,12 +160,12 @@ class PerformanceCoachMasterResource extends JsonResource
         if (
             !is_null($request->get('eachCallDuration')) &&
             !is_null($request->get('dailyTotalCallDuration')) &&
-            !is_null($request->get('upcomingCallDaysRange'))
+            !is_null($request->get('upcomingCallWeeklyRange'))
         ) {
             $upcomingCallDaysRange =
-                $request->get('upcomingCallDaysRange') == 0
+                $request->get('upcomingCallWeeklyRange') == 0
                     ? 1
-                    : $request->get('upcomingCallDaysRange');
+                    : $request->get('upcomingCallWeeklyRange');
 
             $calculatedCallsCount =
                 ($request->get('dailyTotalCallDuration') /

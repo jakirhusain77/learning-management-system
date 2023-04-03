@@ -54,7 +54,7 @@ class PerformanceCoachControllerTest extends TestCase
         $response = $this->get(
             route('performance_coach.coach_list_details', [
                 'pcId' => [$user->id, $user2->id],
-                'upcomingCallDaysRange' => 7,
+                'upcomingCallWeeklyRange' => 7,
                 'eachCallDuration' => 10,
                 'dailyTotalCallDuration' => 10
             ])
@@ -112,7 +112,7 @@ class PerformanceCoachControllerTest extends TestCase
         $response = $this->get(
             route('performance_coach.coach_list_details', [
                 'pcId' => [$user->id, $user2->id],
-                'upcomingCallDaysRange' => 7,
+                'upcomingCallWeeklyRange' => 7,
                 'eachCallDuration' => 10,
                 'dailyTotalCallDuration' => 10
             ])
@@ -170,7 +170,7 @@ class PerformanceCoachControllerTest extends TestCase
         $response = $this->get(
             route('performance_coach.coach_list_details', [
                 'pcId' => [$user->id, $user2->id],
-                'upcomingCallDaysRange' => 7,
+                'upcomingCallWeeklyRange' => 7,
                 'eachCallDuration' => 10,
                 'dailyTotalCallDuration' => 300
             ])
@@ -208,7 +208,7 @@ class PerformanceCoachControllerTest extends TestCase
 
         $response = $this->get(
             route('performance_coach.coach_list_details', [
-                'upcomingCallDaysRange' => 7,
+                'upcomingCallWeeklyRange' => 7,
                 'eachCallDuration' => 10,
                 'dailyTotalCallDuration' => 300
             ])
@@ -241,7 +241,7 @@ class PerformanceCoachControllerTest extends TestCase
 
         $response = $this->get(
             route('performance_coach.coach_list_details', [
-                'upcomingCallDaysRange' => 7,
+                'upcomingCallWeeklyRange' => 7,
                 'pcId' => 'test'
             ])
         );
@@ -268,7 +268,7 @@ class PerformanceCoachControllerTest extends TestCase
 
         $response = $this->get(
             route('performance_coach.coach_list_details', [
-                'upcomingCallDaysRange' => 7,
+                'upcomingCallWeeklyRange' => 7,
                 'pcId' => ['test']
             ])
         );
@@ -295,14 +295,14 @@ class PerformanceCoachControllerTest extends TestCase
 
         $response = $this->get(
             route('performance_coach.coach_list_details', [
-                'upcomingCallDaysRange' => 'test' // correct value should be integer
+                'upcomingCallWeeklyRange' => 'test' // correct value should be integer
             ])
         );
 
         $response
             ->assertStatus(422)
             ->assertJsonValidationErrors(
-                ['upcomingCallDaysRange'],
+                ['upcomingCallWeeklyRange'],
                 'data.errors'
             );
         $this->assertEquals('error', $response->json('status'));
