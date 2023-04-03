@@ -140,7 +140,7 @@ trait EnrollmentTrait
                     $request['course_id'],
                     $request['batch_id']
                 ),
-                'batch_assigned_by' => auth()->user()->id ?? 1
+                'batch_assigned_by' => auth()->user()->id ?? 2 // 2 refers to self from revenue
             ]);
             //Adding new enrolled student in project group
             $project = Project::query()
