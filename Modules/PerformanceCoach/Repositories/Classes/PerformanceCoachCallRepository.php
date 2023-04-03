@@ -94,26 +94,9 @@ class PerformanceCoachCallRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('callType')) &&
-                    request('callType') === 'upcoming' &&
-                    request()->has('upcomingCallDaysRange') &&
-                    request('upcomingCallDaysRange') > 0,
-                fn(Builder $builder) => $builder->where(
-                    'overdue_on',
-                    '<=',
-                    today()
-                        ->addDays(request('upcomingCallDaysRange'))
-                        ->format('Y-m-d')
-                )
-            )
-            ->when(
-                !is_null(request('callType')) &&
-                    request('callType') === 'upcoming' &&
-                    request()->has('upcomingCallDaysRange') &&
-                    request('upcomingCallDaysRange') == 0,
-                fn(Builder $builder) => $builder->where(
-                    'overdue_on',
-                    '=',
-                    today()->format('Y-m-d')
+                    request('callType') === 'upcoming',
+                fn(Builder $builder) => $builder->upcomingWeekCalls(
+                    request()->all()
                 )
             )
             ->when(
@@ -668,27 +651,9 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                 )
             )
             ->when(
-                !is_null($callType) &&
-                    $callType === 'upcoming' &&
-                    request()->has('upcomingCallDaysRange') &&
-                    request('upcomingCallDaysRange') > 0,
-                fn(Builder $builder) => $builder->where(
-                    'overdue_on',
-                    '<=',
-                    today()
-                        ->addDays(request('upcomingCallDaysRange'))
-                        ->format('Y-m-d')
-                )
-            )
-            ->when(
-                !is_null($callType) &&
-                    $callType === 'upcoming' &&
-                    request()->has('upcomingCallDaysRange') &&
-                    request('upcomingCallDaysRange') == 0,
-                fn(Builder $builder) => $builder->where(
-                    'overdue_on',
-                    '=',
-                    today()->format('Y-m-d')
+                !is_null($callType) && $callType === 'upcoming',
+                fn(Builder $builder) => $builder->upcomingWeekCalls(
+                    request()->all()
                 )
             )
             ->when(
