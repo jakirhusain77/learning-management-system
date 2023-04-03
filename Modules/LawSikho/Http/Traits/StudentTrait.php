@@ -503,7 +503,7 @@ trait StudentTrait
                 } else{
                     foreach($enrollments as $value){
                         activity()
-                            ->performedOn($pOn)
+                            ->performedOn($value)
                             ->by($actionBy)
                             ->withProperties([
                                 'ls_order_id' => $request->ls_order_id,
@@ -569,7 +569,7 @@ trait StudentTrait
                     // LOG ENROLLMENT
                     foreach($enrollments as $value){
                         activity()
-                            ->performedOn($pOn)
+                            ->performedOn($value)
                             ->by($actionBy)
                             ->withProperties([
                                 'ls_order_id' => $request->ls_order_id,
