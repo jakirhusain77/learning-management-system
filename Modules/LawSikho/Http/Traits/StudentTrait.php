@@ -382,6 +382,66 @@ trait StudentTrait
         }
     }
 
+    public function active_access(Request $request)
+    {
+        $request->validate([
+            'ls_order_id' => ['required', 'exists:enrollments,ls_order_id'],
+            'email' => ['nullable', 'exists:students,email'],
+            'name' => ['nullable']
+        ]);
+
+        // GET ENROLLMENT INFORMATION AGAINST LS ORDER ID
+        $getEnrollment = Enrollment::where('ls_order_id', $request->ls_order_id)->first();
+        if($getEnrollment){
+            // GET STUDENT INFO AGAINST THE ENROLLMENT
+            $getStudent = Student::where('id', $getEnrollment->student_id)->first();
+
+            // ACTIVATE THE STUDENT
+            $getStudent->update([
+                'status' => Student::ACTIVE
+            ]);
+
+            // ACTIVATE THE ENROLLMENT
+            Enrollment::where('student_id', $getStudent->id)->where('ls_order_id', $request->ls_order_id)->update([
+                'status' => Enrollment::ACTIVE
+            ]);
+
+            $actionBy = User::find(1);
+            $pOn = new Enrollment();
+
+            // LOG STUDENT
+            activity()
+                ->performedOn($getStudent)
+                ->by($actionBy)
+                ->withProperties([
+                    'ls_order_id' => $request->ls_order_id,
+                ])
+                ->event('Activate From Revenue System')
+                ->log('student activated from revenue system');
+
+            // LOG ENROLLMENT
+            activity()
+                ->performedOn($pOn)
+                ->by($actionBy)
+                ->withProperties([
+                    'ls_order_id' => $request->ls_order_id,
+                ])
+                ->event('Activate From Revenue System')
+                ->log('enrollment activated from revenue system');
+            return response([
+                'status' => 'success',
+                'error' => null,
+                'message' => 'Enrollment & Student Activated'
+            ], 200);
+        } else{
+            return response([
+                'status' => 'error',
+                'error' => null,
+                'message' => 'No Record Found Against This LS Order ID'
+            ], 422);
+        }
+    }
+
     public function revoke_access(Request $request)
     {
         $request->validate([

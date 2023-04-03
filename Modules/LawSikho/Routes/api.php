@@ -37,6 +37,10 @@ Route::middleware(['json.response'])
             LawSikhoController::class,
             'revoke_access'
         ])->name('revoke_access');
+        Route::post('active-access', [
+            LawSikhoController::class,
+            'active_access'
+        ])->name('active_access');
 
         /** Bootcamp */
         Route::post('bootcamp_from_lawsikho', [
