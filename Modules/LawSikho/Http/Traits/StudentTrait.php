@@ -387,6 +387,7 @@ trait StudentTrait
         $request->validate([
             'ls_order_id' => ['required', 'exists:enrollments,ls_order_id'],
             'email' => ['nullable', 'exists:students,email'],
+            'name' => ['nullable']
         ]);
         // GET ENROLLMENT INFORMATION AGAINST LS ORDER ID
         $getEnrollment = Enrollment::where('ls_order_id', $request->ls_order_id)->first();
@@ -414,14 +415,33 @@ trait StudentTrait
                 ]);
                 $actionBy = User::find(1);
                 $pOn = new Enrollment();
-                activity()
-                    ->performedOn($pOn)
-                    ->by($actionBy)
-                    ->withProperties([
-                        'ls_order_id' => $request->ls_order_id,
-                    ])
-                    ->event('Revoked From Lawsikho')
-                    ->log('enrollment revoked from lawsikho');
+
+                // CHECK IF FROM REVENUE
+                if(
+                    !is_null($request->ls_order_id) &&
+                    !is_null($request->email) &&
+                    !is_null($request->name)
+                ){
+                    activity()
+                        ->performedOn($pOn)
+                        ->by($actionBy)
+                        ->withProperties([
+                            'ls_order_id' => $request->ls_order_id,
+                            'email' => $request->email,
+                            'name' => $request->name
+                        ])
+                        ->event('Revoked From Revenue System')
+                        ->log('enrollment revoked from revenue system');
+                } else{
+                    activity()
+                        ->performedOn($pOn)
+                        ->by($actionBy)
+                        ->withProperties([
+                            'ls_order_id' => $request->ls_order_id,
+                        ])
+                        ->event('Revoked From Lawsikho')
+                        ->log('enrollment revoked from lawsikho');
+                }
                 return response([
                     'status' => 'success',
                     'error' => null,
@@ -436,14 +456,30 @@ trait StudentTrait
                 ]);
                 $actionBy = User::find(1);
                 $pOn = new Enrollment();
-                activity()
-                    ->performedOn($pOn)
-                    ->by($actionBy)
-                    ->withProperties([
-                        'ls_order_id' => $request->ls_order_id,
-                    ])
-                    ->event('Revoked From Lawsikho')
-                    ->log('enrollment & student revoked from lawsikho');
+                // CHECK IF FROM REVENUE
+                if(
+                    !is_null($request->ls_order_id) &&
+                    !is_null($request->email) &&
+                    !is_null($request->name)
+                ){
+                    activity()
+                        ->performedOn($pOn)
+                        ->by($actionBy)
+                        ->withProperties([
+                            'ls_order_id' => $request->ls_order_id,
+                        ])
+                        ->event('Revoked From Revenue System')
+                        ->log('enrollment & student revoked from revenue system');
+                } else{
+                    activity()
+                        ->performedOn($pOn)
+                        ->by($actionBy)
+                        ->withProperties([
+                            'ls_order_id' => $request->ls_order_id,
+                        ])
+                        ->event('Revoked From Lawsikho')
+                        ->log('enrollment & student revoked from lawsikho');
+                }
                 return response([
                     'status' => 'success',
                     'error' => null,
