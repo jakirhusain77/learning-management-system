@@ -462,6 +462,17 @@ trait StudentTrait
                     !is_null($request->email) &&
                     !is_null($request->name)
                 ){
+                    // LOG STUDENT
+                    activity()
+                        ->performedOn($getStudent)
+                        ->by($actionBy)
+                        ->withProperties([
+                            'ls_order_id' => $request->ls_order_id,
+                        ])
+                        ->event('Revoked From Revenue System')
+                        ->log('student revoked from revenue system');
+
+                    // LOG ENROLLMENT
                     activity()
                         ->performedOn($pOn)
                         ->by($actionBy)
@@ -469,8 +480,19 @@ trait StudentTrait
                             'ls_order_id' => $request->ls_order_id,
                         ])
                         ->event('Revoked From Revenue System')
-                        ->log('enrollment & student revoked from revenue system');
+                        ->log('enrollment revoked from revenue system');
                 } else{
+                    // LOG STUDENT
+                    activity()
+                        ->performedOn($getStudent)
+                        ->by($actionBy)
+                        ->withProperties([
+                            'ls_order_id' => $request->ls_order_id,
+                        ])
+                        ->event('Revoked From Lawsikho')
+                        ->log('student revoked from lawsikho');
+
+                    // LOG ENROLLMENT
                     activity()
                         ->performedOn($pOn)
                         ->by($actionBy)
@@ -478,7 +500,7 @@ trait StudentTrait
                             'ls_order_id' => $request->ls_order_id,
                         ])
                         ->event('Revoked From Lawsikho')
-                        ->log('enrollment & student revoked from lawsikho');
+                        ->log('enrollment revoked from lawsikho');
                 }
                 return response([
                     'status' => 'success',
