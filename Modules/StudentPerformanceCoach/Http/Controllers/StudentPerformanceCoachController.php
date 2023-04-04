@@ -1178,4 +1178,32 @@ class StudentPerformanceCoachController extends Controller
             Carbon::make($studentAvailability->range->range_time)->format('H') .
             ' hrs';
     }
+    
+    public function generalRangeSlots(): JsonResponse
+    {
+        $performanceCoachRanges = PerformanceCoachRange::all();
+        $student = auth('student')->user();
+        $availabilities = $student->weekdayAvailability;
+
+        $modifiedCollection = $performanceCoachRanges->map(function (
+            $item
+        ) use ($availabilities) {
+            return [
+                'rangeId' => $item->id,
+                'slot' =>
+                    'After ' .
+                    Carbon::parse($item->range_time)->format('H') .
+                    ' Hrs',
+                'matchFor' => $availabilities
+                    ->where('range_id', '=', $item->id)
+                    ->unique('weekday_id')
+                    ->pluck('weekday_id')
+            ];
+        });
+
+        return response()->json([
+            'status' => 'success',
+            'range-slots' => $modifiedCollection
+        ]);
+    }
 }
