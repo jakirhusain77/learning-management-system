@@ -54,7 +54,7 @@ class PerformanceCoachControllerTest extends TestCase
         $response = $this->get(
             route('performance_coach.coach_list_details', [
                 'pcId' => [$user->id, $user2->id],
-                'upcomingCallWeeklyRange' => 7,
+                'upcomingCallWeeklyRange' => 2,
                 'eachCallDuration' => 10,
                 'dailyTotalCallDuration' => 10
             ])
@@ -112,7 +112,7 @@ class PerformanceCoachControllerTest extends TestCase
         $response = $this->get(
             route('performance_coach.coach_list_details', [
                 'pcId' => [$user->id, $user2->id],
-                'upcomingCallWeeklyRange' => 7,
+                'upcomingCallWeeklyRange' => 2,
                 'eachCallDuration' => 10,
                 'dailyTotalCallDuration' => 10
             ])
@@ -170,7 +170,7 @@ class PerformanceCoachControllerTest extends TestCase
         $response = $this->get(
             route('performance_coach.coach_list_details', [
                 'pcId' => [$user->id, $user2->id],
-                'upcomingCallWeeklyRange' => 7,
+                'upcomingCallWeeklyRange' => 2,
                 'eachCallDuration' => 10,
                 'dailyTotalCallDuration' => 300
             ])
@@ -208,7 +208,7 @@ class PerformanceCoachControllerTest extends TestCase
 
         $response = $this->get(
             route('performance_coach.coach_list_details', [
-                'upcomingCallWeeklyRange' => 7,
+                'upcomingCallWeeklyRange' => 2,
                 'eachCallDuration' => 10,
                 'dailyTotalCallDuration' => 300
             ])
@@ -241,7 +241,7 @@ class PerformanceCoachControllerTest extends TestCase
 
         $response = $this->get(
             route('performance_coach.coach_list_details', [
-                'upcomingCallWeeklyRange' => 7,
+                'upcomingCallWeeklyRange' => 2,
                 'pcId' => 'test'
             ])
         );
@@ -268,7 +268,7 @@ class PerformanceCoachControllerTest extends TestCase
 
         $response = $this->get(
             route('performance_coach.coach_list_details', [
-                'upcomingCallWeeklyRange' => 7,
+                'upcomingCallWeeklyRange' => 2,
                 'pcId' => ['test']
             ])
         );
