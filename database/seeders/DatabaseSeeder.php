@@ -23,6 +23,7 @@ class DatabaseSeeder extends Seeder
             RolesAndPermissionsSeeder::class,
             BookMasterDatabaseSeeder::class,
             CountrySeeder::class,
+            WeekdaySeeder::class,
             UserSeeder::class,
             StateSeeder::class,
             ClassSeeder::class,
