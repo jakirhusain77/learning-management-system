@@ -63,4 +63,9 @@ Route::middleware(['auth:student', 'json.response'])
             StudentPerformanceCoachController::class,
             'scheduleSlotsDates'
         ]);
+
+        Route::get('/general-range-slots', [
+            StudentPerformanceCoachController::class,
+            'gernalRangeSlote'
+        ]);
     });
