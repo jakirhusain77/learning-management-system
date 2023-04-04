@@ -519,7 +519,7 @@ trait StudentTrait
                 ], 200);
             } else{
                 $getStudent->update([
-                    'status' => Student::DISABLED
+                    'status' => Student::PENDING
                 ]);
                 Enrollment::where('student_id', $getStudent->id)->where('ls_order_id', $request->ls_order_id)->update([
                     'status' => Enrollment::PENDING
