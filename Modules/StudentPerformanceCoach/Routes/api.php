@@ -66,6 +66,6 @@ Route::middleware(['auth:student', 'json.response'])
 
         Route::get('/general-range-slots', [
             StudentPerformanceCoachController::class,
-            'gernalRangeSlote'
+            'generalRangeSlots'
         ]);
     });

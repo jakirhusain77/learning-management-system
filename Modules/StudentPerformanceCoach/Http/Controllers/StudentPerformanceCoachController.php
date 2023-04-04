@@ -785,7 +785,7 @@ class StudentPerformanceCoachController extends Controller
         $student = auth('student')
             ->user()
             ->load('performanceCoaches');
-           
+
         $performanceCoachId = $student->performanceCoaches
             ->where('status', PerformanceCoachStudents::ACTIVE)
             ->first()?->performance_coach_id;
@@ -1154,7 +1154,6 @@ class StudentPerformanceCoachController extends Controller
         ]);
     }
 
-
     private function checkStudentWeekDayAvailability(
         int $student_id,
         string $date
@@ -1179,24 +1178,32 @@ class StudentPerformanceCoachController extends Controller
             Carbon::make($studentAvailability->range->range_time)->format('H') .
             ' hrs';
     }
-
-    public function gernalRangeSlote()
-    {
-       $performanceCoachRanges = PerformanceCoachRange::all();
-       $student = auth('student')->user();
-       $avaibilties = $student->weekdayAvailability;
-      
-       $modifiedCollection = $performanceCoachRanges->map(function ($item) use($avaibilties){
-            return ['rangeId'=>$item->id,
-            'slot'=>'After '.Carbon::parse($item->range_time )->format('H') .' Hours',
-            'matchFor'=> $avaibilties->where('range_id','=',$item->id)->unique('weekday_id')
-            ->pluck('weekday_id')] ;
-        });
     
+    public function generalRangeSlots(): JsonResponse
+    {
+        $performanceCoachRanges = PerformanceCoachRange::all();
+        $student = auth('student')->user();
+        $availabilities = $student->weekdayAvailability;
+
+        $modifiedCollection = $performanceCoachRanges->map(function (
+            $item
+        ) use ($availabilities) {
+            return [
+                'rangeId' => $item->id,
+                'slot' =>
+                    'After ' .
+                    Carbon::parse($item->range_time)->format('H') .
+                    ' Hrs',
+                'matchFor' => $availabilities
+                    ->where('range_id', '=', $item->id)
+                    ->unique('weekday_id')
+                    ->pluck('weekday_id')
+            ];
+        });
+
         return response()->json([
             'status' => 'success',
-            'range-slots' => $modifiedCollection,
-            
+            'range-slots' => $modifiedCollection
         ]);
     }
 }
