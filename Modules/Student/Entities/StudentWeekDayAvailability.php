@@ -27,7 +27,7 @@ class StudentWeekDayAvailability extends Model
 
     public function weekDay(): BelongsTo
     {
-        return $this->belongsTo(WeekDay::class);
+        return $this->belongsTo(WeekDay::class, 'weekday_id');
     }
 
     public function range(): BelongsTo
