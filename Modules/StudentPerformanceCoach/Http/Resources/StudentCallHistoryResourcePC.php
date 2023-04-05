@@ -8,6 +8,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Carbon;
 use Modules\PerformanceCoach\Entities\PerformanceCoachBlockSlot;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStartAndPause;
 
 class StudentCallHistoryResourcePC extends JsonResource
 {
@@ -32,6 +33,12 @@ class StudentCallHistoryResourcePC extends JsonResource
             'callSuspended' => $this->suspended_category?->name,
             'callOutcome' => $this->callOutcome?->outcome,
             'oldPc' => $this->is_old_pc,
+            'inPauseStatus' =>
+                $request->studentPerformanceCoachStartAndPause->last()
+                    ?->status ==
+                PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
+                    ? 'Y'
+                    : 'N',
             'callType' =>
                 $this->type === PerformanceCoachCallSchedule::TYPE_WEEKLY
                     ? 'Weekly'
