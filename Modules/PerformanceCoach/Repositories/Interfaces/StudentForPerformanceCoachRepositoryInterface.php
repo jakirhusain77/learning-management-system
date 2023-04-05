@@ -160,19 +160,18 @@ interface StudentForPerformanceCoachRepositoryInterface
         array $relations = []
     ): Collection;
 
-
     /**
- * @param array|string[] $columns
- * @param array $relations
- * @return int
- */
-public function allWithSearchStudentPauseCount(
-    array $columns = ['*'],
-    array $relations = []
-): int;
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchStudentPauseCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
 
-public function allWithSearchRequestStudentPauseCount(
-    array $columns = ['*'],
-    array $relations = []
-): int;
+    public function allWithSearchRequestStudentPauseCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
 }
