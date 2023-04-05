@@ -74,7 +74,7 @@ return [
     |
     */
 
-    'middleware' => ['auth:sanctum'],
+    'middleware' => [Authorize::class],
 
     /*
     |--------------------------------------------------------------------------
