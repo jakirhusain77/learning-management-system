@@ -73,4 +73,6 @@ Route::middleware(['auth:student', 'json.response'])
             StudentPerformanceCoachController::class,
             'generalRangeSlots'
         ]);
+
+       
     });

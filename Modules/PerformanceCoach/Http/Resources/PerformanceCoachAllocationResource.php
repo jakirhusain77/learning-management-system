@@ -23,6 +23,7 @@ class PerformanceCoachAllocationResource extends JsonResource
             'email' => $this->email,
             'stuReg' => $this->reg_code,
             'phone' => $this->phone,
+            'perfomance_coaching_status' => $this->phone,
             'enrollFormFill' => $this->enrollment_form_filled(
                 $this->enrollment_form_filled_at
             ),

@@ -1348,7 +1348,7 @@ class StudentPerformanceCoachController extends Controller
             urlencode('Online') .
             '&sf=true&output=xml';
     }
-
+    
     /**
      * @param Student $student
      * @return string

@@ -8,6 +8,7 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStartAndPause;
 use Modules\PerformanceCoach\Http\Jobs\PerformanceCoachAllocationsCsvExportJob;
 use Modules\PerformanceCoach\Http\Resources\PerformanceCoachAllocationResource;
 use Modules\PerformanceCoach\Http\Resources\PerformanceCoachDetailsAllocationResource;
@@ -52,8 +53,11 @@ class PerformanceCoachStudentsController extends Controller
                 'range' => [
                     'from' => $data->firstItem(),
                     'to' => $data->lastItem(),
-                    'total' => $data->total()
-                ]
+                    'total' => $data->total(),
+                ],
+                
+                'pausedStudentsCount' => $this->performanceCoachRepository->allWithSearchStudentPauseCount(),
+                'requestedPauseStudent'=>$this->performanceCoachRepository->allWithSearchRequestStudentPauseCount()
             ]
         ]);
     }

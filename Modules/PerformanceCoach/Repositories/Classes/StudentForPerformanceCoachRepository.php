@@ -5,6 +5,7 @@ namespace Modules\PerformanceCoach\Repositories\Classes;
 use App\Repositories\RepositoryClasses\BaseRepository;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStartAndPause;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -579,4 +580,37 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
             $performanceCoachId
         )->count();
     }
+
+    /**
+ * @param array $columns
+ * @param array $relations
+ * @return int
+ */
+public function allWithSearchStudentPauseCount(
+    array $columns = ['*'],
+    array $relations = []
+): int {
+    return $this->searchQuery($relations)
+        ->whereRelation(
+            'performanceCoachStartAndPause',
+            'status',
+            '=',
+            PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
+        )
+        ->count();
+}
+
+public function allWithSearchRequestStudentPauseCount(
+    array $columns = ['*'],
+    array $relations = []
+): int {
+    return $this->searchQuery($relations)
+        ->whereRelation(
+            'performanceCoachStartAndPause',
+            'status',
+            '=',
+            PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE
+        )
+        ->count();
+}
 }
