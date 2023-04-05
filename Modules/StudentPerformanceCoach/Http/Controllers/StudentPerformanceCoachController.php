@@ -20,6 +20,7 @@ use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallScheduleSlots;
 use Modules\PerformanceCoach\Entities\PerformanceCoachRange;
 use Modules\PerformanceCoach\Entities\PerformanceCoachSlot;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStartAndPause;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudentReport;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\Student\Entities\Student;
@@ -41,7 +42,13 @@ class StudentPerformanceCoachController extends Controller
         $request = request();
         $request->request->add(['callType' => $callType]);
         $rows = request('rows') ?? 15;
-        $student = auth('student')->user();
+        $student = auth('student')
+            ->user()
+            ->load('performanceCoachStartAndPause');
+        $request->request->add([
+            'studentPerformanceCoachStartAndPause' =>
+                $student->performanceCoachStartAndPause
+        ]);
         $studentID = $student->id;
 
         $data = PerformanceCoachCallSchedule::query()
@@ -115,7 +122,8 @@ class StudentPerformanceCoachController extends Controller
                 'perPage' => $rows,
                 'range' => rangeForPagination($data),
                 'reportAnIssueMessage' =>
-                    $student->performanceCoachReport?->comment
+                    $student->performanceCoachReport?->comment,
+                'currentStatusWithPc' => $this->checkStudentPcStatus($student)
             ]
         ]);
     }
@@ -1245,5 +1253,31 @@ class StudentPerformanceCoachController extends Controller
             '&location=' .
             urlencode('Online') .
             '&sf=true&output=xml';
+    }
+
+    /**
+     * @param Student $student
+     * @return string
+     */
+    protected function checkStudentPcStatus(Student $student): string
+    {
+        if ($student->performanceCoachStartAndPause->isEmpty()) {
+            return 'pause';
+        }
+
+        if (
+            $student->performanceCoachStartAndPause->last()->status ===
+            PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE
+        ) {
+            return 'pending_pause_request';
+        }
+
+        if (
+            $student->performanceCoachStartAndPause->last()->status ===
+            PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
+        ) {
+            return 'resume';
+        }
+        return 'pending_resume_request';
     }
 }
