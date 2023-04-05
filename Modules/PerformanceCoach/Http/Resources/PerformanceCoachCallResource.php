@@ -20,6 +20,7 @@ class PerformanceCoachCallResource extends JsonResource
     {
         return [
             'id' => $this->student->id,
+            'stuId' => $this->student->id,
             'name' => $this->student->full_name,
             'email' => $this->student->email,
             'phone' => $this->student->phone,
