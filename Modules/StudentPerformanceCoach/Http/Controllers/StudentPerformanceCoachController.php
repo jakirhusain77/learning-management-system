@@ -385,6 +385,9 @@ class StudentPerformanceCoachController extends Controller
         ];
     }
 
+    /**
+     * @throws Throwable
+     */
     public function bookSlot(Request $request): JsonResponse
     {
         $student = auth('student')->user();
@@ -491,7 +494,7 @@ class StudentPerformanceCoachController extends Controller
             }
         }
 
-        DB::transaction(function () use (
+        $bookedCall = DB::transaction(function () use (
             $slots,
             $request,
             $performanceCoachId,
@@ -545,11 +548,14 @@ class StudentPerformanceCoachController extends Controller
                         getBookingTime($call->slots, $call->range)
                 )
             );
+
+            return $call;
         });
 
         return response()->json([
             'status' => 'success',
-            'message' => 'Successfully slot booked'
+            'message' => 'Successfully slot booked',
+            'googleCalender' => $this->generateGoogleCalenderLink($bookedCall)
         ]);
     }
 
@@ -1178,7 +1184,7 @@ class StudentPerformanceCoachController extends Controller
             Carbon::make($studentAvailability->range->range_time)->format('H') .
             ' hrs';
     }
-    
+
     public function generalRangeSlots(): JsonResponse
     {
         $performanceCoachRanges = PerformanceCoachRange::all();
@@ -1205,5 +1211,39 @@ class StudentPerformanceCoachController extends Controller
             'status' => 'success',
             'range-slots' => $modifiedCollection
         ]);
+    }
+
+    protected function generateGoogleCalenderLink(
+        PerformanceCoachCallSchedule $bookedCall
+    ) {
+        $bookedCall->load(['slots']);
+
+        // get the start date and time of the first slot with Google calendar format
+        $startDateTime = Carbon::parse(
+            $bookedCall->overdue_on .
+                ' ' .
+                $bookedCall->slots->first()->start_time
+        )->format('Ymd\THis');
+
+        // get the start date and time of the last slot with Google calendar format
+        $endDateTime = Carbon::parse(
+            $bookedCall->overdue_on . ' ' . $bookedCall->slots->last()->end_time
+        )->format('Ymd\THis');
+
+        // create an url for adding a meeting in the Google calendar
+        return 'https://calendar.google.com/calendar/r/eventedit?text=' .
+            urlencode('You have a call with your PC') .
+            '&dates=' .
+            $startDateTime .
+            '/' .
+            $endDateTime .
+            '&ctz=Asia/Kolkata&details=' .
+            urlencode(
+                'Performance Coach Call with ' .
+                    $bookedCall->performanceCoach?->full_name
+            ) .
+            '&location=' .
+            urlencode('Online') .
+            '&sf=true&output=xml';
     }
 }
