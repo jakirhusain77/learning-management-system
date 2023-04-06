@@ -613,4 +613,20 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
             )
             ->count();
     }
+
+    public function allWithSearchStudentResumeCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->whereRelation(
+                'performanceCoachStartAndPause',
+                'status',
+                '=',
+                PerformanceCoachStartAndPause::REQUEST_FOR_RESUME,
+            )
+            ->count();
+    }
+    
+
 }

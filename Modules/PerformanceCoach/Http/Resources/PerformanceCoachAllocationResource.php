@@ -5,6 +5,7 @@ namespace Modules\PerformanceCoach\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStartAndPause;
 use Modules\Enrollment\Entities\Enrollment;
 
 class PerformanceCoachAllocationResource extends JsonResource
@@ -24,6 +25,10 @@ class PerformanceCoachAllocationResource extends JsonResource
             'stuReg' => $this->reg_code,
             'phone' => $this->phone,
             'perfomance_coaching_status' => $this->phone,
+            'request_for_pausing' =>$this->getPauseResult(
+                $this->id
+            ),
+               
             'enrollFormFill' => $this->enrollment_form_filled(
                 $this->enrollment_form_filled_at
             ),
@@ -91,6 +96,28 @@ class PerformanceCoachAllocationResource extends JsonResource
         if ($pc) {
             return $pc->user->full_name;
         }
+    }
+
+    protected function getPauseResult($student_id)
+    {
+        $latest = PerformanceCoachStartAndPause::where('student_id',$student_id)->orderBy('created_at', 'DESC')->first();
+        
+        if ($latest) {
+            
+                    if ($latest->status == PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE) {
+                        return "Pause Request";
+                    } elseif($latest->status == PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN){
+                        return "Paused";
+                    }elseif($latest->status == PerformanceCoachStartAndPause::REQUEST_FOR_RESUME){
+                        return "Resume Request";
+                    }elseif($latest->status == PerformanceCoachStartAndPause::REQUEST_FOR_RESUME){
+                        return "Resume Request";
+                    }else{
+                        return "";
+                    }
+                }
+        // $pc = PerformanceCoachStartAndPause::select('status')->where('id',$student_id)->get();
+        // return $pc;
     }
 
     /**

@@ -170,6 +170,11 @@ interface StudentForPerformanceCoachRepositoryInterface
         array $relations = []
     ): int;
 
+    public function allWithSearchStudentResumeCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
     public function allWithSearchRequestStudentPauseCount(
         array $columns = ['*'],
         array $relations = []
