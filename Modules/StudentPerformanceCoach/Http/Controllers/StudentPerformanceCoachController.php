@@ -809,10 +809,11 @@ class StudentPerformanceCoachController extends Controller
     public function studentWeekdayAvailability(Request $request)
     {
         $request->validate([
-            'data' => 'required|array',
+            'data' => 'nullable|array',
             'data.*.rangeId' =>
-                'required|integer|exists:performance_coach_ranges,id',
-            'data.*.weekDayId' => 'required|integer|exists:week_days,id'
+                'required_with:data|integer|exists:performance_coach_ranges,id',
+            'data.*.weekDayId' =>
+                'required_with:data|integer|exists:week_days,id'
         ]);
 
         $student = auth('student')->user();
@@ -821,17 +822,19 @@ class StudentPerformanceCoachController extends Controller
         DB::transaction(function () use ($request, $student) {
             $student->weekdayAvailability()->delete();
 
-            StudentWeekDayAvailability::query()->insert(
-                collect($request['data'])
-                    ->map(function ($item) use ($student) {
-                        return [
-                            'student_id' => $student->id,
-                            'weekday_id' => $item['weekDayId'],
-                            'range_id' => $item['rangeId']
-                        ];
-                    })
-                    ->toArray()
-            );
+            if ($request->has('data')) {
+                StudentWeekDayAvailability::query()->insert(
+                    collect($request['data'])
+                        ->map(function ($item) use ($student) {
+                            return [
+                                'student_id' => $student->id,
+                                'weekday_id' => $item['weekDayId'],
+                                'range_id' => $item['rangeId']
+                            ];
+                        })
+                        ->toArray()
+                );
+            }
         });
 
         return response()->json([
@@ -1232,7 +1235,7 @@ class StudentPerformanceCoachController extends Controller
 
         // create an url for adding a meeting in the Google calendar
         return 'https://calendar.google.com/calendar/r/eventedit?text=' .
-            urlencode('You have a call with your PC') .
+            urlencode('You have a call with your Performance Coach') .
             '&dates=' .
             $startDateTime .
             '/' .
