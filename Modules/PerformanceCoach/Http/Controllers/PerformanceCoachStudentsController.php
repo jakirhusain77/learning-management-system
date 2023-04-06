@@ -37,6 +37,7 @@ class PerformanceCoachStudentsController extends Controller
             relations: [
                 'performanceCoach.user',
                 'enrollments',
+                'performanceCoachStartAndPause',
                 'enrollments.course',
                 'enrollments.batch',
                 'enrollments.package',
