@@ -69,6 +69,26 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
                 )
             )
             ->when(
+                !is_null(request('performanceCoachingStatus')) &&
+                    request('performanceCoachingStatus') == 'pause',
+                fn(Builder $builder) => $builder->whereRelation(
+                    'performanceCoachStartAndPause',
+                    'status',
+                    '=',
+                    PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE
+                )
+            )
+            ->when(
+                !is_null(request('performanceCoachingStatus')) &&
+                    request('performanceCoachingStatus') == 'resume',
+                fn(Builder $builder) => $builder->whereRelation(
+                    'performanceCoachStartAndPause',
+                    'status',
+                    '=',
+                    PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
+                )
+            )
+            ->when(
                 !is_null(request('batch')) && is_null(request('course')),
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
@@ -623,10 +643,8 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
                 'performanceCoachStartAndPause',
                 'status',
                 '=',
-                PerformanceCoachStartAndPause::REQUEST_FOR_RESUME,
+                PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
             )
             ->count();
     }
-    
-
 }
