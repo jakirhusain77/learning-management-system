@@ -117,6 +117,18 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
                 )
             )
             ->when(
+                !is_null(request('excludedCourse')),
+                fn(Builder $builder) => $builder->whereDoesntHave(
+                    'enrollments',
+                    function (Builder $builder) {
+                        $builder->whereIn(
+                            'course_id',
+                            request('excludedCourse')
+                        );
+                    }
+                )
+            )
+            ->when(
                 request('startDate') && request('startDate') !== '',
                 function (Builder $builder) {
                     $dateFrom = Carbon::make(request('startDate'))?->format(

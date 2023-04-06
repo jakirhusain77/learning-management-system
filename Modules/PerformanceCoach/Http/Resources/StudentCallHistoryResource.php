@@ -20,6 +20,7 @@ class StudentCallHistoryResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'stuId' => $this->student->id,
             'pcName' => $this->performanceCoach->full_name,
             'name' => $this->student->full_name,
             'email' => $this->student->email,

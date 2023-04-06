@@ -679,26 +679,7 @@ trait PCMasterTrait
                             )
                             ->upcomingCall()
                     )
-                    ->when(
-                        request()->has('upcomingCallDaysRange') &&
-                            request('upcomingCallDaysRange') > 0,
-                        fn(Builder $builder) => $builder->where(
-                            'overdue_on',
-                            '<=',
-                            today()
-                                ->addDays(request('upcomingCallDaysRange'))
-                                ->format('Y-m-d')
-                        )
-                    )
-                    ->when(
-                        request()->has('upcomingCallDaysRange') &&
-                            request('upcomingCallDaysRange') == 0,
-                        fn(Builder $builder) => $builder->where(
-                            'overdue_on',
-                            '=',
-                            today()->format('Y-m-d')
-                        )
-                    )
+                    ->upcomingWeekCalls(\request()->all())
                     ->count(),
                 'range' => [
                     'from' => $data->firstItem(),

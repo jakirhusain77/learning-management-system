@@ -22,11 +22,10 @@ class PerformanceCoachController extends Controller
     use PCMasterTrait;
 
     public function __construct(
-        protected PerformanceCoachCallRepositoryInterface       $performanceCoachCallRepository,
+        protected PerformanceCoachCallRepositoryInterface $performanceCoachCallRepository,
         protected StudentForPerformanceCoachRepositoryInterface $performanceCoachRepository,
-        protected CoachRepositoryInterface                      $coachRepository
-    )
-    {
+        protected CoachRepositoryInterface $coachRepository
+    ) {
     }
 
     /**
@@ -36,7 +35,7 @@ class PerformanceCoachController extends Controller
     {
         $rows = 500;
         if (request()?->has('rows')) {
-            $rows = (int)request('rows');
+            $rows = (int) request('rows');
         }
         return PerformanceCoachResource::collection(
             $this->coachRepository->allWithSearch(['*'], [], $rows)
@@ -62,18 +61,18 @@ class PerformanceCoachController extends Controller
             'pcId.*' => ['required_with:pcId', 'integer', 'exists:users,id'],
             'dailyTotalCallDuration' => ['nullable', 'integer', 'min:1'],
             'eachCallDuration' => ['nullable', 'integer', 'min:1'],
-            'upcomingCallDaysRange' => ['nullable', 'integer']
+            'upcomingCallWeeklyRange' => ['nullable', 'integer']
         ])->validate();
 
         $rows = 15;
         if (request()?->has('rows')) {
-            $rows = (int)request('rows');
+            $rows = (int) request('rows');
         }
 
         if (
             request()->has('pcId') &&
             count(request('pcId')) > 0 &&
-            is_null(request('upcomingCallDaysRange'))
+            is_null(request('upcomingCallWeeklyRange'))
         ) {
             return apiResponse(
                 '',
@@ -138,23 +137,15 @@ class PerformanceCoachController extends Controller
 
             // Filter by upcoming call days range
             if (
-                request()->has('upcomingCallDaysRange') &&
-                request()->get('upcomingCallDaysRange') > 0
+                request()->has('upcomingCallWeeklyRange') &&
+                request()->get('upcomingCallWeeklyRange') > 0
             ) {
                 $queryBuilder = $queryBuilder->where(
                     'overdue_on',
                     '<=',
                     today()
-                        ->addDays(request()->get('upcomingCallDaysRange'))
+                        ->addDays(request()->get('upcomingCallWeeklyRange') * 7)
                         ->format('Y-m-d')
-                );
-            } elseif (
-                request()->has('upcomingCallDaysRange') &&
-                request()->get('upcomingCallDaysRange') == 0
-            ) {
-                $queryBuilder = $queryBuilder->where(
-                    'overdue_on',
-                    today()->format('Y-m-d')
                 );
             }
 
@@ -164,16 +155,11 @@ class PerformanceCoachController extends Controller
             if (
                 !is_null(request()->get('eachCallDuration')) &&
                 !is_null(request()->get('dailyTotalCallDuration')) &&
-                !is_null(request()->get('upcomingCallDaysRange'))
+                !is_null(request()->get('upcomingCallWeeklyRange'))
             ) {
-                $upcomingCallDaysRange =
-                    request()->get('upcomingCallDaysRange') == 0
-                        ? 1
-                        : request()->get('upcomingCallDaysRange');
-
                 $calculatedCallsCount =
-                    (request()->get('dailyTotalCallDuration') /
-                        request()->get('eachCallDuration')) * $upcomingCallDaysRange;
+                    request()->get('dailyTotalCallDuration') /
+                    request()->get('eachCallDuration');
 
                 if ($upComingCallsCount > $calculatedCallsCount) {
                     return User::USER_PERFORMANCE_COACH_OVER_BURDENED;

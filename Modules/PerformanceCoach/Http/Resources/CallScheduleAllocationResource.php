@@ -23,6 +23,7 @@ class CallScheduleAllocationResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'stuId' => $this->student->id,
             'name' => $this->student->full_name,
             'email' => $this->student->email,
             'phone' => $this->student->phone,
