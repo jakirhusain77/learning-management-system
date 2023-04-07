@@ -110,15 +110,17 @@ class PerformanceCoachStudentsController extends Controller
      */
     public function show(User $user): AnonymousResourceCollection
     {
+        
         $rows = 15;
         if (request()?->has('rows')) {
             $rows = (int) request('rows');
         }
-
+       
         return PerformanceCoachDetailsAllocationResource::customCollection(
             $this->performanceCoachRepository->allWithSearchForDetails(
                 $user->id,
                 relations: [
+                    'performanceCoachStartAndPause',
                     'enrollments.batchAssigner',
                     'enrollments.course',
                     'enrollments.batch',
