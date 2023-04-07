@@ -12,6 +12,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Modules\PerformanceCoach\Emails\PerformanceCoachCallUpdatedEmail;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStartAndPause;
 use Modules\PerformanceCoach\Entities\PerformanceCoachBlockSlot;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallScheduleSlots;
@@ -43,6 +44,7 @@ class PerformanceCoachCallScheduleController extends Controller
         $data = $this->performanceCoachCallRepository->allWithSearchForDetails(
             $user->id,
             relations: [
+                'student.performanceCoachStartAndPause',
                 'student.enrollments',
                 'student.enrollments.batchAssigner',
                 'student.enrollments.course',

@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Carbon;
 use Modules\PerformanceCoach\Entities\PerformanceCoachBlockSlot;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStartAndPause;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 
 class PerformanceCoachCallResource extends JsonResource
@@ -26,6 +27,9 @@ class PerformanceCoachCallResource extends JsonResource
             'phone' => $this->student->phone,
             'scheduleStartDate' => $this->due_on,
             'scheduleEndDate' => $this->booked_call ?? $this->overdue_on,
+            'performance_coaching_status'=>$this->getStudentStatus(
+                $this->student->performanceCoachStartAndPause
+            ),
             'callInitAt' => $this->call_initiated_on,
             'callDuration' => $this->call_duration,
             'recordingUrl' => $this->callOutcome?->link,
@@ -33,6 +37,7 @@ class PerformanceCoachCallResource extends JsonResource
             'callOutcome' => $this->callOutcome?->outcome,
             'reportReason' => $this->issue_reason,
             'reportComment' => $this->issue_comment,
+            
             'callType' =>
                 $this->type === PerformanceCoachCallSchedule::TYPE_WEEKLY
                     ? 'Weekly'
@@ -171,5 +176,30 @@ class PerformanceCoachCallResource extends JsonResource
             'name' => $this->performanceCoach?->full_name,
             'email' => $this->performanceCoach?->email
         ];
+    }
+
+    protected function getStudentStatus(  $performanceCoachRequests
+    ): string
+    {
+      $get_request_status = $performanceCoachRequests
+      ->sortByDesc('id')
+       ->first();
+       if(!$get_request_status){
+        return 'NA';
+       }
+       if($get_request_status->status == PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE
+       ){
+        return 'Pause Request';
+       }elseif (
+        $get_request_status->status ==
+        PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
+    ) {
+        return 'Paused';
+    } elseif (
+        $get_request_status->status == PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
+    ) {
+        return 'Resume Request';
+    }
+       return 'NA';
     }
 }
