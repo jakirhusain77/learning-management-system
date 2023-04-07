@@ -11,6 +11,11 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'bootcamps'
         ])->name('students.bootcamps');
 
+        Route::put('students/{student}/email/update', [
+            StudentController::class,
+            'updateEmail'
+        ])->name('students.email.update');
+
         Route::get('/search/custom/students', [
             StudentController::class,
             'searchCustom'

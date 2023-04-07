@@ -7,6 +7,11 @@ use Modules\StudentPerformanceCoach\Http\Controllers\StudentPerformanceCoachCont
 Route::middleware(['auth:student', 'json.response'])
     ->prefix('student/v1')
     ->group(function () {
+        Route::post('issue-report', [
+            StudentPerformanceCoachController::class,
+            'issuePerformanceCoachNotAllocated'
+        ]);
+
         Route::get('/pc-call-schedule/{callType}', [
             StudentPerformanceCoachController::class,
             'studentCallHistory'
@@ -23,8 +28,44 @@ Route::middleware(['auth:student', 'json.response'])
             StudentPerformanceCoachController::class,
             'getCallDate'
         ]);
+
+        Route::get('/slots/{date}', [
+            StudentPerformanceCoachController::class,
+            'slotsIndex'
+        ]);
+
+        Route::get('date-range-slots', [
+            StudentPerformanceCoachController::class,
+            'getSlotsAndRanges'
+        ]);
+
         Route::post('/book-slot', [
             StudentPerformanceCoachController::class,
             'bookSlot'
+        ]);
+
+        Route::post('/student-availability', [
+            StudentPerformanceCoachController::class,
+            'studentWeekdayAvailability'
+        ]);
+
+        Route::patch('/book-slot/{pc_call_schedule_id}', [
+            StudentPerformanceCoachController::class,
+            'updateBookSlot'
+        ]);
+
+        Route::get('schedule-log/{call_id}', [
+            StudentPerformanceCoachController::class,
+            'schedule_log'
+        ]);
+
+        Route::get('/schedule-slots-date', [
+            StudentPerformanceCoachController::class,
+            'scheduleSlotsDates'
+        ]);
+
+        Route::get('/general-range-slots', [
+            StudentPerformanceCoachController::class,
+            'generalRangeSlots'
         ]);
     });

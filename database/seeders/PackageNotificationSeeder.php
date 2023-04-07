@@ -12,7 +12,7 @@ class PackageNotificationSeeder extends Seeder
      *
      * @return void
      */
-    public function run()
+    public function run(): void
     {
         PackageNotification::factory()
             ->count(3)

@@ -91,28 +91,6 @@ class StudentEnrollmentAssignmentResource extends JsonResource
         return null;
     }
 
-    private function getOldPlagRecord($student_assignment_id, $student_id)
-    {
-        $datas = Result::query()
-            ->where('assignment_id', $student_assignment_id)
-            ->where('student_id', $student_id)
-            ->where('status', Result::RESUBMIT)
-            ->get()
-            ->toArray();
-        $data = null;
-
-        foreach ($datas as $key => $val) {
-            // $data['added_by'] =
-            $data[$key]['added_date'] = $val['created_at'];
-            $data[$key]['assign_code'] = $val['assignment_id'];
-            $data[$key]['assign_id'] = $val['assignment_id'];
-            $data[$key]['id'] = $val['id'];
-            $data[$key]['plag_ref_file'] = $val['plagiarism_result_file'];
-            $data[$key]['plag_score'] = $val['plagiarism_result'];
-        }
-        return $data;
-    }
-
     private function reason($result)
     {
         if (count($result)) {
@@ -159,7 +137,8 @@ class StudentEnrollmentAssignmentResource extends JsonResource
         $status,
         $submitCounter,
         $submission_last_date
-    ): string {
+    ): string
+    {
         if ($status === StudentAssignment::STATUS_SUBMITTED) {
             return 'Submitted';
         }

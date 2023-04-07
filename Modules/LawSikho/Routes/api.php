@@ -37,6 +37,10 @@ Route::middleware(['json.response'])
             LawSikhoController::class,
             'revoke_access'
         ])->name('revoke_access');
+        Route::post('active-access', [
+            LawSikhoController::class,
+            'active_access'
+        ])->name('active_access');
 
         /** Bootcamp */
         Route::post('bootcamp_from_lawsikho', [
@@ -85,6 +89,10 @@ Route::middleware(['json.response'])
         Route::post('bootcamp-course-enrollment', [
             EnrollmentController::class,
             'store_from_lawsikho'
+        ])->name('lawsikho.bootcamp_course_enrollment');
+        Route::post('bootcamp-course-enrollment-from-revenue', [
+            EnrollmentController::class,
+            'store_from_revenue'
         ])->name('lawsikho.bootcamp_course_enrollment');
         Route::post('package-enrollment-lawsikho', [
             EnrollmentController::class,

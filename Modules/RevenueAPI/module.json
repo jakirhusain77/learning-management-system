@@ -1,0 +1,13 @@
+{
+    "name": "RevenueAPI",
+    "alias": "revenueapi",
+    "description": "",
+    "keywords": [],
+    "priority": 0,
+    "providers": [
+        "Modules\\RevenueAPI\\Providers\\RevenueAPIServiceProvider"
+    ],
+    "aliases": {},
+    "files": [],
+    "requires": []
+}

@@ -29,6 +29,7 @@ use Modules\EvaluatorCSAT\Entities\EvaluatorCSATForm;
 use Modules\Notification\Entities\NotificationUser;
 use Modules\NPS\Entities\NPSForm;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStudentReport;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\ProjectManagement\Entities\ProjectTaskStudentFiles;
 use Modules\Result\Entities\Result;
@@ -70,10 +71,11 @@ class Student extends Authenticatable
     }
 
     public function scopeWithSearchAndFilters(
-        Builder $query,
-        array $filters,
+        Builder    $query,
+        array      $filters,
         Collection $data
-    ): Builder {
+    ): Builder
+    {
         return $query
             ->when(
                 !is_null($filters['student_id'] ?? null),
@@ -101,8 +103,8 @@ class Student extends Authenticatable
             )
             ->when(
                 !is_null($filters['course_id'] ?? null) &&
-                    is_null($filters['batch_id'] ?? null) &&
-                    $this->checkCourseIds($filters['course_id']),
+                is_null($filters['batch_id'] ?? null) &&
+                $this->checkCourseIds($filters['course_id']),
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function (Builder $builder) use ($filters) {
@@ -114,7 +116,7 @@ class Student extends Authenticatable
             )
             ->when(
                 !is_null($filters['package_id'] ?? null) &&
-                    $this->checkPackageIds($filters['package_id']),
+                $this->checkPackageIds($filters['package_id']),
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function ($query) use ($filters) {
@@ -124,8 +126,8 @@ class Student extends Authenticatable
             )
             ->when(
                 !is_null($filters['course_id'] ?? null) &&
-                    !is_null($filters['batch_id'] ?? null) &&
-                    $this->checkCourseIds($filters['course_id']),
+                !is_null($filters['batch_id'] ?? null) &&
+                $this->checkCourseIds($filters['course_id']),
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function (Builder $builder) use ($filters) {
@@ -138,7 +140,7 @@ class Student extends Authenticatable
             )
             ->when(
                 !is_null($filters['batch_id'] ?? null) &&
-                    is_null($filters['course_id'] ?? null),
+                is_null($filters['course_id'] ?? null),
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function (Builder $builder) use ($filters) {
@@ -162,7 +164,7 @@ class Student extends Authenticatable
             )
             ->when(
                 !is_null($filters['is_batch_associated'] ?? null) &&
-                    $filters['is_batch_associated'] == 'Y',
+                $filters['is_batch_associated'] == 'Y',
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function (Builder $builder) {
@@ -172,7 +174,7 @@ class Student extends Authenticatable
             )
             ->when(
                 !is_null($filters['is_batch_associated'] ?? null) &&
-                    $filters['is_batch_associated'] == 'N',
+                $filters['is_batch_associated'] == 'N',
                 fn(Builder $builder) => $builder
                     ->whereHas('enrollments')
                     ->whereNotIn(
@@ -195,13 +197,13 @@ class Student extends Authenticatable
             )
             ->when(
                 !is_null($filters['enrollment_created_date_from'] ?? null) &&
-                    !is_null($filters['enrollment_created_date_to'] ?? null) &&
-                    $this->checkEnrollmentDate([
-                        'enrollment_created_date_to' =>
-                            $filters['enrollment_created_date_to'],
-                        'enrollment_created_date_from' =>
-                            $filters['enrollment_created_date_from']
-                    ]),
+                !is_null($filters['enrollment_created_date_to'] ?? null) &&
+                $this->checkEnrollmentDate([
+                    'enrollment_created_date_to' =>
+                        $filters['enrollment_created_date_to'],
+                    'enrollment_created_date_from' =>
+                        $filters['enrollment_created_date_from']
+                ]),
                 fn(Builder $builder) => $builder->whereRelation(
                     'enrollments',
                     function (Builder $builder) use ($filters) {
@@ -218,13 +220,13 @@ class Student extends Authenticatable
             )
             ->when(
                 !is_null($filters['student_created_date_from'] ?? null) &&
-                    !is_null($filters['student_created_date_to'] ?? null) &&
-                    $this->checkStudentDate([
-                        'student_created_date_to' =>
-                            $filters['student_created_date_to'],
-                        'student_created_date_from' =>
-                            $filters['student_created_date_from']
-                    ]),
+                !is_null($filters['student_created_date_to'] ?? null) &&
+                $this->checkStudentDate([
+                    'student_created_date_to' =>
+                        $filters['student_created_date_to'],
+                    'student_created_date_from' =>
+                        $filters['student_created_date_from']
+                ]),
                 fn(Builder $builder) => $builder->whereBetween('created_at', [
                     Carbon::make($filters['student_created_date_from']),
                     Carbon::make($filters['student_created_date_to'])?->addDay()
@@ -234,15 +236,15 @@ class Student extends Authenticatable
                 !is_null(
                     $filters['enrollment_form_filled_date_from'] ?? null
                 ) &&
-                    !is_null(
-                        $filters['enrollment_form_filled_date_to'] ?? null
-                    ) &&
-                    $this->checkEnrollmentFormFilledDate([
-                        'enrollment_form_filled_date_to' =>
-                            $filters['enrollment_form_filled_date_to'],
-                        'enrollment_form_filled_date_from' =>
-                            $filters['enrollment_form_filled_date_from']
-                    ]),
+                !is_null(
+                    $filters['enrollment_form_filled_date_to'] ?? null
+                ) &&
+                $this->checkEnrollmentFormFilledDate([
+                    'enrollment_form_filled_date_to' =>
+                        $filters['enrollment_form_filled_date_to'],
+                    'enrollment_form_filled_date_from' =>
+                        $filters['enrollment_form_filled_date_from']
+                ]),
                 fn(Builder $builder) => $builder->whereBetween(
                     'enrollment_form_filled_at',
                     [
@@ -539,12 +541,12 @@ class Student extends Authenticatable
             )
             ->when(
                 !is_null($filters['is_active'] ?? null) &&
-                    $filters['is_active'] == 1,
+                $filters['is_active'] == 1,
                 fn(Builder $builder) => $builder->where('status', 1)
             )
             ->when(
                 !is_null($filters['enrollment_status'] ?? null) &&
-                    $filters['enrollment_status'] == 1,
+                $filters['enrollment_status'] == 1,
                 fn(Builder $builder) => $builder->whereHas(
                     'enrollments',
                     function ($query) {
@@ -703,15 +705,11 @@ class Student extends Authenticatable
             PerformanceCoachStudents::class,
             'student_id'
         )->orderBy('id', 'DESC');
-        // return $this->hasOne(PerformanceCoachStudents::class, 'student_id')->where('status', 1)->orderBy('id', 'DESC');
     }
 
     public function performanceCoaches(): HasMany
     {
-        return $this->hasMany(
-            PerformanceCoachStudents::class,
-            'student_id'
-        );
+        return $this->hasMany(PerformanceCoachStudents::class, 'student_id');
     }
 
     /**
@@ -813,5 +811,18 @@ class Student extends Authenticatable
     public function studentResultVideoMapping(): HasMany
     {
         return $this->hasMany(StudentResultVideoMapping::class, 'student_id');
+    }
+
+    public function performanceCoachReport(): HasOne
+    {
+        return $this->hasOne(
+            PerformanceCoachStudentReport::class,
+            'student_id'
+        );
+    }
+
+    public function weekdayAvailability(): HasMany
+    {
+        return $this->hasMany(StudentWeekDayAvailability::class, 'student_id');
     }
 }

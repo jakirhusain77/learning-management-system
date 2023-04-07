@@ -7,8 +7,10 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Facades\DB;
 use Modules\PerformanceCoach\Database\factories\PerformanceCoachCallScheduleFactory;
 use Modules\PerformanceCoachCSAT\Entities\PerformanceCoachCSATForm;
 use Modules\Student\Entities\Student;
@@ -22,8 +24,12 @@ class PerformanceCoachCallSchedule extends Model
 
     public const TYPE_WEEKLY = 1;
     public const TYPE_MONTHLY = 2;
+    public const TYPE_STUDENT_BOOKED = 3;
     public const NEW_PERFORMANCE_COACH = 'N';
     public const OLD_PERFORMANCE_COACH = 'Y';
+
+    public const STUDENT = 'student';
+    public const PC = 'pc';
 
     protected static function newFactory(): PerformanceCoachCallScheduleFactory
     {
@@ -85,6 +91,23 @@ class PerformanceCoachCallSchedule extends Model
         );
     }
 
+    public function scopeUpcomingWeekCalls(
+        Builder $query,
+        array $requestData
+    ): Builder {
+        return $query->when(
+            array_key_exists('upcomingCallWeeklyRange', $requestData) &&
+                $requestData['upcomingCallWeeklyRange'] > 0,
+            fn(Builder $builder) => $builder->where(
+                'overdue_on',
+                '<=',
+                today()
+                    ->addDays($requestData['upcomingCallWeeklyRange'] * 7)
+                    ->format('Y-m-d')
+            )
+        );
+    }
+
     public function scopeFilterAndSearchForStudentCallHistory(
         Builder $query,
         array $requestData,
@@ -121,8 +144,14 @@ class PerformanceCoachCallSchedule extends Model
                     fn(Builder $query) => $query->upcomingCall()
                 )
             )
-            ->filterWithCategoryAndSuspension($requestData)
-            ->orderBy('id', 'ASC');
+            ->when(
+                array_key_exists('callType', $requestData) &&
+                    $requestData['callType'] === 'upcoming',
+                fn(Builder $builder) => $builder->upcomingWeekCalls(
+                    $requestData
+                )
+            )
+            ->filterWithCategoryAndSuspension($requestData);
     }
 
     public function scopeFilterWithCategoryAndSuspension(
@@ -146,6 +175,74 @@ class PerformanceCoachCallSchedule extends Model
                     'name',
                     'LIKE',
                     '%' . $requestData['callSuspended'] . '%'
+                )
+            )
+            ->when(
+                !is_null(request('conflictCall')) &&
+                    request('conflictCall') == 'Y',
+                fn(Builder $builder) => $builder->whereHas(
+                    'performanceCoach',
+                    fn(Builder $builder) => $builder->whereHas(
+                        'blocked_slots',
+                        fn(Builder $builder) => $builder->whereExists(function (
+                            $query
+                        ) {
+                            $query
+                                ->select(DB::raw(1))
+                                ->from('performance_coach_call_schedule_slots')
+                                ->whereColumn(
+                                    'performance_coach_call_schedule_slots.slot_id',
+                                    '=',
+                                    'performance_coach_block_slots.slot_id'
+                                )
+                                ->whereColumn(
+                                    'performance_coach_call_schedule_slots.call_id',
+                                    '=',
+                                    'performance_coach_call_schedules.id'
+                                )
+                                ->whereRaw(
+                                    'performance_coach_call_schedules.overdue_on BETWEEN performance_coach_block_slots.start_date AND performance_coach_block_slots.end_date'
+                                );
+                        })
+                    )
+                )
+            )
+            ->when(
+                !is_null(request('conflictCall')) &&
+                    request('conflictCall') == 'N',
+                fn(Builder $builder) => $builder->whereNotIn(
+                    'id',
+                    PerformanceCoachCallSchedule::query()
+                        ->select('id')
+                        ->distinct()
+                        ->whereHas(
+                            'performanceCoach',
+                            fn(Builder $builder) => $builder->whereHas(
+                                'blocked_slots',
+                                fn(Builder $builder) => $builder->whereExists(
+                                    function ($query) {
+                                        $query
+                                            ->select(DB::raw(1))
+                                            ->from(
+                                                'performance_coach_call_schedule_slots'
+                                            )
+                                            ->whereColumn(
+                                                'performance_coach_call_schedule_slots.slot_id',
+                                                '=',
+                                                'performance_coach_block_slots.slot_id'
+                                            )
+                                            ->whereColumn(
+                                                'performance_coach_call_schedule_slots.call_id',
+                                                '=',
+                                                'performance_coach_call_schedules.id'
+                                            )
+                                            ->whereRaw(
+                                                'performance_coach_call_schedules.overdue_on BETWEEN performance_coach_block_slots.start_date AND performance_coach_block_slots.end_date'
+                                            );
+                                    }
+                                )
+                            )
+                        )
                 )
             );
     }
@@ -269,5 +366,31 @@ class PerformanceCoachCallSchedule extends Model
     public function studentCsatForm(): HasMany
     {
         return $this->hasMany(PerformanceCoachCSATForm::class, 'call_id', 'id');
+    }
+
+    /**
+     * @return belongsTo
+     */
+    public function slot(): BelongsTo
+    {
+        return $this->belongsTo(PerformanceCoachSlot::class, 'slot_id', 'id');
+    }
+
+    public function slots(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            PerformanceCoachSlot::class,
+            'performance_coach_call_schedule_slots',
+            'call_id',
+            'slot_id'
+        );
+    }
+
+    /**
+     * @return belongsTo
+     */
+    public function range(): BelongsTo
+    {
+        return $this->belongsTo(PerformanceCoachRange::class, 'range_id', 'id');
     }
 }

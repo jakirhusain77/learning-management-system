@@ -52,5 +52,6 @@
     "BookDeliveryLog": true,
     "PerformanceCoach": true,
     "StudentPerformanceCoach": true,
-    "PerformanceCoachCSAT": true
+    "PerformanceCoachCSAT": true,
+    "RevenueAPI": true
 }

@@ -6,7 +6,9 @@ use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Carbon;
 use JsonSerializable;
+use Modules\PerformanceCoach\Entities\PerformanceCoachBlockSlot;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 
 class CallScheduleAllocationResource extends JsonResource
@@ -21,10 +23,12 @@ class CallScheduleAllocationResource extends JsonResource
     {
         return [
             'id' => $this->id,
+            'stuId' => $this->student->id,
             'name' => $this->student->full_name,
             'email' => $this->student->email,
+            'phone' => $this->student->phone,
             'scheduleStartDate' => $this->due_on,
-            'scheduleEndDate' => $this->overdue_on,
+            'scheduleEndDate' => $this->booked_call ?? $this->overdue_on,
             'callInitAt' => $this->call_initiated_on,
             'callDuration' => $this->getCallDuration($this->call_duration),
             'recordingUrl' => $this->callOutcome?->link,
@@ -32,10 +36,26 @@ class CallScheduleAllocationResource extends JsonResource
             'callOutcome' => $this->callOutcome?->outcome,
             'reportReason' => $this->issue_reason,
             'reportComment' => $this->issue_comment,
+            'isScheduleUpdated' => $this->getIfUpdated(
+                $this->total_slot,
+                $this->range_id
+            ),
+            'isScheduleEditable' => $this->getIfEditable($this),
+            'isConflict' => $this->getIfConflicted(
+                $this->overdue_on,
+                $this->slots->pluck(['id'])->toArray(),
+                $this->performance_coach_id
+            ),
+            'callUpdatedBy' => $this->getUpdatedByEnum(),
+            'CallUpdateUserDetails' => $this->getCallUpdater(),
+            'bookingDate' => !is_null($this->booked_call)
+                ? $this->overdue_on
+                : $this->booked_call,
+            'bookingTime' => getBookingTime($this->slots, $this->range),
             'callType' =>
                 $this->type === PerformanceCoachCallSchedule::TYPE_WEEKLY
                     ? 'Weekly'
-                    : 'Monthly',
+                    : 'Booked',
             'callSuspended' => $this->suspended_category?->name,
             'course' => $this->student->enrollments
                 ->whereNull('bootcamp_id')
@@ -80,10 +100,89 @@ class CallScheduleAllocationResource extends JsonResource
         ];
     }
 
-    private function getCallDuration($getCallDuration){
-        if(!is_null($getCallDuration)){
-            return floor($getCallDuration / 60).':'.($getCallDuration -   floor($getCallDuration / 60) * 60);
+    private function getIfEditable($pc_call_schedule): string
+    {
+        $editable = PerformanceCoachCallSchedule::query()
+            ->where('id', $pc_call_schedule->id)
+            ->whereNull('call_initiated_on')
+            ->where('overdue_on', '>=', today()->format('Y-m-d'))
+            ->count();
+        if ($editable > 0) {
+            return 'Y';
+        }
+        return 'N';
+    }
+
+    private function getIfConflicted($overdue_on, array $slots, $pc_id): string
+    {
+        if (!is_null($overdue_on) && !is_null($slots)) {
+            $block_slots = PerformanceCoachBlockSlot::query()
+                ->where('performance_coach_id', $pc_id)
+                ->whereRaw('? BETWEEN start_date AND end_date', [$overdue_on])
+                ->get();
+            if ($block_slots->count() > 0) {
+                foreach ($block_slots as $value) {
+                    if (in_array($value->slot_id, $slots)) {
+                        return 'Y';
+                    }
+                }
+            }
+        }
+        return 'N';
+    }
+
+    private function getCallDuration($getCallDuration)
+    {
+        if (!is_null($getCallDuration)) {
+            return floor($getCallDuration / 60) .
+                ':' .
+                ($getCallDuration - floor($getCallDuration / 60) * 60);
         }
         return null;
+    }
+
+    private function getIfUpdated(int $slotsCount, mixed $rangeId): string
+    {
+        if ($slotsCount > 0) {
+            return 'Y';
+        } elseif (!is_null($rangeId)) {
+            return 'Y';
+        }
+        return 'N';
+    }
+
+    /**
+     * @return string|null
+     */
+    private function getUpdatedByEnum(): ?string
+    {
+        if (is_null($this->slot_updated_by)) {
+            return null;
+        }
+        if ($this->slot_updated_by == PerformanceCoachCallSchedule::STUDENT) {
+            return 'Student';
+        }
+        return 'PC';
+    }
+
+    protected function getCallUpdater(): ?array
+    {
+        if (is_null($this->slot_updated_by)) {
+            return null;
+        }
+
+        if ($this->slot_updated_by == PerformanceCoachCallSchedule::STUDENT) {
+            return [
+                'id' => $this->student?->id,
+                'name' => $this->student?->full_name,
+                'email' => $this->student?->email
+            ];
+        }
+
+        return [
+            'id' => $this->performanceCoach?->id,
+            'name' => $this->performanceCoach?->full_name,
+            'email' => $this->performanceCoach?->email
+        ];
     }
 }

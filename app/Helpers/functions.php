@@ -2,6 +2,7 @@
 
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Support\Carbon;
 
 if (!function_exists('apiResponse')) {
     /**
@@ -16,8 +17,7 @@ if (!function_exists('apiResponse')) {
         string $message = 'Success',
         string $status = 'success',
         int $statusCode = 200
-    ): JsonResponse
-    {
+    ): JsonResponse {
         $response = [
             'data' => $data,
             'message' => $message,
@@ -39,8 +39,7 @@ if (!function_exists('studentApiResponse')) {
         $data,
         string $error = null,
         int $status = 1
-    ): JsonResponse
-    {
+    ): JsonResponse {
         $response = [
             'status' => $status,
             'data' => $data,
@@ -79,5 +78,23 @@ if (!function_exists('rangeForPagination')) {
             'to' => $data->lastItem() ?? 0,
             'total' => $data->total()
         ];
+    }
+}
+
+if (!function_exists('getBookingTime')) {
+    function getBookingTime($slots, $range): ?string
+    {
+        if (!is_null($slots) && $slots->count() > 0) {
+            return Carbon::make($slots->first()?->start_time)->format('H:i') .
+                ' hrs - ' .
+                Carbon::make($slots->last()?->end_time)->format('H:i') .
+                ' hrs';
+        } elseif (!is_null($range)) {
+            return 'After ' .
+                Carbon::make($range->range_time)->format('H') .
+                ' hrs';
+        }
+
+        return null;
     }
 }

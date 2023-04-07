@@ -239,11 +239,11 @@ trait StudentTrait
     public function generatePassword($request): string
     {
         $password = Str::random(8);
-        Mail::to($request->email)->queue(
+        Mail::to($request['email'])->queue( // WE'VE CHANGED THIS BECAUSE REQUEST IS COMING AS AN ARRAY
             new StudentPasswordGeneration([
-                'full_name' => $request->full_name,
+                'full_name' => $request['full_name'],
                 'password' => $password,
-                'email' => $request->email
+                'email' => $request['email']
             ])
         );
         return Hash::make($password);
@@ -382,11 +382,75 @@ trait StudentTrait
         }
     }
 
+    public function active_access(Request $request)
+    {
+        $request->validate([
+            'ls_order_id' => ['required', 'exists:enrollments,ls_order_id'],
+            'email' => ['nullable', 'exists:students,email'],
+            'name' => ['nullable']
+        ]);
+
+        // GET ENROLLMENT INFORMATION AGAINST LS ORDER ID
+        $getEnrollment = Enrollment::where('ls_order_id', $request->ls_order_id)->first();
+        if($getEnrollment){
+            // GET STUDENT INFO AGAINST THE ENROLLMENT
+            $getStudent = Student::where('id', $getEnrollment->student_id)->first();
+
+            // ACTIVATE THE STUDENT
+            $getStudent->update([
+                'status' => Student::ACTIVE
+            ]);
+
+            // ACTIVATE THE ENROLLMENT
+            Enrollment::where('student_id', $getStudent->id)->where('ls_order_id', $request->ls_order_id)->update([
+                'status' => Enrollment::ACTIVE
+            ]);
+            $enrollments = Enrollment::where('student_id', $getStudent->id)->where('ls_order_id', $request->ls_order_id)->get();
+
+            $actionBy = User::find(1);
+            $pOn = new Enrollment();
+
+            // LOG STUDENT
+            activity()
+                ->performedOn($getStudent)
+                ->by($actionBy)
+                ->withProperties([
+                    'ls_order_id' => $request->ls_order_id,
+                ])
+                ->event('Activate From Revenue System')
+                ->log('student activated from revenue system');
+
+            // LOG ENROLLMENT
+            foreach($enrollments as $value){
+                activity()
+                    ->performedOn($value)
+                    ->by($actionBy)
+                    ->withProperties([
+                        'ls_order_id' => $request->ls_order_id,
+                    ])
+                    ->event('Activate From Revenue System')
+                    ->log('enrollment activated from revenue system');
+            }
+            return response([
+                'status' => 'success',
+                'error' => null,
+                'message' => 'Enrollment & Student Activated'
+            ], 200);
+        } else{
+            return response([
+                'status' => 'error',
+                'error' => null,
+                'message' => 'No Record Found Against This LS Order ID'
+            ], 422);
+        }
+    }
+
     public function revoke_access(Request $request)
     {
         $request->validate([
             'ls_order_id' => ['required', 'exists:enrollments,ls_order_id'],
             'email' => ['nullable', 'exists:students,email'],
+            'name' => ['nullable']
         ]);
         // GET ENROLLMENT INFORMATION AGAINST LS ORDER ID
         $getEnrollment = Enrollment::where('ls_order_id', $request->ls_order_id)->first();
@@ -412,16 +476,42 @@ trait StudentTrait
                 Enrollment::where('student_id', $getStudent->id)->where('ls_order_id', $request->ls_order_id)->update([
                     'status' => Enrollment::PENDING
                 ]);
+                // for log
+                $enrollments = Enrollment::where('student_id', $getStudent->id)->where('ls_order_id', $request->ls_order_id)->get();
+
                 $actionBy = User::find(1);
                 $pOn = new Enrollment();
-                activity()
-                    ->performedOn($pOn)
-                    ->by($actionBy)
-                    ->withProperties([
-                        'ls_order_id' => $request->ls_order_id,
-                    ])
-                    ->event('Revoked From Lawsikho')
-                    ->log('enrollment revoked from lawsikho');
+
+                // CHECK IF FROM REVENUE
+                if(
+                    !is_null($request->ls_order_id) &&
+                    !is_null($request->email) &&
+                    !is_null($request->name)
+                ){
+                    foreach($enrollments as $value){
+                        activity()
+                            ->performedOn($value)
+                            ->by($actionBy)
+                            ->withProperties([
+                                'ls_order_id' => $request->ls_order_id,
+                                'email' => $request->email,
+                                'name' => $request->name
+                            ])
+                            ->event('Revoked From Revenue System')
+                            ->log('enrollment revoked from revenue system');
+                    }
+                } else{
+                    foreach($enrollments as $value){
+                        activity()
+                            ->performedOn($value)
+                            ->by($actionBy)
+                            ->withProperties([
+                                'ls_order_id' => $request->ls_order_id,
+                            ])
+                            ->event('Revoked From Lawsikho')
+                            ->log('enrollment revoked from lawsikho');
+                    }
+                }
                 return response([
                     'status' => 'success',
                     'error' => null,
@@ -429,21 +519,65 @@ trait StudentTrait
                 ], 200);
             } else{
                 $getStudent->update([
-                    'status' => Student::DISABLED
+                    'status' => Student::PENDING
                 ]);
                 Enrollment::where('student_id', $getStudent->id)->where('ls_order_id', $request->ls_order_id)->update([
                     'status' => Enrollment::PENDING
                 ]);
+                // for log
+                $enrollments = Enrollment::where('student_id', $getStudent->id)->where('ls_order_id', $request->ls_order_id)->get();
                 $actionBy = User::find(1);
                 $pOn = new Enrollment();
-                activity()
-                    ->performedOn($pOn)
-                    ->by($actionBy)
-                    ->withProperties([
-                        'ls_order_id' => $request->ls_order_id,
-                    ])
-                    ->event('Revoked From Lawsikho')
-                    ->log('enrollment & student revoked from lawsikho');
+                // CHECK IF FROM REVENUE
+                if(
+                    !is_null($request->ls_order_id) &&
+                    !is_null($request->email) &&
+                    !is_null($request->name)
+                ){
+                    // LOG STUDENT
+                    activity()
+                        ->performedOn($getStudent)
+                        ->by($actionBy)
+                        ->withProperties([
+                            'ls_order_id' => $request->ls_order_id,
+                        ])
+                        ->event('Revoked From Revenue System')
+                        ->log('student revoked from revenue system');
+
+                    // LOG ENROLLMENT
+                    foreach($enrollments as $value){
+                        activity()
+                            ->performedOn($value)
+                            ->by($actionBy)
+                            ->withProperties([
+                                'ls_order_id' => $request->ls_order_id,
+                            ])
+                            ->event('Revoked From Revenue System')
+                            ->log('enrollment revoked from revenue system');
+                    }
+                } else{
+                    // LOG STUDENT
+                    activity()
+                        ->performedOn($getStudent)
+                        ->by($actionBy)
+                        ->withProperties([
+                            'ls_order_id' => $request->ls_order_id,
+                        ])
+                        ->event('Revoked From Lawsikho')
+                        ->log('student revoked from lawsikho');
+
+                    // LOG ENROLLMENT
+                    foreach($enrollments as $value){
+                        activity()
+                            ->performedOn($value)
+                            ->by($actionBy)
+                            ->withProperties([
+                                'ls_order_id' => $request->ls_order_id,
+                            ])
+                            ->event('Revoked From Lawsikho')
+                            ->log('enrollment revoked from lawsikho');
+                    }
+                }
                 return response([
                     'status' => 'success',
                     'error' => null,

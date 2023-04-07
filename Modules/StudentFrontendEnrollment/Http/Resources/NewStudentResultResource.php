@@ -29,15 +29,14 @@ class NewStudentResultResource extends JsonResource
                 $this->evaluator_id,
                 $this->id
             ),
-            // 'SubmissionDate' =>
-            //     $this->student_assignment->submission_last_date ?? null,
-            'SubmissionDate' =>
-                $this->submitted_date ?? null,
+            'SubmissionDate' => $this->submitted_date ?? null,
             'plag' => [
                 'score' => $this->plagiarism_result,
                 'file' => $this->plagiarism_result_file
             ],
-            'evaluationVideoRate' => $this->getVideoRating($this->studentResultVideoMapping),
+            'evaluationVideoRate' => $this->getVideoRating(
+                $this->studentResultVideoMapping
+            ),
             'assignment' => [
                 'assignmentId' => $this->student_assignment->id,
                 'assignmentCode' =>
@@ -62,8 +61,9 @@ class NewStudentResultResource extends JsonResource
         ];
     }
 
-    private function getVideoRating($studentResultVideoMapping){
-        if(count($studentResultVideoMapping)>0){
+    private function getVideoRating($studentResultVideoMapping)
+    {
+        if (count($studentResultVideoMapping) > 0) {
             return [
                 'rating' => $studentResultVideoMapping[0]->rating_value,
                 'comment' => $studentResultVideoMapping[0]->comment

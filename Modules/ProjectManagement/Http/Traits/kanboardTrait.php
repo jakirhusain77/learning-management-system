@@ -87,6 +87,26 @@ trait kanboardTrait
     }
 
     /**
+     * @param array $params
+     * @return PromiseInterface|Response
+     * @throws RequestException
+     */
+    public function updateUser(array $params): PromiseInterface|Response
+    {
+        $reqData = [
+            'jsonrpc' => '2.0',
+            'method' => 'updateUser',
+            'id' => time(),
+            'params' => $params
+        ];
+        $response = $this->post($reqData);
+        if ($response->failed()) {
+            $response->throw()->json();
+        }
+        return $response;
+    }
+
+    /**
      * @param $userId
      * @return PromiseInterface|Response
      * @throws RequestException

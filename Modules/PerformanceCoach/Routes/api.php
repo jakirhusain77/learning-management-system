@@ -4,6 +4,7 @@ use Illuminate\Support\Facades\Route;
 use Modules\PerformanceCoach\Http\Controllers\PerformanceCoachCallScheduleController;
 use Modules\PerformanceCoach\Http\Controllers\PerformanceCoachController;
 use Modules\PerformanceCoach\Http\Controllers\PerformanceCoachStudentsController;
+use Modules\StudentPerformanceCoach\Http\Controllers\StudentPerformanceCoachController;
 
 Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
@@ -63,4 +64,49 @@ Route::middleware(['auth:sanctum', 'json.response'])
             PerformanceCoachCallScheduleController::class,
             'studentCallHistory'
         ])->where('studentId', '[0-9]+');
+
+        // NEW API ADDED WHICH WAS ASSIGNED TO UMAIR
+        Route::get('/slots/{date}', [
+            StudentPerformanceCoachController::class,
+            'slotsIndex2'
+        ]);
+        Route::get('date-range-slots/{startDate?}/{endDate?}', [
+            StudentPerformanceCoachController::class,
+            'getSlotsAndRanges'
+        ]);
+
+        Route::post('check-conflict-schedule', [
+            PerformanceCoachCallScheduleController::class,
+            'checkConflictSchedule'
+        ]);
+
+        Route::get('schedule-log/{call_id}', [
+            StudentPerformanceCoachController::class,
+            'schedule_log'
+        ]);
+
+        Route::post('mark-unavailablity', [
+            PerformanceCoachCallScheduleController::class,
+            'markUnavailable'
+        ]);
+
+        Route::patch('mark-availablity/{slot}', [
+            PerformanceCoachCallScheduleController::class,
+            'markAvailable'
+        ]);
+
+        Route::patch('/book-slot/{pc_call_schedule_id}', [
+            PerformanceCoachCallScheduleController::class,
+            'updateBookSlot'
+        ]);
+
+        Route::get('/schedule-slots-date', [
+            PerformanceCoachCallScheduleController::class,
+            'scheduleSlotsDates'
+        ]);
+
+        Route::get('/pc/export/active-allocation', [
+            PerformanceCoachStudentsController::class,
+            'export'
+        ]);
     });

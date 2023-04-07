@@ -2,11 +2,13 @@
 
 namespace Modules\PerformanceCoach\Http\Controllers;
 
+use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
-use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
+use Modules\PerformanceCoach\Http\Jobs\PerformanceCoachAllocationsCsvExportJob;
 use Modules\PerformanceCoach\Http\Resources\PerformanceCoachAllocationResource;
 use Modules\PerformanceCoach\Http\Resources\PerformanceCoachDetailsAllocationResource;
 use Modules\PerformanceCoach\Http\Traits\PCMasterTrait;
@@ -37,7 +39,8 @@ class PerformanceCoachStudentsController extends Controller
                 'enrollments',
                 'enrollments.course',
                 'enrollments.batch',
-                'enrollments.package'
+                'enrollments.package',
+                'performanceCoachReport'
             ],
             count: $rows
         );
@@ -97,10 +100,10 @@ class PerformanceCoachStudentsController extends Controller
     }
 
     /**
-     * @param int $id
+     * @param User $user
      * @return AnonymousResourceCollection
      */
-    public function show(int $id): AnonymousResourceCollection
+    public function show(User $user): AnonymousResourceCollection
     {
         $rows = 15;
         if (request()?->has('rows')) {
@@ -109,7 +112,7 @@ class PerformanceCoachStudentsController extends Controller
 
         return PerformanceCoachDetailsAllocationResource::customCollection(
             $this->performanceCoachRepository->allWithSearchForDetails(
-                $id,
+                $user->id,
                 relations: [
                     'enrollments.batchAssigner',
                     'enrollments.course',
@@ -119,14 +122,15 @@ class PerformanceCoachStudentsController extends Controller
                 ],
                 count: $rows
             ),
-            $id
+            $user->id
         )->additional([
             'meta' => [
+                'pcName' => $user->full_name,
                 'allAllocation' => $this->performanceCoachRepository->allWithSearchForDetailsWithOutPaginationCount(
-                    $id
+                    $user->id
                 ),
                 'currentAllocation' => $this->performanceCoachRepository->allWithSearchForDetailsWithOutPaginationCurrentAllocationCount(
-                    $id
+                    $user->id
                 ),
                 'onSchedule' => PerformanceCoachCallSchedule::query()
                     ->where(
@@ -142,7 +146,7 @@ class PerformanceCoachStudentsController extends Controller
                                 '=',
                                 Student::ACTIVE
                             )
-                            ->where('performance_coach_id', '=', $id)
+                            ->where('performance_coach_id', '=', $user->id)
                             ->whereNotNull('call_initiated_on')
                             ->whereColumn(
                                 'overdue_on',
@@ -165,7 +169,7 @@ class PerformanceCoachStudentsController extends Controller
                                 '=',
                                 Student::ACTIVE
                             )
-                            ->where('performance_coach_id', '=', $id)
+                            ->where('performance_coach_id', '=', $user->id)
                             ->whereNull('call_initiated_on')
                             ->where('overdue_on', '<', today()->format('Y-m-d'))
                     )
@@ -184,7 +188,7 @@ class PerformanceCoachStudentsController extends Controller
                                 '=',
                                 Student::ACTIVE
                             )
-                            ->where('performance_coach_id', '=', $id)
+                            ->where('performance_coach_id', '=', $user->id)
                             ->whereNotNull('call_initiated_on')
                             ->whereColumn(
                                 'overdue_on',
@@ -207,7 +211,7 @@ class PerformanceCoachStudentsController extends Controller
                                 '=',
                                 Student::ACTIVE
                             )
-                            ->where('performance_coach_id', '=', $id)
+                            ->where('performance_coach_id', '=', $user->id)
                             ->whereNull('call_initiated_on')
                             ->where(
                                 'overdue_on',
@@ -216,7 +220,10 @@ class PerformanceCoachStudentsController extends Controller
                             )
                     )
                     ->count(),
-                'range' => $this->calculateRangeForCursorForDetail($id, $rows)
+                'range' => $this->calculateRangeForCursorForDetail(
+                    $user->id,
+                    $rows
+                )
             ]
         ]);
     }
@@ -267,5 +274,21 @@ class PerformanceCoachStudentsController extends Controller
             'to' => min($totalRecordsCount, $rows),
             'total' => $totalRecordsCount
         ];
+    }
+
+    public function export(): JsonResponse
+    {
+        $request = request();
+
+        PerformanceCoachAllocationsCsvExportJob::dispatch(
+            $request?->user(),
+            $request?->all(),
+            request('pcId') ?? $request?->user()->id
+        )->onQueue('default_medium');
+
+        return apiResponse(
+            '',
+            'CSV export has started, you will receive the link in your mail'
+        );
     }
 }
