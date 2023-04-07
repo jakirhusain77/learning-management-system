@@ -4,6 +4,8 @@ namespace Modules\PerformanceCoach\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Collection;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStartAndPause;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 
 class AllocationResource extends JsonResource
@@ -21,6 +23,9 @@ class AllocationResource extends JsonResource
             'name' => $this->student->full_name,
             'email' => $this->student->email,
             'phone' => $this->student->phone,
+            'performance_coaching_status' => $this->getPauseResult(
+                $this->student->performanceCoachStartAndPause
+            ),
             'processingInQueue' =>
                 $this->status == PerformanceCoachStudents::PENDING ? 'Y' : 'N',
             'recentlyAdded' =>
@@ -67,5 +72,36 @@ class AllocationResource extends JsonResource
                 ->values()
                 ->all()
         ];
+    }
+
+    protected function getPauseResult(
+        Collection $performanceCoachStartAndPauseRequests
+    ): string {
+        // sort the $performanceCoachStartAndPauseRequests collection by id desc
+        $latestRequest = $performanceCoachStartAndPauseRequests
+            ->sortByDesc('id')
+            ->first();
+
+        if (!$latestRequest) {
+            return 'NA';
+        }
+
+        if (
+            $latestRequest->status ==
+            PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE
+        ) {
+            return 'Pause Request';
+        } elseif (
+            $latestRequest->status ==
+            PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
+        ) {
+            return 'Paused';
+        } elseif (
+            $latestRequest->status ==
+            PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
+        ) {
+            return 'Resume Request';
+        }
+        return 'NA';
     }
 }
