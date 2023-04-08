@@ -15,15 +15,11 @@ class PCAllocationJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
-    public $pcId; // data from notification table
-    public $studentId; // requested data
-    public $user; // logged in suer
-
-    public function __construct($pcId, $studentId, User $user)
-    {
-        $this->pcId = $pcId;
-        $this->studentId = $studentId;
-        $this->user = $user;
+    public function __construct(
+        public $pcId,
+        public $studentIds,
+        public User $user
+    ) {
     }
 
     /**
@@ -31,30 +27,54 @@ class PCAllocationJob implements ShouldQueue
      *
      * @return void
      */
-    public function handle()
+    public function handle(): void
     {
         $pcId = $this->pcId;
-        $studentId = $this->studentId;
-
-        $pcId = $this->pcId;
-        $studentId = $this->studentId;
-
-        if ($studentId) {
-            foreach ($studentId as $key => $val) {
-                $update = false;
-                $pcChange = false;
-
-                $count_student_pc_mapping = PerformanceCoachCallSchedule::where(
-                    'student_id',
-                    $val
-                )
+        $studentIds = $this->studentIds;
+        if ($studentIds) {
+            foreach ($studentIds as $val) {
+                $count_student_pc_mapping = PerformanceCoachCallSchedule::query()
+                    ->where('student_id', $val)
                     ->where('status', PerformanceCoachCallSchedule::ACTIVE)
                     ->get();
-                if (count($count_student_pc_mapping) > 0) {
-                    $oldPcFetch =
-                        $count_student_pc_mapping[0]->performance_coach_id;
-                    if ($oldPcFetch != $pcId) {
-                        $pcChange = true;
+
+                if ($count_student_pc_mapping->count() > 0) {
+                    $oldPcId =
+                        $count_student_pc_mapping
+                            ->where(
+                                'is_old_pc',
+                                '=',
+                                PerformanceCoachCallSchedule::NEW_PERFORMANCE_COACH
+                            )
+                            ->first()->performance_coach_id ??
+                        $count_student_pc_mapping->first()
+                            ->performance_coach_id;
+
+                    if ($oldPcId != $pcId) {
+                        info('old pc id: ' . $oldPcId);
+                        // UPDATE PC
+                        PerformanceCoachCallSchedule::where('student_id', $val)
+                            ->whereNull('call_initiated_on')
+                            ->update([
+                                'performance_coach_id' => $pcId
+                            ]);
+                        // UPDATE is_old_pc
+                        PerformanceCoachCallSchedule::where('student_id', $val)
+                            ->where('performance_coach_id', $pcId)
+                            ->whereNotNull('call_initiated_on')
+                            ->update([
+                                'is_old_pc' =>
+                                    PerformanceCoachCallSchedule::NEW_PERFORMANCE_COACH
+                            ]);
+
+                        // UPDATE is_old_pc
+                        PerformanceCoachCallSchedule::where('student_id', $val)
+                            ->where('performance_coach_id', '!=', $pcId)
+                            ->whereNotNull('call_initiated_on')
+                            ->update([
+                                'is_old_pc' =>
+                                    PerformanceCoachCallSchedule::OLD_PERFORMANCE_COACH
+                            ]);
                     }
                 } else {
                     $this->callSchedular(
@@ -65,40 +85,13 @@ class PCAllocationJob implements ShouldQueue
                     );
                 }
 
-                if ($pcChange) {
-                    // UPDATE PC
-                    PerformanceCoachCallSchedule::where('student_id', $val)
-                        ->whereNull('call_initiated_on')
-                        ->update([
-                            'performance_coach_id' => $pcId
-                        ]);
-                    // UPDATE is_old_pc
-                    PerformanceCoachCallSchedule::where('student_id', $val)
-                        ->where('performance_coach_id', $pcId)
-                        ->whereNotNull('call_initiated_on')
-                        ->update([
-                            'is_old_pc' =>
-                                PerformanceCoachCallSchedule::NEW_PERFORMANCE_COACH
-                        ]);
-
-                    // UPDATE is_old_pc
-                    PerformanceCoachCallSchedule::where('student_id', $val)
-                        ->where('performance_coach_id', '!=', $pcId)
-                        ->whereNotNull('call_initiated_on')
-                        ->update([
-                            'is_old_pc' =>
-                                PerformanceCoachCallSchedule::OLD_PERFORMANCE_COACH
-                        ]);
-                }
-
-                $editIs = PerformanceCoachStudents::where('student_id', $val)
+                PerformanceCoachStudents::where('student_id', $val)
                     ->where('status', PerformanceCoachStudents::PENDING)
                     ->update([
                         'status' => PerformanceCoachStudents::ACTIVE
                     ]);
             }
         }
-        return true;
     }
 
     public function callSchedular($startDate, $endDate, $stuId, $pcId)
