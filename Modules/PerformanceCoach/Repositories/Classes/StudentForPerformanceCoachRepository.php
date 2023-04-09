@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStartAndPause;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\PerformanceCoach\Repositories\Interfaces\StudentForPerformanceCoachRepositoryInterface;
 use Modules\Student\Entities\Student;
@@ -65,6 +66,26 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
                             ->whereIn('course_id', request('course'))
                             ->whereIn('batch_id', request('batch'));
                     }
+                )
+            )
+            ->when(
+                !is_null(request('performanceCoachingStatus')) &&
+                    request('performanceCoachingStatus') == 'pause',
+                fn(Builder $builder) => $builder->whereRelation(
+                    'performanceCoachStartAndPause',
+                    'status',
+                    '=',
+                    PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE
+                )
+            )
+            ->when(
+                !is_null(request('performanceCoachingStatus')) &&
+                    request('performanceCoachingStatus') == 'resume',
+                fn(Builder $builder) => $builder->whereRelation(
+                    'performanceCoachStartAndPause',
+                    'status',
+                    '=',
+                    PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
                 )
             )
             ->when(
@@ -578,5 +599,52 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
             $relations,
             $performanceCoachId
         )->count();
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchStudentPauseCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->whereRelation(
+                'performanceCoachStartAndPause',
+                'status',
+                '=',
+                PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
+            )
+            ->count();
+    }
+
+    public function allWithSearchRequestStudentPauseCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->whereRelation(
+                'performanceCoachStartAndPause',
+                'status',
+                '=',
+                PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE
+            )
+            ->count();
+    }
+
+    public function allWithSearchStudentResumeCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->whereRelation(
+                'performanceCoachStartAndPause',
+                'status',
+                '=',
+                PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
+            )
+            ->count();
     }
 }

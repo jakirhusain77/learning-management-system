@@ -37,6 +37,7 @@ class PerformanceCoachStudentsController extends Controller
             relations: [
                 'performanceCoach.user',
                 'enrollments',
+                'performanceCoachStartAndPause',
                 'enrollments.course',
                 'enrollments.batch',
                 'enrollments.package',
@@ -53,7 +54,11 @@ class PerformanceCoachStudentsController extends Controller
                     'from' => $data->firstItem(),
                     'to' => $data->lastItem(),
                     'total' => $data->total()
-                ]
+                ],
+
+                'pausedStudentsCount' => $this->performanceCoachRepository->allWithSearchStudentPauseCount(),
+                'requestedPauseStudent' => $this->performanceCoachRepository->allWithSearchRequestStudentPauseCount(),
+                'requestedResumeStudent' => $this->performanceCoachRepository->allWithSearchStudentResumeCount()
             ]
         ]);
     }
@@ -105,15 +110,17 @@ class PerformanceCoachStudentsController extends Controller
      */
     public function show(User $user): AnonymousResourceCollection
     {
+        
         $rows = 15;
         if (request()?->has('rows')) {
             $rows = (int) request('rows');
         }
-
+       
         return PerformanceCoachDetailsAllocationResource::customCollection(
             $this->performanceCoachRepository->allWithSearchForDetails(
                 $user->id,
                 relations: [
+                    'performanceCoachStartAndPause',
                     'enrollments.batchAssigner',
                     'enrollments.course',
                     'enrollments.batch',

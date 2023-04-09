@@ -7,9 +7,11 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use JsonSerializable;
 use Modules\PerformanceCoach\Entities\PerformanceCoachBlockSlot;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStartAndPause;
 
 class CallScheduleAllocationResource extends JsonResource
 {
@@ -27,6 +29,9 @@ class CallScheduleAllocationResource extends JsonResource
             'name' => $this->student->full_name,
             'email' => $this->student->email,
             'phone' => $this->student->phone,
+            'performance_coaching_status' => $this->getPauseResult(
+                $this->student->performanceCoachStartAndPause
+            ),
             'scheduleStartDate' => $this->due_on,
             'scheduleEndDate' => $this->booked_call ?? $this->overdue_on,
             'callInitAt' => $this->call_initiated_on,
@@ -184,5 +189,36 @@ class CallScheduleAllocationResource extends JsonResource
             'name' => $this->performanceCoach?->full_name,
             'email' => $this->performanceCoach?->email
         ];
+    }
+
+    protected function getPauseResult(
+        Collection $performanceCoachStartAndPauseRequests
+    ): string {
+        // sort the $performanceCoachStartAndPauseRequests collection by id desc
+        $latestRequest = $performanceCoachStartAndPauseRequests
+            ->sortByDesc('id')
+            ->first();
+
+        if (!$latestRequest) {
+            return 'NA';
+        }
+
+        if (
+            $latestRequest->status ==
+            PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE
+        ) {
+            return 'Pause Request';
+        } elseif (
+            $latestRequest->status ==
+            PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
+        ) {
+            return 'Paused';
+        } elseif (
+            $latestRequest->status ==
+            PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
+        ) {
+            return 'Resume Request';
+        }
+        return 'NA';
     }
 }
