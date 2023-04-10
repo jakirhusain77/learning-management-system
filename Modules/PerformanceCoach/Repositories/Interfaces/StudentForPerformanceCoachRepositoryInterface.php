@@ -94,6 +94,14 @@ interface StudentForPerformanceCoachRepositoryInterface
 
     /**
      * @param int $performanceCoachId
+     * @return int
+     */
+    public function allWithSearchForDetailsWithOutPaginationPauseAllocationCount(
+        int $performanceCoachId
+    ): int;
+
+    /**
+     * @param int $performanceCoachId
      * @param array $columns
      * @param array $relations
      * @param int $count
