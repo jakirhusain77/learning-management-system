@@ -51,6 +51,7 @@ class StudentCallHistoryResource extends JsonResource
                 $this->performance_coach_id
             ),
             'callUpdatedBy' => $this->getUpdatedByEnum(),
+            'isCallUpdateble' => $this->is_update_able,
             'CallUpdateUserDetails' => $this->getCallUpdater(),
             'bookingDate' => !is_null($this->booked_call)
                 ? $this->overdue_on

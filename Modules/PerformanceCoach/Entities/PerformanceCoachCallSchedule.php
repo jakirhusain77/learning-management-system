@@ -22,6 +22,9 @@ class PerformanceCoachCallSchedule extends Model
     public const ACTIVE = 1;
     public const DEACTIVE = 0;
 
+    public const IS_UPDATE_ABLE = 'Y';
+    public const IS_NOT_UPDATE_ABLE = 'N';
+
     public const TYPE_WEEKLY = 1;
     public const TYPE_MONTHLY = 2;
     public const TYPE_STUDENT_BOOKED = 3;

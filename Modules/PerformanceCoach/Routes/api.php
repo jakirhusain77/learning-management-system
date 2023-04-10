@@ -109,4 +109,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             PerformanceCoachStudentsController::class,
             'export'
         ]);
+
+        Route::patch('/performance-coaching/update/status/{student}', [
+            PerformanceCoachStudentsController::class,
+            'performanceCoachingUpdateStatus'
+        ]);
     });
