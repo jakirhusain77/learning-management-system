@@ -28,11 +28,11 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('pc-dashboard/allocation', [
             PerformanceCoachController::class,
             'pc_dashboard_allocation'
-        ]);
+        ])->name('pc_dashboard_allocation');
         Route::get('pc-dashboard/callSchedule/{callType}', [
             PerformanceCoachController::class,
             'pc_dashboard_call_schedule'
-        ]);
+        ])->name('pc_dashboard_call_schedule');
         Route::patch('update-call/{callId}', [
             PerformanceCoachController::class,
             'update_call'
@@ -48,12 +48,16 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('pc-details/{user}/allocation', [
             PerformanceCoachStudentsController::class,
             'show'
-        ])->where('user', '[0-9]+');
+        ])
+            ->where('user', '[0-9]+')
+            ->name('pc-details.user.allocation');
 
         Route::get('pc-details/{user}/callSchedule', [
             PerformanceCoachCallScheduleController::class,
             'show'
-        ])->where('user', '[0-9]+');
+        ])
+            ->where('user', '[0-9]+')
+            ->name('pc-details.user.callSchedule');
 
         Route::get('pc-master/export', [
             PerformanceCoachController::class,
@@ -113,5 +117,5 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::patch('/performance-coaching/update/status/{student}', [
             PerformanceCoachStudentsController::class,
             'performanceCoachingUpdateStatus'
-        ]);
+        ])->name('admin.performance-coaching.update.status');
     });

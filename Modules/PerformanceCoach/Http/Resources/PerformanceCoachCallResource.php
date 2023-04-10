@@ -197,7 +197,7 @@ class PerformanceCoachCallResource extends JsonResource
             $get_request_status->status ==
             PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE
         ) {
-            return 'Pause Request';
+            return 'request_for_pause';
         } elseif (
             $get_request_status->status ==
             PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
@@ -207,7 +207,7 @@ class PerformanceCoachCallResource extends JsonResource
             $get_request_status->status ==
             PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
         ) {
-            return 'Resume Request';
+            return 'request_for_resume';
         }
         return 'NA';
     }

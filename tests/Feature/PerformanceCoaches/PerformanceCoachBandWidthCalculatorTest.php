@@ -9,7 +9,7 @@ use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\Role\Entities\Role;
 use Tests\TestCase;
 
-class PerformanceCoachControllerTest extends TestCase
+class PerformanceCoachBandWidthCalculatorTest extends TestCase
 {
     use RefreshDatabase;
 
