@@ -417,6 +417,7 @@ trait PCMasterTrait
             'meta' => [
                 'allAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailssWithOutPaginationCount(),
                 'currentAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailssWithOutPaginationCurrentAllocationCount(),
+                'pauseAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailssWithOutPaginationPausedAllocationCount(),
                 'recentlyAdded' => $recentlyAdded,
                 'onSchedule' => PerformanceCoachCallSchedule::query()
                     ->where(
@@ -559,13 +560,12 @@ trait PCMasterTrait
     public function pc_dashboard_call_schedule(
         $callType
     ): AnonymousResourceCollection {
-        // Available values : onSchedule, missed, slipped, upcoming
-        $type = $callType;
         $rows = 15;
         if (request()?->has('rows')) {
             $rows = (int) request('rows');
         }
         $data = $this->performanceCoachCallRepository->allWithSearchForDetailsss(
+            // Available values : onSchedule, missed, slipped, upcoming
             callType: $callType,
             relations: [
                 'student.enrollments.batchAssigner',
@@ -582,15 +582,10 @@ trait PCMasterTrait
         );
         return CallScheduleAllocationResource::collection($data)->additional([
             'meta' => [
-                'allAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationCount(
-                    $callType = null
-                ),
-                'currentAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationCurrentAllocationCount(
-                    $callType = null
-                ),
-                'recentlyAdded' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationRecentlyAddedCount(
-                    $callType = null
-                ),
+                'allAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationCount(),
+                'currentAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationCurrentAllocationCount(),
+                'recentlyAdded' => $this->performanceCoachCallRepository->allWithSearchForDetailsssWithOutPaginationRecentlyAddedCount(),
+                'pauseAllocation' => $this->performanceCoachCallRepository->allWithSearchForDetailssWithOutPaginationPausedAllocationCount(),
                 'onSchedule' => PerformanceCoachCallSchedule::query()
                     ->where(
                         fn(Builder $query) => $query
