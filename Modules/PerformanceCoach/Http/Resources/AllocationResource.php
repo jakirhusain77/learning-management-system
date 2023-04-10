@@ -37,7 +37,6 @@ class AllocationResource extends JsonResource
                 PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
                     ? 'Y'
                     : 'N',
-
             'status' => $this->status == 1 ? 'active' : 'deactive',
             'course' => $this->student->enrollments
                 ->whereNull('bootcamp_id')
