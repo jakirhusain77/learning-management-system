@@ -27,7 +27,7 @@ class PerformanceCoachCallResource extends JsonResource
             'phone' => $this->student->phone,
             'scheduleStartDate' => $this->due_on,
             'scheduleEndDate' => $this->booked_call ?? $this->overdue_on,
-            'performance_coaching_status'=>$this->getStudentStatus(
+            'performance_coaching_status' => $this->getStudentStatus(
                 $this->student->performanceCoachStartAndPause
             ),
             'callInitAt' => $this->call_initiated_on,
@@ -37,7 +37,7 @@ class PerformanceCoachCallResource extends JsonResource
             'callOutcome' => $this->callOutcome?->outcome,
             'reportReason' => $this->issue_reason,
             'reportComment' => $this->issue_comment,
-            
+
             'callType' =>
                 $this->type === PerformanceCoachCallSchedule::TYPE_WEEKLY
                     ? 'Weekly'
@@ -54,6 +54,7 @@ class PerformanceCoachCallResource extends JsonResource
                 $this->performance_coach_id
             ),
             'callUpdatedBy' => $this->getUpdatedByEnum(),
+            'isCallUpdateble' => $this->is_update_able,
             'CallUpdateUserDetails' => $this->getCallUpdater(),
             'bookingDate' => !is_null($this->booked_call)
                 ? $this->overdue_on
@@ -178,28 +179,30 @@ class PerformanceCoachCallResource extends JsonResource
         ];
     }
 
-    protected function getStudentStatus(  $performanceCoachRequests
-    ): string
+    protected function getStudentStatus($performanceCoachRequests): string
     {
-      $get_request_status = $performanceCoachRequests
-      ->sortByDesc('id')
-       ->first();
-       if(!$get_request_status){
+        $get_request_status = $performanceCoachRequests
+            ->sortByDesc('id')
+            ->first();
+        if (!$get_request_status) {
+            return 'NA';
+        }
+        if (
+            $get_request_status->status ==
+            PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE
+        ) {
+            return 'Pause Request';
+        } elseif (
+            $get_request_status->status ==
+            PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
+        ) {
+            return 'Paused';
+        } elseif (
+            $get_request_status->status ==
+            PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
+        ) {
+            return 'Resume Request';
+        }
         return 'NA';
-       }
-       if($get_request_status->status == PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE
-       ){
-        return 'Pause Request';
-       }elseif (
-        $get_request_status->status ==
-        PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
-    ) {
-        return 'Paused';
-    } elseif (
-        $get_request_status->status == PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
-    ) {
-        return 'Resume Request';
-    }
-       return 'NA';
     }
 }
