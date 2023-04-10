@@ -4,10 +4,9 @@ namespace Modules\PerformanceCoach\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Carbon;
 use Modules\PerformanceCoach\Entities\PerformanceCoachBlockSlot;
-use Modules\PerformanceCoach\Entities\PerformanceCoachStartAndPause;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStartAndPause;
 
 class StudentCallHistoryResource extends JsonResource
 {
@@ -46,7 +45,13 @@ class StudentCallHistoryResource extends JsonResource
                 $this->range_id
             ),
             'isScheduleEditable' => $this->getIfEditable($this),
-            "inPauseStatus"=> $this->student->performanceCoachStartAndPause?->sortByDesc('id')?->first()?->status == PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN ? 'Y' : 'N',
+            'inPauseStatus' =>
+                $this->student->performanceCoachStartAndPause
+                    ?->sortByDesc('id')
+                    ?->first()?->status ==
+                PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
+                    ? 'Y'
+                    : 'N',
             'isConflict' => $this->getIfConflicted(
                 $this->overdue_on,
                 $this->slots->pluck(['id'])->toArray(),
