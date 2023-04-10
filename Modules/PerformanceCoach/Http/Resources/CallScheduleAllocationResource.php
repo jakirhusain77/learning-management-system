@@ -57,7 +57,13 @@ class CallScheduleAllocationResource extends JsonResource
                 ? $this->overdue_on
                 : $this->booked_call,
             'bookingTime' => getBookingTime($this->slots, $this->range),
-            "inPauseStatus"=> $this->student->performanceCoachStartAndPause?->sortByDesc('id')?->first()?->status == PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN ? 'Y' : 'N',
+            'inPauseStatus' =>
+                $this->student->performanceCoachStartAndPause
+                    ?->sortByDesc('id')
+                    ?->first()?->status ==
+                PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
+                    ? 'Y'
+                    : 'N',
             'callType' =>
                 $this->type === PerformanceCoachCallSchedule::TYPE_WEEKLY
                     ? 'Weekly'
@@ -208,7 +214,7 @@ class CallScheduleAllocationResource extends JsonResource
             $latestRequest->status ==
             PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE
         ) {
-            return 'Pause Request';
+            return 'request_for_pause';
         } elseif (
             $latestRequest->status ==
             PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
@@ -218,7 +224,7 @@ class CallScheduleAllocationResource extends JsonResource
             $latestRequest->status ==
             PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
         ) {
-            return 'Resume Request';
+            return 'request_for_resume';
         }
         return 'NA';
     }

@@ -30,8 +30,13 @@ class AllocationResource extends JsonResource
                 $this->status == PerformanceCoachStudents::PENDING ? 'Y' : 'N',
             'recentlyAdded' =>
                 $this->created_at > auth()->user()->last_login ? 'Y' : 'N',
-                "inPauseStatus"=> $this->student->performanceCoachStartAndPause?->sortByDesc('id')?->first()?->status == PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN ? 'Y' : 'N',
-
+            'inPauseStatus' =>
+                $this->student->performanceCoachStartAndPause
+                    ?->sortByDesc('id')
+                    ?->first()?->status ==
+                PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
+                    ? 'Y'
+                    : 'N',
             'status' => $this->status == 1 ? 'active' : 'deactive',
             'course' => $this->student->enrollments
                 ->whereNull('bootcamp_id')
@@ -92,7 +97,7 @@ class AllocationResource extends JsonResource
             $latestRequest->status ==
             PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE
         ) {
-            return 'Pause Request';
+            return 'request_for_pause';
         } elseif (
             $latestRequest->status ==
             PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
@@ -102,7 +107,7 @@ class AllocationResource extends JsonResource
             $latestRequest->status ==
             PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
         ) {
-            return 'Resume Request';
+            return 'request_for_resume';
         }
         return 'NA';
     }
