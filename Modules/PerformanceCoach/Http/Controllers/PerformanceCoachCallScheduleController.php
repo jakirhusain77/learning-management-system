@@ -66,6 +66,9 @@ class PerformanceCoachCallScheduleController extends Controller
                 'currentAllocation' => $this->performanceCoachRepository->allWithSearchForDetailsWithOutPaginationCurrentAllocationCount(
                     $user->id
                 ),
+                'pauseAllocation' => $this->performanceCoachRepository->allWithSearchForDetailsWithOutPaginationPauseAllocationCount(
+                    $user->id
+                ),
                 'onSchedule' => PerformanceCoachCallSchedule::query()
                     ->searchAndFilter(request()?->all())
                     ->where(

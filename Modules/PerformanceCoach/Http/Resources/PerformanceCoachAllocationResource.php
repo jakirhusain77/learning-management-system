@@ -5,9 +5,9 @@ namespace Modules\PerformanceCoach\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Collection;
-use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
-use Modules\PerformanceCoach\Entities\PerformanceCoachStartAndPause;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStartAndPause;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 
 class PerformanceCoachAllocationResource extends JsonResource
 {
@@ -87,16 +87,6 @@ class PerformanceCoachAllocationResource extends JsonResource
         ];
     }
 
-    protected function getPerformanceCoach($student_id)
-    {
-        $pc = PerformanceCoachStudents::where('student_id', $student_id)
-            ->where('status', PerformanceCoachStudents::ACTIVE)
-            ->first();
-        if ($pc) {
-            return $pc->user->full_name;
-        }
-    }
-
     protected function getPauseResult(
         Collection $performanceCoachStartAndPauseRequests
     ): string {
@@ -137,5 +127,15 @@ class PerformanceCoachAllocationResource extends JsonResource
         }
 
         return 'N';
+    }
+
+    protected function getPerformanceCoach($student_id)
+    {
+        $pc = PerformanceCoachStudents::where('student_id', $student_id)
+            ->where('status', PerformanceCoachStudents::ACTIVE)
+            ->first();
+        if ($pc) {
+            return $pc->user->full_name;
+        }
     }
 }
