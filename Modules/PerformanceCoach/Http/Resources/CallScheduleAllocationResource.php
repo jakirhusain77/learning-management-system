@@ -57,6 +57,7 @@ class CallScheduleAllocationResource extends JsonResource
                 ? $this->overdue_on
                 : $this->booked_call,
             'bookingTime' => getBookingTime($this->slots, $this->range),
+            "inPauseStatus"=> $this->student->performanceCoachStartAndPause?->sortByDesc('id')?->first()?->status == PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN ? 'Y' : 'N',
             'callType' =>
                 $this->type === PerformanceCoachCallSchedule::TYPE_WEEKLY
                     ? 'Weekly'

@@ -8,7 +8,6 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStartAndPause;
 
-
 class PerformanceCoachDetailsAllocationResource extends JsonResource
 {
     protected static $pc_id;
@@ -28,6 +27,7 @@ class PerformanceCoachDetailsAllocationResource extends JsonResource
             'phone' => $this->phone,
             'status' => $this?->performanceCoaches->where('performance_coach_id', self::$pc_id)?->first()?->status == PerformanceCoachStudents::ACTIVE ? 'active' : 'deactive',
             'processingInQueue' => 'N',
+            "inPauseStatus"=> $this->performanceCoachStartAndPause?->sortByDesc('id')?->first()?->status == PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN ? 'Y' : 'N',
             'performance_coaching_status' => $this->getStudentStatus(
                 $this->performanceCoachStartAndPause
             ),
@@ -83,19 +83,19 @@ class PerformanceCoachDetailsAllocationResource extends JsonResource
         return parent::collection($resource);
     }
 
-      
+
         protected function getStudentStatus(
-             $performanceCoachRequests
+            $performanceCoachRequests
         ): string {
-           
+
             $get_student_status = $performanceCoachRequests
                 ->sortByDesc('id')
                 ->first();
-    
+
             if (!$get_student_status) {
                 return 'NA';
             }
-    
+
             if (
                 $get_student_status->status == PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE
             ) {
@@ -112,5 +112,5 @@ class PerformanceCoachDetailsAllocationResource extends JsonResource
             }
             return 'NA';
         }
-    
+
 }

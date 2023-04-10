@@ -30,6 +30,7 @@ class PerformanceCoachCallResource extends JsonResource
             'performance_coaching_status' => $this->getStudentStatus(
                 $this->student->performanceCoachStartAndPause
             ),
+            "inPauseStatus"=> $this->student->performanceCoachStartAndPause?->sortByDesc('id')?->first()?->status == PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN ? 'Y' : 'N',
             'callInitAt' => $this->call_initiated_on,
             'callDuration' => $this->call_duration,
             'recordingUrl' => $this->callOutcome?->link,
@@ -179,6 +180,7 @@ class PerformanceCoachCallResource extends JsonResource
         ];
     }
 
+
     protected function getStudentStatus($performanceCoachRequests): string
     {
         $get_request_status = $performanceCoachRequests
@@ -190,6 +192,7 @@ class PerformanceCoachCallResource extends JsonResource
         if (
             $get_request_status->status ==
             PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE
+
         ) {
             return 'Pause Request';
         } elseif (
@@ -198,8 +201,10 @@ class PerformanceCoachCallResource extends JsonResource
         ) {
             return 'Paused';
         } elseif (
+
             $get_request_status->status ==
             PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
+
         ) {
             return 'Resume Request';
         }

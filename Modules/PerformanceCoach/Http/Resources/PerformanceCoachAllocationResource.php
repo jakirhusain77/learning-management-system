@@ -28,6 +28,7 @@ class PerformanceCoachAllocationResource extends JsonResource
             'performance_coaching_status' => $this->getPauseResult(
                 $this->performanceCoachStartAndPause
             ),
+
             'enrollFormFill' => $this->enrollment_form_filled(
                 $this->enrollment_form_filled_at
             ),
