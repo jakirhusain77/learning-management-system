@@ -38,7 +38,9 @@ class PerformanceCoachStudentsController extends Controller
         }
         $data = $this->performanceCoachRepository->allWithSearch(
             relations: [
-                'performanceCoach.user',
+                'performanceCoaches.user' => function ($query) {
+                    $query->select('id', 'full_name', 'email', 'status');
+                },
                 'enrollments',
                 'performanceCoachStartAndPause',
                 'enrollments.course',

@@ -2,6 +2,7 @@
 
 namespace Modules\PerformanceCoach\Http\Resources;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Collection;
@@ -32,9 +33,17 @@ class PerformanceCoachAllocationResource extends JsonResource
                 $this->enrollment_form_filled_at
             ),
             'reportedIssueDetails' => $this->performanceCoachReport?->comment,
-            'allocatedPcStatus'=>$this->getPerformanceCoachStatus($this->id),
-            'allocatedPc' => $this->getPerformanceCoach($this->id),
-            'allocatedPcId'=> $this->getPerformanceCoachId($this->id),
+            'allocatedPcStatus' => $this->getPerformanceCoachStatus(
+                $this->performanceCoaches
+            ),
+            'allocatedPc' =>
+                $this->performanceCoaches
+                    ->where('status', '=', PerformanceCoachStudents::ACTIVE)
+                    ->first()?->user?->full_name ?? null,
+            'allocatedPcId' =>
+                $this->performanceCoaches
+                    ->where('status', '=', PerformanceCoachStudents::ACTIVE)
+                    ->first()?->user?->id ?? null,
 
             'batchMigrate' =>
                 $this->enrollments
@@ -132,40 +141,18 @@ class PerformanceCoachAllocationResource extends JsonResource
         return 'N';
     }
 
-    protected function getPerformanceCoach($student_id)
+    protected function getPerformanceCoachStatus($performanceCoaches): string
     {
-        $pc = PerformanceCoachStudents::where('student_id', $student_id)
-            ->where('status', PerformanceCoachStudents::ACTIVE)
+        $performanceCoach = $performanceCoaches
+            ->where('status', '=', PerformanceCoachStudents::ACTIVE)
             ->first();
-        if ($pc) {
-            return $pc->user->full_name;
-        }
 
-    }
-
-    protected function getPerformanceCoachId($student_id)
-    {
-        $pc_id = PerformanceCoachStudents::where('student_id', $student_id)
-            ->first();
-        if ($pc_id) {
-            return $pc_id->user->id;
-        }
-    }
-
-    protected function getPerformanceCoachStatus($student_id)
-    {
-        $pc_status = PerformanceCoachStudents::where('student_id', $student_id)
-            ->first();
-        if (!$pc_status) {
+        if (!$performanceCoach) {
             return 'NA';
         }
 
-        if(
-            $pc_status->user->status == PerformanceCoachStudents::ACTIVE
-        ) {
-            return 'Active';
-        }
-        return 'Deactive';
+        return $performanceCoach?->user?->status == User::USER_APPROVED
+            ? 'Active'
+            : 'Deactive';
     }
-
 }
