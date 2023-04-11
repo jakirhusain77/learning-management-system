@@ -6,10 +6,7 @@ use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Laravel\Sanctum\Sanctum;
 use Modules\Enrollment\Entities\Enrollment;
-use Modules\PerformanceCoach\Entities\PerformanceCoachCallOutcome;
-use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStartAndPause;
-use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\Student\Entities\Student;
 use Tests\TestCase;
 
