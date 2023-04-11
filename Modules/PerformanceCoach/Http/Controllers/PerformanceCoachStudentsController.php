@@ -2,25 +2,23 @@
 
 namespace Modules\PerformanceCoach\Http\Controllers;
 
+use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Routing\Controller;
-use Illuminate\Support\Facades\DB;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
-use Modules\PerformanceCoach\Entities\PerformanceCoachStartAndPause;
 use Modules\PerformanceCoach\Http\Jobs\PerformanceCoachAllocationsCsvExportJob;
 use Modules\PerformanceCoach\Http\Resources\PerformanceCoachAllocationResource;
 use Modules\PerformanceCoach\Http\Resources\PerformanceCoachDetailsAllocationResource;
 use Modules\PerformanceCoach\Http\Traits\PCMasterTrait;
+use Modules\PerformanceCoach\Http\Traits\PerformanceCoachingPauseAndResume;
 use Modules\PerformanceCoach\Repositories\Interfaces\StudentForPerformanceCoachRepositoryInterface;
 use Modules\Student\Entities\Student;
 
 class PerformanceCoachStudentsController extends Controller
 {
-    use PCMasterTrait;
+    use PCMasterTrait, PerformanceCoachingPauseAndResume;
 
     public function __construct(
         protected StudentForPerformanceCoachRepositoryInterface $performanceCoachRepository
@@ -304,69 +302,5 @@ class PerformanceCoachStudentsController extends Controller
             '',
             'CSV export has started, you will receive the link in your mail'
         );
-    }
-
-    /**
-     * @throws \Throwable
-     */
-    public function performanceCoachingUpdateStatus(
-        Request $request,
-        Student $student
-    ) {
-        $request->validate([
-            'pcId' => 'nullable|integer|exists:users,id'
-        ]);
-
-        if (!$request->has('pcId')) {
-            // get the student latest performanceCoachStartAndPause request from relationship
-            $performanceCoachStartAndPause = $student
-                ->performanceCoachStartAndPause()
-                ->where(
-                    'status',
-                    '=',
-                    PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE
-                )
-                ->latest()
-                ->first();
-
-            // if the student has no performanceCoachStartAndPause request
-            if (is_null($performanceCoachStartAndPause)) {
-                return apiResponse(
-                    '',
-                    'Student did not requested for pausing performance coaching.'
-                );
-            }
-
-            DB::transaction(function () use (
-                $performanceCoachStartAndPause,
-                $student
-            ) {
-                // update the performanceCoachStartAndPause to paused
-                $performanceCoachStartAndPause->update([
-                    'status' =>
-                        PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN,
-                    'pause_approved_on' => now(),
-                    'pause_approved_by' => auth()->id()
-                ]);
-
-                // update the performance coach schedule missed calls is_update_able to not updatable
-                PerformanceCoachCallSchedule::query()
-                    ->where('student_id', $student->id)
-                    ->missedCall()
-                    ->update([
-                        'is_update_able' =>
-                            PerformanceCoachCallSchedule::IS_NOT_UPDATE_ABLE
-                    ]);
-
-                // delete the performance coach schedule upcoming calls
-                PerformanceCoachCallSchedule::query()
-                    ->where('student_id', $student->id)
-                    ->upcomingCall()
-                    ->delete();
-            });
-
-            // return the response
-            return apiResponse('', 'Student paused successfully');
-        }
     }
 }
