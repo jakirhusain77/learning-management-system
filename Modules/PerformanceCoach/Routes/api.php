@@ -44,7 +44,7 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('pc-allocation', [
             PerformanceCoachStudentsController::class,
             'index'
-        ]);
+        ])->name('performance-coach.allocation');
         Route::get('pc-details/{user}/allocation', [
             PerformanceCoachStudentsController::class,
             'show'
