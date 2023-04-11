@@ -53,6 +53,7 @@ class CallScheduleAllocationResource extends JsonResource
             ),
             'callUpdatedBy' => $this->getUpdatedByEnum(),
             'CallUpdateUserDetails' => $this->getCallUpdater(),
+            'isCallUpdateble' => $this->is_update_able,
             'bookingDate' => !is_null($this->booked_call)
                 ? $this->overdue_on
                 : $this->booked_call,

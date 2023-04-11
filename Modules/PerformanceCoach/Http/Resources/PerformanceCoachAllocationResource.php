@@ -2,6 +2,7 @@
 
 namespace Modules\PerformanceCoach\Http\Resources;
 
+use App\Models\User;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Collection;
@@ -32,7 +33,18 @@ class PerformanceCoachAllocationResource extends JsonResource
                 $this->enrollment_form_filled_at
             ),
             'reportedIssueDetails' => $this->performanceCoachReport?->comment,
-            'allocatedPc' => $this->getPerformanceCoach($this->id),
+            'allocatedPcStatus' => $this->getPerformanceCoachStatus(
+                $this->performanceCoaches
+            ),
+            'allocatedPc' =>
+                $this->performanceCoaches
+                    ->where('status', '=', PerformanceCoachStudents::ACTIVE)
+                    ->first()?->user?->full_name ?? null,
+            'allocatedPcId' =>
+                $this->performanceCoaches
+                    ->where('status', '=', PerformanceCoachStudents::ACTIVE)
+                    ->first()?->user?->id ?? null,
+
             'batchMigrate' =>
                 $this->enrollments
                     ->where('status', Enrollment::ACTIVE)
@@ -129,13 +141,18 @@ class PerformanceCoachAllocationResource extends JsonResource
         return 'N';
     }
 
-    protected function getPerformanceCoach($student_id)
+    protected function getPerformanceCoachStatus($performanceCoaches): string
     {
-        $pc = PerformanceCoachStudents::where('student_id', $student_id)
-            ->where('status', PerformanceCoachStudents::ACTIVE)
+        $performanceCoach = $performanceCoaches
+            ->where('status', '=', PerformanceCoachStudents::ACTIVE)
             ->first();
-        if ($pc) {
-            return $pc->user->full_name;
+
+        if (!$performanceCoach) {
+            return 'NA';
         }
+
+        return $performanceCoach?->user?->status == User::USER_APPROVED
+            ? 'Active'
+            : 'Deactive';
     }
 }
