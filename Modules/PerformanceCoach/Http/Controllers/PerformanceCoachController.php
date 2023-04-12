@@ -130,7 +130,7 @@ class PerformanceCoachController extends Controller
             ->whereIn('id', $pcId)
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
+                fn (Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where(
                             'full_name',
@@ -187,8 +187,10 @@ class PerformanceCoachController extends Controller
                 !is_null(request()->get('upcomingCallWeeklyRange'))
             ) {
                 $calculatedCallsCount =
-                    request()->get('dailyTotalCallDuration') /
-                    request()->get('eachCallDuration');
+                    (
+                        request()->get('dailyTotalCallDuration') /
+                        request()->get('eachCallDuration')
+                    ) / request()->get('upcomingCallWeeklyRange');
 
                 if ($upComingCallsCount > $calculatedCallsCount) {
                     return User::USER_PERFORMANCE_COACH_OVER_BURDENED;
