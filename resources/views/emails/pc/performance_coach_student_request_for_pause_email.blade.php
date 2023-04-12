@@ -294,7 +294,7 @@
                                                         <td class="nopad"
                                                             style="font-family:'Open Sans', Avenir, Arial, sans-serif;font-size:16px;text-align:center;padding-left:10px;padding-right:10px;color:#333333;line-height:24px;font-weight:400;-moz-osx-font-smoothing: grayscale;">
 
-                                                            Student: {{ $student->full_name }}, {{ $student->email }}
+                                                            {{ $student->full_name }} ({{ $student->email }})
                                                             has requested to pause his performance coaching.
                                                             <br>
 
