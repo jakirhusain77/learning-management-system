@@ -9,6 +9,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStartAndPause;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\Student\Entities\Student;
 use Throwable;
 
@@ -147,6 +148,7 @@ trait PerformanceCoachingPauseAndResume
         }
 
         DB::transaction(function () use (
+            $request,
             $performanceCoachStartAndPause,
             $calls,
             $student
@@ -161,6 +163,27 @@ trait PerformanceCoachingPauseAndResume
 
             // insert the calls
             PerformanceCoachCallSchedule::query()->insert($calls);
+
+            // check if the performance coach students doesn't have a record for this student and performance coach then create one
+            $performanceCoachStudent = $student
+                ->performanceCoaches()
+                ->where('performance_coach_id', $request->pcId)
+                ->first();
+            if (is_null($performanceCoachStudent)) {
+                $student->performanceCoaches()->update([
+                    'status' => PerformanceCoachStudents::DEACTIVE,
+                    'last_recently_added_visit' => null
+                ]);
+
+                $student->performanceCoaches()->create([
+                    'performance_coach_id' => $request->pcId,
+                    'created_by' => auth()->id()
+                ]);
+            } else {
+                $performanceCoachStudent->update([
+                    'status' => PerformanceCoachStudents::ACTIVE
+                ]);
+            }
         });
 
         // return the response
