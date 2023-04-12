@@ -90,7 +90,7 @@ class StudentPerformanceCoachController extends Controller
                     ->count(),
                 'missed' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn(Builder $query) => $query
+                        fn (Builder $query) => $query
                             ->isPcAndStudentActive($studentID)
                             ->missedCall()
                     )
@@ -99,7 +99,7 @@ class StudentPerformanceCoachController extends Controller
                     ->count(),
                 'slipped' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn(Builder $query) => $query
+                        fn (Builder $query) => $query
                             ->isPcAndStudentActive($studentID)
                             ->slippedCall()
                     )
@@ -108,7 +108,7 @@ class StudentPerformanceCoachController extends Controller
                     ->count(),
                 'upcoming' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn(Builder $query) => $query
+                        fn (Builder $query) => $query
                             ->isPcAndStudentActive($studentID)
                             ->upcomingCall()
                     )
@@ -565,7 +565,7 @@ class StudentPerformanceCoachController extends Controller
         return response()->json([
             'status' => 'success',
             'message' => 'Successfully slot booked',
-            'googleCalender' => $this->generateGoogleCalenderLink($bookedCall)
+            'googleCalender' => $this->generateGoogleCalenderLink($bookedCall),
         ]);
     }
 
@@ -1337,8 +1337,7 @@ class StudentPerformanceCoachController extends Controller
             $endDateTime .
             '&ctz=Asia/Kolkata&details=' .
             urlencode(
-                'Performance Coach Call with ' .
-                    $bookedCall->performanceCoach?->full_name
+                "Your Performance coach will call you on ".date('F j, Y', strtotime($bookedCall->overdue_on))." during ".substr($bookedCall->slots->last()->start_time, 0, 5)." AM to ".substr($bookedCall->slots->last()->end_time, 0, 5)." AM IST. Please be available to attend the call. Thank you"
             ) .
             '&location=' .
             urlencode('Online') .
