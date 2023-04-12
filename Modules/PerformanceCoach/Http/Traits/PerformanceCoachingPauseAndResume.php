@@ -161,8 +161,7 @@ trait PerformanceCoachingPauseAndResume
                 'resume_approved_by' => auth()->id()
             ]);
 
-            // insert the calls
-            PerformanceCoachCallSchedule::query()->insert($calls);
+
 
             // check if the performance coach students doesn't have a record for this student and performance coach then create one
             $performanceCoachStudent = $student
@@ -175,6 +174,10 @@ trait PerformanceCoachingPauseAndResume
                     'last_recently_added_visit' => null
                 ]);
 
+                $student->performanceCoachCalls()->update([
+                    'is_old_pc'=>'Y'
+                ]);
+
                 $student->performanceCoaches()->create([
                     'performance_coach_id' => $request->pcId,
                     'created_by' => auth()->id()
@@ -184,6 +187,10 @@ trait PerformanceCoachingPauseAndResume
                     'status' => PerformanceCoachStudents::ACTIVE
                 ]);
             }
+
+            // insert the calls
+            PerformanceCoachCallSchedule::query()->insert($calls);
+
         });
 
         // return the response
