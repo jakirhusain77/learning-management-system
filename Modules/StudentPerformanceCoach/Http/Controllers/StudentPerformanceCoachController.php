@@ -90,7 +90,7 @@ class StudentPerformanceCoachController extends Controller
                     ->count(),
                 'missed' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn(Builder $query) => $query
+                        fn (Builder $query) => $query
                             ->isPcAndStudentActive($studentID)
                             ->missedCall()
                     )
@@ -99,7 +99,7 @@ class StudentPerformanceCoachController extends Controller
                     ->count(),
                 'slipped' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn(Builder $query) => $query
+                        fn (Builder $query) => $query
                             ->isPcAndStudentActive($studentID)
                             ->slippedCall()
                     )
@@ -108,7 +108,7 @@ class StudentPerformanceCoachController extends Controller
                     ->count(),
                 'upcoming' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn(Builder $query) => $query
+                        fn (Builder $query) => $query
                             ->isPcAndStudentActive($studentID)
                             ->upcomingCall()
                     )
@@ -565,7 +565,7 @@ class StudentPerformanceCoachController extends Controller
         return response()->json([
             'status' => 'success',
             'message' => 'Successfully slot booked',
-            'googleCalender' => $this->generateGoogleCalenderLink($bookedCall)
+            'googleCalender' => $this->generateGoogleCalenderLink($bookedCall),
         ]);
     }
 
@@ -1279,8 +1279,8 @@ class StudentPerformanceCoachController extends Controller
 
         // if there is a record then return the range time on the H format
         return 'After ' .
-            Carbon::make($studentAvailability->range->range_time)->format('H') .
-            ' hrs';
+            Carbon::make($studentAvailability->range->range_time)
+            ->format('g:i A'). ' IST';
     }
 
     public function generalRangeSlots(): JsonResponse
@@ -1296,8 +1296,8 @@ class StudentPerformanceCoachController extends Controller
                 'rangeId' => $item->id,
                 'slot' =>
                     'After ' .
-                    Carbon::parse($item->range_time)->format('H') .
-                    ' Hrs',
+                    Carbon::parse($item->range_time)->format('g:i A') .
+                    ' IST',
                 'matchFor' => $availabilities
                     ->where('range_id', '=', $item->id)
                     ->unique('weekday_id')
@@ -1337,8 +1337,17 @@ class StudentPerformanceCoachController extends Controller
             $endDateTime .
             '&ctz=Asia/Kolkata&details=' .
             urlencode(
-                'Performance Coach Call with ' .
-                    $bookedCall->performanceCoach?->full_name
+                "Your Performance coach will call you on ".date('F j, Y', strtotime($bookedCall->overdue_on))." during ". Carbon::parse($bookedCall->slots->last()->start_time)->format('g:i a')." to ".Carbon::parse($bookedCall->slots->last()->end_time)->format('g:i a')." IST. Please be available to attend the call. Thank you.
+        
+Important guidelines to derive maximum value from your performance coaching call
+
+1. Please remember to add this meeting to your calendar so that you do not miss this meeting.
+
+2. In case you are not able to adhere to the time slot, kindly reschedule the slot at least 24 hours before.
+
+3. In case of any last minute emergency, please personally call the performance coach and leave them a message regarding the rescheduling at least 1 hour before so that the slot can be given to someone else.
+
+4. In case you do not show up at the appointed slot and do not follow the guidelines above, please note that our time and resources, which could be invested in supporting another student, are wasted. We may not be able to provide you another one-on-one slot for that month."
             ) .
             '&location=' .
             urlencode('Online') .
