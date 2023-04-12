@@ -90,14 +90,17 @@ class PerformanceCoachController extends Controller
             !is_null(request('eachCallDuration'))
         ) {
             $calculatedCallsCount =
-                $requestData['dailyTotalCallDuration'] /
-                    $requestData['eachCallDuration'] ??
-                null;
-            $calculatedStudentsCount =
-                $requestData['dailyTotalCallDuration'] /
-                    $requestData['eachCallDuration'] /
+                ($requestData['dailyTotalCallDuration'] /
+                    $requestData['eachCallDuration']) *
                     $requestData['upcomingCallWeeklyRange'] ??
                 null;
+
+            // round up to nearest integer
+            $calculatedStudentsCount =
+                round(
+                    $requestData['dailyTotalCallDuration'] /
+                        $requestData['eachCallDuration']
+                ) ?? null;
             request()->merge([
                 'calls' => $calculatedCallsCount,
                 'students' => $calculatedStudentsCount
