@@ -1279,8 +1279,8 @@ class StudentPerformanceCoachController extends Controller
 
         // if there is a record then return the range time on the H format
         return 'After ' .
-            Carbon::make($studentAvailability->range->range_time)->format('H') .
-            ' hrs';
+            Carbon::make($studentAvailability->range->range_time)
+            ->format('g:i A'). ' IST';
     }
 
     public function generalRangeSlots(): JsonResponse
@@ -1296,8 +1296,8 @@ class StudentPerformanceCoachController extends Controller
                 'rangeId' => $item->id,
                 'slot' =>
                     'After ' .
-                    Carbon::parse($item->range_time)->format('H') .
-                    ' Hrs',
+                    Carbon::parse($item->range_time)->format('g:i A') .
+                    ' IST',
                 'matchFor' => $availabilities
                     ->where('range_id', '=', $item->id)
                     ->unique('weekday_id')
