@@ -1328,6 +1328,7 @@ class StudentPerformanceCoachController extends Controller
             $bookedCall->overdue_on . ' ' . $bookedCall->slots->last()->end_time
         )->format('Ymd\THis');
 
+
         // create an url for adding a meeting in the Google calendar
         return 'https://calendar.google.com/calendar/r/eventedit?text=' .
             urlencode('You have a call with your Performance Coach') .
@@ -1337,7 +1338,17 @@ class StudentPerformanceCoachController extends Controller
             $endDateTime .
             '&ctz=Asia/Kolkata&details=' .
             urlencode(
-                "Your Performance coach will call you on ".date('F j, Y', strtotime($bookedCall->overdue_on))." during ".substr($bookedCall->slots->last()->start_time, 0, 5)." AM to ".substr($bookedCall->slots->last()->end_time, 0, 5)." AM IST. Please be available to attend the call. Thank you"
+                "Your Performance coach will call you on ".date('F j, Y', strtotime($bookedCall->overdue_on))." during ". Carbon::parse($bookedCall->slots->last()->start_time)->format('g:i a')." to ".Carbon::parse($bookedCall->slots->last()->end_time)->format('g:i a')." IST. Please be available to attend the call. Thank you.
+        
+Important guidelines to derive maximum value from your performance coaching call
+
+1. Please remember to add this meeting to your calendar so that you do not miss this meeting.
+
+2. In case you are not able to adhere to the time slot, kindly reschedule the slot at least 24 hours before.
+
+3. In case of any last minute emergency, please personally call the performance coach and leave them a message regarding the rescheduling at least 1 hour before so that the slot can be given to someone else.
+
+4. In case you do not show up at the appointed slot and do not follow the guidelines above, please note that our time and resources, which could be invested in supporting another student, are wasted. We may not be able to provide you another one-on-one slot for that month."
             ) .
             '&location=' .
             urlencode('Online') .
