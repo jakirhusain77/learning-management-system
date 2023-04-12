@@ -1328,7 +1328,6 @@ class StudentPerformanceCoachController extends Controller
             $bookedCall->overdue_on . ' ' . $bookedCall->slots->last()->end_time
         )->format('Ymd\THis');
 
-
         // create an url for adding a meeting in the Google calendar
         return 'https://calendar.google.com/calendar/r/eventedit?text=' .
             urlencode('You have a call with your Performance Coach') .
