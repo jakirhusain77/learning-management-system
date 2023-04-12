@@ -26,7 +26,7 @@ class PerformanceCoachMasterResource extends JsonResource
         return [
             $this->merge(Arr::only(parent::toArray($request), ['id'])),
             'pcName' => $this->full_name,
-            'currentAllocation' => Student::query()
+            'currentAllocation' => ($currentAllocations = Student::query()
                 ->where('status', '=', Student::ACTIVE)
                 ->whereRelation(
                     'performanceCoach',
@@ -56,7 +56,7 @@ class PerformanceCoachMasterResource extends JsonResource
                             );
                     })
                 )
-                ->count(),
+                ->count()),
             'onSchedule' => PerformanceCoachCallSchedule::query()
                 ->where(
                     fn(Builder $query) => $query
@@ -138,7 +138,23 @@ class PerformanceCoachMasterResource extends JsonResource
                 $request,
                 $upComingCallsCount,
                 $this->id
-            )
+            ),
+            'availableAllocationAsStudent' =>
+                $currentAllocations < $request->students
+                    ? $request->students - $currentAllocations
+                    : null,
+            'revokeAllocationAsStudent' =>
+                $currentAllocations > $request->students
+                    ? $currentAllocations - $request->students
+                    : null,
+            'availableAllocationAsCall' =>
+                $upComingCallsCount < $request->calls
+                    ? $request->calls - $upComingCallsCount
+                    : null,
+            'revokeAllocation' =>
+                $upComingCallsCount > $request->calls
+                    ? $upComingCallsCount - $request->calls
+                    : null
         ];
     }
 
