@@ -192,7 +192,7 @@ class PerformanceCoachController extends Controller
                         request()->get('eachCallDuration')
                     ) * request()->get('upcomingCallWeeklyRange');
                 if ($upComingCallsCount > $calculatedCallsCount) {
-                    return User::USER_PERFORMANCE_COACH_OVER_BURDENED . $calculatedCallsCount . $upComingCallsCount;
+                    return User::USER_PERFORMANCE_COACH_OVER_BURDENED;
                 } else {
                     $count++;
                 }
