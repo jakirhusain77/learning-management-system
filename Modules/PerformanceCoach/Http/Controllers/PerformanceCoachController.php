@@ -82,6 +82,28 @@ class PerformanceCoachController extends Controller
             );
         }
 
+        if (
+            request()->has('pcId') &&
+            count(request('pcId')) > 0 &&
+            !is_null(request('upcomingCallWeeklyRange')) &&
+            !is_null(request('dailyTotalCallDuration')) &&
+            !is_null(request('eachCallDuration'))
+        ) {
+            $calculatedCallsCount =
+                $requestData['dailyTotalCallDuration'] /
+                    $requestData['eachCallDuration'] ??
+                null;
+            $calculatedStudentsCount =
+                $requestData['dailyTotalCallDuration'] /
+                    $requestData['eachCallDuration'] /
+                    $requestData['upcomingCallWeeklyRange'] ??
+                null;
+            request()->merge([
+                'calls' => $calculatedCallsCount,
+                'students' => $calculatedStudentsCount
+            ]);
+        }
+
         return PerformanceCoachMasterResource::collection(
             $this->coachRepository->allWithSearch(['*'], [], $rows)
         )->additional([
@@ -90,7 +112,11 @@ class PerformanceCoachController extends Controller
                     $validatedData['pcId'] ?? []
                 ),
                 'totalData' => $this->coachRepository->allWithSearchWithOutPaginationCount(),
-                'range' => $this->calculateRangeForCursors($rows)
+                'range' => $this->calculateRangeForCursors($rows),
+                'optimalAllocation' => [
+                    'call' => $calculatedCallsCount ?? null,
+                    'student' => $calculatedStudentsCount ?? null
+                ]
             ]
         ]);
     }
