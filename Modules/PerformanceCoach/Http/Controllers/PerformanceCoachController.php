@@ -82,6 +82,32 @@ class PerformanceCoachController extends Controller
             );
         }
 
+        if (
+            request()->has('pcId') &&
+            count(request('pcId')) > 0 &&
+            !is_null(request('upcomingCallWeeklyRange')) &&
+            !is_null(request('dailyTotalCallDuration')) &&
+            !is_null(request('eachCallDuration'))
+        ) {
+            $calculatedCallsCount =
+                round(
+                    ($requestData['dailyTotalCallDuration'] /
+                        $requestData['eachCallDuration']) *
+                        $requestData['upcomingCallWeeklyRange']
+                ) ?? null;
+
+            // round up to nearest integer
+            $calculatedStudentsCount =
+                round(
+                    $requestData['dailyTotalCallDuration'] /
+                        $requestData['eachCallDuration']
+                ) ?? null;
+            request()->merge([
+                'calls' => $calculatedCallsCount,
+                'students' => $calculatedStudentsCount
+            ]);
+        }
+
         return PerformanceCoachMasterResource::collection(
             $this->coachRepository->allWithSearch(['*'], [], $rows)
         )->additional([
@@ -90,7 +116,11 @@ class PerformanceCoachController extends Controller
                     $validatedData['pcId'] ?? []
                 ),
                 'totalData' => $this->coachRepository->allWithSearchWithOutPaginationCount(),
-                'range' => $this->calculateRangeForCursors($rows)
+                'range' => $this->calculateRangeForCursors($rows),
+                'optimalAllocation' => [
+                    'call' => $calculatedCallsCount ?? null,
+                    'student' => $calculatedStudentsCount ?? null
+                ]
             ]
         ]);
     }
@@ -158,9 +188,9 @@ class PerformanceCoachController extends Controller
                 !is_null(request()->get('upcomingCallWeeklyRange'))
             ) {
                 $calculatedCallsCount =
-                    request()->get('dailyTotalCallDuration') /
-                    request()->get('eachCallDuration');
-
+                    (request()->get('dailyTotalCallDuration') /
+                        request()->get('eachCallDuration')) *
+                    request()->get('upcomingCallWeeklyRange');
                 if ($upComingCallsCount > $calculatedCallsCount) {
                     return User::USER_PERFORMANCE_COACH_OVER_BURDENED;
                 } else {

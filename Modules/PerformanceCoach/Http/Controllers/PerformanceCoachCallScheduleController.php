@@ -43,6 +43,7 @@ class PerformanceCoachCallScheduleController extends Controller
         $data = $this->performanceCoachCallRepository->allWithSearchForDetails(
             $user->id,
             relations: [
+                'student.performanceCoachStartAndPause',
                 'student.enrollments',
                 'student.enrollments.batchAssigner',
                 'student.enrollments.course',
@@ -63,6 +64,9 @@ class PerformanceCoachCallScheduleController extends Controller
                     $user->id
                 ),
                 'currentAllocation' => $this->performanceCoachRepository->allWithSearchForDetailsWithOutPaginationCurrentAllocationCount(
+                    $user->id
+                ),
+                'pauseAllocation' => $this->performanceCoachRepository->allWithSearchForDetailsWithOutPaginationPauseAllocationCount(
                     $user->id
                 ),
                 'onSchedule' => PerformanceCoachCallSchedule::query()

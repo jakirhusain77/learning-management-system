@@ -10,6 +10,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStartAndPause;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\PerformanceCoach\Repositories\Interfaces\PerformanceCoachCallRepositoryInterface;
 use Modules\Student\Entities\Student;
@@ -436,6 +437,24 @@ class PerformanceCoachCallRepository extends BaseRepository implements
     /**
      * @return int
      */
+    public function allWithSearchForDetailssWithOutPaginationPausedAllocationCount(): int
+    {
+        return PerformanceCoachStudents::query()
+            ->where('performance_coach_id', auth()->user()->id)
+            ->where('status', 1)
+            ->whereRelation('student', 'status', '=', Student::ACTIVE)
+            ->whereRelation(
+                'student.performanceCoachStartAndPause',
+                'status',
+                '=',
+                PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
+            )
+            ->count();
+    }
+
+    /**
+     * @return int
+     */
     public function allWithSearchForDetailssWithOutPaginationRecentlyAddedCount(): int
     {
         return PerformanceCoachStudents::query()
@@ -469,6 +488,18 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                     $query
                         ->whereNull('last_recently_added_visit')
                         ->where('status', PerformanceCoachStudents::ACTIVE);
+                })
+            )
+            ->when(
+                !is_null(request('allocationType')) &&
+                    request('allocationType') === 'pauseAllocation',
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query->whereRelation(
+                        'student.performanceCoachStartAndPause',
+                        'status',
+                        '=',
+                        PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
+                    );
                 })
             )
             ->when(
@@ -570,15 +601,10 @@ class PerformanceCoachCallRepository extends BaseRepository implements
     }
 
     /**
-     * @param array $columns
-     * @param array $relations
      * @return int
      */
-    public function allWithSearchForDetailsssWithOutPaginationCount(
-        $callType,
-        array $columns = ['*'],
-        array $relations = []
-    ): int {
+    public function allWithSearchForDetailsssWithOutPaginationCount(): int
+    {
         return PerformanceCoachStudents::query()
             ->where('performance_coach_id', auth()->user()->id)
             ->whereRelation('student', 'status', '=', Student::ACTIVE)
@@ -588,11 +614,8 @@ class PerformanceCoachCallRepository extends BaseRepository implements
     /**
      * @return int
      */
-    public function allWithSearchForDetailsssWithOutPaginationCurrentAllocationCount(
-        $callType,
-        array $columns = ['*'],
-        array $relations = []
-    ): int {
+    public function allWithSearchForDetailsssWithOutPaginationCurrentAllocationCount(): int
+    {
         return PerformanceCoachStudents::query()
             ->where('performance_coach_id', auth()->user()->id)
             ->where('status', 1)
@@ -603,16 +626,25 @@ class PerformanceCoachCallRepository extends BaseRepository implements
     /**
      * @return int
      */
-    public function allWithSearchForDetailsssWithOutPaginationRecentlyAddedCount(
-        $callType,
-        array $columns = ['*'],
-        array $relations = []
-    ): int {
+    public function allWithSearchForDetailsssWithOutPaginationRecentlyAddedCount(): int
+    {
         return PerformanceCoachStudents::query()
             ->where('performance_coach_id', auth()->user()->id)
             ->where('status', PerformanceCoachStudents::ACTIVE)
             ->whereRelation('student', 'status', '=', Student::ACTIVE)
             ->whereNull('last_recently_added_visit')
+            ->count();
+    }
+
+    /**
+     * @return int
+     */
+    public function allWithSearchForDetailsssWithOutPaginationPausedAllocationCount(): int
+    {
+        return PerformanceCoachStudents::query()
+            ->where('performance_coach_id', auth()->user()->id)
+            ->where('status', PerformanceCoachStudents::ACTIVE)
+            ->whereRelation('student', 'status', '=', Student::ACTIVE)
             ->count();
     }
 

@@ -4,9 +4,9 @@ namespace Modules\PerformanceCoach\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
-use Illuminate\Support\Carbon;
 use Modules\PerformanceCoach\Entities\PerformanceCoachBlockSlot;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStartAndPause;
 
 class StudentCallHistoryResource extends JsonResource
 {
@@ -45,12 +45,17 @@ class StudentCallHistoryResource extends JsonResource
                 $this->range_id
             ),
             'isScheduleEditable' => $this->getIfEditable($this),
+            'inPauseStatus' => $this->getPerformanceCoachingStatus(
+                $this->student->performanceCoachStartAndPause,
+                $this->is_old_pc
+            ),
             'isConflict' => $this->getIfConflicted(
                 $this->overdue_on,
                 $this->slots->pluck(['id'])->toArray(),
                 $this->performance_coach_id
             ),
             'callUpdatedBy' => $this->getUpdatedByEnum(),
+            'isCallUpdateble' => $this->is_update_able,
             'CallUpdateUserDetails' => $this->getCallUpdater(),
             'bookingDate' => !is_null($this->booked_call)
                 ? $this->overdue_on
@@ -173,5 +178,21 @@ class StudentCallHistoryResource extends JsonResource
             'name' => $this->performanceCoach?->full_name,
             'email' => $this->performanceCoach?->email
         ];
+    }
+
+    private function getPerformanceCoachingStatus(
+        mixed $studentPerformanceCoachStartAndPause,
+        string $isOldPc
+    ): string {
+        if ($isOldPc == PerformanceCoachCallSchedule::OLD_PERFORMANCE_COACH) {
+            return 'N';
+        }
+
+        return $studentPerformanceCoachStartAndPause->last()?->status ==
+            PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN ||
+            $studentPerformanceCoachStartAndPause->last()?->status ==
+                PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
+            ? 'Y'
+            : 'N';
     }
 }

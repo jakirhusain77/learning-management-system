@@ -51,7 +51,6 @@ class PCAllocationJob implements ShouldQueue
                             ->performance_coach_id;
 
                     if ($oldPcId != $pcId) {
-                        info('old pc id: ' . $oldPcId);
                         // UPDATE PC
                         PerformanceCoachCallSchedule::where('student_id', $val)
                             ->whereNull('call_initiated_on')
