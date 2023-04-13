@@ -144,16 +144,22 @@ class PerformanceCoachMasterResource extends JsonResource
                 $upComingCallsCount != 0 &&
                 $upComingCallsCount / $request->upcomingCallWeeklyRange <
                     $request->students
-                    ? $request->students -
-                        $upComingCallsCount / $request->upcomingCallWeeklyRange
+                    ? round(
+                        $request->students -
+                            $upComingCallsCount /
+                                $request->upcomingCallWeeklyRange
+                    )
                     : null,
             'revokeAllocationAsStudent' =>
                 $request->has('upcomingCallWeeklyRange') &&
                 $upComingCallsCount != 0 &&
                 $upComingCallsCount / $request->upcomingCallWeeklyRange >
                     $request->students
-                    ? $upComingCallsCount / $request->upcomingCallWeeklyRange -
-                        $request->students
+                    ? round(
+                        $upComingCallsCount /
+                            $request->upcomingCallWeeklyRange -
+                            $request->students
+                    )
                     : null,
             'availableAllocationAsCall' =>
                 $upComingCallsCount < $request->calls
