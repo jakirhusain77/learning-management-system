@@ -1033,9 +1033,11 @@ class StudentPerformanceCoachController extends Controller
         }
 
         $performanceCoachBlockedSlot = PerformanceCoachBlockSlot::query()
-            ->where('performance_coach_id', $performanceCoachId)
-            ->whereRaw('? BETWEEN start_date AND end_date', [$date])
-            ->orWhereRaw('? BETWEEN start_date AND end_date', [$date])
+            ->where(function ($builder) use ($date, $performanceCoachId) {
+                $builder
+                    ->where('performance_coach_id', $performanceCoachId)
+                    ->whereRaw('? BETWEEN start_date AND end_date', [$date]);
+            })
             ->get()
             ->pluck('slot_id');
 
@@ -1129,9 +1131,11 @@ class StudentPerformanceCoachController extends Controller
         }
 
         $performanceCoachBlockedSlot = PerformanceCoachBlockSlot::query()
-            ->where('performance_coach_id', $performanceCoachId)
-            ->whereRaw('? BETWEEN start_date AND end_date', [$date])
-            ->orWhereRaw('? BETWEEN start_date AND end_date', [$date])
+            ->where(function ($builder) use ($date, $performanceCoachId) {
+                $builder
+                    ->where('performance_coach_id', $performanceCoachId)
+                    ->whereRaw('? BETWEEN start_date AND end_date', [$date]);
+            })
             ->get()
             ->pluck('slot_id');
 
@@ -1215,13 +1219,26 @@ class StudentPerformanceCoachController extends Controller
             }
 
             $performanceCoachBlockedSlot = PerformanceCoachBlockSlot::query()
-                ->where('performance_coach_id', $performanceCoachId)
-                ->whereRaw('? BETWEEN start_date AND end_date', [
-                    $validatedData['startDate']
-                ])
-                ->orWhereRaw('? BETWEEN start_date AND end_date', [
-                    $validatedData['endDate']
-                ])
+                ->where(function ($builder) use (
+                    $validatedData,
+                    $performanceCoachId
+                ) {
+                    $builder
+                        ->where('performance_coach_id', $performanceCoachId)
+                        ->whereRaw('? BETWEEN start_date AND end_date', [
+                            $validatedData['startDate']
+                        ]);
+                })
+                ->orWhere(function ($builder) use (
+                    $validatedData,
+                    $performanceCoachId
+                ) {
+                    $builder
+                        ->where('performance_coach_id', $performanceCoachId)
+                        ->whereRaw('? BETWEEN start_date AND end_date', [
+                            $validatedData['endDate']
+                        ]);
+                })
                 ->get()
                 ->pluck('slot_id');
 
