@@ -90,7 +90,7 @@ class StudentPerformanceCoachController extends Controller
                     ->count(),
                 'missed' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn (Builder $query) => $query
+                        fn(Builder $query) => $query
                             ->isPcAndStudentActive($studentID)
                             ->missedCall()
                     )
@@ -99,7 +99,7 @@ class StudentPerformanceCoachController extends Controller
                     ->count(),
                 'slipped' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn (Builder $query) => $query
+                        fn(Builder $query) => $query
                             ->isPcAndStudentActive($studentID)
                             ->slippedCall()
                     )
@@ -108,7 +108,7 @@ class StudentPerformanceCoachController extends Controller
                     ->count(),
                 'upcoming' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn (Builder $query) => $query
+                        fn(Builder $query) => $query
                             ->isPcAndStudentActive($studentID)
                             ->upcomingCall()
                     )
@@ -565,7 +565,7 @@ class StudentPerformanceCoachController extends Controller
         return response()->json([
             'status' => 'success',
             'message' => 'Successfully slot booked',
-            'googleCalender' => $this->generateGoogleCalenderLink($bookedCall),
+            'googleCalender' => $this->generateGoogleCalenderLink($bookedCall)
         ]);
     }
 
@@ -870,6 +870,21 @@ class StudentPerformanceCoachController extends Controller
                 'cancel_pause_request_on' => now()
             ]);
 
+            activity('performance-coaching-status')
+                ->causedBy($student)
+                ->event('cancel_pause_request')
+                ->performedOn($student)
+                ->withProperties([
+                    'cancel_pause_request_on' => now()
+                ])
+                ->log(
+                    $student->full_name .
+                        ' (' .
+                        $student->email .
+                        ') ' .
+                        'canceled the performance coaching pause request.'
+                );
+
             return response()->json([
                 'status' => 'success',
                 'message' =>
@@ -886,6 +901,21 @@ class StudentPerformanceCoachController extends Controller
                 'status' => PerformanceCoachStartAndPause::REQUEST_FOR_RESUME,
                 'resume_request_on' => now()
             ]);
+
+            activity('performance-coaching-status')
+                ->causedBy($student)
+                ->event('resume_request')
+                ->performedOn($student)
+                ->withProperties([
+                    'resume_request_on' => now()
+                ])
+                ->log(
+                    $student->full_name .
+                        ' (' .
+                        $student->email .
+                        ') ' .
+                        'requested to resume the performance coaching.'
+                );
 
             Mail::to([
                 'saumya@lawsikho.in',
@@ -908,10 +938,25 @@ class StudentPerformanceCoachController extends Controller
                 PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
         ) {
             $performanceCoachStartAndPause->last()->update([
-                'status' =>
-                    PerformanceCoachStartAndPause::REQUEST_RESUME_CANCELED_BY_STUDENT,
+                'status' => PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE,
+                'pause_request_on' => now(),
                 'cancel_resume_request_on' => now()
             ]);
+
+            activity('performance-coaching-status')
+                ->causedBy($student)
+                ->event('cancel_resume_request')
+                ->performedOn($student)
+                ->withProperties([
+                    'cancel_resume_request_on' => now()
+                ])
+                ->log(
+                    $student->full_name .
+                        ' (' .
+                        $student->email .
+                        ') ' .
+                        'canceled the performance coaching resume request.'
+                );
 
             return response()->json([
                 'status' => 'success',
@@ -925,6 +970,21 @@ class StudentPerformanceCoachController extends Controller
             'status' => PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE,
             'pause_request_on' => now()
         ]);
+
+        activity('performance-coaching-status')
+            ->causedBy($student)
+            ->event('pause_request')
+            ->performedOn($student)
+            ->withProperties([
+                'pause_request_on' => now()
+            ])
+            ->log(
+                $student->full_name .
+                    ' (' .
+                    $student->email .
+                    ') ' .
+                    'requested to pause the performance coaching.'
+            );
 
         Mail::to([
             'saumya@lawsikho.in',
@@ -1296,8 +1356,10 @@ class StudentPerformanceCoachController extends Controller
 
         // if there is a record then return the range time on the H format
         return 'After ' .
-            Carbon::make($studentAvailability->range->range_time)
-            ->format('g:i A'). ' IST';
+            Carbon::make($studentAvailability->range->range_time)->format(
+                'g:i A'
+            ) .
+            ' IST';
     }
 
     public function generalRangeSlots(): JsonResponse
@@ -1354,8 +1416,18 @@ class StudentPerformanceCoachController extends Controller
             $endDateTime .
             '&ctz=Asia/Kolkata&details=' .
             urlencode(
-                "Your Performance coach will call you on ".date('F j, Y', strtotime($bookedCall->overdue_on))." during ". Carbon::parse($bookedCall->slots->last()->start_time)->format('g:i a')." to ".Carbon::parse($bookedCall->slots->last()->end_time)->format('g:i a')." IST. Please be available to attend the call. Thank you.
-        
+                'Your Performance coach will call you on ' .
+                    date('F j, Y', strtotime($bookedCall->overdue_on)) .
+                    ' during ' .
+                    Carbon::parse(
+                        $bookedCall->slots->last()->start_time
+                    )->format('g:i a') .
+                    ' to ' .
+                    Carbon::parse($bookedCall->slots->last()->end_time)->format(
+                        'g:i a'
+                    ) .
+                    " IST. Please be available to attend the call. Thank you.
+
 Important guidelines to derive maximum value from your performance coaching call
 
 1. Please remember to add this meeting to your calendar so that you do not miss this meeting.
