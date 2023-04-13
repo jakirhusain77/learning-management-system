@@ -189,7 +189,9 @@ class StudentCallHistoryResource extends JsonResource
         }
 
         return $studentPerformanceCoachStartAndPause->last()?->status ==
-            PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
+            PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN ||
+            $studentPerformanceCoachStartAndPause->last()?->status ==
+                PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
             ? 'Y'
             : 'N';
     }

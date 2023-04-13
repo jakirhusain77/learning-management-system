@@ -37,7 +37,11 @@ class PerformanceCoachDetailsAllocationResource extends JsonResource
                 $this->performanceCoachStartAndPause
                     ?->sortByDesc('id')
                     ?->first()?->status ==
-                PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
+                    PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN ||
+                $this->performanceCoachStartAndPause
+                    ?->sortByDesc('id')
+                    ?->first()?->status ==
+                    PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
                     ? 'Y'
                     : 'N',
             'performance_coaching_status' => $this->getStudentStatus(
