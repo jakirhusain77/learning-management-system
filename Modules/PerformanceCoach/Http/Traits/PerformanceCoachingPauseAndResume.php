@@ -203,11 +203,10 @@ trait PerformanceCoachingPauseAndResume
                 ]);
             } else {
                 $student->performanceCoaches()->update([
-                    'status' => PerformanceCoachStudents::DEACTIVE,
-                    'last_recently_added_visit' => null
+                    'status' => PerformanceCoachStudents::DEACTIVE
                 ]);
 
-                $performanceCoachStudent->update([
+                $performanceCoachStudent->fresh()->update([
                     'status' => PerformanceCoachStudents::ACTIVE
                 ]);
             }
