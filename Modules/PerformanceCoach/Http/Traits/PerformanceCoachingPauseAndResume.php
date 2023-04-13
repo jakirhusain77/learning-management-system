@@ -72,6 +72,27 @@ trait PerformanceCoachingPauseAndResume
                     ->where('student_id', $student->id)
                     ->upcomingCall()
                     ->delete();
+
+                // add the activity log that the student performance coaching is paused
+                activity('performance-coaching-status')
+                    ->causedBy(auth()->user())
+                    ->event('paused')
+                    ->performedOn($student)
+                    ->withProperties([
+                        'pause_approved_on' => now(),
+                        'pause_approved_by' => auth()->id()
+                    ])
+                    ->log(
+                        $student->full_name .
+                            ' (' .
+                            $student->email .
+                            ') ' .
+                            'performance coaching paused by ' .
+                            auth()->user()->full_name .
+                            ' (' .
+                            auth()->user()->email .
+                            ')'
+                    );
             });
 
             // return the response
@@ -161,8 +182,6 @@ trait PerformanceCoachingPauseAndResume
                 'resume_approved_by' => auth()->id()
             ]);
 
-
-
             // check if the performance coach students doesn't have a record for this student and performance coach then create one
             $performanceCoachStudent = $student
                 ->performanceCoaches()
@@ -175,7 +194,7 @@ trait PerformanceCoachingPauseAndResume
                 ]);
 
                 $student->performanceCoachCalls()->update([
-                    'is_old_pc'=>'Y'
+                    'is_old_pc' => 'Y'
                 ]);
 
                 $student->performanceCoaches()->create([
@@ -183,6 +202,11 @@ trait PerformanceCoachingPauseAndResume
                     'created_by' => auth()->id()
                 ]);
             } else {
+                $student->performanceCoaches()->update([
+                    'status' => PerformanceCoachStudents::DEACTIVE,
+                    'last_recently_added_visit' => null
+                ]);
+
                 $performanceCoachStudent->update([
                     'status' => PerformanceCoachStudents::ACTIVE
                 ]);
@@ -191,6 +215,26 @@ trait PerformanceCoachingPauseAndResume
             // insert the calls
             PerformanceCoachCallSchedule::query()->insert($calls);
 
+            // add the activity log that the student performance coaching is paused
+            activity('performance-coaching-status')
+                ->causedBy(auth()->user())
+                ->event('resumed')
+                ->performedOn($student)
+                ->withProperties([
+                    'resume_approved_on' => now(),
+                    'resume_approved_by' => auth()->id()
+                ])
+                ->log(
+                    $student->full_name .
+                        ' (' .
+                        $student->email .
+                        ') ' .
+                        'performance coaching resumed by ' .
+                        auth()->user()->full_name .
+                        ' (' .
+                        auth()->user()->email .
+                        ')'
+                );
         });
 
         // return the response
