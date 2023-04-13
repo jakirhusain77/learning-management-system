@@ -938,8 +938,8 @@ class StudentPerformanceCoachController extends Controller
                 PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
         ) {
             $performanceCoachStartAndPause->last()->update([
-                'status' => PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE,
-                'pause_request_on' => now(),
+                'status' =>
+                    PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN,
                 'cancel_resume_request_on' => now()
             ]);
 
