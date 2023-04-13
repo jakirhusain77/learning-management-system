@@ -46,7 +46,10 @@ class StudentPerformanceCoachController extends Controller
         $rows = request('rows') ?? 15;
         $student = auth('student')
             ->user()
-            ->load('performanceCoachStartAndPause');
+            ->load([
+                'performanceCoachStartAndPause',
+                'performanceCoaches.user'
+            ]);
         $request->request->add([
             'studentPerformanceCoachStartAndPause' =>
                 $student->performanceCoachStartAndPause
@@ -115,10 +118,18 @@ class StudentPerformanceCoachController extends Controller
                     ->searchAndFilter(request()?->all())
                     ->filterWithCategoryAndSuspension(request()->all())
                     ->count(),
-                'currentPc' => $student->performanceCoach?->user?->full_name,
-                'currentPcId' => $student->performanceCoach?->user?->id,
-                'currentPcEmail' => $student->performanceCoach?->user?->email,
-                'currentPcPhone' => $student->performanceCoach?->user?->phone,
+                'currentPc' => $student->performanceCoaches
+                    ->where('status', '=', PerformanceCoachStudents::ACTIVE)
+                    ->first()?->user?->full_name,
+                'currentPcId' => $student->performanceCoaches
+                    ->where('status', '=', PerformanceCoachStudents::ACTIVE)
+                    ->first()?->user?->id,
+                'currentPcEmail' => $student->performanceCoaches
+                    ->where('status', '=', PerformanceCoachStudents::ACTIVE)
+                    ->first()?->user?->email,
+                'currentPcPhone' => $student->performanceCoaches
+                    ->where('status', '=', PerformanceCoachStudents::ACTIVE)
+                    ->first()?->user?->phone,
                 'currentPcImageUrl' => null,
                 'current' => 1,
                 'perPage' => $rows,
