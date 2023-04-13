@@ -30,13 +30,13 @@ class PerformanceCoachMasterResource extends JsonResource
                 ->where('status', '=', Student::ACTIVE)
                 ->whereRelation(
                     'performanceCoach',
-                    fn (Builder $builder) => $builder
+                    fn(Builder $builder) => $builder
                         ->where('performance_coach_id', $this->id)
                         ->where('status', PerformanceCoachStudents::ACTIVE)
                 )
                 ->when(
                     !is_null(request('search')),
-                    fn (Builder $builder) => $builder->where(function ($query) {
+                    fn(Builder $builder) => $builder->where(function ($query) {
                         $query
                             ->where('id', 'LIKE', '%' . request('search') . '%')
                             ->orWhere(
@@ -59,7 +59,7 @@ class PerformanceCoachMasterResource extends JsonResource
                 ->count()),
             'onSchedule' => PerformanceCoachCallSchedule::query()
                 ->where(
-                    fn (Builder $query) => $query
+                    fn(Builder $query) => $query
                         ->where(
                             'status',
                             '=',
@@ -78,7 +78,7 @@ class PerformanceCoachMasterResource extends JsonResource
                 ->count(),
             'missed' => PerformanceCoachCallSchedule::query()
                 ->where(
-                    fn (Builder $query) => $query
+                    fn(Builder $query) => $query
                         ->where(
                             'status',
                             '=',
@@ -97,7 +97,7 @@ class PerformanceCoachMasterResource extends JsonResource
                 ->count(),
             'slipped' => PerformanceCoachCallSchedule::query()
                 ->where(
-                    fn (Builder $query) => $query
+                    fn(Builder $query) => $query
                         ->where(
                             'status',
                             '=',
@@ -116,7 +116,7 @@ class PerformanceCoachMasterResource extends JsonResource
                 ->count(),
             'upcoming' => ($upComingCallsCount = PerformanceCoachCallSchedule::query()
                 ->where(
-                    fn (Builder $query) => $query
+                    fn(Builder $query) => $query
                         ->where(
                             'status',
                             '=',
@@ -140,12 +140,17 @@ class PerformanceCoachMasterResource extends JsonResource
                 $this->id
             ),
             'availableAllocationAsStudent' =>
-                $currentAllocations < $request->students
-                    ? $request->students - $currentAllocations
+                $request->has('upcomingCallWeeklyRange') &&
+                $upComingCallsCount / $request->upcomingCallWeeklyRange <
+                    $request->students
+                    ? $request->students -
+                        $upComingCallsCount / $request->upcomingCallWeeklyRange
                     : null,
             'revokeAllocationAsStudent' =>
-                $currentAllocations > $request->students
-                    ? $currentAllocations - $request->students
+                $upComingCallsCount / $request->upcomingCallWeeklyRange >
+                $request->students
+                    ? $upComingCallsCount / $request->upcomingCallWeeklyRange -
+                        $request->students
                     : null,
             'availableAllocationAsCall' =>
                 $upComingCallsCount < $request->calls
@@ -179,10 +184,9 @@ class PerformanceCoachMasterResource extends JsonResource
             !is_null($request->get('upcomingCallWeeklyRange'))
         ) {
             $calculatedCallsCount =
-                (
-                    $request->get('dailyTotalCallDuration') /
-                    $request->get('eachCallDuration')
-                ) * $request->get('upcomingCallWeeklyRange');
+                ($request->get('dailyTotalCallDuration') /
+                    $request->get('eachCallDuration')) *
+                $request->get('upcomingCallWeeklyRange');
 
             return $upComingCalls <= $calculatedCallsCount
                 ? User::USER_PERFORMANCE_COACH_NOT_OVER_BURDENED

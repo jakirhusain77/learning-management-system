@@ -45,13 +45,10 @@ class StudentCallHistoryResource extends JsonResource
                 $this->range_id
             ),
             'isScheduleEditable' => $this->getIfEditable($this),
-            'inPauseStatus' =>
-                $this->student->performanceCoachStartAndPause
-                    ?->sortByDesc('id')
-                    ?->first()?->status ==
-                PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
-                    ? 'Y'
-                    : 'N',
+            'inPauseStatus' => $this->getPerformanceCoachingStatus(
+                $this->student->performanceCoachStartAndPause,
+                $this->is_old_pc
+            ),
             'isConflict' => $this->getIfConflicted(
                 $this->overdue_on,
                 $this->slots->pluck(['id'])->toArray(),
@@ -181,5 +178,19 @@ class StudentCallHistoryResource extends JsonResource
             'name' => $this->performanceCoach?->full_name,
             'email' => $this->performanceCoach?->email
         ];
+    }
+
+    private function getPerformanceCoachingStatus(
+        mixed $studentPerformanceCoachStartAndPause,
+        string $isOldPc
+    ): string {
+        if ($isOldPc == PerformanceCoachCallSchedule::OLD_PERFORMANCE_COACH) {
+            return 'N';
+        }
+
+        return $studentPerformanceCoachStartAndPause->last()?->status ==
+            PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
+            ? 'Y'
+            : 'N';
     }
 }
