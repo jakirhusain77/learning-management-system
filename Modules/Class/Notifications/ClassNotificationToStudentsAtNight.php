@@ -33,15 +33,21 @@ class ClassNotificationToStudentsAtNight extends Notification
         return ['mail', 'database'];
     }
 
-
     public function toMail($notifiable)
     {
-        return (new MailMessage())->subject("Reminder 1: Tomorrow's Class Notification")->view('emails.class.class_notification_to_students_at_night', [
-            'className' => $this->class->classes->class_name,
-            'classTime' => Carbon::make($this->class->class_start)?->format('Y-m-d h:i A'),
-            'classLink' => $this->class->classes->zoom_join_url,
-            'studentName' => $this->student->full_name,
-        ]);
+        return (new MailMessage())
+            ->subject(
+                'Reminder 1: Class Notification - ' .
+                    Carbon::make($this->class->class_start)?->format('d-m-Y')
+            )
+            ->view('emails.class.class_notification_to_students_at_night', [
+                'className' => $this->class->classes->class_name,
+                'classTime' => Carbon::make($this->class->class_start)?->format(
+                    'd-m-Y h:i A'
+                ),
+                'classLink' => $this->class->classes->zoom_join_url,
+                'studentName' => $this->student->full_name
+            ]);
     }
 
     /**
@@ -53,7 +59,9 @@ class ClassNotificationToStudentsAtNight extends Notification
     public function toArray($notifiable)
     {
         return [
-            'title' => 'Today you have a class at ' . Carbon::make($this->class->class_start)?->format('Y-m-d h:i A'),
+            'title' =>
+                'Today you have a class at ' .
+                Carbon::make($this->class->class_start)?->format('Y-m-d h:i A'),
             'description' => "Class name is {$this->class->classes->class_name}",
             'type' => 'Class'
         ];
