@@ -23,6 +23,7 @@ use Modules\Result\Jobs\ResultZipDownloadJob;
 use Modules\Result\Notifications\ResultEvaluated;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Response;
+
 use function Clue\StreamFilter\fun;
 
 trait ResultTrait

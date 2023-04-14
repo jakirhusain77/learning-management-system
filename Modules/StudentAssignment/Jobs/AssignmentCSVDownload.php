@@ -20,7 +20,10 @@ use Modules\StudentAssignment\Notifications\StudentAssignmentCsvCompletedNotific
 
 class AssignmentCSVDownload implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable;
+    use InteractsWithQueue;
+    use Queueable;
+    use SerializesModels;
 
     /**
      * Create a new job instance.
@@ -69,7 +72,8 @@ class AssignmentCSVDownload implements ShouldQueue
             'Batch',
             'Added Date',
             'Submitted Date',
-            'Status'
+            'Status',
+            'Student’s availability for taking calls'
         ]);
 
         $this->getAssignments()->each(function ($assignment) use ($handle) {
@@ -87,7 +91,9 @@ class AssignmentCSVDownload implements ShouldQueue
                 $assignment->enrollment->batch?->batch_date,
                 $assignment->created_at,
                 $assignment->results->first()->submitted_date ?? '',
-                $status
+                $status,
+                getStudentWeeklyAvailability($assignment->enrollment->student->weekdayAvailability)
+
             ]);
         });
 
@@ -119,7 +125,7 @@ class AssignmentCSVDownload implements ShouldQueue
         return StudentAssignment::query()
             ->when(
                 Arr::has($this->request, 'course_batch_id'),
-                fn(Builder $builder) => $builder->whereHas(
+                fn (Builder $builder) => $builder->whereHas(
                     'enrollment',
                     function (Builder $query) {
                         $query->whereHas('batch', function (Builder $query) {
@@ -133,7 +139,7 @@ class AssignmentCSVDownload implements ShouldQueue
             )
             ->when(
                 Arr::has($this->request, 'course_id'),
-                fn(Builder $builder) => $builder->whereHas(
+                fn (Builder $builder) => $builder->whereHas(
                     'enrollment',
                     function (Builder $query) {
                         $query->whereHas('course', function (Builder $query) {
@@ -144,7 +150,7 @@ class AssignmentCSVDownload implements ShouldQueue
             )
             ->when(
                 Arr::has($this->request, 'topic_id'),
-                fn(Builder $builder) => $builder->whereHas(
+                fn (Builder $builder) => $builder->whereHas(
                     'assignment',
                     function (Builder $query) {
                         $query->whereHas('topic', function (Builder $query) {
@@ -176,7 +182,7 @@ class AssignmentCSVDownload implements ShouldQueue
                 Arr::has($this->request, 'date_to') &&
                     $this->request['date_to'] !== '' &&
                     !Arr::has($this->request, 'date_from'),
-                fn(Builder $builder) => $builder->where(
+                fn (Builder $builder) => $builder->where(
                     'created_at',
                     '<',
                     Carbon::make($this->request['date_to'])?->addDays()
@@ -186,7 +192,7 @@ class AssignmentCSVDownload implements ShouldQueue
                 Arr::has($this->request, 'status') &&
                     $this->request['status'] != 6 &&
                     $this->request['status'] != 2,
-                fn(Builder $builder) => $builder->where(
+                fn (Builder $builder) => $builder->where(
                     'status',
                     $this->request['status']
                 )
@@ -194,7 +200,7 @@ class AssignmentCSVDownload implements ShouldQueue
             ->when(
                 Arr::has($this->request, 'status') &&
                     $this->request['status'] == 2,
-                fn(Builder $builder) => $builder
+                fn (Builder $builder) => $builder
                     ->where('status', '!=', 5)
                     ->where('status', '!=', 3)
                     ->where(function ($query) {
@@ -206,15 +212,15 @@ class AssignmentCSVDownload implements ShouldQueue
             ->when(
                 Arr::has($this->request, 'status') &&
                     $this->request['status'] == 6,
-                fn(Builder $builder) => $builder
+                fn (Builder $builder) => $builder
                     ->where('submission_last_date', '<', date('Y-m-d'))
                     ->where('submit_counter', 0)
             )
             ->when(
                 Arr::has($this->request, 'search') &&
                     $this->request['search'] !== '',
-                fn(Builder $builder) => $builder->where(
-                    fn(Builder $query) => $query
+                fn (Builder $builder) => $builder->where(
+                    fn (Builder $query) => $query
                         ->orWhereRelation(
                             'enrollment',
                             'enrollment_code',
@@ -232,9 +238,11 @@ class AssignmentCSVDownload implements ShouldQueue
             ->with([
                 'enrollment',
                 'assignment',
-                'results' => fn($query) => $query
-                    ->select(['id', 'assignment_id', 'submitted_date'])
-                    ->latest('id')
+                'results' => fn ($query) => $query
+                    ->select(['id', 'assignment_id', 'submitted_date'])->with(['student.weekdayAvailability.weekDay','student.weekdayAvailability.range'])
+                    ->latest('id'),
+
+
             ])
             ->latest('id')
             ->lazy();

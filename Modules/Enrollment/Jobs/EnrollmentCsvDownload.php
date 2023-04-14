@@ -21,7 +21,10 @@ use Modules\Enrollment\Notifications\EnrollmentCsvCompletedNotification;
 
 class EnrollmentCsvDownload implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable;
+    use InteractsWithQueue;
+    use Queueable;
+    use SerializesModels;
 
     /**
      * Create a new job instance.
@@ -68,7 +71,8 @@ class EnrollmentCsvDownload implements ShouldQueue
             'Student Phone',
             'Course Name',
             'Batch',
-            'Status'
+            'Status',
+            'Student’s availability for taking calls'
         ]);
 
         $this->getEnrollments()->each(function ($enrollment) use ($handle) {
@@ -81,7 +85,8 @@ class EnrollmentCsvDownload implements ShouldQueue
                 $enrollment->batch->batch_date ?? null,
                 $enrollment->status === Enrollment::ACTIVE
                     ? 'ACTIVE'
-                    : 'DEACTIVE'
+                    : 'DEACTIVE',
+                getStudentWeeklyAvailability($enrollment->student->weekdayAvailability)
             ]);
         });
 
@@ -99,7 +104,7 @@ class EnrollmentCsvDownload implements ShouldQueue
         $this->user->notifyNow(
             new EnrollmentCsvCompletedNotification($s3FileUrl, $this->user)
         );
-        
+
         Mail::to($this->user->email)->send(
             new EnrollmentCSVCompletedMail(data: $data)
         );
@@ -113,7 +118,7 @@ class EnrollmentCsvDownload implements ShouldQueue
         return Enrollment::query()
             ->when(
                 Arr::has($this->request, 'course_batch_id'),
-                fn(Builder $builder) => $builder->whereIn(
+                fn (Builder $builder) => $builder->whereIn(
                     'batch_id',
                     $this->request['course_batch_id']
                 )
@@ -141,7 +146,7 @@ class EnrollmentCsvDownload implements ShouldQueue
                 Arr::has($this->request, 'date_to') &&
                     $this->request['date_to'] !== '' &&
                     !Arr::has($this->request, 'date_from'),
-                fn(Builder $builder) => $builder->where(
+                fn (Builder $builder) => $builder->where(
                     'created_at',
                     '<',
                     Carbon::make($this->request['date_to'])?->addDays()
@@ -149,28 +154,28 @@ class EnrollmentCsvDownload implements ShouldQueue
             )
             ->when(
                 Arr::has($this->request, 'course_id'),
-                fn(Builder $builder) => $builder->whereIn(
+                fn (Builder $builder) => $builder->whereIn(
                     'course_id',
                     $this->request['course_id']
                 )
             )
             ->when(
                 Arr::has($this->request, 'package_id'),
-                fn(Builder $builder) => $builder->whereIn(
+                fn (Builder $builder) => $builder->whereIn(
                     'package_id',
                     $this->request['package_id']
                 )
             )
             ->when(
                 Arr::has($this->request, 'status'),
-                fn(Builder $builder) => $builder->where(
+                fn (Builder $builder) => $builder->where(
                     'status',
                     $this->request['status']
                 )
             )
             ->when(
                 Arr::has($this->request, 'bootcamp_name'),
-                fn(Builder $builder) => $builder->whereIn(
+                fn (Builder $builder) => $builder->whereIn(
                     'bootcamp_id',
                     $this->request['bootcamp_name']
                 )
@@ -179,7 +184,7 @@ class EnrollmentCsvDownload implements ShouldQueue
                 Arr::has($this->request, 'enrollment_type') &&
                     $this->request['enrollment_type'] ==
                         Enrollment::NORMAL_ENROLLMENT,
-                fn(Builder $builder) => $builder
+                fn (Builder $builder) => $builder
                     ->whereNull('package_id')
                     ->whereNull('bootcamp_id')
                     ->whereNull('bootcamp_name')
@@ -188,7 +193,7 @@ class EnrollmentCsvDownload implements ShouldQueue
                 Arr::has($this->request, 'enrollment_type') &&
                     $this->request['enrollment_type'] ==
                         Enrollment::PACKAGE_ENROLLMENT,
-                fn(Builder $builder) => $builder
+                fn (Builder $builder) => $builder
                     ->whereNotNull('package_id')
                     ->whereNull('batch_id')
                     ->whereNull('bootcamp_id')
@@ -198,7 +203,7 @@ class EnrollmentCsvDownload implements ShouldQueue
                 Arr::has($this->request, 'enrollment_type') &&
                     $this->request['enrollment_type'] ==
                         Enrollment::PACKAGE_BATCH_ENROLLMENT,
-                fn(Builder $builder) => $builder
+                fn (Builder $builder) => $builder
                     ->whereNotNull('package_id')
                     ->whereNotNull('batch_id')
                     ->whereNull('bootcamp_id')
@@ -208,14 +213,14 @@ class EnrollmentCsvDownload implements ShouldQueue
                 Arr::has($this->request, 'enrollment_type') &&
                     $this->request['enrollment_type'] ==
                         Enrollment::BOOTCAMP_ENROLLMENT,
-                fn(Builder $builder) => $builder
+                fn (Builder $builder) => $builder
                     ->whereNull('package_id')
                     ->whereNotNull('bootcamp_id')
                     ->whereNotNull('bootcamp_name')
             )
             ->when(
                 Arr::has($this->request, 'search'),
-                fn(Builder $builder) => $builder->where(function ($query) {
+                fn (Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where(
                             'enrollment_code',
@@ -248,7 +253,7 @@ class EnrollmentCsvDownload implements ShouldQueue
                         );
                 })
             )
-            ->with(['student', 'course', 'batch'])
+            ->with(['student', 'course', 'batch','student.weekdayAvailability.range','student.weekdayAvailability.weekDay'])
             ->withSum(
                 'studentAssignments as total_exercises',
                 'number_of_exercises'

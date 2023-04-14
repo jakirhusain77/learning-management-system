@@ -36,7 +36,7 @@ class ClassNotificationToStudentsAtNight extends Notification
 
     public function toMail($notifiable)
     {
-        return (new MailMessage())->subject("Reminder 1: Tomorrow's Class Notification")->view('emails.class.class_notification_to_students_at_night', [
+        return (new MailMessage())->subject("Reminder 1: Today's Class Notification")->view('emails.class.class_notification_to_students_at_night', [
             'className' => $this->class->classes->class_name,
             'classTime' => Carbon::make($this->class->class_start)?->format('Y-m-d h:i A'),
             'classLink' => $this->class->classes->zoom_join_url,
