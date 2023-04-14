@@ -294,7 +294,7 @@
                                                         <td class="nopad"
                                                             style="font-family:'Open Sans', Avenir, Arial, sans-serif;font-size:16px;text-align:center;padding-left:10px;padding-right:10px;color:#333333;line-height:24px;font-weight:400;-moz-osx-font-smoothing: grayscale;">
 
-                                                            Today you have a class with the name {{ $className }}
+                                                            You have a class with the name {{ $className }}
                                                             at {{ $classTime }} . Please join the class on time.
 
                                                         </td>
