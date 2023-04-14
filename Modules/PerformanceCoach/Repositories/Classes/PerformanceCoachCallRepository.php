@@ -443,12 +443,14 @@ class PerformanceCoachCallRepository extends BaseRepository implements
             ->where('performance_coach_id', auth()->user()->id)
             ->where('status', 1)
             ->whereRelation('student', 'status', '=', Student::ACTIVE)
-            ->whereRelation(
-                'student.performanceCoachStartAndPause',
-                'status',
-                '=',
-                PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
-            )
+            ->whereRelation('student.performanceCoachStartAndPause', function (
+                $query
+            ) {
+                $query->whereIn('status', [
+                    PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN,
+                    PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
+                ]);
+            })
             ->count();
     }
 
@@ -496,9 +498,12 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query->whereRelation(
                         'student.performanceCoachStartAndPause',
-                        'status',
-                        '=',
-                        PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
+                        function ($query) {
+                            $query->whereIn('status', [
+                                PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN,
+                                PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
+                            ]);
+                        }
                     );
                 })
             )
