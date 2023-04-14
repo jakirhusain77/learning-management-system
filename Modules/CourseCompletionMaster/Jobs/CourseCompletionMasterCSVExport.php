@@ -21,7 +21,10 @@ use Modules\Enrollment\Entities\Enrollment;
 
 class CourseCompletionMasterCSVExport implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable;
+    use InteractsWithQueue;
+    use Queueable;
+    use SerializesModels;
 
     /**
      * Create a new job instance.
@@ -79,7 +82,8 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             'More Info',
             'Enrollment Added At',
             'Enrollment Code Created',
-            'Enrollment Expire At'
+            'Enrollment Expire At',
+            'Student’s availability for taking calls'
         ]);
 
         $this->getCourseCompletionMaster()->each(function ($ccm) use ($handle) {
@@ -136,9 +140,12 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
                     ),
                     $this->totalPassPercent($ccm->passing_criteria) ?? 0
                 ),
+
                 $ccm->created_at,
                 $ccm->enrollment_code_created_at,
-                $ccm->course_expiry_date
+                $ccm->course_expiry_date,
+                getStudentWeeklyAvailability($ccm->student->weekdayAvailability),
+
             ]);
         });
 
@@ -172,7 +179,7 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             ->whereNotNull('batch_id')
             ->when(
                 Arr::has($this->request, 'course_batch_id'),
-                fn(Builder $builder) => $builder->whereIn(
+                fn (Builder $builder) => $builder->whereIn(
                     'batch_id',
                     $this->request['course_batch_id']
                 )
@@ -180,21 +187,21 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             ->when(
                 Arr::has($this->request, 'course_id') &&
                     is_array($this->request['course_id']),
-                fn(Builder $builder) => $builder->whereIn(
+                fn (Builder $builder) => $builder->whereIn(
                     'course_id',
                     $this->request['course_id']
                 )
             )
             ->when(
                 Arr::has($this->request, 'enrollment_code'),
-                fn(Builder $builder) => $builder->whereIn(
+                fn (Builder $builder) => $builder->whereIn(
                     'enrollment_code',
                     $this->request['enrollment_code']
                 )
             )
             ->when(
                 Arr::has($this->request, 'course_category'),
-                fn(Builder $builder) => $builder->whereHas('course', function (
+                fn (Builder $builder) => $builder->whereHas('course', function (
                     Builder $builder
                 ) {
                     $builder->whereIn(
@@ -206,7 +213,7 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             ->when(
                 Arr::has($this->request, 'max_percent') &&
                     Arr::has($this->request, 'min_percent'),
-                fn(Builder $builder) => $builder->whereBetween(
+                fn (Builder $builder) => $builder->whereBetween(
                     'current_percent',
                     [
                         $this->request['min_percent'],
@@ -217,7 +224,7 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             ->when(
                 Arr::has($this->request, 'start_date') &&
                     Arr::has($this->request, 'end_date'),
-                fn(Builder $builder) => $builder->whereBetween('created_at', [
+                fn (Builder $builder) => $builder->whereBetween('created_at', [
                     $this->request['start_date'] . ' 00:00:00',
                     $this->request['end_date'] . ' 23:59:59'
                 ])
@@ -225,7 +232,7 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             ->when(
                 !is_null(request('course_expiry_start_date')) &&
                     !is_null(request('course_expiry_end_date')),
-                fn(Builder $builder) => $builder->whereBetween(
+                fn (Builder $builder) => $builder->whereBetween(
                     'course_expiry_date',
                     [
                         request('course_expiry_start_date') . ' 00:00:00',
@@ -235,7 +242,7 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             )
             ->when(
                 Arr::has($this->request, 'student_id'),
-                fn(Builder $builder) => $builder->whereIn(
+                fn (Builder $builder) => $builder->whereIn(
                     'student_id',
                     $this->request['student_id']
                 )
@@ -244,7 +251,7 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
                 Arr::has($this->request, 'completed_passing_criteria') &&
                     $this->request['completed_passing_criteria'] ===
                         'completed',
-                fn(Builder $builder) => $builder->where(
+                fn (Builder $builder) => $builder->where(
                     'completed',
                     Enrollment::COMPLETED
                 )
@@ -253,7 +260,7 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
                 Arr::has($this->request, 'completed_passing_criteria') &&
                     $this->request['completed_passing_criteria'] ===
                         'not_completed',
-                fn(Builder $builder) => $builder->where(
+                fn (Builder $builder) => $builder->where(
                     'completed',
                     Enrollment::NOT_COMPLETED
                 )
@@ -261,7 +268,7 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             ->when(
                 Arr::has($this->request, 'check_lms_mcq') &&
                     $this->request['check_lms_mcq'] === 'completed',
-                fn(Builder $builder) => $builder
+                fn (Builder $builder) => $builder
                     ->where('passing_criteria', 'LIKE', '%"lms_mcq":"Y"%')
                     ->orWhere('passing_criteria', 'LIKE', '%"lms_mcq":"1"%')
                     ->where('mcq_completed', Enrollment::MCQ_COMPLETED)
@@ -269,14 +276,14 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             ->when(
                 Arr::has($this->request, 'check_lms_mcq') &&
                     $this->request['check_lms_mcq'] === 'not_completed',
-                fn(Builder $builder) => $builder
+                fn (Builder $builder) => $builder
                     ->where('passing_criteria', 'LIKE', '%"lms_mcq":"N"%')
                     ->orWhere('passing_criteria', 'LIKE', '%"lms_mcq":"1"%')
                     ->where('mcq_completed', Enrollment::MCQ_NOT_COMPLETED)
             )
             ->when(
                 Arr::has($this->request, 'search'),
-                fn(Builder $builder) => $builder->where(function ($query) {
+                fn (Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->where(
                             'enrollment_code',
@@ -309,7 +316,8 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
                         );
                 })
             )
-            ->with([])
+            ->with(['student.weekdayAvailability.weekDay',
+            'student.weekdayAvailability.range'])
             ->latest()
             ->lazy();
     }
@@ -355,9 +363,9 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             $writing_course_enrollment = Enrollment::query()
                 ->when(
                     $bootcamp_id,
-                    fn(Builder $builder) => $builder->whereRelation(
+                    fn (Builder $builder) => $builder->whereRelation(
                         'course',
-                        fn(Builder $builder) => $builder->whereRelation(
+                        fn (Builder $builder) => $builder->whereRelation(
                             'category',
                             'course_category_id',
                             8
@@ -487,9 +495,9 @@ class CourseCompletionMasterCSVExport implements ShouldQueue
             $writing_course_enrollment = Enrollment::query()
                 ->when(
                     $bootcamp_id,
-                    fn(Builder $builder) => $builder->whereRelation(
+                    fn (Builder $builder) => $builder->whereRelation(
                         'course',
-                        fn(Builder $builder) => $builder->whereRelation(
+                        fn (Builder $builder) => $builder->whereRelation(
                             'category',
                             'course_category_id',
                             8
