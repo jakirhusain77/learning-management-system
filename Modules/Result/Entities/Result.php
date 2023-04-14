@@ -75,14 +75,14 @@ class Result extends Model implements HasMedia
             })
             ->when(
                 !is_null($isEvaluator) && $isEvaluator == 'Evaluator',
-                fn (Builder $builder) => $builder->where(
+                fn(Builder $builder) => $builder->where(
                     'evaluator_id',
                     $authUser->id
                 )
             )
             ->when(
                 !is_null($filters['evaluator'] ?? null),
-                fn (Builder $builder) => $builder->where(
+                fn(Builder $builder) => $builder->where(
                     'evaluator_id',
                     $filters['evaluator']
                 )
@@ -128,7 +128,7 @@ class Result extends Model implements HasMedia
             )
             ->when(
                 !is_null($filters['student'] ?? null),
-                fn (Builder $builder) => $builder->where(
+                fn(Builder $builder) => $builder->where(
                     'student_id',
                     '=',
                     $filters['student']
@@ -136,8 +136,8 @@ class Result extends Model implements HasMedia
             )
             ->when(
                 !is_null($filters['course_id'] ?? null),
-                fn (Builder $builder) => $builder->where(
-                    fn (Builder $query) => $query->whereHas(
+                fn(Builder $builder) => $builder->where(
+                    fn(Builder $query) => $query->whereHas(
                         'student_assignment',
                         function ($query) use ($filters) {
                             $query->whereHas('enrollment', function (
@@ -157,8 +157,8 @@ class Result extends Model implements HasMedia
             ->when(
                 !is_null($filters['assignment_type'] ?? null) &&
                     self::checkAssignmentType($filters['assignment_type']),
-                fn (Builder $builder) => $builder->where(
-                    fn (Builder $query) => $query->whereHas(
+                fn(Builder $builder) => $builder->where(
+                    fn(Builder $query) => $query->whereHas(
                         'student_assignment',
                         function (Builder $query) use ($filters) {
                             $query->whereRelation(
@@ -174,9 +174,9 @@ class Result extends Model implements HasMedia
             ->when(
                 !is_null($filters['batch_ids'] ?? null) &&
                     self::checkBatchIds($filters['batch_ids']),
-                fn (Builder $builder) => $builder->whereRelation(
+                fn(Builder $builder) => $builder->whereRelation(
                     'student_assignment.enrollment.batch',
-                    fn (Builder $query) => $query->whereIn(
+                    fn(Builder $query) => $query->whereIn(
                         'id',
                         $filters['batch_ids']
                     )
@@ -211,7 +211,7 @@ class Result extends Model implements HasMedia
             ->when(
                 !is_null($filters['submitted_date_to'] ?? null) &&
                     !$filters['submitted_date_from'],
-                fn (Builder $builder) => $builder->where(
+                fn(Builder $builder) => $builder->where(
                     'submitted_date',
                     '<=',
                     Carbon::make($filters['submitted_date_to'])?->format(
@@ -228,11 +228,11 @@ class Result extends Model implements HasMedia
                 function (Builder $builder) use ($filters) {
                     $EvaluationDateFrom = Carbon::make(
                         $filters['evaluation_date_from']
-                    )?->format('Y-m-d');
+                    )?->format('Y-m-d 00:00:01');
                     if (!is_null($filters['evaluation_date_to'] ?? null)) {
                         $evaluationDateTo = Carbon::make(
                             $filters['evaluation_date_to']
-                        )?->format('Y-m-d');
+                        )?->format('Y-m-d 23:59:59');
                         return $builder->whereBetween('evaluation_date', [
                             $EvaluationDateFrom,
                             $evaluationDateTo
@@ -249,18 +249,18 @@ class Result extends Model implements HasMedia
             ->when(
                 !is_null($filters['evaluation_date_to'] ?? null) &&
                     !$filters['evaluation_date_from'],
-                fn (Builder $builder) => $builder->where(
+                fn(Builder $builder) => $builder->where(
                     'evaluation_date',
                     '<=',
                     Carbon::make($filters['evaluation_date_to'])?->format(
-                        'Y-m-d'
+                        'Y-m-d 23:59:59'
                     )
                 )
             )
             ->when(
                 !is_null($filters['search'] ?? null) &&
                     $filters['search'] !== '',
-                fn (Builder $builder) => $builder->where(function (
+                fn(Builder $builder) => $builder->where(function (
                     Builder $query
                 ) use ($filters) {
                     $query
@@ -284,9 +284,9 @@ class Result extends Model implements HasMedia
                         )
                         ->orWhereHas(
                             'student_assignment',
-                            fn (Builder $builder) => $builder->whereHas(
+                            fn(Builder $builder) => $builder->whereHas(
                                 'assignment',
-                                fn (Builder $builder) => $builder->whereRelation(
+                                fn(Builder $builder) => $builder->whereRelation(
                                     'topic',
                                     'title',
                                     'LIKE',
@@ -296,7 +296,7 @@ class Result extends Model implements HasMedia
                         )
                         ->orWhereHas(
                             'student_assignment',
-                            fn (Builder $builder) => $builder->whereRelation(
+                            fn(Builder $builder) => $builder->whereRelation(
                                 'assignment',
                                 'topic_id',
                                 'LIKE',
@@ -305,7 +305,7 @@ class Result extends Model implements HasMedia
                         )
                         ->orWhereHas(
                             'student_assignment',
-                            fn (Builder $builder) => $builder->whereRelation(
+                            fn(Builder $builder) => $builder->whereRelation(
                                 'assignment',
                                 'assignment_code',
                                 'LIKE',
@@ -314,7 +314,7 @@ class Result extends Model implements HasMedia
                         )
                         ->orWhereHas(
                             'student_assignment',
-                            fn (Builder $builder) => $builder->whereRelation(
+                            fn(Builder $builder) => $builder->whereRelation(
                                 'enrollment',
                                 'enrollment_code',
                                 'LIKE',
