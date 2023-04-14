@@ -141,7 +141,6 @@ class PerformanceCoachMasterResource extends JsonResource
             ),
             'availableAllocationAsStudent' =>
                 $request->has('upcomingCallWeeklyRange') &&
-                $upComingCallsCount != 0 &&
                 $upComingCallsCount / $request->upcomingCallWeeklyRange <
                     $request->students
                     ? round(
