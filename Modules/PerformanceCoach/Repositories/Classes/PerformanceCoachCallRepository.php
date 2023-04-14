@@ -498,9 +498,12 @@ class PerformanceCoachCallRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query->whereRelation(
                         'student.performanceCoachStartAndPause',
-                        'status',
-                        '=',
-                        PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
+                        function ($query) {
+                            $query->whereIn('status', [
+                                PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN,
+                                PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
+                            ]);
+                        }
                     );
                 })
             )

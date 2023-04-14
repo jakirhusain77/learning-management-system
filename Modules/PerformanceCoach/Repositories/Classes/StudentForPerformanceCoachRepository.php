@@ -387,12 +387,14 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
                             ->where('performance_coach_id', $performanceCoachId)
                             ->where('status', PerformanceCoachStudents::ACTIVE)
                     )
-                    ->whereRelation(
-                        'performanceCoachStartAndPause',
-                        'status',
-                        '=',
-                        PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
-                    )
+                    ->whereRelation('performanceCoachStartAndPause', function (
+                        $query
+                    ) {
+                        $query->whereIn('status', [
+                            PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN,
+                            PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
+                        ]);
+                    })
             )
             ->when(
                 !is_null(request('allocationType')) &&
