@@ -34,7 +34,7 @@ class AssignmentCSATExport implements
         return AssignmentCSATForm::query()
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
+                fn (Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->WhereRelation(
                             'student',
@@ -65,14 +65,14 @@ class AssignmentCSATExport implements
             ->when(
                 !is_null(request('down_rating')) &&
                 !is_null(request('up_rating')),
-                fn(Builder $builder) => $builder->whereBetween('rating', [
+                fn (Builder $builder) => $builder->whereBetween('rating', [
                     request('down_rating'),
                     request('up_rating')
                 ])
             )
             ->when(
                 !is_null(request('historical_date_range')),
-                fn(Builder $builder) => $builder->where(
+                fn (Builder $builder) => $builder->where(
                     'created_at',
                     '<=',
                     date(
@@ -85,7 +85,7 @@ class AssignmentCSATExport implements
             )
             ->when(
                 !is_null(request('current_date_range')),
-                fn(Builder $builder) => $builder->whereBetween('created_at', [
+                fn (Builder $builder) => $builder->whereBetween('created_at', [
                     date(
                         'Y-m-d',
                         strtotime('-' . request('current_date_range') . ' day')
@@ -95,21 +95,21 @@ class AssignmentCSATExport implements
             )
             ->when(
                 !is_null(request('course_batch_id')),
-                fn(Builder $builder) => $builder->whereIn(
+                fn (Builder $builder) => $builder->whereIn(
                     'batch_id',
                     request('course_batch_id')
                 )
             )
             ->when(
                 !is_null(request('course_id')),
-                fn(Builder $builder) => $builder->whereIn(
+                fn (Builder $builder) => $builder->whereIn(
                     'course_id',
                     request('course_id')
                 )
             )
             ->when(
                 !is_null(request('package_id')),
-                fn(Builder $builder) => $builder->whereIn(
+                fn (Builder $builder) => $builder->whereIn(
                     'package_id',
                     request('package_id')
                 )
@@ -129,15 +129,15 @@ class AssignmentCSATExport implements
             'Other',
             'Comment',
             'Reasons',
-            'Created Date'
-
+            'Created Date',
+            'Student’s availability for taking calls'
         ];
     }
 
     public function map($csat): array
     {
         $data = [];
-        $reasons = $csat->assignmentCSATFormReasonsMapping->map(fn($assignmentCSATFormReasonsMapping) => $assignmentCSATFormReasonsMapping->assignmentCSATFormReasons->question);
+        $reasons = $csat->assignmentCSATFormReasonsMapping->map(fn ($assignmentCSATFormReasonsMapping) => $assignmentCSATFormReasonsMapping->assignmentCSATFormReasons->question);
         foreach ($reasons as $reason) {
             $data[] = $reason;
         }
@@ -153,7 +153,7 @@ class AssignmentCSATExport implements
             $csat->comment,
             $data1,
             $csat->created_at,
-
+            $csat->student->weekdayAvailability,
         ];
     }
 }
