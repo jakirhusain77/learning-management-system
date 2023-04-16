@@ -75,6 +75,7 @@ class EnrollmentCsvDownload implements ShouldQueue
             'Student’s availability for taking calls'
         ]);
 
+        
         $this->getEnrollments()->each(function ($enrollment) use ($handle) {
             fputcsv($handle, [
                 $enrollment->enrollment_code,
