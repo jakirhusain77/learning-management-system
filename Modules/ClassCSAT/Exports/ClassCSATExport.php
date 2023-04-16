@@ -260,7 +260,7 @@ class ClassCSATExport implements
             $csat->comment,
             $data1,
             $csat->created_at,
-            $csat->student->weekdayAvailability
+            getStudentWeeklyAvailability($csat->student->weekdayAvailability)
 
         ];
     }
