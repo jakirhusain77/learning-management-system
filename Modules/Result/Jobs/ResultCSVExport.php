@@ -28,7 +28,10 @@ use Modules\Result\Notifications\ResultsCsvCompletedNotification;
 
 class ResultCSVExport implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
+    use Dispatchable;
+    use InteractsWithQueue;
+    use Queueable;
+    use SerializesModels;
 
     /**
      * Create a new job instance.
@@ -83,7 +86,8 @@ class ResultCSVExport implements ShouldQueue
             'Submitted Date',
             'Evaluator',
             'Evaluation Date',
-            'Mark Deduction'
+            'Mark Deduction',
+            'Student’s availability for taking calls'
         ];
 
         // CHECK MAX SCORES NUMBER FOR RESULT TABLE
@@ -121,7 +125,9 @@ class ResultCSVExport implements ShouldQueue
                 $result->submitted_date,
                 $result->evaluator?->full_name,
                 $result->evaluation_date,
-                $result->waive_marks
+                $result->waive_marks,
+                getStudentWeeklyAvailability($result->student->weekdayAvailability)
+
             ];
 
             // GET RESULT EXERCISES SCORE & PUT IT IN CSV'S COLUMN
@@ -168,7 +174,9 @@ class ResultCSVExport implements ShouldQueue
                 'student_assignment.assignment',
                 'student_assignment.assignment.topic',
                 'student',
-                'resultExerciseScores'
+                'resultExerciseScores',
+                'student.weekdayAvailability.weekDay',
+                'student.weekdayAvailability.range'
             ])
             ->latest('id')
             ->lazy();
