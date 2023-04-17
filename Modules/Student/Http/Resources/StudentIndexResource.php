@@ -32,9 +32,7 @@ class StudentIndexResource extends JsonResource
             ),
             'courses' => $this->courses($this->enrollments),
             'bootcamp' => $this->bootcamp($this->enrollments),
-            'packages' => EnrollmentsForStudentResource::collection(
-                $this->customizeEnrollments($this->enrollments)
-            ),
+            'packages' => $this->getPackages($this->enrollments),
             'batches' => $this->batch($this->enrollments),
             'tags' => TagResource::collection($this->tags)
         ];
@@ -83,11 +81,13 @@ class StudentIndexResource extends JsonResource
                     'batch_assigner' => $enrollment->batchAssigner?->only([
                         'id',
                         'first_name',
+                        'full_name',
                         'last_name'
                     ]),
                     'creator' => $enrollment->creator?->only([
                         'id',
                         'first_name',
+                        'full_name',
                         'last_name'
                     ]),
                     'status' => $enrollment->status
@@ -115,6 +115,7 @@ class StudentIndexResource extends JsonResource
                         'creator' => $enrollment->creator?->only([
                             'id',
                             'first_name',
+                            'full_name',
                             'last_name'
                         ]),
                         'courses' => [
@@ -127,7 +128,12 @@ class StudentIndexResource extends JsonResource
                                     $enrollment->enrollment_code_created_at,
                                 'status' => $enrollment->status,
                                 'batch_assigner' => $enrollment->batchAssigner?->only(
-                                    ['id', 'first_name', 'last_name']
+                                    [
+                                        'id',
+                                        'first_name',
+                                        'full_name',
+                                        'last_name'
+                                    ]
                                 )
                             ]
                         ]
@@ -146,7 +152,12 @@ class StudentIndexResource extends JsonResource
                                     $enrollment->enrollment_code_created_at,
                                 'status' => $enrollment->status,
                                 'batch_assigner' => $enrollment->batchAssigner?->only(
-                                    ['id', 'first_name', 'last_name']
+                                    [
+                                        'id',
+                                        'first_name',
+                                        'full_name',
+                                        'last_name'
+                                    ]
                                 )
                             ]);
                             $newParentArray['courses'] = $newArray
@@ -165,12 +176,26 @@ class StudentIndexResource extends JsonResource
      * @param $enrollments
      * @return array
      */
-    protected function customizeEnrollments($enrollments): array
+    protected function getPackages($enrollments): array
     {
         $collection = collect($enrollments);
         return $collection
             ->whereNotNull('package_id')
             ->unique('package_id')
+            ->map(function ($enrollment) {
+                return [
+                    'name' => $enrollment->package->name,
+                    'creator' => $enrollment->creator?->only([
+                        'id',
+                        'full_name'
+                    ]),
+                    'courses' => $enrollment->package?->courses->map(function (
+                        $course
+                    ) {
+                        return $course->course->only('course_name');
+                    })
+                ];
+            })
             ->all();
     }
 
