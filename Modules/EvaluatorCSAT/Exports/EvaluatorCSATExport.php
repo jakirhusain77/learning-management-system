@@ -33,7 +33,7 @@ class EvaluatorCSATExport implements
         return EvaluatorCSATForm::query()
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
+                fn (Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->WhereRelation(
                             'student',
@@ -57,7 +57,7 @@ class EvaluatorCSATExport implements
             )
             ->when(
                 !is_null(request('evaluator_id')),
-                fn(Builder $builder) => $builder->where(function ($query) {
+                fn (Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->WhereRelation(
                             'evaluator',
@@ -69,7 +69,7 @@ class EvaluatorCSATExport implements
             )
             ->when(
                 !is_null(request('batch_id')),
-                fn(Builder $builder) => $builder->whereHas(
+                fn (Builder $builder) => $builder->whereHas(
                     'result',
                     function ($query) {
                         $query->whereHas(
@@ -83,12 +83,11 @@ class EvaluatorCSATExport implements
                             }
                         );
                     }
-
                 )
             )
             ->when(
                 !is_null(request('package_id')),
-                fn(Builder $builder) => $builder->whereHas(
+                fn (Builder $builder) => $builder->whereHas(
                     'result',
                     function ($query) {
                         $query->whereHas(
@@ -105,12 +104,11 @@ class EvaluatorCSATExport implements
                             }
                         );
                     }
-
                 )
             )
             ->when(
                 !is_null(request('course_id')),
-                fn(Builder $builder) => $builder->whereHas(
+                fn (Builder $builder) => $builder->whereHas(
                     'result',
                     function ($query) {
                         $query->whereHas(
@@ -124,12 +122,11 @@ class EvaluatorCSATExport implements
                             }
                         );
                     }
-
                 )
             )
             ->when(
                 !is_null(request('up_rating')) && !is_null(request('down_rating')),
-                fn(Builder $builder) => $builder->whereBetween(
+                fn (Builder $builder) => $builder->whereBetween(
                     'rating',
                     [
                         request('down_rating'),
@@ -139,7 +136,7 @@ class EvaluatorCSATExport implements
             )
             ->when(
                 !is_null(request('historical_date_range')),
-                fn(Builder $builder) => $builder->where(
+                fn (Builder $builder) => $builder->where(
                     'created_at',
                     '<=',
                     date(
@@ -152,7 +149,7 @@ class EvaluatorCSATExport implements
             )
             ->when(
                 !is_null(request('current_date_range')),
-                fn(Builder $builder) => $builder->whereBetween('created_at', [
+                fn (Builder $builder) => $builder->whereBetween('created_at', [
                     date(
                         'Y-m-d',
                         strtotime('-' . request('current_date_range') . ' day')
@@ -177,14 +174,15 @@ class EvaluatorCSATExport implements
             'Package',
             'Comments',
             'Other Opinion',
-            'Reasons'
+            'Reasons',
+            'Student’s availability for taking calls'
         ];
     }
 
     public function map($evaluatorCSAT): array
     {
         $data = [];
-        $reasons = $evaluatorCSAT->evaluatorCSATFormReasonMaping->map(fn($evaluatorCSATFormReasonMaping) => $evaluatorCSATFormReasonMaping->evaluatorCSATFormReason->question);
+        $reasons = $evaluatorCSAT->evaluatorCSATFormReasonMaping->map(fn ($evaluatorCSATFormReasonMaping) => $evaluatorCSATFormReasonMaping->evaluatorCSATFormReason->question);
         foreach ($reasons as $reason) {
             $data[] = $reason;
         }
@@ -200,7 +198,8 @@ class EvaluatorCSATExport implements
             $evaluatorCSAT->result->student_assignment->enrollment->package?->name,
             $evaluatorCSAT->comment,
             $evaluatorCSAT->other_option,
-            $data1
+            $data1,
+            getStudentWeeklyAvailability($evaluatorCSAT->student->weekdayAvailability)
         ];
     }
 }
