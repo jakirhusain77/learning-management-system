@@ -3,7 +3,6 @@
 namespace Modules\PerformanceCoach\Http\Traits;
 
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Validator;
@@ -30,14 +29,14 @@ trait PerformanceCoachCallAnalysisTrait
             'durationStartDate' => [
                 'required_without:duration',
                 'date',
-                'date_format:d-m-Y',
+                'date_format:Y-m-d',
                 'before:durationEndDate'
             ],
             'durationEndDate' => [
                 'required_with:durationStartDate',
                 'required_without:duration',
                 'date',
-                'date_format:d-m-Y',
+                'date_format:Y-m-d',
                 'after_or_equal:durationEndDate'
             ]
         ])->validate();
@@ -48,6 +47,7 @@ trait PerformanceCoachCallAnalysisTrait
             'performanceCoachCategories' => $performanceCoachCategories
         ]);
 
+        // get the performance coach users
         $data = User::query()
             ->select(['id', 'full_name', 'status'])
             ->whereHas('roles', function ($q) {
@@ -59,45 +59,9 @@ trait PerformanceCoachCallAnalysisTrait
                 ) use ($validatedData) {
                     $builder
                         ->missedCall()
-                        ->when(
-                            request()->has('duration') &&
-                                !request()->has('durationStartDate') &&
-                                !request()->has('durationEndDate') &&
-                                $validatedData['duration'] > 0,
-                            function ($builder) use ($validatedData) {
-                                // get the calls where overdue_on is greater than the today plus the duration days
-                                $builder
-                                    ->where(
-                                        'overdue_on',
-                                        '>=',
-                                        today()
-                                            ->subDays(
-                                                $validatedData['duration'] - 1
-                                            )
-                                            ->format('Y-m-d')
-                                    )
-                                    ->where(
-                                        'overdue_on',
-                                        '<=',
-                                        today()->format('Y-m-d')
-                                    );
-                            }
-                        )
-                        ->when(
-                            request()->has('durationStartDate') &&
-                                request()->has('durationEndDate') &&
-                                !request()->has('duration'),
-                            function ($builder) use ($validatedData) {
-                                // get the calls where overdue_on is greater than equal to the durationStartDate and less than the durationEndDate
-                                $builder->whereBetween('overdue_on', [
-                                    Carbon::parse(
-                                        $validatedData['durationStartDate']
-                                    )->format('Y-m-d'),
-                                    Carbon::parse(
-                                        $validatedData['durationEndDate']
-                                    )->format('Y-m-d')
-                                ]);
-                            }
+                        ->filterByDurationForPastCallAnalytics($validatedData)
+                        ->filterByDurationDateRangeForPastCallAnalytics(
+                            $validatedData
                         );
                 },
                 'pcAllocatedCalls as skipped_calls_count' => function (
@@ -105,45 +69,9 @@ trait PerformanceCoachCallAnalysisTrait
                 ) use ($validatedData) {
                     $builder
                         ->slippedCall()
-                        ->when(
-                            request()->has('duration') &&
-                                !request()->has('durationStartDate') &&
-                                !request()->has('durationEndDate') &&
-                                $validatedData['duration'] > 0,
-                            function ($builder) use ($validatedData) {
-                                // get the calls where overdue_on is greater than the today plus the duration days
-                                $builder
-                                    ->where(
-                                        'overdue_on',
-                                        '>=',
-                                        today()
-                                            ->subDays(
-                                                $validatedData['duration'] - 1
-                                            )
-                                            ->format('Y-m-d')
-                                    )
-                                    ->where(
-                                        'overdue_on',
-                                        '<=',
-                                        today()->format('Y-m-d')
-                                    );
-                            }
-                        )
-                        ->when(
-                            request()->has('durationStartDate') &&
-                                request()->has('durationEndDate') &&
-                                !request()->has('duration'),
-                            function ($builder) use ($validatedData) {
-                                // get the calls where overdue_on is greater than equal to the durationStartDate and less than the durationEndDate
-                                $builder->whereBetween('overdue_on', [
-                                    Carbon::parse(
-                                        $validatedData['durationStartDate']
-                                    )->format('Y-m-d'),
-                                    Carbon::parse(
-                                        $validatedData['durationEndDate']
-                                    )->format('Y-m-d')
-                                ]);
-                            }
+                        ->filterByDurationForPastCallAnalytics($validatedData)
+                        ->filterByDurationDateRangeForPastCallAnalytics(
+                            $validatedData
                         );
                 }
             ])
@@ -151,45 +79,9 @@ trait PerformanceCoachCallAnalysisTrait
                 'pcAllocatedCalls' => function ($builder) use ($validatedData) {
                     $builder
                         ->onSchedule()
-                        ->when(
-                            request()->has('duration') &&
-                                !request()->has('durationStartDate') &&
-                                !request()->has('durationEndDate') &&
-                                $validatedData['duration'] > 0,
-                            function ($builder) use ($validatedData) {
-                                // get the calls where overdue_on is greater than the today plus the duration days
-                                $builder
-                                    ->where(
-                                        'overdue_on',
-                                        '>=',
-                                        today()
-                                            ->subDays(
-                                                $validatedData['duration'] - 1
-                                            )
-                                            ->format('Y-m-d')
-                                    )
-                                    ->where(
-                                        'overdue_on',
-                                        '<=',
-                                        today()->format('Y-m-d')
-                                    );
-                            }
-                        )
-                        ->when(
-                            request()->has('durationStartDate') &&
-                                request()->has('durationEndDate') &&
-                                !request()->has('duration'),
-                            function ($builder) use ($validatedData) {
-                                // get the calls where overdue_on is greater than equal to the durationStartDate and less than the durationEndDate
-                                $builder->whereBetween('overdue_on', [
-                                    Carbon::parse(
-                                        $validatedData['durationStartDate']
-                                    )->format('Y-m-d'),
-                                    Carbon::parse(
-                                        $validatedData['durationEndDate']
-                                    )->format('Y-m-d')
-                                ]);
-                            }
+                        ->filterByDurationForPastCallAnalytics($validatedData)
+                        ->filterByDurationDateRangeForPastCallAnalytics(
+                            $validatedData
                         );
                 }
             ])
@@ -215,6 +107,8 @@ trait PerformanceCoachCallAnalysisTrait
                 })
             )
             ->paginate(request()->has('rows') ? request()->get('rows') : 15);
+
+        // return the response
         return PerformanceCoachPastCallAnalyticsResource::collection(
             $data
         )->additional([

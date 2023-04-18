@@ -10,6 +10,7 @@ use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Modules\PerformanceCoach\Database\factories\PerformanceCoachCallScheduleFactory;
 use Modules\PerformanceCoachCSAT\Entities\PerformanceCoachCSATForm;
@@ -395,5 +396,49 @@ class PerformanceCoachCallSchedule extends Model
     public function range(): BelongsTo
     {
         return $this->belongsTo(PerformanceCoachRange::class, 'range_id', 'id');
+    }
+
+    public function scopeFilterByDurationForPastCallAnalytics($query, $filters)
+    {
+        return $query->when(
+            isset($filters['duration']) &&
+                !isset($filters['durationStartDate']) &&
+                !isset($filters['durationEndDate']) &&
+                $filters['duration'] > 0,
+            function ($query) use ($filters) {
+                // get the calls where overdue_on is greater than the today minus the duration days
+                $query
+                    ->where(
+                        'overdue_on',
+                        '>=',
+                        today()
+                            ->subDays($filters['duration'] - 1)
+                            ->format('Y-m-d')
+                    )
+                    ->where('overdue_on', '<=', today()->format('Y-m-d'));
+            }
+        );
+    }
+
+    public function scopeFilterByDurationDateRangeForPastCallAnalytics(
+        $query,
+        $requestData
+    ) {
+        return $query->when(
+            isset($requestData['durationStartDate']) &&
+                isset($requestData['durationEndDate']) &&
+                !isset($requestData['duration']),
+            function ($query) use ($requestData) {
+                // get the calls where overdue_on is greater than equal to the durationStartDate and less than the durationEndDate
+                $query->whereBetween('overdue_on', [
+                    Carbon::parse($requestData['durationStartDate'])->format(
+                        'Y-m-d'
+                    ),
+                    Carbon::parse($requestData['durationEndDate'])->format(
+                        'Y-m-d'
+                    )
+                ]);
+            }
+        );
     }
 }
