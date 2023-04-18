@@ -123,5 +123,5 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('/call-analytics', [
             PerformanceCoachCallScheduleController::class,
             'callAnalytics'
-        ]);
+        ])->name('performance-coaching.call-analytics');
     });
