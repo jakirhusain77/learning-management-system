@@ -23,7 +23,7 @@ trait PerformanceCoachCallAnalysisTrait
             ],
             'duration' => [
                 'required_without_all:durationStartDate,durationEndDate',
-                'max:255',
+                'max:1000',
                 'int'
             ],
             'durationStartDate' => [
