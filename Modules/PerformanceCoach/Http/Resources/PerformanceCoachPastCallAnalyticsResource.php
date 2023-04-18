@@ -39,7 +39,7 @@ class PerformanceCoachPastCallAnalyticsResource extends JsonResource
             ];
 
             $columns[] = [
-                'columnName' => 'Skipped Calls',
+                'columnName' => 'Slipped Calls',
                 'value' => $this->skipped_calls_count,
                 'scssClass' => 'col-6'
             ];

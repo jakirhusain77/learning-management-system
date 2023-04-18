@@ -59,7 +59,7 @@ class PerformanceCoachPastCallAnalyticsListingTest extends TestCase
                 'scssClass' => 'col-6'
             ])
             ->assertJsonFragment([
-                'columnName' => 'Skipped Calls',
+                'columnName' => 'Slipped Calls',
                 'value' => 0,
                 'scssClass' => 'col-6'
             ]);
