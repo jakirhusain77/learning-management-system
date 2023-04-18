@@ -43,4 +43,42 @@ class PerformanceCoachCallScheduleFactory extends Factory
             'call_duration' => $this->faker->randomNumber()
         ];
     }
+
+    // add a state for missed call
+    public function missedCall(): Factory
+    {
+        return $this->state(function (array $attributes) {
+            return [
+                'call_initiated_on' => null,
+                'overdue_on' => today()->subDays(6)
+            ];
+        });
+    }
+
+    // add a state for on schedule call
+    public function onScheduleCall(
+        $callInitiatedOn = null,
+        $overdueOn = null
+    ): Factory {
+        return $this->state(function (array $attributes) use (
+            $callInitiatedOn,
+            $overdueOn
+        ) {
+            return [
+                'call_initiated_on' => $callInitiatedOn ?? today()->subDays(4),
+                'overdue_on' => $overdueOn ?? today()->subDays(2)
+            ];
+        });
+    }
+
+    // add a state for slipped call
+    public function slippedCall(): Factory
+    {
+        return $this->state(function (array $attributes) {
+            return [
+                'call_initiated_on' => today()->subDays(4),
+                'overdue_on' => today()->subDays(6)
+            ];
+        });
+    }
 }

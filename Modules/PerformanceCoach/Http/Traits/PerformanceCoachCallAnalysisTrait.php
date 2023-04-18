@@ -30,14 +30,14 @@ trait PerformanceCoachCallAnalysisTrait
                 'required_without:duration',
                 'date',
                 'date_format:Y-m-d',
-                'before:durationEndDate'
+                'before_or_equal:durationEndDate'
             ],
             'durationEndDate' => [
                 'required_with:durationStartDate',
                 'required_without:duration',
                 'date',
                 'date_format:Y-m-d',
-                'after_or_equal:durationEndDate'
+                'after_or_equal:durationStartDate'
             ]
         ])->validate();
 
