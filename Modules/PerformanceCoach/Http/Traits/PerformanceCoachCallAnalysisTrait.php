@@ -94,6 +94,12 @@ trait PerformanceCoachCallAnalysisTrait
                             'LIKE',
                             '%' . request('search') . '%'
                         )
+                        ->orWhere('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'email',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
                         ->orWhere(
                             'first_name',
                             'LIKE',
@@ -106,7 +112,10 @@ trait PerformanceCoachCallAnalysisTrait
                         );
                 })
             )
-            ->paginate(request()->has('rows') ? request()->get('rows') : 15);
+            ->paginate(
+                request()->has('rows') ? request()->get('rows') : 15,
+                pageName: 'cursor'
+            );
 
         // return the response
         return PerformanceCoachPastCallAnalyticsResource::collection(

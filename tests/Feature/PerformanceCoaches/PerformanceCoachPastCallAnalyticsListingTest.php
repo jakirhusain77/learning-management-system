@@ -150,7 +150,7 @@ class PerformanceCoachPastCallAnalyticsListingTest extends TestCase
                 'callType' => 'onSchedule',
                 'duration' => 7,
                 'rows' => 10,
-                'page' => 2
+                'cursor' => 2
             ])
         );
 
@@ -167,13 +167,13 @@ class PerformanceCoachPastCallAnalyticsListingTest extends TestCase
         $response->assertJson([
             'links' => [
                 'first' => route('performance-coaching.call-analytics', [
-                    'page' => 1
+                    'cursor' => 1
                 ]),
                 'last' => route('performance-coaching.call-analytics', [
-                    'page' => 2
+                    'cursor' => 2
                 ]),
                 'prev' => route('performance-coaching.call-analytics', [
-                    'page' => 1
+                    'cursor' => 1
                 ]),
                 'next' => null
             ],
