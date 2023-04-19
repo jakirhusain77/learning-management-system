@@ -106,7 +106,10 @@ trait PerformanceCoachCallAnalysisTrait
                         );
                 })
             )
-            ->paginate(request()->has('rows') ? request()->get('rows') : 15);
+            ->paginate(
+                request()->has('rows') ? request()->get('rows') : 15,
+                pageName: 'cursor'
+            );
 
         // return the response
         return PerformanceCoachPastCallAnalyticsResource::collection(
