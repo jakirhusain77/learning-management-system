@@ -94,6 +94,12 @@ trait PerformanceCoachCallAnalysisTrait
                             'LIKE',
                             '%' . request('search') . '%'
                         )
+                        ->orWhere('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'email',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
                         ->orWhere(
                             'first_name',
                             'LIKE',
