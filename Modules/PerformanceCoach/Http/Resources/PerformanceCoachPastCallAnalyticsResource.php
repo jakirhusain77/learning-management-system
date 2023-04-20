@@ -28,7 +28,7 @@ class PerformanceCoachPastCallAnalyticsResource extends JsonResource
         $columns[] = [
             'columnName' => 'Performance Coach',
             'value' => $this->full_name,
-            'scssClass' => 'col-6'
+            'scssClass' => 'col-12 col-md-3'
         ];
 
         $columns[] = [
@@ -58,13 +58,13 @@ class PerformanceCoachPastCallAnalyticsResource extends JsonResource
                 as $performanceCoachCategory
             ) {
                 $columns[] = [
-                    'columnName' =>
-                        $performanceCoachCategory->name . '/Avg. Time',
+                    'columnName' => $performanceCoachCategory->name,
                     'value' => $this->calculateAverageCallDuration(
                         $performanceCoachCategory->id,
                         $this->pcAllocatedCalls
                     ),
-                    'scssClass' => 'col-6'
+                    'scssClass' =>
+                        $performanceCoachCategory->classes_for_frontend
                 ];
             }
             // add the total column
@@ -75,7 +75,7 @@ class PerformanceCoachPastCallAnalyticsResource extends JsonResource
                 )
                     ->cascade()
                     ->format('%h hr %I min'),
-                'scssClass' => 'col-6'
+                'scssClass' => 'col-12 col-md-2'
             ];
             // add the Total Calls Duration Average column check if the count is 0
             $columns[] = [
@@ -90,7 +90,7 @@ class PerformanceCoachPastCallAnalyticsResource extends JsonResource
                             ->cascade()
                             ->format('%h hr %I min'),
 
-                'scssClass' => 'col-6'
+                'scssClass' => 'col-12 col-md-4'
             ];
         }
         return $columns;
