@@ -118,4 +118,10 @@ Route::middleware(['auth:sanctum', 'json.response'])
             PerformanceCoachStudentsController::class,
             'performanceCoachingUpdateStatus'
         ])->name('admin.performance-coaching.update.status');
+
+        // Past call analytics
+        Route::get('/call-analytics', [
+            PerformanceCoachCallScheduleController::class,
+            'callAnalytics'
+        ])->name('performance-coaching.call-analytics');
     });

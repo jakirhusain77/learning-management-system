@@ -1119,7 +1119,7 @@ class StudentPerformanceCoachController extends Controller
 
         $performanceCoachId = User::query()
             ->where('id', auth()->user()->id)
-            ->where('status', PerformanceCoachStudents::ACTIVE)
+            ->where('status', User::USER_APPROVED)
             ->first()?->id;
 
         if (Carbon::make($date)->equalTo(today()->format('Y-m-d'))) {
@@ -1143,9 +1143,16 @@ class StudentPerformanceCoachController extends Controller
             ->where('performance_coach_id', $performanceCoachId)
             ->whereHas('slots')
             ->whereDate('overdue_on', $date)
-            ->select(['id'])
-            ->with(['slots'])
-            ->get()
+            ->select(['id', 'student_id'])
+            ->with([
+                'slots',
+                'student' => function ($builder) {
+                    $builder->select(['id', 'full_name', 'email', 'phone']);
+                }
+            ])
+            ->get();
+
+        $slotsFormCalls = $calls
             ->pluck(['slots'])
             ->map(function ($item) {
                 return $item->pluck('id')->toArray();
@@ -1153,26 +1160,80 @@ class StudentPerformanceCoachController extends Controller
             ->flatten()
             ->unique();
 
+        $bookedSlots = $slots->filter(function ($item) use ($slotsFormCalls) {
+            return $slotsFormCalls->contains($item['id']);
+        });
+
+        $bookedSlotsWithStudentDetails = $bookedSlots->map(function (
+            $item
+        ) use ($slotsFormCalls, $performanceCoachBlockedSlot, $calls) {
+            $call = $calls
+                ->filter(function ($call) use ($item) {
+                    return $call->slots->contains($item['id']);
+                })
+                ->first();
+
+            $studentDetails = [
+                'name' => $call?->student?->full_name,
+                'email' => $call?->student?->email,
+                'phone' => $call?->student?->phone
+            ];
+
+            return [
+                'slotId' => $item['id'],
+                'start-time' =>
+                    Carbon::make($item['start_time'])->format('H:i') . ' hrs',
+                'end_time' =>
+                    Carbon::make($item['end_time'])->format('H:i') . ' hrs',
+                'availability' => $this->checkSlotAvailability(
+                    $item,
+                    $performanceCoachBlockedSlot,
+                    $slotsFormCalls
+                ),
+                'studentDetails' => $studentDetails
+            ];
+        });
+
+        $openSlots = $slots->filter(function ($item) use ($bookedSlots) {
+            return !$bookedSlots->contains($item);
+        });
+
+        $openSlots = $openSlots->map(function ($item) use (
+            $performanceCoachBlockedSlot,
+            $slotsFormCalls
+        ) {
+            return [
+                'slotId' => $item['id'],
+                'start-time' =>
+                    Carbon::make($item['start_time'])->format('H:i') . ' hrs',
+                'end_time' =>
+                    Carbon::make($item['end_time'])->format('H:i') . ' hrs',
+                'availability' => $this->checkSlotAvailability(
+                    $item,
+                    $performanceCoachBlockedSlot,
+                    $slotsFormCalls
+                ),
+                'studentDetails' => null
+            ];
+        });
+
+        // check if $bookedSlotsWithStudentDetails is empty
+        if ($bookedSlotsWithStudentDetails->isEmpty()) {
+            return response()->json([
+                'status' => 'success',
+                'fixed-slots' => $openSlots->sortBy('slotId')->values(),
+                'studentAvailability' => $this->checkStudentWeekDayAvailability(
+                    $validatedData['student_id'],
+                    $date
+                )
+            ]);
+        }
+
+        $allSlots = $bookedSlotsWithStudentDetails->merge($openSlots);
+
         return response()->json([
             'status' => 'success',
-            'fixed-slots' => $slots->map(function ($item) use (
-                $calls,
-                $performanceCoachBlockedSlot
-            ) {
-                return [
-                    'slotId' => $item['id'],
-                    'start-time' =>
-                        Carbon::make($item['start_time'])->format('H:i') .
-                        ' hrs',
-                    'end_time' =>
-                        Carbon::make($item['end_time'])->format('H:i') . ' hrs',
-                    'availability' => $this->checkSlotAvailability(
-                        $item,
-                        $performanceCoachBlockedSlot,
-                        $calls
-                    )
-                ];
-            }),
+            'fixed-slots' => $allSlots->sortBy('slotId')->values(),
             'studentAvailability' => $this->checkStudentWeekDayAvailability(
                 $validatedData['student_id'],
                 $date
@@ -1249,9 +1310,16 @@ class StudentPerformanceCoachController extends Controller
                     $validatedData['startDate'],
                     $validatedData['endDate']
                 ])
-                ->select(['id'])
-                ->with(['slots'])
-                ->get()
+                ->select(['id', 'student_id'])
+                ->with([
+                    'slots',
+                    'student' => function ($builder) {
+                        $builder->select(['id', 'full_name', 'email', 'phone']);
+                    }
+                ])
+                ->get();
+
+            $slotsFormCalls = $calls
                 ->pluck(['slots'])
                 ->map(function ($item) {
                     return $item->pluck('id')->toArray();
@@ -1259,27 +1327,80 @@ class StudentPerformanceCoachController extends Controller
                 ->flatten()
                 ->unique();
 
+            $bookedSlots = $slots->filter(function ($item) use (
+                $slotsFormCalls
+            ) {
+                return $slotsFormCalls->contains($item['id']);
+            });
+
+            $bookedSlotsWithStudentDetails = $bookedSlots->map(function (
+                $item
+            ) use ($slotsFormCalls, $performanceCoachBlockedSlot, $calls) {
+                $call = $calls
+                    ->filter(function ($call) use ($item) {
+                        return $call->slots->contains($item['id']);
+                    })
+                    ->first();
+
+                $studentDetails = [
+                    'name' => $call?->student?->full_name,
+                    'email' => $call?->student?->email,
+                    'phone' => $call?->student?->phone
+                ];
+
+                return [
+                    'slotId' => $item['id'],
+                    'start-time' =>
+                        Carbon::make($item['start_time'])->format('H:i') .
+                        ' hrs',
+                    'end_time' =>
+                        Carbon::make($item['end_time'])->format('H:i') . ' hrs',
+                    'availability' => $this->checkSlotAvailability(
+                        $item,
+                        $performanceCoachBlockedSlot,
+                        $slotsFormCalls
+                    ),
+                    'studentDetails' => $studentDetails
+                ];
+            });
+
+            $openSlots = $slots->filter(function ($item) use ($bookedSlots) {
+                return !$bookedSlots->contains($item);
+            });
+
+            $openSlots = $openSlots->map(function ($item) use (
+                $performanceCoachBlockedSlot,
+                $slotsFormCalls
+            ) {
+                return [
+                    'slotId' => $item['id'],
+                    'start-time' =>
+                        Carbon::make($item['start_time'])->format('H:i') .
+                        ' hrs',
+                    'end_time' =>
+                        Carbon::make($item['end_time'])->format('H:i') . ' hrs',
+                    'availability' => $this->checkSlotAvailability(
+                        $item,
+                        $performanceCoachBlockedSlot,
+                        $slotsFormCalls
+                    ),
+                    'studentDetails' => null
+                ];
+            });
+
+            // check if $bookedSlotsWithStudentDetails is empty
+            if ($bookedSlotsWithStudentDetails->isEmpty()) {
+                return response()->json([
+                    'status' => 'success',
+                    'fixed-slots' => $openSlots->sortBy('slotId')->values()
+                ]);
+            }
+
+            $allSlots = $bookedSlotsWithStudentDetails->merge($openSlots);
+
             return response()->json([
                 'status' => 'success',
-                'fixed-slots' => $slots->map(function ($item) use (
-                    $calls,
-                    $performanceCoachBlockedSlot
-                ) {
-                    return [
-                        'slotId' => $item['id'],
-                        'start-time' =>
-                            Carbon::make($item['start_time'])->format('H:i') .
-                            ' hrs',
-                        'end_time' =>
-                            Carbon::make($item['end_time'])->format('H:i') .
-                            ' hrs',
-                        'availability' => $this->checkSlotAvailability(
-                            $item,
-                            $performanceCoachBlockedSlot,
-                            $calls
-                        )
-                    ];
-                })
+                'fixed-slots' => $allSlots->sortBy('slotId')->values()
             ]);
         }
 
