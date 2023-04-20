@@ -317,4 +317,9 @@ class User extends Authenticatable
             'id'
         );
     }
+
+    public function emails(): HasMany
+    {
+        return $this->hasMany(UserEmail::class, 'user_id');
+    }
 }
