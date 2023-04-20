@@ -305,6 +305,11 @@ class PerformanceCoachController extends Controller
             $bookedSlotsWithStudentDetails = $bookedSlotsWithStudentDetails->merge(
                 $bookedSlotsFromOtherSystem
             );
+        } elseif (
+            $bookedSlotsFromOtherSystem->isNotEmpty() &&
+            $bookedSlotsWithStudentDetails->isEmpty()
+        ) {
+            $bookedSlotsWithStudentDetails = $bookedSlotsFromOtherSystem;
         }
 
         // filter the slots where $bookedSlots not contain the id
@@ -533,6 +538,11 @@ class PerformanceCoachController extends Controller
                 $bookedSlotsWithStudentDetails = $bookedSlotsWithStudentDetails->merge(
                     $bookedSlotsFromOtherSystem
                 );
+            } elseif (
+                $bookedSlotsFromOtherSystem->isNotEmpty() &&
+                $bookedSlotsWithStudentDetails->isEmpty()
+            ) {
+                $bookedSlotsWithStudentDetails = $bookedSlotsFromOtherSystem;
             }
 
             // filter the slots where $bookedSlots not contain the id
