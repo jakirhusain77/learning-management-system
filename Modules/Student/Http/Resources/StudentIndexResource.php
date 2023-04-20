@@ -112,12 +112,6 @@ class StudentIndexResource extends JsonResource
                 if (!$tree->flatten()->contains($enrollment->bootcamp_name)) {
                     $tree->push([
                         'name' => $enrollment->bootcamp_name,
-                        'creator' => $enrollment->creator?->only([
-                            'id',
-                            'first_name',
-                            'full_name',
-                            'last_name'
-                        ]),
                         'courses' => [
                             [
                                 'course_name' =>
@@ -134,7 +128,13 @@ class StudentIndexResource extends JsonResource
                                         'full_name',
                                         'last_name'
                                     ]
-                                )
+                                ),
+                                'creator' => $enrollment->creator?->only([
+                                    'id',
+                                    'first_name',
+                                    'full_name',
+                                    'last_name'
+                                ])
                             ]
                         ]
                     ]);
@@ -158,7 +158,13 @@ class StudentIndexResource extends JsonResource
                                         'full_name',
                                         'last_name'
                                     ]
-                                )
+                                ),
+                                'creator' => $enrollment->creator?->only([
+                                    'id',
+                                    'first_name',
+                                    'full_name',
+                                    'last_name'
+                                ])
                             ]);
                             $newParentArray['courses'] = $newArray
                                 ->unique()
@@ -179,24 +185,50 @@ class StudentIndexResource extends JsonResource
     protected function getPackages($enrollments): array
     {
         $collection = collect($enrollments);
-        return $collection
+        $tree = collect([]);
+        $collection
             ->whereNotNull('package_id')
-            ->unique('package_id')
-            ->map(function ($enrollment) {
-                return [
-                    'name' => $enrollment->package->name,
-                    'creator' => $enrollment->creator?->only([
-                        'id',
-                        'full_name'
-                    ]),
-                    'courses' => $enrollment->package?->courses->map(function (
-                        $course
-                    ) {
-                        return $course->course->only('course_name');
-                    })
-                ];
-            })
-            ->all();
+            ->map(function ($enrollment) use ($tree) {
+                if (!$tree->flatten()->contains($enrollment->package->name)) {
+                    $tree->push([
+                        'name' => $enrollment->package->name,
+                        'courses' => [
+                            [
+                                'course_name' =>
+                                    $enrollment->course->course_name,
+                                'creator' => $enrollment->creator?->only([
+                                    'id',
+                                    'first_name',
+                                    'full_name',
+                                    'last_name'
+                                ])
+                            ]
+                        ]
+                    ]);
+                } else {
+                    $tree->map(function ($item, $key) use ($tree, $enrollment) {
+                        if ($item['name'] === $enrollment->package->name) {
+                            $newParentArray = collect($tree[$key]);
+                            $newArray = collect($tree[$key]['courses']);
+                            $newArray->push([
+                                'course_name' =>
+                                    $enrollment->course->course_name,
+                                'creator' => $enrollment->creator?->only([
+                                    'id',
+                                    'first_name',
+                                    'full_name',
+                                    'last_name'
+                                ])
+                            ]);
+                            $newParentArray['courses'] = $newArray
+                                ->unique()
+                                ->all();
+                            $tree[$key] = $newParentArray->unique()->all();
+                        }
+                    });
+                }
+            });
+        return $tree->unique()->all();
     }
 
     /**
