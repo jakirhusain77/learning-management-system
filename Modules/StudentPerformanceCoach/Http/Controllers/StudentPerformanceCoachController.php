@@ -1429,6 +1429,7 @@ Important guidelines to derive maximum value from your performance coaching call
 
         return $bookedSlotsFromOtherSystem;
     }
+
     /**
      * @param Student $student
      * @return string
