@@ -58,7 +58,8 @@ class PerformanceCoachPastCallAnalyticsResource extends JsonResource
                 as $performanceCoachCategory
             ) {
                 $columns[] = [
-                    'columnName' => $performanceCoachCategory->name,
+                    'columnName' =>
+                        $performanceCoachCategory->name . '/Avg. Time',
                     'value' => $this->calculateAverageCallDuration(
                         $performanceCoachCategory->id,
                         $this->pcAllocatedCalls
@@ -78,7 +79,7 @@ class PerformanceCoachPastCallAnalyticsResource extends JsonResource
             ];
             // add the Total Calls Duration Average column check if the count is 0
             $columns[] = [
-                'columnName' => 'Total Calls Duration Average',
+                'columnName' => 'Avg. Call Duration',
                 'value' =>
                     $this->pcAllocatedCalls->count() === 0
                         ? '0'
