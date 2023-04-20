@@ -34,7 +34,7 @@ class PerformanceCoachPastCallAnalyticsResource extends JsonResource
         $columns[] = [
             'columnName' => 'Status',
             'value' =>
-                $this->status == User::USER_PENDING ? 'Deactive' : 'Active',
+                $this->status == User::USER_APPROVED ? 'Active' : 'Deactive',
             'scssClass' => 'col-6'
         ];
 
