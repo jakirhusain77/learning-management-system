@@ -36,8 +36,7 @@ class ClassDetailsExport implements
      */
     public function collection(): Collection
     {
-        return ClassParticipants
-            ::query()
+        return ClassParticipants::query()
             ->where('class_id', $this->class_id)
             ->where('classDate', $this->date)
             ->whereRelation(
@@ -47,35 +46,33 @@ class ClassDetailsExport implements
             )
             ->when(
                 !is_null(request('csat_filled_up')),
-                fn(Builder $builder) => $builder->where(
+                fn (Builder $builder) => $builder->where(
                     'filled_up_csat',
                     request('csat_filled_up')
                 )
             )
             ->when(
                 !is_null(request('is_attended')),
-                fn(Builder $builder) => $builder->where(
+                fn (Builder $builder) => $builder->where(
                     'is_attended',
                     request('is_attended')
                 )
             )
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
+                fn (Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->whereRelation(
                             'student',
                             'full_name',
                             'LIKE',
                             '%' . request('search') . '%'
-
                         )
                         ->orWhereRelation(
                             'student',
                             'email',
                             'LIKE',
                             '%' . request('search') . '%'
-
                         );
                 })
             )
@@ -94,7 +91,8 @@ class ClassDetailsExport implements
             'Join Time',
             'Duration',
             'CSAT Filled',
-            'Class Date'
+            'Class Date',
+            'Student’s availability for taking calls'
         ];
     }
 
@@ -108,7 +106,8 @@ class ClassDetailsExport implements
             $class->join_time,
             $class->duration,
             $class->filled_up_csat,
-            $class->classDate
+            $class->classDate,
+            getStudentWeeklyAvailability($class->student->weekdayAvailability)
         ];
     }
 }

@@ -111,6 +111,11 @@ interface PerformanceCoachCallRepositoryInterface
     /**
      * @return int
      */
+    public function allWithSearchForDetailssWithOutPaginationPausedAllocationCount(): int;
+
+    /**
+     * @return int
+     */
     public function allWithSearchForDetailssWithOutPaginationRecentlyAddedCount(): int;
 
     /**
@@ -162,30 +167,24 @@ interface PerformanceCoachCallRepositoryInterface
     ): LengthAwarePaginator;
 
     /**
-     * @param int $performanceCoachId
-     * @param array $columns
-     * @param array $relations
      * @return int
      */
-    public function allWithSearchForDetailsssWithOutPaginationCount(
-        $callType,
-        array $columns = ['*'],
-        array $relations = []
-    ): int;
+    public function allWithSearchForDetailsssWithOutPaginationCount(): int;
 
     /**
      * @return int
      */
-    public function allWithSearchForDetailsssWithOutPaginationCurrentAllocationCount(
-        $callType
-    ): int;
+    public function allWithSearchForDetailsssWithOutPaginationCurrentAllocationCount(): int;
 
     /**
      * @return int
      */
-    public function allWithSearchForDetailsssWithOutPaginationRecentlyAddedCount(
-        $callType
-    ): int;
+    public function allWithSearchForDetailsssWithOutPaginationRecentlyAddedCount(): int;
+
+    /**
+     * @return int
+     */
+    public function allWithSearchForDetailsssWithOutPaginationPausedAllocationCount(): int;
 
     /**
      * @param array $columns

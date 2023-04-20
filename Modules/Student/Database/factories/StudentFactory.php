@@ -40,11 +40,7 @@ class StudentFactory extends Factory
             'enrollment_form_filled_at' => $this->faker->dateTime(),
             'password' => bcrypt('password'),
             'forum_id' => null,
-            'status' => $this->faker->randomElement([
-                Student::PENDING,
-                Student::ACTIVE,
-                Student::DISABLED
-            ]),
+            'status' => Student::ACTIVE,
             'created_by' => User::factory()
         ];
     }

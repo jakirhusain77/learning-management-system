@@ -7,9 +7,11 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use JsonSerializable;
 use Modules\PerformanceCoach\Entities\PerformanceCoachBlockSlot;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStartAndPause;
 
 class CallScheduleAllocationResource extends JsonResource
 {
@@ -27,6 +29,9 @@ class CallScheduleAllocationResource extends JsonResource
             'name' => $this->student->full_name,
             'email' => $this->student->email,
             'phone' => $this->student->phone,
+            'performance_coaching_status' => $this->getPauseResult(
+                $this->student->performanceCoachStartAndPause
+            ),
             'scheduleStartDate' => $this->due_on,
             'scheduleEndDate' => $this->booked_call ?? $this->overdue_on,
             'callInitAt' => $this->call_initiated_on,
@@ -48,10 +53,22 @@ class CallScheduleAllocationResource extends JsonResource
             ),
             'callUpdatedBy' => $this->getUpdatedByEnum(),
             'CallUpdateUserDetails' => $this->getCallUpdater(),
+            'isCallUpdateble' => $this->is_update_able,
             'bookingDate' => !is_null($this->booked_call)
                 ? $this->overdue_on
                 : $this->booked_call,
             'bookingTime' => getBookingTime($this->slots, $this->range),
+            'inPauseStatus' =>
+                $this->student->performanceCoachStartAndPause
+                    ?->sortByDesc('id')
+                    ?->first()?->status ==
+                    PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN ||
+                $this->student->performanceCoachStartAndPause
+                    ?->sortByDesc('id')
+                    ?->first()?->status ==
+                    PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
+                    ? 'Y'
+                    : 'N',
             'callType' =>
                 $this->type === PerformanceCoachCallSchedule::TYPE_WEEKLY
                     ? 'Weekly'
@@ -184,5 +201,36 @@ class CallScheduleAllocationResource extends JsonResource
             'name' => $this->performanceCoach?->full_name,
             'email' => $this->performanceCoach?->email
         ];
+    }
+
+    protected function getPauseResult(
+        Collection $performanceCoachStartAndPauseRequests
+    ): string {
+        // sort the $performanceCoachStartAndPauseRequests collection by id desc
+        $latestRequest = $performanceCoachStartAndPauseRequests
+            ->sortByDesc('id')
+            ->first();
+
+        if (!$latestRequest) {
+            return 'NA';
+        }
+
+        if (
+            $latestRequest->status ==
+            PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE
+        ) {
+            return 'request_for_pause';
+        } elseif (
+            $latestRequest->status ==
+            PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
+        ) {
+            return 'Paused';
+        } elseif (
+            $latestRequest->status ==
+            PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
+        ) {
+            return 'request_for_resume';
+        }
+        return 'NA';
     }
 }

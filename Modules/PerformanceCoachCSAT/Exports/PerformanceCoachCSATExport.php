@@ -31,7 +31,7 @@ class PerformanceCoachCSATExport implements
         return PerformanceCoachCSATForm::query()
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
+                fn (Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->whereRelation(
                             'student',
@@ -55,7 +55,7 @@ class PerformanceCoachCSATExport implements
             )
             ->when(
                 !is_null(request('pcId')) && is_array(request('pcId')),
-                fn(Builder $builder) => $builder->whereHas(
+                fn (Builder $builder) => $builder->whereHas(
                     'performanceCoach',
                     function (Builder $builder) {
                         $builder->whereIn('id', request('pcId'));
@@ -65,14 +65,14 @@ class PerformanceCoachCSATExport implements
             ->when(
                 !is_null(request('up_rating')) &&
                     !is_null(request('down_rating')),
-                fn(Builder $builder) => $builder->whereBetween('rating', [
+                fn (Builder $builder) => $builder->whereBetween('rating', [
                     request('down_rating'),
                     request('up_rating')
                 ])
             )
             ->when(
                 !is_null(request('historical_date_range')),
-                fn(Builder $builder) => $builder->where(
+                fn (Builder $builder) => $builder->where(
                     'created_at',
                     '<=',
                     date(
@@ -85,7 +85,7 @@ class PerformanceCoachCSATExport implements
             )
             ->when(
                 !is_null(request('current_date_range')),
-                fn(Builder $builder) => $builder->whereBetween('created_at', [
+                fn (Builder $builder) => $builder->whereBetween('created_at', [
                     date(
                         'Y-m-d',
                         strtotime('-' . request('current_date_range') . ' day')
@@ -110,7 +110,8 @@ class PerformanceCoachCSATExport implements
             'Rating',
             'Comments',
             'Other Opinion',
-            'Reasons'
+            'Reasons',
+            'Student’s availability for taking calls'
         ];
     }
 
@@ -119,7 +120,7 @@ class PerformanceCoachCSATExport implements
         $reasons = [];
         foreach (
             $row->performanceCoachCSATFormReasonMapping->map(
-                fn(
+                fn (
                     $performanceCoachCSATFormReasonMapping
                 ) => $performanceCoachCSATFormReasonMapping
                     ->performanceCoachCSATFormReason->question
@@ -134,7 +135,8 @@ class PerformanceCoachCSATExport implements
             $row->rating,
             $row->comment,
             $row->other_option,
-            implode(',', $reasons)
+            implode(',', $reasons),
+            getStudentWeeklyAvailability($row->student?->weekdayAvailability)
         ];
     }
 }

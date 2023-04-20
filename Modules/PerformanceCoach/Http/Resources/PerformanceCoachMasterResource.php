@@ -26,7 +26,7 @@ class PerformanceCoachMasterResource extends JsonResource
         return [
             $this->merge(Arr::only(parent::toArray($request), ['id'])),
             'pcName' => $this->full_name,
-            'currentAllocation' => Student::query()
+            'currentAllocation' => ($currentAllocations = Student::query()
                 ->where('status', '=', Student::ACTIVE)
                 ->whereRelation(
                     'performanceCoach',
@@ -56,7 +56,7 @@ class PerformanceCoachMasterResource extends JsonResource
                             );
                     })
                 )
-                ->count(),
+                ->count()),
             'onSchedule' => PerformanceCoachCallSchedule::query()
                 ->where(
                     fn(Builder $query) => $query
@@ -138,7 +138,36 @@ class PerformanceCoachMasterResource extends JsonResource
                 $request,
                 $upComingCallsCount,
                 $this->id
-            )
+            ),
+            'availableAllocationAsStudent' =>
+                $request->has('upcomingCallWeeklyRange') &&
+                $upComingCallsCount / $request->upcomingCallWeeklyRange <
+                    $request->students
+                    ? round(
+                        $request->students -
+                            $upComingCallsCount /
+                                $request->upcomingCallWeeklyRange
+                    )
+                    : null,
+            'revokeAllocationAsStudent' =>
+                $request->has('upcomingCallWeeklyRange') &&
+                $upComingCallsCount != 0 &&
+                $upComingCallsCount / $request->upcomingCallWeeklyRange >
+                    $request->students
+                    ? round(
+                        $upComingCallsCount /
+                            $request->upcomingCallWeeklyRange -
+                            $request->students
+                    )
+                    : null,
+            'availableAllocationAsCall' =>
+                $upComingCallsCount < $request->calls
+                    ? $request->calls - $upComingCallsCount
+                    : null,
+            'revokeAllocation' =>
+                $upComingCallsCount > $request->calls
+                    ? $upComingCallsCount - $request->calls
+                    : null
         ];
     }
 
@@ -163,8 +192,9 @@ class PerformanceCoachMasterResource extends JsonResource
             !is_null($request->get('upcomingCallWeeklyRange'))
         ) {
             $calculatedCallsCount =
-                $request->get('dailyTotalCallDuration') /
-                $request->get('eachCallDuration');
+                ($request->get('dailyTotalCallDuration') /
+                    $request->get('eachCallDuration')) *
+                $request->get('upcomingCallWeeklyRange');
 
             return $upComingCalls <= $calculatedCallsCount
                 ? User::USER_PERFORMANCE_COACH_NOT_OVER_BURDENED
