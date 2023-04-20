@@ -43,13 +43,13 @@ class PerformanceCoachPastCallAnalyticsResource extends JsonResource
             $columns[] = [
                 'columnName' => 'Missed Calls',
                 'value' => $this->missed_calls_count,
-                'scssClass' => 'col-6'
+                'scssClass' => 'col-12 col-md-4'
             ];
 
             $columns[] = [
                 'columnName' => 'Slipped Calls',
                 'value' => $this->skipped_calls_count,
-                'scssClass' => 'col-6'
+                'scssClass' => 'col-12 col-md-4'
             ];
         } else {
             // run a foreach loop on the performance coach categories which are in the request
