@@ -110,6 +110,9 @@ trait EnrollmentTrait
             $duration_days_count->duration_days
         );
 
+        /**
+         *  If Enrollment has batch then Generate Enrollment Code and Assign to Project
+         */
         if ($request->has('batch_id')) {
             $enrollment = $this->enrollmentRepo->create([
                 'course_id' => $request['course_id'],
@@ -171,9 +174,47 @@ trait EnrollmentTrait
                     );
                 }
             }
-
             return $enrollment;
         }
+
+        /**
+         *  If Couse Category Id Is Written Then Just Create Enrollment Code  without Batch
+         *
+         * */
+        if($duration_days_count->course_category_id == 8) {
+            $enrollment = $this->enrollmentRepo->create([
+                'course_id' => $request['course_id'],
+                'reference_package' => $request['reference_package'] ?? null,
+                'bootcamp_id' => $request['bootcamp_id'] ?? null,
+                'bootcamp_name' => $request['bootcamp_name'] ?? null,
+                'type' =>
+                    !is_null($request['bootcamp_id']) &&
+                    !is_null($request['bootcamp_name'])
+                        ? Enrollment::BOOTCAMP_ENROLLMENT
+                        : Enrollment::NORMAL_ENROLLMENT,
+                'batch_id' => null,
+                'passing_criteria' => $pass_criteria,
+                'is_passing_condition_added' => $is_passing_condition_added,
+                'student_id' => $student->id,
+                'status' => $request['status'],
+                'is_certified' => Enrollment::NOT_CERTIFIED,
+                'course_expiry_date' => $expiry_date,
+                'enrollment_expire_at' => $expiry_date,
+                'enrollment_code_created_at' => now(),
+                'ls_order_id' => $request['ls_order_id'] ?? null,
+                'created_by' => $request['created_by'] ?? null
+            ]);
+            $this->enrollmentRepo->update($enrollment->id, [
+                'enrollment_code' => $this->generateEnrollmentCodeForWrittenCourse(
+                    $enrollment->id
+                ),
+            ]);
+            return $enrollment;
+        }
+
+        /***
+         *  If it has no batch or if it is simple enrollment
+         */
         return $this->enrollmentRepo->create([
             'course_id' => $request['course_id'],
             'reference_package' => $request['reference_package'] ?? null,
@@ -394,6 +435,19 @@ trait EnrollmentTrait
     ): string {
         return 'LS/' . $courseId . '/' . $batchId . '/' . $enrollmentId;
     }
+
+
+    /***
+     * Generate Code For Bootcamp Written Course
+     * @author Dipanjan
+     * Date 20th April
+     */
+    protected function generateEnrollmentCodeForWrittenCourse(
+        int $enrollmentId,
+    ): string {
+        return 'LS/BWAP/' . $enrollmentId;
+    }
+
 
     public function updateStudentCourseEnrollment(
         $enrollment_with_order_id,
