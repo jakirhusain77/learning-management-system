@@ -67,11 +67,12 @@ Route::middleware(['auth:sanctum', 'json.response'])
 
         // NEW API ADDED WHICH WAS ASSIGNED TO UMAIR
         Route::get('/slots/{date}', [
-            StudentPerformanceCoachController::class,
-            'slotsIndex2'
+            PerformanceCoachController::class,
+            'slotsIndex'
         ]);
+
         Route::get('date-range-slots/{startDate?}/{endDate?}', [
-            StudentPerformanceCoachController::class,
+            PerformanceCoachController::class,
             'getSlotsAndRanges'
         ]);
 
@@ -108,5 +109,14 @@ Route::middleware(['auth:sanctum', 'json.response'])
         Route::get('/pc/export/active-allocation', [
             PerformanceCoachStudentsController::class,
             'export'
+        ]);
+    });
+
+Route::middleware(['json.response'])
+    ->prefix('v1')
+    ->group(function () {
+        Route::get('/performance-coach/slots/booked', [
+            StudentPerformanceCoachController::class,
+            'bookedSlots'
         ]);
     });
