@@ -2,6 +2,7 @@
 
 namespace Modules\PerformanceCoach\Http\Resources;
 
+use App\Models\User;
 use Carbon\CarbonInterval;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -27,6 +28,13 @@ class PerformanceCoachPastCallAnalyticsResource extends JsonResource
         $columns[] = [
             'columnName' => 'Performance Coach',
             'value' => $this->full_name,
+            'scssClass' => 'col-6'
+        ];
+
+        $columns[] = [
+            'columnName' => 'Status',
+            'value' =>
+                $this->status == User::USER_PENDING ? 'Deactive' : 'Active',
             'scssClass' => 'col-6'
         ];
 
