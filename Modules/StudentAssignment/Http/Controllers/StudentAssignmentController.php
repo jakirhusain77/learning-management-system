@@ -148,7 +148,9 @@ class StudentAssignmentController extends Controller
             ) {
                 foreach ($request['enrollment_ids'] as $id) {
                     $enrollment = Enrollment::query()
-                        ->whereNotNull('batch_id')
+                        ->where(function ($query) use ($id) {
+                            $query->where('id', $id)->whereRelation('course', 'course_category_id', 8)->orwhereNotNull('batch_id');
+                        })
                         ->where('id', $id)
                         ->first();
                     if ($enrollment) {

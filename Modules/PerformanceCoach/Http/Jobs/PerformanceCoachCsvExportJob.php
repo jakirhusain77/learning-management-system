@@ -66,7 +66,8 @@ class PerformanceCoachCsvExportJob implements ShouldQueue
             'PC Name',
             'Student Name',
             'Student Email',
-            'Student Phone'
+            'Student Phone',
+            'Student’s availability for taking calls'
         ]);
 
         $this->getPerformanceCoaches()->each(function ($performanceCoach) use (
@@ -79,7 +80,8 @@ class PerformanceCoachCsvExportJob implements ShouldQueue
                     '',
                     $student->full_name,
                     $student->email,
-                    $student->phone
+                    $student->phone,
+                    getStudentWeeklyAvailability($student->weekdayAvailability)
                 ]);
             }
         });
@@ -150,7 +152,11 @@ class PerformanceCoachCsvExportJob implements ShouldQueue
                         );
                 })
             )
-            ->with(['pcAllocatedStudents.performanceCoach'])
+            ->with([
+                'pcAllocatedStudents.performanceCoach',
+                'pcAllocatedStudents.weekdayAvailability.range',
+                'pcAllocatedStudents.weekdayAvailability.weekDay'
+            ])
             ->with('roles')
             ->whereHas('roles', function ($q) {
                 $q->where('name', 'Performance Coach');

@@ -19,3 +19,4 @@ error.log
 .DS_Store
 .phpstorm.meta.php
 _ide_helper.php
+/storage/tmp/*.csv

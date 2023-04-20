@@ -8,6 +8,7 @@ use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Carbon;
 use Modules\PerformanceCoach\Entities\PerformanceCoachBlockSlot;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStartAndPause;
 
 class StudentCallHistoryResourcePC extends JsonResource
 {
@@ -32,6 +33,10 @@ class StudentCallHistoryResourcePC extends JsonResource
             'callSuspended' => $this->suspended_category?->name,
             'callOutcome' => $this->callOutcome?->outcome,
             'oldPc' => $this->is_old_pc,
+            'inPauseStatus' => $this->getPerformanceCoachingStatus(
+                $request->studentPerformanceCoachStartAndPause,
+                $this->is_old_pc
+            ),
             'callType' =>
                 $this->type === PerformanceCoachCallSchedule::TYPE_WEEKLY
                     ? 'Weekly'
@@ -213,5 +218,21 @@ class StudentCallHistoryResourcePC extends JsonResource
             return 'Y';
         }
         return 'N';
+    }
+
+    protected function getPerformanceCoachingStatus(
+        mixed $studentPerformanceCoachStartAndPause,
+        string $isOldPc
+    ): string {
+        if ($isOldPc == PerformanceCoachCallSchedule::OLD_PERFORMANCE_COACH) {
+            return 'N';
+        }
+
+        return $studentPerformanceCoachStartAndPause->last()?->status ==
+            PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN ||
+            $studentPerformanceCoachStartAndPause->last()?->status ==
+                PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
+            ? 'Y'
+            : 'N';
     }
 }

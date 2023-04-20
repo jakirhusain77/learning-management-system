@@ -49,6 +49,11 @@ Route::middleware(['auth:student', 'json.response'])
             'studentWeekdayAvailability'
         ]);
 
+        Route::post('/performance-coaching/update/status', [
+            StudentPerformanceCoachController::class,
+            'performanceCoachingUpdateStatus'
+        ]);
+
         Route::patch('/book-slot/{pc_call_schedule_id}', [
             StudentPerformanceCoachController::class,
             'updateBookSlot'
@@ -68,4 +73,6 @@ Route::middleware(['auth:student', 'json.response'])
             StudentPerformanceCoachController::class,
             'generalRangeSlots'
         ]);
+
+       
     });

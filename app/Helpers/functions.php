@@ -3,6 +3,7 @@
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 
 if (!function_exists('apiResponse')) {
     /**
@@ -96,5 +97,21 @@ if (!function_exists('getBookingTime')) {
         }
 
         return null;
+    }
+}
+
+if (!function_exists('getStudentWeeklyAvailability')) {
+    function getStudentWeeklyAvailability(
+        Collection $weekdayAvailability
+    ): string {
+        // return the all student week day availability with the time range
+        return $weekdayAvailability
+            ->unique('weekday_id')
+            ->map(function ($item) {
+                return Carbon::parse($item->weekDay->name)->format('D') .
+                    ' After ' .
+                    Carbon::parse($item->range->range_time)->format('h:i A');
+            })
+            ->implode('; ');
     }
 }

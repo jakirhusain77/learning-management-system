@@ -3,19 +3,15 @@
 namespace Modules\Student\Jobs;
 
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
-use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\LazyCollection;
 use Modules\Course\Entities\Course;
 use Modules\Enrollment\Entities\Enrollment;
@@ -80,7 +76,8 @@ class StudentCSVDownloadStart implements ShouldQueue
             'Courses',
             'Packages',
             'Bootcamp',
-            'enrollment_form_filled'
+            'enrollment_form_filled',
+            'Student’s availability for taking calls'
         ]);
 
         $this->getStudents()->each(function ($student) use ($handle) {
@@ -141,7 +138,8 @@ class StudentCSVDownloadStart implements ShouldQueue
                 $Courses,
                 $Packages,
                 $Bootcamp,
-                $enrollment_form_filled
+                $enrollment_form_filled,
+                getStudentWeeklyAvailability($student->weekdayAvailability)
             ]);
         });
 
@@ -173,6 +171,7 @@ class StudentCSVDownloadStart implements ShouldQueue
         $data = collect($this->data);
         return Student::query()
             ->withSearchAndFilters($this->request, $data)
+            ->with(['weekdayAvailability.weekDay', 'weekdayAvailability.range'])
             ->latest('id')
             ->lazy();
     }
