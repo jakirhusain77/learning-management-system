@@ -15,11 +15,14 @@ use Illuminate\Support\Facades\Validator;
 use Modules\PerformanceCoach\Emails\PerformanceCoachStudentBookOneOnOneEmail;
 use Modules\PerformanceCoach\Emails\PerformanceCoachStudentCallUpdatedEmail;
 use Modules\PerformanceCoach\Emails\PerformanceCoachStudentReportEmail;
+use Modules\PerformanceCoach\Emails\PerformanceCoachStudentRequestForPauseEmail;
+use Modules\PerformanceCoach\Emails\PerformanceCoachStudentRequestForResumeEmail;
 use Modules\PerformanceCoach\Entities\PerformanceCoachBlockSlot;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallScheduleSlots;
 use Modules\PerformanceCoach\Entities\PerformanceCoachRange;
 use Modules\PerformanceCoach\Entities\PerformanceCoachSlot;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStartAndPause;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudentReport;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\Student\Entities\Student;
@@ -41,7 +44,16 @@ class StudentPerformanceCoachController extends Controller
         $request = request();
         $request->request->add(['callType' => $callType]);
         $rows = request('rows') ?? 15;
-        $student = auth('student')->user();
+        $student = auth('student')
+            ->user()
+            ->load([
+                'performanceCoachStartAndPause',
+                'performanceCoaches.user'
+            ]);
+        $request->request->add([
+            'studentPerformanceCoachStartAndPause' =>
+                $student->performanceCoachStartAndPause
+        ]);
         $studentID = $student->id;
 
         $data = PerformanceCoachCallSchedule::query()
@@ -106,16 +118,25 @@ class StudentPerformanceCoachController extends Controller
                     ->searchAndFilter(request()?->all())
                     ->filterWithCategoryAndSuspension(request()->all())
                     ->count(),
-                'currentPc' => $student->performanceCoach?->user?->full_name,
-                'currentPcId' => $student->performanceCoach?->user?->id,
-                'currentPcEmail' => $student->performanceCoach?->user?->email,
-                'currentPcPhone' => $student->performanceCoach?->user?->phone,
+                'currentPc' => $student->performanceCoaches
+                    ->where('status', '=', PerformanceCoachStudents::ACTIVE)
+                    ->first()?->user?->full_name,
+                'currentPcId' => $student->performanceCoaches
+                    ->where('status', '=', PerformanceCoachStudents::ACTIVE)
+                    ->first()?->user?->id,
+                'currentPcEmail' => $student->performanceCoaches
+                    ->where('status', '=', PerformanceCoachStudents::ACTIVE)
+                    ->first()?->user?->email,
+                'currentPcPhone' => $student->performanceCoaches
+                    ->where('status', '=', PerformanceCoachStudents::ACTIVE)
+                    ->first()?->user?->phone,
                 'currentPcImageUrl' => null,
                 'current' => 1,
                 'perPage' => $rows,
                 'range' => rangeForPagination($data),
                 'reportAnIssueMessage' =>
-                    $student->performanceCoachReport?->comment
+                    $student->performanceCoachReport?->comment,
+                'currentStatusWithPc' => $this->checkStudentPcStatus($student)
             ]
         ]);
     }
@@ -843,6 +864,151 @@ class StudentPerformanceCoachController extends Controller
         ]);
     }
 
+    public function performanceCoachingUpdateStatus(): JsonResponse
+    {
+        $student = auth('student')->user();
+        $performanceCoachStartAndPause =
+            $student->performanceCoachStartAndPause;
+
+        if (
+            $performanceCoachStartAndPause->isNotEmpty() &&
+            $performanceCoachStartAndPause->last()->status ==
+                PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE
+        ) {
+            $performanceCoachStartAndPause->last()->update([
+                'status' =>
+                    PerformanceCoachStartAndPause::REQUEST_PAUSE_CANCELED_BY_STUDENT,
+                'cancel_pause_request_on' => now()
+            ]);
+
+            activity('performance-coaching-status')
+                ->causedBy($student)
+                ->event('cancel_pause_request')
+                ->performedOn($student)
+                ->withProperties([
+                    'cancel_pause_request_on' => now()
+                ])
+                ->log(
+                    $student->full_name .
+                        ' (' .
+                        $student->email .
+                        ') ' .
+                        'canceled the performance coaching pause request.'
+                );
+
+            return response()->json([
+                'status' => 'success',
+                'message' =>
+                    'Performance coaching pause request cancelled successfully'
+            ]);
+        }
+
+        if (
+            $performanceCoachStartAndPause->isNotEmpty() &&
+            $performanceCoachStartAndPause->last()->status ==
+                PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
+        ) {
+            $performanceCoachStartAndPause->last()->update([
+                'status' => PerformanceCoachStartAndPause::REQUEST_FOR_RESUME,
+                'resume_request_on' => now()
+            ]);
+
+            activity('performance-coaching-status')
+                ->causedBy($student)
+                ->event('resume_request')
+                ->performedOn($student)
+                ->withProperties([
+                    'resume_request_on' => now()
+                ])
+                ->log(
+                    $student->full_name .
+                        ' (' .
+                        $student->email .
+                        ') ' .
+                        'requested to resume the performance coaching.'
+                );
+
+            Mail::to([
+                'saumya@lawsikho.in',
+                'abhyuday@ipleaders.in',
+                'ramanuj@ipleaders.in'
+            ])->queue(
+                new PerformanceCoachStudentRequestForResumeEmail($student)
+            );
+
+            return response()->json([
+                'status' => 'success',
+                'message' =>
+                    'Performance coaching resume request sent successfully'
+            ]);
+        }
+
+        if (
+            $performanceCoachStartAndPause->isNotEmpty() &&
+            $performanceCoachStartAndPause->last()->status ==
+                PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
+        ) {
+            $performanceCoachStartAndPause->last()->update([
+                'status' =>
+                    PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN,
+                'cancel_resume_request_on' => now()
+            ]);
+
+            activity('performance-coaching-status')
+                ->causedBy($student)
+                ->event('cancel_resume_request')
+                ->performedOn($student)
+                ->withProperties([
+                    'cancel_resume_request_on' => now()
+                ])
+                ->log(
+                    $student->full_name .
+                        ' (' .
+                        $student->email .
+                        ') ' .
+                        'canceled the performance coaching resume request.'
+                );
+
+            return response()->json([
+                'status' => 'success',
+                'message' =>
+                    'Performance coaching resume request cancelled successfully'
+            ]);
+        }
+
+        // create the performance coach start and pause record
+        $student->performanceCoachStartAndPause()->create([
+            'status' => PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE,
+            'pause_request_on' => now()
+        ]);
+
+        activity('performance-coaching-status')
+            ->causedBy($student)
+            ->event('pause_request')
+            ->performedOn($student)
+            ->withProperties([
+                'pause_request_on' => now()
+            ])
+            ->log(
+                $student->full_name .
+                    ' (' .
+                    $student->email .
+                    ') ' .
+                    'requested to pause the performance coaching.'
+            );
+
+        Mail::to([
+            'saumya@lawsikho.in',
+            'abhyuday@ipleaders.in',
+            'ramanuj@ipleaders.in'
+        ])->queue(new PerformanceCoachStudentRequestForPauseEmail($student));
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'Performance coaching pause request sent successfully'
+        ]);
+    }
+
     /**
      * @param string $currentTime
      * @param mixed $performanceCoachId
@@ -953,7 +1119,7 @@ class StudentPerformanceCoachController extends Controller
 
         $performanceCoachId = User::query()
             ->where('id', auth()->user()->id)
-            ->where('status', PerformanceCoachStudents::ACTIVE)
+            ->where('status', User::USER_APPROVED)
             ->first()?->id;
 
         if (Carbon::make($date)->equalTo(today()->format('Y-m-d'))) {
@@ -977,9 +1143,16 @@ class StudentPerformanceCoachController extends Controller
             ->where('performance_coach_id', $performanceCoachId)
             ->whereHas('slots')
             ->whereDate('overdue_on', $date)
-            ->select(['id'])
-            ->with(['slots'])
-            ->get()
+            ->select(['id', 'student_id'])
+            ->with([
+                'slots',
+                'student' => function ($builder) {
+                    $builder->select(['id', 'full_name', 'email', 'phone']);
+                }
+            ])
+            ->get();
+
+        $slotsFormCalls = $calls
             ->pluck(['slots'])
             ->map(function ($item) {
                 return $item->pluck('id')->toArray();
@@ -987,26 +1160,80 @@ class StudentPerformanceCoachController extends Controller
             ->flatten()
             ->unique();
 
+        $bookedSlots = $slots->filter(function ($item) use ($slotsFormCalls) {
+            return $slotsFormCalls->contains($item['id']);
+        });
+
+        $bookedSlotsWithStudentDetails = $bookedSlots->map(function (
+            $item
+        ) use ($slotsFormCalls, $performanceCoachBlockedSlot, $calls) {
+            $call = $calls
+                ->filter(function ($call) use ($item) {
+                    return $call->slots->contains($item['id']);
+                })
+                ->first();
+
+            $studentDetails = [
+                'name' => $call?->student?->full_name,
+                'email' => $call?->student?->email,
+                'phone' => $call?->student?->phone
+            ];
+
+            return [
+                'slotId' => $item['id'],
+                'start-time' =>
+                    Carbon::make($item['start_time'])->format('H:i') . ' hrs',
+                'end_time' =>
+                    Carbon::make($item['end_time'])->format('H:i') . ' hrs',
+                'availability' => $this->checkSlotAvailability(
+                    $item,
+                    $performanceCoachBlockedSlot,
+                    $slotsFormCalls
+                ),
+                'studentDetails' => $studentDetails
+            ];
+        });
+
+        $openSlots = $slots->filter(function ($item) use ($bookedSlots) {
+            return !$bookedSlots->contains($item);
+        });
+
+        $openSlots = $openSlots->map(function ($item) use (
+            $performanceCoachBlockedSlot,
+            $slotsFormCalls
+        ) {
+            return [
+                'slotId' => $item['id'],
+                'start-time' =>
+                    Carbon::make($item['start_time'])->format('H:i') . ' hrs',
+                'end_time' =>
+                    Carbon::make($item['end_time'])->format('H:i') . ' hrs',
+                'availability' => $this->checkSlotAvailability(
+                    $item,
+                    $performanceCoachBlockedSlot,
+                    $slotsFormCalls
+                ),
+                'studentDetails' => null
+            ];
+        });
+
+        // check if $bookedSlotsWithStudentDetails is empty
+        if ($bookedSlotsWithStudentDetails->isEmpty()) {
+            return response()->json([
+                'status' => 'success',
+                'fixed-slots' => $openSlots->sortBy('slotId')->values(),
+                'studentAvailability' => $this->checkStudentWeekDayAvailability(
+                    $validatedData['student_id'],
+                    $date
+                )
+            ]);
+        }
+
+        $allSlots = $bookedSlotsWithStudentDetails->merge($openSlots);
+
         return response()->json([
             'status' => 'success',
-            'fixed-slots' => $slots->map(function ($item) use (
-                $calls,
-                $performanceCoachBlockedSlot
-            ) {
-                return [
-                    'slotId' => $item['id'],
-                    'start-time' =>
-                        Carbon::make($item['start_time'])->format('H:i') .
-                        ' hrs',
-                    'end_time' =>
-                        Carbon::make($item['end_time'])->format('H:i') . ' hrs',
-                    'availability' => $this->checkSlotAvailability(
-                        $item,
-                        $performanceCoachBlockedSlot,
-                        $calls
-                    )
-                ];
-            }),
+            'fixed-slots' => $allSlots->sortBy('slotId')->values(),
             'studentAvailability' => $this->checkStudentWeekDayAvailability(
                 $validatedData['student_id'],
                 $date
@@ -1083,9 +1310,16 @@ class StudentPerformanceCoachController extends Controller
                     $validatedData['startDate'],
                     $validatedData['endDate']
                 ])
-                ->select(['id'])
-                ->with(['slots'])
-                ->get()
+                ->select(['id', 'student_id'])
+                ->with([
+                    'slots',
+                    'student' => function ($builder) {
+                        $builder->select(['id', 'full_name', 'email', 'phone']);
+                    }
+                ])
+                ->get();
+
+            $slotsFormCalls = $calls
                 ->pluck(['slots'])
                 ->map(function ($item) {
                     return $item->pluck('id')->toArray();
@@ -1093,27 +1327,80 @@ class StudentPerformanceCoachController extends Controller
                 ->flatten()
                 ->unique();
 
+            $bookedSlots = $slots->filter(function ($item) use (
+                $slotsFormCalls
+            ) {
+                return $slotsFormCalls->contains($item['id']);
+            });
+
+            $bookedSlotsWithStudentDetails = $bookedSlots->map(function (
+                $item
+            ) use ($slotsFormCalls, $performanceCoachBlockedSlot, $calls) {
+                $call = $calls
+                    ->filter(function ($call) use ($item) {
+                        return $call->slots->contains($item['id']);
+                    })
+                    ->first();
+
+                $studentDetails = [
+                    'name' => $call?->student?->full_name,
+                    'email' => $call?->student?->email,
+                    'phone' => $call?->student?->phone
+                ];
+
+                return [
+                    'slotId' => $item['id'],
+                    'start-time' =>
+                        Carbon::make($item['start_time'])->format('H:i') .
+                        ' hrs',
+                    'end_time' =>
+                        Carbon::make($item['end_time'])->format('H:i') . ' hrs',
+                    'availability' => $this->checkSlotAvailability(
+                        $item,
+                        $performanceCoachBlockedSlot,
+                        $slotsFormCalls
+                    ),
+                    'studentDetails' => $studentDetails
+                ];
+            });
+
+            $openSlots = $slots->filter(function ($item) use ($bookedSlots) {
+                return !$bookedSlots->contains($item);
+            });
+
+            $openSlots = $openSlots->map(function ($item) use (
+                $performanceCoachBlockedSlot,
+                $slotsFormCalls
+            ) {
+                return [
+                    'slotId' => $item['id'],
+                    'start-time' =>
+                        Carbon::make($item['start_time'])->format('H:i') .
+                        ' hrs',
+                    'end_time' =>
+                        Carbon::make($item['end_time'])->format('H:i') . ' hrs',
+                    'availability' => $this->checkSlotAvailability(
+                        $item,
+                        $performanceCoachBlockedSlot,
+                        $slotsFormCalls
+                    ),
+                    'studentDetails' => null
+                ];
+            });
+
+            // check if $bookedSlotsWithStudentDetails is empty
+            if ($bookedSlotsWithStudentDetails->isEmpty()) {
+                return response()->json([
+                    'status' => 'success',
+                    'fixed-slots' => $openSlots->sortBy('slotId')->values()
+                ]);
+            }
+
+            $allSlots = $bookedSlotsWithStudentDetails->merge($openSlots);
+
             return response()->json([
                 'status' => 'success',
-                'fixed-slots' => $slots->map(function ($item) use (
-                    $calls,
-                    $performanceCoachBlockedSlot
-                ) {
-                    return [
-                        'slotId' => $item['id'],
-                        'start-time' =>
-                            Carbon::make($item['start_time'])->format('H:i') .
-                            ' hrs',
-                        'end_time' =>
-                            Carbon::make($item['end_time'])->format('H:i') .
-                            ' hrs',
-                        'availability' => $this->checkSlotAvailability(
-                            $item,
-                            $performanceCoachBlockedSlot,
-                            $calls
-                        )
-                    ];
-                })
+                'fixed-slots' => $allSlots->sortBy('slotId')->values()
             ]);
         }
 
@@ -1201,8 +1488,10 @@ class StudentPerformanceCoachController extends Controller
 
         // if there is a record then return the range time on the H format
         return 'After ' .
-            Carbon::make($studentAvailability->range->range_time)->format('H') .
-            ' hrs';
+            Carbon::make($studentAvailability->range->range_time)->format(
+                'g:i A'
+            ) .
+            ' IST';
     }
 
     public function generalRangeSlots(): JsonResponse
@@ -1218,8 +1507,8 @@ class StudentPerformanceCoachController extends Controller
                 'rangeId' => $item->id,
                 'slot' =>
                     'After ' .
-                    Carbon::parse($item->range_time)->format('H') .
-                    ' Hrs',
+                    Carbon::parse($item->range_time)->format('g:i A') .
+                    ' IST',
                 'matchFor' => $availabilities
                     ->where('range_id', '=', $item->id)
                     ->unique('weekday_id')
@@ -1259,11 +1548,62 @@ class StudentPerformanceCoachController extends Controller
             $endDateTime .
             '&ctz=Asia/Kolkata&details=' .
             urlencode(
-                'Performance Coach Call with ' .
-                    $bookedCall->performanceCoach?->full_name
+                'Your Performance coach will call you on ' .
+                    date('F j, Y', strtotime($bookedCall->overdue_on)) .
+                    ' during ' .
+                    Carbon::parse(
+                        $bookedCall->slots->last()->start_time
+                    )->format('g:i a') .
+                    ' to ' .
+                    Carbon::parse($bookedCall->slots->last()->end_time)->format(
+                        'g:i a'
+                    ) .
+                    " IST. Please be available to attend the call. Thank you.
+
+Important guidelines to derive maximum value from your performance coaching call
+
+1. Please remember to add this meeting to your calendar so that you do not miss this meeting.
+
+2. In case you are not able to adhere to the time slot, kindly reschedule the slot at least 24 hours before.
+
+3. In case of any last minute emergency, please personally call the performance coach and leave them a message regarding the rescheduling at least 1 hour before so that the slot can be given to someone else.
+
+4. In case you do not show up at the appointed slot and do not follow the guidelines above, please note that our time and resources, which could be invested in supporting another student, are wasted. We may not be able to provide you another one-on-one slot for that month."
             ) .
             '&location=' .
             urlencode('Online') .
             '&sf=true&output=xml';
+    }
+
+    /**
+     * @param Student $student
+     * @return string
+     */
+    protected function checkStudentPcStatus(Student $student): string
+    {
+        if ($student->performanceCoachStartAndPause->isEmpty()) {
+            return 'pause';
+        }
+
+        if (
+            $student->performanceCoachStartAndPause->last()->status ==
+            PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE
+        ) {
+            return 'pending_pause_request';
+        }
+
+        if (
+            $student->performanceCoachStartAndPause->last()->status ==
+            PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
+        ) {
+            return 'resume';
+        }
+        if (
+            $student->performanceCoachStartAndPause->last()->status ==
+            PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
+        ) {
+            return 'pending_resume_request';
+        }
+        return 'pause';
     }
 }

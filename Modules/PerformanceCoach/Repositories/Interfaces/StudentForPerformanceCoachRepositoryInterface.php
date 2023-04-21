@@ -94,6 +94,14 @@ interface StudentForPerformanceCoachRepositoryInterface
 
     /**
      * @param int $performanceCoachId
+     * @return int
+     */
+    public function allWithSearchForDetailsWithOutPaginationPauseAllocationCount(
+        int $performanceCoachId
+    ): int;
+
+    /**
+     * @param int $performanceCoachId
      * @param array $columns
      * @param array $relations
      * @param int $count
@@ -159,4 +167,24 @@ interface StudentForPerformanceCoachRepositoryInterface
         array $columns = ['*'],
         array $relations = []
     ): Collection;
+
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchStudentPauseCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+    public function allWithSearchStudentResumeCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
+
+    public function allWithSearchRequestStudentPauseCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int;
 }

@@ -17,6 +17,7 @@ use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallScheduleSlots;
 use Modules\PerformanceCoach\Http\Resources\PerformanceCoachCallResource;
 use Modules\PerformanceCoach\Http\Resources\StudentCallHistoryResource;
+use Modules\PerformanceCoach\Http\Traits\PerformanceCoachCallAnalysisTrait;
 use Modules\PerformanceCoach\Repositories\Interfaces\PerformanceCoachCallRepositoryInterface;
 use Modules\PerformanceCoach\Repositories\Interfaces\StudentForPerformanceCoachRepositoryInterface;
 use Modules\Student\Entities\Student;
@@ -24,6 +25,8 @@ use Modules\StudentPerformanceCoach\Http\Resources\StudentCallHistoryResourcePC;
 
 class PerformanceCoachCallScheduleController extends Controller
 {
+    use PerformanceCoachCallAnalysisTrait;
+
     public function __construct(
         protected PerformanceCoachCallRepositoryInterface $performanceCoachCallRepository,
         protected StudentForPerformanceCoachRepositoryInterface $performanceCoachRepository
@@ -43,6 +46,7 @@ class PerformanceCoachCallScheduleController extends Controller
         $data = $this->performanceCoachCallRepository->allWithSearchForDetails(
             $user->id,
             relations: [
+                'student.performanceCoachStartAndPause',
                 'student.enrollments',
                 'student.enrollments.batchAssigner',
                 'student.enrollments.course',
@@ -63,6 +67,9 @@ class PerformanceCoachCallScheduleController extends Controller
                     $user->id
                 ),
                 'currentAllocation' => $this->performanceCoachRepository->allWithSearchForDetailsWithOutPaginationCurrentAllocationCount(
+                    $user->id
+                ),
+                'pauseAllocation' => $this->performanceCoachRepository->allWithSearchForDetailsWithOutPaginationPauseAllocationCount(
                     $user->id
                 ),
                 'onSchedule' => PerformanceCoachCallSchedule::query()

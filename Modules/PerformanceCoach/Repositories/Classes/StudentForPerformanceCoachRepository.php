@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\PerformanceCoach\Entities\PerformanceCoachStartAndPause;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\PerformanceCoach\Repositories\Interfaces\StudentForPerformanceCoachRepositoryInterface;
 use Modules\Student\Entities\Student;
@@ -64,6 +65,18 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
                             ->whereNull('package_id')
                             ->whereIn('course_id', request('course'))
                             ->whereIn('batch_id', request('batch'));
+                    }
+                )
+            )
+            ->when(
+                !is_null(request('performanceCoachingStatus')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'performanceCoachStartAndPause',
+                    function (Builder $builder) {
+                        $builder->whereIn(
+                            'status',
+                            request('performanceCoachingStatus')
+                        );
                     }
                 )
             )
@@ -366,6 +379,25 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
             )
             ->when(
                 !is_null(request('allocationType')) &&
+                    request('allocationType') === 'pauseAllocation',
+                fn(Builder $builder) => $builder
+                    ->whereRelation(
+                        'performanceCoach',
+                        fn(Builder $builder) => $builder
+                            ->where('performance_coach_id', $performanceCoachId)
+                            ->where('status', PerformanceCoachStudents::ACTIVE)
+                    )
+                    ->whereRelation('performanceCoachStartAndPause', function (
+                        $query
+                    ) {
+                        $query->whereIn('status', [
+                            PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN,
+                            PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
+                        ]);
+                    })
+            )
+            ->when(
+                !is_null(request('allocationType')) &&
                     request('allocationType') === 'currentAllocation',
                 fn(Builder $builder) => $builder->where(function ($query) use (
                     $performanceCoachId
@@ -463,29 +495,9 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
             ->where('status', '=', Student::ACTIVE)
             ->whereRelation(
                 'performanceCoach',
-                'performance_coach_id',
-                '=',
-                $performanceCoachId
-            )
-            ->whereRelation(
-                'performanceCoach',
                 fn(Builder $builder) => $builder
                     ->where('performance_coach_id', $performanceCoachId)
                     ->where('status', PerformanceCoachStudents::ACTIVE)
-            )
-            ->when(
-                !is_null(request('allocationType')) &&
-                    request('allocationType') === 'currentAllocation',
-                fn(Builder $builder) => $builder->where(function ($query) use (
-                    $performanceCoachId
-                ) {
-                    $query->whereRelation(
-                        'performanceCoach',
-                        fn(Builder $builder) => $builder
-                            ->where('performance_coach_id', $performanceCoachId)
-                            ->where('status', PerformanceCoachStudents::ACTIVE)
-                    );
-                })
             )
             ->when(
                 !is_null(request('search')),
@@ -509,6 +521,23 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
                         );
                 })
             )
+            ->count();
+    }
+
+    /**
+     * @param int $performanceCoachId ,
+     * @return int
+     */
+    public function allWithSearchForDetailsWithOutPaginationPauseAllocationCount(
+        int $performanceCoachId
+    ): int {
+        return $this->searchQueryForDetails([], $performanceCoachId)
+            ->whereRelation('performanceCoachStartAndPause', function ($query) {
+                $query->whereIn('status', [
+                    PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN,
+                    PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
+                ]);
+            })
             ->count();
     }
 
@@ -578,5 +607,52 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
             $relations,
             $performanceCoachId
         )->count();
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchStudentPauseCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->whereRelation(
+                'performanceCoachStartAndPause',
+                'status',
+                '=',
+                PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
+            )
+            ->count();
+    }
+
+    public function allWithSearchRequestStudentPauseCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->whereRelation(
+                'performanceCoachStartAndPause',
+                'status',
+                '=',
+                PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE
+            )
+            ->count();
+    }
+
+    public function allWithSearchStudentResumeCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->whereRelation(
+                'performanceCoachStartAndPause',
+                'status',
+                '=',
+                PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
+            )
+            ->count();
     }
 }

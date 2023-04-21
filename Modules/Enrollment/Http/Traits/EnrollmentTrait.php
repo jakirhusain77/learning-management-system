@@ -1000,7 +1000,7 @@ trait EnrollmentTrait
 
                 // CHECK IF THIS BOOTCAMP IS ALREADY ASSOCIATED WITH THIS STUDENT
                 $enrollment = Enrollment::where('student_id', $student->id)->where('bootcamp_id', $request->bootcamp_id)->first();
-                if($enrollment){
+                if($enrollment) {
                     return $this->apiResponse(
                         [],
                         $bootcamp->name .
@@ -1043,7 +1043,7 @@ trait EnrollmentTrait
             );
         }
 
-        
+
 
         if (
             $bootcampCourses->status() === 200 &&
@@ -1062,13 +1062,13 @@ trait EnrollmentTrait
                 'status' => Student::ACTIVE,
                 'created_by' => $request['created_by']
             ]);
-    
+
             $student->update([
                 'reg_code' => $this->studentController->generateRegistrationCode(
                     $student->id
                 )
             ]);
-            if($student){
+            if($student) {
                 $courses = $bootcampCourses->json()['data']['course'];
 
                 $writtenCourses = $bootcampCourses->json()['data'][
@@ -1109,7 +1109,7 @@ trait EnrollmentTrait
                     'Enrollments created successfully',
                     statusCode: 201
                 );
-            } else{
+            } else {
                 return $this->apiResponse(
                     [],
                     'Bootcamp not created',
@@ -1117,7 +1117,7 @@ trait EnrollmentTrait
                     422
                 );
             }
-        } else{
+        } else {
             return $this->apiResponse(
                 [],
                 $bootcamp->name .
@@ -1417,7 +1417,7 @@ trait EnrollmentTrait
             );
             $this->enrollmentRepo->update($newEnrollment->id, [
                 'batch_id' => $validated['batch_id'],
-                'enrollment_code' => $enrollmentCode, 
+                'enrollment_code' => $enrollmentCode,
                 'is_batch_migrated' => Enrollment::BATCH_MIGRATED
             ]);
             //Adding new enrolled student in project group
@@ -1670,7 +1670,7 @@ trait EnrollmentTrait
 
         $bootcampEnrollments = Enrollment::query()
             ->where(
-                fn(Builder $builder) => $builder
+                fn (Builder $builder) => $builder
                     ->where('bootcamp_id', $validated['bootcamp_id'])
                     ->where('student_id', $enrollment->student_id)
                     ->where('status', '!=', Enrollment::PENDING)
@@ -1679,7 +1679,7 @@ trait EnrollmentTrait
 
         $bootcampEnrollmentsThatWillBeDeActivated = Enrollment::query()
             ->where(
-                fn(Builder $builder) => $builder
+                fn (Builder $builder) => $builder
                     ->where('bootcamp_id', $enrollment->bootcamp_id)
                     ->where('student_id', $enrollment->student_id)
                     ->where('status', '!=', Enrollment::PENDING)

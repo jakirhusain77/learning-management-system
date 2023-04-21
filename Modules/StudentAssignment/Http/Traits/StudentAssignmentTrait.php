@@ -200,8 +200,7 @@ trait StudentAssignmentTrait
      */
     public function destroyMultiple(
         DestroyMultipleRequest $request
-    ): JsonResponse
-    {
+    ): JsonResponse {
         $this->studentAssignmentRepo->deleteMultipleWhereStatusIsNotSubmitted(
             $request->ids
         );
@@ -366,8 +365,7 @@ trait StudentAssignmentTrait
         $request,
         $enrollmentId,
         $assignmentId
-    ): Model
-    {
+    ): Model {
         $studentAssignment = $this->studentAssignmentRepo->create([
             'enrollment_id' => $enrollmentId,
             'assignment_id' => $assignmentId,
@@ -400,8 +398,7 @@ trait StudentAssignmentTrait
     public function submit(
         SubmitStudentAssignmentRequest $request,
         StudentAssignment              $studentAssignment
-    ): JsonResponse
-    {
+    ): JsonResponse {
         $pragData = $studentAssignment
             ->results()
             ->latest()
@@ -725,8 +722,7 @@ trait StudentAssignmentTrait
     public function re_submit(
         Request           $request,
         StudentAssignment $studentAssignment
-    ): mixed
-    {
+    ): mixed {
         Validator::make($request->all(), [
             'result_id' => ['required', 'exists:results,id'],
             'reason' => ['required'],
@@ -795,8 +791,7 @@ trait StudentAssignmentTrait
     public function getStudentAssignmentResubmissionList(
         $assignment_id,
         $student_id
-    ): JsonResponse
-    {
+    ): JsonResponse {
         $resubmitData = StudentAssignmentResubmissionResource::collection(
             $this->resultRepo->getStudentAssignmentResubmissionList(
                 $assignment_id,

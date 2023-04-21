@@ -2,22 +2,23 @@
 
 namespace Modules\PerformanceCoach\Http\Controllers;
 
+use App\Http\Controllers\Controller;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Routing\Controller;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\PerformanceCoach\Http\Jobs\PerformanceCoachAllocationsCsvExportJob;
 use Modules\PerformanceCoach\Http\Resources\PerformanceCoachAllocationResource;
 use Modules\PerformanceCoach\Http\Resources\PerformanceCoachDetailsAllocationResource;
 use Modules\PerformanceCoach\Http\Traits\PCMasterTrait;
+use Modules\PerformanceCoach\Http\Traits\PerformanceCoachingPauseAndResume;
 use Modules\PerformanceCoach\Repositories\Interfaces\StudentForPerformanceCoachRepositoryInterface;
 use Modules\Student\Entities\Student;
 
 class PerformanceCoachStudentsController extends Controller
 {
-    use PCMasterTrait;
+    use PCMasterTrait, PerformanceCoachingPauseAndResume;
 
     public function __construct(
         protected StudentForPerformanceCoachRepositoryInterface $performanceCoachRepository
@@ -35,8 +36,11 @@ class PerformanceCoachStudentsController extends Controller
         }
         $data = $this->performanceCoachRepository->allWithSearch(
             relations: [
-                'performanceCoach.user',
+                'performanceCoaches.user' => function ($query) {
+                    $query->select('id', 'full_name', 'email', 'status');
+                },
                 'enrollments',
+                'performanceCoachStartAndPause',
                 'enrollments.course',
                 'enrollments.batch',
                 'enrollments.package',
@@ -53,7 +57,11 @@ class PerformanceCoachStudentsController extends Controller
                     'from' => $data->firstItem(),
                     'to' => $data->lastItem(),
                     'total' => $data->total()
-                ]
+                ],
+
+                'pausedStudentsCount' => $this->performanceCoachRepository->allWithSearchStudentPauseCount(),
+                'requestedPauseStudent' => $this->performanceCoachRepository->allWithSearchRequestStudentPauseCount(),
+                'requestedResumeStudent' => $this->performanceCoachRepository->allWithSearchStudentResumeCount()
             ]
         ]);
     }
@@ -114,6 +122,7 @@ class PerformanceCoachStudentsController extends Controller
             $this->performanceCoachRepository->allWithSearchForDetails(
                 $user->id,
                 relations: [
+                    'performanceCoachStartAndPause',
                     'enrollments.batchAssigner',
                     'enrollments.course',
                     'enrollments.batch',
@@ -130,6 +139,9 @@ class PerformanceCoachStudentsController extends Controller
                     $user->id
                 ),
                 'currentAllocation' => $this->performanceCoachRepository->allWithSearchForDetailsWithOutPaginationCurrentAllocationCount(
+                    $user->id
+                ),
+                'pauseAllocation' => $this->performanceCoachRepository->allWithSearchForDetailsWithOutPaginationPauseAllocationCount(
                     $user->id
                 ),
                 'onSchedule' => PerformanceCoachCallSchedule::query()

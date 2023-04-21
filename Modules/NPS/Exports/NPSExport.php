@@ -34,7 +34,7 @@ class NPSExport implements
         return NPSForm::query()
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
+                fn (Builder $builder) => $builder->where(function ($query) {
                     $query
                         ->WhereRelation(
                             'student',
@@ -70,23 +70,23 @@ class NPSExport implements
             )
             ->when(
                 !is_null(request('reasons')),
-                fn(Builder $builder) => $builder->where(
+                fn (Builder $builder) => $builder->where(
                     'reason',
                     request('reasons')
                 )
             )
             ->when(
                 !is_null(request('has_reason')),
-                fn(Builder $builder) => $builder->where(
+                fn (Builder $builder) => $builder->where(
                     'reason',
                     '=',
                     'Y'
-                // request('reasons')
+                    // request('reasons')
                 )
             )
             ->when(
                 !is_null(request('up_rating')) && !is_null(request('down_rating')),
-                fn(Builder $builder) => $builder->whereBetween(
+                fn (Builder $builder) => $builder->whereBetween(
                     'rating',
                     [
                         request('down_rating'),
@@ -96,7 +96,7 @@ class NPSExport implements
             )
             ->when(
                 !is_null(request('historical_date_range')),
-                fn(Builder $builder) => $builder->where(
+                fn (Builder $builder) => $builder->where(
                     'created_at',
                     '<=',
                     date(
@@ -109,7 +109,7 @@ class NPSExport implements
             )
             ->when(
                 !is_null(request('current_date_range')),
-                fn(Builder $builder) => $builder->whereBetween('created_at', [
+                fn (Builder $builder) => $builder->whereBetween('created_at', [
                     date(
                         'Y-m-d',
                         strtotime('-' . request('current_date_range') . ' day')
@@ -119,23 +119,23 @@ class NPSExport implements
             )
             ->when(
                 !is_null(request('course_batch_id')),
-                fn(Builder $builder) => $builder->whereIn(
+                fn (Builder $builder) => $builder->whereIn(
                     'batch_id',
                     request('course_batch_id')
                 )
             )
             ->when(
                 !is_null(request('course_id')),
-                fn(Builder $builder) => $builder->whereIn(
+                fn (Builder $builder) => $builder->whereIn(
                     'course_id',
                     request('course_id')
                 )
             )
             ->when(
                 !is_null(request('reason_id')),
-                fn(Builder $builder) => $builder->whereRelation(
+                fn (Builder $builder) => $builder->whereRelation(
                     'NPSFormReasonsMapping',
-                    fn(Builder $builder) => $builder->whereIn(
+                    fn (Builder $builder) => $builder->whereIn(
                         'reason_id',
                         request('reason_id')
                     )
@@ -156,15 +156,15 @@ class NPSExport implements
             'Experience',
             'Suggestion',
             'Reasons',
-            'Created Date'
-
+            'Created Date',
+            'Student’s availability for taking calls'
         ];
     }
 
     public function map($nps): array
     {
         $data = [];
-        $reasons = $nps->NPSFormReasonsMapping->map(fn($NPSFormReasonsMapping) => $NPSFormReasonsMapping->NPSFormReason->question);
+        $reasons = $nps->NPSFormReasonsMapping->map(fn ($NPSFormReasonsMapping) => $NPSFormReasonsMapping->NPSFormReason->question);
         foreach ($reasons as $reason) {
             $data[] = $reason;
         }
@@ -180,7 +180,7 @@ class NPSExport implements
             $nps->suggestions,
             $data1,
             $nps->created_at,
-
+            getStudentWeeklyAvailability($nps->student->weekdayAvailability)
         ];
     }
 }
