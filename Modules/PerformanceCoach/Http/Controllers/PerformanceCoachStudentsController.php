@@ -52,16 +52,16 @@ class PerformanceCoachStudentsController extends Controller
             $data
         )->additional([
             'meta' => [
-                'allocatedPc' => $this->performanceCoachRepository->allWithSearchTotalPcAssigned(),
+                'allocatedPc' => $this->performanceCoachRepository->allWithSearchTotalPcAssigned([],request('performanceCoachingTabStatus')),
                 'range' => [
                     'from' => $data->firstItem(),
                     'to' => $data->lastItem(),
-                    'total' => $data->total()
+                    'total' => $data->total(),
+                    'performanceCoachingTabStatus'=> request('performanceCoachingTabStatus'),
                 ],
-
-                'pausedStudentsCount' => $this->performanceCoachRepository->allWithSearchStudentPauseCount(),
-                'requestedPauseStudent' => $this->performanceCoachRepository->allWithSearchRequestStudentPauseCount(),
-                'requestedResumeStudent' => $this->performanceCoachRepository->allWithSearchStudentResumeCount()
+                    'pausedStudentsCount' => $this->performanceCoachRepository->allWithSearchStudentPauseCount( ['*'],[],request('performanceCoachingTabStatus')),
+                    'requestedPauseStudent' => $this->performanceCoachRepository->allWithSearchRequestStudentPauseCount(['*'],[],request('performanceCoachingTabStatus')),
+                    'requestedResumeStudent' => $this->performanceCoachRepository->allWithSearchStudentResumeCount(['*'],[],request('performanceCoachingTabStatus'))
             ]
         ]);
     }

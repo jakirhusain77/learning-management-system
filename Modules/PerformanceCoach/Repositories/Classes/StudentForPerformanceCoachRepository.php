@@ -36,7 +36,7 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int $count = 15
+        int $count = 15,
     ): LengthAwarePaginator {
         return $this->searchQuery($relations)->paginate(
             $count,
@@ -305,6 +305,7 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
         int $id,
         array $columns = ['*'],
         array $relations = []
+      
     ): int {
         return $this->searchQuery($relations)
             ->where('id', '<=', $id)
@@ -327,14 +328,20 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
      * @param $relations
      * @return int
      */
-    public function allWithSearchTotalPcAssigned($relations = []): int
+    public function allWithSearchTotalPcAssigned($relations = [],int $performanceCoachingTabStatus): int
     {
+        if($performanceCoachingTabStatus == 0){
         return $this->searchQuery($relations)
             ->whereHas('performanceCoach')
             ->get()
             ->count();
-    }
-
+        }else{
+        return $this->searchQuery([])
+        ->whereHas('performanceCoach')
+        ->get()
+        ->count();
+        }
+    }    
     /**
      * @param array $columns
      * @param array $relations
@@ -616,8 +623,11 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
      */
     public function allWithSearchStudentPauseCount(
         array $columns = ['*'],
-        array $relations = []
+        array $relations = [],
+        int $performanceCoachingTabStatus
     ): int {
+
+        if($performanceCoachingTabStatus == 3){
         return $this->searchQuery($relations)
             ->whereRelation(
                 'performanceCoachStartAndPause',
@@ -626,12 +636,25 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
                 PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
             )
             ->count();
+        }else{
+            return $this->searchQuery([])
+            ->whereRelation(
+                'performanceCoachStartAndPause',
+                'status',
+                '=',
+                PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
+            )
+            ->count();
+        }
+
     }
 
     public function allWithSearchRequestStudentPauseCount(
         array $columns = ['*'],
-        array $relations = []
+        array $relations = [],
+        int $performanceCoachingTabStatus
     ): int {
+        if($performanceCoachingTabStatus == 1){
         return $this->searchQuery($relations)
             ->whereRelation(
                 'performanceCoachStartAndPause',
@@ -640,12 +663,24 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
                 PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE
             )
             ->count();
+        }else{
+            return $this->searchQuery([])
+            ->whereRelation(
+                'performanceCoachStartAndPause',
+                'status',
+                '=',
+                PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE
+            )
+            ->count();
+        }
     }
 
     public function allWithSearchStudentResumeCount(
         array $columns = ['*'],
-        array $relations = []
+        array $relations = [],
+        int $performanceCoachingTabStatus
     ): int {
+        if($performanceCoachingTabStatus == 4){
         return $this->searchQuery($relations)
             ->whereRelation(
                 'performanceCoachStartAndPause',
@@ -654,5 +689,15 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
                 PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
             )
             ->count();
+        }else{
+            return $this->searchQuery([])
+            ->whereRelation(
+                'performanceCoachStartAndPause',
+                'status',
+                '=',
+                PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
+            )
+            ->count();
+        }
     }
 }
