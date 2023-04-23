@@ -41,7 +41,7 @@ class PerformanceCoachCallResource extends JsonResource
                     ? 'Y'
                     : 'N',
             'callInitAt' => $this->call_initiated_on,
-            'callDuration' => $this->call_duration,
+            'callDuration' => $this->getCallDuration($this->call_duration),
             'recordingUrl' => $this->callOutcome?->link,
             'callCategory' => $this->category?->name,
             'callOutcome' => $this->callOutcome?->outcome,
@@ -111,6 +111,19 @@ class PerformanceCoachCallResource extends JsonResource
                 ->values()
                 ->all()
         ];
+    }
+
+    private function getCallDuration($getCallDuration)
+    {
+        if (!is_null($getCallDuration)) {
+            $time =
+                floor($getCallDuration / 60) .
+                ':' .
+                ($getCallDuration - floor($getCallDuration / 60) * 60);
+            $explode = explode(':', $time);
+            return $explode[0] . 'hr ' . $explode[1] . 'min';
+        }
+        return null;
     }
 
     private function getIfUpdated(int $slotsCount, mixed $rangeId): string
