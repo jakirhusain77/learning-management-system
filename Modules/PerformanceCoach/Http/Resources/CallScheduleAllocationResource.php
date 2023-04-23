@@ -151,9 +151,12 @@ class CallScheduleAllocationResource extends JsonResource
     private function getCallDuration($getCallDuration)
     {
         if (!is_null($getCallDuration)) {
-            return floor($getCallDuration / 60) .
+            $time =
+                floor($getCallDuration / 60) .
                 ':' .
                 ($getCallDuration - floor($getCallDuration / 60) * 60);
+            $explode = explode(':', $time);
+            return $explode[0] . 'hr ' . $explode[1] . 'min';
         }
         return null;
     }
