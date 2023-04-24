@@ -156,7 +156,7 @@ interface StudentForPerformanceCoachRepositoryInterface
      * @param array $relations
      * @return int
      */
-    public function allWithSearchTotalPcAssigned(array $relations = [],int $performanceCoachingTabStatus): int;
+    public function allWithSearchTotalPcAssigned(array $relations = [], int $performanceCoachingTabStatus): int;
 
     /**
      * @param array $columns
@@ -190,4 +190,10 @@ interface StudentForPerformanceCoachRepositoryInterface
         array $relations = [],
         int $performanceCoachingTabStatus
     ): int;
+
+    /**
+     *  Get All student Count
+     */
+    public function getAllStudentCount(): String;
+
 }
