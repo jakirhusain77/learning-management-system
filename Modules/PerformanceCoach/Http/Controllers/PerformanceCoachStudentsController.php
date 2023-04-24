@@ -57,12 +57,13 @@ class PerformanceCoachStudentsController extends Controller
                 'range' => [
                     'from' => $data->firstItem(),
                     'to' => $data->lastItem(),
-                    'total' => request('performanceCoachingTabStatus') == 0 ? $data->total() : 50,
+                    'total' => $data->total(),
                     'performanceCoachingTabStatus'=> request('performanceCoachingTabStatus'),
                 ],
                     'pausedStudentsCount' => $this->performanceCoachRepository->allWithSearchStudentPauseCount(['*'], [], request('performanceCoachingTabStatus')),
                     'requestedPauseStudent' => $this->performanceCoachRepository->allWithSearchRequestStudentPauseCount(['*'], [], request('performanceCoachingTabStatus')),
-                    'requestedResumeStudent' => $this->performanceCoachRepository->allWithSearchStudentResumeCount(['*'], [], request('performanceCoachingTabStatus'))
+                    'requestedResumeStudent' => $this->performanceCoachRepository->allWithSearchStudentResumeCount(['*'], [], request('performanceCoachingTabStatus')),
+                    'totalStudent'=> request('performanceCoachingTabStatus') == 0 ? $data->total() : $this->performanceCoachRepository->getAllStudentCount(),
             ]
         ]);
     }

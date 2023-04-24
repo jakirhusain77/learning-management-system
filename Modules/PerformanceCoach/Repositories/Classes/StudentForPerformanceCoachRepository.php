@@ -709,4 +709,21 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
             ->count();
         }
     }
+
+
+    /**
+     *  Get Student Count which have active enrollments
+     */
+    public function getAllStudentCount(): String
+    {
+        return Student::query()
+            ->where('status', '=', Student::ACTIVE)
+            ->whereHas(
+                'enrollments',
+                fn (Builder $builder) => $builder->where(
+                    'status',
+                    Enrollment::ACTIVE
+                )
+            )->count();
+    }
 }
