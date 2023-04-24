@@ -646,7 +646,15 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
                 )
                 ->count();
         } else {
-            return $this->searchQuery([])
+            return Student::query()
+            ->where('status', '=', Student::ACTIVE)
+            ->whereHas(
+                'enrollments',
+                fn (Builder $builder) => $builder->where(
+                    'status',
+                    Enrollment::ACTIVE
+                )
+            )
             ->whereRelation(
                 'performanceCoachStartAndPause',
                 'status',
@@ -673,14 +681,22 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
                 )
                 ->count();
         } else {
-            return $this->searchQuery([])
-            ->whereRelation(
-                'performanceCoachStartAndPause',
-                'status',
-                '=',
-                PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE
-            )
-            ->count();
+            return Student::query()
+                ->where('status', '=', Student::ACTIVE)
+                ->whereHas(
+                    'enrollments',
+                    fn (Builder $builder) => $builder->where(
+                        'status',
+                        Enrollment::ACTIVE
+                    )
+                )
+                ->whereRelation(
+                    'performanceCoachStartAndPause',
+                    'status',
+                    '=',
+                    PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE
+                )
+                ->count();
         }
     }
 
@@ -699,7 +715,15 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
                 )
                 ->count();
         } else {
-            return $this->searchQuery([])
+            return Student::query()
+            ->where('status', '=', Student::ACTIVE)
+            ->whereHas(
+                'enrollments',
+                fn (Builder $builder) => $builder->where(
+                    'status',
+                    Enrollment::ACTIVE
+                )
+            )
             ->whereRelation(
                 'performanceCoachStartAndPause',
                 'status',
@@ -714,7 +738,7 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
     /**
      *  Get Student Count which have active enrollments
      */
-    public function getAllStudentCount(): String
+    public function getAllStudentCount(): int
     {
         return Student::query()
             ->where('status', '=', Student::ACTIVE)
