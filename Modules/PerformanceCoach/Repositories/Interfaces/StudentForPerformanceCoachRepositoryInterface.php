@@ -194,6 +194,6 @@ interface StudentForPerformanceCoachRepositoryInterface
     /**
      *  Get All student Count
      */
-    public function getAllStudentCount(): String;
+    public function getAllStudentCount(): int;
 
 }
