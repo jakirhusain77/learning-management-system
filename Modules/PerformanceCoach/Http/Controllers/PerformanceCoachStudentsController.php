@@ -18,7 +18,8 @@ use Modules\Student\Entities\Student;
 
 class PerformanceCoachStudentsController extends Controller
 {
-    use PCMasterTrait, PerformanceCoachingPauseAndResume;
+    use PCMasterTrait;
+    use PerformanceCoachingPauseAndResume;
 
     public function __construct(
         protected StudentForPerformanceCoachRepositoryInterface $performanceCoachRepository
@@ -52,16 +53,16 @@ class PerformanceCoachStudentsController extends Controller
             $data
         )->additional([
             'meta' => [
-                'allocatedPc' => $this->performanceCoachRepository->allWithSearchTotalPcAssigned([],request('performanceCoachingTabStatus')),
+                'allocatedPc' => $this->performanceCoachRepository->allWithSearchTotalPcAssigned([], request('performanceCoachingTabStatus')),
                 'range' => [
                     'from' => $data->firstItem(),
                     'to' => $data->lastItem(),
-                    'total' => $data->total(),
+                    'total' => request('performanceCoachingTabStatus') == 0 ? $data->total() : 50,
                     'performanceCoachingTabStatus'=> request('performanceCoachingTabStatus'),
                 ],
-                    'pausedStudentsCount' => $this->performanceCoachRepository->allWithSearchStudentPauseCount( ['*'],[],request('performanceCoachingTabStatus')),
-                    'requestedPauseStudent' => $this->performanceCoachRepository->allWithSearchRequestStudentPauseCount(['*'],[],request('performanceCoachingTabStatus')),
-                    'requestedResumeStudent' => $this->performanceCoachRepository->allWithSearchStudentResumeCount(['*'],[],request('performanceCoachingTabStatus'))
+                    'pausedStudentsCount' => $this->performanceCoachRepository->allWithSearchStudentPauseCount(['*'], [], request('performanceCoachingTabStatus')),
+                    'requestedPauseStudent' => $this->performanceCoachRepository->allWithSearchRequestStudentPauseCount(['*'], [], request('performanceCoachingTabStatus')),
+                    'requestedResumeStudent' => $this->performanceCoachRepository->allWithSearchStudentResumeCount(['*'], [], request('performanceCoachingTabStatus'))
             ]
         ]);
     }
@@ -146,7 +147,7 @@ class PerformanceCoachStudentsController extends Controller
                 ),
                 'onSchedule' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn(Builder $query) => $query
+                        fn (Builder $query) => $query
                             ->where(
                                 'status',
                                 '=',
@@ -169,7 +170,7 @@ class PerformanceCoachStudentsController extends Controller
                     ->count(),
                 'missed' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn(Builder $query) => $query
+                        fn (Builder $query) => $query
                             ->where(
                                 'status',
                                 '=',
@@ -188,7 +189,7 @@ class PerformanceCoachStudentsController extends Controller
                     ->count(),
                 'slipped' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn(Builder $query) => $query
+                        fn (Builder $query) => $query
                             ->where(
                                 'status',
                                 '=',
@@ -211,7 +212,7 @@ class PerformanceCoachStudentsController extends Controller
                     ->count(),
                 'upcoming' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn(Builder $query) => $query
+                        fn (Builder $query) => $query
                             ->where(
                                 'status',
                                 '=',
