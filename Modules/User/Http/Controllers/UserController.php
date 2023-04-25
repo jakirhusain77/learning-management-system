@@ -132,7 +132,7 @@ class UserController extends Controller
 
             if (!is_null($request['email'])) {
                 
-                $emailMap = $this->userEmailRepository->create([
+                $alternativeEmail = $this->userEmailRepository->create([
                     'user_id' => $user->id,
                     'email' => $user->email,
                     'domain'=> UserEmail::TYPE_SKILLARBITRAGE
@@ -206,7 +206,7 @@ class UserController extends Controller
                 $del = $this->userEmailRepository->deleteUserEmailMapping(
                     $user->id
                 );
-                    $userEmail = $this->userEmailRepository->create([
+                    $alternativeEmail = $this->userEmailRepository->create([
                         'user_id' => $user->id,
                         'email' => $request->email,
                         'domain'=> UserEmail::TYPE_SKILLARBITRAGE
@@ -266,8 +266,5 @@ class UserController extends Controller
         // return JWT::encode($payload, "ei2CwkRWxSz7P1vHr9OdI4p8VNfnYut3");
     }
 
-    public function test()
-    {
-        return "Hello";
-    }
+    
 }
