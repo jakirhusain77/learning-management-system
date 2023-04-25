@@ -129,7 +129,6 @@ class UserController extends Controller
                 }
             }
 
-
             if (!is_null($request['email'])) {
                 
                 $insertEmail = $this->userEmailRepository->create([
