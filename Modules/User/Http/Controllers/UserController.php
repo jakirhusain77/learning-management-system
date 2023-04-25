@@ -132,9 +132,9 @@ class UserController extends Controller
 
             if (!is_null($request['email'])) {
                 
-                $alternativeEmail = $this->userEmailRepository->create([
+                $insertEmail = $this->userEmailRepository->create([
                     'user_id' => $user->id,
-                    'email' => $user->email,
+                    'email' => $request->alternativeEmail,
                     'domain'=> UserEmail::TYPE_SKILLARBITRAGE
                 ]);
                 
@@ -206,9 +206,9 @@ class UserController extends Controller
                 $del = $this->userEmailRepository->deleteUserEmailMapping(
                     $user->id
                 );
-                    $alternativeEmail = $this->userEmailRepository->create([
+                    $updateEmail = $this->userEmailRepository->create([
                         'user_id' => $user->id,
-                        'email' => $request->email,
+                        'email' => $request->alternativeEmail,
                         'domain'=> UserEmail::TYPE_SKILLARBITRAGE
                     ]);
                 
