@@ -33,10 +33,10 @@ class UserResource extends JsonResource
                     'calendly_link'
                 ])
             ),
-            'role' => $this->getRoleNames()->toArray(),
+            'role' => $this->getRoleNames()[0],
             'job_roles' => JobRoleMappingResource::collection($this->job_roles),
             'country' => $this->country?->only('id', 'short', 'name'),
-            'alternativeEmail'=>$this->emails?->pluck('email'),
+            'alternativeEmail'=>$this->emails?->pluck('email','domain'),
         ];
     }
 }
