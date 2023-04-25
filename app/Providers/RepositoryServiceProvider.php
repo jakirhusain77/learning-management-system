@@ -159,8 +159,10 @@ use Modules\Topic\Repositories\Classes\TopicRepository;
 use Modules\Topic\Repositories\Interfaces\TopicDocDetailRepositoryInterface;
 use Modules\Topic\Repositories\Interfaces\TopicRepositoryInterface;
 use Modules\User\Repositories\Interfaces\JobRoleMappingRepositoryInterface;
+use Modules\User\Repositories\Interfaces\UserEmailRepositoryInterface;
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 use Modules\User\Repositories\RepositoryClasses\JobRoleMappingRepository;
+use Modules\User\Repositories\RepositoryClasses\UserEmailRepository;
 use Modules\User\Repositories\RepositoryClasses\UserRepository;
 
 class RepositoryServiceProvider extends ServiceProvider
@@ -178,6 +180,13 @@ class RepositoryServiceProvider extends ServiceProvider
             JobRoleMappingRepositoryInterface::class,
             JobRoleMappingRepository::class
         );
+
+        $this->app->bind(
+            UserEmailRepositoryInterface::class,
+            UserEmailRepository::class
+        );
+    
+
         $this->app->bind(RoleRepositoryInterface::class, RoleRepository::class);
         $this->app->bind(
             PermissionRepositoryInterface::class,
