@@ -36,7 +36,7 @@ class UserResource extends JsonResource
             'role' => $this->getRoleNames()->toArray(),
             'job_roles' => JobRoleMappingResource::collection($this->job_roles),
             'country' => $this->country?->only('id', 'short', 'name'),
-            'alternative_email'=>$this->emails?->pluck('email','domain'),
+            'alternativeEmail'=>$this->emails?->pluck('email','domain'),
         ];
     }
 }
