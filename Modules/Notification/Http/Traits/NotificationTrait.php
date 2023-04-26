@@ -173,6 +173,7 @@ trait NotificationTrait
         $requestData = $request->all();
         $students = Student::query()
             ->withSearchAndFilters($requestData, collect([]))
+            ->select(['id', 'full_name', 'email'])
             ->get();
 
         CreateNotificationForAll::dispatch(
