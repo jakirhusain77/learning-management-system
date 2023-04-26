@@ -2,6 +2,7 @@
 
 namespace Modules\Class\Http\Controllers;
 
+use Carbon\CarbonInterval;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -486,8 +487,8 @@ class ClassController extends Controller
         });
 
         if (isset($class->id)) {
-            $hrs = 'Hrs:' . intval($class->durations / 60);
-            $mins = 'Min:' . $class->durations % 60;
+            $hrs = 'Hrs:' . intval($class->duration / 60);
+            $mins = 'Min:' . $class->duration % 60;
 
             $expert_data = $host_data = $typeTopic_data = null;
             $experts = ClassExpert::query()
