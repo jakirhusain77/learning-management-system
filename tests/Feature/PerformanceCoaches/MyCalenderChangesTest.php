@@ -13,7 +13,7 @@ use Modules\Student\Entities\Student;
 
 class MyCalenderChangesTest extends TestCase
 {
-     // use RefreshDatabase;
+     use RefreshDatabase;
     public function test_schedule_date_time()
     {
         $user = User::factory(['status' => User::USER_APPROVED])->create();

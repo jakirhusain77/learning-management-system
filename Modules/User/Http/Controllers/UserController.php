@@ -18,7 +18,6 @@ use Modules\User\Http\Traits\UserNotificationsTrait;
 use Modules\User\Http\Traits\UserTrait;
 use Modules\User\Repositories\Interfaces\JobRoleMappingRepositoryInterface;
 use Modules\User\Repositories\Interfaces\UserEmailRepositoryInterface;
-
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 use Throwable;
 use Tymon\JWTAuth\Facades\JWTFactory;
