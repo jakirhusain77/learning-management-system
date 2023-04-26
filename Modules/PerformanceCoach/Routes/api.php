@@ -126,16 +126,6 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'callAnalytics'
         ])->name('performance-coaching.call-analytics');
     });
-
-Route::middleware(['json.response'])
-    ->prefix('v1')
-    ->group(function () {
-        Route::get('/performance-coach/slots/booked', [
-            StudentPerformanceCoachController::class,
-            'bookedSlots'
-        ]);
-    });
-
 Route::middleware(['json.response'])
     ->prefix('v1')
     ->group(function () {

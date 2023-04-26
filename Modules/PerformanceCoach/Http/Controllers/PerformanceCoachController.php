@@ -279,7 +279,7 @@ class PerformanceCoachController extends Controller
         // check if this user has an  email in the other system
         $otherSystemEmail = auth()
             ->user()
-            ->emails->where('domain', env('OTHER_APP_DOMAIN_NANE'))
+            ->emails->where('domain', env('OTHER_APP_DOMAIN_NAME'))
             ->first()?->email;
 
         if (is_null($otherSystemEmail)) {
@@ -319,7 +319,7 @@ class PerformanceCoachController extends Controller
                     $slotsFormCalls
                 ),
                 'studentDetails' => $studentDetails,
-                'domain' => env('APP_DOMAIN_NANE')
+                'domain' => env('APP_DOMAIN_NAME')
             ];
         });
 
@@ -367,7 +367,7 @@ class PerformanceCoachController extends Controller
                         $slotsFormCalls
                     ),
                     'studentDetails' => null,
-                    'domain' => env('APP_DOMAIN_NANE')
+                    'domain' => env('APP_DOMAIN_NAME')
                 ];
             })
             ->unique('slotId');
@@ -507,7 +507,7 @@ class PerformanceCoachController extends Controller
             // check if this user has an  email in the other system
             $otherSystemEmail = auth()
                 ->user()
-                ->emails->where('domain', env('OTHER_APP_DOMAIN_NANE'))
+                ->emails->where('domain', env('OTHER_APP_DOMAIN_NAME'))
                 ->first()?->email;
 
             if (is_null($otherSystemEmail)) {
@@ -552,7 +552,7 @@ class PerformanceCoachController extends Controller
                         $slotsFormCalls
                     ),
                     'studentDetails' => $studentDetails,
-                    'domain' => env('APP_DOMAIN_NANE')
+                    'domain' => env('APP_DOMAIN_NAME')
                 ];
             });
 
@@ -601,7 +601,7 @@ class PerformanceCoachController extends Controller
                             $slotsFormCalls
                         ),
                         'studentDetails' => null,
-                        'domain' => env('APP_DOMAIN_NANE')
+                        'domain' => env('APP_DOMAIN_NAME')
                     ];
                 })
                 ->unique('slotId');

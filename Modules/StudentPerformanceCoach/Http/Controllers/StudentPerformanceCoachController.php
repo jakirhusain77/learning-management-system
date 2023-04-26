@@ -1041,7 +1041,7 @@ class StudentPerformanceCoachController extends Controller
 
         // check if this user has an  email in the other system
         $otherSystemEmail = $user->emails
-            ->where('domain', env('OTHER_APP_DOMAIN_NANE'))
+            ->where('domain', env('OTHER_APP_DOMAIN_NAME'))
             ->first()?->email;
 
         if (!$otherSystemEmail) {
@@ -1248,7 +1248,8 @@ class StudentPerformanceCoachController extends Controller
                     $performanceCoachBlockedSlot,
                     $slotsFormCalls
                 ),
-                'studentDetails' => $studentDetails
+                'studentDetails' => $studentDetails,
+                'domain' => env('APP_DOMAIN_NAME')
             ];
         });
 
