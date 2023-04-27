@@ -653,13 +653,12 @@ class PerformanceCoachCallScheduleController extends Controller
                         Carbon::make(
                             $performanceCoachCallSchedule->slots->first()
                                 ?->start_time
-                        )->format('H:i') .
+                        )->format('H:i A') .
                         ' hrs - ' .
                         Carbon::make(
                             $performanceCoachCallSchedule->slots->last()
                                 ?->end_time
-                        )->format('H:i') .
-                        ' hrs',
+                        )->format('H:i A'),
                     $slotsCountBeforeUpdate
                 )
             );

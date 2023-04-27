@@ -114,8 +114,8 @@ class PerformanceCoachCallSchedule extends Model
 
     public function scopeUpcomingCallsWithRange(
         Builder $query,
-        string $dateFrom,
-        string $dateTo
+        $dateFrom,
+        $dateTo
     ): Builder {
         return $query->when(
             !is_null($dateFrom ?? null) && !is_null($dateTo ?? null),
