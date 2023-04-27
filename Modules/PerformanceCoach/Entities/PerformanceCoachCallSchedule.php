@@ -112,6 +112,25 @@ class PerformanceCoachCallSchedule extends Model
         );
     }
 
+    public function scopeUpcomingCallsWithRange(
+        Builder $query,
+        string $dateFrom,
+        string $dateTo
+    ): Builder {
+        return $query->when(
+            !is_null($dateFrom ?? null) && !is_null($dateTo ?? null),
+            function (Builder $builder) use ($dateTo, $dateFrom) {
+                $dateFrom = Carbon::make($dateFrom)?->format('Y-m-d');
+                $dateTo = Carbon::make($dateTo)?->format('Y-m-d');
+
+                return $builder->whereBetween('overdue_on', [
+                    $dateFrom,
+                    $dateTo
+                ]);
+            }
+        );
+    }
+
     public function scopeFilterAndSearchForStudentCallHistory(
         Builder $query,
         array $requestData,

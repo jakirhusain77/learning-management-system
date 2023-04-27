@@ -115,3 +115,14 @@ if (!function_exists('getStudentWeeklyAvailability')) {
             ->implode('; ');
     }
 }
+
+if (!function_exists('formatDiffInDays')) {
+    // make a function that will check if the $diffInDays value is 0 then it will return 1
+    function formatDiffInDays($diffInDays): int
+    {
+        if ($diffInDays == 0) {
+            return 1;
+        }
+        return $diffInDays;
+    }
+}

@@ -68,7 +68,16 @@ class PerformanceCoachController extends Controller
             'pcId.*' => ['required_with:pcId', 'integer', 'exists:users,id'],
             'dailyTotalCallDuration' => ['nullable', 'integer', 'min:1'],
             'eachCallDuration' => ['nullable', 'integer', 'min:1'],
-            'upcomingCallWeeklyRange' => ['nullable', 'integer']
+            'startDate' => [
+                'required_with:endDate',
+                'date',
+                'date_format:Y-m-d'
+            ],
+            'endDate' => [
+                'required_with:startDate',
+                'date',
+                'date_format:Y-m-d'
+            ]
         ])->validate();
 
         $rows = 15;
@@ -79,7 +88,8 @@ class PerformanceCoachController extends Controller
         if (
             request()->has('pcId') &&
             count(request('pcId')) > 0 &&
-            is_null(request('upcomingCallWeeklyRange'))
+            is_null(request('startDate')) &&
+            is_null(request('endDate'))
         ) {
             return apiResponse(
                 '',
@@ -92,15 +102,25 @@ class PerformanceCoachController extends Controller
         if (
             request()->has('pcId') &&
             count(request('pcId')) > 0 &&
-            !is_null(request('upcomingCallWeeklyRange')) &&
+            !is_null(request('startDate')) &&
+            !is_null(request('endDate')) &&
             !is_null(request('dailyTotalCallDuration')) &&
             !is_null(request('eachCallDuration'))
         ) {
+            // make carbon instance of start and end date
+            $startDate = Carbon::make(request('startDate'))->format('Y-m-d');
+            $endDate = Carbon::make(request('endDate'))->format('Y-m-d');
+
+            $diffInDays = Carbon::parse($startDate)->diffInDays($endDate);
+
             $calculatedCallsCount =
                 round(
                     ($requestData['dailyTotalCallDuration'] /
                         $requestData['eachCallDuration']) *
-                        $requestData['upcomingCallWeeklyRange']
+                        $diffInDays ==
+                    0
+                        ? 1
+                        : $diffInDays
                 ) ?? null;
 
             // round up to nearest integer
@@ -174,16 +194,13 @@ class PerformanceCoachController extends Controller
 
             // Filter by upcoming call days range
             if (
-                request()->has('upcomingCallWeeklyRange') &&
-                request()->get('upcomingCallWeeklyRange') > 0
+                !is_null(request()->get('startDate')) &&
+                !is_null(request()->get('endDate'))
             ) {
-                $queryBuilder = $queryBuilder->where(
-                    'overdue_on',
-                    '<=',
-                    today()
-                        ->addDays(request()->get('upcomingCallWeeklyRange') * 7)
-                        ->format('Y-m-d')
-                );
+                $queryBuilder = $queryBuilder->whereBetween('overdue_on', [
+                    request()->get('startDate'),
+                    request()->get('endDate')
+                ]);
             }
 
             // Get count of matching records
@@ -192,12 +209,22 @@ class PerformanceCoachController extends Controller
             if (
                 !is_null(request()->get('eachCallDuration')) &&
                 !is_null(request()->get('dailyTotalCallDuration')) &&
-                !is_null(request()->get('upcomingCallWeeklyRange'))
+                !is_null(request()->get('startDate')) &&
+                !is_null(request()->get('endDate'))
             ) {
+                // make carbon instance of start date and end date and their difference in days
+                $startDate = Carbon::make(request()->get('startDate'))->format(
+                    'Y-m-d'
+                );
+                $endDate = Carbon::make(request()->get('endDate'))->format(
+                    'Y-m-d'
+                );
+                $diffInDays = Carbon::make($startDate)->diffInDays($endDate);
+
                 $calculatedCallsCount =
                     (request()->get('dailyTotalCallDuration') /
                         request()->get('eachCallDuration')) *
-                    request()->get('upcomingCallWeeklyRange');
+                    formatDiffInDays($diffInDays);
                 if ($upComingCallsCount > $calculatedCallsCount) {
                     return User::USER_PERFORMANCE_COACH_OVER_BURDENED;
                 } else {
