@@ -31,6 +31,7 @@ class UserController extends Controller
         protected UserRepositoryInterface           $userRepository,
         protected JobRoleMappingRepositoryInterface $userJobRoleMapRepo,
         protected UserEmailRepositoryInterface      $userEmailRepository
+
     )
     {
     }
@@ -38,7 +39,7 @@ class UserController extends Controller
     /**
      * @return AnonymousResourceCollection
      */
-    public function index(): AnonymousResourceCollection
+    public function index()
     {
         $rows = 15;
         if (request()?->has('rows')) {
@@ -129,6 +130,7 @@ class UserController extends Controller
                 }
             }
 
+
             if (!is_null($request['email'])) {
                 
                 $insertEmail = $this->userEmailRepository->create([
@@ -200,6 +202,7 @@ class UserController extends Controller
             );
 
           
+
             if (!is_null($request['email'])) {
                 
                 $del = $this->userEmailRepository->deleteUserEmailMapping(
@@ -212,6 +215,7 @@ class UserController extends Controller
                     ]);
                 
             }
+
 
             if (!is_null($request['job_roles'])) {
                 $del = $this->userJobRoleMapRepo->deleteJobRoleMapping(
@@ -265,5 +269,4 @@ class UserController extends Controller
         // return JWT::encode($payload, "ei2CwkRWxSz7P1vHr9OdI4p8VNfnYut3");
     }
 
-    
 }
