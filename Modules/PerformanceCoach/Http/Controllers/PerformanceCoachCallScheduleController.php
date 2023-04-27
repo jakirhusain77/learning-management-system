@@ -21,7 +21,6 @@ use Modules\PerformanceCoach\Http\Traits\PerformanceCoachCallAnalysisTrait;
 use Modules\PerformanceCoach\Repositories\Interfaces\PerformanceCoachCallRepositoryInterface;
 use Modules\PerformanceCoach\Repositories\Interfaces\StudentForPerformanceCoachRepositoryInterface;
 use Modules\Student\Entities\Student;
-use Modules\StudentPerformanceCoach\Http\Resources\StudentCallHistoryResourcePC;
 
 class PerformanceCoachCallScheduleController extends Controller
 {

@@ -44,7 +44,6 @@ class EvaluatorRepository extends BaseRepository implements
     {
         return $this->model
             ::query()
-            ->where('status', '!=', User::USER_DISABLED)
             ->when(
                 !is_null(request('evaluator_id')),
                 fn(Builder $builder) => $builder->where(function ($query) {
@@ -133,8 +132,8 @@ class EvaluatorRepository extends BaseRepository implements
             ->with($relations)
             ->with('roles')
             ->whereHas('roles', function ($q) {
-                $q->where('name', 'evaluator')
-                    ->orWhere('name', 'admin');
+                $q->where('name', 'evaluator');
+                
             })
             ->latest('id');
     }

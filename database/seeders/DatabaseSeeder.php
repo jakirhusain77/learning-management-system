@@ -18,7 +18,6 @@ class DatabaseSeeder extends Seeder
      */
     public function run(): void
     {
-        set_time_limit(300);
         $this->call([
             RolesAndPermissionsSeeder::class,
             BookMasterDatabaseSeeder::class,
