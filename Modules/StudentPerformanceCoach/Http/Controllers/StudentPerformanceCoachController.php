@@ -576,7 +576,10 @@ class StudentPerformanceCoachController extends Controller
         return response()->json([
             'status' => 'success',
             'message' => 'Successfully slot booked',
-            'googleCalender' => $this->generateGoogleCalenderLink($bookedCall)
+            'googleCalender' => $this->generateGoogleCalenderLink(
+                $bookedCall,
+                $request->get('comment')
+            )
         ]);
     }
 
@@ -792,7 +795,11 @@ class StudentPerformanceCoachController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'message' => 'Slot updated successfully'
+            'message' => 'Slot updated successfully',
+            'googleCalender' => $this->generateGoogleCalenderLink(
+                $performanceCoachCallSchedule->fresh(),
+                $request->get('comment')
+            )
         ]);
     }
 
@@ -1523,7 +1530,8 @@ class StudentPerformanceCoachController extends Controller
     }
 
     protected function generateGoogleCalenderLink(
-        PerformanceCoachCallSchedule $bookedCall
+        PerformanceCoachCallSchedule $bookedCall,
+        $comment = null
     ) {
         $bookedCall->load(['slots']);
 
@@ -1549,16 +1557,16 @@ class StudentPerformanceCoachController extends Controller
             '&ctz=Asia/Kolkata&details=' .
             urlencode(
                 'Your Performance coach will call you on ' .
-                    date('F j, Y', strtotime($bookedCall->overdue_on)) .
-                    ' during ' .
-                    Carbon::parse(
-                        $bookedCall->slots->last()->start_time
-                    )->format('g:i a') .
-                    ' to ' .
-                    Carbon::parse($bookedCall->slots->last()->end_time)->format(
-                        'g:i a'
-                    ) .
-                    " IST. Please be available to attend the call. Thank you.
+                date('F j, Y', strtotime($bookedCall->overdue_on)) .
+                ' during ' .
+                Carbon::parse($bookedCall->slots->last()->start_time)->format(
+                    'g:i a'
+                ) .
+                ' to ' .
+                Carbon::parse($bookedCall->slots->last()->end_time)->format(
+                    'g:i a'
+                ) .
+                " IST. Please be available to attend the call. Thank you.
 
 Important guidelines to derive maximum value from your performance coaching call
 
@@ -1568,7 +1576,15 @@ Important guidelines to derive maximum value from your performance coaching call
 
 3. In case of any last minute emergency, please personally call the performance coach and leave them a message regarding the rescheduling at least 1 hour before so that the slot can be given to someone else.
 
-4. In case you do not show up at the appointed slot and do not follow the guidelines above, please note that our time and resources, which could be invested in supporting another student, are wasted. We may not be able to provide you another one-on-one slot for that month."
+4. In case you do not show up at the appointed slot and do not follow the guidelines above, please note that our time and resources, which could be invested in supporting another student, are wasted. We may not be able to provide you another one-on-one slot for that month.
+
+" .
+                !is_null($comment)
+                    ? '
+----------------------------
+
+Your comment: ' . $comment
+                    : ''
             ) .
             '&location=' .
             urlencode('Online') .
