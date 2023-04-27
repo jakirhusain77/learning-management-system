@@ -27,7 +27,8 @@ use Throwable;
 
 class EnrollmentController extends Controller
 {
-    use EnrollmentTrait, ActivityLog;
+    use EnrollmentTrait;
+    use ActivityLog;
 
     public function __construct(
         private EnrollmentRepositoryInterface $enrollmentRepo,
@@ -461,7 +462,7 @@ class EnrollmentController extends Controller
                     )->first();
                     if ($enrollment_with_order_id) {
                         $changeStudentID=false;
-                        if($enrollment_with_order_id->student_id != $student->id){
+                        if($enrollment_with_order_id->student_id != $student->id) {
                             $changeStudentID = true;
                         }
                         // update student id
@@ -470,7 +471,7 @@ class EnrollmentController extends Controller
                             $student
                         );
 
-                        if($changeStudentID){
+                        if($changeStudentID) {
                             // sending the mail
                             Mail::to($student->email)->queue(
                                 new EnrollmentCreated($courseEnrollment)
@@ -494,8 +495,8 @@ class EnrollmentController extends Controller
                                 $this->attachTags($newRequest, $student);
 
                                 // CHECK FOR DEFAULT COURSE
-                                if($newRequest->has('default_course_id') && $newRequest->has('default_batch_id')){
-                                    if($newRequest->default_course_id == $value){
+                                if($newRequest->has('default_course_id') && $newRequest->has('default_batch_id')) {
+                                    if($newRequest->default_course_id == $value) {
                                         $newRequest->request->add(['batch_id' => $newRequest->default_batch_id]);
                                     }
                                 }
@@ -522,7 +523,7 @@ class EnrollmentController extends Controller
                             $request->request->add([
                                 'course_id' => $request->writtenassignment_id
                             ]);
-                            if($request->has('batch_id')){
+                            if($request->has('batch_id')) {
                                 $request->request->remove('batch_id');
                             }
                             $enrollment = DB::transaction(function () use (
@@ -562,8 +563,8 @@ class EnrollmentController extends Controller
 
                             // CHECK FOR DEFAULT COURSE
                             // CHECK FOR DEFAULT COURSE
-                            if($newRequest->has('default_course_id') && $newRequest->has('default_batch_id')){
-                                if($newRequest->default_course_id == $value){
+                            if($newRequest->has('default_course_id') && $newRequest->has('default_batch_id')) {
+                                if($newRequest->default_course_id == $value) {
                                     $newRequest->request->add(['batch_id' => $newRequest->default_batch_id]);
                                 }
                             }
@@ -591,7 +592,7 @@ class EnrollmentController extends Controller
                         $request->request->add([
                             'course_id' => $request->writtenassignment_id
                         ]);
-                        if($request->has('batch_id')){
+                        if($request->has('batch_id')) {
                             $request->request->remove('batch_id');
                         }
                         $enrollment = DB::transaction(function () use (
@@ -713,7 +714,7 @@ class EnrollmentController extends Controller
                     )->first();
                     if ($enrollment_with_order_id) {
                         $changeStudentID=false;
-                        if($enrollment_with_order_id->student_id != $student->id){
+                        if($enrollment_with_order_id->student_id != $student->id) {
                             $changeStudentID = true;
                         }
                         // update student id
@@ -722,7 +723,7 @@ class EnrollmentController extends Controller
                             $student
                         );
 
-                        if($changeStudentID){
+                        if($changeStudentID) {
                             // sending the mail
                             Mail::to($student->email)->queue(
                                 new EnrollmentCreated($courseEnrollment)
@@ -745,8 +746,8 @@ class EnrollmentController extends Controller
                                 $this->attachTags($newRequest, $student);
 
                                 // CHECK FOR DEFAULT COURSE
-                                if($newRequest->has('default_course_id') && $newRequest->has('default_batch_id')){
-                                    if($newRequest->default_course_id == $value){
+                                if($newRequest->has('default_course_id') && $newRequest->has('default_batch_id')) {
+                                    if($newRequest->default_course_id == $value) {
                                         $newRequest->request->add(['batch_id' => $newRequest->default_batch_id]);
                                     }
                                 }
@@ -773,7 +774,7 @@ class EnrollmentController extends Controller
                             $request->request->add([
                                 'course_id' => $request->writtenassignment_id
                             ]);
-                            if($request->has('batch_id')){
+                            if($request->has('batch_id')) {
                                 $request->request->remove('batch_id');
                             }
                             $enrollment = DB::transaction(function () use (
@@ -908,7 +909,7 @@ class EnrollmentController extends Controller
                     )->first();
                     if ($enrollment_with_order_id) {
                         $changeStudentID=false;
-                        if($enrollment_with_order_id->student_id != $student->id){
+                        if($enrollment_with_order_id->student_id != $student->id) {
                             $changeStudentID = true;
                         }
                         // update student id
@@ -917,7 +918,7 @@ class EnrollmentController extends Controller
                             $student
                         );
 
-                        if($changeStudentID){
+                        if($changeStudentID) {
                             // sending the mail
                             Mail::to($student->email)->queue(
                                 new EnrollmentCreated($courseEnrollment)
@@ -942,8 +943,8 @@ class EnrollmentController extends Controller
                                 $this->attachTags($newRequest, $student);
 
                                 // CHECK FOR DEFAULT COURSE
-                                if($newRequest->has('default_course_id') && $newRequest->has('default_batch_id')){
-                                    if($newRequest->default_course_id == $value){
+                                if($newRequest->has('default_course_id') && $newRequest->has('default_batch_id')) {
+                                    if($newRequest->default_course_id == $value) {
                                         $newRequest->request->add(['batch_id' => $newRequest->default_batch_id]);
                                     }
                                 }
@@ -969,7 +970,7 @@ class EnrollmentController extends Controller
                         ) {
                             $request->except(['course_id']);
                             $request['course_id'] = $request->writtenassignment_id;
-                            if($request->has('batch_id')){
+                            if($request->has('batch_id')) {
                                 $request->request->remove('batch_id');
                             }
                             $enrollment = DB::transaction(function () use (
@@ -1012,8 +1013,8 @@ class EnrollmentController extends Controller
 
                             // CHECK FOR DEFAULT COURSE
                             // CHECK FOR DEFAULT COURSE
-                            if($newRequest->has('default_course_id') && $newRequest->has('default_batch_id')){
-                                if($newRequest->default_course_id == $value){
+                            if($newRequest->has('default_course_id') && $newRequest->has('default_batch_id')) {
+                                if($newRequest->default_course_id == $value) {
                                     $newRequest->request->add(['batch_id' => $newRequest->default_batch_id]);
                                 }
                             }
@@ -1040,7 +1041,7 @@ class EnrollmentController extends Controller
                     ) {
                         $request->except(['course_id']);
                         $request['course_id'] = $request->writtenassignment_id;
-                        if($request->has('batch_id')){
+                        if($request->has('batch_id')) {
                             $request->request->remove('batch_id');
                         }
                         $enrollment = DB::transaction(function () use (
@@ -1162,7 +1163,7 @@ class EnrollmentController extends Controller
                     )->first();
                     if ($enrollment_with_order_id) {
                         $changeStudentID=false;
-                        if($enrollment_with_order_id->student_id != $student->id){
+                        if($enrollment_with_order_id->student_id != $student->id) {
                             $changeStudentID = true;
                         }
                         // update student id
@@ -1171,7 +1172,7 @@ class EnrollmentController extends Controller
                             $student
                         );
 
-                        if($changeStudentID){
+                        if($changeStudentID) {
                             // sending the mail
                             Mail::to($student->email)->queue(
                                 new EnrollmentCreated($courseEnrollment)
@@ -1194,8 +1195,8 @@ class EnrollmentController extends Controller
                                 $this->attachTags($newRequest, $student);
 
                                 // CHECK FOR DEFAULT COURSE
-                                if($newRequest->has('default_course_id') && $newRequest->has('default_batch_id')){
-                                    if($newRequest->default_course_id == $value){
+                                if($newRequest->has('default_course_id') && $newRequest->has('default_batch_id')) {
+                                    if($newRequest->default_course_id == $value) {
                                         $newRequest->request->add(['batch_id' => $newRequest->default_batch_id]);
                                     }
                                 }
@@ -1222,7 +1223,7 @@ class EnrollmentController extends Controller
                             $request->request->add([
                                 'course_id' => $request->writtenassignment_id
                             ]);
-                            if($request->has('batch_id')){
+                            if($request->has('batch_id')) {
                                 $request->request->remove('batch_id');
                             }
                             $enrollment = DB::transaction(function () use (
@@ -1352,7 +1353,7 @@ class EnrollmentController extends Controller
         );
 
         // ACTIVITY
-        if($request->status == Enrollment::ACTIVE){
+        if($request->status == Enrollment::ACTIVE) {
             $event = "Enrollment Activated";
         }
         $actionBy = auth()->user();

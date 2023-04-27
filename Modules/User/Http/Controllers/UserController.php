@@ -30,7 +30,8 @@ class UserController extends Controller
     public function __construct(
         protected UserRepositoryInterface           $userRepository,
         protected JobRoleMappingRepositoryInterface $userJobRoleMapRepo,
-        // protected UserEmailRepositoryInterface      $userEmailRepository
+        protected UserEmailRepositoryInterface      $userEmailRepository
+
     )
     {
     }
@@ -130,15 +131,15 @@ class UserController extends Controller
             }
 
 
-            // if (!is_null($request['email'])) {
+            if (!is_null($request['email'])) {
                 
-            //     $emailMap = $this->userEmailRepository->create([
-            //         'user_id' => $user->id,
-            //         'email' => $user->email,
-            //         'domain'=> UserEmail::TYPE_SKILLARBITRAGE
-            //     ]);
+                $insertEmail = $this->userEmailRepository->create([
+                    'user_id' => $user->id,
+                    'email' => $request->alternativeEmail,
+                    'domain'=> UserEmail::TYPE_SKILLARBITRAGE
+                ]);
                 
-            // }
+            }
             // Assigning the request role to user
             $user->assignRole($request->only('role'));
             $this->log($user, auth()->user(), 'user created');
@@ -201,18 +202,20 @@ class UserController extends Controller
             );
 
           
-            // if (!is_null($request['email'])) {
+
+            if (!is_null($request['email'])) {
                 
-            //     $del = $this->userEmailRepository->deleteUserEmailMapping(
-            //         $user->id
-            //     );
-            //         $userEmail = $this->userEmailRepository->create([
-            //             'user_id' => $user->id,
-            //             'email' => $request->email,
-            //             'domain'=> UserEmail::TYPE_SKILLARBITRAGE
-            //         ]);
+                $del = $this->userEmailRepository->deleteUserEmailMapping(
+                    $user->id
+                );
+                    $updateEmail = $this->userEmailRepository->create([
+                        'user_id' => $user->id,
+                        'email' => $request->alternativeEmail,
+                        'domain'=> UserEmail::TYPE_SKILLARBITRAGE
+                    ]);
                 
-            // }
+            }
+
 
             if (!is_null($request['job_roles'])) {
                 $del = $this->userJobRoleMapRepo->deleteJobRoleMapping(
@@ -266,5 +269,4 @@ class UserController extends Controller
         // return JWT::encode($payload, "ei2CwkRWxSz7P1vHr9OdI4p8VNfnYut3");
     }
 
-   
 }
