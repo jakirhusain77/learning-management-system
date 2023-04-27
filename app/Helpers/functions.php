@@ -86,9 +86,9 @@ if (!function_exists('getBookingTime')) {
     function getBookingTime($slots, $range): ?string
     {
         if (!is_null($slots) && $slots->count() > 0) {
-            return Carbon::make($slots->first()?->start_time)->format('H:i A') .
+            return Carbon::make($slots->first()?->start_time)->format('h:i A') .
                 ' - ' .
-                Carbon::make($slots->last()?->end_time)->format('H:i A');
+                Carbon::make($slots->last()?->end_time)->format('h:i A');
         } elseif (!is_null($range)) {
             return 'After ' . Carbon::make($range->range_time)->format('H');
         }
