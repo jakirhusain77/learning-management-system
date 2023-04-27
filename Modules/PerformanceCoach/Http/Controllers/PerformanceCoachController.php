@@ -334,10 +334,10 @@ class PerformanceCoachController extends Controller
 
             return [
                 'slotId' => $item['id'],
-                'start-time' =>
-                    Carbon::make($item['start_time'])->format('H:i') . ' hrs',
-                'end_time' =>
-                    Carbon::make($item['end_time'])->format('H:i') . ' hrs',
+                'start-time' => Carbon::make($item['start_time'])->format(
+                    'h:i A'
+                ),
+                'end_time' => Carbon::make($item['end_time'])->format('h:i A'),
                 'availability' => app(
                     StudentPerformanceCoachController::class
                 )->checkSlotAvailability(
@@ -381,11 +381,12 @@ class PerformanceCoachController extends Controller
             ) {
                 return [
                     'slotId' => $item['id'],
-                    'start-time' =>
-                        Carbon::make($item['start_time'])->format('H:i') .
-                        ' hrs',
-                    'end_time' =>
-                        Carbon::make($item['end_time'])->format('H:i') . ' hrs',
+                    'start-time' => Carbon::make($item['start_time'])->format(
+                        'h:i A'
+                    ),
+                    'end_time' => Carbon::make($item['end_time'])->format(
+                        'h:i A'
+                    ),
                     'availability' => app(
                         StudentPerformanceCoachController::class
                     )->checkSlotAvailability(
@@ -566,11 +567,12 @@ class PerformanceCoachController extends Controller
 
                 return [
                     'slotId' => $item['id'],
-                    'start-time' =>
-                        Carbon::make($item['start_time'])->format('H:i') .
-                        ' hrs',
-                    'end_time' =>
-                        Carbon::make($item['end_time'])->format('H:i') . ' hrs',
+                    'start-time' => Carbon::make($item['start_time'])->format(
+                        'h:i A'
+                    ),
+                    'end_time' => Carbon::make($item['end_time'])->format(
+                        'h:i A'
+                    ),
                     'availability' => app(
                         StudentPerformanceCoachController::class
                     )->checkSlotAvailability(
@@ -614,12 +616,12 @@ class PerformanceCoachController extends Controller
                 ) {
                     return [
                         'slotId' => $item['id'],
-                        'start-time' =>
-                            Carbon::make($item['start_time'])->format('H:i') .
-                            ' hrs',
-                        'end_time' =>
-                            Carbon::make($item['end_time'])->format('H:i') .
-                            ' hrs',
+                        'start-time' => Carbon::make(
+                            $item['start_time']
+                        )->format('h:i A'),
+                        'end_time' => Carbon::make($item['end_time'])->format(
+                            'h:i A'
+                        ),
                         'availability' => app(
                             StudentPerformanceCoachController::class
                         )->checkSlotAvailability(
@@ -669,11 +671,12 @@ class PerformanceCoachController extends Controller
             'fixed-slots' => $slots->map(function ($item) {
                 return [
                     'slotId' => $item['id'],
-                    'start-time' =>
-                        Carbon::make($item['start_time'])->format('H:i') .
-                        ' hrs',
-                    'end_time' =>
-                        Carbon::make($item['end_time'])->format('H:i') . ' hrs',
+                    'start-time' => Carbon::make($item['start_time'])->format(
+                        'h:i A'
+                    ),
+                    'end_time' => Carbon::make($item['end_time'])->format(
+                        'h:i A'
+                    ),
                     'availability' => null
                 ];
             }),
