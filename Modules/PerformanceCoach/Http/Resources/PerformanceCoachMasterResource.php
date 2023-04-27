@@ -142,11 +142,11 @@ class PerformanceCoachMasterResource extends JsonResource
             ),
             'availableAllocationAsStudent' => $this->getAvailableAllocationAsStudent(
                 $request,
-                $upComingCallsCount
+                $currentAllocations
             ),
             'revokeAllocationAsStudent' => $this->getRevokeAllocationAsStudent(
                 $request,
-                $upComingCallsCount
+                $currentAllocations
             ),
             'availableAllocationAsCall' =>
                 $upComingCallsCount < $request->calls
@@ -177,7 +177,7 @@ class PerformanceCoachMasterResource extends JsonResource
             $calculatedCallsCount =
                 ($request->get('dailyTotalCallDuration') /
                     $request->get('eachCallDuration')) *
-                formatDiffInDays($diffInDays);
+                ceil(formatDiffInDays($diffInDays) / 7);
 
             return $upComingCalls <= $calculatedCallsCount
                 ? User::USER_PERFORMANCE_COACH_NOT_OVER_BURDENED
@@ -189,58 +189,39 @@ class PerformanceCoachMasterResource extends JsonResource
 
     /**
      * @param Request $request
-     * @param int $upComingCallsCount
+     * @param $currentAllocations
      * @return float|null
      */
     private function getAvailableAllocationAsStudent(
         Request $request,
-        int $upComingCallsCount
+        $currentAllocations
     ): ?float {
         // check if the request has start date and end date
         if (!$request->has('startDate') || !$request->has('endDate')) {
             return null;
         }
 
-        // make carbon instance of start date and end date and their difference in days
-        $startDate = Carbon::make($request->get('startDate'))->format('Y-m-d');
-        $endDate = Carbon::make($request->get('endDate'))->format('Y-m-d');
-        $diffInDays = Carbon::make($startDate)->diffInDays($endDate);
-
-        return $upComingCallsCount / formatDiffInDays($diffInDays) <
-            $request->students
-            ? round(
-                $request->students -
-                    $upComingCallsCount / formatDiffInDays($diffInDays)
-            )
+        return $currentAllocations < $request->students
+            ? round($request->students - $currentAllocations)
             : null;
     }
 
     /**
      * @param Request $request
-     * @param int $upComingCallsCount
+     * @param $currentAllocations
      * @return float|null
      */
     private function getRevokeAllocationAsStudent(
         Request $request,
-        int $upComingCallsCount
+        $currentAllocations
     ): ?float {
         // check if the request has start date and end date
         if (!$request->has('startDate') || !$request->has('endDate')) {
             return null;
         }
 
-        // make carbon instance of start date and end date and their difference in days
-        $startDate = Carbon::make($request->get('startDate'))->format('Y-m-d');
-        $endDate = Carbon::make($request->get('endDate'))->format('Y-m-d');
-        $diffInDays = Carbon::make($startDate)->diffInDays($endDate);
-
-        return $upComingCallsCount != 0 &&
-            $upComingCallsCount / formatDiffInDays($diffInDays) >
-                $request->students
-            ? round(
-                $upComingCallsCount / formatDiffInDays($diffInDays) -
-                    $request->students
-            )
+        return $currentAllocations > $request->students
+            ? round($currentAllocations - $request->students)
             : null;
     }
 }

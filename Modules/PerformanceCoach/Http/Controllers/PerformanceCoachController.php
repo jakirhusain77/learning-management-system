@@ -96,7 +96,7 @@ class PerformanceCoachController extends Controller
                 round(
                     ($requestData['dailyTotalCallDuration'] /
                         $requestData['eachCallDuration']) *
-                        formatDiffInDays($diffInDays)
+                        ceil(formatDiffInDays($diffInDays) / 7)
                 ) ?? null;
 
             // round up to nearest integer
