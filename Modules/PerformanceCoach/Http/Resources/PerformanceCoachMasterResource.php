@@ -138,8 +138,7 @@ class PerformanceCoachMasterResource extends JsonResource
                 ->count()),
             'overburdened' => $this->isOverBurdened(
                 $request,
-                $upComingCallsCount,
-                $this->id
+                $upComingCallsCount
             ),
             'availableAllocationAsStudent' => $this->getAvailableAllocationAsStudent(
                 $request,
@@ -160,21 +159,8 @@ class PerformanceCoachMasterResource extends JsonResource
         ];
     }
 
-    private function isOverBurdened(
-        Request $request,
-        $upComingCalls,
-        $pcId
-    ): string {
-        $requestPcIds = collect($request->get('pcId'));
-
-        $filteredPcId = $requestPcIds->filter(function ($item) use ($pcId) {
-            return $item == $pcId;
-        });
-
-        if ($filteredPcId->count() <= 0) {
-            return User::USER_PERFORMANCE_COACH_NOT_CHECKED;
-        }
-
+    private function isOverBurdened(Request $request, $upComingCalls): string
+    {
         if (
             !is_null($request->get('eachCallDuration')) &&
             !is_null($request->get('dailyTotalCallDuration')) &&
