@@ -3,7 +3,6 @@
 namespace Modules\PerformanceCoach\Http\Controllers;
 
 use App\Models\User;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -21,7 +20,6 @@ use Modules\PerformanceCoach\Http\Traits\PCMasterTrait;
 use Modules\PerformanceCoach\Repositories\Interfaces\CoachRepositoryInterface;
 use Modules\PerformanceCoach\Repositories\Interfaces\PerformanceCoachCallRepositoryInterface;
 use Modules\PerformanceCoach\Repositories\Interfaces\StudentForPerformanceCoachRepositoryInterface;
-use Modules\Student\Entities\Student;
 use Modules\StudentPerformanceCoach\Http\Controllers\StudentPerformanceCoachController;
 
 class PerformanceCoachController extends Controller
