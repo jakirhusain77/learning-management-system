@@ -91,7 +91,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
                     $q
                     
                 ) {
-                    $q->whereIn('id',['id',request('system_role')] );
+                    $q->whereIn('id',request('system_role') );
                 })
 
             )->with(['roles'])
