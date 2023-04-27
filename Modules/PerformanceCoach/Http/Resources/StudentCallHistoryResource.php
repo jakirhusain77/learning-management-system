@@ -4,6 +4,7 @@ namespace Modules\PerformanceCoach\Http\Resources;
 
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
+use Illuminate\Support\Carbon;
 use Modules\PerformanceCoach\Entities\PerformanceCoachBlockSlot;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStartAndPause;
@@ -39,6 +40,7 @@ class StudentCallHistoryResource extends JsonResource
                 $this->type === PerformanceCoachCallSchedule::TYPE_WEEKLY
                     ? 'Weekly'
                     : 'Booked',
+            'callTypes' => $this->getTheCallType(),
             'callSuspended' => $this->suspended_category?->name,
             'isScheduleUpdated' => $this->getIfUpdated(
                 $this->total_slot,
@@ -207,5 +209,29 @@ class StudentCallHistoryResource extends JsonResource
                 PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
             ? 'Y'
             : 'N';
+    }
+
+    private function getTheCallType(): string
+    {
+        if (
+            is_null($this->call_initiated_on) &&
+            Carbon::make($this->overdue_on)->greaterThanOrEqualTo(today())
+        ) {
+            return 'upcoming';
+        } elseif (
+            !is_null($this->call_initiated_on) &&
+            Carbon::make($this->overdue_on)->greaterThanOrEqualTo(
+                Carbon::make($this->call_initiated_on)
+            )
+        ) {
+            return 'onSchedule';
+        } elseif (
+            is_null($this->call_initiated_on) &&
+            Carbon::make($this->overdue_on)->lessThan(today())
+        ) {
+            return 'missed';
+        }
+
+        return 'slipped';
     }
 }

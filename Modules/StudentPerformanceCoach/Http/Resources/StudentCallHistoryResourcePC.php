@@ -41,6 +41,7 @@ class StudentCallHistoryResourcePC extends JsonResource
                 $this->type === PerformanceCoachCallSchedule::TYPE_WEEKLY
                     ? 'Weekly'
                     : 'Booked',
+            'callTypes' => $this->getTheCallType(),
             'reportReason' => $this->issue_reason,
             'reportComment' => $this->issue_comment,
             'allowCsat' => $this->checkCSATAvailability([
@@ -234,5 +235,29 @@ class StudentCallHistoryResourcePC extends JsonResource
                 PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
             ? 'Y'
             : 'N';
+    }
+
+    private function getTheCallType(): string
+    {
+        if (
+            is_null($this->call_initiated_on) &&
+            Carbon::make($this->overdue_on)->greaterThanOrEqualTo(today())
+        ) {
+            return 'upcoming';
+        } elseif (
+            !is_null($this->call_initiated_on) &&
+            Carbon::make($this->overdue_on)->greaterThanOrEqualTo(
+                Carbon::make($this->call_initiated_on)
+            )
+        ) {
+            return 'onSchedule';
+        } elseif (
+            is_null($this->call_initiated_on) &&
+            Carbon::make($this->overdue_on)->lessThan(today())
+        ) {
+            return 'missed';
+        }
+
+        return 'slipped';
     }
 }
