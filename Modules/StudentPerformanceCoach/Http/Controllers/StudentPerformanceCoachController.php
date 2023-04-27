@@ -578,7 +578,10 @@ class StudentPerformanceCoachController extends Controller
         return response()->json([
             'status' => 'success',
             'message' => 'Successfully slot booked',
-            'googleCalender' => $this->generateGoogleCalenderLink($bookedCall)
+            'googleCalender' => $this->generateGoogleCalenderLink(
+                $bookedCall,
+                $request->get('comment')
+            )
         ]);
     }
 
@@ -794,7 +797,11 @@ class StudentPerformanceCoachController extends Controller
 
         return response()->json([
             'status' => 'success',
-            'message' => 'Slot updated successfully'
+            'message' => 'Slot updated successfully',
+            'googleCalender' => $this->generateGoogleCalenderLink(
+                $performanceCoachCallSchedule->fresh(),
+                $request->get('comment')
+            )
         ]);
     }
 
@@ -1353,7 +1360,8 @@ class StudentPerformanceCoachController extends Controller
     }
 
     protected function generateGoogleCalenderLink(
-        PerformanceCoachCallSchedule $bookedCall
+        PerformanceCoachCallSchedule $bookedCall,
+        $comment = ''
     ) {
         $bookedCall->load(['slots']);
 
@@ -1398,7 +1406,11 @@ Important guidelines to derive maximum value from your performance coaching call
 
 3. In case of any last minute emergency, please personally call the performance coach and leave them a message regarding the rescheduling at least 1 hour before so that the slot can be given to someone else.
 
-4. In case you do not show up at the appointed slot and do not follow the guidelines above, please note that our time and resources, which could be invested in supporting another student, are wasted. We may not be able to provide you another one-on-one slot for that month."
+4. In case you do not show up at the appointed slot and do not follow the guidelines above, please note that our time and resources, which could be invested in supporting another student, are wasted. We may not be able to provide you another one-on-one slot for that month.
+
+----------------------------
+
+Your comment: {$comment}"
             ) .
             '&location=' .
             urlencode('Online') .
