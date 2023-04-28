@@ -202,7 +202,6 @@ class UserController extends Controller
             );
 
           
-
             if (!is_null($request['email'])) {
                 
                 $del = $this->userEmailRepository->deleteUserEmailMapping(
