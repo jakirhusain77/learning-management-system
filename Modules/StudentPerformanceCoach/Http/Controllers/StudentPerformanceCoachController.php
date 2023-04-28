@@ -1104,7 +1104,7 @@ class StudentPerformanceCoachController extends Controller
                 return [
                     'slotId' => $item['id'],
                     'start-time' =>
-                        Carbon::make($item['start_time'])->format('h:i A ti') .
+                        Carbon::make($item['start_time'])->format('h:i A') .
                         ' IST',
                     'end_time' =>
                         Carbon::make($item['end_time'])->format('h:i A') .
