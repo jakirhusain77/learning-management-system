@@ -86,14 +86,12 @@ if (!function_exists('getBookingTime')) {
     function getBookingTime($slots, $range): ?string
     {
         if (!is_null($slots) && $slots->count() > 0) {
-            return Carbon::make($slots->first()?->start_time)->format('H:i') .
-                ' hrs - ' .
-                Carbon::make($slots->last()?->end_time)->format('H:i') .
-                ' hrs';
+            return Carbon::make($slots->first()?->start_time)->format('h:i A') .
+                ' IST - ' .
+                Carbon::make($slots->last()?->end_time)->format('h:i A') .
+                ' IST';
         } elseif (!is_null($range)) {
-            return 'After ' .
-                Carbon::make($range->range_time)->format('H') .
-                ' hrs';
+            return 'After ' . Carbon::make($range->range_time)->format('H');
         }
 
         return null;
@@ -110,8 +108,20 @@ if (!function_exists('getStudentWeeklyAvailability')) {
             ->map(function ($item) {
                 return Carbon::parse($item->weekDay->name)->format('D') .
                     ' After ' .
-                    Carbon::parse($item->range->range_time)->format('h:i A');
+                    Carbon::parse($item->range->range_time)->format('h:i A') .
+                    ' IST';
             })
             ->implode('; ');
+    }
+}
+
+if (!function_exists('formatDiffInDays')) {
+    // make a function that will check if the $diffInDays value is 0 then it will return 1
+    function formatDiffInDays($diffInDays): int
+    {
+        if ($diffInDays == 0) {
+            return 1;
+        }
+        return $diffInDays;
     }
 }

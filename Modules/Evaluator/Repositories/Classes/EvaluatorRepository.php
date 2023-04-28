@@ -133,6 +133,7 @@ class EvaluatorRepository extends BaseRepository implements
             ->with($relations)
             ->with('roles')
             ->whereHas('roles', function ($q) {
+
                 $q->where('name', 'evaluator')
                 ->orWhere('name', 'admin');
             })
@@ -273,6 +274,7 @@ class EvaluatorRepository extends BaseRepository implements
             ->count();
     }
 
+
     public function total_assignments(array $relations = []): mixed
     {
         return $this->searchQuery($relations)
@@ -314,4 +316,6 @@ class EvaluatorRepository extends BaseRepository implements
             },
         ])->get()->sum('backlog_assignments_count');
     }
+}
+
 }

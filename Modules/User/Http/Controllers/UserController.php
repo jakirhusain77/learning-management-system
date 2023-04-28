@@ -5,6 +5,7 @@ namespace Modules\User\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Http\Traits\ActivityLog;
 use App\Models\User;
+use App\Models\UserEmail;
 use Firebase\JWT\JWT;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -16,6 +17,7 @@ use Modules\User\Http\Resources\UserResource;
 use Modules\User\Http\Traits\UserNotificationsTrait;
 use Modules\User\Http\Traits\UserTrait;
 use Modules\User\Repositories\Interfaces\JobRoleMappingRepositoryInterface;
+use Modules\User\Repositories\Interfaces\UserEmailRepositoryInterface;
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 use Throwable;
 use Tymon\JWTAuth\Facades\JWTFactory;
@@ -26,7 +28,9 @@ class UserController extends Controller
 
     public function __construct(
         protected UserRepositoryInterface           $userRepository,
-        protected JobRoleMappingRepositoryInterface $userJobRoleMapRepo
+        protected JobRoleMappingRepositoryInterface $userJobRoleMapRepo,
+        protected UserEmailRepositoryInterface      $userEmailRepository
+
     )
     {
     }
@@ -34,7 +38,7 @@ class UserController extends Controller
     /**
      * @return AnonymousResourceCollection
      */
-    public function index(): AnonymousResourceCollection
+    public function index()
     {
         $rows = 15;
         if (request()?->has('rows')) {
@@ -124,6 +128,8 @@ class UserController extends Controller
                     ]);
                 }
             }
+            
+
 
             if (!is_null($request['email'])) {
                 
@@ -209,6 +215,7 @@ class UserController extends Controller
                 
             }
 
+
             if (!is_null($request['job_roles'])) {
                 $del = $this->userJobRoleMapRepo->deleteJobRoleMapping(
                     $user->id
@@ -221,6 +228,7 @@ class UserController extends Controller
                 }
             }
             $user->fresh()?->syncRoles([$request->only('role')]);
+  
         });
 
         return $this->apiResponse(
@@ -259,4 +267,5 @@ class UserController extends Controller
         return $token;
         // return JWT::encode($payload, "ei2CwkRWxSz7P1vHr9OdI4p8VNfnYut3");
     }
+
 }

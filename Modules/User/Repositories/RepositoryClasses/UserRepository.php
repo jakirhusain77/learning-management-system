@@ -89,12 +89,13 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
                 !is_null(request('system_role')),
                 fn(Builder $builder) => $builder->whereHas('roles', function (
                     $q
+                    
                 ) {
-                    $q->whereIn('id', request('system_role'));
+                    $q->whereIn('id',request('system_role')  );
                 })
-            )
-            ->with(['roles'])
-            ->with($relations)
+
+            )->with(['roles'])
+           ->with($relations)
             ->latest('id');
     }
 
