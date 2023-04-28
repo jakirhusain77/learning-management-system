@@ -55,8 +55,10 @@ class PerformanceCoachBandWidthCalculatorTest extends TestCase
 
         $response = $this->get(
             route('performance_coach.coach_list_details', [
-                'pcId' => [$user->id, $user2->id],
-                'upcomingCallWeeklyRange' => 2,
+                'startDate' => today()->format('Y-m-d'),
+                'endDate' => today()
+                    ->addDays(13)
+                    ->format('Y-m-d'),
                 'eachCallDuration' => 10,
                 'dailyTotalCallDuration' => 30
             ])
@@ -66,10 +68,6 @@ class PerformanceCoachBandWidthCalculatorTest extends TestCase
         $this->assertEquals(
             User::USER_PERFORMANCE_COACH_OVER_BURDENED,
             $response->json('data')[0]['overburdened']
-        );
-        $this->assertEquals(
-            User::USER_PERFORMANCE_COACH_OVER_BURDENED,
-            $response->json('meta.pcOverburdened')
         );
     }
 
@@ -113,17 +111,19 @@ class PerformanceCoachBandWidthCalculatorTest extends TestCase
 
         $response = $this->get(
             route('performance_coach.coach_list_details', [
-                'pcId' => [$user->id, $user2->id],
-                'upcomingCallWeeklyRange' => 2,
+                'startDate' => today()->format('Y-m-d'),
+                'endDate' => today()
+                    ->addDays(13)
+                    ->format('Y-m-d'),
                 'eachCallDuration' => 10,
                 'dailyTotalCallDuration' => 40
             ])
         );
 
         $response->assertOk();
-        $this->assertEquals(4, $response->json('meta.optimalAllocation.call'));
+        $this->assertEquals(8, $response->json('meta.optimalAllocation.call'));
         $this->assertEquals(
-            2,
+            4,
             $response->json('meta.optimalAllocation.student')
         );
     }
@@ -139,25 +139,27 @@ class PerformanceCoachBandWidthCalculatorTest extends TestCase
             'guard_name' => 'sanctum'
         ]);
         $user = User::factory(['status' => User::USER_APPROVED])->create();
+        PerformanceCoachStudents::factory()
+            ->count(2)
+            ->create(['performance_coach_id' => $user->id]);
         $user->assignRole('Performance Coach');
         User::factory(['status' => User::USER_APPROVED])
             ->count(1)
             ->create()
-            ->each(fn($user) => $user->assignRole('Performance Coach'));
-        PerformanceCoachCallSchedule::factory([
-            'performance_coach_id' => $user->id,
-            'call_initiated_on' => null,
-            'overdue_on' => today()->addDays(5),
-            'due_on' => today()
-        ])
-            ->count(10)
-            ->create();
+            ->each(function ($user) {
+                PerformanceCoachStudents::factory()
+                    ->count(2)
+                    ->create(['performance_coach_id' => $user->id]);
+                $user->assignRole('Performance Coach');
+            });
         Sanctum::actingAs($user);
 
         $response = $this->get(
             route('performance_coach.coach_list_details', [
-                'pcId' => [$user->id],
-                'upcomingCallWeeklyRange' => 2,
+                'startDate' => today()->format('Y-m-d'),
+                'endDate' => today()
+                    ->addDays(13)
+                    ->format('Y-m-d'),
                 'eachCallDuration' => 10,
                 'dailyTotalCallDuration' => 40
             ])
@@ -198,8 +200,10 @@ class PerformanceCoachBandWidthCalculatorTest extends TestCase
 
         $response = $this->get(
             route('performance_coach.coach_list_details', [
-                'pcId' => [$user->id],
-                'upcomingCallWeeklyRange' => 2,
+                'startDate' => today()->format('Y-m-d'),
+                'endDate' => today()
+                    ->addDays(13)
+                    ->format('Y-m-d'),
                 'eachCallDuration' => 10,
                 'dailyTotalCallDuration' => 40
             ])
@@ -240,15 +244,17 @@ class PerformanceCoachBandWidthCalculatorTest extends TestCase
 
         $response = $this->get(
             route('performance_coach.coach_list_details', [
-                'pcId' => [$user->id],
-                'upcomingCallWeeklyRange' => 2,
+                'startDate' => today()->format('Y-m-d'),
+                'endDate' => today()
+                    ->addDays(13)
+                    ->format('Y-m-d'),
                 'eachCallDuration' => 10,
                 'dailyTotalCallDuration' => 40
             ])
         );
 
         $response->assertOk();
-        $this->assertEquals(6, $response->json('data.1.revokeAllocation'));
+        $this->assertEquals(2, $response->json('data.1.revokeAllocation'));
     }
 
     /**
@@ -261,36 +267,20 @@ class PerformanceCoachBandWidthCalculatorTest extends TestCase
             'name' => 'Performance Coach',
             'guard_name' => 'sanctum'
         ]);
-        $student = Student::factory(['status' => Student::ACTIVE])->create();
         $user = User::factory(['status' => User::USER_APPROVED])->create();
+        PerformanceCoachStudents::factory()
+            ->count(3)
+            ->for($user, 'user')
+            ->create();
         $user->assignRole('Performance Coach');
-        PerformanceCoachStudents::factory([
-            'performance_coach_id' => $user->id,
-            'student_id' => $student->id,
-            'status' => PerformanceCoachStudents::ACTIVE
-        ])->create();
-        PerformanceCoachStudents::factory([
-            'performance_coach_id' => $user->id,
-            'status' => PerformanceCoachStudents::ACTIVE
-        ])
-            ->has(Student::factory(['status' => Student::ACTIVE]), 'student')
-            ->create();
-
-        PerformanceCoachCallSchedule::factory([
-            'performance_coach_id' => $user->id,
-            'call_initiated_on' => null,
-            'overdue_on' => today()->addDays(5),
-            'due_on' => today()
-        ])
-            ->for($student)
-            ->count(10)
-            ->create();
         Sanctum::actingAs($user);
 
         $response = $this->get(
             route('performance_coach.coach_list_details', [
-                'pcId' => [$user->id],
-                'upcomingCallWeeklyRange' => 2,
+                'startDate' => today()->format('Y-m-d'),
+                'endDate' => today()
+                    ->addDays(13)
+                    ->format('Y-m-d'),
                 'eachCallDuration' => 10,
                 'dailyTotalCallDuration' => 20
             ])
@@ -343,8 +333,10 @@ class PerformanceCoachBandWidthCalculatorTest extends TestCase
 
         $response = $this->get(
             route('performance_coach.coach_list_details', [
-                'pcId' => [$user->id, $user2->id],
-                'upcomingCallWeeklyRange' => 2,
+                'startDate' => today()->format('Y-m-d'),
+                'endDate' => today()
+                    ->addDays(13)
+                    ->format('Y-m-d'),
                 'eachCallDuration' => 10,
                 'dailyTotalCallDuration' => 10
             ])
@@ -352,12 +344,8 @@ class PerformanceCoachBandWidthCalculatorTest extends TestCase
 
         $response->assertOk();
         $this->assertEquals(
-            User::USER_PERFORMANCE_COACH_NOT_CHECKED,
+            User::USER_PERFORMANCE_COACH_NOT_OVER_BURDENED,
             $response->json('data')[2]['overburdened']
-        );
-        $this->assertEquals(
-            User::USER_PERFORMANCE_COACH_OVER_BURDENED,
-            $response->json('meta.pcOverburdened')
         );
     }
 
@@ -401,8 +389,10 @@ class PerformanceCoachBandWidthCalculatorTest extends TestCase
 
         $response = $this->get(
             route('performance_coach.coach_list_details', [
-                'pcId' => [$user->id, $user2->id],
-                'upcomingCallWeeklyRange' => 2,
+                'startDate' => today()->format('Y-m-d'),
+                'endDate' => today()
+                    ->addDays(13)
+                    ->format('Y-m-d'),
                 'eachCallDuration' => 10,
                 'dailyTotalCallDuration' => 300
             ])
@@ -413,54 +403,12 @@ class PerformanceCoachBandWidthCalculatorTest extends TestCase
             User::USER_PERFORMANCE_COACH_NOT_OVER_BURDENED,
             $response->json('data')[0]['overburdened']
         );
-        $this->assertEquals(
-            User::USER_PERFORMANCE_COACH_NOT_OVER_BURDENED,
-            $response->json('meta.pcOverburdened')
-        );
     }
 
     /**
      * @test
      */
-    public function when_the_performance_coaches_array_is_not_passed_as_query_parameter_it_should_return_correct_value(): void
-    {
-        Role::create([
-            'status' => 1,
-            'name' => 'Performance Coach',
-            'guard_name' => 'sanctum'
-        ]);
-
-        User::factory(['status' => User::USER_APPROVED])
-            ->count(2)
-            ->create()
-            ->each(fn($user) => $user->assignRole('Performance Coach'));
-        $user = User::factory(['status' => User::USER_APPROVED])->create();
-        $user->assignRole('Performance Coach');
-        Sanctum::actingAs($user);
-
-        $response = $this->get(
-            route('performance_coach.coach_list_details', [
-                'upcomingCallWeeklyRange' => 2,
-                'eachCallDuration' => 10,
-                'dailyTotalCallDuration' => 300
-            ])
-        );
-
-        $response->assertOk();
-        $this->assertEquals(
-            User::USER_PERFORMANCE_COACH_NOT_CHECKED,
-            $response->json('data')[0]['overburdened']
-        );
-        $this->assertEquals(
-            User::USER_PERFORMANCE_COACH_NOT_CHECKED,
-            $response->json('meta.pcOverburdened')
-        );
-    }
-
-    /**
-     * @test
-     */
-    public function check_performance_coaches_array_validation_is_working(): void
+    public function check_startDate_and_endDate_validation_is_working(): void
     {
         Role::create([
             'status' => 1,
@@ -473,68 +421,15 @@ class PerformanceCoachBandWidthCalculatorTest extends TestCase
 
         $response = $this->get(
             route('performance_coach.coach_list_details', [
-                'upcomingCallWeeklyRange' => 2,
-                'pcId' => 'test'
-            ])
-        );
-
-        $response
-            ->assertStatus(422)
-            ->assertJsonValidationErrors(['pcId'], 'data.errors');
-        $this->assertEquals('error', $response->json('status'));
-    }
-
-    /**
-     * @test
-     */
-    public function check_performance_coaches_array_values_validation_is_working(): void
-    {
-        Role::create([
-            'status' => 1,
-            'name' => 'Performance Coach',
-            'guard_name' => 'sanctum'
-        ]);
-        $user = User::factory(['status' => User::USER_APPROVED])->create();
-        $user->assignRole('Performance Coach');
-        Sanctum::actingAs($user);
-
-        $response = $this->get(
-            route('performance_coach.coach_list_details', [
-                'upcomingCallWeeklyRange' => 2,
-                'pcId' => ['test']
-            ])
-        );
-
-        $response
-            ->assertStatus(422)
-            ->assertJsonValidationErrors(['pcId.0'], 'data.errors');
-        $this->assertEquals('error', $response->json('status'));
-    }
-
-    /**
-     * @test
-     */
-    public function check_upcomingCallDaysRange_validation_is_working(): void
-    {
-        Role::create([
-            'status' => 1,
-            'name' => 'Performance Coach',
-            'guard_name' => 'sanctum'
-        ]);
-        $user = User::factory(['status' => User::USER_APPROVED])->create();
-        $user->assignRole('Performance Coach');
-        Sanctum::actingAs($user);
-
-        $response = $this->get(
-            route('performance_coach.coach_list_details', [
-                'upcomingCallWeeklyRange' => 'test' // correct value should be integer
+                'startDate' => 'test', // correct value should be date format Y-m-d,
+                'endDate' => 'test' // correct value should be date format Y-m-d,
             ])
         );
 
         $response
             ->assertStatus(422)
             ->assertJsonValidationErrors(
-                ['upcomingCallWeeklyRange'],
+                ['startDate', 'endDate'],
                 'data.errors'
             );
         $this->assertEquals('error', $response->json('status'));
@@ -592,34 +487,6 @@ class PerformanceCoachBandWidthCalculatorTest extends TestCase
         $response
             ->assertStatus(422)
             ->assertJsonValidationErrors(['eachCallDuration'], 'data.errors');
-        $this->assertEquals('error', $response->json('status'));
-    }
-
-    /**
-     * @test
-     */
-    public function when_upcomingCallDaysRange_is_not_passed_and_performance_coaches_array_is_passed_it_should_response_in_error(): void
-    {
-        Role::create([
-            'status' => 1,
-            'name' => 'Performance Coach',
-            'guard_name' => 'sanctum'
-        ]);
-        $user = User::factory(['status' => User::USER_APPROVED])->create();
-        $user->assignRole('Performance Coach');
-        Sanctum::actingAs($user);
-
-        $response = $this->get(
-            route('performance_coach.coach_list_details', [
-                'pcId' => [$user->id]
-            ])
-        );
-
-        $response->assertStatus(422);
-        $this->assertEquals(
-            'Please select a range to view upcoming calls for',
-            $response->json('message')
-        );
         $this->assertEquals('error', $response->json('status'));
     }
 }
