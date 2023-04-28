@@ -310,6 +310,7 @@ class EvaluatorRepository extends BaseRepository implements
                     date('Y-m-d', strtotime('-' . 7 . ' day')) . ' 23:59:59'
                 )
                 ->where('is_email_sent', '=', 0);
+                
             },
         ])->get()->sum('backlog_assignments_count');
     }
