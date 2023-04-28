@@ -766,11 +766,12 @@ class StudentPerformanceCoachController extends Controller
                             $performanceCoachCallSchedule->slots->first()
                                 ?->start_time
                         )->format('h:i A') .
-                        ' - ' .
+                        ' IST - ' .
                         Carbon::make(
                             $performanceCoachCallSchedule->slots->last()
                                 ?->end_time
-                        )->format('h:i A')
+                        )->format('h:i A') .
+                        ' IST'
                 )
             );
         });
@@ -1102,12 +1103,12 @@ class StudentPerformanceCoachController extends Controller
             ) {
                 return [
                     'slotId' => $item['id'],
-                    'start-time' => Carbon::make($item['start_time'])->format(
-                        'h:i A'
-                    ),
-                    'end_time' => Carbon::make($item['end_time'])->format(
-                        'h:i A'
-                    ),
+                    'start-time' =>
+                        Carbon::make($item['start_time'])->format('h:i A ti') .
+                        ' IST',
+                    'end_time' =>
+                        Carbon::make($item['end_time'])->format('h:i A') .
+                        ' IST',
                     'availability' => $this->checkSlotAvailability(
                         $item,
                         $performanceCoachBlockedSlot,
@@ -1244,10 +1245,10 @@ class StudentPerformanceCoachController extends Controller
 
             return [
                 'slotId' => $item['id'],
-                'start-time' => Carbon::make($item['start_time'])->format(
-                    'h:i A'
-                ),
-                'end_time' => Carbon::make($item['end_time'])->format('h:i A'),
+                'start-time' =>
+                    Carbon::make($item['start_time'])->format('h:i A') . ' IST',
+                'end_time' =>
+                    Carbon::make($item['end_time'])->format('h:i A') . ' IST',
                 'availability' => $this->checkSlotAvailability(
                     $item,
                     $performanceCoachBlockedSlot,
@@ -1377,7 +1378,7 @@ class StudentPerformanceCoachController extends Controller
 
         // create an url for adding a meeting in the Google calendar
         return 'https://calendar.google.com/calendar/r/eventedit?text=' .
-            urlencode('You have a call with your Performance Coach') .
+            urlencode('1:1 call with your Performance Coach') .
             '&dates=' .
             $startDateTime .
             '/' .

@@ -219,10 +219,10 @@ class PerformanceCoachController extends Controller
 
             return [
                 'slotId' => $item['id'],
-                'start-time' => Carbon::make($item['start_time'])->format(
-                    'h:i A'
-                ),
-                'end_time' => Carbon::make($item['end_time'])->format('h:i A'),
+                'start-time' =>
+                    Carbon::make($item['start_time'])->format('h:i A') . ' IST',
+                'end_time' =>
+                    Carbon::make($item['end_time'])->format('h:i A') . ' IST',
                 'availability' => app(
                     StudentPerformanceCoachController::class
                 )->checkSlotAvailability(
@@ -266,12 +266,12 @@ class PerformanceCoachController extends Controller
             ) {
                 return [
                     'slotId' => $item['id'],
-                    'start-time' => Carbon::make($item['start_time'])->format(
-                        'h:i A'
-                    ),
-                    'end_time' => Carbon::make($item['end_time'])->format(
-                        'h:i A'
-                    ),
+                    'start-time' =>
+                        Carbon::make($item['start_time'])->format('h:i A') .
+                        ' IST',
+                    'end_time' =>
+                        Carbon::make($item['end_time'])->format('h:i A') .
+                        ' IST',
                     'availability' => app(
                         StudentPerformanceCoachController::class
                     )->checkSlotAvailability(
@@ -452,12 +452,12 @@ class PerformanceCoachController extends Controller
 
                 return [
                     'slotId' => $item['id'],
-                    'start-time' => Carbon::make($item['start_time'])->format(
-                        'h:i A'
-                    ),
-                    'end_time' => Carbon::make($item['end_time'])->format(
-                        'h:i A'
-                    ),
+                    'start-time' =>
+                        Carbon::make($item['start_time'])->format('h:i A') .
+                        ' IST',
+                    'end_time' =>
+                        Carbon::make($item['end_time'])->format('h:i A') .
+                        ' IST',
                     'availability' => app(
                         StudentPerformanceCoachController::class
                     )->checkSlotAvailability(
@@ -501,12 +501,12 @@ class PerformanceCoachController extends Controller
                 ) {
                     return [
                         'slotId' => $item['id'],
-                        'start-time' => Carbon::make(
-                            $item['start_time']
-                        )->format('h:i A'),
-                        'end_time' => Carbon::make($item['end_time'])->format(
-                            'h:i A'
-                        ),
+                        'start-time' =>
+                            Carbon::make($item['start_time'])->format('h:i A') .
+                            ' IST',
+                        'end_time' =>
+                            Carbon::make($item['end_time'])->format('h:i A') .
+                            ' IST',
                         'availability' => app(
                             StudentPerformanceCoachController::class
                         )->checkSlotAvailability(
@@ -556,12 +556,12 @@ class PerformanceCoachController extends Controller
             'fixed-slots' => $slots->map(function ($item) {
                 return [
                     'slotId' => $item['id'],
-                    'start-time' => Carbon::make($item['start_time'])->format(
-                        'h:i A'
-                    ),
-                    'end_time' => Carbon::make($item['end_time'])->format(
-                        'h:i A'
-                    ),
+                    'start-time' =>
+                        Carbon::make($item['start_time'])->format('h:i A') .
+                        ' IST',
+                    'end_time' =>
+                        Carbon::make($item['end_time'])->format('h:i A') .
+                        ' IST',
                     'availability' => null
                 ];
             }),
