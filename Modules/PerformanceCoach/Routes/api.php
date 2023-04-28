@@ -132,5 +132,5 @@ Route::middleware(['json.response'])
         Route::get('/performance-coach/slots/booked', [
             StudentPerformanceCoachController::class,
             'bookedSlots'
-        ]);
+        ])->name('performance-coach.slots.book');
     });

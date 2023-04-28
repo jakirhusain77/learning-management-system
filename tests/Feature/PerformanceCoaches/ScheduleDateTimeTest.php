@@ -29,12 +29,13 @@ class ScheduleDateTimeTest extends TestCase
                 'enrollments'
             )
             ->create();
-        PerformanceCoachStartAndPause::factory([
-            'status' => PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
-        ])
-            ->for($student)
-            ->create();
-        Sanctum::actingAs($user);
+            
+            PerformanceCoachStartAndPause::factory([
+                'status' => PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
+            ])
+                ->for($student)
+                ->create();
+            Sanctum::actingAs($user);
 
         $response = $this->get(
             route('performance-coach.allocation', [

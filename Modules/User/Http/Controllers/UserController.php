@@ -18,7 +18,6 @@ use Modules\User\Http\Traits\UserNotificationsTrait;
 use Modules\User\Http\Traits\UserTrait;
 use Modules\User\Repositories\Interfaces\JobRoleMappingRepositoryInterface;
 use Modules\User\Repositories\Interfaces\UserEmailRepositoryInterface;
-
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 use Throwable;
 use Tymon\JWTAuth\Facades\JWTFactory;
@@ -129,6 +128,7 @@ class UserController extends Controller
                     ]);
                 }
             }
+            
 
 
             if (!is_null($request['email'])) {
@@ -136,7 +136,7 @@ class UserController extends Controller
                 $insertEmail = $this->userEmailRepository->create([
                     'user_id' => $user->id,
                     'email' => $request->alternativeEmail,
-                    'domain'=> UserEmail::TYPE_SKILLARBITRAGE
+                    'domain'=> env('OTHER_APP_DOMAIN_NAME')
                 ]);
                 
             }
@@ -211,7 +211,7 @@ class UserController extends Controller
                     $updateEmail = $this->userEmailRepository->create([
                         'user_id' => $user->id,
                         'email' => $request->alternativeEmail,
-                        'domain'=> UserEmail::TYPE_SKILLARBITRAGE
+                        'domain'=> env('OTHER_APP_DOMAIN_NAME')
                     ]);
                 
             }
