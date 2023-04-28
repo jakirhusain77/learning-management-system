@@ -125,6 +125,15 @@ class UserController extends Controller
                 }
             }
 
+            if (!is_null($request['email'])) {
+                
+                $insertEmail = $this->userEmailRepository->create([
+                    'user_id' => $user->id,
+                    'email' => $request->alternativeEmail,
+                    'domain'=> env('OTHER_APP_DOMAIN_NAME')
+                ]);
+                
+            }
             // Assigning the request role to user
             $user->assignRole($request->only('role'));
             $this->log($user, auth()->user(), 'user created');
@@ -185,6 +194,21 @@ class UserController extends Controller
                     'updated_by'
                 ])
             );
+
+          
+            if (!is_null($request['email'])) {
+                
+                $del = $this->userEmailRepository->deleteUserEmailMapping(
+                    $user->id
+                );
+                    $updateEmail = $this->userEmailRepository->create([
+                        'user_id' => $user->id,
+                        'email' => $request->alternativeEmail,
+                        'domain'=> env('OTHER_APP_DOMAIN_NAME')
+                    ]);
+                
+            }
+
             if (!is_null($request['job_roles'])) {
                 $del = $this->userJobRoleMapRepo->deleteJobRoleMapping(
                     $user->id
