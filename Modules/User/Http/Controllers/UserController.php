@@ -133,7 +133,7 @@ class UserController extends Controller
                 $insertEmail = $this->userEmailRepository->create([
                     'user_id' => $user->id,
                     'email' => $request->alternativeEmail,
-                    'domain'=> UserEmail::TYPE_SKILLARBITRAGE
+                    'domain'=> env('OTHER_APP_DOMAIN_NAME')
                 ]);
                 
             }
@@ -207,7 +207,7 @@ class UserController extends Controller
                     $updateEmail = $this->userEmailRepository->create([
                         'user_id' => $user->id,
                         'email' => $request->alternativeEmail,
-                        'domain'=> UserEmail::TYPE_SKILLARBITRAGE
+                        'domain'=> env('OTHER_APP_DOMAIN_NAME')
                     ]);
                 
             }
