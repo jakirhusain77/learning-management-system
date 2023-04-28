@@ -1,7 +1,7 @@
 <?php
 
-use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
+use Modules\PerformanceCoach\Http\Controllers\PerformanceCoachController;
 use Modules\StudentPerformanceCoach\Http\Controllers\StudentPerformanceCoachController;
 
 Route::middleware(['auth:student', 'json.response'])
@@ -35,7 +35,7 @@ Route::middleware(['auth:student', 'json.response'])
         ]);
 
         Route::get('date-range-slots', [
-            StudentPerformanceCoachController::class,
+            PerformanceCoachController::class,
             'getSlotsAndRanges'
         ]);
 

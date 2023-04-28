@@ -21,7 +21,6 @@ use Modules\PerformanceCoach\Http\Traits\PerformanceCoachCallAnalysisTrait;
 use Modules\PerformanceCoach\Repositories\Interfaces\PerformanceCoachCallRepositoryInterface;
 use Modules\PerformanceCoach\Repositories\Interfaces\StudentForPerformanceCoachRepositoryInterface;
 use Modules\Student\Entities\Student;
-use Modules\StudentPerformanceCoach\Http\Resources\StudentCallHistoryResourcePC;
 
 class PerformanceCoachCallScheduleController extends Controller
 {
@@ -653,13 +652,13 @@ class PerformanceCoachCallScheduleController extends Controller
                         Carbon::make(
                             $performanceCoachCallSchedule->slots->first()
                                 ?->start_time
-                        )->format('H:i') .
-                        ' hrs - ' .
+                        )->format('h:i A') .
+                        ' IST - ' .
                         Carbon::make(
                             $performanceCoachCallSchedule->slots->last()
                                 ?->end_time
-                        )->format('H:i') .
-                        ' hrs',
+                        )->format('h:i A') .
+                        ' IST',
                     $slotsCountBeforeUpdate
                 )
             );

@@ -3,12 +3,11 @@
 namespace Modules\PerformanceCoach\Http\Resources;
 
 use App\Models\User;
-use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
-use JsonSerializable;
+use Illuminate\Support\Carbon;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\Student\Entities\Student;
@@ -131,35 +130,24 @@ class PerformanceCoachMasterResource extends JsonResource
                         ->where('performance_coach_id', '=', $this->id)
                         ->whereNull('call_initiated_on')
                         ->where('overdue_on', '>=', today()->format('Y-m-d'))
-                        ->upcomingWeekCalls(\request()->all())
+                        ->upcomingCallsWithRange(
+                            $request->get('startDate'),
+                            $request->get('endDate')
+                        )
                 )
                 ->count()),
             'overburdened' => $this->isOverBurdened(
                 $request,
-                $upComingCallsCount,
-                $this->id
+                $upComingCallsCount
             ),
-            'availableAllocationAsStudent' =>
-                $request->has('upcomingCallWeeklyRange') &&
-                $upComingCallsCount / $request->upcomingCallWeeklyRange <
-                    $request->students
-                    ? round(
-                        $request->students -
-                            $upComingCallsCount /
-                                $request->upcomingCallWeeklyRange
-                    )
-                    : null,
-            'revokeAllocationAsStudent' =>
-                $request->has('upcomingCallWeeklyRange') &&
-                $upComingCallsCount != 0 &&
-                $upComingCallsCount / $request->upcomingCallWeeklyRange >
-                    $request->students
-                    ? round(
-                        $upComingCallsCount /
-                            $request->upcomingCallWeeklyRange -
-                            $request->students
-                    )
-                    : null,
+            'availableAllocationAsStudent' => $this->getAvailableAllocationAsStudent(
+                $request,
+                $currentAllocations
+            ),
+            'revokeAllocationAsStudent' => $this->getRevokeAllocationAsStudent(
+                $request,
+                $currentAllocations
+            ),
             'availableAllocationAsCall' =>
                 $upComingCallsCount < $request->calls
                     ? $request->calls - $upComingCallsCount
@@ -171,30 +159,25 @@ class PerformanceCoachMasterResource extends JsonResource
         ];
     }
 
-    private function isOverBurdened(
-        Request $request,
-        $upComingCalls,
-        $pcId
-    ): string {
-        $requestPcIds = collect($request->get('pcId'));
-
-        $filteredPcId = $requestPcIds->filter(function ($item) use ($pcId) {
-            return $item == $pcId;
-        });
-
-        if ($filteredPcId->count() <= 0) {
-            return User::USER_PERFORMANCE_COACH_NOT_CHECKED;
-        }
-
+    private function isOverBurdened(Request $request, $upComingCalls): string
+    {
         if (
             !is_null($request->get('eachCallDuration')) &&
             !is_null($request->get('dailyTotalCallDuration')) &&
-            !is_null($request->get('upcomingCallWeeklyRange'))
+            !is_null($request->get('startDate')) &&
+            !is_null($request->get('endDate'))
         ) {
+            // make carbon instance of start date and end date and their difference in days
+            $startDate = Carbon::make($request->get('startDate'))->format(
+                'Y-m-d'
+            );
+            $endDate = Carbon::make($request->get('endDate'))->format('Y-m-d');
+            $diffInDays = Carbon::make($startDate)->diffInDays($endDate);
+
             $calculatedCallsCount =
                 ($request->get('dailyTotalCallDuration') /
                     $request->get('eachCallDuration')) *
-                $request->get('upcomingCallWeeklyRange');
+                ceil(formatDiffInDays($diffInDays) / 7);
 
             return $upComingCalls <= $calculatedCallsCount
                 ? User::USER_PERFORMANCE_COACH_NOT_OVER_BURDENED
@@ -202,5 +185,43 @@ class PerformanceCoachMasterResource extends JsonResource
         }
 
         return User::USER_PERFORMANCE_COACH_NOT_CHECKED;
+    }
+
+    /**
+     * @param Request $request
+     * @param $currentAllocations
+     * @return float|null
+     */
+    private function getAvailableAllocationAsStudent(
+        Request $request,
+        $currentAllocations
+    ): ?float {
+        // check if the request has start date and end date
+        if (!$request->has('startDate') || !$request->has('endDate')) {
+            return null;
+        }
+
+        return $currentAllocations < $request->students
+            ? round($request->students - $currentAllocations)
+            : null;
+    }
+
+    /**
+     * @param Request $request
+     * @param $currentAllocations
+     * @return float|null
+     */
+    private function getRevokeAllocationAsStudent(
+        Request $request,
+        $currentAllocations
+    ): ?float {
+        // check if the request has start date and end date
+        if (!$request->has('startDate') || !$request->has('endDate')) {
+            return null;
+        }
+
+        return $currentAllocations > $request->students
+            ? round($currentAllocations - $request->students)
+            : null;
     }
 }
