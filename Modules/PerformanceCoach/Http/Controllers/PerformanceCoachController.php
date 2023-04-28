@@ -569,8 +569,7 @@ class PerformanceCoachController extends Controller
                 return [
                     'rangeId' => $item['id'],
                     'rangeText' => $item['range_time'],
-                    'slot' =>
-                        Carbon::make($item['range_time'])->format('H') . ' hrs'
+                    'slot' => Carbon::make($item['range_time'])->format('H')
                 ];
             })
         ]);

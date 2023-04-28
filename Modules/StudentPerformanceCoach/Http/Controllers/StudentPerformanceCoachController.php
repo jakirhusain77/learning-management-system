@@ -766,7 +766,7 @@ class StudentPerformanceCoachController extends Controller
                             $performanceCoachCallSchedule->slots->first()
                                 ?->start_time
                         )->format('h:i A') .
-                        ' hrs - ' .
+                        ' - ' .
                         Carbon::make(
                             $performanceCoachCallSchedule->slots->last()
                                 ?->end_time
