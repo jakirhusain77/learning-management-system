@@ -2,6 +2,7 @@
 
 namespace Modules\LawSikho\Http\Traits;
 
+use App\Models\User;
 use DB;
 use Hash;
 use Illuminate\Http\JsonResponse;
@@ -12,17 +13,14 @@ use Modules\AssignmentTag\Entities\Tag;
 use Modules\Course\Entities\Course;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
-use Modules\Enrollment\Http\Controllers\EnrollmentController;
 use Modules\LawSikho\Http\Requests\StoreStudentRequest;
 use Modules\LawSikho\Http\Requests\UpdateLMSIDRequest;
 use Modules\LawSikho\Http\Requests\UpdateStudentAddressRequest;
 use Modules\LawSikho\Http\Resources\StudentResource;
 use Modules\Student\Emails\StudentPasswordGeneration;
 use Modules\Student\Entities\Student;
-use App\Models\User;
 use Str;
 use Throwable;
-use Modules\Enrollment\Http\Resources\EnrollmentResource;
 
 trait StudentTrait
 {
@@ -40,13 +38,13 @@ trait StudentTrait
         }
         $email = Student::where('email', $request->email)->first();
         if ($email) {
-            if($request->address != null) {
+            if ($request->address != null) {
                 $email->update([
                     'state' => $request->state ?? $email->state,
                     'city' => $request->city ?? $email->city,
                     'address' => $request->address ?? $email->address,
                     'pin_code' => $request->zipcode ?? $email->pin_code,
-                    'country' => $request->country ?? $email->country,
+                    'country' => $request->country ?? $email->country
                 ]);
             }
             return apiResponse(
@@ -74,7 +72,7 @@ trait StudentTrait
         $student = DB::transaction(function () use ($request) {
             $student = $this->studentRepo->create([
                 'full_name' => $request->full_name,
-                'reg_code' => " ",
+                'reg_code' => ' ',
                 'email' => $request->email,
                 'phone' => $request->phone,
                 'password' => $request->has('password')
@@ -111,118 +109,22 @@ trait StudentTrait
         );
     }
 
-    public function update_student_address(UpdateStudentAddressRequest $request)
-    {
-        $student = Student::where('email', $request->email)->first();
-        if($student) {
-            $student = Student::find($student->id);
-            $student->address = $request->address;
-            $student->city = $request->city;
-            $student->country = $request->country;
-            $student->pin_code = $request->zip_code;
-            $student->state = $request->state ?? null;
-            $student->save();
-
-            // UPDATING BATCH ID WHILE UPDATING PROFILE FROM LAWSIKHO END
-            if($request->has('batch_id') && $request->has('ap_course_id') && $request->has('ls_order_id')) {
-                $checkIfAlreadyAssociate = Enrollment::where('student_id', $student->id)->where('course_id', $request->ap_course_id)->where('batch_id', $request->batch_id)->count();
-                if($checkIfAlreadyAssociate > 0) {
-                    return response([
-                        'status' => 'error',
-                        'error' => null,
-                        'data' => 'This Course, & Batch is already associated with this student'
-                    ], 422);
-                } else {
-                    // CHECK IF LS ORDER ID EXIST OR NOT
-                    $checkIfLSOrderIDExist = Enrollment::where('course_id', $request->ap_course_id)->where('ls_order_id', $request->ls_order_id)->where('student_id', $student->id)->whereNull('bootcamp_id')->whereNull('bootcamp_name')->whereNull('package_id')->first();
-                    if($checkIfLSOrderIDExist) {
-                        // get course_expiry_date
-                        $duration_days_count = Course::query()
-                            ->where('id', $request->ap_course_id)
-                            ->first();
-                        $expiry_date = Carbon::now()->addDays(
-                            $duration_days_count->duration_days
-                        );
-
-                        $checkIfLSOrderIDExist->update([
-                            'batch_id' => $request->batch_id,
-                            'batch_assigned_by' => auth()->user()->id ?? 1,
-                            'enrollment_expire_at' => $expiry_date,
-                            'enrollment_code' => $this->generateEnrollmentCodeForCourse(
-                                $checkIfLSOrderIDExist->id,
-                                $request->ap_course_id,
-                                $request->batch_id
-                            ),
-                            'enrollment_code_created_at' => now()
-                        ]);
-                    } else {
-                        return response([
-                            'status' => 'error',
-                            'error' => null,
-                            'data' => 'This LS Order ID not exist at all, or not associated with this student, & course'
-                        ], 422);
-                    }
-                }
-            }
-
-            if($student) {
-                return [
-                    'status' => 'success',
-                    'error' => null,
-                    'data' => 'Address Updated'
-                ];
-            } else {
-                return [
-                    'status' => 'error',
-                    'error' => null,
-                    'data' => 'Address Not Updated'
-                ];
-            }
-        } else {
-            return response([
-                'status' => 'error',
-                'error' => null,
-                'data' => 'No Record Found'
-            ], 422);
-        }
-    }
-
     /**
-     * @param int $enrollmentId
-     * @param int $courseId
-     * @param int $batchId
+     * @param $request
      * @return string
      */
-    private function generateEnrollmentCodeForCourse(
-        int $enrollmentId,
-        int $courseId,
-        int $batchId
-    ): string {
-        return 'LS/' . $courseId . '/' . $batchId . '/' . $enrollmentId;
-    }
-
-    public function get_student_address(Request $request)
+    public function generatePassword($request): string
     {
-        $student = Student::where('email', $request->email)->first();
-        if($student) {
-            return [
-                'status' => 'success',
-                'error' => null,
-                'data' => [
-                    'address'   => $student->address,
-                    'city'      => $student->city,
-                    'country'   => $student->country,
-                    'zip_code'  => $student->pin_code,
-                    'state'     => $student->state
-                ]
-            ];
-        } else {
-            return response([
-                'status' => 'error',
-                'error' => null,
-                'data' => 'No Record Found'
-            ], 422);
-        }
+        $password = Str::random(8);
+        Mail::to($request['email'])->queue(
+            // WE'VE CHANGED THIS BECAUSE REQUEST IS COMING AS AN ARRAY
+            new StudentPasswordGeneration([
+                'full_name' => $request['full_name'],
+                'password' => $password,
+                'email' => $request['email']
+            ])
+        );
+        return Hash::make($password);
     }
 
     /**
@@ -231,23 +133,6 @@ trait StudentTrait
     public function generateRegistrationCode($student_id): string
     {
         return 'STU' . now()->format('Ymd') . '/' . $student_id;
-    }
-
-    /**
-     * @param $request
-     * @return string
-     */
-    public function generatePassword($request): string
-    {
-        $password = Str::random(8);
-        Mail::to($request['email'])->queue( // WE'VE CHANGED THIS BECAUSE REQUEST IS COMING AS AN ARRAY
-            new StudentPasswordGeneration([
-                'full_name' => $request['full_name'],
-                'password' => $password,
-                'email' => $request['email']
-            ])
-        );
-        return Hash::make($password);
     }
 
     /**
@@ -271,6 +156,153 @@ trait StudentTrait
                     $student->tags()->attach($tag->id, []);
                 }
             }
+        }
+    }
+
+    public function update_student_address(UpdateStudentAddressRequest $request)
+    {
+        $student = Student::where('email', $request->email)->first();
+        if ($student) {
+            $student = Student::find($student->id);
+            $student->address = $request->address;
+            $student->city = $request->city;
+            $student->country = $request->country;
+            $student->pin_code = $request->zip_code;
+            $student->state = $request->state ?? null;
+            $student->save();
+
+            // UPDATING BATCH ID WHILE UPDATING PROFILE FROM LAWSIKHO END
+            if (
+                $request->has('batch_id') &&
+                $request->has('ap_course_id') &&
+                $request->has('ls_order_id')
+            ) {
+                $checkIfAlreadyAssociate = Enrollment::where(
+                    'student_id',
+                    $student->id
+                )
+                    ->where('course_id', $request->ap_course_id)
+                    ->where('batch_id', $request->batch_id)
+                    ->count();
+                if ($checkIfAlreadyAssociate > 0) {
+                    return response(
+                        [
+                            'status' => 'error',
+                            'error' => null,
+                            'data' =>
+                                'This Course, & Batch is already associated with this student'
+                        ],
+                        422
+                    );
+                } else {
+                    // CHECK IF LS ORDER ID EXIST OR NOT
+                    $checkIfLSOrderIDExist = Enrollment::where(
+                        'course_id',
+                        $request->ap_course_id
+                    )
+                        ->where('ls_order_id', $request->ls_order_id)
+                        ->where('student_id', $student->id)
+                        ->whereNull('bootcamp_id')
+                        ->whereNull('bootcamp_name')
+                        ->whereNull('package_id')
+                        ->first();
+                    if ($checkIfLSOrderIDExist) {
+                        // get course_expiry_date
+                        $duration_days_count = Course::query()
+                            ->where('id', $request->ap_course_id)
+                            ->first();
+                        $expiry_date = Carbon::now()->addDays(
+                            $duration_days_count->duration_days
+                        );
+
+                        $checkIfLSOrderIDExist->update([
+                            'batch_id' => $request->batch_id,
+                            'batch_assigned_by' => auth()->user()->id ?? 1,
+                            'enrollment_expire_at' => $expiry_date,
+                            'enrollment_code' => $this->generateEnrollmentCodeForCourse(
+                                $checkIfLSOrderIDExist->id,
+                                $request->ap_course_id,
+                                $request->batch_id
+                            ),
+                            'enrollment_code_created_at' => now()
+                        ]);
+                    } else {
+                        return response(
+                            [
+                                'status' => 'error',
+                                'error' => null,
+                                'data' =>
+                                    'This LS Order ID not exist at all, or not associated with this student, & course'
+                            ],
+                            422
+                        );
+                    }
+                }
+            }
+
+            if ($student) {
+                return [
+                    'status' => 'success',
+                    'error' => null,
+                    'data' => 'Address Updated'
+                ];
+            } else {
+                return [
+                    'status' => 'error',
+                    'error' => null,
+                    'data' => 'Address Not Updated'
+                ];
+            }
+        } else {
+            return response(
+                [
+                    'status' => 'error',
+                    'error' => null,
+                    'data' => 'No Record Found'
+                ],
+                422
+            );
+        }
+    }
+
+    /**
+     * @param int $enrollmentId
+     * @param int $courseId
+     * @param int $batchId
+     * @return string
+     */
+    private function generateEnrollmentCodeForCourse(
+        int $enrollmentId,
+        int $courseId,
+        int $batchId
+    ): string {
+        return 'LS/' . $courseId . '/' . $batchId . '/' . $enrollmentId;
+    }
+
+    public function get_student_address(Request $request)
+    {
+        $student = Student::where('email', $request->email)->first();
+        if ($student) {
+            return [
+                'status' => 'success',
+                'error' => null,
+                'data' => [
+                    'address' => $student->address,
+                    'city' => $student->city,
+                    'country' => $student->country,
+                    'zip_code' => $student->pin_code,
+                    'state' => $student->state
+                ]
+            ];
+        } else {
+            return response(
+                [
+                    'status' => 'error',
+                    'error' => null,
+                    'data' => 'No Record Found'
+                ],
+                422
+            );
         }
     }
 
@@ -333,7 +365,7 @@ trait StudentTrait
         $student = Student::where('email', $request->email)->first();
 
         if ($student) {
-            if(!is_null($student->lms_id)) {
+            if (!is_null($student->lms_id)) {
                 return [
                     'status' => 'success',
                     'lms_id' => $student->lms_id,
@@ -356,12 +388,12 @@ trait StudentTrait
     public function update_lms(UpdateLMSIDRequest $request)
     {
         $student = Student::where('email', $request->email)->first();
-        if($student) {
+        if ($student) {
             $student = Student::find($student->id);
             $student->lms_id = $request->lms_id;
             $student->save();
 
-            if($student) {
+            if ($student) {
                 return [
                     'status' => 'success',
                     'error' => null,
@@ -375,11 +407,14 @@ trait StudentTrait
                 ];
             }
         } else {
-            return response([
-                'status' => 'error',
-                'error' => null,
-                'message' => 'No Record Found'
-            ], 422);
+            return response(
+                [
+                    'status' => 'error',
+                    'error' => null,
+                    'message' => 'No Record Found'
+                ],
+                422
+            );
         }
     }
 
@@ -392,10 +427,16 @@ trait StudentTrait
         ]);
 
         // GET ENROLLMENT INFORMATION AGAINST LS ORDER ID
-        $getEnrollment = Enrollment::where('ls_order_id', $request->ls_order_id)->first();
-        if($getEnrollment) {
+        $getEnrollment = Enrollment::where(
+            'ls_order_id',
+            $request->ls_order_id
+        )->first();
+        if ($getEnrollment) {
             // GET STUDENT INFO AGAINST THE ENROLLMENT
-            $getStudent = Student::where('id', $getEnrollment->student_id)->first();
+            $getStudent = Student::where(
+                'id',
+                $getEnrollment->student_id
+            )->first();
 
             // ACTIVATE THE STUDENT
             $getStudent->update([
@@ -403,10 +444,14 @@ trait StudentTrait
             ]);
 
             // ACTIVATE THE ENROLLMENT
-            Enrollment::where('student_id', $getStudent->id)->where('ls_order_id', $request->ls_order_id)->update([
-                'status' => Enrollment::ACTIVE
-            ]);
-            $enrollments = Enrollment::where('student_id', $getStudent->id)->where('ls_order_id', $request->ls_order_id)->get();
+            Enrollment::where('student_id', $getStudent->id)
+                ->where('ls_order_id', $request->ls_order_id)
+                ->update([
+                    'status' => Enrollment::ACTIVE
+                ]);
+            $enrollments = Enrollment::where('student_id', $getStudent->id)
+                ->where('ls_order_id', $request->ls_order_id)
+                ->get();
 
             $actionBy = User::find(1);
             $pOn = new Enrollment();
@@ -416,33 +461,39 @@ trait StudentTrait
                 ->performedOn($getStudent)
                 ->by($actionBy)
                 ->withProperties([
-                    'ls_order_id' => $request->ls_order_id,
+                    'ls_order_id' => $request->ls_order_id
                 ])
                 ->event('Activate From Revenue System')
                 ->log('student activated from revenue system');
 
             // LOG ENROLLMENT
-            foreach($enrollments as $value) {
+            foreach ($enrollments as $value) {
                 activity()
                     ->performedOn($value)
                     ->by($actionBy)
                     ->withProperties([
-                        'ls_order_id' => $request->ls_order_id,
+                        'ls_order_id' => $request->ls_order_id
                     ])
                     ->event('Activate From Revenue System')
                     ->log('enrollment activated from revenue system');
             }
-            return response([
-                'status' => 'success',
-                'error' => null,
-                'message' => 'Enrollment & Student Activated'
-            ], 200);
+            return response(
+                [
+                    'status' => 'success',
+                    'error' => null,
+                    'message' => 'Enrollment & Student Activated'
+                ],
+                200
+            );
         } else {
-            return response([
-                'status' => 'error',
-                'error' => null,
-                'message' => 'No Record Found Against This LS Order ID'
-            ], 422);
+            return response(
+                [
+                    'status' => 'error',
+                    'error' => null,
+                    'message' => 'No Record Found Against This LS Order ID'
+                ],
+                422
+            );
         }
     }
 
@@ -454,42 +505,54 @@ trait StudentTrait
             'name' => ['nullable']
         ]);
         // GET ENROLLMENT INFORMATION AGAINST LS ORDER ID
-        $getEnrollment = Enrollment::where('ls_order_id', $request->ls_order_id)->first();
-        if($getEnrollment) {
+        $getEnrollment = Enrollment::where(
+            'ls_order_id',
+            $request->ls_order_id
+        )->first();
+        if ($getEnrollment) {
             // GET STUDENT INFO AGAINST THE ENROLLMENT
-            $getStudent = Student::where('id', $getEnrollment->student_id)->first();
+            $getStudent = Student::where(
+                'id',
+                $getEnrollment->student_id
+            )->first();
 
             // GET DISTINCT LS ORDER ID ENROLLMENT AGAINST STUDENT
             $enrollments = Enrollment::where('student_id', $getStudent->id)
+                ->where(function ($query) use ($request) {
+                    $query
                         ->where(function ($query) use ($request) {
-                            $query
-                                ->where(function ($query) use ($request) {
-                                    $query
-                                        ->where('ls_order_id', '!=', $request->ls_order_id);
-                                })
-                                ->orWhere(function ($query) {
-                                    $query
-                                        ->whereNull('ls_order_id');
-                                });
+                            $query->where(
+                                'ls_order_id',
+                                '!=',
+                                $request->ls_order_id
+                            );
                         })
-                        ->count();
-            if($enrollments > 0) {
-                Enrollment::where('student_id', $getStudent->id)->where('ls_order_id', $request->ls_order_id)->update([
-                    'status' => Enrollment::PENDING
-                ]);
+                        ->orWhere(function ($query) {
+                            $query->whereNull('ls_order_id');
+                        });
+                })
+                ->count();
+            if ($enrollments > 0) {
+                Enrollment::where('student_id', $getStudent->id)
+                    ->where('ls_order_id', $request->ls_order_id)
+                    ->update([
+                        'status' => Enrollment::PENDING
+                    ]);
                 // for log
-                $enrollments = Enrollment::where('student_id', $getStudent->id)->where('ls_order_id', $request->ls_order_id)->get();
+                $enrollments = Enrollment::where('student_id', $getStudent->id)
+                    ->where('ls_order_id', $request->ls_order_id)
+                    ->get();
 
                 $actionBy = User::find(1);
                 $pOn = new Enrollment();
 
                 // CHECK IF FROM REVENUE
-                if(
+                if (
                     !is_null($request->ls_order_id) &&
                     !is_null($request->email) &&
                     !is_null($request->name)
                 ) {
-                    foreach($enrollments as $value) {
+                    foreach ($enrollments as $value) {
                         activity()
                             ->performedOn($value)
                             ->by($actionBy)
@@ -502,35 +565,43 @@ trait StudentTrait
                             ->log('enrollment revoked from revenue system');
                     }
                 } else {
-                    foreach($enrollments as $value) {
+                    foreach ($enrollments as $value) {
                         activity()
                             ->performedOn($value)
                             ->by($actionBy)
                             ->withProperties([
-                                'ls_order_id' => $request->ls_order_id,
+                                'ls_order_id' => $request->ls_order_id
                             ])
                             ->event('Revoked From Lawsikho')
                             ->log('enrollment revoked from lawsikho');
                     }
                 }
-                return response([
-                    'status' => 'success',
-                    'error' => null,
-                    'message' => 'Enrollment Deactivated since student is old'
-                ], 200);
+                return response(
+                    [
+                        'status' => 'success',
+                        'error' => null,
+                        'message' =>
+                            'Enrollment Deactivated since student is old'
+                    ],
+                    200
+                );
             } else {
                 $getStudent->update([
                     'status' => Student::PENDING
                 ]);
-                Enrollment::where('student_id', $getStudent->id)->where('ls_order_id', $request->ls_order_id)->update([
-                    'status' => Enrollment::PENDING
-                ]);
+                Enrollment::where('student_id', $getStudent->id)
+                    ->where('ls_order_id', $request->ls_order_id)
+                    ->update([
+                        'status' => Enrollment::PENDING
+                    ]);
                 // for log
-                $enrollments = Enrollment::where('student_id', $getStudent->id)->where('ls_order_id', $request->ls_order_id)->get();
+                $enrollments = Enrollment::where('student_id', $getStudent->id)
+                    ->where('ls_order_id', $request->ls_order_id)
+                    ->get();
                 $actionBy = User::find(1);
                 $pOn = new Enrollment();
                 // CHECK IF FROM REVENUE
-                if(
+                if (
                     !is_null($request->ls_order_id) &&
                     !is_null($request->email) &&
                     !is_null($request->name)
@@ -540,18 +611,18 @@ trait StudentTrait
                         ->performedOn($getStudent)
                         ->by($actionBy)
                         ->withProperties([
-                            'ls_order_id' => $request->ls_order_id,
+                            'ls_order_id' => $request->ls_order_id
                         ])
                         ->event('Revoked From Revenue System')
                         ->log('student revoked from revenue system');
 
                     // LOG ENROLLMENT
-                    foreach($enrollments as $value) {
+                    foreach ($enrollments as $value) {
                         activity()
                             ->performedOn($value)
                             ->by($actionBy)
                             ->withProperties([
-                                'ls_order_id' => $request->ls_order_id,
+                                'ls_order_id' => $request->ls_order_id
                             ])
                             ->event('Revoked From Revenue System')
                             ->log('enrollment revoked from revenue system');
@@ -562,95 +633,77 @@ trait StudentTrait
                         ->performedOn($getStudent)
                         ->by($actionBy)
                         ->withProperties([
-                            'ls_order_id' => $request->ls_order_id,
+                            'ls_order_id' => $request->ls_order_id
                         ])
                         ->event('Revoked From Lawsikho')
                         ->log('student revoked from lawsikho');
 
                     // LOG ENROLLMENT
-                    foreach($enrollments as $value) {
+                    foreach ($enrollments as $value) {
                         activity()
                             ->performedOn($value)
                             ->by($actionBy)
                             ->withProperties([
-                                'ls_order_id' => $request->ls_order_id,
+                                'ls_order_id' => $request->ls_order_id
                             ])
                             ->event('Revoked From Lawsikho')
                             ->log('enrollment revoked from lawsikho');
                     }
                 }
-                return response([
-                    'status' => 'success',
-                    'error' => null,
-                    'message' => 'Student & Enrollment Deactivated'
-                ], 200);
+                return response(
+                    [
+                        'status' => 'success',
+                        'error' => null,
+                        'message' => 'Student & Enrollment Deactivated'
+                    ],
+                    200
+                );
             }
         } else {
-            return response([
-                'status' => 'error',
-                'error' => null,
-                'message' => 'No Record Found Against This LS Order ID'
-            ], 422);
+            return response(
+                [
+                    'status' => 'error',
+                    'error' => null,
+                    'message' => 'No Record Found Against This LS Order ID'
+                ],
+                422
+            );
         }
     }
 
-
-
-    /**
-     * @param Student $student
-     * @return JsonResponse
-     */
-    public function showEnrollmentNames(): mixed
+    public function showEnrollmentNames()
     {
-
         $student = Student::where('email', request('email'))->first();
 
-        if(!$student) {
-            return response([
-                'status' => 'error',
-                'error' => null,
-                'message' => 'Student not found with this email'
-            ], 422);
+        if (!$student) {
+            return response(
+                [
+                    'status' => 'error',
+                    'error' => null,
+                    'message' => 'Student not found with this email'
+                ],
+                422
+            );
         }
 
         $packages = $this->studentPackageEnrollmentPackageNames($student);
         $bootcamps = $this->studentBootcampsEnrollmentBootcampNames($student);
         $enrollments = $this->studentSimpleEnrollment($student);
-        $allEnrollments = array_merge($enrollments, array_column($bootcamps, 'bootcamp'), array_column($packages, 'package'));
+        $allEnrollments = array_merge($enrollments, $bootcamps, $packages);
 
-        return response([
-            'status' => 'success',
-            'message' => 'Successful',
-            'data'=> $allEnrollments
-        ], 200);
-
+        return response()->json(
+            [
+                'status' => 'success',
+                'message' => 'Successful',
+                'data' => $allEnrollments
+            ],
+            200
+        );
     }
 
-    /**
-     * @param Student $student
-     * @return Collection
-     */
-    protected function studentSimpleEnrollment(Student $student): mixed
-    {
-        return $student
-            ->enrollments()
-            ->whereNull('package_id')
-            ->whereNull('bootcamp_id')
-            ->whereNull('bootcamp_name')
-            ->where('status', Enrollment::ACTIVE)
-            ->with([
-                'course',
-            ])
-            ->get()->pluck('course.course_name')->toArray();
-    }
-
-    /**
-     * @param Student $student
-     * @return mixed
-     */
     protected function studentPackageEnrollmentPackageNames(
         Student $student
-    ): mixed {
+    ): array {
         return $student
             ->enrollments()
             ->whereNotNull('package_id')
@@ -659,32 +712,40 @@ trait StudentTrait
             ->whereNull('batch_id')
             ->get(['package_id'])
             ->map(function ($enrollment) {
-                return [
-                    'package'=> $enrollment->package->name,
-                ];
+                return $enrollment->package->name;
             })
-            ->unique('package_name')
+            ->unique()
+            ->values()
             ->all();
     }
 
-    /**
-     * @param Student $student
-     * @return mixed
-     */
     protected function studentBootcampsEnrollmentBootcampNames(
         Student $student
-    ): mixed {
+    ): array {
         return $student
             ->enrollments()
             ->whereNotNull('bootcamp_id')
             ->whereNull('package_id')
             ->get(['bootcamp_id', 'bootcamp_name', 'created_at'])
             ->map(function ($enrollment) {
-                return [
-                    'bootcamp' => $enrollment->bootcamp_name,
-                ];
+                return $enrollment->bootcamp_name;
             })
-            ->unique('bootcamp_id')
+            ->unique()
+            ->values()
+            ->all();
+    }
+
+    protected function studentSimpleEnrollment(Student $student): array
+    {
+        return $student
+            ->enrollments()
+            ->whereNull('package_id')
+            ->whereNull('bootcamp_id')
+            ->whereNull('bootcamp_name')
+            ->where('status', Enrollment::ACTIVE)
+            ->with(['course'])
+            ->get()
+            ->pluck('course.course_name')
             ->values()
             ->all();
     }
