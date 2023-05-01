@@ -27,7 +27,6 @@ use Modules\PerformanceCoach\Entities\PerformanceCoachSlot;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStartAndPause;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudentReport;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
-use Modules\PerformanceCoach\Http\Controllers\PerformanceCoachCallScheduleController;
 use Modules\Student\Entities\Student;
 use Modules\Student\Entities\StudentWeekDayAvailability;
 use Modules\StudentPerformanceCoach\Http\Resources\CallLogResource;
@@ -253,47 +252,12 @@ class StudentPerformanceCoachController extends Controller
             })
             ->get();
 
-        // check if this user has an  email in the other system
-        $otherSystemEmail = request()->has('pcId')
-            ? User::query()
-                ->find(request('pcId'))
-                ?->emails->where('domain', env('OTHER_APP_DOMAIN_NAME'))
-                ->first()?->email
-            : auth('student')
-                ->user()
-                ->performanceCoaches->where(
-                    'status',
-                    PerformanceCoachStudents::ACTIVE
-                )
-                ->first()
-                ?->user?->emails->where('domain', env('OTHER_APP_DOMAIN_NAME'))
-                ->first()?->email;
-
-        if (is_null($otherSystemEmail)) {
-            $bookedSlotsDatesFromOtherSystem = collect([]);
-        } else {
-            $bookedSlotsDatesFromOtherSystem = app(
-                PerformanceCoachCallScheduleController::class
-            )->getBookedSlotsDatesFromOtherSystem(
-                $otherSystemEmail,
-                request('stDate'),
-                request('endDate')
-            );
-        }
-
-        $localDates = $calls->unique('overdue_on')->pluck('overdue_on');
-
-        // check if the booked slots dates from the other system is not empty the merge the local dates with the booked slots dates from the other system
-        if (!$bookedSlotsDatesFromOtherSystem->isEmpty()) {
-            $localDates = $localDates->merge($bookedSlotsDatesFromOtherSystem);
-        }
-
         return response()->json([
             'status' => 'success',
-            'data' => $localDates
-                ->unique()
-                ->sort()
-                ->values()
+            'data' => $calls
+                ->unique('overdue_on')
+                ->pluck('overdue_on')
+                ->toArray()
         ]);
     }
 
