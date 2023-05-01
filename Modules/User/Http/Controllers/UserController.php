@@ -5,6 +5,7 @@ namespace Modules\User\Http\Controllers;
 use App\Http\Controllers\Controller;
 use App\Http\Traits\ActivityLog;
 use App\Models\User;
+use App\Models\UserEmail;
 use Firebase\JWT\JWT;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
@@ -16,6 +17,7 @@ use Modules\User\Http\Resources\UserResource;
 use Modules\User\Http\Traits\UserNotificationsTrait;
 use Modules\User\Http\Traits\UserTrait;
 use Modules\User\Repositories\Interfaces\JobRoleMappingRepositoryInterface;
+use Modules\User\Repositories\Interfaces\UserEmailRepositoryInterface;
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
 use Throwable;
 use Tymon\JWTAuth\Facades\JWTFactory;
@@ -25,20 +27,20 @@ class UserController extends Controller
     use ActivityLog, UserTrait, UserNotificationsTrait;
 
     public function __construct(
-        protected UserRepositoryInterface           $userRepository,
-        protected JobRoleMappingRepositoryInterface $userJobRoleMapRepo
-    )
-    {
+        protected UserRepositoryInterface $userRepository,
+        protected JobRoleMappingRepositoryInterface $userJobRoleMapRepo,
+        protected UserEmailRepositoryInterface $userEmailRepository
+    ) {
     }
 
     /**
      * @return AnonymousResourceCollection
      */
-    public function index(): AnonymousResourceCollection
+    public function index()
     {
         $rows = 15;
         if (request()?->has('rows')) {
-            $rows = (int)request('rows');
+            $rows = (int) request('rows');
         }
 
         return UserResource::collection(
@@ -125,14 +127,12 @@ class UserController extends Controller
                 }
             }
 
-            if (!is_null($request['email'])) {
-                
+            if (!is_null($request['alternativeEmail'])) {
                 $insertEmail = $this->userEmailRepository->create([
                     'user_id' => $user->id,
                     'email' => $request->alternativeEmail,
-                    'domain'=> env('OTHER_APP_DOMAIN_NAME')
+                    'domain' => env('OTHER_APP_DOMAIN_NAME')
                 ]);
-                
             }
             // Assigning the request role to user
             $user->assignRole($request->only('role'));
@@ -194,19 +194,16 @@ class UserController extends Controller
                     'updated_by'
                 ])
             );
-
           
-            if (!is_null($request['email'])) {
-                
+            if (!is_null($request['alternativeEmail'])) {
                 $del = $this->userEmailRepository->deleteUserEmailMapping(
                     $user->id
                 );
-                    $updateEmail = $this->userEmailRepository->create([
-                        'user_id' => $user->id,
-                        'email' => $request->alternativeEmail,
-                        'domain'=> env('OTHER_APP_DOMAIN_NAME')
-                    ]);
-                
+                $updateEmail = $this->userEmailRepository->create([
+                    'user_id' => $user->id,
+                    'email' => $request->alternativeEmail,
+                    'domain' => env('OTHER_APP_DOMAIN_NAME')
+                ]);
             }
 
             if (!is_null($request['job_roles'])) {

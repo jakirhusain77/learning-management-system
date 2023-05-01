@@ -9,7 +9,9 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Modules\PerformanceCoach\Emails\PerformanceCoachCallUpdatedEmail;
 use Modules\PerformanceCoach\Entities\PerformanceCoachBlockSlot;
@@ -21,7 +23,6 @@ use Modules\PerformanceCoach\Http\Traits\PerformanceCoachCallAnalysisTrait;
 use Modules\PerformanceCoach\Repositories\Interfaces\PerformanceCoachCallRepositoryInterface;
 use Modules\PerformanceCoach\Repositories\Interfaces\StudentForPerformanceCoachRepositoryInterface;
 use Modules\Student\Entities\Student;
-use Modules\StudentPerformanceCoach\Http\Resources\StudentCallHistoryResourcePC;
 
 class PerformanceCoachCallScheduleController extends Controller
 {
@@ -653,13 +654,13 @@ class PerformanceCoachCallScheduleController extends Controller
                         Carbon::make(
                             $performanceCoachCallSchedule->slots->first()
                                 ?->start_time
-                        )->format('H:i') .
-                        ' hrs - ' .
+                        )->format('h:i A') .
+                        ' IST - ' .
                         Carbon::make(
                             $performanceCoachCallSchedule->slots->last()
                                 ?->end_time
-                        )->format('H:i') .
-                        ' hrs',
+                        )->format('h:i A') .
+                        ' IST',
                     $slotsCountBeforeUpdate
                 )
             );
@@ -778,12 +779,69 @@ class PerformanceCoachCallScheduleController extends Controller
             })
             ->get();
 
+        // check if this user has an  email in the other system
+        $otherSystemEmail = request()->has('pcId')
+            ? User::query()
+                ->find(request('pcId'))
+                ?->emails->where('domain', env('OTHER_APP_DOMAIN_NAME'))
+                ->first()?->email
+            : auth()
+                ->user()
+                ->emails->where('domain', env('OTHER_APP_DOMAIN_NAME'))
+                ->first()?->email;
+
+        if (is_null($otherSystemEmail)) {
+            $bookedSlotsDatesFromOtherSystem = collect([]);
+        } else {
+            $bookedSlotsDatesFromOtherSystem = $this->getBookedSlotsDatesFromOtherSystem(
+                $otherSystemEmail,
+                request('stDate'),
+                request('endDate')
+            );
+        }
+
+        $localDates = $calls->unique('overdue_on')->pluck('overdue_on');
+
+        // check if the booked slots dates from the other system is not empty the merge the local dates with the booked slots dates from the other system
+        if (!$bookedSlotsDatesFromOtherSystem->isEmpty()) {
+            $localDates = $localDates->merge($bookedSlotsDatesFromOtherSystem);
+        }
+
         return response()->json([
             'status' => 'success',
-            'data' => $calls
-                ->unique('overdue_on')
-                ->pluck('overdue_on')
-                ->toArray()
+            'data' => $localDates
+                ->unique()
+                ->sort()
+                ->values()
         ]);
+    }
+
+    public function getBookedSlotsDatesFromOtherSystem(
+        $otherSystemEmail,
+        $startDate = null,
+        $endDate = null
+    ): Collection {
+        // make a http get request to the /api/v1/performance-coach/slots/booked/dates api
+        // with HTTP facade on the other system
+        $response = Http::get(
+            env('OTHER_APP_URL') .
+                '/api/v1/performance-coach/slots/booked/dates',
+            [
+                'email' => $otherSystemEmail,
+                'stDate' => $startDate,
+                'endDate' => $endDate
+            ]
+        );
+
+        // check if the request response is 200 get the booked slots from the response
+        if ($response->status() === 200) {
+            $bookedSlotsDatesFromOtherSystem = collect(
+                $response->json()['data']
+            );
+        } else {
+            $bookedSlotsDatesFromOtherSystem = collect([]);
+        }
+
+        return $bookedSlotsDatesFromOtherSystem;
     }
 }
