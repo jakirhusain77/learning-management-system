@@ -127,7 +127,7 @@ class UserController extends Controller
                 }
             }
 
-            if (!is_null($request['email'])) {
+            if (!is_null($request['alternativeEmail'])) {
                 $insertEmail = $this->userEmailRepository->create([
                     'user_id' => $user->id,
                     'email' => $request->alternativeEmail,
@@ -194,8 +194,8 @@ class UserController extends Controller
                     'updated_by'
                 ])
             );
-
-            if (!is_null($request['email'])) {
+          
+            if (!is_null($request['alternativeEmail'])) {
                 $del = $this->userEmailRepository->deleteUserEmailMapping(
                     $user->id
                 );
