@@ -19,10 +19,10 @@ class EvaluatorRepository extends BaseRepository implements
      * UserRepository constructor.
      *
      * @param User $model
-     */
+    */
     public function __construct(User $model)
     {
-        parent::__construct($model);
+        $this->model = $model;
     }
 
     /**
@@ -44,13 +44,13 @@ class EvaluatorRepository extends BaseRepository implements
     {
         return $this->model
             ::query()
-            ->where('status', '!=', User::USER_DISABLED)
             ->when(
                 !is_null(request('evaluator_id')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query->Where('id', request('evaluator_id'));
                 })
             )
+            
             ->when(
                 !is_null(request('course_id')),
                 fn(Builder $builder) => $builder->whereHas(
@@ -134,7 +134,7 @@ class EvaluatorRepository extends BaseRepository implements
             ->with('roles')
             ->whereHas('roles', function ($q) {
                 $q->where('name', 'evaluator')
-                    ->orWhere('name', 'admin');
+                ->orWhere('name', 'admin');
             })
             ->latest('id');
     }
@@ -271,5 +271,47 @@ class EvaluatorRepository extends BaseRepository implements
         return $this->searchQuery($relations)
             ->where('status', '=', User::USER_DISABLED)
             ->count();
+    }
+
+    public function total_assignments(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->select(['id'])->withCount([
+                'evaluator_results as total_assignments_count' 
+                ])->get()->sum('total_assignments_count');
+    }
+    
+
+    public function total_pending_assignments(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->select(['id'])->withCount([
+                'evaluator_results as pending_assignments_count' => function (Builder $query) {
+                    $query
+                    ->where('is_email_sent', '=', 0)
+                    ->whereBetween('submitted_date', [
+                        date('Y-m-d', strtotime('-' . 7 . ' day')),
+                        date('Y-m-d') . ' 23:59:59'
+                    ]);
+                },
+        
+            ])->get()->sum('pending_assignments_count');
+    }
+
+    public function total_backlog_assignments(array $relations = []): mixed
+    {
+     return $this->searchQuery($relations)
+        ->select(['id'])->withCount([
+            'evaluator_results as backlog_assignments_count' => function (Builder $query) {
+                $query
+                ->where(
+                    'submitted_date',
+                    '<=',
+                    date('Y-m-d', strtotime('-' . 7 . ' day')) . ' 23:59:59'
+                )
+                ->where('is_email_sent', '=', 0);
+                
+            },
+        ])->get()->sum('backlog_assignments_count');
     }
 }

@@ -41,6 +41,10 @@ class EvaluatorController extends Controller
                 'total_evaluator' => $this->EvaluatorRepository->total_evaluator(),
                 'total_active_evaluator' => $this->EvaluatorRepository->total_active_evaluator(),
                 'total_deactive_evaluator' => $this->EvaluatorRepository->total_deactive_evaluator(),
+                'total_assignments'=>$this->EvaluatorRepository->total_assignments(),
+                'total_backlog_assignments'=>$this->EvaluatorRepository->total_backlog_assignments(),
+                'total_pending_assignments'=>$this->EvaluatorRepository->total_pending_assignments(),
+
                 'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);

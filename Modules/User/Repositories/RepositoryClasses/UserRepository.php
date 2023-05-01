@@ -324,64 +324,9 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
      */
     public function activeUser(array $relations = []): mixed
     {
-        return $this->model
-            ::query()
-            ->where('status', User::USER_APPROVED)
-            ->when(
-                !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function (
-                    Builder $query
-                ) {
-                    $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
-                        ->orWhere(
-                            'email',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'title',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'first_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'last_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'full_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
-                })
-            )
-            ->when(
-                !is_null(request('status')),
-                fn(Builder $builder) => $builder->where(
-                    'status',
-                    request('status')
-                )
-            )
-            ->when(
-                !is_null(request('job_role')),
-                fn(Builder $builder) => $builder->whereRelation(
-                    'job_roles',
-                    fn(Builder $builder) => $builder->whereRelation(
-                        'job_role',
-                        fn(Builder $builder) => $builder->whereIn(
-                            'title',
-                            request('job_role')
-                        )
-                    )
-                )
-            )
-            ->count();
+        return $this->searchQuery($relations)
+        ->where('status', '=', User::USER_APPROVED)
+        ->count();
     }
 
     /**
@@ -390,64 +335,9 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
      */
     public function deactiveUser(array $relations = []): mixed
     {
-        return $this->model
-            ::query()
-            ->where('status', User::USER_DISABLED)
-            ->when(
-                !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function (
-                    Builder $query
-                ) {
-                    $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
-                        ->orWhere(
-                            'email',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'title',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'first_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'last_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'full_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
-                })
-            )
-            ->when(
-                !is_null(request('status')),
-                fn(Builder $builder) => $builder->where(
-                    'status',
-                    request('status')
-                )
-            )
-            ->when(
-                !is_null(request('job_role')),
-                fn(Builder $builder) => $builder->whereRelation(
-                    'job_roles',
-                    fn(Builder $builder) => $builder->whereRelation(
-                        'job_role',
-                        fn(Builder $builder) => $builder->whereIn(
-                            'title',
-                            request('job_role')
-                        )
-                    )
-                )
-            )
-            ->count();
+        return $this->searchQuery($relations)
+        ->where('status', '=', User::USER_DISABLED)
+        ->count();
     }
 
     /**
