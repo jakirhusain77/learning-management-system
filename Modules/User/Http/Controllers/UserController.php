@@ -139,6 +139,7 @@ class UserController extends Controller
                     'domain'=> env('OTHER_APP_DOMAIN_NAME')
                 ]);
                 
+                
             }
             // Assigning the request role to user
             $user->assignRole($request->only('role'));
