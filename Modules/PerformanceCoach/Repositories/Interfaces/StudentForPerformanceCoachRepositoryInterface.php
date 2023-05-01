@@ -153,10 +153,9 @@ interface StudentForPerformanceCoachRepositoryInterface
     ): int;
 
     /**
-     * @param array $relations
      * @return int
      */
-    public function allWithSearchTotalPcAssigned(array $relations = [], int $performanceCoachingTabStatus): int;
+    public function allWithSearchTotalPcAssigned(): int;
 
     /**
      * @param array $columns
@@ -171,29 +170,29 @@ interface StudentForPerformanceCoachRepositoryInterface
     /**
      * @param array|string[] $columns
      * @param array $relations
+     * @param int|null $performanceCoachingTabStatus
      * @return int
      */
     public function allWithSearchStudentPauseCount(
         array $columns = ['*'],
         array $relations = [],
-        int $performanceCoachingTabStatus
+        int|null $performanceCoachingTabStatus
     ): int;
 
     public function allWithSearchStudentResumeCount(
         array $columns = ['*'],
         array $relations = [],
-        int $performanceCoachingTabStatus
+        int|null $performanceCoachingTabStatus
     ): int;
 
     public function allWithSearchRequestStudentPauseCount(
         array $columns = ['*'],
         array $relations = [],
-        int $performanceCoachingTabStatus
+        int|null $performanceCoachingTabStatus
     ): int;
 
     /**
      *  Get All student Count
      */
     public function getAllStudentCount(): int;
-
 }

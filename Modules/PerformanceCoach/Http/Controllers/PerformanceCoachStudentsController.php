@@ -53,17 +53,34 @@ class PerformanceCoachStudentsController extends Controller
             $data
         )->additional([
             'meta' => [
-                'allocatedPc' => $this->performanceCoachRepository->allWithSearchTotalPcAssigned([], request('performanceCoachingTabStatus')),
+                'allocatedPc' => $this->performanceCoachRepository->allWithSearchTotalPcAssigned(),
                 'range' => [
                     'from' => $data->firstItem(),
                     'to' => $data->lastItem(),
                     'total' => $data->total(),
-                    'performanceCoachingTabStatus'=> request('performanceCoachingTabStatus'),
+                    'performanceCoachingTabStatus' => request(
+                        'performanceCoachingTabStatus'
+                    )
                 ],
-                    'pausedStudentsCount' => $this->performanceCoachRepository->allWithSearchStudentPauseCount(['*'], [], request('performanceCoachingTabStatus')),
-                    'requestedPauseStudent' => $this->performanceCoachRepository->allWithSearchRequestStudentPauseCount(['*'], [], request('performanceCoachingTabStatus')),
-                    'requestedResumeStudent' => $this->performanceCoachRepository->allWithSearchStudentResumeCount(['*'], [], request('performanceCoachingTabStatus')),
-                    'totalStudent'=> request('performanceCoachingTabStatus') == 0 ? $data->total() : $this->performanceCoachRepository->getAllStudentCount(),
+                'pausedStudentsCount' => $this->performanceCoachRepository->allWithSearchStudentPauseCount(
+                    ['*'],
+                    [],
+                    request('performanceCoachingTabStatus')
+                ),
+                'requestedPauseStudent' => $this->performanceCoachRepository->allWithSearchRequestStudentPauseCount(
+                    ['*'],
+                    [],
+                    request('performanceCoachingTabStatus')
+                ),
+                'requestedResumeStudent' => $this->performanceCoachRepository->allWithSearchStudentResumeCount(
+                    ['*'],
+                    [],
+                    request('performanceCoachingTabStatus')
+                ),
+                'totalStudent' =>
+                    request('performanceCoachingTabStatus') == 0
+                        ? $data->total()
+                        : $this->performanceCoachRepository->getAllStudentCount()
             ]
         ]);
     }
@@ -148,7 +165,7 @@ class PerformanceCoachStudentsController extends Controller
                 ),
                 'onSchedule' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn (Builder $query) => $query
+                        fn(Builder $query) => $query
                             ->where(
                                 'status',
                                 '=',
@@ -171,7 +188,7 @@ class PerformanceCoachStudentsController extends Controller
                     ->count(),
                 'missed' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn (Builder $query) => $query
+                        fn(Builder $query) => $query
                             ->where(
                                 'status',
                                 '=',
@@ -190,7 +207,7 @@ class PerformanceCoachStudentsController extends Controller
                     ->count(),
                 'slipped' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn (Builder $query) => $query
+                        fn(Builder $query) => $query
                             ->where(
                                 'status',
                                 '=',
@@ -213,7 +230,7 @@ class PerformanceCoachStudentsController extends Controller
                     ->count(),
                 'upcoming' => PerformanceCoachCallSchedule::query()
                     ->where(
-                        fn (Builder $query) => $query
+                        fn(Builder $query) => $query
                             ->where(
                                 'status',
                                 '=',
