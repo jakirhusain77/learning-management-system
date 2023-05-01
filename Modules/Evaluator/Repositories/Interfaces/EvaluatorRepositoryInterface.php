@@ -86,4 +86,24 @@ interface EvaluatorRepositoryInterface
      * @return mixed
      */
     public function total_deactive_evaluator(array $relations = []): mixed;
+
+      /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_assignments(array $relations = []): mixed;
+
+        /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_pending_assignments(array $relations = []): mixed;
+
+         /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function total_backlog_assignments(array $relations = []): mixed;
+    
+    
 }

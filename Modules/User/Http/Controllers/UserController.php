@@ -27,12 +27,10 @@ class UserController extends Controller
     use ActivityLog, UserTrait, UserNotificationsTrait;
 
     public function __construct(
-        protected UserRepositoryInterface           $userRepository,
+        protected UserRepositoryInterface $userRepository,
         protected JobRoleMappingRepositoryInterface $userJobRoleMapRepo,
-        protected UserEmailRepositoryInterface      $userEmailRepository
-
-    )
-    {
+        protected UserEmailRepositoryInterface $userEmailRepository
+    ) {
     }
 
     /**
@@ -42,7 +40,7 @@ class UserController extends Controller
     {
         $rows = 15;
         if (request()?->has('rows')) {
-            $rows = (int)request('rows');
+            $rows = (int) request('rows');
         }
 
         return UserResource::collection(
@@ -128,17 +126,13 @@ class UserController extends Controller
                     ]);
                 }
             }
-            
-
 
             if (!is_null($request['email'])) {
-                
                 $insertEmail = $this->userEmailRepository->create([
                     'user_id' => $user->id,
                     'email' => $request->alternativeEmail,
-                    'domain'=> env('OTHER_APP_DOMAIN_NAME')
+                    'domain' => env('OTHER_APP_DOMAIN_NAME')
                 ]);
-                
             }
             // Assigning the request role to user
             $user->assignRole($request->only('role'));
@@ -201,21 +195,16 @@ class UserController extends Controller
                 ])
             );
 
-          
-
             if (!is_null($request['email'])) {
-                
                 $del = $this->userEmailRepository->deleteUserEmailMapping(
                     $user->id
                 );
-                    $updateEmail = $this->userEmailRepository->create([
-                        'user_id' => $user->id,
-                        'email' => $request->alternativeEmail,
-                        'domain'=> env('OTHER_APP_DOMAIN_NAME')
-                    ]);
-                
+                $updateEmail = $this->userEmailRepository->create([
+                    'user_id' => $user->id,
+                    'email' => $request->alternativeEmail,
+                    'domain' => env('OTHER_APP_DOMAIN_NAME')
+                ]);
             }
-
 
             if (!is_null($request['job_roles'])) {
                 $del = $this->userJobRoleMapRepo->deleteJobRoleMapping(
@@ -229,7 +218,6 @@ class UserController extends Controller
                 }
             }
             $user->fresh()?->syncRoles([$request->only('role')]);
-  
         });
 
         return $this->apiResponse(
@@ -268,5 +256,4 @@ class UserController extends Controller
         return $token;
         // return JWT::encode($payload, "ei2CwkRWxSz7P1vHr9OdI4p8VNfnYut3");
     }
-
 }

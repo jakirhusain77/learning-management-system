@@ -5,7 +5,6 @@ namespace Modules\Evaluator\Repositories\Classes;
 use App\Models\User;
 use App\Repositories\RepositoryClasses\BaseRepository;
 use Illuminate\Contracts\Pagination\CursorPaginator;
-use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -22,7 +21,7 @@ class EvaluatorRepository extends BaseRepository implements
      */
     public function __construct(User $model)
     {
-        parent::__construct($model);
+        $this->model = $model;
     }
 
     /**
@@ -34,9 +33,8 @@ class EvaluatorRepository extends BaseRepository implements
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int   $count = 15
-    ): CursorPaginator
-    {
+        int $count = 15
+    ): CursorPaginator {
         return $this->searchQuery($relations)->cursorPaginate($count, $columns);
     }
 
@@ -105,8 +103,8 @@ class EvaluatorRepository extends BaseRepository implements
             )
             ->when(
                 request('date_to') &&
-                request('date_to') !== '' &&
-                !request('date_from'),
+                    request('date_to') !== '' &&
+                    !request('date_from'),
                 fn(Builder $builder) => $builder->where(
                     'created_at',
                     '<',
@@ -124,16 +122,27 @@ class EvaluatorRepository extends BaseRepository implements
                 !is_null(request('search')),
                 fn(Builder $builder) => $builder->where(function ($query) {
                     $query
-                        ->where('full_name', 'LIKE', '%' . request('search') . '%')
-                        ->orWhere('first_name', 'LIKE', '%' . request('search') . '%')
-                        ->orWhere('last_name', 'LIKE', '%' . request('search') . '%');
+                        ->where(
+                            'full_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'first_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'last_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
                 })
             )
             ->with($relations)
             ->with('roles')
             ->whereHas('roles', function ($q) {
-                $q->where('name', 'evaluator');
-                
+                $q->where('name', 'evaluator')->orWhere('name', 'admin');
             })
             ->latest('id');
     }
@@ -146,8 +155,7 @@ class EvaluatorRepository extends BaseRepository implements
     public function allWithSearchWithOutPaginationCount(
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQuery($relations)->count($columns);
     }
 
@@ -158,11 +166,10 @@ class EvaluatorRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchCountWithNextPageCursor(
-        int   $id,
+        int $id,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQuery($relations)
             ->where('id', '>=', $id)
             ->count($columns);
@@ -175,11 +182,10 @@ class EvaluatorRepository extends BaseRepository implements
      * @return int
      */
     public function allWithSearchCountWithPreviousPageCursor(
-        int   $id,
+        int $id,
         array $columns = ['*'],
         array $relations = []
-    ): int
-    {
+    ): int {
         return $this->searchQuery($relations)
             ->where('id', '<=', $id)
             ->count($columns);
@@ -198,8 +204,7 @@ class EvaluatorRepository extends BaseRepository implements
     public function allWithSearchWithOutPagination(
         array $columns = ['*'],
         array $relations = []
-    ): Collection
-    {
+    ): Collection {
         return $this->searchQuery($relations)->get($columns);
     }
 
@@ -270,5 +275,56 @@ class EvaluatorRepository extends BaseRepository implements
         return $this->searchQuery($relations)
             ->where('status', '=', User::USER_DISABLED)
             ->count();
+    }
+
+    public function total_assignments(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->select(['id'])
+            ->withCount(['evaluator_results as total_assignments_count'])
+            ->get()
+            ->sum('total_assignments_count');
+    }
+
+    public function total_pending_assignments(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->select(['id'])
+            ->withCount([
+                'evaluator_results as pending_assignments_count' => function (
+                    Builder $query
+                ) {
+                    $query
+                        ->where('is_email_sent', '=', 0)
+                        ->whereBetween('submitted_date', [
+                            date('Y-m-d', strtotime('-' . 7 . ' day')),
+                            date('Y-m-d') . ' 23:59:59'
+                        ]);
+                }
+            ])
+            ->get()
+            ->sum('pending_assignments_count');
+    }
+
+    public function total_backlog_assignments(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)
+            ->select(['id'])
+            ->withCount([
+                'evaluator_results as backlog_assignments_count' => function (
+                    Builder $query
+                ) {
+                    $query
+                        ->where(
+                            'submitted_date',
+                            '<=',
+                            date('Y-m-d', strtotime('-' . 7 . ' day')) .
+                                ' 23:59:59'
+                        )
+                        ->where('is_email_sent', '=', 0);
+                }
+            ])
+            ->get()
+            ->sum('backlog_assignments_count');
     }
 }
