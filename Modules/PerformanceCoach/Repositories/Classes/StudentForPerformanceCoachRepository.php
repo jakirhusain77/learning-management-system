@@ -194,17 +194,23 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
             )
             ->when(
                 request('pcAllocate') && request('pcAllocate') === 'Y',
-                fn(Builder $builder) => $builder->whereRelation('performanceCoach','status','=',PerformanceCoachStudents::ACTIVE)
+                fn(Builder $builder) => $builder->whereRelation(
+                    'performanceCoach',
+                    'status',
+                    '=',
+                    PerformanceCoachStudents::ACTIVE
+                )
             )
-
             ->when(
                 request('pcAllocate') && request('pcAllocate') === 'N',
-                fn(Builder $builder) => $builder->whereDoesntHave(
-                    'performanceCoach'
-                )->orWhereRelation('performanceCoach','status','!=',PerformanceCoachStudents::ACTIVE)
-
+                fn(Builder $builder) => $builder->whereRelation(
+                    'performanceCoach',
+                    'status',
+                    '!=',
+                    PerformanceCoachStudents::ACTIVE
+                )
             )
-             ->when(
+            ->when(
                 !is_null(request('batchMigrate')) &&
                     request('batchMigrate') === 'Y',
                 fn(Builder $builder) => $builder->whereHas(
