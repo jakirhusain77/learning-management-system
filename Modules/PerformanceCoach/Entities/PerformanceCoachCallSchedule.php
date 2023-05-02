@@ -106,7 +106,7 @@ class PerformanceCoachCallSchedule extends Model
                 'overdue_on',
                 '<=',
                 today()
-                    ->addDays($requestData['upcomingCallWeeklyRange'] * 7)
+                    ->addDays($requestData['upcomingCallWeeklyRange'])
                     ->format('Y-m-d')
             )
         );
