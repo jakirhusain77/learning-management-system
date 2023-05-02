@@ -38,7 +38,6 @@ class HorizonServiceProvider extends HorizonApplicationServiceProvider
                 return in_array($user->email, [
                     'dipanjan@lawikho.in',
                     'umair@lawsikho.in',
-                    'sultanul@lawsikho.in',
                     'admin@ipleaders.in'
                 ]);
             });
