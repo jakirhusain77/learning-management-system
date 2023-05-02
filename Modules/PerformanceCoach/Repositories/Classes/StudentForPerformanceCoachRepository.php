@@ -203,12 +203,17 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
             )
             ->when(
                 request('pcAllocate') && request('pcAllocate') === 'N',
-                fn(Builder $builder) => $builder->whereRelation(
-                    'performanceCoach',
-                    'status',
-                    '!=',
-                    PerformanceCoachStudents::ACTIVE
-                )
+                fn(Builder $builder) => $builder->where(function (
+                    Builder $builder
+                ) {
+                    $builder->whereNotIn(
+                        'students.id',
+                        PerformanceCoachStudents::query()
+                            ->select('student_id')
+                            ->distinct()
+                            ->where('status', PerformanceCoachStudents::ACTIVE)
+                    );
+                })
             )
             ->when(
                 !is_null(request('batchMigrate')) &&
