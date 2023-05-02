@@ -48,7 +48,7 @@ class Update extends FormRequest
 
             'alternativeEmail' => [
                 'email',
-                'unique:user_emails,email',
+                Rule::unique('user_emails', 'email')->ignore($this->input('user_id'),'user_id')
             ],
 
             'calendly_link' => [
