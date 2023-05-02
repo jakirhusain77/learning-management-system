@@ -139,6 +139,21 @@ trait PerformanceCoachingPauseAndResume
             ->whereHas('callOutcome')
             ->count();
 
+        // if the $request->pcId is equal to the performance coach id of the student latest performanceCoach
+        $performanceCoachStudent = $student
+            ->performanceCoaches()
+            ->where('performance_coach_id', $request->pcId)
+            ->where('status', PerformanceCoachStudents::ACTIVE)
+            ->first();
+        if (!is_null($performanceCoachStudent)) {
+            // get the performance coach call schedule for the student where type is weekly
+            $performanceCoachScheduleCalls += PerformanceCoachCallSchedule::query()
+                ->where('student_id', $student->id)
+                ->where('type', PerformanceCoachCallSchedule::TYPE_WEEKLY)
+                ->missedCall()
+                ->count();
+        }
+
         $totalCalls = 12 - $performanceCoachScheduleCalls;
         $firstCallDueOn = Carbon::now()
             ->startOfWeek()

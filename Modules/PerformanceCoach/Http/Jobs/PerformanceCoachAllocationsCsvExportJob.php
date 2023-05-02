@@ -70,8 +70,11 @@ class PerformanceCoachAllocationsCsvExportJob implements ShouldQueue
             'Student Name',
             'Email',
             'Phone',
+            'Courses',
+            'Bootcamps',
+            'Packages',
             'Missed',
-            'Slipped',
+            'Delayed',
             'Upcoming'
         ]);
 
@@ -82,6 +85,42 @@ class PerformanceCoachAllocationsCsvExportJob implements ShouldQueue
                 $performanceCoachAllocation->student->full_name,
                 $performanceCoachAllocation->student->email,
                 $performanceCoachAllocation->student->phone,
+                implode(
+                    ',',
+                    $performanceCoachAllocation->student->enrollments
+                        ->whereNull('bootcamp_id')
+                        ->whereNull('bootcamp_name')
+                        ->whereNull('package_id')
+                        ->map(function ($enrollment) {
+                            return $enrollment->course->course_name;
+                        })
+                        ->unique()
+                        ->toArray()
+                ),
+                implode(
+                    ',',
+                    $performanceCoachAllocation->student->enrollments
+                        ->whereNotNull('bootcamp_id')
+                        ->whereNotNull('bootcamp_name')
+                        ->whereNull('package_id')
+                        ->map(function ($enrollment) {
+                            return $enrollment->bootcamp_name;
+                        })
+                        ->unique()
+                        ->toArray()
+                ),
+                implode(
+                    ',',
+                    $performanceCoachAllocation->student->enrollments
+                        ->whereNull('bootcamp_id')
+                        ->whereNull('bootcamp_name')
+                        ->whereNotNull('package_id')
+                        ->map(function ($enrollment) {
+                            return $enrollment->package->name;
+                        })
+                        ->unique()
+                        ->toArray()
+                ),
                 PerformanceCoachCallSchedule::query()
                     ->isPcAndStudentActive(
                         $performanceCoachAllocation->student->id
@@ -132,8 +171,11 @@ class PerformanceCoachAllocationsCsvExportJob implements ShouldQueue
     private function getPerformanceCoachAllocation(): LazyCollection
     {
         return PerformanceCoachStudents::query()
+            ->with([
+                'student.enrollments.course',
+                'student.enrollments.package'
+            ])
             ->searchAndFilter($this->request, $this->performanceCoachId)
-            ->with(['student'])
             ->orderByDesc('created_at')
             ->lazy(500);
     }
