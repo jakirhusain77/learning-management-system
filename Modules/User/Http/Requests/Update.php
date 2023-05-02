@@ -44,6 +44,7 @@ class Update extends FormRequest
                 'email',
                 'max:255',
                 Rule::unique('users', 'email')->ignore($this->input('user_id'))
+                
             ],
 
             'alternativeEmail' => [
