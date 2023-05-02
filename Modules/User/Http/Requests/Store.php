@@ -45,7 +45,13 @@ class Store extends FormRequest
                 'max:255',
                 'unique:users'
             ],
-            'calendly_link' => [
+            
+            'alternativeEmail' => [
+                'email',
+                'unique:user_emails,email',
+            ],
+            
+           'calendly_link' => [
                 'nullable',
                 'url',
                 // 'unique:users,calendly_link'
@@ -70,6 +76,13 @@ class Store extends FormRequest
                 Rule::requiredIf($this->has('job_roles')),
                 'exists:job_roles,id'
             ]
+        ];
+    }
+
+    public function messages()
+    {
+        return [
+            'alternativeEmail.unique' => 'The Alternative Email is already in use with another Account use different one.',
         ];
     }
 }

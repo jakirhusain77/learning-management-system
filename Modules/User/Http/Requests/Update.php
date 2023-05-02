@@ -44,7 +44,14 @@ class Update extends FormRequest
                 'email',
                 'max:255',
                 Rule::unique('users', 'email')->ignore($this->input('user_id'))
+                
             ],
+
+            'alternativeEmail' => [
+                'email',
+                Rule::unique('user_emails', 'email')->ignore($this->input('user_id'),'user_id')
+            ],
+
             'calendly_link' => [
                 'nullable',
                 'url'
@@ -65,6 +72,14 @@ class Update extends FormRequest
             'forum_token_time' => ['nullable', 'string', 'max:255'],
             'job_roles' => ['nullable', 'array'],
             'job_role.*' => ['required_with:job_roles', 'exists:job_roles,id']
+        ];
+    }
+
+    
+    public function messages()
+    {
+        return [
+            'alternativeEmail.unique' => 'The Alternative Email is already in use with another Account use different one.',
         ];
     }
 }
