@@ -117,7 +117,7 @@ class CallScheduleAllocationResource extends JsonResource
 
     private function getIfEditable($pc_call_schedule): string
     {
-        $editable = PerformanceCoachCallSchedule::query()
+        $editable = $this->student->performanceCoachCalls
             ->where('id', $pc_call_schedule->id)
             ->whereNull('call_initiated_on')
             ->where('overdue_on', '>=', today()->format('Y-m-d'))
@@ -129,7 +129,7 @@ class CallScheduleAllocationResource extends JsonResource
     }
 
     private function getIfConflicted($overdue_on, array $slots, $pc_id): string
-    {
+    {   
         if (!is_null($overdue_on) && !is_null($slots)) {
             $block_slots = PerformanceCoachBlockSlot::query()
                 ->where('performance_coach_id', $pc_id)
