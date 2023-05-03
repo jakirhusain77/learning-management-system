@@ -293,7 +293,7 @@ trait CourseAssignmentTrait
 
         if (
             $course->default_evaluator_id &&
-            $course->defaultEvaluator->calendly_link != null
+            !is_null($course->defaultEvaluator?->calendly_link)
         ) {
             $default_evaluator_id = $this->userRepo
                 ->findById($course->default_evaluator_id)
