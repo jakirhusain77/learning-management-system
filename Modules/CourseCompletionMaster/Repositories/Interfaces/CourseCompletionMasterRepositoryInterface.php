@@ -36,11 +36,11 @@ interface CourseCompletionMasterRepositoryInterface
      * @return int
      */
     public function allWithSearchCountWithNextPageCursor(
-        int   $id,
+        int $id,
         array $columns = ['*'],
         array $relations = []
     ): int;
-    
+
     /**
      * @param int $id
      * @param array $columns
@@ -48,7 +48,7 @@ interface CourseCompletionMasterRepositoryInterface
      * @return int
      */
     public function allWithSearchCountWithPreviousPageCursor(
-        int   $id,
+        int $id,
         array $columns = ['*'],
         array $relations = []
     ): int;
@@ -59,7 +59,7 @@ interface CourseCompletionMasterRepositoryInterface
      */
     public function allWithSearchTotal(array $relations = []): mixed;
 
-     /**
+    /**
      * @param array|string[] $columns
      * @param array $relations
      * @return mixed
@@ -103,19 +103,13 @@ interface CourseCompletionMasterRepositoryInterface
     /**
      * @param $enrollment_id
      * @param $student_id
-     * @param array|string[] $columns
-     * @param array $relations
-     * @return mixed
      */
     public function getEnrollmentSubjectiveCount(
         $enrollment_id,
-        $student_id,
-        array $columns = ['*'],
-        array $relations = [],
-        int $count = 15
-    ): mixed;
+        $student_id
+    ): int;
 
-     /**
+    /**
      * @param $enrollment_id
      * @param $student_id
      * @param array|string[] $columns
@@ -128,7 +122,7 @@ interface CourseCompletionMasterRepositoryInterface
         array $relations = []
     ): mixed;
 
-     /**
+    /**
      * @param $enrollment_id
      * @param $student_id
      * @param array|string[] $columns
@@ -141,7 +135,7 @@ interface CourseCompletionMasterRepositoryInterface
         array $relations = []
     ): mixed;
 
-     /**
+    /**
      * @param $enrollment_id
      * @param $student_id
      * @param array|string[] $columns
@@ -153,7 +147,6 @@ interface CourseCompletionMasterRepositoryInterface
         array $columns = ['*'],
         array $relations = []
     ): mixed;
-
 
     /**
      * @param $course_id
@@ -200,5 +193,4 @@ interface CourseCompletionMasterRepositoryInterface
         $batch_id,
         array $relations = []
     ): mixed;
-    
 }

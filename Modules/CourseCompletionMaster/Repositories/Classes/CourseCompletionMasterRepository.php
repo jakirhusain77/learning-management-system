@@ -3,9 +3,8 @@
 namespace Modules\CourseCompletionMaster\Repositories\Classes;
 
 use App\Repositories\RepositoryClasses\BaseRepository;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Contracts\Pagination\CursorPaginator;
-use Illuminate\Pagination\LengthAwarePaginator;
+use Illuminate\Database\Eloquent\Builder;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Class\Entities\Classes;
 use Modules\Class\Entities\ClassParticipants;
@@ -50,71 +49,6 @@ class CourseCompletionMasterRepository extends BaseRepository implements
         int $count = 15
     ): CursorPaginator {
         return $this->searchQuery($relations)->cursorPaginate($count, $columns);
-    }
-
-    /**
-     * @param array $columns
-     * @param array $relations
-     * @return int
-     */
-    public function allWithSearchWithOutPaginationCount(
-        array $columns = ['*'],
-        array $relations = []
-    ): int {
-        return $this->searchQuery($relations)->count($columns);
-    }
-
-    /**
-     * @param int $id
-     * @param array $columns
-     * @param array $relations
-     * @return int
-     */
-    public function allWithSearchCountWithNextPageCursor(
-        int $id,
-        array $columns = ['*'],
-        array $relations = []
-    ): int {
-        return $this->searchQuery($relations)
-            ->where('id', '>=', $id)
-            ->count($columns);
-    }
-
-    /**
-     * @param int $id
-     * @param array $columns
-     * @param array $relations
-     * @return int
-     */
-    public function allWithSearchCountWithPreviousPageCursor(
-        int $id,
-        array $columns = ['*'],
-        array $relations = []
-    ): int {
-        return $this->searchQuery($relations)
-            ->where('id', '<=', $id)
-            ->count($columns);
-    }
-
-    /**
-     * @param array $relations
-     * @return mixed
-     */
-    public function allWithSearchTotal(array $relations = []): mixed
-    {
-        return $this->searchQuery($relations)->count();
-    }
-
-    /**
-     * @param array|string[] $columns
-     * @param array $relations
-     * @return mixed
-     */
-    public function allWithoutPaginationWithSearch(
-        array $columns = ['*'],
-        array $relations = []
-    ): mixed {
-        return $this->searchQuery($relations)->get($columns);
     }
 
     private function searchQuery($relations)
@@ -261,6 +195,71 @@ class CourseCompletionMasterRepository extends BaseRepository implements
     }
 
     /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->where('id', '>=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param int $id
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor(
+        int $id,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->where('id', '<=', $id)
+            ->count($columns);
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchTotal(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)->count();
+    }
+
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithoutPaginationWithSearch(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed {
+        return $this->searchQuery($relations)->get($columns);
+    }
+
+    /**
      * @param $bootcamp_id
      * @param $student_id
      * @param array|string[] $columns
@@ -363,42 +362,45 @@ class CourseCompletionMasterRepository extends BaseRepository implements
     /**
      * @param $enrollment_id
      * @param $student_id
-     * @param array|string[] $columns
-     * @param array $relations
-     * @return mixed
+     * @return int
      */
     public function getEnrollmentSubjectiveCount(
         $enrollment_id,
-        $student_id,
-        array $columns = ['*'],
-        array $relations = [],
-        int $count = 15
-    ): mixed {
+        $student_id
+    ): int {
         return $this->resultExerciseScore
             ::query()
-            ->whereRelation('result', 'student_id', $student_id)
-            ->whereRelation('result', 'latest', Result::ACTIVE)
-            ->whereRelation('result', 'is_review_done', 1)
-            ->whereHas('result', function ($query) {
-                $query->whereHas('student_assignment', function ($query) {
-                    $query->whereHas('assignment', function ($query) {
-                        $query->where(
-                            'assignment_type',
-                            Assignment::TYPE_SUBJECTIVE
-                        );
-                    });
-                });
-            })
-            ->whereHas('result', function ($query) use ($enrollment_id) {
-                $query->whereHas('student_assignment', function ($query) use (
-                    $enrollment_id
-                ) {
-                    $query->whereHas('enrollment', function ($query) use (
+            ->where(function ($builder) use ($enrollment_id, $student_id) {
+                $builder
+                    ->whereRelation('result', 'student_id', $student_id)
+                    ->whereRelation('result', 'latest', Result::ACTIVE)
+                    ->whereRelation('result', 'is_review_done', 1)
+                    ->whereHas('result', function ($query) {
+                        $query->whereHas('student_assignment', function (
+                            $query
+                        ) {
+                            $query->whereHas('assignment', function ($query) {
+                                $query->where(
+                                    'assignment_type',
+                                    Assignment::TYPE_SUBJECTIVE
+                                );
+                            });
+                        });
+                    })
+                    ->whereHas('result', function ($query) use (
                         $enrollment_id
                     ) {
-                        $query->where('enrollment_id', $enrollment_id);
-                    });
-                });
+                        $query->whereHas('student_assignment', function (
+                            $query
+                        ) use ($enrollment_id) {
+                            $query->whereHas('enrollment', function (
+                                $query
+                            ) use ($enrollment_id) {
+                                $query->where('enrollment_id', $enrollment_id);
+                            });
+                        });
+                    })
+                    ->whereNotNull('obtain_marks');
             })
             ->count();
     }
