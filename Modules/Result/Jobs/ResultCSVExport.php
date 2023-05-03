@@ -3,26 +3,19 @@
 namespace Modules\Result\Jobs;
 
 use App\Models\User;
-use Carbon\Carbon;
 use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Filesystem\FileNotFoundException;
-use Illuminate\Support\Facades\Validator;
-use Illuminate\Validation\Rule;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\SerializesModels;
-use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\LazyCollection;
-use League\Csv\CannotInsertRecord;
-use League\Csv\Writer;
+use Illuminate\Validation\Rule;
 use Modules\Assignment\Entities\Assignment;
 use Modules\Enrollment\Emails\EnrollmentCSVCompletedMail;
-use Modules\Enrollment\Entities\Enrollment;
 use Modules\Result\Entities\Result;
 use Modules\Result\Notifications\ResultsCsvCompletedNotification;
 
@@ -126,8 +119,9 @@ class ResultCSVExport implements ShouldQueue
                 $result->evaluator?->full_name,
                 $result->evaluation_date,
                 $result->waive_marks,
-                getStudentWeeklyAvailability($result->student->weekdayAvailability)
-
+                getStudentWeeklyAvailability(
+                    $result->student->weekdayAvailability
+                )
             ];
 
             // GET RESULT EXERCISES SCORE & PUT IT IN CSV'S COLUMN
