@@ -3,15 +3,12 @@
 namespace Modules\CourseCompletionMaster\Http\Resources;
 
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
-use Modules\Class\Entities\ClassParticipants;
 use Modules\CourseCompletionMaster\Http\Controllers\CourseCompletionMasterController;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\ProjectManagement\Repositories\Classes\ProjectRepository;
-use Modules\Result\Http\Resources\ResultResource;
-use Modules\StudentAssignment\Http\Resources\StudentAssignmentResource;
 
 class CourseCompletionMasterResource extends JsonResource
 {
@@ -30,7 +27,7 @@ class CourseCompletionMasterResource extends JsonResource
                     'course_expiry_date',
                     'bootcamp_name',
                     'mcq_completed',
-                    'mcq_score',
+                    'mcq_score'
                 ])
             ),
             'enrollment_type' => $this->get_enrollment_type($this),
@@ -40,16 +37,25 @@ class CourseCompletionMasterResource extends JsonResource
                 'id',
                 'full_name',
                 'email',
-                'phone',
+                'phone'
             ),
             'course' => $this->course->only(['id', 'course_name']),
             'batch' => $this->batch?->only(['id', 'batch_date']),
-            'submission_subjective_exercise' => $this->get_submission_subjective_exercise(app(CourseCompletionMasterController::class)->getSubjectiDoneByStudent($this->student->id, $this->id), $this->subjectiveOutOf($this->passing_criteria)),
+            'submission_subjective_exercise' => $this->get_submission_subjective_exercise(
+                app(
+                    CourseCompletionMasterController::class
+                )->getSubjectiDoneByStudent($this->student->id, $this->id),
+                $this->subjectiveOutOf($this->passing_criteria)
+            ),
             'submission_written_exercies' => $this->get_submission_written_exercise(
                 $this->id,
                 $this->student_id,
-                $this->totalWittenExercisesCompleted($this->student_id, $this->id, $this->bootcamp_id),
-                $this->writtenOutOf($this->passing_criteria) ?? 0,
+                $this->totalWittenExercisesCompleted(
+                    $this->student_id,
+                    $this->id,
+                    $this->bootcamp_id
+                ),
+                $this->writtenOutOf($this->passing_criteria) ?? 0
             ),
             'project_id' => app(
                 ProjectRepository::class
@@ -58,38 +64,30 @@ class CourseCompletionMasterResource extends JsonResource
                 $this->batch_id
             )?->id,
             'mcq_valid' => $this->mcqValid($this->passing_criteria) ?? 'N',
-            // 'completed' => $this->completed ? 'Y' : 'N',
-            'completed' => $this->getCompleted($this->completed, $this->mcq_completed, $this->passing_criteria),
-            // 'written_done_by_student' => app(
-            //     CourseCompletionMasterController::class
-            // )->getWrittenDoneByStudent($this->student->id, $this->id),
-
-            // 'written_done_by_student' => $this->totalWittenExercisesCompleted($this->student_id, $this->id,$this->bootcamp_id),
-
-            // 'subjective_done_by_student' => app(
-            //     CourseCompletionMasterController::class
-            // )->getSubjectiDoneByStudent($this->student->id, $this->id),
-            // 'written_out_of' =>
-            //     $this->writtenOutOf($this->passing_criteria) ?? 0,
-            // 'written_pass_percent' =>
-            //     $this->writtenPassPercent($this->passing_criteria) ?? 0,
-            // 'subjective_out_of' =>
-            //     $this->subjectiveOutOf($this->passing_criteria) ?? 0,
-            // 'subjective_pass_percent' =>
-            //     $this->PassPercent($this->passing_criteria) ?? 0,
-            // 'total_percent_got' => $this->totalGotPercent(
-            //     $this->subjective_passing_percent,
-            //     $this->written_passing_percent
-            // ),
-            // 'total_pass_percent' =>
-            //     $this->totalPassPercent($this->passing_criteria) ?? 0,
-            'class_details' => app(CourseCompletionMasterController::class)->getClassDetailsForListing($this->student_id, $this->course_id, $this->batch_id),
+            'completed' => $this->getCompleted(
+                $this->completed,
+                $this->mcq_completed,
+                $this->passing_criteria
+            ),
+            'class_details' => app(
+                CourseCompletionMasterController::class
+            )->getClassDetailsForListing(
+                $this->student_id,
+                $this->course_id,
+                $this->batch_id
+            ),
             'more_info' => $this->moreTips(
                 $this->id,
                 $this->student_id,
                 $this->bootcamp_id,
-                app(CourseCompletionMasterController::class)->getSubjectiDoneByStudent($this->student->id, $this->id),
-                $this->totalWittenExercisesCompleted($this->student_id, $this->id, $this->bootcamp_id),
+                app(
+                    CourseCompletionMasterController::class
+                )->getSubjectiDoneByStudent($this->student->id, $this->id),
+                $this->totalWittenExercisesCompleted(
+                    $this->student_id,
+                    $this->id,
+                    $this->bootcamp_id
+                ),
                 $this->subjectiveOutOf($this->passing_criteria) ?? 0,
                 $this->writtenOutOf($this->passing_criteria) ?? 0,
                 $this->subjective_passing_percent,
@@ -102,12 +100,63 @@ class CourseCompletionMasterResource extends JsonResource
                 ),
                 $this->totalPassPercent($this->passing_criteria) ?? 0
             )
-
         ];
     }
 
-    private function get_submission_written_exercise($enrollment_id, $student_id, $writtenDoneByStudent, $writtenOutOf)
+    private function get_enrollment_type($enrollment)
     {
+        if ($enrollment->type == Enrollment::PACKAGE_BATCH_ENROLLMENT) {
+            return 'Package With Batch';
+        }
+        if (
+            $enrollment->bootcamp_id == null &&
+            $enrollment->bootcamp_name == null &&
+            $enrollment->package_id == null
+        ) {
+            return 'Standard';
+        }
+        if (
+            $enrollment->bootcamp_id == null &&
+            $enrollment->bootcamp_name == null
+        ) {
+            return 'Package';
+        }
+        return 'Bootcamp';
+    }
+
+    private function get_submission_subjective_exercise(
+        $subjective_done,
+        $subjective_out_of
+    ): string {
+        if ($subjective_out_of <= 0) {
+            return '0/0(0.00%)';
+        }
+        $percentage = round(($subjective_done / $subjective_out_of) * 100, 2);
+        return $subjective_done .
+            '/' .
+            $subjective_out_of .
+            '(' .
+            $percentage .
+            '%)';
+    }
+
+    private function subjectiveOutOf($passing_criteria)
+    {
+        $criteria = json_decode($passing_criteria, true);
+        if (
+            isset($criteria[0]['minSubjectiveAssignment']) &&
+            $criteria[0]['minSubjectiveAssignment'] != ''
+        ) {
+            return $criteria[0]['minSubjectiveAssignment'];
+        }
+    }
+
+    private function get_submission_written_exercise(
+        $enrollment_id,
+        $student_id,
+        $writtenDoneByStudent,
+        $writtenOutOf
+    ) {
         // CHECK IF BOOTCAMP ENROLLMENT
         $bootcamp_enrollment = Enrollment::where('id', $enrollment_id)->first();
         $writing_course_enrollment = null;
@@ -130,10 +179,16 @@ class CourseCompletionMasterResource extends JsonResource
                 ->first();
         }
         if ($writing_course_enrollment) {
-            $writing_pass_criteria = $writing_course_enrollment->passing_criteria;
+            $writing_pass_criteria =
+                $writing_course_enrollment->passing_criteria;
             if (isset($writing_pass_criteria)) {
-                $writtenOutOf = $this->writtenOutOf($writing_pass_criteria) ?? 0;
-                $writtenDoneByStudent = $this->totalWittenExercisesCompleted($writing_course_enrollment->student_id, $writing_course_enrollment->id, $writing_course_enrollment->bootcamp_id);
+                $writtenOutOf =
+                    $this->writtenOutOf($writing_pass_criteria) ?? 0;
+                $writtenDoneByStudent = $this->totalWittenExercisesCompleted(
+                    $writing_course_enrollment->student_id,
+                    $writing_course_enrollment->id,
+                    $writing_course_enrollment->bootcamp_id
+                );
             } else {
                 $writtenOutOf = 0;
                 $writtenDoneByStudent = 0;
@@ -143,16 +198,59 @@ class CourseCompletionMasterResource extends JsonResource
             return '0/0(0.00%)';
         }
         $percentage = round(($writtenDoneByStudent / $writtenOutOf) * 100, 2);
-        return $writtenDoneByStudent . '/' . $writtenOutOf . '(' . $percentage . '%)';
+        return $writtenDoneByStudent .
+            '/' .
+            $writtenOutOf .
+            '(' .
+            $percentage .
+            '%)';
     }
 
-    private function get_submission_subjective_exercise($subjective_done, $subjective_out_of)
+    private function writtenOutOf($passing_criteria)
     {
-        if ($subjective_out_of <= 0) {
-            return '0/0(0.00%)';
+        $criteria = json_decode($passing_criteria, true);
+        if (
+            isset($criteria[0]['totalWrittenAssignment']) &&
+            $criteria[0]['totalWrittenAssignment'] != ''
+        ) {
+            return $criteria[0]['totalWrittenAssignment'];
         }
-        $percentage = round(($subjective_done / $subjective_out_of) * 100, 2);
-        return $subjective_done . '/' . $subjective_out_of . '(' . $percentage . '%)';
+    }
+
+    private function totalWittenExercisesCompleted(
+        $student_id,
+        $enrollment_id,
+        $bootcamp_id
+    ) {
+        $data = 0;
+        if ($bootcamp_id !== null) {
+            $data = app(
+                CourseCompletionMasterController::class
+            )->getWrittenDoneByStudent(
+                $student_id,
+                $enrollment_id,
+                $bootcamp_id
+            );
+
+            return $data;
+        }
+
+        $data = app(
+            CourseCompletionMasterController::class
+        )->getWrittenDoneByStudent($student_id, $enrollment_id);
+
+        return $data;
+    }
+
+    private function mcqValid($passing_criteria)
+    {
+        $criteria = json_decode($passing_criteria, true);
+        if (
+            isset($criteria[0]['lms_mcq']) &&
+            ($criteria[0]['lms_mcq'] == 'Y' || $criteria[0]['lms_mcq'] == 1)
+        ) {
+            return 'Y';
+        }
     }
 
     private function getCompleted($completed, $mcq_completed, $passing_criteria)
@@ -164,29 +262,27 @@ class CourseCompletionMasterResource extends JsonResource
             $passing_criteria = 'N';
         }
 
-        if ($completed == 1 && $mcq_completed == 0 && ($passing_criteria == 1 || $passing_criteria == 'Y')) {
+        if (
+            $completed == 1 &&
+            $mcq_completed == 0 &&
+            ($passing_criteria == 1 || $passing_criteria == 'Y')
+        ) {
             return 'Student has completed pass criteria,Check LMS MCQ status & Confirm';
-        } elseif ($completed == 1 && $mcq_completed == 1 && ($passing_criteria == 1 || $passing_criteria == 'Y')) {
+        } elseif (
+            $completed == 1 &&
+            $mcq_completed == 1 &&
+            ($passing_criteria == 1 || $passing_criteria == 'Y')
+        ) {
             return 'Completed';
-        } elseif ($completed == 1 && $mcq_completed == 0 && ($passing_criteria == 0 || $passing_criteria == 'N')) {
+        } elseif (
+            $completed == 1 &&
+            $mcq_completed == 0 &&
+            ($passing_criteria == 0 || $passing_criteria == 'N')
+        ) {
             return 'Completed';
         } else {
             return 'Not Completed';
         }
-    }
-
-    private function get_enrollment_type($enrollment)
-    {
-        if ($enrollment->type == Enrollment::PACKAGE_BATCH_ENROLLMENT) {
-            return 'Package With Batch';
-        }
-        if ($enrollment->bootcamp_id == null && $enrollment->bootcamp_name == null && $enrollment->package_id == null) {
-            return 'Standard';
-        }
-        if ($enrollment->bootcamp_id == null && $enrollment->bootcamp_name == null) {
-            return 'Package';
-        }
-        return 'Bootcamp';
     }
 
     private function moreTips(
@@ -203,8 +299,7 @@ class CourseCompletionMasterResource extends JsonResource
         $writtenePassingCriteria,
         $totalGotPercent,
         $totalPassPercent
-    )
-    {
+    ) {
         // CHECK IF BOOTCAMP ENROLLMENT
         $bootcamp_enrollment = Enrollment::where('id', $enrollment_id)->first();
         $writing_course_enrollment = null;
@@ -227,12 +322,20 @@ class CourseCompletionMasterResource extends JsonResource
                 ->first();
         }
         if ($writing_course_enrollment) {
-            $writing_pass_criteria = $writing_course_enrollment->passing_criteria;
+            $writing_pass_criteria =
+                $writing_course_enrollment->passing_criteria;
             if (isset($writing_pass_criteria)) {
-                $writtenOutOf = $this->writtenOutOf($writing_pass_criteria) ?? 0;
-                $writtenDoneByStudent = $this->totalWittenExercisesCompleted($writing_course_enrollment->student_id, $writing_course_enrollment->id, $writing_course_enrollment->bootcamp_id);
-                $writtenPassingPercent = $writing_course_enrollment->written_passing_percent ?? 0;
-                $writtenePassingCriteria = $this->writtenPassPercent($writing_pass_criteria) ?? 0;
+                $writtenOutOf =
+                    $this->writtenOutOf($writing_pass_criteria) ?? 0;
+                $writtenDoneByStudent = $this->totalWittenExercisesCompleted(
+                    $writing_course_enrollment->student_id,
+                    $writing_course_enrollment->id,
+                    $writing_course_enrollment->bootcamp_id
+                );
+                $writtenPassingPercent =
+                    $writing_course_enrollment->written_passing_percent ?? 0;
+                $writtenePassingCriteria =
+                    $this->writtenPassPercent($writing_pass_criteria) ?? 0;
                 $totalGotPercent = $this->totalGotPercent(
                     $this->subjective_passing_percent,
                     $writing_course_enrollment->written_passing_percent
@@ -247,47 +350,55 @@ class CourseCompletionMasterResource extends JsonResource
         $data = '';
 
         if ($subjectiveOutOf > 0) {
-            $data .= 'Subjective exercises completed ' . $subjectiveDoneByStudent . '. Where as the passing criteria need to submit ' . $subjectiveOutOf . '<br>';
-            $data .= 'Current percentage of total score is ' . $subjectivePassingPercent . '% where as the passing criteria is ' . $subjectivePassingCriteria . '%.<br>';
+            $data .=
+                'Subjective exercises completed ' .
+                $subjectiveDoneByStudent .
+                '. Where as the passing criteria need to submit ' .
+                $subjectiveOutOf .
+                '<br>';
+            $data .=
+                'Current percentage of total score is ' .
+                $subjectivePassingPercent .
+                '% where as the passing criteria is ' .
+                $subjectivePassingCriteria .
+                '%.<br>';
         }
 
         if ($writtenOutOf > 0) {
-            $data .= 'Written exercise completed ' . $writtenDoneByStudent . '. Where as the passing criteria need to submit ' . $writtenOutOf . '<br>';
-            $data .= 'Current percentage of written score is ' . $writtenPassingPercent . '% where as the passing criteria is ' . $writtenePassingCriteria . '%.<br>';
+            $data .=
+                'Written exercise completed ' .
+                $writtenDoneByStudent .
+                '. Where as the passing criteria need to submit ' .
+                $writtenOutOf .
+                '<br>';
+            $data .=
+                'Current percentage of written score is ' .
+                $writtenPassingPercent .
+                '% where as the passing criteria is ' .
+                $writtenePassingCriteria .
+                '%.<br>';
         }
 
         if ($writtenOutOf > 0 && $subjectiveOutOf > 0) {
-            $data .= 'Current percentage of total score is ' . $totalGotPercent . '% where as the passing criteria is ' . $totalPassPercent . '%';
+            $data .=
+                'Current percentage of total score is ' .
+                $totalGotPercent .
+                '% where as the passing criteria is ' .
+                $totalPassPercent .
+                '%';
         }
-
-        return $data;
-
-    }
-
-    private function totalWittenExercisesCompleted($student_id, $enrollment_id, $bootcamp_id)
-    {
-        $data = 0;
-        if ($bootcamp_id !== null) {
-            $data = app(
-                CourseCompletionMasterController::class
-            )->getWrittenDoneByStudent($student_id, $enrollment_id, $bootcamp_id);
-
-            return $data;
-        }
-
-        $data = app(
-            CourseCompletionMasterController::class
-        )->getWrittenDoneByStudent($student_id, $enrollment_id);
 
         return $data;
     }
 
-
-    private function mcqValid($passing_criteria)
+    private function writtenPassPercent($passing_criteria)
     {
         $criteria = json_decode($passing_criteria, true);
-        if (isset($criteria[0]['lms_mcq']) && ($criteria[0]['lms_mcq'] == 'Y' || $criteria[0]['lms_mcq'] == 1)) {
-            return 'Y';
+        if (
+            isset($criteria[0]['wittenPassPercent']) &&
+            $criteria[0]['wittenPassPercent'] != ''
+        ) {
+            return $criteria[0]['wittenPassPercent'];
         }
     }
 
@@ -302,17 +413,6 @@ class CourseCompletionMasterResource extends JsonResource
         return ($subjective + $written) / 2;
     }
 
-    private function writtenOutOf($passing_criteria)
-    {
-        $criteria = json_decode($passing_criteria, true);
-        if (
-            isset($criteria[0]['totalWrittenAssignment']) &&
-            $criteria[0]['totalWrittenAssignment'] != ''
-        ) {
-            return $criteria[0]['totalWrittenAssignment'];
-        }
-    }
-
     private function PassPercent($passing_criteria)
     {
         $criteria = json_decode($passing_criteria, true);
@@ -324,17 +424,6 @@ class CourseCompletionMasterResource extends JsonResource
         }
     }
 
-    private function writtenPassPercent($passing_criteria)
-    {
-        $criteria = json_decode($passing_criteria, true);
-        if (
-            isset($criteria[0]['wittenPassPercent']) &&
-            $criteria[0]['wittenPassPercent'] != ''
-        ) {
-            return $criteria[0]['wittenPassPercent'];
-        }
-    }
-
     private function totalPassPercent($passing_criteria)
     {
         $criteria = json_decode($passing_criteria, true);
@@ -343,17 +432,6 @@ class CourseCompletionMasterResource extends JsonResource
             $criteria[0]['minTotalPassPercent'] != ''
         ) {
             return $criteria[0]['minTotalPassPercent'];
-        }
-    }
-
-    private function subjectiveOutOf($passing_criteria)
-    {
-        $criteria = json_decode($passing_criteria, true);
-        if (
-            isset($criteria[0]['minSubjectiveAssignment']) &&
-            $criteria[0]['minSubjectiveAssignment'] != ''
-        ) {
-            return $criteria[0]['minSubjectiveAssignment'];
         }
     }
 }
