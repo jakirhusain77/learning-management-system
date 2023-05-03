@@ -36,7 +36,7 @@ class PerformanceCoachStudentRequestForPauseEmail extends Mailable
         )->subject(
             'ALERT!! ' .
                 $this->student->full_name .
-                ' has requested to pause their performance coaching.'
+                ' has requested to pause his/her performance coaching.'
         );
     }
 }
