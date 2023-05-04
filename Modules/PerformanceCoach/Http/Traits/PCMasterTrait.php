@@ -573,7 +573,6 @@ trait PCMasterTrait
             relations: [
                 'student.enrollments.batchAssigner',
                 'student.performanceCoachStartAndPause',
-                'student.performanceCoachCalls',
                 'student.enrollments.course',
                 'student.enrollments.batch',
                 'student.enrollments.package',
