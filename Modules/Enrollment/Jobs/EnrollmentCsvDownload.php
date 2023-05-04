@@ -18,7 +18,7 @@ use Illuminate\Support\LazyCollection;
 use Modules\Enrollment\Emails\EnrollmentCSVCompletedMail;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Notifications\EnrollmentCsvCompletedNotification;
-use Modules\Student\Entities\Student;
+
 
 class EnrollmentCsvDownload implements ShouldQueue
 {
