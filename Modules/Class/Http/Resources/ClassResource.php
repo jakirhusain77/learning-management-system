@@ -5,9 +5,6 @@ namespace Modules\Class\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
-use Modules\Class\Entities\ZoomUsers;
-use Modules\Class\Http\Controllers\ClassController;
-use Modules\ClassCSAT\Http\Controllers\ClassCSATController;
 
 class ClassResource extends JsonResource
 {
@@ -43,12 +40,23 @@ class ClassResource extends JsonResource
             'occurrence' => ClassReportOccurrenceDataResource::collection(
                 $this->classOccurranceDate
             ),
-            'course' => app(ClassCSATController::class)->getCourseBatch(
-                $this->classCourse
-            ),
-            'packages' => app(ClassController::class)->getPackage(
-                $this->classPackage
-            ),
+            'course' => $this->classCourse->map(function ($classCourse) {
+                $batches = $classCourse->classCourseBatch
+                    ->map(function ($classBatch) {
+                        return $classBatch->batch?->only(['batch_date']);
+                    })
+                    ->pluck('batch_date');
+                return [
+                    'course_name' => $classCourse->course?->course_name,
+                    'batch_name' => $batches
+                ];
+            }),
+            'packages' => $this->classPackage?->map(function ($package) {
+                return [
+                    'id' => $package->package?->id,
+                    'name' => $package->package?->name
+                ];
+            }),
             'expert' => ClassExpertResource::collection($this->classExpert),
             'host' => ClassHostResource::collection($this->classHost),
             'topic_and_type' => ClassTopicAndTypeResource::collection(

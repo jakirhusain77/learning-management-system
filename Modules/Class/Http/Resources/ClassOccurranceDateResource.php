@@ -5,8 +5,6 @@ namespace Modules\Class\Http\Resources;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
-use Modules\Class\Entities\ClassParticipants;
-use Modules\Class\Entities\ZoomUsers;
 
 class ClassOccurranceDateResource extends JsonResource
 {
@@ -128,20 +126,14 @@ class ClassOccurranceDateResource extends JsonResource
         $zg_edate = date('Ymd', strtotime($meetEnd));
         $zg_etime = date('Hi00', strtotime($meetEnd));
 
-        $experts_data = $class
-            ->classExpert()
-            ->get('expert_email')
-            ->toArray();
+        $experts_data = $class->classExpert?->only(['expert_email'])->toArray();
 
         foreach ($experts_data as $val) {
             $experts .= $val['expert_email'] . ',';
         }
         $experts = substr($experts, 0, -1);
 
-        $hosts_data = $class
-            ->classHost()
-            ->get('host_email')
-            ->toArray();
+        $hosts_data = $class->classHost?->only(['host_email'])->toArray();
 
         foreach ($hosts_data as $val) {
             $hosts .= $val['host_email'] . ',';
