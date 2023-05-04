@@ -42,19 +42,19 @@ class ClassController extends Controller
                 [
                     'classes.classOccurranceDate',
                     'classes.classCourse.course' => function ($query) {
-                        $query->select('id', 'course_name');
+                        $query->select(['id', 'course_name']);
                     },
                     'classes.classCourse.classCourseBatch.batch' => function (
                         $query
                     ) {
-                        $query->select('id', 'batch_date');
+                        $query->select(['id', 'batch_date']);
                     },
                     'classes.classPackage.package',
                     'classes.classExpert',
                     'classes.classHost',
                     'classes.classTopicAndType',
                     'classes.creator' => function ($query) {
-                        $query->select('id', 'first_name', 'last_name');
+                        $query->select(['id', 'full_name', 'email']);
                     },
                     'classes.zoomUser'
                 ],
