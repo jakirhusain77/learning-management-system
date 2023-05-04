@@ -2,9 +2,10 @@
 
 namespace Modules\Class\Entities;
 
-use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Modules\Class\Database\factories\ClassPackageFactory;
 use Modules\Package\Entities\Package;
 
 class ClassPackage extends Model
@@ -13,10 +14,10 @@ class ClassPackage extends Model
 
     protected $guarded = [];
     protected $table = 'class_package';
-    
-    protected static function newFactory()
+
+    protected static function newFactory(): ClassPackageFactory
     {
-        return \Modules\Class\Database\factories\ClassPackageFactory::new();
+        return ClassPackageFactory::new();
     }
 
     /**
@@ -24,7 +25,7 @@ class ClassPackage extends Model
      */
     public function classes(): BelongsTo
     {
-        return $this->belongsTo(Classes::class,'class_id');
+        return $this->belongsTo(Classes::class, 'class_id');
     }
 
     /**
@@ -32,6 +33,6 @@ class ClassPackage extends Model
      */
     public function package(): BelongsTo
     {
-        return $this->belongsTo(Package::class,'package_id');
+        return $this->belongsTo(Package::class, 'package_id');
     }
 }

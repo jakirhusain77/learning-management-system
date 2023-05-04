@@ -38,16 +38,9 @@ class ClassController extends Controller
 {
     use ClassTrait;
 
-    /**
-     * @return mixed
-     */
-    public function index(): mixed
+    public function index(): AnonymousResourceCollection
     {
-        $rows = 15;
-        if (request()?->has('rows')) {
-            $rows = (int) request('rows');
-        }
-
+        $rows = (int) request('rows', 15);
         return ClassOccurranceDateResource::collection(
             $this->classRepo->allWithSearch(
                 ['*'],
@@ -58,7 +51,10 @@ class ClassController extends Controller
                     'classes.classExpert',
                     'classes.classHost',
                     'classes.classTopicAndType',
-                    'classes.creator'
+                    'classes.creator' => function ($query) {
+                        $query->select('id', 'first_name', 'last_name');
+                    },
+                    'classes.zoomUser'
                 ],
                 $rows
             )
@@ -161,7 +157,7 @@ class ClassController extends Controller
                 $val = $request->end_times;
             }
 
-            $meeting = \Zoom::meeting()->make([
+            $meeting = Zoom::meeting()->make([
                 'topic' => $request->class_name,
                 'type' => $request->class_type,
                 'start_time' => date(
@@ -196,7 +192,7 @@ class ClassController extends Controller
                 $meeting->recurrence()->make($recurrence_data);
             }
 
-            $zoom_meeting_details = \Zoom::user()
+            $zoom_meeting_details = Zoom::user()
                 ->find($zoom_uid[0]->user_id)
                 ->meetings()
                 ->save($meeting);
@@ -630,7 +626,7 @@ class ClassController extends Controller
             $batch_ids,
             $package
         ) {
-            $meeting = \Zoom::meeting()->find($class->zoom_id);
+            $meeting = Zoom::meeting()->find($class->zoom_id);
 
             if ($request->class_end) {
                 $key = 'end_date_time';
@@ -714,7 +710,7 @@ class ClassController extends Controller
                 $class->id,
                 $updateClassArr
             );
-            $meeting = \Zoom::meeting()->find($class->zoom_id);
+            $meeting = Zoom::meeting()->find($class->zoom_id);
 
             $meeting = $meeting->toArray();
 
@@ -1164,7 +1160,7 @@ class ClassController extends Controller
      */
     public function destroy(Classes $class): mixed
     {
-        $meeting = \Zoom::meeting()->find($class->zoom_id);
+        $meeting = Zoom::meeting()->find($class->zoom_id);
         $meeting->delete();
 
         $data = $this->classRepo->update($class->id, [

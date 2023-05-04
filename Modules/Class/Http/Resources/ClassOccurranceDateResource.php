@@ -84,9 +84,11 @@ class ClassOccurranceDateResource extends JsonResource
 
     private function makeDetails($class)
     {
-        $zoom_user_data = ZoomUsers::query()
-            ->where('id', $class->zoom_account)
-            ->first(['first_name', 'last_name', 'email']);
+        $zoom_user_data = $class->zoomUser?->only([
+            'first_name',
+            'last_name',
+            'email'
+        ]);
         if (!empty($zoom_user_data)) {
             $fullname =
                 $zoom_user_data['first_name'] .

@@ -33,9 +33,13 @@ class ClassResource extends JsonResource
                     'creator'
                 ])
             ),
-            'zoom_account_details' => ZoomUsers::query()
-                ->where('id', $this->zoom_account)
-                ->get(['first_name', 'last_name', 'email']),
+            'zoom_account_details' => is_null(
+                $this->zoomUser?->only(['first_name', 'last_name', 'email'])
+            )
+                ? []
+                : [
+                    $this->zoomUser?->only(['first_name', 'last_name', 'email'])
+                ],
             'occurrence' => ClassReportOccurrenceDataResource::collection(
                 $this->classOccurranceDate
             ),
@@ -50,7 +54,7 @@ class ClassResource extends JsonResource
             'topic_and_type' => ClassTopicAndTypeResource::collection(
                 $this->classTopicAndType
             ),
-            'created_by' => $this->creator->only(['id', 'full_name'])
+            'created_by' => $this->creator?->only(['id', 'full_name', 'email'])
         ];
     }
 }

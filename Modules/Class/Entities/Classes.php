@@ -25,7 +25,7 @@ class Classes extends Model
         return ClassesFactory::new();
     }
 
-     /**
+    /**
      * @return BelongsTo
      */
     public function creator(): BelongsTo
@@ -90,10 +90,18 @@ class Classes extends Model
     }
 
     /**
-    * @return HasMany
-    */
+     * @return HasMany
+     */
     public function classParticipants(): HasMany
     {
         return $this->hasMany(ClassParticipants::class, 'class_id');
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function zoomUser(): BelongsTo
+    {
+        return $this->belongsTo(ZoomUsers::class, 'zoom_account');
     }
 }
