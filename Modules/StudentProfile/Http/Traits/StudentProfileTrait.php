@@ -157,11 +157,7 @@ trait StudentProfileTrait
         // check if logged in user has data
         if (count($data) > 0) {
             foreach ($data as $value) {
-                $question = $value->question->where(
-                    'id',
-                    $value->question_id
-                )->first();
-
+                $question = $value->question;
                 $qstn = [
                     'questionId' => $question->id,
                     'question' => $question->question,
