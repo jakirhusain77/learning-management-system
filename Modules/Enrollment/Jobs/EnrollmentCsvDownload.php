@@ -18,6 +18,7 @@ use Illuminate\Support\LazyCollection;
 use Modules\Enrollment\Emails\EnrollmentCSVCompletedMail;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Notifications\EnrollmentCsvCompletedNotification;
+use Modules\Student\Entities\Student;
 
 class EnrollmentCsvDownload implements ShouldQueue
 {
@@ -72,7 +73,8 @@ class EnrollmentCsvDownload implements ShouldQueue
             'Course Name',
             'Batch',
             'Status',
-            'Student’s availability for taking calls'
+            'Student’s availability for taking calls',
+            'Bootcamp Name'
         ]);
 
         
@@ -87,7 +89,8 @@ class EnrollmentCsvDownload implements ShouldQueue
                 $enrollment->status === Enrollment::ACTIVE
                     ? 'ACTIVE'
                     : 'DEACTIVE',
-                getStudentWeeklyAvailability($enrollment->student->weekdayAvailability)
+                getStudentWeeklyAvailability($enrollment->student->weekdayAvailability), 
+                $this->getBootcampName($enrollment)
             ]);
         });
 
@@ -261,5 +264,14 @@ class EnrollmentCsvDownload implements ShouldQueue
             )
             ->latest('id')
             ->lazy();
+    }
+
+    private function getBootcampName($enrollment)
+    {
+      if(is_null($enrollment->bootcamp_id) && is_null($enrollment->bootcamp_name))
+      {
+        return ""; 
+      }
+      return $enrollment->bootcamp_name;
     }
 }
