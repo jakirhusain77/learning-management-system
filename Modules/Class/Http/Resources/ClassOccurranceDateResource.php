@@ -49,9 +49,7 @@ class ClassOccurranceDateResource extends JsonResource
                 $this->class_start,
                 $this->class_end
             ),
-            'class_details' => ClassForOccurrenceDateResource::make(
-                $this->classes
-            )
+            'class_details' => ClassResource::make($this->classes)
         ];
     }
 
