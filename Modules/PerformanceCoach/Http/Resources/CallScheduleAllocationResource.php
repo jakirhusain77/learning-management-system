@@ -117,12 +117,10 @@ class CallScheduleAllocationResource extends JsonResource
 
     private function getIfEditable($pc_call_schedule): string
     {
-        $editable = $this->student->performanceCoachCalls
-            ->where('id', $pc_call_schedule->id)
-            ->whereNull('call_initiated_on')
-            ->where('overdue_on', '>=', today()->format('Y-m-d'))
-            ->count();
-        if ($editable > 0) {
+        if (
+            is_null($pc_call_schedule->call_initiated_on) &&
+            $pc_call_schedule->overdue_on >= today()->format('Y-m-d')
+        ) {
             return 'Y';
         }
         return 'N';
