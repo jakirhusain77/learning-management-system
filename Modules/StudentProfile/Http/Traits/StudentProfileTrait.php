@@ -151,13 +151,13 @@ trait StudentProfileTrait
         $data = EnrollmentQuestionAnswer::where(
             'student_id',
             auth('student')->user()->id
-        )->get();
+        )->with('question')->get();
 
         $question_answer = [];
         // check if logged in user has data
         if (count($data) > 0) {
             foreach ($data as $value) {
-                $question = EnrollmentQuestion::where(
+                $question = $value->question->where(
                     'id',
                     $value->question_id
                 )->first();

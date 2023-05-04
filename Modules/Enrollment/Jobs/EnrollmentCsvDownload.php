@@ -18,6 +18,10 @@ use Illuminate\Support\LazyCollection;
 use Modules\Enrollment\Emails\EnrollmentCSVCompletedMail;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Notifications\EnrollmentCsvCompletedNotification;
+<<<<<<< Updated upstream
+=======
+
+>>>>>>> Stashed changes
 
 class EnrollmentCsvDownload implements ShouldQueue
 {
