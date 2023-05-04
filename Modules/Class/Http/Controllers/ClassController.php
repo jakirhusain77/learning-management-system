@@ -2,16 +2,11 @@
 
 namespace Modules\Class\Http\Controllers;
 
-use Carbon\CarbonInterval;
 use Illuminate\Http\JsonResponse;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Log;
-use Illuminate\Support\Facades\Mail;
-use Modules\Class\Notifications\ClassCreated;
-use Modules\Class\Emails\ClassCreateMail;
 use Modules\Class\Entities\ClassCourseBatch;
 use Modules\Class\Entities\ClassCourseMapping;
 use Modules\Class\Entities\Classes;
@@ -26,13 +21,13 @@ use Modules\Class\Http\Requests\UpdateClassRequest;
 use Modules\Class\Http\Resources\ClassOccurranceDateResource;
 use Modules\Class\Http\Resources\ClassParticipantsResource;
 use Modules\Class\Http\Resources\ClassResource;
-use Modules\Class\Http\Resources\ZoomResource;
 use Modules\Class\Http\Traits\ClassTrait;
 use Modules\Class\Jobs\ClassMailJob;
+use Modules\Class\Notifications\ClassCreated;
 use Modules\Class\Notifications\ClassUpdated;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Student\Entities\Student;
-use PhpParser\Builder\Class_;
+use Zoom;
 
 class ClassController extends Controller
 {
@@ -46,13 +41,20 @@ class ClassController extends Controller
                 ['*'],
                 [
                     'classes.classOccurranceDate',
-                    'classes.classCourse',
-                    'classes.classPackage',
+                    'classes.classCourse.course' => function ($query) {
+                        $query->select(['id', 'course_name']);
+                    },
+                    'classes.classCourse.classCourseBatch.batch' => function (
+                        $query
+                    ) {
+                        $query->select(['id', 'batch_date']);
+                    },
+                    'classes.classPackage.package',
                     'classes.classExpert',
                     'classes.classHost',
                     'classes.classTopicAndType',
                     'classes.creator' => function ($query) {
-                        $query->select('id', 'first_name', 'last_name');
+                        $query->select(['id', 'full_name', 'email']);
                     },
                     'classes.zoomUser'
                 ],
