@@ -2,8 +2,6 @@
 
 namespace Modules\Notification\Http\Controllers;
 
-use Illuminate\Contracts\Support\Renderable;
-use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
 use Modules\Notification\Http\Resources\NotificationResource;

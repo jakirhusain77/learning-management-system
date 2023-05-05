@@ -833,4 +833,9 @@ class Student extends Authenticatable
     {
         return $this->hasMany(StudentWeekDayAvailability::class, 'student_id');
     }
+
+    public function scopeIsActive(Builder $query): Builder
+    {
+        return $query->where('status', Student::ACTIVE);
+    }
 }
