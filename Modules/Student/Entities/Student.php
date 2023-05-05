@@ -109,55 +109,7 @@ class Student extends Authenticatable
                     }
                 })
             )
-            ->when(
-                !is_null($filters['course_id'] ?? null) &&
-                    is_null($filters['batch_id'] ?? null) &&
-                    $this->checkCourseIds($filters['course_id']),
-                fn(Builder $builder) => $builder->whereHas(
-                    'enrollments',
-                    function (Builder $builder) use ($filters) {
-                        $builder
-                            ->whereNull('package_id')
-                            ->whereIn('course_id', $filters['course_id']);
-                    }
-                )
-            )
-            ->when(
-                !is_null($filters['package_id'] ?? null) &&
-                    $this->checkPackageIds($filters['package_id']),
-                fn(Builder $builder) => $builder->whereHas(
-                    'enrollments',
-                    function ($query) use ($filters) {
-                        $query->whereIn('package_id', $filters['package_id']);
-                    }
-                )
-            )
-            ->when(
-                !is_null($filters['course_id'] ?? null) &&
-                    !is_null($filters['batch_id'] ?? null) &&
-                    $this->checkCourseIds($filters['course_id']),
-                fn(Builder $builder) => $builder->whereHas(
-                    'enrollments',
-                    function (Builder $builder) use ($filters) {
-                        $builder
-                            ->whereNull('package_id')
-                            ->whereIn('course_id', $filters['course_id'])
-                            ->whereIn('batch_id', $filters['batch_id']);
-                    }
-                )
-            )
-            ->when(
-                !is_null($filters['batch_id'] ?? null) &&
-                    is_null($filters['course_id'] ?? null),
-                fn(Builder $builder) => $builder->whereHas(
-                    'enrollments',
-                    function (Builder $builder) use ($filters) {
-                        $builder
-                            ->whereNull('package_id')
-                            ->whereIn('batch_id', $filters['batch_id']);
-                    }
-                )
-            )
+            ->courseBatchAndPackageFilter($filters)
             ->when(
                 !is_null($filters['bootcamp_name'] ?? null),
                 fn(Builder $builder) => $builder->whereHas(
@@ -837,5 +789,61 @@ class Student extends Authenticatable
     public function scopeIsActive(Builder $query): Builder
     {
         return $query->where('status', Student::ACTIVE);
+    }
+
+    public function scopeCourseBatchAndPackageFilter(
+        Builder $query,
+        array $filters
+    ): Builder {
+        return $query
+            ->when(
+                !is_null($filters['course_id'] ?? null) &&
+                    is_null($filters['batch_id'] ?? null) &&
+                    $this->checkCourseIds($filters['course_id']),
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function (Builder $builder) use ($filters) {
+                        $builder
+                            ->whereNull('package_id')
+                            ->whereIn('course_id', $filters['course_id']);
+                    }
+                )
+            )
+            ->when(
+                !is_null($filters['package_id'] ?? null) &&
+                    $this->checkPackageIds($filters['package_id']),
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function ($query) use ($filters) {
+                        $query->whereIn('package_id', $filters['package_id']);
+                    }
+                )
+            )
+            ->when(
+                !is_null($filters['course_id'] ?? null) &&
+                    !is_null($filters['batch_id'] ?? null) &&
+                    $this->checkCourseIds($filters['course_id']),
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function (Builder $builder) use ($filters) {
+                        $builder
+                            ->whereNull('package_id')
+                            ->whereIn('course_id', $filters['course_id'])
+                            ->whereIn('batch_id', $filters['batch_id']);
+                    }
+                )
+            )
+            ->when(
+                !is_null($filters['batch_id'] ?? null) &&
+                    is_null($filters['course_id'] ?? null),
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function (Builder $builder) use ($filters) {
+                        $builder
+                            ->whereNull('package_id')
+                            ->whereIn('batch_id', $filters['batch_id']);
+                    }
+                )
+            );
     }
 }
