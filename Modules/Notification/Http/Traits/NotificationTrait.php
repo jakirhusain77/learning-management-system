@@ -18,7 +18,6 @@ use Modules\Notification\Entities\PackageNotification;
 use Modules\Notification\Http\Requests\StoreNotificationRequest;
 use Modules\Notification\Http\Resources\CategoryResource;
 use Modules\Notification\Http\Resources\CommentResource;
-use Modules\Notification\Http\Resources\StudentNotificationResource;
 use Modules\Notification\Jobs\CreateNotificationComment;
 use Modules\Notification\Jobs\CreateNotificationForAll;
 use Modules\Notification\Mail\CreateNotificationMail;
@@ -173,6 +172,7 @@ trait NotificationTrait
         $requestData = $request->all();
         $students = Student::query()
             ->withSearchAndFilters($requestData, collect([]))
+            ->isActive()
             ->select(['id', 'full_name', 'email'])
             ->get();
 
@@ -187,13 +187,9 @@ trait NotificationTrait
     public function update(
         StoreNotificationRequest $request,
         Notification $notification
-    ) {
+    ): JsonResponse {
         // return $notification;
         DB::transaction(function () use ($request, $notification) {
-            // $n_id = $request->notification_id;
-            // // table => 'notification'
-            // $notification = Notification::find($n_id);
-
             $notification->title = $request->title;
             $notification->content = $request->content;
             $notification->category_id = $request->category_id;
