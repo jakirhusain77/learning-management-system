@@ -396,7 +396,6 @@ class StudentClassesController extends Controller
                 ->first() != null && $classOccurrenceDate->classParticipants
                 ->where('student_id', auth('student')->user()->id)
                 ->first()->is_attended != 'N') ? 'Y' : 'N'),
-                
                 'course_batch' => $classOccurrenceDate->classes->classCourse
                     ->map(function ($course) {
                         return [
