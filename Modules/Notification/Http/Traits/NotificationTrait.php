@@ -6,24 +6,19 @@ use DB;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
-use Illuminate\Support\Facades\Mail;
-use Modules\Notification\Entities\BatchNotification;
 use Modules\Notification\Entities\ChannelNotification;
-use Modules\Notification\Entities\CourseNotification;
 use Modules\Notification\Entities\Notification;
 use Modules\Notification\Entities\NotificationComment;
 use Modules\Notification\Entities\NotificationTag;
-use Modules\Notification\Entities\NotificationUser;
-use Modules\Notification\Entities\PackageNotification;
 use Modules\Notification\Http\Requests\StoreNotificationRequest;
 use Modules\Notification\Http\Resources\CategoryResource;
 use Modules\Notification\Http\Resources\CommentResource;
-use Modules\Notification\Http\Resources\StudentNotificationResource;
 use Modules\Notification\Jobs\CreateNotificationComment;
 use Modules\Notification\Jobs\CreateNotificationForAll;
-use Modules\Notification\Mail\CreateNotificationMail;
+use Modules\Notification\Jobs\CreateNotificationForSpecificStudents;
 use Modules\Notification\Repositories\Interfaces\NotificationRepositoryInterface;
 use Modules\Student\Entities\Student;
+use Modules\Student\Http\Resources\StudentIndexResource;
 
 trait NotificationTrait
 {
@@ -78,88 +73,11 @@ trait NotificationTrait
 
     public function create_notification_for_specific_range(
         StoreNotificationRequest $request
-    ) {
-        $result = $request->student_id;
-
-        DB::transaction(function () use ($request, $result) {
-            // table => 'notification'
-            $notification = new Notification();
-            $notification->title = $request->title;
-            $notification->content = $request->content;
-            $notification->category_id = $request->category_id;
-            $notification->created_by = auth()->user()->id;
-            if ($request->radio == 'now') {
-                $notification->sent_at = now();
-                $notification->scheduled_time = now();
-            } else {
-                $notification->scheduled_time = date(
-                    'Y-m-d H:i:s',
-                    strtotime($request->scheduled_time)
-                );
-            }
-            $notification->save();
-
-            $notification_id = $notification->id;
-
-            // table => 'notification_tag'
-            $notification_tag = new NotificationTag();
-            $notification_tag->notification_id = $notification_id;
-            $notification_tag->tag_id = $request->tag_id;
-            $notification_tag->save();
-
-            // table => 'channel_notification'
-            $notification_channel = new ChannelNotification();
-            $notification_channel->notification_id = $notification_id;
-            $notification_channel->channel_id = $request->channel_id;
-            $notification_channel->save();
-
-            for ($i = 0; $i < count($result); $i++) {
-                // table => 'notification_user'
-                $notification_user = new NotificationUser();
-                $notification_user->notification_id = $notification_id;
-                $notification_user->user_id = $result[$i];
-                $notification_user->save();
-
-                $data['title'] = $request->title;
-                $data['content'] = $request->content;
-                $username = Student::where('id', $result[$i])->first();
-                $data['user_name'] = $username->full_name;
-                Mail::to($username->email)->queue(
-                    new CreateNotificationMail(data: $data)
-                );
-            }
-
-            if (isset($request->course_id)) {
-                foreach ($request->course_id as $course) {
-                    // table => 'course_notification'
-                    $course_notification = new CourseNotification();
-                    $course_notification->notification_id = $notification_id;
-                    $course_notification->course_id = $course;
-                    $course_notification->save();
-                }
-            }
-
-            if (isset($request->batch_id)) {
-                foreach ($request->batch_id as $batch) {
-                    // table => 'batch_notification'
-                    $batch_notification = new BatchNotification();
-                    $batch_notification->notification_id = $notification_id;
-                    $batch_notification->batch_id = $batch;
-                    $batch_notification->save();
-                }
-            }
-
-            if (isset($request->package_id)) {
-                foreach ($request->package_id as $package) {
-                    // table => 'package_notification'
-                    $package_notification = new PackageNotification();
-                    $package_notification->notification_id = $notification_id;
-                    $package_notification->package_id = $package;
-                    $package_notification->save();
-                }
-            }
-        });
-
+    ): JsonResponse {
+        CreateNotificationForSpecificStudents::dispatch(
+            $request->all(),
+            auth()->user()
+        )->onQueue('default_medium');
         return apiResponse([], 'Notification Created');
     }
 
@@ -171,29 +89,19 @@ trait NotificationTrait
         StoreNotificationRequest $request
     ): JsonResponse {
         $requestData = $request->all();
-        $students = Student::query()
-            ->withSearchAndFilters($requestData, collect([]))
-            ->select(['id', 'full_name', 'email'])
-            ->get();
-
         CreateNotificationForAll::dispatch(
-            $students,
             $requestData,
             auth()->user()
-        );
+        )->onQueue('default_medium');
         return apiResponse([], 'Notifications creation started.');
     }
 
     public function update(
         StoreNotificationRequest $request,
         Notification $notification
-    ) {
+    ): JsonResponse {
         // return $notification;
         DB::transaction(function () use ($request, $notification) {
-            // $n_id = $request->notification_id;
-            // // table => 'notification'
-            // $notification = Notification::find($n_id);
-
             $notification->title = $request->title;
             $notification->content = $request->content;
             $notification->category_id = $request->category_id;
@@ -359,5 +267,69 @@ trait NotificationTrait
         return apiResponse(
             $this->notificationRepo->searchCategoriesWithArray()
         );
+    }
+
+    public function students(): AnonymousResourceCollection
+    {
+        $data = Student::query()
+            ->courseBatchAndPackageFilterForNotifications(request()->all())
+            ->searchForListing(request()->all())
+            ->with([
+                'enrollments' => function ($query) {
+                    $query->select([
+                        'id',
+                        'status',
+                        'bootcamp_name',
+                        'enrollment_code_created_at',
+                        'bootcamp_id',
+                        'student_id',
+                        'batch_id',
+                        'course_id',
+                        'package_id',
+                        'created_by'
+                    ]);
+                },
+                'enrollments.batch',
+                'enrollments.course',
+                'enrollments.package.courses',
+                'enrollments.creator' => function ($query) {
+                    $query->select([
+                        'id',
+                        'first_name',
+                        'full_name',
+                        'last_name'
+                    ]);
+                },
+                'enrollments.batchAssigner' => function ($query) {
+                    $query->select([
+                        'id',
+                        'first_name',
+                        'full_name',
+                        'last_name'
+                    ]);
+                },
+                'tags',
+                'tags.creator' => function ($query) {
+                    $query->select(['id', 'last_name', 'first_name']);
+                },
+                'tags.updater' => function ($query) {
+                    $query->select(['id', 'last_name', 'first_name']);
+                }
+            ])
+            ->select([
+                'full_name',
+                'status',
+                'email',
+                'phone',
+                'id',
+                'reg_code'
+            ])
+            ->paginate((int) request('rows', 15), pageName: 'cursor');
+
+        return StudentIndexResource::collection($data)->additional([
+            'meta' => [
+                'range' => rangeForPagination($data)
+            ]
+        ]);
     }
 }
