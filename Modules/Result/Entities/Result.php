@@ -263,65 +263,61 @@ class Result extends Model implements HasMedia
                 fn(Builder $builder) => $builder->where(function (
                     Builder $query
                 ) use ($filters) {
+                    $searchTerm = $filters['search'];
                     $query
-                        ->whereRelation(
-                            'student',
-                            'full_name',
-                            'LIKE',
-                            '%' . $filters['search'] . '%'
-                        )
-                        ->orWhereRelation(
-                            'student',
-                            'email',
-                            'LIKE',
-                            '%' . $filters['search'] . '%'
-                        )
-                        ->orWhereRelation(
-                            'student_assignment',
-                            'id',
-                            'LIKE',
-                            '%' . '%' . $filters['search'] . '%'
-                        )
-                        ->orWhereHas(
-                            'student_assignment',
-                            fn(Builder $builder) => $builder->whereHas(
-                                'assignment',
-                                fn(Builder $builder) => $builder->whereRelation(
-                                    'topic',
-                                    'title',
+                        ->where('assignment_id', $searchTerm)
+                        ->orWhereHas('student', function ($query) use (
+                            $searchTerm
+                        ) {
+                            $query
+                                ->where('id', 'LIKE', '%' . $searchTerm . '%')
+                                ->orWhere(
+                                    'email',
                                     'LIKE',
-                                    '%' . $filters['search'] . '%'
+                                    '%' . $searchTerm . '%'
                                 )
-                            )
-                        )
+                                ->orWhere(
+                                    'full_name',
+                                    'LIKE',
+                                    '%' . $searchTerm . '%'
+                                );
+                        })
                         ->orWhereHas(
                             'student_assignment',
-                            fn(Builder $builder) => $builder->whereRelation(
-                                'assignment',
-                                'topic_id',
-                                'LIKE',
-                                '%' . $filters['search'] . '%'
-                            )
-                        )
-                        ->orWhereHas(
-                            'student_assignment',
-                            fn(Builder $builder) => $builder->whereRelation(
-                                'assignment',
-                                'assignment_code',
-                                'LIKE',
-                                '%' . $filters['search'] . '%'
-                            )
-                        )
-                        ->orWhereHas(
-                            'student_assignment',
-                            fn(Builder $builder) => $builder->whereRelation(
-                                'enrollment',
-                                'enrollment_code',
-                                'LIKE',
-                                '%' . $filters['search'] . '%'
-                            )
-                        )
-                        ->orWhere('assignment_id', $filters['search']);
+                            fn(Builder $builder) => $builder
+                                ->whereHas(
+                                    'assignment',
+                                    fn(Builder $builder) => $builder
+                                        ->whereHas('topic', function (
+                                            Builder $builder
+                                        ) use ($searchTerm) {
+                                            $builder
+                                                ->where(
+                                                    'id',
+                                                    'LIKE',
+                                                    '%' . $searchTerm . '%'
+                                                )
+                                                ->orWhere(
+                                                    'title',
+                                                    'LIKE',
+                                                    '%' . $searchTerm . '%'
+                                                );
+                                        })
+                                        ->orWhere(
+                                            'assignment_code',
+                                            'LIKE',
+                                            '%' . $searchTerm . '%'
+                                        )
+                                )
+                                ->orWhereHas(
+                                    'enrollment',
+                                    fn(Builder $builder) => $builder->where(
+                                        'enrollment_code',
+                                        'LIKE',
+                                        '%' . $searchTerm . '%'
+                                    )
+                                )
+                        );
                 })
             );
     }
