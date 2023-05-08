@@ -472,34 +472,6 @@ class Student extends Authenticatable
                 })
             )
             ->when(
-                !is_null($filters['search'] ?? null),
-                fn(Builder $builder) => $builder->where(function ($query) use (
-                    $filters
-                ) {
-                    $query
-                        ->where(
-                            'reg_code',
-                            'LIKE',
-                            '%' . $filters['search'] . '%'
-                        )
-                        ->orWhere(
-                            'full_name',
-                            'LIKE',
-                            '%' . $filters['search'] . '%'
-                        )
-                        ->orWhere(
-                            'email',
-                            'LIKE',
-                            '%' . $filters['search'] . '%'
-                        )
-                        ->orWhere(
-                            'phone',
-                            'LIKE',
-                            '%' . $filters['search'] . '%'
-                        );
-                })
-            )
-            ->when(
                 !is_null($filters['is_active'] ?? null) &&
                     $filters['is_active'] == 1,
                 fn(Builder $builder) => $builder->where('status', 1)
@@ -513,7 +485,8 @@ class Student extends Authenticatable
                         $query->where('status', Enrollment::ACTIVE);
                     }
                 )
-            );
+            )
+            ->searchForListing($filters);
     }
 
     /**
@@ -845,5 +818,94 @@ class Student extends Authenticatable
                     }
                 )
             );
+    }
+
+    public function scopeCourseBatchAndPackageFilterForNotifications(
+        Builder $query,
+        array $filters
+    ): Builder {
+        return $query
+            ->when(
+                !is_null($filters['course_id'] ?? null) &&
+                    is_null($filters['batch_id'] ?? null) &&
+                    $this->checkCourseIds($filters['course_id']),
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function (Builder $builder) use ($filters) {
+                        $builder->where(
+                            fn(Builder $query) => $query
+                                ->where('status', Enrollment::ACTIVE)
+                                ->whereNull('package_id')
+                                ->whereIn('course_id', $filters['course_id'])
+                        );
+                    }
+                )
+            )
+            ->when(
+                !is_null($filters['package_id'] ?? null) &&
+                    $this->checkPackageIds($filters['package_id']),
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function ($query) use ($filters) {
+                        $query
+                            ->where('status', Enrollment::ACTIVE)
+                            ->whereIn('package_id', $filters['package_id']);
+                    }
+                )
+            )
+            ->when(
+                !is_null($filters['course_id'] ?? null) &&
+                    !is_null($filters['batch_id'] ?? null) &&
+                    $this->checkCourseIds($filters['course_id']),
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function (Builder $builder) use ($filters) {
+                        $builder->where(
+                            fn(Builder $query) => $query
+                                ->where('status', Enrollment::ACTIVE)
+                                ->whereNull('package_id')
+                                ->whereIn('course_id', $filters['course_id'])
+                                ->whereIn('batch_id', $filters['batch_id'])
+                        );
+                    }
+                )
+            )
+            ->when(
+                !is_null($filters['batch_id'] ?? null) &&
+                    is_null($filters['course_id'] ?? null),
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function (Builder $builder) use ($filters) {
+                        $builder->where(
+                            fn(Builder $query) => $query
+                                ->where('status', Enrollment::ACTIVE)
+                                ->whereNull('package_id')
+                                ->whereIn('batch_id', $filters['batch_id'])
+                        );
+                    }
+                )
+            );
+    }
+
+    public function scopeSearchForListing(
+        Builder $query,
+        array $filters
+    ): Builder {
+        return $query->when(
+            !is_null($filters['search'] ?? null),
+            fn(Builder $builder) => $builder->where(function ($query) use (
+                $filters
+            ) {
+                $query
+                    ->where('reg_code', 'LIKE', '%' . $filters['search'] . '%')
+                    ->orWhere(
+                        'full_name',
+                        'LIKE',
+                        '%' . $filters['search'] . '%'
+                    )
+                    ->orWhere('email', 'LIKE', '%' . $filters['search'] . '%')
+                    ->orWhere('phone', 'LIKE', '%' . $filters['search'] . '%');
+            })
+        );
     }
 }

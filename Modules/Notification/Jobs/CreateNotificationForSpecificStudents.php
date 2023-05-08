@@ -41,59 +41,18 @@ class CreateNotificationForSpecificStudents implements ShouldQueue
     public function handle(): void
     {
         $students = Student::query()
-            ->courseBatchAndPackageFilter($this->requestData)
+            ->courseBatchAndPackageFilterForNotifications($this->requestData)
             ->when(!empty($this->requestData['student_id']), function ($query) {
                 $query->whereIn('id', $this->requestData['student_id']);
             })
+            ->searchForListing($this->requestData)
             ->isActive()
             ->select(['id', 'full_name', 'email'])
             ->with(['enrollments'])
             ->get();
 
-        /**
-         * check if the student at least one enrollment should be active
-         * if the $this->requestData['course_id'] is not empty then check the course_id in the enrollment and try to find the active enrollment
-         * if the $this->requestData['package_id'] is not empty then check the package_id in the enrollment and try to find the active enrollment
-         * else then return all the students
-         */
-        if (
-            !empty($this->requestData['course_id']) ||
-            !empty($this->requestData['package_id'])
-        ) {
-            // check if the student at least one enrollment should be active
-            $students = $students->filter(function ($student) {
-                $enrollments = $student->enrollments;
-                if (!empty($this->requestData['course_id'])) {
-                    $enrollments = $enrollments->whereIn(
-                        'course_id',
-                        $this->requestData['course_id']
-                    );
-                }
-
-                // check if $this->requestData['batch_id'] is not empty and the $this->requestData['course_id'] is not empty then with both
-                if (
-                    !empty($this->requestData['batch_id']) &&
-                    !empty($this->requestData['course_id'])
-                ) {
-                    $enrollments = $enrollments
-                        ->whereIn('course_id', $this->requestData['course_id'])
-                        ->whereIn('batch_id', $this->requestData['batch_id']);
-                }
-
-                if (!empty($this->requestData['package_id'])) {
-                    $enrollments = $enrollments->whereIn(
-                        'package_id',
-                        $this->requestData['package_id']
-                    );
-                }
-                return $enrollments
-                    ->where('status', Enrollment::ACTIVE)
-                    ->count() > 0;
-            });
-        }
-
         // check if the students count is 0
-        if (count($students) != 0) {
+        if ($students->count() != 0) {
             DB::transaction(function () use ($students) {
                 $notification = new Notification();
                 $notification->title = $this->requestData['title'];

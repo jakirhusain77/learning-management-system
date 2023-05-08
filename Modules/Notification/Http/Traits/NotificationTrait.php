@@ -17,6 +17,8 @@ use Modules\Notification\Jobs\CreateNotificationComment;
 use Modules\Notification\Jobs\CreateNotificationForAll;
 use Modules\Notification\Jobs\CreateNotificationForSpecificStudents;
 use Modules\Notification\Repositories\Interfaces\NotificationRepositoryInterface;
+use Modules\Student\Entities\Student;
+use Modules\Student\Http\Resources\StudentIndexResource;
 
 trait NotificationTrait
 {
@@ -265,5 +267,69 @@ trait NotificationTrait
         return apiResponse(
             $this->notificationRepo->searchCategoriesWithArray()
         );
+    }
+
+    public function students(): AnonymousResourceCollection
+    {
+        $data = Student::query()
+            ->courseBatchAndPackageFilterForNotifications(request()->all())
+            ->searchForListing(request()->all())
+            ->with([
+                'enrollments' => function ($query) {
+                    $query->select([
+                        'id',
+                        'status',
+                        'bootcamp_name',
+                        'enrollment_code_created_at',
+                        'bootcamp_id',
+                        'student_id',
+                        'batch_id',
+                        'course_id',
+                        'package_id',
+                        'created_by'
+                    ]);
+                },
+                'enrollments.batch',
+                'enrollments.course',
+                'enrollments.package.courses',
+                'enrollments.creator' => function ($query) {
+                    $query->select([
+                        'id',
+                        'first_name',
+                        'full_name',
+                        'last_name'
+                    ]);
+                },
+                'enrollments.batchAssigner' => function ($query) {
+                    $query->select([
+                        'id',
+                        'first_name',
+                        'full_name',
+                        'last_name'
+                    ]);
+                },
+                'tags',
+                'tags.creator' => function ($query) {
+                    $query->select(['id', 'last_name', 'first_name']);
+                },
+                'tags.updater' => function ($query) {
+                    $query->select(['id', 'last_name', 'first_name']);
+                }
+            ])
+            ->select([
+                'full_name',
+                'status',
+                'email',
+                'phone',
+                'id',
+                'reg_code'
+            ])
+            ->paginate((int) request('rows', 15), pageName: 'cursor');
+
+        return StudentIndexResource::collection($data)->additional([
+            'meta' => [
+                'range' => rangeForPagination($data)
+            ]
+        ]);
     }
 }
