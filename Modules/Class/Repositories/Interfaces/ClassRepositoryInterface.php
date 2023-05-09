@@ -4,23 +4,21 @@ namespace Modules\Class\Repositories\Interfaces;
 
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
-use Illuminate\Http\JsonResponse;
 use Illuminate\Support\Collection;
 
 interface ClassRepositoryInterface
 {
-
     /**
      * @param array|string[] $columns
      * @param array $relations
      * @param int $count
-     * @return CursorPaginator
+     * @return LengthAwarePaginator
      */
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
-        int   $count = 15
-    ): CursorPaginator;
+        int $count = 15
+    ): LengthAwarePaginator;
 
     /**
      * @param array $relations
@@ -34,8 +32,11 @@ interface ClassRepositoryInterface
      * @param array $relations
      * @return mixed
      */
-    public function allClassDetailsWithSearchTotal($class_id, $date, array $relations = []): mixed;
-
+    public function allClassDetailsWithSearchTotal(
+        $class_id,
+        $date,
+        array $relations = []
+    ): mixed;
 
     /**
      * @param array|string[] $columns
@@ -65,8 +66,8 @@ interface ClassRepositoryInterface
      */
     public function allWithSearchCountWithNextPageCursor(
         string $class_start,
-        array  $columns = ['*'],
-        array  $relations = []
+        array $columns = ['*'],
+        array $relations = []
     ): int;
 
     /**
@@ -77,10 +78,9 @@ interface ClassRepositoryInterface
      */
     public function allWithSearchCountWithPreviousPageCursor(
         string $class_start,
-        array  $columns = ['*'],
-        array  $relations = []
+        array $columns = ['*'],
+        array $relations = []
     ): int;
-
 
     /**
      * @param mixed $class_id
@@ -93,7 +93,7 @@ interface ClassRepositoryInterface
         mixed $class_id,
         mixed $date,
         array $columns = ['*'],
-        array $relations = [],
+        array $relations = []
     ): int;
 
     /**
@@ -105,7 +105,7 @@ interface ClassRepositoryInterface
      * @return int
      */
     public function classDetailsCountWithNextPageCursor(
-        int   $id,
+        int $id,
         mixed $class_id,
         mixed $date,
         array $columns = ['*'],
@@ -121,13 +121,12 @@ interface ClassRepositoryInterface
      * @return int
      */
     public function classDetailsCountWithPreviousPageCursor(
-        int   $id,
+        int $id,
         mixed $class_id,
         mixed $date,
         array $columns = ['*'],
         array $relations = []
     ): int;
-
 
     /**
      * @param $class_id
@@ -181,7 +180,6 @@ interface ClassRepositoryInterface
         array $relations = []
     ): mixed;
 
-
     /**
      * @param array|string[] $columns
      * @param array $relations
@@ -232,7 +230,6 @@ interface ClassRepositoryInterface
         array $relations = []
     ): mixed;
 
-
     /**
      * @param array|string[] $columns
      * @param array $relations
@@ -242,7 +239,6 @@ interface ClassRepositoryInterface
         array $columns = ['*'],
         array $relations = []
     ): mixed;
-
 
     /**
      * @param array|string[] $columns
@@ -258,9 +254,5 @@ interface ClassRepositoryInterface
      * @param array $columns
      * @return Collection
      */
-    public function searchClassesWithArray(
-        array $columns = ['*']
-    ): Collection;
-
-
+    public function searchClassesWithArray(array $columns = ['*']): Collection;
 }
