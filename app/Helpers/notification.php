@@ -2,21 +2,23 @@
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Builder;
-use Modules\Notification\Jobs\CreateNotificationForAll;
+use Modules\Notification\Jobs\CreateNotificationForAllForClass;
 use Modules\Student\Entities\Student;
 
 if (!function_exists('create_notification')) {
     /**
      * @param string $title
      * @param string $content
-     * @return array
+     * @param $class_id
+     * @param User $user
+     * @return void
      */
     function create_notification(
         string $title,
         string $content,
         $class_id,
         User $user
-    ) {
+    ): void {
         $student_details = Student::query()
             ->whereRelation(
                 'classParticipants',
@@ -35,7 +37,7 @@ if (!function_exists('create_notification')) {
         $data['radio'] = 'now';
         $data['tag_id'] = 1;
         $data['channel_id'] = 1;
-        $anotherJob = CreateNotificationForAll::dispatch(
+        CreateNotificationForAllForClass::dispatch(
             $student_details,
             $data,
             $user
