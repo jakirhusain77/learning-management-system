@@ -112,12 +112,11 @@ class ClassRepository extends BaseRepository implements ClassRepositoryInterface
             )
             ->when(
                 !is_null(request('status')),
-                fn(Builder $builder) => $builder->whereHas(
+                fn(Builder $builder) => $builder->whereRelation(
                     'classes',
-                    fn(Builder $builder) => $builder->where(
-                        'status',
-                        request('status')
-                    )
+                    '=',
+                    'status',
+                    request('status')
                 )
             )
             ->when(
