@@ -36,33 +36,55 @@ class ClassController extends Controller
     public function index(): AnonymousResourceCollection
     {
         $rows = (int) request('rows', 15);
-        return ClassOccurranceDateResource::collection(
-            $this->classRepo->allWithSearch(
-                ['*'],
-                [
-                    'classes.classOccurranceDate',
-                    'classes.classCourse.course' => function ($query) {
-                        $query->select(['id', 'course_name']);
-                    },
-                    'classes.classCourse.classCourseBatch.batch' => function (
-                        $query
-                    ) {
-                        $query->select(['id', 'batch_date']);
-                    },
-                    'classes.classPackage.package',
-                    'classes.classExpert',
-                    'classes.classHost',
-                    'classes.classTopicAndType',
-                    'classes.creator' => function ($query) {
-                        $query->select(['id', 'full_name', 'email']);
-                    },
-                    'classes.zoomUser'
-                ],
-                $rows
-            )
-        )->additional([
+        $data = $this->classRepo->allWithSearch(
+            ['*'],
+            [
+                'classes' => function ($query) {
+                    $query->select([
+                        'id',
+                        'class_name',
+                        'duration',
+                        'recommended_reading',
+                        'status',
+                        'zoom_id',
+                        'zoom_uuid',
+                        'zoom_start_url',
+                        'zoom_join_url',
+                        'zoom_password',
+                        'schedule_changed',
+                        'zoom_host_video',
+                        'zoom_mute_upon_entry',
+                        'request_permission_to_unmute_participants',
+                        'zoom_auto_recording',
+                        'zoom_account',
+                        'RecurrenceData',
+                        'created_by'
+                    ]);
+                },
+                'classes.classOccurranceDate' => function ($query) {
+                    $query->select(['id', 'class_id', 'created_at']);
+                },
+                'classes.classCourse.course' => function ($query) {
+                    $query->select(['id', 'course_name']);
+                },
+                'classes.classCourse.classCourseBatch.batch' => function (
+                    $query
+                ) {
+                    $query->select(['id', 'batch_date']);
+                },
+                'classes.classPackage.package',
+                'classes.classExpert',
+                'classes.classHost',
+                'classes.classTopicAndType',
+                'classes.creator' => function ($query) {
+                    $query->select(['id', 'full_name', 'email']);
+                },
+                'classes.zoomUser'
+            ],
+            $rows
+        );
+        return ClassOccurranceDateResource::collection($data)->additional([
             'meta' => [
-                'total' => $this->classRepo->allWithSearchTotal(),
                 'cancel_class' => $this->classRepo->getCancelledClass(),
                 'upcoming_class' => $this->classRepo->getUpcomingClass(),
                 'completed_class' => $this->classRepo->getCompletedClass(),
@@ -70,7 +92,7 @@ class ClassController extends Controller
                 'total_student' => $this->classRepo->getTotalStudent(),
                 'present' => $this->classRepo->getTotalAttendedStudent(),
                 'absent' => $this->classRepo->getTotalAbsentStudent(),
-                'range' => $this->calculateRangeForCursor($rows)
+                'range' => rangeForPagination($data)
             ]
         ]);
     }
