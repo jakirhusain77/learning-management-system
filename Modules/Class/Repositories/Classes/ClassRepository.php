@@ -70,136 +70,39 @@ class ClassRepository extends BaseRepository implements ClassRepositoryInterface
      * @param array|string[] $columns
      * @param array $relations
      * @param int $count
-     * @return CursorPaginator
+     * @return LengthAwarePaginator
      */
     public function allWithSearch(
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): CursorPaginator {
-        return $this->searchQuery($relations)->cursorPaginate($count, $columns);
-    }
-
-    /**
-     * @param array $columns
-     * @param array $relations
-     * @return int
-     */
-    public function allWithSearchWithOutPaginationCount(
-        array $columns = ['*'],
-        array $relations = []
-    ): int {
-        return $this->searchQuery($relations)->count($columns);
-    }
-
-    /**
-     * @param string $class_start
-     * @param array $columns
-     * @param array $relations
-     * @return int
-     */
-    public function allWithSearchCountWithNextPageCursor(
-        string $class_start,
-        array $columns = ['*'],
-        array $relations = []
-    ): int {
+    ): LengthAwarePaginator {
         return $this->searchQuery($relations)
-            ->where('class_start', '>=', $class_start)
-            ->count($columns);
+            ->with($relations)
+            ->withCount([
+                'classParticipants as attended_participants' => function (
+                    Builder $builder
+                ) {
+                    $builder->where('is_attended', ClassParticipants::ATTENDED);
+                },
+                'classParticipants as absent_participants' => function (
+                    Builder $builder
+                ) {
+                    $builder->where('is_attended', ClassParticipants::ABSENT);
+                },
+                'classParticipants as pending_participants' => function (
+                    Builder $builder
+                ) {
+                    $builder->where('is_attended', ClassParticipants::PENDING);
+                }
+            ])
+            ->paginate($count, $columns, 'cursor');
     }
 
-    /**
-     * @param string $class_start
-     * @param array $columns
-     * @param array $relations
-     * @return int
-     */
-    public function allWithSearchCountWithPreviousPageCursor(
-        string $class_start,
-        array $columns = ['*'],
-        array $relations = []
-    ): int {
-        return $this->searchQuery($relations)
-            ->where('class_start', '<=', $class_start)
-            ->count($columns);
-    }
-
-    /**
-     * @param array $relations
-     * @return mixed
-     */
-    public function allWithSearchTotal(array $relations = []): mixed
-    {
-        return $this->searchQuery($relations)->count();
-    }
-
-    /**
-     * @param array|string[] $columns
-     * @param array $relations
-     * @return mixed
-     */
-    public function allWithSearchWithOutPgination(
-        array $columns = ['*'],
-        array $relations = []
-    ): mixed {
-        return $this->searchQuery($relations)->get($columns);
-    }
-
-    private function searchQuery($relations)
+    private function searchQuery($relations = [])
     {
         return $this->model2
             ::query()
-            ->when(
-                !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->whereRelation(
-                            'classes',
-                            'class_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhereHas(
-                            'classes',
-                            fn(Builder $builder) => $builder->whereRelation(
-                                'classExpert',
-                                'expert_name',
-                                'LIKE',
-                                '%' . request('search') . '%'
-                            )
-                        )
-                        ->orWhereHas(
-                            'classes',
-                            fn(Builder $builder) => $builder->whereRelation(
-                                'classHost',
-                                'host_name',
-                                'LIKE',
-                                '%' . request('search') . '%'
-                            )
-                        )
-                        ->orWhereHas(
-                            'classes',
-                            fn(Builder $builder) => $builder->whereRelation(
-                                'classTopicAndType',
-                                'topic',
-                                'LIKE',
-                                '%' . request('search') . '%'
-                            )
-                        )
-                        ->orWhereHas(
-                            'classes',
-                            fn(Builder $builder) => $builder->whereHas(
-                                'classCourse',
-                                fn(Builder $builder) => $builder->whereRelation(
-                                    'course',
-                                    'course_name',
-                                    'LIKE',
-                                    '%' . request('search') . '%'
-                                )
-                            )
-                        );
-                })
-            )
             ->when(
                 !is_null(request('min_date')) && !is_null(request('max_date')),
                 fn(Builder $builder) => $builder->whereBetween('class_start', [
@@ -287,25 +190,113 @@ class ClassRepository extends BaseRepository implements ClassRepositoryInterface
                     date('Y-m-d H:i:s')
                 )
             )
-            ->with($relations)
-            ->withCount([
-                'classParticipants as attended_participants' => function (
-                    Builder $builder
-                ) {
-                    $builder->where('is_attended', ClassParticipants::ATTENDED);
-                },
-                'classParticipants as absent_participants' => function (
-                    Builder $builder
-                ) {
-                    $builder->where('is_attended', ClassParticipants::ABSENT);
-                },
-                'classParticipants as pending_participants' => function (
-                    Builder $builder
-                ) {
-                    $builder->where('is_attended', ClassParticipants::PENDING);
-                }
-            ])
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query->whereHas('classes', function (Builder $query) {
+                        $searchTerm = request('search');
+                        $query
+                            ->where(
+                                'class_name',
+                                'LIKE',
+                                '%' . $searchTerm . '%'
+                            )
+                            ->orWhereRelation(
+                                'classExpert',
+                                'expert_name',
+                                'LIKE',
+                                '%' . $searchTerm . '%'
+                            )
+                            ->orWhereRelation(
+                                'classHost',
+                                'host_name',
+                                'LIKE',
+                                '%' . $searchTerm . '%'
+                            )
+                            ->orWhereRelation(
+                                'classTopicAndType',
+                                'topic',
+                                'LIKE',
+                                '%' . $searchTerm . '%'
+                            )
+                            ->orWhereHas(
+                                'classCourse',
+                                fn(Builder $builder) => $builder->whereRelation(
+                                    'course',
+                                    'course_name',
+                                    'LIKE',
+                                    '%' . $searchTerm . '%'
+                                )
+                            );
+                    });
+                })
+            )
             ->latest('class_start');
+    }
+
+    /**
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchWithOutPaginationCount(
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)->count($columns);
+    }
+
+    /**
+     * @param string $class_start
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithNextPageCursor(
+        string $class_start,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->where('class_start', '>=', $class_start)
+            ->count($columns);
+    }
+
+    /**
+     * @param string $class_start
+     * @param array $columns
+     * @param array $relations
+     * @return int
+     */
+    public function allWithSearchCountWithPreviousPageCursor(
+        string $class_start,
+        array $columns = ['*'],
+        array $relations = []
+    ): int {
+        return $this->searchQuery($relations)
+            ->where('class_start', '<=', $class_start)
+            ->count($columns);
+    }
+
+    /**
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchTotal(array $relations = []): mixed
+    {
+        return $this->searchQuery($relations)->count();
+    }
+
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function allWithSearchWithOutPgination(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed {
+        return $this->searchQuery($relations)->get($columns);
     }
 
     /**
@@ -328,44 +319,6 @@ class ClassRepository extends BaseRepository implements ClassRepositoryInterface
             $class_id,
             $date
         )->cursorPaginate($count, $columns);
-    }
-
-    /**
-     * @param $class_id
-     * @param $date
-     * @param array $relations
-     * @return mixed
-     */
-    public function allClassDetailsWithSearchTotal(
-        $class_id,
-        $date,
-        array $relations = []
-    ): mixed {
-        return $this->searchQueryClassDetails(
-            $relations,
-            $class_id,
-            $date
-        )->count();
-    }
-
-    /**
-     * @param $class_id
-     * @param $date
-     * @param array|string[] $columns
-     * @param array $relations
-     * @return mixed
-     */
-    public function allClassDetailsWithSearchWithOutPgination(
-        $class_id,
-        $date,
-        array $columns = ['*'],
-        array $relations = []
-    ): mixed {
-        return $this->searchQueryClassDetails(
-            $relations,
-            $class_id,
-            $date
-        )->get($columns);
     }
 
     private function searchQueryClassDetails($relations, $class_id, $date)
@@ -409,6 +362,44 @@ class ClassRepository extends BaseRepository implements ClassRepositoryInterface
             )
             ->with($relations)
             ->latest('id');
+    }
+
+    /**
+     * @param $class_id
+     * @param $date
+     * @param array $relations
+     * @return mixed
+     */
+    public function allClassDetailsWithSearchTotal(
+        $class_id,
+        $date,
+        array $relations = []
+    ): mixed {
+        return $this->searchQueryClassDetails(
+            $relations,
+            $class_id,
+            $date
+        )->count();
+    }
+
+    /**
+     * @param $class_id
+     * @param $date
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function allClassDetailsWithSearchWithOutPgination(
+        $class_id,
+        $date,
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed {
+        return $this->searchQueryClassDetails(
+            $relations,
+            $class_id,
+            $date
+        )->get($columns);
     }
 
     /**
@@ -495,36 +486,6 @@ class ClassRepository extends BaseRepository implements ClassRepositoryInterface
     ): mixed {
         return $this->searchQueryStudentCount($relations)
             ->WhereRelation('classes', 'status', Classes::ONN)
-            ->count();
-    }
-
-    /**
-     * @param array|string[] $columns
-     * @param array $relations
-     * @return mixed
-     */
-    public function getTotalAttendedStudent(
-        array $columns = ['*'],
-        array $relations = []
-    ): mixed {
-        return $this->searchQueryStudentCount($relations)
-            ->WhereRelation('classes', 'status', Classes::ONN)
-            ->where('is_attended', ClassParticipants::ATTENDED)
-            ->count();
-    }
-
-    /**
-     * @param array|string[] $columns
-     * @param array $relations
-     * @return mixed
-     */
-    public function getTotalAbsentStudent(
-        array $columns = ['*'],
-        array $relations = []
-    ): mixed {
-        return $this->searchQueryStudentCount($relations)
-            ->WhereRelation('classes', 'status', Classes::ONN)
-            ->where('is_attended', ClassParticipants::ABSENT)
             ->count();
     }
 
@@ -645,6 +606,36 @@ class ClassRepository extends BaseRepository implements ClassRepositoryInterface
             )
             ->with($relations)
             ->latest();
+    }
+
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getTotalAttendedStudent(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed {
+        return $this->searchQueryStudentCount($relations)
+            ->WhereRelation('classes', 'status', Classes::ONN)
+            ->where('is_attended', ClassParticipants::ATTENDED)
+            ->count();
+    }
+
+    /**
+     * @param array|string[] $columns
+     * @param array $relations
+     * @return mixed
+     */
+    public function getTotalAbsentStudent(
+        array $columns = ['*'],
+        array $relations = []
+    ): mixed {
+        return $this->searchQueryStudentCount($relations)
+            ->WhereRelation('classes', 'status', Classes::ONN)
+            ->where('is_attended', ClassParticipants::ABSENT)
+            ->count();
     }
 
     /**

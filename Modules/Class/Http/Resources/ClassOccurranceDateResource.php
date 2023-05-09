@@ -12,7 +12,7 @@ class ClassOccurranceDateResource extends JsonResource
      * @param Request $request
      * @return array
      */
-    public function toArray($request)
+    public function toArray($request): array
     {
         date_default_timezone_set('Asia/Kolkata');
         return [
@@ -24,7 +24,7 @@ class ClassOccurranceDateResource extends JsonResource
                     'csat_link'
                 ])
             ),
-            'server_time' => date('Y-m-d H:i:s'),
+            'server_time' => today('Asia/Kolkata')->format('Y-m-d H:i:s'),
             'class_status' =>
                 $this->classes->status == 0
                     ? 'Cancelled'
@@ -49,7 +49,9 @@ class ClassOccurranceDateResource extends JsonResource
                 $this->class_start,
                 $this->class_end
             ),
-            'class_details' => ClassResource::make($this->classes)
+            'class_details' => ClassResourceForOccurrenceDate::make(
+                $this->classes
+            )
         ];
     }
 
