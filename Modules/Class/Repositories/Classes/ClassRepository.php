@@ -103,134 +103,7 @@ class ClassRepository extends BaseRepository implements ClassRepositoryInterface
     {
         return $this->model2
             ::query()
-            ->when(
-                !is_null(request('min_date')) && !is_null(request('max_date')),
-                fn(Builder $builder) => $builder->whereBetween('class_start', [
-                    date('Y-m-d', strtotime(request('min_date'))) . ' 00:00:00',
-                    date('Y-m-d', strtotime(request('max_date'))) . ' 23:59:59'
-                ])
-            )
-            ->when(
-                !is_null(request('status')),
-                fn(Builder $builder) => $builder->whereHas(
-                    'classes',
-                    fn(Builder $builder) => $builder->where(
-                        'status',
-                        request('status')
-                    )
-                )
-            )
-            ->when(
-                !is_null(request('course_id')),
-                fn(Builder $builder) => $builder->whereHas(
-                    'classes',
-                    fn(Builder $builder) => $builder->WhereHas(
-                        'classCourse',
-                        fn(Builder $builder) => $builder->whereRelation(
-                            'course',
-                            fn(Builder $builder) => $builder->whereIn(
-                                'id',
-                                request('course_id')
-                            )
-                        )
-                    )
-                )
-            )
-            ->when(
-                !is_null(request('package_id')),
-                fn(Builder $builder) => $builder->whereHas(
-                    'classes',
-                    fn(Builder $builder) => $builder->WhereHas(
-                        'classPackage',
-                        fn(Builder $builder) => $builder->whereRelation(
-                            'package',
-                            fn(Builder $builder) => $builder->whereIn(
-                                'id',
-                                request('package_id')
-                            )
-                        )
-                    )
-                )
-            )
-            ->when(
-                !is_null(request('batch_id')),
-                fn(Builder $builder) => $builder->whereHas(
-                    'classes',
-                    fn(Builder $query) => $query->whereHas(
-                        'classCourse',
-                        function (Builder $query) {
-                            $query->whereHas('classCourseBatch', function (
-                                Builder $query
-                            ) {
-                                $query->whereHas(
-                                    'batch',
-                                    fn(Builder $query) => $query->whereIn(
-                                        'id',
-                                        request('batch_id')
-                                    )
-                                );
-                            });
-                        }
-                    )
-                )
-            )
-            ->when(
-                !is_null(request('class_time')) && request('class_time') == 'F',
-                fn(Builder $builder) => $builder->where(
-                    'class_start',
-                    '>=',
-                    date('Y-m-d H:i:s')
-                )
-            )
-            ->when(
-                !is_null(request('class_time')) && request('class_time') == 'P',
-                fn(Builder $builder) => $builder->where(
-                    'class_start',
-                    '<=',
-                    date('Y-m-d H:i:s')
-                )
-            )
-            ->when(
-                !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
-                    $query->whereHas('classes', function (Builder $query) {
-                        $searchTerm = request('search');
-                        $query
-                            ->where(
-                                'class_name',
-                                'LIKE',
-                                '%' . $searchTerm . '%'
-                            )
-                            ->orWhereRelation(
-                                'classExpert',
-                                'expert_name',
-                                'LIKE',
-                                '%' . $searchTerm . '%'
-                            )
-                            ->orWhereRelation(
-                                'classHost',
-                                'host_name',
-                                'LIKE',
-                                '%' . $searchTerm . '%'
-                            )
-                            ->orWhereRelation(
-                                'classTopicAndType',
-                                'topic',
-                                'LIKE',
-                                '%' . $searchTerm . '%'
-                            )
-                            ->orWhereHas(
-                                'classCourse',
-                                fn(Builder $builder) => $builder->whereRelation(
-                                    'course',
-                                    'course_name',
-                                    'LIKE',
-                                    '%' . $searchTerm . '%'
-                                )
-                            );
-                    });
-                })
-            )
+            ->searchAndFilter(request()->all())
             ->latest('class_start');
     }
 
@@ -412,7 +285,7 @@ class ClassRepository extends BaseRepository implements ClassRepositoryInterface
         array $relations = []
     ): mixed {
         return $this->searchQuery($relations)
-            ->WhereHas(
+            ->whereHas(
                 'classes',
                 fn(Builder $builder) => $builder->where('status', Classes::OF)
             )
@@ -430,7 +303,7 @@ class ClassRepository extends BaseRepository implements ClassRepositoryInterface
     ): mixed {
         return $this->searchQuery($relations)
             ->where('class_start', '>=', date('Y-m-d H:i:s'))
-            ->WhereHas(
+            ->whereHas(
                 'classes',
                 fn(Builder $builder) => $builder->where('status', Classes::ONN)
             )
@@ -448,7 +321,7 @@ class ClassRepository extends BaseRepository implements ClassRepositoryInterface
     ): mixed {
         return $this->searchQuery($relations)
             ->where('class_start', '<', date('Y-m-d H:i:s'))
-            ->WhereHas(
+            ->whereHas(
                 'classes',
                 fn(Builder $builder) => $builder->where('status', Classes::ONN)
             )
@@ -465,7 +338,7 @@ class ClassRepository extends BaseRepository implements ClassRepositoryInterface
         array $relations = []
     ): mixed {
         return $this->searchQuery($relations)
-            ->WhereHas(
+            ->whereHas(
                 'classes',
                 fn(Builder $builder) => $builder->where(
                     'schedule_changed',
@@ -554,7 +427,7 @@ class ClassRepository extends BaseRepository implements ClassRepositoryInterface
                 !is_null(request('course_id')),
                 fn(Builder $builder) => $builder->whereHas(
                     'classes',
-                    fn(Builder $builder) => $builder->WhereHas(
+                    fn(Builder $builder) => $builder->whereHas(
                         'classCourse',
                         fn(Builder $builder) => $builder->whereRelation(
                             'course',
@@ -570,7 +443,7 @@ class ClassRepository extends BaseRepository implements ClassRepositoryInterface
                 !is_null(request('package_id')),
                 fn(Builder $builder) => $builder->whereHas(
                     'classes',
-                    fn(Builder $builder) => $builder->WhereHas(
+                    fn(Builder $builder) => $builder->whereHas(
                         'classPackage',
                         fn(Builder $builder) => $builder->whereRelation(
                             'package',
