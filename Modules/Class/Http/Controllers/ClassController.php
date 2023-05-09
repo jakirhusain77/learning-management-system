@@ -37,7 +37,7 @@ class ClassController extends Controller
     {
         $rows = (int) request('rows', 15);
         $data = $this->classRepo->allWithSearch(
-            ['*'],
+            ['id', 'class_start', 'class_end', 'csat_link'],
             [
                 'classes' => function ($query) {
                     $query->select([
