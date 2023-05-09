@@ -48,16 +48,15 @@ class StudentAssignmentImport implements
     private string $full_path;
 
     public function __construct(
-        int                                  $authId,
-        string                               $fileExtension,
-        TopicRepositoryInterface             $topicRepo,
-        EnrollmentRepositoryInterface        $enrollmentRepo,
-        AssignmentRepositoryInterface        $assignmentRepo,
+        int $authId,
+        string $fileExtension,
+        TopicRepositoryInterface $topicRepo,
+        EnrollmentRepositoryInterface $enrollmentRepo,
+        AssignmentRepositoryInterface $assignmentRepo,
         StudentAssignmentRepositoryInterface $studentAssignmentRepo,
-        TagRepositoryInterface               $tagRepo,
-        string                               $full_path
-    )
-    {
+        TagRepositoryInterface $tagRepo,
+        string $full_path
+    ) {
         $this->authId = $authId;
         $this->topicRepo = $topicRepo;
         $this->enrollmentRepo = $enrollmentRepo;
@@ -184,7 +183,7 @@ class StudentAssignmentImport implements
                 'assignment_type' => $row['type'],
                 'topic_id' => $topic->id,
                 'assignment_download_file' => $row['download'],
-                'plagiarism' => $row['plagiarism'],
+                'plagiarism' => Assignment::PLAGIARISM_NO,
                 'word_count' => $row['word_count'],
                 'created_by' => $this->authId
             ]);
@@ -208,12 +207,12 @@ class StudentAssignmentImport implements
                 'submission_last_date' =>
                     $this->fileExtension === 'xlsx'
                         ? Carbon::instance(
-                        Date::excelToDateTimeObject($row['last_date'])
-                    )
+                            Date::excelToDateTimeObject($row['last_date'])
+                        )
                         : DateTime::createFromFormat(
-                        'd/m/Y',
-                        $row['last_date']
-                    ),
+                            'd/m/Y',
+                            $row['last_date']
+                        ),
                 'number_of_exercises' => $row['exercises'],
                 'created_by' => $this->authId
             ]);
@@ -240,8 +239,7 @@ class StudentAssignmentImport implements
         $assignmentLog,
         $enrollment,
         $assignment
-    ): AssignmentLogMapping
-    {
+    ): AssignmentLogMapping {
         return AssignmentLogMapping::query()->create([
             'assignment_log_id' => $assignmentLog->id,
             'enrollment_id' => $enrollment->id,
