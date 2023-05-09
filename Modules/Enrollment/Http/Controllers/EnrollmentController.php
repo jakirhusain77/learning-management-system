@@ -54,7 +54,7 @@ class EnrollmentController extends Controller
             $this->enrollmentRepo->allWithSearch(
                 ['*'],
                 [
-                    'course',
+                   'course',
                     'referencePackage',
                     'package',
                     'batch',
@@ -62,7 +62,8 @@ class EnrollmentController extends Controller
                     'creator',
                     'batchAssigner',
                     'tags',
-                    'comments'
+                    'comments',
+                    'studentAssignments'
                 ],
                 $rows
             )
