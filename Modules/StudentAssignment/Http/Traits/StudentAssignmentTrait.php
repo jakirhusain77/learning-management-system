@@ -341,7 +341,7 @@ trait StudentAssignmentTrait
             'number_of_exercises' => $request['number_of_exercises'],
             'topic_id' => $topicId,
             'assignment_download_file' => $request['assignment_download_file'],
-            'plagiarism' => $request['plagiarism'],
+            'plagiarism' => Assignment::PLAGIARISM_NO,
             'word_count' => $request['word_count'],
             'package_id' => $enrollment['package_id'],
             'created_by' => $request['created_by']
@@ -397,7 +397,7 @@ trait StudentAssignmentTrait
      */
     public function submit(
         SubmitStudentAssignmentRequest $request,
-        StudentAssignment              $studentAssignment
+        StudentAssignment $studentAssignment
     ): JsonResponse {
         $pragData = $studentAssignment
             ->results()
@@ -409,7 +409,7 @@ trait StudentAssignmentTrait
 
         if (
             $studentAssignment->status ===
-            StudentAssignment::STATUS_SUBMITTED &&
+                StudentAssignment::STATUS_SUBMITTED &&
             $pragData['plagiarism_result'] < 40
         ) {
             return apiResponse(
@@ -503,7 +503,9 @@ trait StudentAssignmentTrait
                             'latest' => Result::ACTIVE,
                             // 'status' => Result::ACTIVE,
                             'evaluator_id' =>
-                                $studentAssignment->enrollment->course['default_evaluator_id'], //02-04-2020
+                                $studentAssignment->enrollment->course[
+                                    'default_evaluator_id'
+                                ], //02-04-2020
                             'bootcamp_id' =>
                                 $studentAssignment->enrollment['bootcamp_id']
                         ];
@@ -590,7 +592,9 @@ trait StudentAssignmentTrait
                         'latest' => Result::ACTIVE,
                         'status' => Result::ACTIVE,
                         'evaluator_id' =>
-                            $studentAssignment->enrollment->course['default_evaluator_id'], //02-04-2020
+                            $studentAssignment->enrollment->course[
+                                'default_evaluator_id'
+                            ], //02-04-2020
                         'bootcamp_id' =>
                             $studentAssignment->enrollment['bootcamp_id']
                     ];
@@ -720,7 +724,7 @@ trait StudentAssignmentTrait
      * @throws Throwable
      */
     public function re_submit(
-        Request           $request,
+        Request $request,
         StudentAssignment $studentAssignment
     ): mixed {
         Validator::make($request->all(), [
