@@ -114,7 +114,12 @@ class PerformanceCoachController extends Controller
         return PerformanceCoachMasterResource::collection(
             $this->coachRepository->allWithSearch(
                 ['*'],
-                ['pcAllocatedCalls'],
+                [
+                    'pcAllocatedCalls',
+                    'pcAllocatedCalls.student' => function ($query) {
+                        $query->select(['id', 'status']);
+                    }
+                ],
                 $rows
             )
         )->additional([
