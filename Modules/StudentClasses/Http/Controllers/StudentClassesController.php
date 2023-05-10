@@ -221,24 +221,31 @@ class StudentClassesController extends Controller
                                     'className' =>
                                         $filteredItem->classes->class_name, // occurrence -> class -> name
                                     'classStart' => $filteredItem->class_start, // occurrence -> class_start
-                                    'classOver' =>
-                                        Carbon::make(
-                                            $filteredItem->class_start
-                                        )->greaterThan(Carbon::now()) ? 'N' : 'Y',
+                                    'classOver' => Carbon::make(
+                                        $filteredItem->class_start
+                                    )->greaterThan(Carbon::now())
+                                        ? 'N'
+                                        : 'Y',
                                     'duration' =>
                                         $filteredItem->classes->duration, // occurrence -> class -> duration
                                     'classLink' =>
                                         $filteredItem->classes->zoom_join_url, // occurrence -> class -> zoom_join_url
-                                    'attendance' => $filteredItem->zoom_sync !== ClassOccurranceDate::SUCCESS ? 'P' : (is_null(
-                                        $filteredItem->classParticipants
-                                            ->where(
-                                                'student_id',
-                                                auth('student')->user()->id
+                                    'attendance' =>
+                                        $filteredItem->zoom_sync !==
+                                        ClassOccurranceDate::SUCCESS
+                                            ? 'P'
+                                            : (is_null(
+                                                $filteredItem->classParticipants
+                                                    ->where(
+                                                        'student_id',
+                                                        auth('student')->user()
+                                                            ->id
+                                                    )
+                                                    ->where('is_attended', 'Y')
+                                                    ->first()?->is_attended
                                             )
-                                            ->where('is_attended', 'Y')
-                                            ->first()?->is_attended
-                                    )
-                                        ? 'N' : 'Y'),
+                                                ? 'N'
+                                                : 'Y'),
                                     'course_batch' => $filteredItem->classes->classCourse
                                         ->filter(function ($course) use (
                                             $studentBatches
@@ -390,9 +397,18 @@ class StudentClassesController extends Controller
                     $classOccurrenceDate->classes->recommended_reading,
                 'duration' => $classOccurrenceDate->classes->duration,
                 'classLink' => $classOccurrenceDate->classes->zoom_join_url,
-                'attendance' => $classOccurrenceDate->zoom_sync !== ClassOccurranceDate::SUCCESS ? 'P' : $classOccurrenceDate->classParticipants
-                    ->where('student_id', auth('student')->user()->id)
-                    ->first()->is_attended,
+                'attendance' =>
+                    $classOccurrenceDate->zoom_sync !==
+                    ClassOccurranceDate::SUCCESS
+                        ? 'P'
+                        : ($classOccurrenceDate->classParticipants
+                            ->where('student_id', auth('student')->user()->id)
+                            ->first() != null &&
+                        $classOccurrenceDate->classParticipants
+                            ->where('student_id', auth('student')->user()->id)
+                            ->first()->is_attended != 'N'
+                            ? 'Y'
+                            : 'N'),
                 'course_batch' => $classOccurrenceDate->classes->classCourse
                     ->map(function ($course) {
                         return [
