@@ -70,11 +70,11 @@ class EnrollmentResource extends JsonResource
             ),
 
             'witten_exercises' => $this->studentAssignments
-                ->where('assignment_type', Assignment::TYPE_WRITTEN)
+                ->where('assignment.assignment_type', Assignment::TYPE_WRITTEN)
                 ->sum('number_of_exercises'),
 
             'subjective_exercises' => $this->studentAssignments
-                ->where('assignment_type', Assignment::TYPE_SUBJECTIVE)
+                ->where('assignment.assignment_type', Assignment::TYPE_SUBJECTIVE)
                 ->sum('number_of_exercises'),
 
             'witten_exercises_completed' => $this->totalWittenExercisesCompleted(
