@@ -22,7 +22,7 @@ class StudentCallHistoryResourcePC extends JsonResource
     {
         return [
             'id' => $this->id,
-            'pcName' => $this->performanceCoach->full_name,
+            'pcName' => $this->performanceCoach?->full_name,
             'pcEmail' => $this->performanceCoach->email,
             'scheduleStartDate' => $this->due_on,
             'scheduleEndDate' => $this->booked_call ?? $this->overdue_on,
