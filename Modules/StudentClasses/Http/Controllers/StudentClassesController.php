@@ -390,9 +390,12 @@ class StudentClassesController extends Controller
                     $classOccurrenceDate->classes->recommended_reading,
                 'duration' => $classOccurrenceDate->classes->duration,
                 'classLink' => $classOccurrenceDate->classes->zoom_join_url,
-                'attendance' => $classOccurrenceDate->zoom_sync !== ClassOccurranceDate::SUCCESS ? 'P' : $classOccurrenceDate->classParticipants
-                    ->where('student_id', auth('student')->user()->id)
-                    ->first()->is_attended,
+                'attendance' => $classOccurrenceDate->zoom_sync !== ClassOccurranceDate::SUCCESS ? 'P'
+                : (($classOccurrenceDate->classParticipants
+                ->where('student_id', auth('student')->user()->id)
+                ->first() != null && $classOccurrenceDate->classParticipants
+                ->where('student_id', auth('student')->user()->id)
+                ->first()->is_attended != 'N') ? 'Y' : 'N'),
                 'course_batch' => $classOccurrenceDate->classes->classCourse
                     ->map(function ($course) {
                         return [
