@@ -17,6 +17,7 @@ use Modules\Course\Entities\Course;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Student\Emails\StudentCSVCompletedMail;
 use Modules\Student\Entities\Student;
+use Carbon\Carbon;
 use Modules\Student\Notifications\StudentCSVCompletedNotification;
 
 class StudentCSVDownloadStart implements ShouldQueue
@@ -77,7 +78,8 @@ class StudentCSVDownloadStart implements ShouldQueue
             'Packages',
             'Bootcamp',
             'enrollment_form_filled',
-            'Student’s availability for taking calls'
+            'Student’s availability for taking calls',
+            'Registration Date'
         ]);
 
         $this->getStudents()->each(function ($student) use ($handle) {
@@ -139,7 +141,8 @@ class StudentCSVDownloadStart implements ShouldQueue
                 $Packages,
                 $Bootcamp,
                 $enrollment_form_filled,
-                getStudentWeeklyAvailability($student->weekdayAvailability)
+                getStudentWeeklyAvailability($student->weekdayAvailability),
+                Carbon::parse($student->created_at)->format('d-m-Y') 
             ]);
         });
 

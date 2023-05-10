@@ -60,7 +60,6 @@ class InternationalStudentsBookCsvJob implements ShouldQueue
 
         $logs = BookDeliveryLog::query()
             ->whereIn('student_id', $studentIds)
-            ->where('is_deliverable', '=', BookDeliveryLog::DELIVERABLE)
             ->lazy(400);
 
         $localFileName = storage_path("tmp/{$filename}");
