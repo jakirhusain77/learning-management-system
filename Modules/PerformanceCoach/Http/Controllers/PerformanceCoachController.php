@@ -112,7 +112,11 @@ class PerformanceCoachController extends Controller
         }
 
         return PerformanceCoachMasterResource::collection(
-            $this->coachRepository->allWithSearch(['*'], [], $rows)
+            $this->coachRepository->allWithSearch(
+                ['*'],
+                ['pcAllocatedCalls'],
+                $rows
+            )
         )->additional([
             'meta' => [
                 'totalData' => $this->coachRepository->allWithSearchWithOutPaginationCount(),

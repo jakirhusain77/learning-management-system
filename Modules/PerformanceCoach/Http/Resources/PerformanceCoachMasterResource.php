@@ -56,7 +56,8 @@ class PerformanceCoachMasterResource extends JsonResource
                     })
                 )
                 ->count()),
-            'onSchedule' => PerformanceCoachCallSchedule::query()
+
+            'onSchedule' => $this->pcAllocatedCalls()
                 ->where(
                     fn(Builder $query) => $query
                         ->where(
@@ -75,7 +76,7 @@ class PerformanceCoachMasterResource extends JsonResource
                         ->whereColumn('overdue_on', '>=', 'call_initiated_on')
                 )
                 ->count(),
-            'missed' => PerformanceCoachCallSchedule::query()
+            'missed' => $this->pcAllocatedCalls()
                 ->where(
                     fn(Builder $query) => $query
                         ->where(
@@ -94,7 +95,7 @@ class PerformanceCoachMasterResource extends JsonResource
                         ->where('overdue_on', '<', today()->format('Y-m-d'))
                 )
                 ->count(),
-            'slipped' => PerformanceCoachCallSchedule::query()
+            'slipped' => $this->pcAllocatedCalls()
                 ->where(
                     fn(Builder $query) => $query
                         ->where(
@@ -113,7 +114,7 @@ class PerformanceCoachMasterResource extends JsonResource
                         ->whereColumn('overdue_on', '<', 'call_initiated_on')
                 )
                 ->count(),
-            'upcoming' => ($upComingCallsCount = PerformanceCoachCallSchedule::query()
+            'upcoming' => ($upComingCallsCount = $this->pcAllocatedCalls()
                 ->where(
                     fn(Builder $query) => $query
                         ->where(
