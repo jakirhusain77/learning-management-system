@@ -68,9 +68,14 @@ class EnrollmentResource extends JsonResource
                 'phone',
                 'id'
             ),
-            'witten_exercises' => $this->written_assignments_exercise_count,
-            'subjective_exercises' =>
-                $this->subjective_assignments_exercise_count,
+
+            'witten_exercises' => $this->studentAssignments
+                ->where('assignment.assignment_type', Assignment::TYPE_WRITTEN)
+                ->sum('number_of_exercises'),
+
+            'subjective_exercises' => $this->studentAssignments
+                ->where('assignment.assignment_type', Assignment::TYPE_SUBJECTIVE)
+                ->sum('number_of_exercises'),
 
             'witten_exercises_completed' => $this->totalWittenExercisesCompleted(
                 $this->student_id,
@@ -81,11 +86,13 @@ class EnrollmentResource extends JsonResource
             'subjective_exercises_completed' => app(
                 CourseCompletionMasterController::class
             )->getSubjectiDoneByStudent($this->student->id, $this->id),
+
             'comments' => $this->getComments(
                 $this->comments()
-                    ->orderBy('id', 'desc')
+                    ->latest('id')
                     ->get()
             ),
+
             'tags' => $this->tags->pluck('name')
         ];
     }
