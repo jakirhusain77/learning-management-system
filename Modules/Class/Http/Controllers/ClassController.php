@@ -97,6 +97,15 @@ class ClassController extends Controller
         ]);
     }
 
+    public function indexMetaParticipantsCount(): JsonResponse
+    {
+        return apiResponse([
+            'total_student' => $this->classRepo->getTotalStudent(),
+            'present' => $this->classRepo->getTotalAttendedStudent(),
+            'absent' => $this->classRepo->getTotalAbsentStudent()
+        ]);
+    }
+
     /**
      * @return JsonResponse
      */
