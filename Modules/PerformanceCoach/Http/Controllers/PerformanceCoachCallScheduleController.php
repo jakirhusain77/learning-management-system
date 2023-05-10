@@ -57,7 +57,8 @@ class PerformanceCoachCallScheduleController extends Controller
                 'callOutcome',
                 'category',
                 'performanceCoach',
-                'slots'
+                'slots',
+                'student.performanceCoachCalls'
             ],
             count: $rows
         );

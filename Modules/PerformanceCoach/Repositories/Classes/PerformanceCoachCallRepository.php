@@ -10,6 +10,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\PerformanceCoach\Entities\PerformanceCoachCallSchedule;
+use Modules\PerformanceCoach\Entities\PerformanceCoachCallScheduleSlots;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStartAndPause;
 use Modules\PerformanceCoach\Entities\PerformanceCoachStudents;
 use Modules\PerformanceCoach\Repositories\Interfaces\PerformanceCoachCallRepositoryInterface;
@@ -243,6 +244,14 @@ class PerformanceCoachCallRepository extends BaseRepository implements
             ->with($relations)
             ->withCount('slots as total_slot')
             ->orderBy('overdue_on')
+            ->orderBy(
+                PerformanceCoachCallScheduleSlots::select('slot_id')
+                    ->whereColumn(
+                        'performance_coach_call_schedule_slots.call_id',
+                        'performance_coach_call_schedules.id'
+                    )
+                    ->take(1)
+            )
             ->orderBy(
                 Student::select('full_name')->whereColumn(
                     'students.id',

@@ -56,86 +56,77 @@ class PerformanceCoachMasterResource extends JsonResource
                     })
                 )
                 ->count()),
-            'onSchedule' => PerformanceCoachCallSchedule::query()
-                ->where(
-                    fn(Builder $query) => $query
+
+            'onSchedule' => $this->pcAllocatedCalls
                         ->where(
                             'status',
                             '=',
                             PerformanceCoachCallSchedule::ACTIVE
                         )
-                        ->whereRelation(
-                            'student',
-                            'status',
+                        ->where(
+                            'student.status',
                             '=',
                             Student::ACTIVE
                         )
                         ->where('performance_coach_id', '=', $this->id)
                         ->whereNotNull('call_initiated_on')
-                        ->whereColumn('overdue_on', '>=', 'call_initiated_on')
-                )
+                        ->filter(function ($item) {
+                            return $item->overdue_on >= $item->call_initiated_on;
+                        })
+
                 ->count(),
-            'missed' => PerformanceCoachCallSchedule::query()
-                ->where(
-                    fn(Builder $query) => $query
-                        ->where(
-                            'status',
-                            '=',
-                            PerformanceCoachCallSchedule::ACTIVE
-                        )
-                        ->whereRelation(
-                            'student',
-                            'status',
-                            '=',
-                            Student::ACTIVE
-                        )
-                        ->where('performance_coach_id', '=', $this->id)
-                        ->whereNull('call_initiated_on')
-                        ->where('overdue_on', '<', today()->format('Y-m-d'))
-                )
+                
+            'missed' => $this->pcAllocatedCalls
+            ->where(
+                'status',
+                '=',
+                PerformanceCoachCallSchedule::ACTIVE
+            )
+            ->where(
+                'student.status',
+                '=',
+                Student::ACTIVE
+            )
+            ->where('performance_coach_id', '=', $this->id)
+            ->whereNull('call_initiated_on')
+            ->where('overdue_on', '<', today()->format('Y-m-d'))
                 ->count(),
-            'slipped' => PerformanceCoachCallSchedule::query()
+            'slipped' => $this->pcAllocatedCalls
                 ->where(
-                    fn(Builder $query) => $query
-                        ->where(
-                            'status',
-                            '=',
-                            PerformanceCoachCallSchedule::ACTIVE
-                        )
-                        ->whereRelation(
-                            'student',
-                            'status',
-                            '=',
-                            Student::ACTIVE
-                        )
-                        ->where('performance_coach_id', '=', $this->id)
-                        ->whereNotNull('call_initiated_on')
-                        ->whereColumn('overdue_on', '<', 'call_initiated_on')
+                    'status',
+                    '=',
+                    PerformanceCoachCallSchedule::ACTIVE
                 )
-                ->count(),
-            'upcoming' => ($upComingCallsCount = PerformanceCoachCallSchedule::query()
                 ->where(
-                    fn(Builder $query) => $query
-                        ->where(
-                            'status',
-                            '=',
-                            PerformanceCoachCallSchedule::ACTIVE
-                        )
-                        ->whereRelation(
-                            'student',
-                            'status',
-                            '=',
-                            Student::ACTIVE
-                        )
-                        ->where('performance_coach_id', '=', $this->id)
-                        ->whereNull('call_initiated_on')
-                        ->where('overdue_on', '>=', today()->format('Y-m-d'))
-                        ->upcomingCallsWithRange(
-                            $request->get('startDate'),
-                            $request->get('endDate')
-                        )
+                    'student.status',
+                    '=',
+                    Student::ACTIVE
                 )
+                ->where('performance_coach_id', '=', $this->id)
+                ->whereNotNull('call_initiated_on')
+               ->filter(function ($item) {
+                    return $item->overdue_on >= $item->call_initiated_on;
+                })
+                    ->count(),
+            'upcoming' => ($upComingCallsCount = $this->pcAllocatedCalls
+                    ->where(
+                        'status',
+                        '=',
+                        PerformanceCoachCallSchedule::ACTIVE
+                    )
+                    ->where(
+                        'student.status',
+                        '=',
+                        Student::ACTIVE
+                    )
+                    ->where('performance_coach_id', '=', $this->id)
+                    ->whereNull('call_initiated_on')
+                    ->where('overdue_on', '>=', today()->format('Y-m-d'))
+                    ->when($request->filled(['startDate', 'endDate']), function ($query) use ($request) {
+                        return $query->whereBetween('overdue_on', [$request->get('startDate'), $request->get('endDate')]);
+                    })
                 ->count()),
+
             'overburdened' => $this->isOverBurdened(
                 $request,
                 $upComingCallsCount

@@ -59,12 +59,15 @@ class PerformanceCoachCallResource extends JsonResource
                 $this->total_slot,
                 $this->range_id
             ),
+            
             'isScheduleEditable' => $this->getIfEditable($this),
+
             'isConflict' => $this->getIfConflicted(
                 $this->overdue_on,
                 $this->slots->pluck(['id'])->toArray(),
                 $this->performance_coach_id
             ),
+
             'callUpdatedBy' => $this->getUpdatedByEnum(),
             'isCallUpdateble' => $this->is_update_able,
             'CallUpdateUserDetails' => $this->getCallUpdater(),
@@ -72,6 +75,7 @@ class PerformanceCoachCallResource extends JsonResource
                 ? $this->overdue_on
                 : $this->booked_call,
             'bookingTime' => getBookingTime($this->slots, $this->range),
+
             'course' => $this->student->enrollments
                 ->whereNull('bootcamp_id')
                 ->whereNull('bootcamp_name')
@@ -140,7 +144,7 @@ class PerformanceCoachCallResource extends JsonResource
 
     private function getIfEditable($pc_call_schedule): string
     {
-        $editable = PerformanceCoachCallSchedule::query()
+        $editable = $this->student->performanceCoachCalls
             ->where('id', $pc_call_schedule->id)
             ->whereNull('call_initiated_on')
             ->where('overdue_on', '>=', today()->format('Y-m-d'))
