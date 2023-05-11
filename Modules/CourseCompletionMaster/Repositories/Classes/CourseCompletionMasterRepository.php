@@ -459,24 +459,21 @@ class CourseCompletionMasterRepository extends BaseRepository implements
         return $this->resultExerciseScore
             ::query()
             ->select('obtain_marks')
-            ->whereRelation('result', 'is_review_done', 1)
-            ->whereRelation('result', 'latest', Result::ACTIVE)
-            ->whereHas('result', function ($query) {
-                $query->whereHas('student_assignment', function ($query) {
-                    $query->whereHas('assignment', function ($query) {
-                        $query->where(
-                            'assignment_type',
-                            Assignment::TYPE_WRITTEN
-                        );
-                    });
-                });
-            })
             ->whereHas('result', function ($query) use ($assignment_ids) {
-                $query->whereHas('student_assignment', function ($query) use (
-                    $assignment_ids
-                ) {
-                    $query->whereIn('id', $assignment_ids);
-                });
+                $query
+                    ->where('is_review_done', '=', Result::REVIEW_DONE)
+                    ->where('latest', '=', Result::ACTIVE)
+                    ->whereHas('student_assignment', function ($query) use (
+                        $assignment_ids
+                    ) {
+                        $query
+                            ->whereIn('id', $assignment_ids)
+                            ->whereRelation(
+                                'assignment',
+                                'assignment_type',
+                                Assignment::TYPE_WRITTEN
+                            );
+                    });
             })
             ->orderBy('result_id')
             ->orderBy('serial_number')
@@ -498,23 +495,24 @@ class CourseCompletionMasterRepository extends BaseRepository implements
         return $this->resultExerciseScore
             ::query()
             ->select('obtain_marks')
-            ->whereRelation('result', 'is_review_done', 1)
-            ->whereRelation('result', 'latest', Result::ACTIVE)
-            ->whereHas('result', function ($query) {
-                $query->whereHas('student_assignment', function ($query) {
-                    $query->whereHas('assignment', function ($query) {
-                        $query
-                            ->where('assignment_type', Assignment::TYPE_WRITTEN)
-                            ->where('is_bootcamp_written', 1);
-                    });
-                });
-            })
             ->whereHas('result', function ($query) use ($assignment_ids) {
-                $query->whereHas('student_assignment', function ($query) use (
-                    $assignment_ids
-                ) {
-                    $query->whereIn('id', $assignment_ids);
-                });
+                $query
+                    ->where('is_review_done', '=', Result::REVIEW_DONE)
+                    ->where('latest', '=', Result::ACTIVE)
+                    ->whereHas('student_assignment', function ($query) use (
+                        $assignment_ids
+                    ) {
+                        $query
+                            ->whereIn('id', $assignment_ids)
+                            ->whereHas('assignment', function ($query) {
+                                $query
+                                    ->where(
+                                        'assignment_type',
+                                        Assignment::TYPE_WRITTEN
+                                    )
+                                    ->where('is_bootcamp_written', 1);
+                            });
+                    });
             })
             ->orderBy('result_id')
             ->orderBy('serial_number')
