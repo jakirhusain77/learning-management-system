@@ -89,11 +89,20 @@ class ClassController extends Controller
                 'upcoming_class' => $this->classRepo->getUpcomingClass(),
                 'completed_class' => $this->classRepo->getCompletedClass(),
                 'reschedule' => $this->classRepo->getRescheduledClass(),
-                'total_student' => $this->classRepo->getTotalStudent(),
-                'present' => $this->classRepo->getTotalAttendedStudent(),
-                'absent' => $this->classRepo->getTotalAbsentStudent(),
+                'total_student' => 0,
+                'present' => 0,
+                'absent' => 0,
                 'range' => rangeForPagination($data)
             ]
+        ]);
+    }
+
+    public function indexMetaParticipantsCount(): JsonResponse
+    {
+        return apiResponse([
+            'total_student' => $this->classRepo->getTotalStudent(),
+            'present' => $this->classRepo->getTotalAttendedStudent(),
+            'absent' => $this->classRepo->getTotalAbsentStudent()
         ]);
     }
 
