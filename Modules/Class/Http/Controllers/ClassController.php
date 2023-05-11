@@ -99,10 +99,26 @@ class ClassController extends Controller
 
     public function indexMetaParticipantsCount(): JsonResponse
     {
+        $classIds = $this->classRepo
+            ->searchQuery()
+            ->whereRelation('classes', 'status', Classes::ONN)
+            ->select(['class_id'])
+            ->get()
+            ->pluck('class_id')
+            ->all();
+
         return apiResponse([
-            'total_student' => $this->classRepo->getTotalStudent(),
-            'present' => $this->classRepo->getTotalAttendedStudent(),
-            'absent' => $this->classRepo->getTotalAbsentStudent()
+            'total_student' => ClassParticipants::query()
+                ->whereIn('class_id', $classIds)
+                ->count(),
+            'present' => ClassParticipants::query()
+                ->where('is_attended', ClassParticipants::ATTENDED)
+                ->whereIn('class_id', $classIds)
+                ->count(),
+            'absent' => ClassParticipants::query()
+                ->whereIn('class_id', $classIds)
+                ->where('is_attended', ClassParticipants::ABSENT)
+                ->count()
         ]);
     }
 
