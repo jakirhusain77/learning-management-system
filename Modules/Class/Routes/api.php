@@ -6,21 +6,22 @@ use Modules\Class\Http\Controllers\ClassController;
 Route::middleware(['auth:sanctum', 'json.response'])
     ->prefix('v1')
     ->group(function () {
-
+        Route::get('/class/index/participants-count', [
+            ClassController::class,
+            'indexMetaParticipantsCount'
+        ])->name('class.index.counts');
 
         Route::get('/class/{class_occurrance_date}/manual-sync', [
             ClassController::class,
             'manualSync'
         ])->name('class.manual-sync');
 
-        Route::post('/class/{class}', [
-            ClassController::class,
-            'update'
-        ])->name('class.update');
-        Route::get('/class/export', [
-            ClassController::class,
-            'export'
-        ])->name('class.export');
+        Route::post('/class/{class}', [ClassController::class, 'update'])->name(
+            'class.update'
+        );
+        Route::get('/class/export', [ClassController::class, 'export'])->name(
+            'class.export'
+        );
 
         Route::get('/class/get-zoom-user', [
             ClassController::class,
