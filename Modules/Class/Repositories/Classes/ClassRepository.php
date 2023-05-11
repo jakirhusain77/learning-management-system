@@ -99,7 +99,7 @@ class ClassRepository extends BaseRepository implements ClassRepositoryInterface
             ->paginate($count, $columns, 'cursor');
     }
 
-    private function searchQuery($relations = [])
+    public function searchQuery($relations = [])
     {
         return $this->model2
             ::query()
@@ -348,20 +348,6 @@ class ClassRepository extends BaseRepository implements ClassRepositoryInterface
             ->count();
     }
 
-    /**
-     * @param array|string[] $columns
-     * @param array $relations
-     * @return mixed
-     */
-    public function getTotalStudent(
-        array $columns = ['*'],
-        array $relations = []
-    ): mixed {
-        return $this->searchQueryStudentCount($relations)
-            ->WhereRelation('classes', 'status', Classes::ONN)
-            ->count();
-    }
-
     private function searchQueryStudentCount($relations)
     {
         return $this->model3
@@ -479,36 +465,6 @@ class ClassRepository extends BaseRepository implements ClassRepositoryInterface
             )
             ->with($relations)
             ->latest();
-    }
-
-    /**
-     * @param array|string[] $columns
-     * @param array $relations
-     * @return mixed
-     */
-    public function getTotalAttendedStudent(
-        array $columns = ['*'],
-        array $relations = []
-    ): mixed {
-        return $this->searchQueryStudentCount($relations)
-            ->WhereRelation('classes', 'status', Classes::ONN)
-            ->where('is_attended', ClassParticipants::ATTENDED)
-            ->count();
-    }
-
-    /**
-     * @param array|string[] $columns
-     * @param array $relations
-     * @return mixed
-     */
-    public function getTotalAbsentStudent(
-        array $columns = ['*'],
-        array $relations = []
-    ): mixed {
-        return $this->searchQueryStudentCount($relations)
-            ->WhereRelation('classes', 'status', Classes::ONN)
-            ->where('is_attended', ClassParticipants::ABSENT)
-            ->count();
     }
 
     /**
