@@ -24,8 +24,6 @@ use Modules\Result\Notifications\ResultEvaluated;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Response;
 
-use function Clue\StreamFilter\fun;
-
 trait ResultTrait
 {
     /**
@@ -530,11 +528,7 @@ trait ResultTrait
         return apiResponse([], 'Error Occured');
     }
 
-    /**
-     * @param Result $result
-     * @return mixed
-     */
-    public function sendMail(Result $result): mixed
+    public function sendMail(Result $result): JsonResponse
     {
         $scores = $result
             ->resultExerciseScores()
