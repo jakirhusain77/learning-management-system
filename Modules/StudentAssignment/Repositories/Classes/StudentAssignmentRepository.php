@@ -281,10 +281,11 @@ class StudentAssignmentRepository extends BaseRepository implements
     ): mixed {
         return $this->searchQuery($relations)
             ->where(
-                fn($builder) => $builder->where(
-                    'status',
-                    StudentAssignment::STATUS_SUBMITTED
-                )
+                fn($builder) => $builder->whereIn('status', [
+                    StudentAssignment::STATUS_SUBMITTED,
+                    StudentAssignment::STATUS_EVALUATED,
+                    StudentAssignment::STATUS_RESUBMITTED
+                ])
             )
             ->count();
     }
