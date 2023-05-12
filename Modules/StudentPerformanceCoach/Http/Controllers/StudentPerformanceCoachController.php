@@ -1046,9 +1046,13 @@ class StudentPerformanceCoachController extends Controller
         }
 
         // check if this user has an  email in the other system
-        $otherSystemEmail = $user->emails
-            ->where('domain', env('OTHER_APP_DOMAIN_NAME'))
-            ->first()?->email;
+        $otherSystemEmail = null;
+        if ($user) {
+            $otherSystemEmail =
+                $user->emails
+                    ->where('domain', env('OTHER_APP_DOMAIN_NAME'))
+                    ->first()?->email ?? null;
+        }
 
         if (!$otherSystemEmail) {
             $bookedSlotsFromOtherSystem = collect([]);
