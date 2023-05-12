@@ -406,8 +406,7 @@ class CourseCompletionMasterRepository extends BaseRepository implements
     }
 
     /**
-     * @param $enrollment_id
-     * @param $student_id
+     * @param array $assignment_ids
      * @param array|string[] $columns
      * @param array $relations
      * @return mixed
@@ -420,24 +419,22 @@ class CourseCompletionMasterRepository extends BaseRepository implements
         return $this->resultExerciseScore
             ::query()
             ->select('obtain_marks')
-            ->whereRelation('result', 'is_review_done', 1)
-            ->whereRelation('result', 'latest', Result::ACTIVE)
-            ->whereHas('result', function ($query) {
-                $query->whereHas('student_assignment', function ($query) {
-                    $query->whereHas('assignment', function ($query) {
-                        $query->where(
-                            'assignment_type',
-                            Assignment::TYPE_SUBJECTIVE
-                        );
-                    });
-                });
-            })
             ->whereHas('result', function ($query) use ($assignment_ids) {
-                $query->whereHas('student_assignment', function ($query) use (
-                    $assignment_ids
-                ) {
-                    $query->whereIn('id', $assignment_ids);
-                });
+                $query
+                    ->where('is_review_done', '=', Result::REVIEW_DONE)
+                    ->where('latest', '=', Result::ACTIVE)
+                    ->whereHas('student_assignment', function ($query) use (
+                        $assignment_ids
+                    ) {
+                        $query
+                            ->whereIn('id', $assignment_ids)
+                            ->whereHas('assignment', function ($query) {
+                                $query->where(
+                                    'assignment_type',
+                                    Assignment::TYPE_SUBJECTIVE
+                                );
+                            });
+                    });
             })
             ->orderBy('result_id', 'desc')
             ->orderBy('serial_number')
@@ -445,8 +442,7 @@ class CourseCompletionMasterRepository extends BaseRepository implements
     }
 
     /**
-     * @param $enrollment_id
-     * @param $student_id
+     * @param array $assignment_ids
      * @param array|string[] $columns
      * @param array $relations
      * @return mixed
@@ -481,8 +477,7 @@ class CourseCompletionMasterRepository extends BaseRepository implements
     }
 
     /**
-     * @param $enrollment_id
-     * @param $student_id
+     * @param array $assignment_ids
      * @param array|string[] $columns
      * @param array $relations
      * @return mixed
