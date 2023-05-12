@@ -3,16 +3,13 @@
 namespace Modules\Enrollment\Http\Resources;
 
 use App\Models\DeactivatingComment;
-use App\Models\User;
-use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
-use JsonSerializable;
 use Modules\Assignment\Entities\Assignment;
-use Modules\AssignmentTag\Entities\Tag;
-use Modules\CourseCompletionMaster\Http\Controllers\CourseCompletionMasterController;
+use Modules\Course\Entities\Course;
 use Modules\Enrollment\Entities\Enrollment;
+use Modules\Result\Entities\Result;
 
 class EnrollmentResource extends JsonResource
 {
@@ -80,15 +77,9 @@ class EnrollmentResource extends JsonResource
                 )
                 ->sum('number_of_exercises'),
 
-            'witten_exercises_completed' => $this->totalWittenExercisesCompleted(
-                $this->student_id,
-                $this->id,
-                $this->bootcamp_id
-            ),
+            'witten_exercises_completed' => $this->totalWittenExercisesCompleted(),
 
-            'subjective_exercises_completed' => app(
-                CourseCompletionMasterController::class
-            )->getSubjectiDoneByStudent($this->student->id, $this->id),
+            'subjective_exercises_completed' => $this->completedSubjectiveExercisesCount(),
 
             'comments' => $this->comments
                 ->sortByDesc('id')
@@ -125,23 +116,48 @@ class EnrollmentResource extends JsonResource
         return 'Standard';
     }
 
-    private function totalWittenExercisesCompleted(
-        $student_id,
-        $enrollment_id,
-        $bootcamp_id
-    ) {
-        if ($bootcamp_id !== null) {
-            return app(
-                CourseCompletionMasterController::class
-            )->getWrittenDoneByStudent(
-                $student_id,
-                $enrollment_id,
-                $bootcamp_id
-            );
+    private function totalWittenExercisesCompleted(): int
+    {
+        if ($this->bootcamp_id !== null) {
+            if ($this?->course?->course_type != Course::BOOTCAMP_COURSE) {
+                return 0;
+            }
+            return $this->completedWrittenExercisesCount();
         }
 
-        return app(
-            CourseCompletionMasterController::class
-        )->getWrittenDoneByStudent($student_id, $enrollment_id);
+        return $this->completedWrittenExercisesCount();
+    }
+
+    private function completedWrittenExercisesCount(): int
+    {
+        return $this->studentAssignments
+            ->where('assignment.assignment_type', '=', Assignment::TYPE_WRITTEN)
+            ->pluck('results')
+            ->flatten()
+            ->where('student_id', '=', $this->student_id)
+            ->where('latest', '=', Result::ACTIVE)
+            ->where('is_review_done', '=', Result::REVIEW_DONE)
+            ->pluck('resultExerciseScores')
+            ->flatten()
+            ->count('id');
+    }
+
+    private function completedSubjectiveExercisesCount(): int
+    {
+        return $this->studentAssignments
+            ->where(
+                'assignment.assignment_type',
+                '=',
+                Assignment::TYPE_SUBJECTIVE
+            )
+            ->pluck('results')
+            ->flatten()
+            ->where('student_id', '=', $this->student_id)
+            ->where('latest', '=', Result::ACTIVE)
+            ->where('is_review_done', '=', Result::REVIEW_DONE)
+            ->pluck('resultExerciseScores')
+            ->flatten()
+            ->whereNotNull('obtain_marks')
+            ->count('id');
     }
 }

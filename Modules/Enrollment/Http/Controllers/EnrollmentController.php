@@ -53,7 +53,8 @@ class EnrollmentController extends Controller
                 [
                     'course' => fn($query) => $query->select([
                         'course_name',
-                        'id'
+                        'id',
+                        'course_type'
                     ]),
                     'referencePackage' => fn($query) => $query->select([
                         'name',
@@ -110,7 +111,8 @@ class EnrollmentController extends Controller
                                                 $query
                                             ) => $query->select([
                                                 'id',
-                                                'result_id'
+                                                'result_id',
+                                                'obtain_marks'
                                             ])
                                         ])
                                         ->select([
