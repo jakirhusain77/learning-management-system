@@ -20,9 +20,9 @@ class EnrollmentResource extends JsonResource
      * Transform the resource into an array.
      *
      * @param Request $request
-     * @return array|Arrayable|JsonSerializable
+     * @return array
      */
-    public function toArray($request)
+    public function toArray($request): array
     {
         return [
             $this->merge(
@@ -74,7 +74,10 @@ class EnrollmentResource extends JsonResource
                 ->sum('number_of_exercises'),
 
             'subjective_exercises' => $this->studentAssignments
-                ->where('assignment.assignment_type', Assignment::TYPE_SUBJECTIVE)
+                ->where(
+                    'assignment.assignment_type',
+                    Assignment::TYPE_SUBJECTIVE
+                )
                 ->sum('number_of_exercises'),
 
             'witten_exercises_completed' => $this->totalWittenExercisesCompleted(
@@ -87,35 +90,25 @@ class EnrollmentResource extends JsonResource
                 CourseCompletionMasterController::class
             )->getSubjectiDoneByStudent($this->student->id, $this->id),
 
-            'comments' => $this->getComments(
-                $this->comments()
-                    ->latest('id')
-                    ->get()
-            ),
+            'comments' => $this->comments
+                ->sortByDesc('id')
+                ->map(function ($comment) {
+                    return [
+                        'id' => $comment->id,
+                        'comment_by' => $comment?->creator?->full_name,
+                        'comment' => $comment?->comment,
+                        'comment_type' =>
+                            $comment->status == DeactivatingComment::ACTIVE
+                                ? 'Active'
+                                : 'Deactive',
+                        'created_at' => $comment->created_at->format(
+                            'Y-m-d H:i:s'
+                        )
+                    ];
+                }),
 
             'tags' => $this->tags->pluck('name')
         ];
-    }
-
-    private function getComments($comments)
-    {
-        if ($comments->count() > 0) {
-            $final_array = [];
-            foreach ($comments as $value) {
-                $user = User::find($value->created_by);
-                $final_array[] = [
-                    'id' => $value->id,
-                    'comment_by' => $user?->full_name,
-                    'comment' => $value?->comment,
-                    'comment_type' =>
-                        $value->status == DeactivatingComment::ACTIVE
-                            ? 'Active'
-                            : 'Deactive',
-                    'created_at' => $value->created_at->format('Y-m-d H:i:s')
-                ];
-            }
-            return $final_array;
-        }
     }
 
     private function checkType($type, $package, $bootcampId)
@@ -137,23 +130,18 @@ class EnrollmentResource extends JsonResource
         $enrollment_id,
         $bootcamp_id
     ) {
-        $data = 0;
         if ($bootcamp_id !== null) {
-            $data = app(
+            return app(
                 CourseCompletionMasterController::class
             )->getWrittenDoneByStudent(
                 $student_id,
                 $enrollment_id,
                 $bootcamp_id
             );
-
-            return $data;
         }
 
-        $data = app(
+        return app(
             CourseCompletionMasterController::class
         )->getWrittenDoneByStudent($student_id, $enrollment_id);
-
-        return $data;
     }
 }
