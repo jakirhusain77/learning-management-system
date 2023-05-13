@@ -84,13 +84,13 @@ interface PerformanceCoachCallRepositoryInterface
      * @param array $columns
      * @param array $relations
      * @param int $count
-     * @return CursorPaginator
+     * @return LengthAwarePaginator
      */
     public function allWithSearchForDetailss(
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): CursorPaginator;
+    ): LengthAwarePaginator;
 
     /**
      * @param int $performanceCoachId
