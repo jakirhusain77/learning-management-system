@@ -45,29 +45,91 @@ class EnrollmentController extends Controller
      */
     public function index(): mixed
     {
-        $rows = 15;
-        if (request()?->has('rows')) {
-            $rows = (int) request('rows');
-        }
+        $rows = (int) request('rows', 15);
 
         return EnrollmentResource::collection(
             $this->enrollmentRepo->allWithSearch(
                 ['*'],
                 [
-                    'course',
-                    'referencePackage',
-                    'package',
-                    'batch',
-                    'student',
-                    'creator',
-                    'batchAssigner',
-                    'tags',
-                    'comments',
-                    'studentAssignments'=>function($query){
-                        $query->select(['id','assignment_id','enrollment_id','number_of_exercises']);
-                    },
-                    'studentAssignments.assignment'=>function($query){
-                        $query->select(['id','assignment_type']);
+                    'course' => fn($query) => $query->select([
+                        'course_name',
+                        'id',
+                        'course_type'
+                    ]),
+                    'referencePackage' => fn($query) => $query->select([
+                        'name',
+                        'id'
+                    ]),
+                    'package' => fn($query) => $query->select(['name', 'id']),
+                    'batch' => fn($query) => $query->select([
+                        'batch_date',
+                        'id'
+                    ]),
+                    'student' => fn($query) => $query->select([
+                        'full_name',
+                        'email',
+                        'phone',
+                        'id'
+                    ]),
+                    'creator' => fn($query) => $query->select([
+                        'id',
+                        'first_name',
+                        'last_name'
+                    ]),
+                    'batchAssigner' => fn($query) => $query->select([
+                        'id',
+                        'first_name',
+                        'last_name'
+                    ]),
+                    'tags' => fn($query) => $query->select(['id', 'name']),
+                    'comments' => fn($query) => $query
+                        ->with([
+                            'creator' => fn($query) => $query->select([
+                                'id',
+                                'full_name'
+                            ])
+                        ])
+                        ->select([
+                            'id',
+                            'comment',
+                            'commentable_type',
+                            'commentable_id',
+                            'created_by',
+                            'created_at',
+                            'status'
+                        ]),
+                    'studentAssignments' => function ($query) {
+                        $query
+                            ->with([
+                                'assignment' => function ($query) {
+                                    $query->select(['id', 'assignment_type']);
+                                },
+                                'results' => function ($query) {
+                                    $query
+                                        ->with([
+                                            'resultExerciseScores' => fn(
+                                                $query
+                                            ) => $query->select([
+                                                'id',
+                                                'result_id',
+                                                'obtain_marks'
+                                            ])
+                                        ])
+                                        ->select([
+                                            'id',
+                                            'assignment_id',
+                                            'student_id',
+                                            'latest',
+                                            'is_review_done'
+                                        ]);
+                                }
+                            ])
+                            ->select([
+                                'id',
+                                'assignment_id',
+                                'enrollment_id',
+                                'number_of_exercises'
+                            ]);
                     }
                 ],
                 $rows
