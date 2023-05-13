@@ -401,16 +401,17 @@ class PerformanceCoachCallRepository extends BaseRepository implements
      * @param array $columns
      * @param array $relations
      * @param int $count
-     * @return CursorPaginator
+     * @return LengthAwarePaginator
      */
     public function allWithSearchForDetailss(
         array $columns = ['*'],
         array $relations = [],
         int $count = 15
-    ): CursorPaginator {
-        return $this->searchQueryForDetailss($relations)->cursorPaginate(
+    ): LengthAwarePaginator {
+        return $this->searchQueryForDetailss($relations)->paginate(
             $count,
-            $columns
+            $columns,
+            'cursor'
         );
     }
 

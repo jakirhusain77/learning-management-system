@@ -510,7 +510,7 @@ trait PCMasterTrait
                             )
                     )
                     ->count(),
-                'range' => $this->calculateRangeForCursorss($rows)
+                'range' => rangeForPagination($data)
             ]
         ]);
     }
