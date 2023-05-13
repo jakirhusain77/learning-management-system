@@ -527,17 +527,14 @@ trait PCMasterTrait
             if (is_null($cursor)) {
                 return abort(500, 'Cursor value tempered');
             }
-            if ($cursor->_pointsToNextItems) {
-                $itemsBeforeCursorCount = $this->performanceCoachCallRepository->allWithSearchCountWithNextPageCursorss(
+            if ($cursor->_pointsToNextItems === true) {
+                $totalBeforeCursor = $this->performanceCoachCallRepository->allWithSearchCountWithNextPageCursorss(
                     $cursor->id,
                     ['*']
                 );
-                $rangeStart = 1;
-                $from = $itemsBeforeCursorCount + $rangeStart;
-                $to = min($totalRecordsCount, $rows + $itemsBeforeCursorCount);
                 return [
-                    'from' => $from,
-                    'to' => $to,
+                    'from' => $totalBeforeCursor + 1,
+                    'to' => min($totalRecordsCount, $rows + $totalBeforeCursor),
                     'total' => $totalRecordsCount
                 ];
             }
