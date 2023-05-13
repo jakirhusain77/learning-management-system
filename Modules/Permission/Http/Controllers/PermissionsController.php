@@ -55,56 +55,69 @@ class PermissionsController extends Controller
      * @return JsonResponse
      */
     public function userPermissions($id = null)
-{
-    if (empty($id)) {
-        $id = auth()->user()->id;
-    }
-    $user = $this->userRepo->findById($id);
-    if (!$user) {
-        return $this->apiResponse([], 'User Not Found', 'error', 404);
-    }
+    {
+        if (empty($id)) {
+            $id = auth()->user()->id;
+        }
+        if (!($user = $this->userRepo->findById($id))) {
+            return $this->apiResponse([], 'User Not Found', 'error', 404);
+        }
+        $permissions = $user->getAllPermissions();
 
-    $permissions = $user->getAllPermissions()->load(['parent', 'children']);
-
-    $result_object = new stdClass();
-    foreach ($permissions as $permission) {
-        if (!$permission->parent_id) {
-            $result_object->{$permission->name} = $permission->children->pluck('name')->toArray();
-        } else {
-            $parent = $permission->parent;
-            if (!property_exists($result_object, $parent->name)) {
-                $result_object->{$parent->name} = [$permission->name];
+        $data = [];
+        $result_object = new stdClass();
+        foreach ($permissions as $value) {
+            if ($value->parent_id === null) {
+                $permis = $permissions->where('parent_id', $value->id)->all();
+                $permission_value = [];
+                foreach ($permis as $val) {
+                    array_push($permission_value, $val->name);
+                }
+                $result_object->{$value->name} = $permission_value;
             } else {
-                if (in_array($permission->name, $result_object->{$parent->name})) {
+                $parent = $permissions->where('id', $value->parent_id)->first();
+                $permis = $permissions->where('parent_id', $value->id)->all();
+
+                $data = [];
+
+                if (!property_exists($result_object, $parent->name)) {
+                    $result_object->{$parent->name} = [$value->name];
                 } else {
-                    array_push($result_object->{$parent->name}, $permission->name);
+                    if (
+                        in_array($value->name, $result_object->{$parent->name})
+                    ) {
+                    } else {
+                        array_push(
+                            $result_object->{$parent->name},
+                            $value->name
+                        );
+                    }
                 }
             }
         }
-    }
 
-    // check for lms
-    if (!is_null(auth()->user()->edmingle_id)) {
-        $lms = 'lms';
-        $result_object->{$lms} = [$lms];
-    }
+        // check for lms
+        if (!is_null(auth()->user()->edmingle_id)) {
+            $lms = 'lms';
+            $result_object->{$lms} = [$lms];
+        }
 
-    // add endpoint for parent route
-    $url = '';
-    if (!empty($result_object)) {
-        foreach ($result_object as $key => $value) {
-            $endpoint = Permission::where('name', $key)->first();
-            $url = $endpoint->display_endpoint;
-            if (!is_null($url)) {
+        // add endpoint for parent route
+        $url = '';
+        if (!empty($result_object)) {
+            foreach ($result_object as $key => $value) {
+                $endpoint = Permission::where('name', $key)->first();
                 $url = $endpoint->display_endpoint;
-                break;
+                if (!is_null($url)) {
+                    $url = $endpoint->display_endpoint;
+                    break;
+                }
+                // array_push($result_object->{$key}, $endpoint->display_endpoint);
             }
         }
+        return $this->apiResponse([
+            'permissions' => $result_object,
+            'redirect_url' => $url
+        ]);
     }
-    return $this->apiResponse([
-        'permissions' => $result_object,
-        'redirect_url' => $url
-    ]);
-}
-
 }
