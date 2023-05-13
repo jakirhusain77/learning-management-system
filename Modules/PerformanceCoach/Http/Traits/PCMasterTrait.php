@@ -510,7 +510,7 @@ trait PCMasterTrait
                             )
                     )
                     ->count(),
-                'range' => $this->calculateRangeForCursorss($rows)
+                'range' => rangeForPagination($data)
             ]
         ]);
     }
@@ -541,7 +541,6 @@ trait PCMasterTrait
                     'total' => $totalRecordsCount
                 ];
             }
-            
 
             $totalAfterCursor = $this->performanceCoachCallRepository->allWithSearchCountWithPreviousPageCursorss(
                 $cursor->id,
