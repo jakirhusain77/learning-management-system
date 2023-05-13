@@ -80,17 +80,22 @@ class PermissionsController extends Controller
 
                 $data = [];
 
-                if (!property_exists($result_object, $parent->name)) {
-                    $result_object->{$parent->name} = [$value->name];
-                } else {
-                    if (
-                        in_array($value->name, $result_object->{$parent->name})
-                    ) {
+                if ($parent) {
+                    if (!property_exists($result_object, $parent->name)) {
+                        $result_object->{$parent->name} = [$value->name];
                     } else {
-                        array_push(
-                            $result_object->{$parent->name},
-                            $value->name
-                        );
+                        if (
+                            in_array(
+                                $value->name,
+                                $result_object->{$parent->name}
+                            )
+                        ) {
+                        } else {
+                            array_push(
+                                $result_object->{$parent->name},
+                                $value->name
+                            );
+                        }
                     }
                 }
             }
