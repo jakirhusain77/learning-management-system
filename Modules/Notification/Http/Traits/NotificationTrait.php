@@ -272,6 +272,7 @@ trait NotificationTrait
     public function students(): AnonymousResourceCollection
     {
         $data = Student::query()
+            ->where('status', Student::ACTIVE)
             ->courseBatchAndPackageFilterForNotifications(request()->all())
             ->searchForListing(request()->all())
             ->with([
