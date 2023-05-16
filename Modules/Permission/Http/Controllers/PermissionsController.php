@@ -3,13 +3,16 @@
 namespace Modules\Permission\Http\Controllers;
 
 use App\Http\Controllers\Controller;
+use DB;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Modules\Permission\Entities\Permission;
 use Modules\Permission\Http\Resources\PermissionForRoleCreationResource;
 use Modules\Permission\Http\Resources\PermissionResource;
 use Modules\Permission\Repositories\Interfaces\PermissionRepositoryInterface;
 use Modules\User\Repositories\Interfaces\UserRepositoryInterface;
+use stdClass;
 
 class PermissionsController extends Controller
 {
@@ -66,14 +69,14 @@ class PermissionsController extends Controller
 
         $allPermissions = Permission::query()
             ->where('parent_id', null)
-            ->each(
-                fn($permission) => ($responsePermissions[
-                    $permission->name
-                ] = $permissions
-                    ->where('parent_id', $permission->id)
-                    ->pluck('name')
-                    ->toArray())
-            );
+            ->get();
+
+        foreach ($allPermissions as $permission) {
+            $responsePermissions[$permission->name] = $permissions
+                ->where('parent_id', $permission->id)
+                ->pluck('name')
+                ->toArray();
+        }
 
         // check for lms
         if (!is_null(auth()->user()->edmingle_id)) {
