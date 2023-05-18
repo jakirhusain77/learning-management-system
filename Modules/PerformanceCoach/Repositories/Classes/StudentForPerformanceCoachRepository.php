@@ -347,13 +347,43 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
     public function allWithSearchForDetailsWithOutPaginationPauseAllocationCount(
         int $performanceCoachId
     ): int {
-        return $this->searchQueryForDetails([], $performanceCoachId)
+        return $this->model
+            ::query()
+            ->where('status', '=', Student::ACTIVE)
+            ->whereRelation(
+                'performanceCoaches',
+                fn(Builder $builder) => $builder
+                    ->where('performance_coach_id', $performanceCoachId)
+                    ->where('status', PerformanceCoachStudents::ACTIVE)
+            )
             ->whereRelation('performanceCoachStartAndPause', function ($query) {
                 $query->whereIn('status', [
                     PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN,
                     PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
                 ]);
             })
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'email',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'full_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'phone',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
             ->count();
     }
 
