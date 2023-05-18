@@ -633,111 +633,40 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
         )->count();
     }
 
-    /**
-     * @param array $columns
-     * @param array $relations
-     * @return int
-     */
-    public function allWithSearchStudentPauseCount(
-        array $columns = ['*'],
-        array $relations = [],
-        int|null $performanceCoachingTabStatus
-    ): int {
-        if ($performanceCoachingTabStatus == 3) {
-            return $this->searchQuery($relations)
-                ->whereRelation(
-                    'performanceCoachStartAndPause',
-                    'status',
-                    '=',
-                    PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
-                )
-                ->count();
-        } else {
-            return Student::query()
-                ->where('status', '=', Student::ACTIVE)
-                ->whereHas(
-                    'enrollments',
-                    fn(Builder $builder) => $builder->where(
-                        'status',
-                        Enrollment::ACTIVE
-                    )
-                )
-                ->whereRelation(
-                    'performanceCoachStartAndPause',
-                    'status',
-                    '=',
-                    PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
-                )
-                ->count();
-        }
+    public function allWithSearchStudentPauseCount(): int
+    {
+        return $this->searchQuery([])
+            ->whereRelation(
+                'performanceCoachStartAndPause',
+                'status',
+                '=',
+                PerformanceCoachStartAndPause::REQUEST_PAUSE_APPROVED_BY_ADMIN
+            )
+            ->count();
     }
 
-    public function allWithSearchRequestStudentPauseCount(
-        array $columns = ['*'],
-        array $relations = [],
-        int|null $performanceCoachingTabStatus
-    ): int {
-        if ($performanceCoachingTabStatus == 1) {
-            return $this->searchQuery($relations)
-                ->whereRelation(
-                    'performanceCoachStartAndPause',
-                    'status',
-                    '=',
-                    PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE
-                )
-                ->count();
-        } else {
-            return Student::query()
-                ->where('status', '=', Student::ACTIVE)
-                ->whereHas(
-                    'enrollments',
-                    fn(Builder $builder) => $builder->where(
-                        'status',
-                        Enrollment::ACTIVE
-                    )
-                )
-                ->whereRelation(
-                    'performanceCoachStartAndPause',
-                    'status',
-                    '=',
-                    PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE
-                )
-                ->count();
-        }
+    public function allWithSearchRequestStudentPauseCount(): int
+    {
+        return $this->searchQuery([])
+            ->whereRelation(
+                'performanceCoachStartAndPause',
+                'status',
+                '=',
+                PerformanceCoachStartAndPause::REQUEST_FOR_PAUSE
+            )
+            ->count();
     }
 
-    public function allWithSearchStudentResumeCount(
-        array $columns = ['*'],
-        array $relations = [],
-        int|null $performanceCoachingTabStatus
-    ): int {
-        if ($performanceCoachingTabStatus == 4) {
-            return $this->searchQuery($relations)
-                ->whereRelation(
-                    'performanceCoachStartAndPause',
-                    'status',
-                    '=',
-                    PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
-                )
-                ->count();
-        } else {
-            return Student::query()
-                ->where('status', '=', Student::ACTIVE)
-                ->whereHas(
-                    'enrollments',
-                    fn(Builder $builder) => $builder->where(
-                        'status',
-                        Enrollment::ACTIVE
-                    )
-                )
-                ->whereRelation(
-                    'performanceCoachStartAndPause',
-                    'status',
-                    '=',
-                    PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
-                )
-                ->count();
-        }
+    public function allWithSearchStudentResumeCount(): int
+    {
+        return $this->searchQuery([])
+            ->whereRelation(
+                'performanceCoachStartAndPause',
+                'status',
+                '=',
+                PerformanceCoachStartAndPause::REQUEST_FOR_RESUME
+            )
+            ->count();
     }
 
     /**
