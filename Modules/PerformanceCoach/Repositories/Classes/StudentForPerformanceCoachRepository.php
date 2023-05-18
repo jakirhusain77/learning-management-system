@@ -47,247 +47,24 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
 
     private function searchQuery($relations)
     {
-        return Student::query()
-            ->where('status', '=', Student::ACTIVE)
-            ->whereHas(
-                'enrollments',
-                fn(Builder $builder) => $builder->where(
-                    'status',
-                    Enrollment::ACTIVE
-                )
-            )
-            ->when(
-                !is_null(request('course')) && !is_null(request('batch')),
-                fn(Builder $builder) => $builder->whereHas(
-                    'enrollments',
-                    function (Builder $builder) {
-                        $builder
-                            ->whereNull('package_id')
-                            ->whereIn('course_id', request('course'))
-                            ->whereIn('batch_id', request('batch'));
-                    }
-                )
-            )
-            ->when(
-                !is_null(request('performanceCoachingStatus')),
-                fn(Builder $builder) => $builder->whereHas(
-                    'performanceCoachStartAndPause',
-                    function (Builder $builder) {
-                        $builder->whereIn(
-                            'status',
-                            request('performanceCoachingStatus')
-                        );
-                    }
-                )
-            )
-            ->when(
-                !is_null(request('performanceCoachingTabStatus')) &&
-                    request('performanceCoachingTabStatus') != 0,
-                fn(Builder $builder) => $builder->whereHas(
-                    'performanceCoachStartAndPause',
-                    function (Builder $builder) {
-                        $builder->where(
-                            'status',
-                            request('performanceCoachingTabStatus')
-                        );
-                    }
-                )
-            )
-            ->when(
-                !is_null(request('batch')) && is_null(request('course')),
-                fn(Builder $builder) => $builder->whereHas(
-                    'enrollments',
-                    function (Builder $builder) {
-                        $builder
-                            ->whereNull('package_id')
-                            ->whereIn('batch_id', request('batch'));
-                    }
-                )
-            )
-            ->when(
-                !is_null(request('course')),
-                fn(Builder $builder) => $builder->whereRelation(
-                    'enrollments',
-                    function (Builder $builder) {
-                        $builder->whereIn('course_id', request('course'));
-                    }
-                )
-            )
-            ->when(
-                !is_null(request('batch')),
-                fn(Builder $builder) => $builder->whereRelation(
-                    'enrollments',
-                    function (Builder $builder) {
-                        $builder->whereIn('batch_id', request('batch'));
-                    }
-                )
-            )
-            ->when(
-                !is_null(request('batchAccess')) &&
-                    request('batchAccess') === 'Y',
-                fn(Builder $builder) => $builder->whereHas(
-                    'enrollments',
-                    function (Builder $builder) {
-                        $builder->whereNotNull('batch_id');
-                    }
-                )
-            )
-            ->when(
-                !is_null(request('batchAccess')) &&
-                    request('batchAccess') === 'N',
-                fn(Builder $builder) => $builder->whereDoesntHave(
-                    'enrollments',
-                    function (Builder $builder) {
-                        $builder->whereNotNull('batch_id');
-                    }
-                )
-            )
-            ->when(
-                !is_null(request('excludedCourse')),
-                fn(Builder $builder) => $builder->whereDoesntHave(
-                    'enrollments',
-                    function (Builder $builder) {
-                        $builder->whereIn(
-                            'course_id',
-                            request('excludedCourse')
-                        );
-                    }
-                )
-            )
-            ->when(
-                request('startDate') && request('startDate') !== '',
+        return $this->query($relations)->when(
+            !is_null(request('performanceCoachingTabStatus')) &&
+                request('performanceCoachingTabStatus') != 0,
+            fn(Builder $builder) => $builder->whereHas(
+                'performanceCoachStartAndPause',
                 function (Builder $builder) {
-                    $dateFrom = Carbon::make(request('startDate'))?->format(
-                        'Y-m-d 00:00:01'
-                    );
-                    if (request('endDate') && request('endDate') !== '') {
-                        return $builder->whereRelation('enrollments', function (
-                            Builder $builder
-                        ) use ($dateFrom) {
-                            $builder->whereBetween('created_at', [
-                                $dateFrom,
-                                Carbon::make(request('endDate'))?->format(
-                                    'Y-m-d 23:59:59'
-                                )
-                            ]);
-                        });
-                    }
-
-                    return $builder->whereRelation(
-                        'enrollments',
-                        'created_at',
-                        '>=',
-                        $dateFrom
+                    $builder->where(
+                        'status',
+                        request('performanceCoachingTabStatus')
                     );
                 }
             )
-            ->when(
-                request('endDate') &&
-                    request('endDate') !== '' &&
-                    !request('startDate'),
-                fn(Builder $builder) => $builder->whereRelation(
-                    'enrollments',
-                    'created_at',
-                    '<=',
-                    Carbon::make(request('endDate'))?->format('Y-m-d')
-                )
-            )
-            ->when(
-                request('pcAllocate') && request('pcAllocate') === 'Y',
-                fn(Builder $builder) => $builder->whereRelation(
-                    'performanceCoach',
-                    'status',
-                    '=',
-                    PerformanceCoachStudents::ACTIVE
-                )
-            )
-            ->when(
-                request('pcAllocate') && request('pcAllocate') === 'N',
-                fn(Builder $builder) => $builder->where(function (
-                    Builder $builder
-                ) {
-                    $builder->whereNotIn(
-                        'students.id',
-                        PerformanceCoachStudents::query()
-                            ->select('student_id')
-                            ->distinct()
-                            ->where('status', PerformanceCoachStudents::ACTIVE)
-                    );
-                })
-            )
-            ->when(
-                !is_null(request('batchMigrate')) &&
-                    request('batchMigrate') === 'Y',
-                fn(Builder $builder) => $builder->whereHas(
-                    'enrollments',
-                    function (Builder $builder) {
-                        $builder
-                            ->where('status', Enrollment::ACTIVE)
-                            ->where(
-                                'is_batch_migrated',
-                                Enrollment::BATCH_MIGRATED
-                            );
-                    }
-                )
-            )
-            ->when(
-                !is_null(request('batchMigrate')) &&
-                    request('batchMigrate') === 'N',
-                fn(Builder $builder) => $builder
-                    ->whereHas('enrollments')
-                    ->whereNotIn(
-                        'students.id',
-                        Enrollment::query()
-                            ->select('student_id')
-                            ->distinct()
-                            ->where('status', Enrollment::ACTIVE)
-                            ->where(
-                                'is_batch_migrated',
-                                Enrollment::BATCH_MIGRATED
-                            )
-                    )
-            )
-            ->when(
-                !is_null(request('pc')),
-                fn(Builder $builder) => $builder->whereHas(
-                    'performanceCoaches',
-                    function (Builder $builder) {
-                        $builder
-                            ->where('status', PerformanceCoachStudents::ACTIVE)
-                            ->whereIn('performance_coach_id', request('pc'));
-                    }
-                )
-            )
-            ->when(
-                !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($query) {
-                    $query
-                        ->where('id', 'LIKE', '%' . request('search') . '%')
-                        ->orWhere(
-                            'email',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'full_name',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        )
-                        ->orWhere(
-                            'phone',
-                            'LIKE',
-                            '%' . request('search') . '%'
-                        );
-                })
-            )
-            ->orderByDesc(
-                Enrollment::query()
-                    ->select('created_at')
-                    ->whereColumn('students.id', 'enrollments.student_id')
-                    ->latest('created_at')
-                    ->take(1)
-            )
-            ->with($relations);
+        );
+    }
+
+    private function searchQueryForCount($relations)
+    {
+        return $this->query($relations);
     }
 
     /**
@@ -395,11 +172,12 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
         return $this->model
             ::query()
             ->where('status', '=', Student::ACTIVE)
+            ->whereRelation('enrollments', 'status', '=', Enrollment::ACTIVE)
             ->whereRelation(
-                'performanceCoach',
-                'performance_coach_id',
-                '=',
-                $performanceCoachId
+                'performanceCoaches',
+                fn(Builder $builder) => $builder
+                    ->where('performance_coach_id', $performanceCoachId)
+                    ->where('status', PerformanceCoachStudents::ACTIVE)
             )
             ->when(
                 !is_null(request('allocationType')) &&
@@ -674,15 +452,232 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
      */
     public function getAllStudentCount(): int
     {
+        return $this->searchQueryForCount([])->count();
+    }
+
+    private function query($relations)
+    {
         return Student::query()
             ->where('status', '=', Student::ACTIVE)
-            ->whereHas(
-                'enrollments',
-                fn(Builder $builder) => $builder->where(
-                    'status',
-                    Enrollment::ACTIVE
+            ->whereRelation('enrollments', 'status', '=', Enrollment::ACTIVE)
+            ->when(
+                !is_null(request('course')) && !is_null(request('batch')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function (Builder $builder) {
+                        $builder
+                            ->whereNull('package_id')
+                            ->whereIn('course_id', request('course'))
+                            ->whereIn('batch_id', request('batch'));
+                    }
                 )
             )
-            ->count();
+            ->when(
+                !is_null(request('performanceCoachingStatus')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'performanceCoachStartAndPause',
+                    function (Builder $builder) {
+                        $builder->whereIn(
+                            'status',
+                            request('performanceCoachingStatus')
+                        );
+                    }
+                )
+            )
+            ->when(
+                !is_null(request('batch')) && is_null(request('course')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function (Builder $builder) {
+                        $builder
+                            ->whereNull('package_id')
+                            ->whereIn('batch_id', request('batch'));
+                    }
+                )
+            )
+            ->when(
+                !is_null(request('course')),
+                fn(Builder $builder) => $builder->whereRelation(
+                    'enrollments',
+                    function (Builder $builder) {
+                        $builder->whereIn('course_id', request('course'));
+                    }
+                )
+            )
+            ->when(
+                !is_null(request('batch')),
+                fn(Builder $builder) => $builder->whereRelation(
+                    'enrollments',
+                    function (Builder $builder) {
+                        $builder->whereIn('batch_id', request('batch'));
+                    }
+                )
+            )
+            ->when(
+                !is_null(request('batchAccess')) &&
+                    request('batchAccess') === 'Y',
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function (Builder $builder) {
+                        $builder->whereNotNull('batch_id');
+                    }
+                )
+            )
+            ->when(
+                !is_null(request('batchAccess')) &&
+                    request('batchAccess') === 'N',
+                fn(Builder $builder) => $builder->whereDoesntHave(
+                    'enrollments',
+                    function (Builder $builder) {
+                        $builder->whereNotNull('batch_id');
+                    }
+                )
+            )
+            ->when(
+                !is_null(request('excludedCourse')),
+                fn(Builder $builder) => $builder->whereDoesntHave(
+                    'enrollments',
+                    function (Builder $builder) {
+                        $builder->whereIn(
+                            'course_id',
+                            request('excludedCourse')
+                        );
+                    }
+                )
+            )
+            ->when(
+                request('startDate') && request('startDate') !== '',
+                function (Builder $builder) {
+                    $dateFrom = Carbon::make(request('startDate'))?->format(
+                        'Y-m-d 00:00:01'
+                    );
+                    if (request('endDate') && request('endDate') !== '') {
+                        return $builder->whereRelation('enrollments', function (
+                            Builder $builder
+                        ) use ($dateFrom) {
+                            $builder->whereBetween('created_at', [
+                                $dateFrom,
+                                Carbon::make(request('endDate'))?->format(
+                                    'Y-m-d 23:59:59'
+                                )
+                            ]);
+                        });
+                    }
+
+                    return $builder->whereRelation(
+                        'enrollments',
+                        'created_at',
+                        '>=',
+                        $dateFrom
+                    );
+                }
+            )
+            ->when(
+                request('endDate') &&
+                    request('endDate') !== '' &&
+                    !request('startDate'),
+                fn(Builder $builder) => $builder->whereRelation(
+                    'enrollments',
+                    'created_at',
+                    '<=',
+                    Carbon::make(request('endDate'))?->format('Y-m-d')
+                )
+            )
+            ->when(
+                request('pcAllocate') && request('pcAllocate') === 'Y',
+                fn(Builder $builder) => $builder->whereRelation(
+                    'performanceCoach',
+                    'status',
+                    '=',
+                    PerformanceCoachStudents::ACTIVE
+                )
+            )
+            ->when(
+                request('pcAllocate') && request('pcAllocate') === 'N',
+                fn(Builder $builder) => $builder->where(function (
+                    Builder $builder
+                ) {
+                    $builder->whereNotIn(
+                        'students.id',
+                        PerformanceCoachStudents::query()
+                            ->select('student_id')
+                            ->distinct()
+                            ->where('status', PerformanceCoachStudents::ACTIVE)
+                    );
+                })
+            )
+            ->when(
+                !is_null(request('batchMigrate')) &&
+                    request('batchMigrate') === 'Y',
+                fn(Builder $builder) => $builder->whereHas(
+                    'enrollments',
+                    function (Builder $builder) {
+                        $builder
+                            ->where('status', Enrollment::ACTIVE)
+                            ->where(
+                                'is_batch_migrated',
+                                Enrollment::BATCH_MIGRATED
+                            );
+                    }
+                )
+            )
+            ->when(
+                !is_null(request('batchMigrate')) &&
+                    request('batchMigrate') === 'N',
+                fn(Builder $builder) => $builder
+                    ->whereHas('enrollments')
+                    ->whereNotIn(
+                        'students.id',
+                        Enrollment::query()
+                            ->select('student_id')
+                            ->distinct()
+                            ->where('status', Enrollment::ACTIVE)
+                            ->where(
+                                'is_batch_migrated',
+                                Enrollment::BATCH_MIGRATED
+                            )
+                    )
+            )
+            ->when(
+                !is_null(request('pc')),
+                fn(Builder $builder) => $builder->whereHas(
+                    'performanceCoaches',
+                    function (Builder $builder) {
+                        $builder
+                            ->where('status', PerformanceCoachStudents::ACTIVE)
+                            ->whereIn('performance_coach_id', request('pc'));
+                    }
+                )
+            )
+            ->when(
+                !is_null(request('search')),
+                fn(Builder $builder) => $builder->where(function ($query) {
+                    $query
+                        ->where('id', 'LIKE', '%' . request('search') . '%')
+                        ->orWhere(
+                            'email',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'full_name',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        )
+                        ->orWhere(
+                            'phone',
+                            'LIKE',
+                            '%' . request('search') . '%'
+                        );
+                })
+            )
+            ->orderByDesc(
+                Enrollment::query()
+                    ->select('created_at')
+                    ->whereColumn('students.id', 'enrollments.student_id')
+                    ->latest('created_at')
+                    ->take(1)
+            )
+            ->with($relations);
     }
 }

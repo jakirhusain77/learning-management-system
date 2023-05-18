@@ -64,7 +64,8 @@ class PerformanceCoachStudentsController extends Controller
                 ],
                 'pausedStudentsCount' => $this->performanceCoachRepository->allWithSearchStudentPauseCount(),
                 'requestedPauseStudent' => $this->performanceCoachRepository->allWithSearchRequestStudentPauseCount(),
-                'requestedResumeStudent' => $this->performanceCoachRepository->allWithSearchStudentResumeCount()
+                'requestedResumeStudent' => $this->performanceCoachRepository->allWithSearchStudentResumeCount(),
+                'totalStudent' => $this->performanceCoachRepository->getAllStudentCount()
             ]
         ]);
     }
