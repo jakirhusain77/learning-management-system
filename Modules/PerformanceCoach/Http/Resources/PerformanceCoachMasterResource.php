@@ -40,28 +40,6 @@ class PerformanceCoachMasterResource extends JsonResource
                     '=',
                     Enrollment::ACTIVE
                 )
-                ->when(
-                    !is_null(request('search')),
-                    fn(Builder $builder) => $builder->where(function ($query) {
-                        $query
-                            ->where('id', 'LIKE', '%' . request('search') . '%')
-                            ->orWhere(
-                                'email',
-                                'LIKE',
-                                '%' . request('search') . '%'
-                            )
-                            ->orWhere(
-                                'full_name',
-                                'LIKE',
-                                '%' . request('search') . '%'
-                            )
-                            ->orWhere(
-                                'phone',
-                                'LIKE',
-                                '%' . request('search') . '%'
-                            );
-                    })
-                )
                 ->count()),
 
             'onSchedule' => $this->pcAllocatedCalls
