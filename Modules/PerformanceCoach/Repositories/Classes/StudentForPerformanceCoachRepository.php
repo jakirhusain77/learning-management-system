@@ -172,12 +172,12 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
         return $this->model
             ::query()
             ->where('status', '=', Student::ACTIVE)
-            ->whereRelation('enrollments', 'status', '=', Enrollment::ACTIVE)
             ->whereRelation(
                 'performanceCoaches',
-                fn(Builder $builder) => $builder
-                    ->where('performance_coach_id', $performanceCoachId)
-                    ->where('status', PerformanceCoachStudents::ACTIVE)
+                fn(Builder $builder) => $builder->where(
+                    'performance_coach_id',
+                    $performanceCoachId
+                )
             )
             ->when(
                 !is_null(request('allocationType')) &&
@@ -204,12 +204,25 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
                 fn(Builder $builder) => $builder->where(function ($query) use (
                     $performanceCoachId
                 ) {
-                    $query->whereRelation(
-                        'performanceCoach',
-                        fn(Builder $builder) => $builder
-                            ->where('performance_coach_id', $performanceCoachId)
-                            ->where('status', PerformanceCoachStudents::ACTIVE)
-                    );
+                    $query
+                        ->whereRelation(
+                            'enrollments',
+                            'status',
+                            '=',
+                            Enrollment::ACTIVE
+                        )
+                        ->whereRelation(
+                            'performanceCoach',
+                            fn(Builder $builder) => $builder
+                                ->where(
+                                    'performance_coach_id',
+                                    $performanceCoachId
+                                )
+                                ->where(
+                                    'status',
+                                    PerformanceCoachStudents::ACTIVE
+                                )
+                        );
                 })
             )
             ->when(
@@ -295,8 +308,9 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
         return $this->model
             ::query()
             ->where('status', '=', Student::ACTIVE)
+            ->whereRelation('enrollments', 'status', '=', Enrollment::ACTIVE)
             ->whereRelation(
-                'performanceCoach',
+                'performanceCoaches',
                 fn(Builder $builder) => $builder
                     ->where('performance_coach_id', $performanceCoachId)
                     ->where('status', PerformanceCoachStudents::ACTIVE)
