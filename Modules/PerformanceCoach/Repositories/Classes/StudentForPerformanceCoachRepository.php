@@ -49,13 +49,7 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
     {
         return Student::query()
             ->where('status', '=', Student::ACTIVE)
-            ->whereHas(
-                'enrollments',
-                fn(Builder $builder) => $builder->where(
-                    'status',
-                    Enrollment::ACTIVE
-                )
-            )
+            ->whereRelation('enrollments', 'status', '=', Enrollment::ACTIVE)
             ->when(
                 !is_null(request('course')) && !is_null(request('batch')),
                 fn(Builder $builder) => $builder->whereHas(
@@ -395,11 +389,12 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
         return $this->model
             ::query()
             ->where('status', '=', Student::ACTIVE)
+            ->whereRelation('enrollments', 'status', '=', Enrollment::ACTIVE)
             ->whereRelation(
-                'performanceCoach',
-                'performance_coach_id',
-                '=',
-                $performanceCoachId
+                'performanceCoaches',
+                fn(Builder $builder) => $builder
+                    ->where('performance_coach_id', $performanceCoachId)
+                    ->where('status', PerformanceCoachStudents::ACTIVE)
             )
             ->when(
                 !is_null(request('allocationType')) &&
