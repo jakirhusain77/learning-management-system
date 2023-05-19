@@ -49,6 +49,11 @@ Route::middleware(['json.response'])
                 StudentController::class,
                 'sso_validation'
             ])->name('students.login-from-admin.sso-validation');
+
+            Route::post('/edmingle/sso-validation', [
+                StudentController::class,
+                'edmingle_sso_validation'
+            ])->name('students.login-from-edmingle.sso-validation');
         });
         Route::middleware(['auth:student'])->group(function () {
             Route::get('/lms', [StudentAuthController::class, 'lms'])->name(

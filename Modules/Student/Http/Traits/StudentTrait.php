@@ -3,6 +3,8 @@
 namespace Modules\Student\Http\Traits;
 
 use App\Traits\ActivationAndDeactivationProcess;
+use Exception;
+use Firebase\JWT\JWT;
 use Illuminate\Contracts\Pagination\CursorPaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection;
@@ -1187,10 +1189,7 @@ trait StudentTrait
             $student?->tmp_verification_token_expire_at->lt(now())
         ) {
             return response()->json(
-                [
-                    'status' => 'error',
-                    'message' => 'SSO Failed'
-                ],
+                ['status' => 'error', 'message' => 'SSO Failed'],
                 401
             );
         }
@@ -1220,6 +1219,47 @@ trait StudentTrait
                 ]
             ]
         ]);
+    }
+
+    /**
+     * @throws Exception
+     */
+    public function edmingle_sso_validation(Request $request): JsonResponse
+    {
+        $request->validate(['token' => 'required|string']);
+
+        // write the logic to validate the JWT token
+        try {
+            $token = JWT::decode($request->token, env('JWT_TOKEN_PUBLIC_KEY'), [
+                'RS256'
+            ]);
+        } catch (Exception $e) {
+            return apiResponse('', 'Invalid Token', 'error', 401);
+        }
+
+        // check that the token has not expired
+        if (time() > $token->exp) {
+            return apiResponse('', 'Token Expired', 'error', 401);
+        }
+
+        // check that the iss matches our expected value
+        if ($token->iss !== env('JWT_TOKEN_EDMINGLE_ISSUER')) {
+            return apiResponse('', 'Invalid Issuer', 'error', 401);
+        }
+
+        // check that the token has email and full_name
+        if (!isset($token->email)) {
+            return apiResponse('', 'Invalid Token for', 'error', 401);
+        }
+
+        $student = Student::query()
+            ->where('email', $token->email)
+            ->first();
+
+        // check if student exists
+        if (is_null($student)) {
+            return apiResponse('', 'Invalid Token for student', 'error', 401);
+        }
     }
 
     /**
@@ -1258,10 +1298,7 @@ trait StudentTrait
             'tmp_verification_token_expire_at' => now()->addMinutes(5)
         ]);
 
-        return response()->json([
-            'status' => 'success',
-            'token' => $token
-        ]);
+        return response()->json(['status' => 'success', 'token' => $token]);
     }
 
     /**
