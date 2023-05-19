@@ -1260,6 +1260,32 @@ trait StudentTrait
         if (is_null($student)) {
             return apiResponse('', 'Invalid Token for student', 'error', 401);
         }
+
+        vanillaForumAuthentication($student, uniqid('oas', true));
+
+        $student->update(['last_login' => now()]);
+
+        return response()->json([
+            'status' => 'success',
+            'message' => 'edmingles SSO verified',
+            'data' => [
+                'token' => $student->createToken($student->full_name)
+                    ->plainTextToken,
+                'addressRequired' => is_null($student->address) ? 'Y' : 'N',
+                'lms' => $student?->lms_id ? 'Y' : 'N',
+                'enrollmentDataRequired' => $student->enrollment_form_filled_at
+                    ? 'N'
+                    : 'Y',
+                'profileImage' =>
+                    $student?->image ??
+                    'https://assignment-portal-uat.s3.ap-south-1.amazonaws.com/system/student/profile/profile.png',
+                'userInfo' => [
+                    'name' => $student->full_name,
+                    'email' => $student->email,
+                    'phone' => $student->phone
+                ]
+            ]
+        ]);
     }
 
     /**
