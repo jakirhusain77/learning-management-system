@@ -413,7 +413,7 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
 
     public function allWithSearchStudentPauseCount(): int
     {
-        return $this->searchQuery([])
+        return $this->query([])
             ->whereRelation(
                 'performanceCoachStartAndPause',
                 'status',
@@ -425,7 +425,7 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
 
     public function allWithSearchRequestStudentPauseCount(): int
     {
-        return $this->searchQuery([])
+        return $this->query([])
             ->whereRelation(
                 'performanceCoachStartAndPause',
                 'status',
@@ -437,7 +437,7 @@ class StudentForPerformanceCoachRepository extends BaseRepository implements
 
     public function allWithSearchStudentResumeCount(): int
     {
-        return $this->searchQuery([])
+        return $this->query([])
             ->whereRelation(
                 'performanceCoachStartAndPause',
                 'status',
