@@ -167,29 +167,11 @@ interface StudentForPerformanceCoachRepositoryInterface
         array $relations = []
     ): Collection;
 
-    /**
-     * @param array|string[] $columns
-     * @param array $relations
-     * @param int|null $performanceCoachingTabStatus
-     * @return int
-     */
-    public function allWithSearchStudentPauseCount(
-        array $columns = ['*'],
-        array $relations = [],
-        int|null $performanceCoachingTabStatus
-    ): int;
+    public function allWithSearchStudentPauseCount(): int;
 
-    public function allWithSearchStudentResumeCount(
-        array $columns = ['*'],
-        array $relations = [],
-        int|null $performanceCoachingTabStatus
-    ): int;
+    public function allWithSearchStudentResumeCount(): int;
 
-    public function allWithSearchRequestStudentPauseCount(
-        array $columns = ['*'],
-        array $relations = [],
-        int|null $performanceCoachingTabStatus
-    ): int;
+    public function allWithSearchRequestStudentPauseCount(): int;
 
     /**
      *  Get All student Count
