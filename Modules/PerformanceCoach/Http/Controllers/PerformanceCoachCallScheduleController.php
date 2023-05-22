@@ -451,17 +451,54 @@ class PerformanceCoachCallScheduleController extends Controller
         ]);
 
         foreach ($request->slotId as $slot) {
-            $callCount = PerformanceCoachBlockSlot::query()
+            $blockedSlot = PerformanceCoachBlockSlot::query()
                 ->where(function (builder $builder) use ($slot, $request) {
                     $builder
                         ->where('performance_coach_id', auth()->user()->id)
                         ->where('slot_id', $slot)
-                        ->where('start_date', $request->startDate)
-                        ->where('end_date', $request->endDate);
+                        ->where(function ($query) use ($request) {
+                            $query
+                                ->where(function ($query) use ($request) {
+                                    $query
+                                        ->where(
+                                            'start_date',
+                                            '<=',
+                                            $request->startDate
+                                        )
+                                        ->where(
+                                            'end_date',
+                                            '>=',
+                                            $request->startDate
+                                        );
+                                })
+                                ->orWhere(function ($query) use ($request) {
+                                    $query
+                                        ->where(
+                                            'start_date',
+                                            '<=',
+                                            $request->endDate
+                                        )
+                                        ->where(
+                                            'end_date',
+                                            '>=',
+                                            $request->endDate
+                                        );
+                                });
+                        });
                 })
-                ->count();
+                ->first();
 
-            if ($callCount > 0) {
+            if ($blockedSlot) {
+                // if the blocked slot end date is less than the request end date then update the blocked slot end date to the request end date
+                if (
+                    Carbon::parse($blockedSlot->end_date)->lt(
+                        Carbon::parse($request->endDate)
+                    )
+                ) {
+                    $blockedSlot->update([
+                        'end_date' => $request->endDate
+                    ]);
+                }
                 continue;
             }
 
@@ -782,9 +819,8 @@ class PerformanceCoachCallScheduleController extends Controller
 
         // check if this user has an  email in the other system
         $otherSystemEmail = request()->has('pcId')
-            ? User::query()
-                ->find(request('pcId'))
-                ?->emails->where('domain', env('OTHER_APP_DOMAIN_NAME'))
+            ? User::query()->find(request('pcId'))?->emails
+                ->where('domain', env('OTHER_APP_DOMAIN_NAME'))
                 ->first()?->email
             : auth()
                 ->user()
