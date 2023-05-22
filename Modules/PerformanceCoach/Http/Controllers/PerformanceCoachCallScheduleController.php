@@ -442,7 +442,7 @@ class PerformanceCoachCallScheduleController extends Controller
         ]);
 
         foreach ($request->slotId as $slot) {
-            $blockedSlot = PerformanceCoachBlockSlot::query()
+            $blockedSlots = PerformanceCoachBlockSlot::query()
                 ->where(function (builder $builder) use ($slot, $request) {
                     $builder
                         ->where('performance_coach_id', auth()->user()->id)
@@ -477,31 +477,52 @@ class PerformanceCoachCallScheduleController extends Controller
                                 });
                         });
                 })
-                ->first();
+                ->get();
 
-            if ($blockedSlot) {
+            if ($blockedSlots->count() == 1) {
                 // if the blocked slot end date is less than the request end date then update the blocked slot end date to the request end date
                 if (
-                    Carbon::parse($blockedSlot->end_date)->lt(
+                    Carbon::parse($blockedSlots->first()->end_date)->lt(
                         Carbon::parse($request->endDate)
                     )
                 ) {
-                    $blockedSlot->update([
+                    $blockedSlots->first()->update([
                         'end_date' => $request->endDate
                     ]);
                 }
 
                 // if the blocked slot start date is greater than the request start date then update the blocked slot start date to the request start date
                 if (
-                    Carbon::parse($blockedSlot->start_date)->gt(
+                    Carbon::parse($blockedSlots->first()->start_date)->gt(
                         Carbon::parse($request->startDate)
                     )
                 ) {
-                    $blockedSlot->update([
+                    $blockedSlots->first()->update([
                         'start_date' => $request->startDate
                     ]);
                 }
+                continue;
+            }
 
+            if ($blockedSlots->count() > 1) {
+                // get the blocked slot where the start date is less than the request endDate
+                $blockedSlot = $blockedSlots
+                    ->where('end_date', '=', $request->startDate)
+                    ->first();
+                // get the blocked slot where the end date is greater than the request startDate
+                $blockedSlot2 = $blockedSlots
+                    ->where('start_date', '>=', $request->endDate)
+                    ->first();
+
+                $this->markUnAvailability(
+                    auth()->user()->id,
+                    $blockedSlot->start_date,
+                    $blockedSlot2->end_date,
+                    $slot
+                );
+
+                $blockedSlot->delete();
+                $blockedSlot2->delete();
                 continue;
             }
 
