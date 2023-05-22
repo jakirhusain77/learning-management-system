@@ -391,15 +391,6 @@ class PerformanceCoachCallScheduleController extends Controller
             return apiResponse([], 'conflict', 'error', 409);
         }
 
-        foreach ($request->slotId as $slot) {
-            $this->markUnAvailability(
-                auth()->user()->id,
-                $request->startDate,
-                $request->endDate,
-                $slot
-            );
-        }
-
         return response()->json([
             'status' => 'success',
             'message' => 'Availability updated successfully'
