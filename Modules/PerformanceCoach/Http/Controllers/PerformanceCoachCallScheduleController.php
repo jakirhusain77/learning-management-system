@@ -499,6 +499,18 @@ class PerformanceCoachCallScheduleController extends Controller
                         'end_date' => $request->endDate
                     ]);
                 }
+
+                // if the blocked slot start date is greater than the request start date then update the blocked slot start date to the request start date
+                if (
+                    Carbon::parse($blockedSlot->start_date)->gt(
+                        Carbon::parse($request->startDate)
+                    )
+                ) {
+                    $blockedSlot->update([
+                        'start_date' => $request->startDate
+                    ]);
+                }
+
                 continue;
             }
 
