@@ -39,11 +39,12 @@ class PerformanceCoachBlockedSlotDataSync extends Command
      */
     public function handle()
     {
-        $blockedSlots = PerformanceCoachBlockSlot::query()->lazy(200);
+        $blockedSlots = PerformanceCoachBlockSlot::all();
 
         // run a foreach loop on the query builder and check if the there is any exact match of the data in the database then delete it.
         foreach ($blockedSlots as $item) {
-            $slots = PerformanceCoachBlockSlot::query()
+            PerformanceCoachBlockSlot::query()
+                ->where('id', '!=', $item->id)
                 ->where(
                     fn($query) => $query
                         ->where(
@@ -54,10 +55,87 @@ class PerformanceCoachBlockedSlotDataSync extends Command
                         ->where('end_date', $item->end_date)
                         ->where('slot_id', $item->slot_id)
                 )
-                ->get();
-            if ($slots->count() > 1) {
-                $slots->first()->delete();
+                ->delete();
+        }
+
+        $performances = PerformanceCoachBlockSlot::all();
+
+        foreach ($performances as $performance) {
+            $start_date = $performance->start_date;
+            $end_date = $performance->end_date;
+
+            // Check if there are any overlapping records
+            $overlappingRecords = PerformanceCoachBlockSlot::where(
+                'id',
+                '!=',
+                $performance->id
+            )
+                ->where(
+                    'performance_coach_id',
+                    $performance->performance_coach_id
+                )
+                ->where('slot_id', $performance->slot_id)
+                ->where(function ($query) use ($start_date, $end_date) {
+                    $query
+                        ->whereRaw('? BETWEEN start_date AND end_date', [
+                            $start_date
+                        ])
+                        ->whereRaw('? BETWEEN start_date AND end_date', [
+                            $end_date
+                        ]);
+                })
+                ->first();
+
+            if ($overlappingRecords) {
+                echo 'sen 1 > new : ' .
+                    $overlappingRecords->id .
+                    ' old: ' .
+                    $performance->id .
+                    "\n";
+                $performance->delete();
             }
+            echo 'sen 1 > not found' . PHP_EOL;
+        }
+
+        $performances = PerformanceCoachBlockSlot::all();
+
+        foreach ($performances as $performance) {
+            $end_date = $performance->end_date;
+
+            // Check if there are any overlapping records
+            $overlappingRecords = PerformanceCoachBlockSlot::query()
+                ->where(function ($query) use ($performance, $end_date) {
+                    $query
+                        ->where('id', '!=', $performance->id)
+                        ->where(
+                            'performance_coach_id',
+                            $performance->performance_coach_id
+                        )
+                        ->where('slot_id', $performance->slot_id)
+                        ->whereRaw('? BETWEEN start_date AND end_date', [
+                            $end_date
+                        ]);
+                })
+                ->first();
+
+            if ($overlappingRecords) {
+                // check if the start date fo $overlappingRecords is greater than only one day from the start date of $performance
+                $startDate = Carbon::parse($overlappingRecords->start_date);
+                $endDate = Carbon::parse($performance->start_date)->addDay();
+                if ($startDate->greaterThan($endDate)) {
+                    continue;
+                }
+                echo 'sen 2 > new : ' .
+                    $overlappingRecords->id .
+                    ' old: ' .
+                    $performance->id .
+                    "\n";
+                $overlappingRecords->update([
+                    'start_date' => $performance->start_date
+                ]);
+                $performance->delete();
+            }
+            echo 'sen 2 > not found' . PHP_EOL;
         }
 
         return 0;
