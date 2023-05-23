@@ -517,6 +517,17 @@ class PerformanceCoachCallScheduleController extends Controller
                 ) {
                     continue;
                 }
+
+                if (
+                    $this->updateWhenStartDateAndEndDateAreAtTheEnds(
+                        $blockedSlots,
+                        $request,
+                        $performanceCoachId,
+                        $slot
+                    )
+                ) {
+                    continue;
+                }
             }
 
             $this->markUnAvailability(
@@ -549,8 +560,7 @@ class PerformanceCoachCallScheduleController extends Controller
         $blockSlot = PerformanceCoachBlockSlot::query()
             ->where('performance_coach_id', $performanceCoachId)
             ->where('slot_id', $slot)
-            ->where('start_date', '<=', $unblockDate)
-            ->where('end_date', '>=', $unblockDate)
+            ->whereRaw('? BETWEEN start_date AND end_date', [$unblockDate])
             ->first();
 
         if ($blockSlot) {
@@ -565,18 +575,21 @@ class PerformanceCoachCallScheduleController extends Controller
                 ]);
             }
 
-            PerformanceCoachBlockSlot::query()->create([
-                'performance_coach_id' => $blockSlot->performance_coach_id,
-                'start_date' => Carbon::make($request['date'])
-                    ->addDay()
-                    ->format('Y-m-d'),
-                'end_date' => $blockSlot->end_date,
-                'slot_id' => $slot
-            ]);
-
             if ($blockSlot->start_date === $request['date']) {
                 $blockSlot->delete();
             } else {
+                if ($blockSlot->end_date !== $request['date']) {
+                    PerformanceCoachBlockSlot::query()->create([
+                        'performance_coach_id' =>
+                            $blockSlot->performance_coach_id,
+                        'start_date' => Carbon::make($request['date'])
+                            ->addDay()
+                            ->format('Y-m-d'),
+                        'end_date' => $blockSlot->end_date,
+                        'slot_id' => $slot
+                    ]);
+                }
+
                 $blockSlot->end_date = Carbon::make($request['date'])
                     ->subDay()
                     ->format('Y-m-d');
@@ -998,6 +1011,33 @@ class PerformanceCoachCallScheduleController extends Controller
                     ->first()
                     ->update(['start_date' => $request->startDate]);
             }
+
+            return true;
+        }
+
+        return false;
+    }
+
+    private function updateWhenStartDateAndEndDateAreAtTheEnds(
+        \Illuminate\Database\Eloquent\Collection $blockedSlots,
+        Request $request,
+        $performanceCoachId,
+        $slotId
+    ) {
+        $blockedSlot = $blockedSlots
+            ->where('slot_id', $slotId)
+            ->where('performance_coach_id', $performanceCoachId)
+            ->filter(function ($slot) use ($request) {
+                return $slot['start_date'] >= $request->startDate &&
+                    $slot['end_date'] <= $request->endDate;
+            })
+            ->first();
+
+        if ($blockedSlot) {
+            $blockedSlots->first()->update([
+                'start_date' => $request->startDate,
+                'end_date' => $request->endDate
+            ]);
 
             return true;
         }
