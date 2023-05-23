@@ -576,7 +576,10 @@ class PerformanceCoachCallScheduleController extends Controller
             }
 
             if ($blockSlot->start_date === $request['date']) {
-                $blockSlot->delete();
+                $blockSlot->start_date = Carbon::make($request['date'])
+                    ->addDay()
+                    ->format('Y-m-d');
+                $blockSlot->save();
             } else {
                 if ($blockSlot->end_date !== $request['date']) {
                     PerformanceCoachBlockSlot::query()->create([
