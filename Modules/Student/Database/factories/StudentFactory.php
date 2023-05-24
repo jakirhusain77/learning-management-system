@@ -4,6 +4,7 @@ namespace Modules\Student\Database\factories;
 
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Str;
 use Modules\Student\Entities\Student;
 
 class StudentFactory extends Factory
@@ -39,7 +40,10 @@ class StudentFactory extends Factory
             'kanboard_id' => $this->faker->randomElement([706, 707]),
             'enrollment_form_filled_at' => $this->faker->dateTime(),
             'password' => bcrypt('password'),
-            'forum_id' => null,
+            'forum_id' => $this->faker->randomNumber(),
+            'forum_access_token' => Str::random(10),
+            'forum_token_time' => today(),
+            'forum_pass' => Str::random(10),
             'status' => Student::ACTIVE,
             'created_by' => User::factory()
         ];
