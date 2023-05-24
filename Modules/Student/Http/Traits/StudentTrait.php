@@ -1237,6 +1237,16 @@ trait StudentTrait
             return apiResponse('', 'Invalid Token', 'error', 401);
         }
 
+        // check that the token has email and full_name
+        if (
+            !isset($token->email) ||
+            !isset($token->iss) ||
+            !isset($token->exp) ||
+            !isset($token->iat)
+        ) {
+            return apiResponse('', 'Invalid Token', 'error', 401);
+        }
+
         // check that the token has not expired
         if (time() > $token->exp) {
             return apiResponse('', 'Invalid Token', 'error', 401);
@@ -1244,11 +1254,6 @@ trait StudentTrait
 
         // check that the iss matches our expected value
         if ($token->iss !== env('JWT_TOKEN_EDMINGLE_ISSUER')) {
-            return apiResponse('', 'Invalid Token', 'error', 401);
-        }
-
-        // check that the token has email and full_name
-        if (!isset($token->email)) {
             return apiResponse('', 'Invalid Token', 'error', 401);
         }
 
