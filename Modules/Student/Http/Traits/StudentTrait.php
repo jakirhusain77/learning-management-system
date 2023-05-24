@@ -1239,17 +1239,17 @@ trait StudentTrait
 
         // check that the token has not expired
         if (time() > $token->exp) {
-            return apiResponse('', 'Token Expired', 'error', 401);
+            return apiResponse('', 'Invalid Token', 'error', 401);
         }
 
         // check that the iss matches our expected value
         if ($token->iss !== env('JWT_TOKEN_EDMINGLE_ISSUER')) {
-            return apiResponse('', 'Invalid Issuer', 'error', 401);
+            return apiResponse('', 'Invalid Token', 'error', 401);
         }
 
         // check that the token has email and full_name
         if (!isset($token->email)) {
-            return apiResponse('', 'Invalid Token for', 'error', 401);
+            return apiResponse('', 'Invalid Token', 'error', 401);
         }
 
         $student = Student::query()
@@ -1258,7 +1258,7 @@ trait StudentTrait
 
         // check if student exists
         if (is_null($student)) {
-            return apiResponse('', 'Invalid Token for student', 'error', 401);
+            return apiResponse('', 'Invalid Token', 'error', 401);
         }
 
         vanillaForumAuthentication($student, uniqid('oas', true));
