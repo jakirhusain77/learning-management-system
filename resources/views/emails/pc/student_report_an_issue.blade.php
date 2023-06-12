@@ -277,7 +277,7 @@
 
                                                     <tr>
                                                         <td class="em_dark_grey_txt"
-                                                            style="font-family:'poppins', Avenir, Arial, sans-serif;font-size:30px;text-align:center;color:#000000;font-weight:700; ">
+                                                            style="font-family:'poppins', Avenir, Arial, sans-serif;font-size:30px;text-align:left;color:#000000;font-weight:700; ">
                                                             Student reported an issue
                                                         </td>
                                                     </tr>
@@ -290,10 +290,10 @@
 
                                                     <tr>
                                                         <td class="nopad"
-                                                            style="font-family:'Open Sans', Avenir, Arial, sans-serif;font-size:16px;text-align:center;padding-left:10px;padding-right:10px;color:#333333;line-height:24px;font-weight:400;-moz-osx-font-smoothing: grayscale;">
+                                                            style="font-family:'Open Sans', Avenir, Arial, sans-serif;font-size:16px;text-align:left;padding-left:10px;padding-right:10px;color:#333333;line-height:24px;font-weight:400;-moz-osx-font-smoothing: grayscale;">
                                                             
                                                             Dear Admin, <br/><br/>     
-                                                            A student {{ $student->full_name }} reported the following issue regarding the call:<br/>
+                                                            A student {{ $student->full_name }} reported the following issue regarding the call:-<br/>
                                                             @if( $call->due_on ==  $call->overdue_on )
                                                                 Date: {{ Carbon\Carbon::parse($call->due_on)->format('d-m-Y') }} <br/>
                                                             @else 
