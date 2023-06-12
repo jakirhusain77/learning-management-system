@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Validator;
 use Modules\PerformanceCoach\Emails\PerformanceCoachStudentBookOneOnOneEmail;
 use Modules\PerformanceCoach\Emails\PerformanceCoachStudentCallUpdatedEmail;
 use Modules\PerformanceCoach\Emails\PerformanceCoachStudentReportEmail;
+use Modules\PerformanceCoach\Emails\PerformanceCoachStudentReportForIssue;
 use Modules\PerformanceCoach\Emails\PerformanceCoachStudentRequestForPauseEmail;
 use Modules\PerformanceCoach\Emails\PerformanceCoachStudentRequestForResumeEmail;
 use Modules\PerformanceCoach\Entities\PerformanceCoachBlockSlot;
@@ -328,11 +329,11 @@ class StudentPerformanceCoachController extends Controller
             'reason' => ['required'],
             'comment' => ['required']
         ]);
-
+        
         $call = PerformanceCoachCallSchedule::query()
             ->where('id', $callId)
             ->first();
-
+       
         if ($call?->student_id !== auth()->user()->id) {
             return response()->json(
                 [
@@ -347,6 +348,7 @@ class StudentPerformanceCoachController extends Controller
         if ($call?->issue_reason) {
             return apiResponse([], 'Issue Already Reported', 'error', 403);
         } else {
+            // Store In Activity Log
             activity()
                 ->on($user)
                 ->by($user)
@@ -358,10 +360,26 @@ class StudentPerformanceCoachController extends Controller
                 ])
                 ->event('Issue Added')
                 ->log('Call Issue Added By Student');
+            
+                // Update Call with Inputs
             $call?->update([
                 'issue_reason' => $request->input('reason'),
                 'issue_comment' => $request->input('comment')
             ]);
+
+            // Send email
+            Mail::to([
+                'performancecoaching@lawsikho.in'
+            ])->queue(
+                new PerformanceCoachStudentReportForIssue(
+                    $user,
+                    $request->input('reason'),
+                    $request->input('comment'),
+                    $call,
+                    $user->performanceCoach->user
+                )
+            );
+
         }
 
         return apiResponse(
