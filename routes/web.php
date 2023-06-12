@@ -13,3 +13,8 @@ Route::get(
 );
 
 // Route::get('/lms-login', '\Modules\Auth\Http\Controllers\AuthController@store');
+Route::get('dump-autoload', function()
+{
+    \Artisan::call('dump-autoload');
+    echo 'dump-autoload complete';
+});
