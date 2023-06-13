@@ -192,7 +192,9 @@ class ResultResource extends JsonResource
     ): ?float {
         if (is_null($evaluation_date) && !is_null($evaluation_due_date)) {
             if ($evaluation_due_date->lt(now())) {
-                return floor(now()->diffInDays($evaluation_due_date));
+                $startEvaluationDueDate = $evaluation_due_date->startOfDay();
+                $now = Carbon::now()->startOfDay();
+                return floor($now->diffInDays($startEvaluationDueDate));
             }
         }
 
@@ -205,8 +207,10 @@ class ResultResource extends JsonResource
     ): ?float {
         if (!is_null($evaluation_date) && !is_null($evaluation_due_date)) {
             if ($evaluation_due_date->lt($evaluation_date)) {
+                $startEvaluatationDay = $evaluation_date->startOfDay();
+                $startEvaluationDueDate = $evaluation_due_date->startOfDay();
                 return floor(
-                    $evaluation_date->diffInDays($evaluation_due_date)
+                    $startEvaluatationDay->diffInDays($startEvaluationDueDate)
                 );
             }
         }
