@@ -149,6 +149,8 @@ class NPSExport implements
     {
         return [
             'Student Name',
+            'Student Email',
+            'Student Phone',
             'Survey Type',
             'Rating',
             'Course',
@@ -172,6 +174,8 @@ class NPSExport implements
 
         return [
             $nps->student->full_name,
+            $nps->student->email,
+            $nps->student->phone,
             $nps->survey_type,
             $nps->rating,
             $nps->course->course_name,
