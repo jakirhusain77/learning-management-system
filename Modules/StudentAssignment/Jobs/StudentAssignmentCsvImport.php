@@ -68,10 +68,13 @@ class StudentAssignmentCsvImport implements ShouldQueue
         $creationCount = 0;
         foreach ($reader->getRecords() as $row) {
             $enrollment = Enrollment::query()
-                ->where('enrollment_code', $row['Enrollment Code'])
-                ->whereRelation('course', 'course_category_id', 8)
-                ->orwhereNotNull('batch_id')
-                ->first();
+                        ->where('enrollment_code', $row['Enrollment Code'])
+                        ->where(function ($query){
+                                $query->whereRelation('course', 'course_category_id', 8);
+                                $query->orwhereNotNull('batch_id');
+                            })->first();
+
+                
 
             if ($enrollment) {
                 // check for deactive student
