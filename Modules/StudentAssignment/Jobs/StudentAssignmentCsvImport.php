@@ -68,10 +68,12 @@ class StudentAssignmentCsvImport implements ShouldQueue
         $creationCount = 0;
         foreach ($reader->getRecords() as $row) {
             $enrollment = Enrollment::query()
-                ->where('enrollment_code', $row['Enrollment Code'])
-                ->whereNotNull('batch_id')
-                ->first();
-
+                        ->where('enrollment_code', $row['Enrollment Code'])
+                        ->where(function ($query){
+                                $query->whereRelation('course', 'course_category_id', 8);
+                                $query->orwhereNotNull('batch_id');
+                            })->first();
+                            
             if ($enrollment) {
                 // check for deactive student
                 if (
@@ -81,7 +83,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
                 ) {
                     continue;
                 }
-
+               
                 // If we found a topic then
                 if ($topic = $this->topicRepo->find('title', $row['Topic'])) {
                     /** checking If same topic assignment Already exists for specific enrollment */
