@@ -73,7 +73,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
                                 $query->whereRelation('course', 'course_category_id', 8);
                                 $query->orwhereNotNull('batch_id');
                             })->first();
-
+            \Log::info("Assignment CSV Import".   $row['Enrollment Code']);
                 
 
             if ($enrollment) {
