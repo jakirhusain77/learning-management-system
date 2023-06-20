@@ -69,7 +69,8 @@ class StudentAssignmentCsvImport implements ShouldQueue
         foreach ($reader->getRecords() as $row) {
             $enrollment = Enrollment::query()
                 ->where('enrollment_code', $row['Enrollment Code'])
-                ->whereNotNull('batch_id')
+                ->whereRelation('course', 'course_category_id', 8)
+                ->orwhereNotNull('batch_id')
                 ->first();
 
             if ($enrollment) {
