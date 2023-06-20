@@ -73,9 +73,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
                                 $query->whereRelation('course', 'course_category_id', 8);
                                 $query->orwhereNotNull('batch_id');
                             })->first();
-            \Log::info("Assignment CSV Import".   $row['Enrollment Code']);
-                
-
+                            
             if ($enrollment) {
                 // check for deactive student
                 if (
@@ -85,7 +83,7 @@ class StudentAssignmentCsvImport implements ShouldQueue
                 ) {
                     continue;
                 }
-
+               
                 // If we found a topic then
                 if ($topic = $this->topicRepo->find('title', $row['Topic'])) {
                     /** checking If same topic assignment Already exists for specific enrollment */
