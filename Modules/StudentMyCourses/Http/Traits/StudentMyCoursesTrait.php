@@ -1194,46 +1194,6 @@ trait StudentMyCoursesTrait
 
         $countEnroll = $countPackage = 0;
 
-        // if ($request->enrollid) {
-        //     $countEnroll = $this->assignmentCSATFormRepo->checkIfDuplicate(
-        //         auth()->user()->id,
-        //         $studentAssignment->id,
-        //         $studentAssignment->enrollment_id
-        //     );
-        // }
-
-        //Checking If CSAT already exists using 'package_id'
-        // if ($studentAssignment->enrollment->package_id) {
-        //     $countPackage = $this->assignmentCSATFormRepo->checkIfDuplicate(
-        //         auth()->user()->id,
-        //         $studentAssignment->id,
-        //         null,
-        //         $studentAssignment->enrollment->package_id
-        //     );
-        // }
-
-        // if ($countEnroll == 0 && $countPackage == 0) {
-        //     //Store data in assignment_csat_form Table
-        //     $csatData = DB::transaction(function () use ($request,$studentAssignment) {
-        //         $csat = $this->assignmentCSATFormRepo->create([
-        //             'student_id' => auth()->user()->id, //needs to be dynamic
-        //             'enrollment_id' => $studentAssignment->enrollment_id ?? null,
-        //             'assignment_id' =>$studentAssignment->id,
-        //             'package_id' => $studentAssignment->enrollment->package_id ?? null,
-        //             'course_id' => $studentAssignment->enrollment->course_id,
-        //             'batch_id' => $studentAssignment->enrollment->batch_id ?? null,
-        //             'rating' => $request->rating,
-        //             'comment' => $request->desc ?? null
-        //         ]);
-
-        //         foreach (explode(',', $request->selectedOrderIds) as $val) {
-        //             $this->assignmentCSATFormReasonsMappingRepo->create([
-        //                 'csat_id' => $csat->id,
-        //                 'reason_id' => $val
-        //             ]);
-        //         }
-        //     });
-        // }
 
         if ($_FILES['attachment']['name'] != '') {
             if ($_FILES['attachment']['size'] > 10000000) {
@@ -1245,15 +1205,6 @@ trait StudentMyCoursesTrait
                 ];
             }
 
-            // $studentAssignment
-            //     ->addMediaFromRequest('attachment')
-            //     ->toMediaCollection('student_assignments', 's3');
-            // $newMedia =
-            //     count(
-            //         $studentAssignment->fresh()?->getMedia(
-            //             'student_assignments'
-            //         )
-            //     ) - 1;
 
             $file = $request->file('attachment');
 
@@ -1289,7 +1240,8 @@ trait StudentMyCoursesTrait
                 $data,
                 $passign_criteria
             ) {
-                if ($studentAssignment->assignment['plagiarism'] == 1) {
+                $plagiarism = false; // added because unicheck has been removed
+                if (  $plagiarism ) { // Previously it was [ if ($studentAssignment->assignment['plagiarism'] == 1) { ]
                     //Unicheck Related code will go here: Mayukh
                     $uniCheckResult = $this->checkPlagiarism($fileName, $data);
 
