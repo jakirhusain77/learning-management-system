@@ -459,7 +459,8 @@ trait StudentAssignmentTrait
                 $data,
                 $passign_criteria
             ) {
-                if ($studentAssignment->assignment['plagiarism'] == 1) {
+                $plagiarism = false; // added because unicheck has been removed
+                if ( $plagiarism ) { // Previously it was [ if ($studentAssignment->assignment['plagiarism'] == 1) { ]
                     //Unicheck Related code will go here: Mayukh
 
                     $uniCheckResult = app(
@@ -681,24 +682,6 @@ trait StudentAssignmentTrait
                             );
                         }
                     }
-
-                    // $arrUpdateAssignment = [
-                    //     'status' => StudentAssignment::STATUS_SUBMITTED,
-                    //     'submit_counter' =>
-                    //         $studentAssignment->submit_counter - 1,
-                    //     'updated_at' => date('Y-m-d H:i:s')
-                    // ];
-
-                    // if($pragPer && $pragPer >= 40 ){
-                    //     $arrUpdateAssignment['status'] = StudentAssignment::STATUS_RESUBMITTED;
-                    // } else {
-                    //     $arrUpdateAssignment['status'] = StudentAssignment::STATUS_SUBMITTED;
-                    // }
-
-                    // $this->studentAssignmentRepo->update(
-                    //     $studentAssignment->id,
-                    //     $arrUpdateAssignment
-                    // );
                 }
 
                 return $res;
