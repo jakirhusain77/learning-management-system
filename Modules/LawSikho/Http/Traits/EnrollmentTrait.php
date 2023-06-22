@@ -77,6 +77,9 @@ trait EnrollmentTrait
                     $kal = new KnowAboutLawsikhoStudentAnswer();
                     $kal->student_id = $student_id;
                     $kal->answer_id = $kalval;
+                    if($kalval == 12 || $kalval == 39){ // for Others
+                        $kal->is_other = $request->other_abt_lawsikho;
+                    }
                     $kal->save();
                 }
             }

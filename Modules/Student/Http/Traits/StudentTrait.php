@@ -38,6 +38,8 @@ use Modules\Student\Jobs\InternationalStudentsBookCsvJob;
 use Modules\Student\Jobs\StudentCSVDownloadStart;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Resources\StudentEnrollmentAssignmentResource;
+use Modules\StudentProfile\Entities\KnowAboutLawsikhoQuestion;
+use Modules\StudentProfile\Entities\KnowAboutLawsikhoStudentAnswer;
 
 trait StudentTrait
 {
@@ -169,6 +171,34 @@ trait StudentTrait
         )->get();
 
         $question_answer = [];
+
+       /********************************************************************** */    
+       /**********************   Get and Set Know About Lawsikho  **************/
+        $kno_abt_ls = KnowAboutLawsikhoStudentAnswer::where(
+            'student_id',
+            $student->id
+        )->get();
+        $know_about_lawsikho = [];
+        
+        foreach ($kno_abt_ls as $kal) {
+            $question = KnowAboutLawsikhoQuestion::where(
+                'id',
+                $kal->answer_id
+            )->first();
+            if($question->question == 'Other'){
+                array_push($know_about_lawsikho, $kal->is_other);
+            } else {
+                array_push($know_about_lawsikho, $question->question);
+            }
+        }
+        $qstn = [
+            'question' => 'How did you come to know about Lawsikho?',
+            'answer' => $know_about_lawsikho
+        ];
+        array_push($question_answer, $qstn);
+    /************************************************************************ */     
+        
+
         // check if logged in user has data
         if (count($data) > 0) {
             foreach ($data as $value) {
