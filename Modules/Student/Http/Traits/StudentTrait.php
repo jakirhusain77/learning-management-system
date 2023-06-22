@@ -193,7 +193,9 @@ trait StudentTrait
         }
         $qstn = [
             'question' => 'How did you come to know about Lawsikho?',
-            'answer' => $know_about_lawsikho
+            'answer' => [
+                ['answer'=> $know_about_lawsikho]
+            ]
         ];
         array_push($question_answer, $qstn);
     /************************************************************************ */     
