@@ -157,11 +157,22 @@ trait StudentProfileTrait
         // check if logged in user has data
         if (count($data) > 0) {
             foreach ($data as $value) {
+                if($value->is_other){
+                    $array = $value->answer;
+                    $newValue = $value->is_other;
+                    $array = array_map(function ($item) use ( $newValue ) {
+                        return $item === 'Other' ? $newValue : $item;
+                    }, $array);
+
+                    $value->answer = $array;
+                }
+
                 $question = $value->question;
                 $qstn = [
                     'questionId' => $question->id,
                     'question' => $question->question,
-                    'answer' => $value->answer
+                    'answer' => $value->answer,
+                    'is_other'=> $value->is_other
                 ];
 
                 array_push($question_answer, $qstn);
