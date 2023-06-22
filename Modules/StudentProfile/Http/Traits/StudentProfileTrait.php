@@ -154,14 +154,53 @@ trait StudentProfileTrait
         )->with('question')->get();
 
         $question_answer = [];
+        /******************************************************** */    
+        /**********************   Get and Set Know About Lawsikho  ****/
+        $kno_abt_ls = KnowAboutLawsikhoStudentAnswer::where(
+            'student_id',
+            auth('student')->user()->id
+        )->get();
+        $know_about_lawsikho = [];
+        //$know_about_lawsikho_ids = []; // Do Not need this
+        foreach ($kno_abt_ls as $kal) {
+            $question = KnowAboutLawsikhoQuestion::where(
+                'id',
+                $kal->answer_id
+            )->first();
+
+            if($question->question == 'Other'){
+                array_push($know_about_lawsikho, $kal->is_other);
+            } else {
+                array_push($know_about_lawsikho, $question->question);
+            }
+        }
+        $qstn = [
+            'questionId' => 0,
+            'question' => 'How did you come to know about Lawsikho?',
+            'answer' => $know_about_lawsikho
+        ];
+        array_push($question_answer, $qstn);
+    /**************************************************** */
+
         // check if logged in user has data
         if (count($data) > 0) {
             foreach ($data as $value) {
+                if($value->is_other){
+                    $array = $value->answer;
+                    $newValue = $value->is_other;
+                    $array = array_map(function ($item) use ( $newValue ) {
+                        return $item === 'Other' ? $newValue : $item;
+                    }, $array);
+
+                    $value->answer = $array;
+                }
+
                 $question = $value->question;
                 $qstn = [
                     'questionId' => $question->id,
                     'question' => $question->question,
-                    'answer' => $value->answer
+                    'answer' => $value->answer,
+                    'is_other'=> $value->is_other
                 ];
 
                 array_push($question_answer, $qstn);
