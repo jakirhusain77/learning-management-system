@@ -31,10 +31,31 @@ class EnrollmentQuestionAnswerRepository extends BaseRepository implements
         $questionId,
         $columns = ['is_other', 'answer']
     ): Collection {
-        return $this->model
-            ::query()
-            ->where('student_id', $studentId)
-            ->where('question_id', $questionId)
-            ->get($columns);
+
+            $questionAnswer = $this->model
+                                    ::query()
+                                    ->where('student_id', $studentId)
+                                    ->where('question_id', $questionId)
+                                    ->get($columns);
+            
+            if ( $questionAnswer->first()['is_other'] ) {
+                
+                 $array = $questionAnswer->first()['answer'];
+                 $newValue = $questionAnswer->first()['is_other'];
+                 $array = array_map(function ($item) use ( $newValue ) {
+                    return $item === 'Other' ? $newValue : $item;
+                }, $array);
+
+                $questionAnswer->first()['answer'] =  $array;
+                $updatedCollection = $questionAnswer;
+            } else {
+                // Value does not exist in the collection
+                $updatedCollection = $questionAnswer;
+            }
+
+
+            return $updatedCollection;
+
+
     }
 }
