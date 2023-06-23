@@ -67,9 +67,11 @@ class StudentCSVDownloadStart implements ShouldQueue
 
         fputcsv($handle, [
             'Student Id',
+            'Registration Date',
             'Name',
             'Email',
             'Gender',
+            'Date Of Birth',
             'Mobile',
             'Address',
             'Pin Code',
@@ -79,7 +81,6 @@ class StudentCSVDownloadStart implements ShouldQueue
             'Bootcamp',
             'enrollment_form_filled',
             'Student’s availability for taking calls',
-            'Registration Date'
         ]);
 
         $this->getStudents()->each(function ($student) use ($handle) {
@@ -130,9 +131,11 @@ class StudentCSVDownloadStart implements ShouldQueue
 
             fputcsv($handle, [
                 $student->id,
+                Carbon::parse($student->created_at)->format('d-m-Y'),
                 $student->full_name,
                 $student->email,
                 $student->gender,
+                $student->date_of_birth ? Carbon::parse($student->date_of_birth)->format('d-m-Y') : null,
                 $student->phone,
                 $student->address,
                 $student->pin_code,
@@ -142,7 +145,7 @@ class StudentCSVDownloadStart implements ShouldQueue
                 $Bootcamp,
                 $enrollment_form_filled,
                 getStudentWeeklyAvailability($student->weekdayAvailability),
-                Carbon::parse($student->created_at)->format('d-m-Y') 
+                
             ]);
         });
 
