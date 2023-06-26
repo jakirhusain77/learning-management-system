@@ -281,7 +281,19 @@ class User extends Authenticatable
 
     public function getDescriptionForEvent(string $eventName): string
     {
-        return 'Logged In Successfully';
+        $dirtyAttributes = $this->getDirty();
+
+        $updatedColumns = [];
+        foreach ($dirtyAttributes as $column => $value) {
+            if ($this->getOriginal($column) !== $value) {
+                $updatedColumns[] = $column;
+            }
+        }
+    
+        $columnNames = implode(', ', $updatedColumns);
+    
+        return  $eventName . ' columns: ' . $columnNames;
+
     }
 
     /**
