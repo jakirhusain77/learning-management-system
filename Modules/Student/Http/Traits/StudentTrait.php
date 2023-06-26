@@ -1465,7 +1465,7 @@ trait StudentTrait
         Student $student
     ): JsonResponse {
         $validatedData = $request->validate([
-            'email' => ['required', 'email', 'max:255', 'unique:students,email'],
+            'email' => ['required', 'email', 'max:255', "unique:students,email,{$student->id}"],
             'full_name' => ['required', 'string', 'max:255'],
             'phone' => ['required', 'string','max:20'],
         ]);
