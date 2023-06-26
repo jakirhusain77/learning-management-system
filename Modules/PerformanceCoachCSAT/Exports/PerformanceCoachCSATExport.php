@@ -106,6 +106,8 @@ class PerformanceCoachCSATExport implements
     {
         return [
             'Student Name',
+            'Student Email',
+            'Phone Number',
             'Performance Coach Name',
             'Rating',
             'Comments',
@@ -131,6 +133,8 @@ class PerformanceCoachCSATExport implements
         }
         return [
             $row->student?->full_name,
+            $row->student?->email,
+            $row->student?->phone,
             $row->performanceCoach?->full_name,
             $row->rating,
             $row->comment,

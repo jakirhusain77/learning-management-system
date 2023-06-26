@@ -11,13 +11,18 @@ class UpdateStudentRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'full_name' => ['nullable', 'string', 'max:255'],
-            'phone' => ['nullable', 'string'],
-            'status' => [
-                'nullable',
-                'integer',
-                Rule::in([Student::PENDING, Student::ACTIVE, Student::DISABLED])
-            ],
+            'linked_in_link'=>['nullable','string','max:255'],
+            'date_of_birth'=>['nullable','date'],
+            'father_name'=>['nullable','string','max:255'],
+            'gender'=>['nullable','string'],
+            'lms_id'=>['nullable','integer'],
+            // 'full_name' => ['nullable', 'string', 'max:255'],
+            // 'phone' => ['nullable', 'string'],
+            // 'status' => [
+            //     'nullable',
+            //     'integer',
+            //     Rule::in([Student::PENDING, Student::ACTIVE, Student::DISABLED])
+            // ],
             'tags' => 'nullable|array',
             'tags.*.key' => [Rule::requiredIf($this->has('tags')), 'integer'],
             'tags.*.value' => [
