@@ -1465,7 +1465,9 @@ trait StudentTrait
         Student $student
     ): JsonResponse {
         $validatedData = $request->validate([
-            'email' => ['required', 'email', 'max:255', 'unique:students,email']
+            'email' => ['required', 'email', 'max:255', 'unique:students,email'],
+            'full_name' => ['required', 'string', 'max:255'],
+            'phone' => ['required', 'string','max:20'],
         ]);
 
         // check if the student has a kanboard id
@@ -1486,7 +1488,11 @@ trait StudentTrait
             }
         }
 
-        $student->update(['email' => $validatedData['email']]);
+        $student->update([
+            'email' => $validatedData['email'],
+            'full_name' => $validatedData['full_name'],
+            'phone' => $validatedData['phone'],
+        ]);
         return apiResponse([], 'Student email updated successfully');
     }
 
