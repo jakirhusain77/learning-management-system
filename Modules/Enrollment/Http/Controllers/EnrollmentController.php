@@ -350,6 +350,7 @@ class EnrollmentController extends Controller
                     'email' => $request->input('email')
                 ]),
                 'status' => Student::ACTIVE,
+                'country_id'=> $request['country_id'],
                 'created_by' => $request['created_by']
             ]);
             $student->update([
@@ -393,6 +394,7 @@ class EnrollmentController extends Controller
                         'email' => $request->input('email')
                     ]),
                     'status' => Student::ACTIVE,
+                    'country_id'=> $request['country_id'],
                     'created_by' => $request['created_by']
                 ]);
                 $student->update([

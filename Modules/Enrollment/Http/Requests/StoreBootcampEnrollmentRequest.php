@@ -12,7 +12,8 @@ class StoreBootcampEnrollmentRequest extends FormRequest
             'bootcamp_id' => ['required', 'exists:bootcamps,id'],
             'student_name' => ['required', 'string', 'max:255'],
             'student_email' => ['required', 'email', 'max:255'],
-            'student_phone' => ['required', 'string', 'max:255']
+            'student_phone' => ['required', 'string', 'max:255'],
+            'country_id'=>['required', "exists:countries,id"]
         ];
     }
 
