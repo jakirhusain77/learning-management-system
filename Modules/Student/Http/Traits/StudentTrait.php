@@ -1468,6 +1468,7 @@ trait StudentTrait
             'email' => ['required', 'email', 'max:255', "unique:students,email,{$student->id}"],
             'full_name' => ['required', 'string', 'max:255'],
             'phone' => ['required', 'string','max:20'],
+            'country_id'=>['required', "exists:countries,id"]
         ]);
 
         // check if the student has a kanboard id
@@ -1492,6 +1493,7 @@ trait StudentTrait
             'email' => $validatedData['email'],
             'full_name' => $validatedData['full_name'],
             'phone' => $validatedData['phone'],
+            'country_id' => $validatedData['country_id'],
         ]);
         return apiResponse([], 'Student email updated successfully');
     }
