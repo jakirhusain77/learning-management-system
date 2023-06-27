@@ -1113,6 +1113,7 @@ trait EnrollmentTrait
                     'full_name' => $request['student_name'],
                     'email' => $request['student_email']
                 ]),
+                'country_id' => $request['country_id'],
                 'status' => Student::ACTIVE,
                 'created_by' => $request['created_by']
             ]);
