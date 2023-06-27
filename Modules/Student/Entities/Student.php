@@ -913,7 +913,7 @@ class Student extends Authenticatable
     /**
      * @return BelongsTo
      */
-    public function country(): BelongsTo
+    public function countryRelation(): BelongsTo
     {
         return $this->belongsTo(Country::class, 'country_id');
     }
