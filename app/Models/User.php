@@ -280,40 +280,41 @@ class User extends Authenticatable
     }
 
     public function getDescriptionForEvent(string $eventName): string
-    {
-        $dirtyAttributes = $this->getDirty();
-        $updatedColumns = [];
+{
+    $dirtyAttributes = $this->getDirty();
+    $updatedColumns = [];
 
-        $columnsToSkip = ['updated_at']; // Replace with the columns you want to skip
+    $columnsToSkip = ['updated_at']; // Replace with the columns you want to skip
 
-        if ($eventName === 'updated') {
-            $originalAttributes = $this->getOriginal();
+    if ($eventName === 'updated') {
+        $originalAttributes = $this->getOriginal();
 
-            foreach ($dirtyAttributes as $column => $value) {
-                if (
-                    $this->getOriginal($column) !== $value &&
-                    !in_array($column, $columnsToSkip)
-                ) {
-                    $updatedColumns[] = $column;
-                }
+        foreach ($dirtyAttributes as $column => $value) {
+            if (
+                $this->getOriginal($column) !== $value &&
+                !in_array($column, $columnsToSkip)
+            ) {
+                $updatedColumns[] = $column;
             }
         }
-
-        $columnNames = implode(', ', $updatedColumns);
-
-        $message = 'Record ' . $eventName;
-
-        if ($eventName === 'updated' && !empty($columnNames)) {
-            // Append the old values of updated columns to the log message
-            $oldValues = [];
-            foreach ($updatedColumns as $column) {
-                $oldValues[$column] = $originalAttributes[$column];
-            }
-            $message .= ': Previous: ' . json_encode($oldValues);
-        }
-
-        return $message;
     }
+
+    $columnValues = [];
+
+    foreach ($updatedColumns as $column) {
+        $oldValue = $originalAttributes[$column];
+        $columnValues[] = $column . ':' . $oldValue;
+    }
+
+    $message = 'Record ' . $eventName;
+
+    if ($eventName === 'updated' && !empty($columnValues)) {
+        $message .= ': Previous ' . implode(', ', $columnValues);
+    }
+
+    return $message;
+}
+
 
     /**
      * @return HasMany
