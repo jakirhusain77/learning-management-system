@@ -309,7 +309,7 @@ class User extends Authenticatable
     $message = 'Record ' . $eventName;
 
     if ($eventName === 'updated' && !empty($columnValues)) {
-        $message .= ': Previous: ' . implode(', ', $columnValues);
+        $message .= ': Previous ' . implode(', ', $columnValues);
     }
 
     return $message;
