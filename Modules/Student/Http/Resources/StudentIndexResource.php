@@ -36,7 +36,7 @@ class StudentIndexResource extends JsonResource
             'batches' => $this->batch($this->enrollments),
             'tags' => TagResource::collection($this->tags),
             'father_name'=>$this->father_name,
-            'country_id'=> $this->country,
+            'country_code'=> $this->countryRelation?->phone_code,
             'lms_id'=>$this->lms_id,
             'date_of_birth'=>$this->date_of_birth,
             'linked_in_link'=>$this->linked_in_link
