@@ -80,8 +80,8 @@ class EnrollmentResource extends JsonResource
             'witten_exercises_completed' => $this->totalWittenExercisesCompleted(),
 
             'subjective_exercises_completed' => $this->completedSubjectiveExercisesCount(),
-            'country_id'=> $this->countryRelation->only('id','name'),   
-            
+            'country_id'=> $this->student->countryRelation->only('id','name'),   
+
             'comments' => $this->comments
                 ->sortByDesc('id')
                 ->map(function ($comment) {
