@@ -69,7 +69,8 @@ class EnrollmentController extends Controller
                         'full_name',
                         'email',
                         'phone',
-                        'id'
+                        'id',
+                        'country_id'
                     ]),
                     'creator' => fn($query) => $query->select([
                         'id',
@@ -130,7 +131,8 @@ class EnrollmentController extends Controller
                                 'enrollment_id',
                                 'number_of_exercises'
                             ]);
-                    }
+                    },
+
                 ],
                 $rows
             )
