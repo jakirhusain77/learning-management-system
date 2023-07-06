@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Mail;
 use Modules\AssignmentTag\Entities\Tag;
+use Modules\Country\Entities\Country;
 use Modules\Course\Entities\Course;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
@@ -69,7 +70,14 @@ trait StudentTrait
                 );
             }
         }
-        $student = DB::transaction(function () use ($request) {
+
+        // Get Country Code
+        $country = Country::where('phone_code' , $request->countryCode)->first();
+        if( !$country ){
+            $country = Country::where('phone_code' , 91)->first();
+        }              
+
+        $student = DB::transaction(function () use ($request , $country) {
             $student = $this->studentRepo->create([
                 'full_name' => $request->full_name,
                 'reg_code' => ' ',
@@ -90,7 +98,8 @@ trait StudentTrait
                 'lms_id' => $request->lms_id ?? null,
                 'forum_access_token' => $request->forum_access_token ?? null,
                 'forum_token_time' => $request->forum_token_time ?? null,
-                'created_by' => $request->created_by
+                'created_by' => $request->created_by,
+                'country_id' => $country->id
             ]);
             $student->update([
                 'reg_code' => $this->generateRegistrationCode($student->id)
