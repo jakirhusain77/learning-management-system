@@ -32,6 +32,8 @@ trait StudentTrait
      */
     public function add_student(StoreStudentRequest $request): mixed
     {
+        \Log::info($request->all());
+
         if (auth()->user()) {
             $request->request->add(['created_by' => auth()->user()->id]);
         } else {
@@ -40,13 +42,23 @@ trait StudentTrait
         $email = Student::where('email', $request->email)->first();
         if ($email) {
             if ($request->address != null) {
+
+                // Get Country Code
+                $country = Country::where('phone_code' , $request->countryCode)->first();
+                if( !$country ){
+                    $country = Country::where('phone_code' , 91)->first();
+                }   
+
                 $email->update([
                     'state' => $request->state ?? $email->state,
                     'city' => $request->city ?? $email->city,
                     'address' => $request->address ?? $email->address,
                     'pin_code' => $request->zipcode ?? $email->pin_code,
-                    'country' => $request->country ?? $email->country
+                    'country' => $request->country ?? $email->country,
+                    'phone' => $request->phone ?? $email->phone,
+                    'country_id' => $country->id,
                 ]);
+                
             }
             return apiResponse(
                 [
@@ -99,7 +111,7 @@ trait StudentTrait
                 'forum_access_token' => $request->forum_access_token ?? null,
                 'forum_token_time' => $request->forum_token_time ?? null,
                 'created_by' => $request->created_by,
-                'country_id' => $country->id
+                'country_id' => $country->id,
             ]);
             $student->update([
                 'reg_code' => $this->generateRegistrationCode($student->id)
