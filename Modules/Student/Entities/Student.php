@@ -801,7 +801,7 @@ class Student extends Authenticatable
                     'enrollments',
                     function (Builder $builder) use ($filters) {
                         $builder
-                            ->whereNull('package_id')
+                           // ->whereNull('package_id') //  Commented on 7th Jul 2023
                             ->whereIn('course_id', $filters['course_id'])
                             ->whereIn('batch_id', $filters['batch_id']);
                     }
@@ -814,7 +814,7 @@ class Student extends Authenticatable
                     'enrollments',
                     function (Builder $builder) use ($filters) {
                         $builder
-                            ->whereNull('package_id')
+                            //->whereNull('package_id') //  Commented on 7th Jul 2023
                             ->whereIn('batch_id', $filters['batch_id']);
                     }
                 )
