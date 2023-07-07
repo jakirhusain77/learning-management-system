@@ -32,7 +32,6 @@ trait StudentTrait
      */
     public function add_student(StoreStudentRequest $request): mixed
     {
-        \Log::info($request->all());
 
         if (auth()->user()) {
             $request->request->add(['created_by' => auth()->user()->id]);
@@ -182,6 +181,12 @@ trait StudentTrait
 
     public function update_student_address(UpdateStudentAddressRequest $request)
     {
+        // Get Country Code
+        $country = Country::where('phone_code' , $request->countryCode)->first();
+        if( !$country ){
+            $country = Country::where('phone_code' , 91)->first();
+        }  
+
         $student = Student::where('email', $request->email)->first();
         if ($student) {
             $student = Student::find($student->id);
@@ -190,6 +195,8 @@ trait StudentTrait
             $student->country = $request->country;
             $student->pin_code = $request->zip_code;
             $student->state = $request->state ?? null;
+            $student->phone = $request->phone;
+            $student->country_id = $country->id;
             $student->save();
 
             // UPDATING BATCH ID WHILE UPDATING PROFILE FROM LAWSIKHO END
