@@ -166,6 +166,8 @@ class EvaluatorCSATExport implements
     {
         return [
             'Student Name',
+            'Student Email',
+            'Phone Number',
             'Evaluator Name',
             'Rating',
             'Assignment Id',
@@ -190,6 +192,8 @@ class EvaluatorCSATExport implements
 
         return [
             $evaluatorCSAT->student->full_name,
+            $evaluatorCSAT->student->email,
+            $evaluatorCSAT->student->phone,
             $evaluatorCSAT->evaluator->full_name,
             $evaluatorCSAT->rating,
             $evaluatorCSAT->result->student_assignment->assignment->assignment_code,

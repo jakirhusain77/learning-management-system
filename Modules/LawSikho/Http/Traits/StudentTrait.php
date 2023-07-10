@@ -10,6 +10,7 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Mail;
 use Modules\AssignmentTag\Entities\Tag;
+use Modules\Country\Entities\Country;
 use Modules\Course\Entities\Course;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
@@ -31,6 +32,7 @@ trait StudentTrait
      */
     public function add_student(StoreStudentRequest $request): mixed
     {
+
         if (auth()->user()) {
             $request->request->add(['created_by' => auth()->user()->id]);
         } else {
@@ -39,13 +41,23 @@ trait StudentTrait
         $email = Student::where('email', $request->email)->first();
         if ($email) {
             if ($request->address != null) {
+
+                // Get Country Code
+                $country = Country::where('phone_code' , $request->countryCode)->first();
+                if( !$country ){
+                    $country = Country::where('phone_code' , 91)->first();
+                }   
+
                 $email->update([
                     'state' => $request->state ?? $email->state,
                     'city' => $request->city ?? $email->city,
                     'address' => $request->address ?? $email->address,
                     'pin_code' => $request->zipcode ?? $email->pin_code,
-                    'country' => $request->country ?? $email->country
+                    'country' => $request->country ?? $email->country,
+                    'phone' => $request->phone ?? $email->phone,
+                    'country_id' => $country->id,
                 ]);
+                
             }
             return apiResponse(
                 [
@@ -69,7 +81,14 @@ trait StudentTrait
                 );
             }
         }
-        $student = DB::transaction(function () use ($request) {
+
+        // Get Country Code
+        $country = Country::where('phone_code' , $request->countryCode)->first();
+        if( !$country ){
+            $country = Country::where('phone_code' , 91)->first();
+        }              
+
+        $student = DB::transaction(function () use ($request , $country) {
             $student = $this->studentRepo->create([
                 'full_name' => $request->full_name,
                 'reg_code' => ' ',
@@ -90,7 +109,8 @@ trait StudentTrait
                 'lms_id' => $request->lms_id ?? null,
                 'forum_access_token' => $request->forum_access_token ?? null,
                 'forum_token_time' => $request->forum_token_time ?? null,
-                'created_by' => $request->created_by
+                'created_by' => $request->created_by,
+                'country_id' => $country->id,
             ]);
             $student->update([
                 'reg_code' => $this->generateRegistrationCode($student->id)
@@ -161,6 +181,12 @@ trait StudentTrait
 
     public function update_student_address(UpdateStudentAddressRequest $request)
     {
+        // Get Country Code
+        $country = Country::where('phone_code' , $request->countryCode)->first();
+        if( !$country ){
+            $country = Country::where('phone_code' , 91)->first();
+        }  
+
         $student = Student::where('email', $request->email)->first();
         if ($student) {
             $student = Student::find($student->id);
@@ -169,6 +195,8 @@ trait StudentTrait
             $student->country = $request->country;
             $student->pin_code = $request->zip_code;
             $student->state = $request->state ?? null;
+            $student->phone = $request->phone;
+            $student->country_id = $country->id;
             $student->save();
 
             // UPDATING BATCH ID WHILE UPDATING PROFILE FROM LAWSIKHO END

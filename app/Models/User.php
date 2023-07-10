@@ -280,9 +280,41 @@ class User extends Authenticatable
     }
 
     public function getDescriptionForEvent(string $eventName): string
-    {
-        return 'Logged In Successfully';
+{
+    $dirtyAttributes = $this->getDirty();
+    $updatedColumns = [];
+
+    $columnsToSkip = ['updated_at']; // Replace with the columns you want to skip
+
+    if ($eventName === 'updated') {
+        $originalAttributes = $this->getOriginal();
+
+        foreach ($dirtyAttributes as $column => $value) {
+            if (
+                $this->getOriginal($column) !== $value &&
+                !in_array($column, $columnsToSkip)
+            ) {
+                $updatedColumns[] = $column;
+            }
+        }
     }
+
+    $columnValues = [];
+
+    foreach ($updatedColumns as $column) {
+        $oldValue = $originalAttributes[$column];
+        $columnValues[] = $column . ':' . $oldValue;
+    }
+
+    $message = 'Record ' . $eventName;
+
+    if ($eventName === 'updated' && !empty($columnValues)) {
+        $message .= ': Previous ' . implode(', ', $columnValues);
+    }
+
+    return $message;
+}
+
 
     /**
      * @return HasMany

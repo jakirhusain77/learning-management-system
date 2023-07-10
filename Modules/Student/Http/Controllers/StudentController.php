@@ -26,6 +26,7 @@ use Modules\Student\Http\Traits\StudentTrait;
 use Modules\Student\Repositories\Interfaces\StudentRepositoryInterface;
 use Modules\StudentAssignment\Repositories\Interfaces\StudentAssignmentRepositoryInterface;
 use Throwable;
+use Carbon\Carbon;
 
 class StudentController extends Controller
 {
@@ -178,29 +179,48 @@ class StudentController extends Controller
         if (!($student = $this->studentRepo->findById($id))) {
             return apiResponse([], 'Student Not Found', 'error', 404);
         }
+
         $request->request->add(['updated_by' => auth()->user()->id]);
         DB::transaction(function () use ($student, $request, $id) {
+            
+            $dob = Carbon::parse($student->date_of_birth)->format('d-m-Y');
+            // Store Activity Log
             activity()
                 ->on($student)
                 ->by(auth()->user())
                 ->withProperties([
-                    'name' => $student->full_name,
-                    'email' => $student->email,
-                    'phone' => $student->phone
+                    'LinkedIn Link' => $student->linked_in_link,
+                    'Date of Birth' => $dob,
+                    'Father Name' => $student->father_name,
+                    'Gender' => $student->gender,
+                    'LMS ID' => $student->lms_id
                 ])
-                ->event('Student profile updated')
-                ->log('Student information edited by admin');
-
+                ->event('Student Record Upated!')
+                ->log("Updated record from LinkedIn:{$student->linked_in_link}, DOB: {$dob}, Father Name: {$student->father_name}, Gender:{$student->gender}, LMS ID: {$student->lms_id}, Comment: {$request->comment}");
+            
+            // Build Updatable Array
+            $studentupdate = [
+                'linked_in_link' => $request->linked_in_link ?? null,
+                'date_of_birth' => $request->date_of_birth ? Carbon::parse($request->date_of_birth)->format('Y-m-d') : null,
+                'father_name' => $request->father_name ?? null,
+                'gender' => $request->gender ?? null,
+                'lms_id' => $request->lms_id ?? null,
+            ];
+            
+            // Update Record
             $this->studentRepo->update(
                 $id,
-                $request->only(['full_name', 'phone', 'status', 'updated_by'])
+                $studentupdate
             );
+
+            // Add Tags
             $this->syncTags($request, $student);
             if ($request->has('remove_tags')) {
                 $student->tags()->detach();
             }
         });
 
+        // Return response
         return apiResponse(
             [
                 'student' => StudentResource::make($student->fresh())

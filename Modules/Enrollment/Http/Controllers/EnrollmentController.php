@@ -69,7 +69,8 @@ class EnrollmentController extends Controller
                         'full_name',
                         'email',
                         'phone',
-                        'id'
+                        'id',
+                        'country_id'
                     ]),
                     'creator' => fn($query) => $query->select([
                         'id',
@@ -130,7 +131,8 @@ class EnrollmentController extends Controller
                                 'enrollment_id',
                                 'number_of_exercises'
                             ]);
-                    }
+                    },
+
                 ],
                 $rows
             )
@@ -350,6 +352,7 @@ class EnrollmentController extends Controller
                     'email' => $request->input('email')
                 ]),
                 'status' => Student::ACTIVE,
+                'country_id'=> $request['country_id'],
                 'created_by' => $request['created_by']
             ]);
             $student->update([
@@ -393,6 +396,7 @@ class EnrollmentController extends Controller
                         'email' => $request->input('email')
                     ]),
                     'status' => Student::ACTIVE,
+                    'country_id'=> $request['country_id'],
                     'created_by' => $request['created_by']
                 ]);
                 $student->update([

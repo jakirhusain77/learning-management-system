@@ -22,6 +22,7 @@ use Modules\AssignmentTag\Entities\Tag;
 use Modules\BookDeliveryLog\Entities\BookDeliveryLog;
 use Modules\Class\Entities\ClassParticipants;
 use Modules\ClassCSAT\Entities\ClassCSATForm;
+use Modules\Country\Entities\Country;
 use Modules\EmailTemplate\Entities\EmailTemplate;
 use Modules\Enrollment\Entities\Enrollment;
 use Modules\Enrollment\Entities\EnrollmentQuestionAnswer;
@@ -907,5 +908,13 @@ class Student extends Authenticatable
                     ->orWhere('phone', 'LIKE', '%' . $filters['search'] . '%');
             })
         );
+    }
+
+    /**
+     * @return BelongsTo
+     */
+    public function countryRelation(): BelongsTo
+    {
+        return $this->belongsTo(Country::class, 'country_id');
     }
 }
