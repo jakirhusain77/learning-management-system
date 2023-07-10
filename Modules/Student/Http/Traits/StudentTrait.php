@@ -42,6 +42,8 @@ use Modules\StudentAssignment\Http\Resources\StudentEnrollmentAssignmentResource
 use Modules\StudentProfile\Entities\KnowAboutLawsikhoQuestion;
 use Modules\StudentProfile\Entities\KnowAboutLawsikhoStudentAnswer;
 use GuzzleHttp\Client;
+use Modules\Country\Entities\Country;
+use App\Models\EdmingleCountry;
 
 trait StudentTrait
 {
@@ -1495,7 +1497,13 @@ trait StudentTrait
 
         // LMS id
         if (!is_null($student->lms_id)) {
-                 
+                $country = Country::find($validatedData['country_id']);
+                if($country){
+                    $edmingleCountry = EdmingleCountry::where('dial_code' , '+'.$country->phone_code)->first();
+                } else {
+                    $edmingleCountry = EdmingleCountry::where('dial_code' , '+91')->first();
+                }
+            
                 $client = new Client();
                 $response = $client->request('POST', env('EDMINGLE_API_ENDPOINT').'organization/students/'.$student->lms_id, [
                     'headers' => [
@@ -1505,10 +1513,10 @@ trait StudentTrait
                     ],
                     'form_params' => [
                         'JSONString' => json_encode([
-                            "email" => "dipanjan20230701v3_Updated2@malinator.com",
-                            "name" => "Dipanjan Ghosh Test Updated5",
-                            "contact_number" => "9476229193",
-                            "contact_number_country_id" => "99"
+                            "email" => $validatedData['email'],
+                            "name" =>$validatedData['full_name'],
+                            "contact_number" => $validatedData['phone'],
+                            "contact_number_country_id" => $edmingleCountry->country_code_id
                         ]),
                     ],
                 ]);
