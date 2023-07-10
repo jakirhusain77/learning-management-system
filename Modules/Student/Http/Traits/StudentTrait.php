@@ -1525,26 +1525,27 @@ trait StudentTrait
                
         }
 
+         // Activity Log
+         $user = auth()->user();
+         activity()
+             ->causedBy($user)
+             ->performedOn($student)
+             ->withProperties([
+                 'student_email' => $student->email,
+                 'full_name' => $student->full_name,
+                 'phone'  => $student->phone,
+                 'country_id'  => $student->country_id,
+             ])
+             ->event('Student Record Upated!')
+             ->log("Updated record from Email: {$student->email}, Name: {$student->full_name}, Phone: {$student->phone}, Country: {$student->countryRelation?->name}, Comment: {$validatedData['comment']}");
+
+        // Student Record Update     
         $student->update([
             'email' => $validatedData['email'],
             'full_name' => $validatedData['full_name'],
             'phone' => $validatedData['phone'],
             'country_id' => $validatedData['country_id'],
         ]);
-
-        // Activity Log
-        $user = auth()->user();
-        activity()
-            ->causedBy($user)
-            ->performedOn($student)
-            ->withProperties([
-                'student_email' => $student->email,
-                'full_name' => $student->full_name,
-                'phone'  => $student->phone,
-                'country_id'  => $student->country_id,
-            ])
-            ->event('Student Record Upated!')
-            ->log("Updated record from Email: {$student->email}, Name: {$student->full_name}, Phone: {$student->phone}, Country: {$student->countryRelation?->name}, Comment: {$validatedData['comment']}");
 
 
         // Return Resonse
