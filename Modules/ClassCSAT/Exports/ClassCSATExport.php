@@ -218,6 +218,8 @@ class ClassCSATExport implements
     {
         return [
             'Student Name',
+            'Student Email',
+            'Phone Number',
             'Rating',
             // 'Course',
             // 'Batch',
@@ -242,6 +244,8 @@ class ClassCSATExport implements
 
         return [
             $csat->student->full_name,
+            $csat->student->email,
+            $csat->student->phone,
             $csat->rating,
             // $csat->class_occurance_date->classes->classCourse->map(function($cc){
             //     return $cc->course->only('id', 'course_name');

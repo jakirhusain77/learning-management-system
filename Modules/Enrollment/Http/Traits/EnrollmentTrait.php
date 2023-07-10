@@ -1113,6 +1113,7 @@ trait EnrollmentTrait
                     'full_name' => $request['student_name'],
                     'email' => $request['student_email']
                 ]),
+                'country_id' => $request['country_id'],
                 'status' => Student::ACTIVE,
                 'created_by' => $request['created_by']
             ]);
@@ -1212,6 +1213,7 @@ trait EnrollmentTrait
             'is_passing_condition_added' => $is_passing_condition_added,
             'status' => Enrollment::ACTIVE,
             'is_certified' => Enrollment::NOT_CERTIFIED,
+            'country_id' =>$request['country_id'],
             'created_by' => $request['created_by']
         ]);
 

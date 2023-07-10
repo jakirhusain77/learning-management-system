@@ -14,6 +14,7 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Hash;
+use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Facades\Validator;
@@ -40,6 +41,9 @@ use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Resources\StudentEnrollmentAssignmentResource;
 use Modules\StudentProfile\Entities\KnowAboutLawsikhoQuestion;
 use Modules\StudentProfile\Entities\KnowAboutLawsikhoStudentAnswer;
+use GuzzleHttp\Client;
+use Modules\Country\Entities\Country;
+use App\Models\EdmingleCountry;
 
 trait StudentTrait
 {
@@ -1464,8 +1468,13 @@ trait StudentTrait
         Request $request,
         Student $student
     ): JsonResponse {
+
         $validatedData = $request->validate([
-            'email' => ['required', 'email', 'max:255', 'unique:students,email']
+            'email' => ['required', 'email', 'max:255', "unique:students,email,{$student->id}"],
+            'full_name' => ['required', 'string', 'max:255'],
+            'phone' => ['required', 'string','max:20'],
+            'country_id'=>['required', "exists:countries,id"],
+            'comment'=>['string']
         ]);
 
         // check if the student has a kanboard id
@@ -1486,7 +1495,60 @@ trait StudentTrait
             }
         }
 
-        $student->update(['email' => $validatedData['email']]);
+        // LMS id
+        if (!is_null($student->lms_id)) {
+                $country = Country::find($validatedData['country_id']);
+                if($country){
+                    $edmingleCountry = EdmingleCountry::where('dial_code' , '+'.$country->phone_code)->first();
+                } else {
+                    $edmingleCountry = EdmingleCountry::where('dial_code' , '+91')->first();
+                }
+            
+                $client = new Client();
+                $response = $client->request('POST', env('EDMINGLE_API_ENDPOINT').'organization/students/'.$student->lms_id, [
+                    'headers' => [
+                        'apikey' => env('EDMINGLE_API_KEY'),
+                        'ORGID' => env('EDMINGLE_API_ORGID'),
+                        'Content-Type' => 'application/x-www-form-urlencoded',
+                    ],
+                    'form_params' => [
+                        'JSONString' => json_encode([
+                            "email" => $validatedData['email'],
+                            "name" =>$validatedData['full_name'],
+                            "contact_number" => $validatedData['phone'],
+                            "contact_number_country_id" => $edmingleCountry->country_code_id
+                        ]),
+                    ],
+                ]);
+                $responseBody = $response->getBody()->getContents();
+                \Log::info($responseBody);
+               
+        }
+
+         // Activity Log
+         $user = auth()->user();
+         activity()
+             ->causedBy($user)
+             ->performedOn($student)
+             ->withProperties([
+                 'student_email' => $student->email,
+                 'full_name' => $student->full_name,
+                 'phone'  => $student->phone,
+                 'country_id'  => $student->country_id,
+             ])
+             ->event('Student Record Upated!')
+             ->log("Updated record from Email: {$student->email}, Name: {$student->full_name}, Phone: {$student->phone}, Country: {$student->countryRelation?->name}, Comment: {$validatedData['comment']}");
+
+        // Student Record Update     
+        $student->update([
+            'email' => $validatedData['email'],
+            'full_name' => $validatedData['full_name'],
+            'phone' => $validatedData['phone'],
+            'country_id' => $validatedData['country_id'],
+        ]);
+
+
+        // Return Resonse
         return apiResponse([], 'Student email updated successfully');
     }
 

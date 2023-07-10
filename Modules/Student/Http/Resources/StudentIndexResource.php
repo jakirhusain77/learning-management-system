@@ -34,7 +34,14 @@ class StudentIndexResource extends JsonResource
             'bootcamp' => $this->bootcamp($this->enrollments),
             'packages' => $this->getPackages($this->enrollments),
             'batches' => $this->batch($this->enrollments),
-            'tags' => TagResource::collection($this->tags)
+            'tags' => TagResource::collection($this->tags),
+            'country_id'=> $this->countryRelation?->only('id','name'),
+            'father_name'=>$this->father_name,
+            'gender'=>$this->gender,
+            'lms_id'=>$this->lms_id,
+            'date_of_birth'=>$this->date_of_birth,
+            'linked_in_link'=>$this->linked_in_link,
+            'country_code'=> $this->countryRelation?->phone_code
         ];
     }
 
