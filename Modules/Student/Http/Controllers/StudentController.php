@@ -183,19 +183,20 @@ class StudentController extends Controller
         $request->request->add(['updated_by' => auth()->user()->id]);
         DB::transaction(function () use ($student, $request, $id) {
             
+            $dob = Carbon::parse($student->date_of_birth)->format('d-m-Y');
             // Store Activity Log
             activity()
                 ->on($student)
                 ->by(auth()->user())
                 ->withProperties([
                     'LinkedIn Link' => $student->linked_in_link,
-                    'Date of Birth' => Carbon::parse($student->date_of_birth)->format('d-m-Y'),
+                    'Date of Birth' => $dob,
                     'Father Name' => $student->father_name,
                     'Gender' => $student->gender,
                     'LMS ID' => $student->lms_id
                 ])
-                ->event('Student profile updated')
-                ->log('Student information edited by admin');
+                ->event('Student Record Upated!')
+                ->log("Updated record from LinkedIn:{$student->linked_in_link}, DOB: {$dob}, Father Name: {$student->father_name}, Gender:{$student->gender}, LMS ID: {$student->lms_id}, Comment: {$request->comment}");
             
             // Build Updatable Array
             $studentupdate = [
