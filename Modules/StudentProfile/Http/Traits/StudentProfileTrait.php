@@ -370,6 +370,7 @@ trait StudentProfileTrait
 
         $student->address = $request->address;
         $student->country = $request->country;
+        $student->phone = $request->phone;
         $student->country_id = $request->country_id;
         $student->city = $request->city;
         $student->state = $request->state ? $request->state : null;
