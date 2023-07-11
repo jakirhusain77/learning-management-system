@@ -66,6 +66,7 @@ trait StudentProfileTrait
                 'city' => $student?->city,
                 'state' => $student?->state,
                 'country' => $student?->country,
+                'country_code' => $student->countryRelation?->only('id','name'),
                 'gender' => $student?->gender,
                 'cv' => $student?->cv_title,
                 'Documents' => $student?->id_image
@@ -82,7 +83,7 @@ trait StudentProfileTrait
             ->where('student_id', auth('student')->user()->id)
             ->with(['question'])
             ->get();
-
+        
         $question_answer = [];
         // check if logged in user has data
         foreach ($data as $value) {
@@ -597,6 +598,22 @@ trait StudentProfileTrait
                 'status' => 1,
                 'data' => [],
                 'error' => 'Profile Not Found'
+            ];
+        }
+        return $res;
+    }
+
+
+    public function get_country_code()
+    {
+        $countries = Country::select('id', 'common_name' ,'phone_code')->get();
+        if ($countries) {
+            $res = ['status' => 'success', 'data' => $countries];
+        } else {
+            $res = [
+                'data' => null,
+                'error' => 'No Countries Found',
+                'status' => 'error'
             ];
         }
         return $res;
