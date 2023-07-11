@@ -376,6 +376,23 @@ trait StudentProfileTrait
         $student->pin_code = $request->pincode;
         $student->save();
 
+        activity()
+            ->on($student)
+            ->by($student)
+            ->withProperties([
+                'name' => $student->full_name,
+                'email' => $student->email,
+                'phone' => $student->phone,
+                'address' => $student->address,
+                'country' => $student->country,
+                'country_id' => $student->country_id,
+                'state'=>$request->state ? $request->state : null,
+                'city' => $student->city,
+                'pin_code' => $student->pincode
+            ])
+            ->event('Student profile updated')
+            ->log('Student information edited by student himself.');
+
         $res = [
             'message' => 'Address submit successful',
             'status' => 'success'

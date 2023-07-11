@@ -28,6 +28,7 @@ class PersonalInformationRequest extends FormRequest
                 'mimes:png,jpg,jpeg',
                 'max:10240'
             ],
+            'country_id' => ['required', 'exists:countries,id'],
         ];
     }
 
