@@ -66,6 +66,7 @@ trait StudentProfileTrait
                 'city' => $student?->city,
                 'state' => $student?->state,
                 'country' => $student?->country,
+                'country_code' => $student->countryRelation?->only('id','name'),
                 'gender' => $student?->gender,
                 'cv' => $student?->cv_title,
                 'Documents' => $student?->id_image
@@ -82,7 +83,7 @@ trait StudentProfileTrait
             ->where('student_id', auth('student')->user()->id)
             ->with(['question'])
             ->get();
-
+        
         $question_answer = [];
         // check if logged in user has data
         foreach ($data as $value) {
@@ -369,10 +370,30 @@ trait StudentProfileTrait
 
         $student->address = $request->address;
         $student->country = $request->country;
+        $student->country_id = $request->country_id;
         $student->city = $request->city;
         $student->state = $request->state ? $request->state : null;
         $student->pin_code = $request->pincode;
         $student->save();
+
+        /** Update LMS */
+
+        activity()
+            ->on($student)
+            ->by($student)
+            ->withProperties([
+                'name' => $student->full_name,
+                'email' => $student->email,
+                'phone' => $student->phone,
+                'address' => $student->address,
+                'country' => $student->country,
+                'country_id' => $student->country_id,
+                'state'=>$request->state ? $request->state : null,
+                'city' => $student->city,
+                'pin_code' => $student->pincode
+            ])
+            ->event('Student profile updated')
+            ->log('Student information edited by student himself.');
 
         $res = [
             'message' => 'Address submit successful',
@@ -467,6 +488,7 @@ trait StudentProfileTrait
                 'phone' => $student->phone,
                 'address' => $student->address,
                 'country' => $student->country,
+                'country_id' => $student->country_id,
                 'city' => $student->city,
                 'pin_code' => $student->pincode
             ])
@@ -478,9 +500,12 @@ trait StudentProfileTrait
             'phone' => $request->phone,
             'address' => $request->address,
             'country' => $request->country,
+            'country_id' => $request->country_id,
             'city' => $request->city,
             'pin_code' => $request->pincode
         ]);
+
+        /**** Update LMS */
 
         return response()->json([
             'message' => 'Profile updated successful',
