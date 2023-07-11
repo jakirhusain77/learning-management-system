@@ -23,7 +23,7 @@ class UpdateStudentAddressRequest extends FormRequest
             'batch_id' => ['nullable', 'integer', 'exists:course_batches,id'],
             'ap_course_id' => ['nullable', 'integer', 'exists:courses,id'],
            // 'countryCode' => ['required'],
-            'phone' => ['required'],
+           // 'phone' => ['required'],
         ];
     }
 
