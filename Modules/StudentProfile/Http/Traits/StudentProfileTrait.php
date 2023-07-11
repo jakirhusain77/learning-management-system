@@ -376,6 +376,8 @@ trait StudentProfileTrait
         $student->pin_code = $request->pincode;
         $student->save();
 
+        /** Update LMS */
+
         activity()
             ->on($student)
             ->by($student)
@@ -502,6 +504,8 @@ trait StudentProfileTrait
             'city' => $request->city,
             'pin_code' => $request->pincode
         ]);
+
+        /**** Update LMS */
 
         return response()->json([
             'message' => 'Profile updated successful',
