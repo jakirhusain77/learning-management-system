@@ -369,6 +369,7 @@ trait StudentProfileTrait
 
         $student->address = $request->address;
         $student->country = $request->country;
+        $student->country_id = $request->country_id;
         $student->city = $request->city;
         $student->state = $request->state ? $request->state : null;
         $student->pin_code = $request->pincode;
@@ -467,6 +468,7 @@ trait StudentProfileTrait
                 'phone' => $student->phone,
                 'address' => $student->address,
                 'country' => $student->country,
+                'country_id' => $student->country_id,
                 'city' => $student->city,
                 'pin_code' => $student->pincode
             ])
@@ -478,6 +480,7 @@ trait StudentProfileTrait
             'phone' => $request->phone,
             'address' => $request->address,
             'country' => $request->country,
+            'country_id' => $request->country_id,
             'city' => $request->city,
             'pin_code' => $request->pincode
         ]);
