@@ -66,7 +66,7 @@ trait StudentProfileTrait
                 'city' => $student?->city,
                 'state' => $student?->state,
                 'country' => $student?->country,
-                'country_code' => $student->countryRelation?->only('id','name'),
+                'country_code' => $student->countryRelation?->only('id','name' , 'phone_code'),
                 'gender' => $student?->gender,
                 'cv' => $student?->cv_title,
                 'Documents' => $student?->id_image
