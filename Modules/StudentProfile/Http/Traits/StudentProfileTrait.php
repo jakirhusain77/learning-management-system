@@ -17,6 +17,9 @@ use Modules\StudentProfile\Entities\KnowAboutLawsikhoStudentAnswer;
 use Modules\StudentProfile\Http\Requests\AddressRequest;
 use Modules\StudentProfile\Http\Requests\PersonalInformationRequest;
 use Modules\StudentProfile\Repositories\Interfaces\StudentProfileRepositoryInterface;
+use App\Models\EdmingleCountry;
+use GuzzleHttp\Client;
+use Illuminate\Validation\ValidationException;
 
 trait StudentProfileTrait
 {
@@ -379,6 +382,39 @@ trait StudentProfileTrait
 
         /** Update LMS */
 
+         
+            if ($student->lms_id !== null) {
+                $country = Country::find($student['country_id']);
+                if($country){
+                    $edmingleCountry = EdmingleCountry::where('dial_code' , '+'.$country->phone_code)->first();
+                } else {
+                    $edmingleCountry = EdmingleCountry::where('dial_code' , '+91')->first();
+                }
+        
+                $client = new Client();
+                try{
+                $response = $client->request('POST', env('EDMINGLE_API_ENDPOINT').'organization/students/'.$student->lms_id, [
+                    'headers' => [
+                        'apikey' => env('EDMINGLE_API_KEY'),
+                        'ORGID' => env('EDMINGLE_API_ORGID'),
+                        'Content-Type' => 'application/x-www-form-urlencoded',
+                    ],
+                    'form_params' => [
+                        'JSONString' => json_encode([
+                            "name" =>$student['full_name'],
+                            "contact_number" => $student['phone'],
+                            "contact_number_country_id" => $edmingleCountry->country_code_id
+                        ]),
+                    ],
+                ]);
+                $responseBody = $response->getBody()->getContents();
+                \Log::info($responseBody);
+            }
+            catch (Exception $e) {
+                \Log::error($e->getMessage());
+            }
+        }
+         
         activity()
             ->on($student)
             ->by($student)
