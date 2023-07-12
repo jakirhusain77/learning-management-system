@@ -390,6 +390,7 @@ trait StudentProfileTrait
                     ],
                     'form_params' => [
                         'JSONString' => json_encode([
+                            "email"=>$student->email,
                             "contact_number" => $request->phone,
                             "contact_number_country_id" => $edmingleCountry->country_code_id
                         ]),
@@ -537,6 +538,7 @@ trait StudentProfileTrait
                     ],
                     'form_params' => [
                         'JSONString' => json_encode([
+                            "email"=> $student->email,
                             "name" => $request->name,
                             "contact_number" => $request->phone,
                             "contact_number_country_id" => $edmingleCountry->country_code_id
