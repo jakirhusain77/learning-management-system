@@ -1232,7 +1232,15 @@ trait StudentTrait
 
         vanillaForumAuthentication($student, uniqid('oas', true));
 
-        // $student->update(['last_login' => now()]);
+        $addressRequired = (
+            empty($student->country)||
+            empty($student->country_id)||
+            empty($student->phone)||
+            empty($student->address)||
+            empty($student->city)||
+            empty($student->state)||
+            empty($student->pin_code)
+            ) ? 'Y' : 'N';
 
         return response()->json([
             'status' => 'success',
@@ -1240,7 +1248,7 @@ trait StudentTrait
             'data' => [
                 'token' => $student->createToken($student->full_name)
                     ->plainTextToken,
-                'addressRequired' => is_null($student->address) ? 'Y' : 'N',
+                'addressRequired' => $addressRequired,
                 'lms' => $student?->lms_id ? 'Y' : 'N',
                 'enrollmentDataRequired' => $student->enrollment_form_filled_at
                     ? 'N'
