@@ -371,28 +371,17 @@ trait StudentProfileTrait
     {
         $student = Student::find(auth('student')->user()->id);
 
-        $student->address = $request->address;
-        $student->country = $request->country;
-        $student->phone = $request->phone;
-        $student->country_id = $request->country_id;
-        $student->city = $request->city;
-        $student->state = $request->state ? $request->state : null;
-        $student->pin_code = $request->pincode;
-        $student->save();
-
         /** Update LMS */
-
-         
-            if ($student->lms_id !== null) {
-                $country = Country::find($student['country_id']);
-                if($country){
-                    $edmingleCountry = EdmingleCountry::where('dial_code' , '+'.$country->phone_code)->first();
-                } else {
-                    $edmingleCountry = EdmingleCountry::where('dial_code' , '+91')->first();
-                }
-        
-                $client = new Client();
-                try{
+        if ($student->lms_id !== null) {
+            $country = Country::find($request->country_id);
+            if($country){
+                $edmingleCountry = EdmingleCountry::where('dial_code' , '+'.$country->phone_code)->first();
+            } else {
+                $edmingleCountry = EdmingleCountry::where('dial_code' , '+91')->first();
+            }
+    
+            $client = new Client();
+            try{
                 $response = $client->request('POST', env('EDMINGLE_API_ENDPOINT').'organization/students/'.$student->lms_id, [
                     'headers' => [
                         'apikey' => env('EDMINGLE_API_KEY'),
@@ -401,26 +390,30 @@ trait StudentProfileTrait
                     ],
                     'form_params' => [
                         'JSONString' => json_encode([
-                            "name" =>$student['full_name'],
-                            "contact_number" => $student['phone'],
+                            "contact_number" => $request->phone,
                             "contact_number_country_id" => $edmingleCountry->country_code_id
                         ]),
                     ],
                 ]);
                 $responseBody = $response->getBody()->getContents();
                 \Log::info($responseBody);
-            }
-            catch (Exception $e) {
-                \Log::error($e->getMessage());
+            } catch (\Exception $e) {
+                if (app()->bound('sentry')) {
+                    app('sentry')->captureException($e);
+                }
+                return apiResponse(
+                    [],
+                    'Please try after sometime. We are faceing problem during update in Edmingle',
+                    'error'
+                );
             }
         }
-         
+        
+        // Activity Store
         activity()
             ->on($student)
             ->by($student)
             ->withProperties([
-                'name' => $student->full_name,
-                'email' => $student->email,
                 'phone' => $student->phone,
                 'address' => $student->address,
                 'country' => $student->country,
@@ -431,6 +424,16 @@ trait StudentProfileTrait
             ])
             ->event('Student profile updated')
             ->log('Student information edited by student himself.');
+        
+        // Update Student Record in AP
+        $student->address = $request->address;
+        $student->country = $request->country;
+        $student->phone = $request->phone;
+        $student->country_id = $request->country_id;
+        $student->city = $request->city;
+        $student->state = $request->state ? $request->state : null;
+        $student->pin_code = $request->pincode;
+        $student->save();        
 
         $res = [
             'message' => 'Address submit successful',
@@ -454,6 +457,7 @@ trait StudentProfileTrait
                 'status' => 'error'
             ]);
         }
+
         if ($request->hasFile('profileImage')) {
             $file = $request->file('profileImage');
 
@@ -470,6 +474,7 @@ trait StudentProfileTrait
                 "uploads/students/profile/pic/{$filename}"
             );
         }
+
         // CV
         if ($request->hasFile('cv')) {
             $file = $request->file('cv');
@@ -513,15 +518,54 @@ trait StudentProfileTrait
         // SEND MAIL IF ADDRESS CHANGED TO SPECIFIC USERS
         $this->checkIfAddressChangedMail($student, $request);
 
+        /** Update LMS */
+        if ($student->lms_id !== null) {
+            $country = Country::find($request->country_id);
+            if($country){
+                $edmingleCountry = EdmingleCountry::where('dial_code' , '+'.$country->phone_code)->first();
+            } else {
+                $edmingleCountry = EdmingleCountry::where('dial_code' , '+91')->first();
+            }
+    
+            $client = new Client();
+            try{
+                $response = $client->request('POST', env('EDMINGLE_API_ENDPOINT').'organization/students/'.$student->lms_id, [
+                    'headers' => [
+                        'apikey' => env('EDMINGLE_API_KEY'),
+                        'ORGID' => env('EDMINGLE_API_ORGID'),
+                        'Content-Type' => 'application/x-www-form-urlencoded',
+                    ],
+                    'form_params' => [
+                        'JSONString' => json_encode([
+                            "name" => $request->name,
+                            "contact_number" => $request->phone,
+                            "contact_number_country_id" => $edmingleCountry->country_code_id
+                        ]),
+                    ],
+                ]);
+                $responseBody = $response->getBody()->getContents();
+                \Log::info($responseBody);
+            } catch (\Exception $e) {
+                if (app()->bound('sentry')) {
+                    app('sentry')->captureException($e);
+                }
+                return apiResponse(
+                    [],
+                    'Please try after sometime. We are faceing problem during update in Edmingle',
+                    'error'
+                );
+            }
+        }
+
         if ($request->has('state')) {
             $student->update(['state' => $request->state]);
         }
+        
         activity()
             ->on($student)
             ->by($student)
             ->withProperties([
                 'name' => $student->full_name,
-                'email' => $student->email,
                 'phone' => $student->phone,
                 'address' => $student->address,
                 'country' => $student->country,
@@ -530,8 +574,10 @@ trait StudentProfileTrait
                 'pin_code' => $student->pincode
             ])
             ->event('Student profile updated')
-            ->log('Student information edited by student himself.');
-
+            ->log('Student Profile updated by student himself.');
+        
+        // Student Record Update
+        
         $student->update([
             'full_name' => $request->name,
             'phone' => $request->phone,
@@ -543,7 +589,6 @@ trait StudentProfileTrait
         ]);
 
         /**** Update LMS */
-
         return response()->json([
             'message' => 'Profile updated successful',
             'status' => 'success'
