@@ -94,7 +94,7 @@ class StudentAuthController extends Controller
                             empty($student->phone)||
                             empty($student->address)||
                             empty($student->city)||
-                            empty($student->state)||
+                            (empty($student->state) && strtolower($student->country) == 'india') ||
                             empty($student->pin_code)
                             ) ? 'Y' : 'N';
 
