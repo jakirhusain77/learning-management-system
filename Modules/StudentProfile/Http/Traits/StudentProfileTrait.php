@@ -405,7 +405,8 @@ trait StudentProfileTrait
                 return apiResponse(
                     [],
                     'Please try after sometime. We are faceing problem during update in Edmingle',
-                    'error'
+                    'error',
+                    422
                 );
             }
         }
@@ -554,7 +555,8 @@ trait StudentProfileTrait
                 return apiResponse(
                     [],
                     'Please try after sometime. We are faceing problem during update in Edmingle',
-                    'error'
+                    'error',
+                    422
                 );
             }
         }
