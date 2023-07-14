@@ -39,6 +39,7 @@ Route::middleware(['auth:student', 'json.response'])
             StudentProfileController::class,
             'get_countries'
         ])->name('student_profile.get_countries');
+
         Route::get('getAllState', [
             StudentProfileController::class,
             'getAllState'
@@ -61,6 +62,12 @@ Route::middleware(['auth:student', 'json.response'])
             StudentProfileController::class,
             'getUserForEnrollApi'
         ])->name('student_profile.getUserForEnrollApi');
+
+        Route::get('filter/country_code', [
+            StudentProfileController::class,
+            'get_country_code'
+        ])->name('student_profile.get_country_code');
+
     });
 
 Route::middleware(['auth:student', 'json.response'])

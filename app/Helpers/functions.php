@@ -125,3 +125,22 @@ if (!function_exists('formatDiffInDays')) {
         return $diffInDays;
     }
 }
+
+if (!function_exists('getEdmingleMessasge')) {
+    function getEdmingleMessasge($string) {
+        $start = strpos($string, '{');
+        $end = strrpos($string, '}');
+        
+        if ($start !== false && $end !== false && $end > $start) {
+            $substring = substr($string, $start, $end - $start+1);
+            $messageArray = json_decode($substring);
+            if($messageArray) {
+                return str_replace(['param','_'] 
+                                    ,['parameter',' '], 
+                                    $messageArray->message);
+            }
+            return $substring;
+        }
+        return false; // Return false if the substring cannot be found
+    }
+}
