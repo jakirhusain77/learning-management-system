@@ -12,7 +12,8 @@ class AddressRequest extends FormRequest
             'address'   => ['required'],
             'city'      => ['required'],
             'country'   => ['required'],
-            'pincode'   => ['required']
+            'pincode'   => ['required'],
+            'country_id' => ['required', 'exists:countries,id'],
         ];
     }
 

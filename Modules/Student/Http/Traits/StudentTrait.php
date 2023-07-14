@@ -1232,7 +1232,15 @@ trait StudentTrait
 
         vanillaForumAuthentication($student, uniqid('oas', true));
 
-        // $student->update(['last_login' => now()]);
+        $addressRequired = (
+            empty($student->country)||
+            empty($student->country_id)||
+            empty($student->phone)||
+            empty($student->address)||
+            empty($student->city)||
+            (empty($student->state) && strtolower($student->country) == 'india') ||
+            empty($student->pin_code)
+            ) ? 'Y' : 'N';
 
         return response()->json([
             'status' => 'success',
@@ -1240,7 +1248,7 @@ trait StudentTrait
             'data' => [
                 'token' => $student->createToken($student->full_name)
                     ->plainTextToken,
-                'addressRequired' => is_null($student->address) ? 'Y' : 'N',
+                'addressRequired' => $addressRequired,
                 'lms' => $student?->lms_id ? 'Y' : 'N',
                 'enrollmentDataRequired' => $student->enrollment_form_filled_at
                     ? 'N'
@@ -1503,26 +1511,36 @@ trait StudentTrait
                 } else {
                     $edmingleCountry = EdmingleCountry::where('dial_code' , '+91')->first();
                 }
-            
-                $client = new Client();
-                $response = $client->request('POST', env('EDMINGLE_API_ENDPOINT').'organization/students/'.$student->lms_id, [
-                    'headers' => [
-                        'apikey' => env('EDMINGLE_API_KEY'),
-                        'ORGID' => env('EDMINGLE_API_ORGID'),
-                        'Content-Type' => 'application/x-www-form-urlencoded',
-                    ],
-                    'form_params' => [
-                        'JSONString' => json_encode([
-                            "email" => $validatedData['email'],
-                            "name" =>$validatedData['full_name'],
-                            "contact_number" => $validatedData['phone'],
-                            "contact_number_country_id" => $edmingleCountry->country_code_id
-                        ]),
-                    ],
-                ]);
-                $responseBody = $response->getBody()->getContents();
-                \Log::info($responseBody);
-               
+                try {
+                    $client = new Client();
+                    $response = $client->request('POST', env('EDMINGLE_API_ENDPOINT').'organization/students/'.$student->lms_id, [
+                        'headers' => [
+                            'apikey' => env('EDMINGLE_API_KEY'),
+                            'ORGID' => env('EDMINGLE_API_ORGID'),
+                            'Content-Type' => 'application/x-www-form-urlencoded',
+                        ],
+                        'form_params' => [
+                            'JSONString' => json_encode([
+                                "email" => $validatedData['email'],
+                                "name" =>$validatedData['full_name'],
+                                "contact_number" => $validatedData['phone'],
+                                "contact_number_country_id" => $edmingleCountry->country_code_id
+                            ]),
+                        ],
+                    ]);
+                    $responseBody = $response->getBody()->getContents();
+                    \Log::info($responseBody);
+                } catch (Exception $e) {
+                    if (app()->bound('sentry')) {
+                        app('sentry')->captureException($e);
+                    }
+                    return apiResponse(
+                        [],
+                        'Please try after sometime. We are faceing problem to update in Edmingle: ' . getEdmingleMessasge($e->getMessage()),
+                        'error',
+                        422
+                    );
+                }    
         }
 
          // Activity Log
