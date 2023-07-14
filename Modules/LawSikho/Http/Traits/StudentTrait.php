@@ -43,10 +43,10 @@ trait StudentTrait
             if ($request->address != null) {
 
                 // Get Country Code
-                $country = Country::where('phone_code' , $request->countryCode)->first();
-                if( !$country ){
-                    $country = Country::where('phone_code' , 91)->first();
-                }   
+                // $country = Country::where('phone_code' , $request->countryCode)->first();
+                // if( !$country ){
+                //     $country = Country::where('phone_code' , 91)->first();
+                // }   
 
                 $email->update([
                     'state' => $request->state ?? $email->state,
@@ -55,7 +55,7 @@ trait StudentTrait
                     'pin_code' => $request->zipcode ?? $email->pin_code,
                     'country' => $request->country ?? $email->country,
                     'phone' => $request->phone ?? $email->phone,
-                    'country_id' => $country->id,
+                    //'country_id' => $country->id,
                 ]);
                 
             }
@@ -83,12 +83,12 @@ trait StudentTrait
         }
 
         // Get Country Code
-        $country = Country::where('phone_code' , $request->countryCode)->first();
-        if( !$country ){
-            $country = Country::where('phone_code' , 91)->first();
-        }              
+        // $country = Country::where('phone_code' , $request->countryCode)->first();
+        // if( !$country ){
+        //     $country = Country::where('phone_code' , 91)->first();
+        // }              
 
-        $student = DB::transaction(function () use ($request , $country) {
+        $student = DB::transaction(function () use ($request) {
             $student = $this->studentRepo->create([
                 'full_name' => $request->full_name,
                 'reg_code' => ' ',
@@ -110,7 +110,7 @@ trait StudentTrait
                 'forum_access_token' => $request->forum_access_token ?? null,
                 'forum_token_time' => $request->forum_token_time ?? null,
                 'created_by' => $request->created_by,
-                'country_id' => $country->id,
+                //'country_id' => $country->id,
             ]);
             $student->update([
                 'reg_code' => $this->generateRegistrationCode($student->id)
@@ -182,10 +182,10 @@ trait StudentTrait
     public function update_student_address(UpdateStudentAddressRequest $request)
     {
         // Get Country Code
-        $country = Country::where('phone_code' , $request->countryCode)->first();
-        if( !$country ){
-            $country = Country::where('phone_code' , 91)->first();
-        }  
+        // $country = Country::where('phone_code' , $request->countryCode)->first();
+        // if( !$country ){
+        //     $country = Country::where('phone_code' , 91)->first();
+        // }  
 
         $student = Student::where('email', $request->email)->first();
         if ($student) {
@@ -195,8 +195,8 @@ trait StudentTrait
             $student->country = $request->country;
             $student->pin_code = $request->zip_code;
             $student->state = $request->state ?? null;
-            $student->phone = $request->phone;
-            $student->country_id = $country->id;
+            //$student->phone = $request->phone;
+            //$student->country_id = $country->id;
             $student->save();
 
             // UPDATING BATCH ID WHILE UPDATING PROFILE FROM LAWSIKHO END

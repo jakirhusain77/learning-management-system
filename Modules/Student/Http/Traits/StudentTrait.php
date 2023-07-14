@@ -1511,26 +1511,35 @@ trait StudentTrait
                 } else {
                     $edmingleCountry = EdmingleCountry::where('dial_code' , '+91')->first();
                 }
-            
-                $client = new Client();
-                $response = $client->request('POST', env('EDMINGLE_API_ENDPOINT').'organization/students/'.$student->lms_id, [
-                    'headers' => [
-                        'apikey' => env('EDMINGLE_API_KEY'),
-                        'ORGID' => env('EDMINGLE_API_ORGID'),
-                        'Content-Type' => 'application/x-www-form-urlencoded',
-                    ],
-                    'form_params' => [
-                        'JSONString' => json_encode([
-                            "email" => $validatedData['email'],
-                            "name" =>$validatedData['full_name'],
-                            "contact_number" => $validatedData['phone'],
-                            "contact_number_country_id" => $edmingleCountry->country_code_id
-                        ]),
-                    ],
-                ]);
-                $responseBody = $response->getBody()->getContents();
-                \Log::info($responseBody);
-               
+                try {
+                    $client = new Client();
+                    $response = $client->request('POST', env('EDMINGLE_API_ENDPOINT').'organization/students/'.$student->lms_id, [
+                        'headers' => [
+                            'apikey' => env('EDMINGLE_API_KEY'),
+                            'ORGID' => env('EDMINGLE_API_ORGID'),
+                            'Content-Type' => 'application/x-www-form-urlencoded',
+                        ],
+                        'form_params' => [
+                            'JSONString' => json_encode([
+                                "email" => $validatedData['email'],
+                                "name" =>$validatedData['full_name'],
+                                "contact_number" => $validatedData['phone'],
+                                "contact_number_country_id" => $edmingleCountry->country_code_id
+                            ]),
+                        ],
+                    ]);
+                    $responseBody = $response->getBody()->getContents();
+                    \Log::info($responseBody);
+                } catch (Exception $e) {
+                    if (app()->bound('sentry')) {
+                        app('sentry')->captureException($e);
+                    }
+                    return apiResponse(
+                        [],
+                        'Please try after sometime. Edmingle API response:'. $e->getMessage(),
+                        'error'
+                    );
+                }    
         }
 
          // Activity Log
