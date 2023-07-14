@@ -397,14 +397,12 @@ trait StudentProfileTrait
                     ],
                 ]);
                 $responseBody = $response->getBody()->getContents();
-                \Log::info($responseBody);
             } catch (\Exception $e) {
                 if (app()->bound('sentry')) {
                     app('sentry')->captureException($e);
                 }
                 return apiResponse(
-                    [],
-                    'Please try after sometime. We are faceing problem during update in Edmingle',
+                    'Please try after sometime. We are faceing problem to update in Edmingle:' . getEdmingleMessasge($e->getMessage()),
                     'error',
                     422
                 );
@@ -530,6 +528,7 @@ trait StudentProfileTrait
             }
     
             $client = new Client();
+            $responseBody = null;
             try{
                 $response = $client->request('POST', env('EDMINGLE_API_ENDPOINT').'organization/students/'.$student->lms_id, [
                     'headers' => [
@@ -547,14 +546,13 @@ trait StudentProfileTrait
                     ],
                 ]);
                 $responseBody = $response->getBody()->getContents();
-                \Log::info($responseBody);
+                
             } catch (\Exception $e) {
                 if (app()->bound('sentry')) {
                     app('sentry')->captureException($e);
                 }
                 return apiResponse(
-                    [],
-                    'Please try after sometime. We are faceing problem during update in Edmingle',
+                    'Please try after sometime. We are faceing problem to update in Edmingle:' . getEdmingleMessasge($e->getMessage()),
                     'error',
                     422
                 );
@@ -725,4 +723,6 @@ trait StudentProfileTrait
         }
         return $res;
     }
+
+    
 }
