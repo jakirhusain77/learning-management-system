@@ -401,7 +401,7 @@ trait StudentProfileTrait
                 if (app()->bound('sentry')) {
                     app('sentry')->captureException($e);
                 }
-                return apiResponse(
+                return apiResponse([],
                     'Please try after sometime. We are faceing problem to update in Edmingle:' . getEdmingleMessasge($e->getMessage()),
                     'error',
                     422
@@ -551,7 +551,7 @@ trait StudentProfileTrait
                 if (app()->bound('sentry')) {
                     app('sentry')->captureException($e);
                 }
-                return apiResponse(
+                return apiResponse([],
                     'Please try after sometime. We are faceing problem to update in Edmingle:' . getEdmingleMessasge($e->getMessage()),
                     'error',
                     422
