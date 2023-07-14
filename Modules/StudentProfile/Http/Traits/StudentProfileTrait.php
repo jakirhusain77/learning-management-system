@@ -402,7 +402,7 @@ trait StudentProfileTrait
                     app('sentry')->captureException($e);
                 }
                 return apiResponse(
-                    'Please try after sometime. We are faceing problem to update in Edmingle:' . $this->getEdmingleMessasge($e->getMessage()),
+                    'Please try after sometime. We are faceing problem to update in Edmingle:' . getEdmingleMessasge($e->getMessage()),
                     'error',
                     422
                 );
@@ -552,7 +552,7 @@ trait StudentProfileTrait
                     app('sentry')->captureException($e);
                 }
                 return apiResponse(
-                    'Please try after sometime. We are faceing problem to update in Edmingle:' . $this->getEdmingleMessasge($e->getMessage()),
+                    'Please try after sometime. We are faceing problem to update in Edmingle:' . getEdmingleMessasge($e->getMessage()),
                     'error',
                     422
                 );
@@ -724,18 +724,5 @@ trait StudentProfileTrait
         return $res;
     }
 
-    public function getEdmingleMessasge($string) {
-        $start = strpos($string, '{');
-        $end = strrpos($string, '}');
-        
-        if ($start !== false && $end !== false && $end > $start) {
-            $substring = substr($string, $start, $end - $start+1);
-            $messageArray = json_decode($substring);
-            if($messageArray) {
-                return $messageArray->message;
-            }
-            return $substring;
-        }
-        return false; // Return false if the substring cannot be found
-    }
+    
 }

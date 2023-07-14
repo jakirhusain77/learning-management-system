@@ -1535,9 +1535,9 @@ trait StudentTrait
                         app('sentry')->captureException($e);
                     }
                     return apiResponse(
-                        [],
-                        'Please try after sometime. Edmingle API response:'. $e->getMessage(),
-                        'error'
+                        'Please try after sometime. We are faceing problem to update in Edmingle:' . getEdmingleMessasge($e->getMessage()),
+                        'error',
+                        422
                     );
                 }    
         }
