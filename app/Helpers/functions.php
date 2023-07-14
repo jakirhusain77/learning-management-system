@@ -135,7 +135,9 @@ if (!function_exists('getEdmingleMessasge')) {
             $substring = substr($string, $start, $end - $start+1);
             $messageArray = json_decode($substring);
             if($messageArray) {
-                return str_replace('_' , ' ', $messageArray->message);
+                return str_replace(['param','_'] 
+                                    ,['parameter',' '], 
+                                    $messageArray->message);
             }
             return $substring;
         }
