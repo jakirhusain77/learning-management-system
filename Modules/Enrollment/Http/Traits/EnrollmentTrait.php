@@ -1463,7 +1463,8 @@ trait EnrollmentTrait
                 'enrollment_code_created_at' => now(),
                 'enrollment_expire_at' => $expiry_date,
                 'ls_order_id' => $enrollment->ls_order_id,
-                'created_by' => $enrollment->created_by
+                'created_by' => $enrollment->created_by,
+                'package_id' => $enrollment->package_id,
             ]);
 
             $enrollmentCode = $this->generateEnrollmentCodeForCourse(
