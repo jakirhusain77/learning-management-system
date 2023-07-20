@@ -15,7 +15,7 @@ class PersonalInformationRequest extends FormRequest
             'address' => ['required', 'string'],
             'city' => ['required', 'string'],
             'country' => ['required', 'string'],
-            'pincode' => ['required', 'integer'],
+            'pincode' => ['required'],
             'status' => ['nullable', 'string'],
             'profileImage' => ['nullable', 'mimes:png,jpg,jpeg', 'max:10240'],
             'cv' => [
