@@ -576,7 +576,7 @@ trait StudentAssignmentTrait
                             $studentAssignment->enrollment->student_id
                         )
                         ->where('assignment_id', $studentAssignment->id)
-                        ->update(['latest' => Result::DEACTIVE]);
+                        ->update(['latest' => Result::DEACTIVE , 'updated_at' => DB::raw('updated_at') ]);
 
                     $postArr1 = [
                         'student_id' =>
