@@ -1346,10 +1346,7 @@ trait StudentMyCoursesTrait
                     Result::query()
                         ->where('student_id', auth()->user()->id)
                         ->where('assignment_id', $studentAssignment->id)
-                        ->update([
-                            'latest' => Result::DEACTIVE,
-                            'timestamps' => false
-                        ]);
+                        ->update(['latest' => Result::DEACTIVE, 'updated_at' => DB::raw('updated_at')]);
                     $postArr1 = [
                         'student_id' => auth()->user()->id,
                         'assignment_id' => $studentAssignment->id,
