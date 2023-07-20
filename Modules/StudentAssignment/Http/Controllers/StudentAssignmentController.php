@@ -107,6 +107,9 @@ class StudentAssignmentController extends Controller
                     'results' => function ($query) {
                         $query->with('student_assignment')->latest();
                     },
+                    'results.evaluator' => function ($query) {
+                        $query->select('id','full_name','email','phone');
+                    },
                     'creator' => function ($query) {
                         $query->select(['id', 'first_name', 'last_name']);
                     },
