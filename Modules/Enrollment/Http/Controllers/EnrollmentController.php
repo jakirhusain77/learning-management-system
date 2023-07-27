@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Mail;
 use Log;
 use Maatwebsite\Excel\Excel;
 use Modules\AssignmentTag\Repositories\Interfaces\TagRepositoryInterface;
+use Modules\Country\Entities\Country;
 use Modules\Enrollment\Emails\EnrollmentCreated;
 use Modules\Enrollment\Emails\EnrollmentUpdated;
 use Modules\Enrollment\Entities\Enrollment;
@@ -778,8 +779,15 @@ class EnrollmentController extends Controller
             );
         }
 
+        // Get Country Code
+        $country = Country::where('phone_code' , $request->countryCode)->first();
+        if( !$country ){
+            $country = Country::where('phone_code' , 91)->first();
+        }  
+
         // create new student, & create enrollment
         if (is_array($request->course_id)) {
+
             // if course id passed as array
             $student = $this->studentRepository->create([
                 'full_name' => $request['name'],
@@ -791,7 +799,8 @@ class EnrollmentController extends Controller
                     'email' => $request->input('email')
                 ]),
                 'status' => Student::ACTIVE,
-                'created_by' => $request['created_by']
+                'created_by' => $request['created_by'],
+                'country_id' => $country->id
             ]);
             $student->update([
                 'reg_code' => $this->studentController->generateRegistrationCode(
@@ -907,7 +916,7 @@ class EnrollmentController extends Controller
             }
         } else {
             // if single course id
-            $enrollment = DB::transaction(function () use ($student, $request) {
+            $enrollment = DB::transaction(function () use ($student, $request, $country) {
                 $student = $this->studentRepository->create([
                     'full_name' => $request['name'],
                     'reg_code' => ' ',
@@ -918,7 +927,8 @@ class EnrollmentController extends Controller
                         'email' => $request->input('email')
                     ]),
                     'status' => Student::ACTIVE,
-                    'created_by' => $request['created_by']
+                    'created_by' => $request['created_by'],
+                    'country_id' => $country->id
                 ]);
                 $student->update([
                     'reg_code' => $this->studentController->generateRegistrationCode(
