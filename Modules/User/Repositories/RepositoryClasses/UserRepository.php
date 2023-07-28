@@ -46,7 +46,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             ::query()
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function (
+                fn (Builder $builder) => $builder->where(function (
                     Builder $query
                 ) {
                     $query
@@ -80,22 +80,22 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             )
             ->when(
                 !is_null(request('status')),
-                fn(Builder $builder) => $builder->where(
+                fn (Builder $builder) => $builder->where(
                     'status',
                     request('status')
                 )
             )
             ->when(
                 !is_null(request('system_role')),
-                fn(Builder $builder) => $builder->whereHas('roles', function (
+                fn (Builder $builder) => $builder->whereHas('roles', function (
                     $q
-                    
+
                 ) {
-                    $q->whereIn('id',request('system_role')  );
+                    $q->whereIn('id', request('system_role'));
                 })
 
             )->with(['roles'])
-           ->with($relations)
+            ->with($relations)
             ->latest('id');
     }
 
@@ -135,7 +135,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             ->where('status', '!=', User::USER_DISABLED)
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function (
+                fn (Builder $builder) => $builder->where(function (
                     Builder $query
                 ) {
                     $query
@@ -154,35 +154,35 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             )
             ->when(
                 !is_null(request('type')) && request('type') === 'evaluator',
-                fn(Builder $builder) => $builder->role(['evaluator', 'admin'])
+                fn (Builder $builder) => $builder->role(['evaluator', 'admin', 'Evaluator-Admin'])
             )
             ->when(
                 !is_null(request('type')) &&
                     request('type') === 'student-coach',
-                fn(Builder $builder) => $builder->role('student coach')
+                fn (Builder $builder) => $builder->role('student coach')
             )
             ->when(
                 !is_null(request('type')) &&
                     request('type') === 'writing-coach',
-                fn(Builder $builder) => $builder->role('writing coach')
+                fn (Builder $builder) => $builder->role('writing coach')
             )
             ->when(
                 !is_null(request('type')) && request('type') === 'career-guide',
-                fn(Builder $builder) => $builder->role('Performance Coach')
+                fn (Builder $builder) => $builder->role('Performance Coach')
             )
             ->when(
                 !is_null(request('type')) && request('type') === 'mentor',
-                fn(Builder $builder) => $builder->role('mentor')
+                fn (Builder $builder) => $builder->role('mentor')
             )
             ->when(
                 !is_null(request('type')) &&
                     request('type') === 'placements-team',
-                fn(Builder $builder) => $builder->role('placements team')
+                fn (Builder $builder) => $builder->role('placements team')
             )
             ->when(
                 !is_null(request('type')) &&
                     request('type') === 'freelancing-team',
-                fn(Builder $builder) => $builder->role('freelancing team')
+                fn (Builder $builder) => $builder->role('freelancing team')
             )
             ->offset($offset)
             ->limit($limit)
@@ -199,7 +199,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             ::query()
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder
+                fn (Builder $builder) => $builder
                     ->where('id', 'LIKE', '%' . request('search') . '%')
                     ->orWhere(
                         'full_name',
@@ -209,35 +209,35 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             )
             ->when(
                 !is_null(request('type')) && request('type') === 'evaluator',
-                fn(Builder $builder) => $builder->role('evaluator')
+                fn (Builder $builder) => $builder->role(['evaluator', 'admin', 'Evaluator-Admin'])
             )
             ->when(
                 !is_null(request('type')) &&
                     request('type') === 'student-coach',
-                fn(Builder $builder) => $builder->role('student coach')
+                fn (Builder $builder) => $builder->role('student coach')
             )
             ->when(
                 !is_null(request('type')) &&
                     request('type') === 'writing-coach',
-                fn(Builder $builder) => $builder->role('writing coach')
+                fn (Builder $builder) => $builder->role('writing coach')
             )
             ->when(
                 !is_null(request('type')) && request('type') === 'career-guide',
-                fn(Builder $builder) => $builder->role('Performance Coach')
+                fn (Builder $builder) => $builder->role('Performance Coach')
             )
             ->when(
                 !is_null(request('type')) && request('type') === 'mentor',
-                fn(Builder $builder) => $builder->role('mentor')
+                fn (Builder $builder) => $builder->role('mentor')
             )
             ->when(
                 !is_null(request('type')) &&
                     request('type') === 'placements-team',
-                fn(Builder $builder) => $builder->role('placements team')
+                fn (Builder $builder) => $builder->role('placements team')
             )
             ->when(
                 !is_null(request('type')) &&
                     request('type') === 'freelancing-team',
-                fn(Builder $builder) => $builder->role('freelancing team')
+                fn (Builder $builder) => $builder->role('freelancing team')
             )
             ->count();
     }
@@ -253,42 +253,42 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
             ::query()
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->whereIn(
+                fn (Builder $builder) => $builder->whereIn(
                     'id',
                     request('search')
                 )
             )
             ->when(
                 !is_null(request('type')) && request('type') === 'evaluator',
-                fn(Builder $builder) => $builder->role(['evaluator', 'admin'])
+                fn (Builder $builder) => $builder->role(['evaluator', 'admin'])
             )
             ->when(
                 !is_null(request('type')) &&
                     request('type') === 'student-coach',
-                fn(Builder $builder) => $builder->role('student coach')
+                fn (Builder $builder) => $builder->role('student coach')
             )
             ->when(
                 !is_null(request('type')) &&
                     request('type') === 'writing-coach',
-                fn(Builder $builder) => $builder->role('writing coach')
+                fn (Builder $builder) => $builder->role('writing coach')
             )
             ->when(
                 !is_null(request('type')) && request('type') === 'career-guide',
-                fn(Builder $builder) => $builder->role('career guide')
+                fn (Builder $builder) => $builder->role('career guide')
             )
             ->when(
                 !is_null(request('type')) && request('type') === 'mentor',
-                fn(Builder $builder) => $builder->role('mentor')
+                fn (Builder $builder) => $builder->role('mentor')
             )
             ->when(
                 !is_null(request('type')) &&
                     request('type') === 'placements-team',
-                fn(Builder $builder) => $builder->role('placements team')
+                fn (Builder $builder) => $builder->role('placements team')
             )
             ->when(
                 !is_null(request('type')) &&
                     request('type') === 'freelancing-team',
-                fn(Builder $builder) => $builder->role('freelancing team')
+                fn (Builder $builder) => $builder->role('freelancing team')
             )
             ->get($columns);
     }
@@ -326,8 +326,8 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
     public function activeUser(array $relations = []): mixed
     {
         return $this->searchQuery($relations)
-        ->where('status', '=', User::USER_APPROVED)
-        ->count();
+            ->where('status', '=', User::USER_APPROVED)
+            ->count();
     }
 
     /**
@@ -337,8 +337,8 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
     public function deactiveUser(array $relations = []): mixed
     {
         return $this->searchQuery($relations)
-        ->where('status', '=', User::USER_DISABLED)
-        ->count();
+            ->where('status', '=', User::USER_DISABLED)
+            ->count();
     }
 
     /**
@@ -350,7 +350,7 @@ class UserRepository extends BaseRepository implements UserRepositoryInterface
         return Role::query()
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->whereIn(
+                fn (Builder $builder) => $builder->whereIn(
                     'id',
                     request('search')
                 )
