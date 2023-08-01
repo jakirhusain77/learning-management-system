@@ -150,30 +150,30 @@ trait EnrollmentTrait
                 ->where('course_id', $request->course_id)
                 ->where('batch_id', $request->batch_id)
                 ->first();
-            if ($project) {
-                if (is_null($enrollment->student->kanboard_id)) {
-                    $createUserResponse = $this->createUser([
-                        'username' => $enrollment->student->email,
-                        'name' => $enrollment->student->full_name,
-                        'email' => $enrollment->student->email,
-                        'role' => 'app-user',
-                        'password' => 'lsmentoradmin'
-                    ]);
-                    $kanboardId = $createUserResponse->json('result');
-                    $enrollment->student->update([
-                        'kanboard_id' => $kanboardId
-                    ]);
-                    $addUser = $this->addGroupMember(
-                        $project->kan_group_id,
-                        $kanboardId
-                    );
-                } else {
-                    $this->addGroupMember(
-                        $project->kan_group_id,
-                        $enrollment->student->kanboard_id
-                    );
-                }
-            }
+            // if ($project) {
+            //     if (is_null($enrollment->student->kanboard_id)) {
+            //         $createUserResponse = $this->createUser([
+            //             'username' => $enrollment->student->email,
+            //             'name' => $enrollment->student->full_name,
+            //             'email' => $enrollment->student->email,
+            //             'role' => 'app-user',
+            //             'password' => 'lsmentoradmin'
+            //         ]);
+            //         $kanboardId = $createUserResponse->json('result');
+            //         $enrollment->student->update([
+            //             'kanboard_id' => $kanboardId
+            //         ]);
+            //         $addUser = $this->addGroupMember(
+            //             $project->kan_group_id,
+            //             $kanboardId
+            //         );
+            //     } else {
+            //         $this->addGroupMember(
+            //             $project->kan_group_id,
+            //             $enrollment->student->kanboard_id
+            //         );
+            //     }
+            // }
             return $enrollment;
         }
 
@@ -832,34 +832,34 @@ trait EnrollmentTrait
                             ->where('course_id', $newEnrollment->course_id)
                             ->where('batch_id', $request->batch_id)
                             ->first();
-                        if ($project) {
-                            if (is_null($newEnrollment->student->kanboard_id)) {
-                                $createUserResponse = $this->createUser([
-                                    'username' =>
-                                        $newEnrollment->student->email,
-                                    'name' =>
-                                        $newEnrollment->student->full_name,
-                                    'email' => $newEnrollment->student->email,
-                                    'role' => 'app-user',
-                                    'password' => 'lsmentoradmin'
-                                ]);
-                                $kanboardId = $createUserResponse->json(
-                                    'result'
-                                );
-                                $newEnrollment->student->update([
-                                    'kanboard_id' => $kanboardId
-                                ]);
-                                $addUser = $this->addGroupMember(
-                                    $project->kan_group_id,
-                                    $kanboardId
-                                );
-                            } else {
-                                $this->addGroupMember(
-                                    $project->kan_group_id,
-                                    $newEnrollment->student->kanboard_id
-                                );
-                            }
-                        }
+                        // if ($project) {
+                        //     if (is_null($newEnrollment->student->kanboard_id)) {
+                        //         $createUserResponse = $this->createUser([
+                        //             'username' =>
+                        //                 $newEnrollment->student->email,
+                        //             'name' =>
+                        //                 $newEnrollment->student->full_name,
+                        //             'email' => $newEnrollment->student->email,
+                        //             'role' => 'app-user',
+                        //             'password' => 'lsmentoradmin'
+                        //         ]);
+                        //         $kanboardId = $createUserResponse->json(
+                        //             'result'
+                        //         );
+                        //         $newEnrollment->student->update([
+                        //             'kanboard_id' => $kanboardId
+                        //         ]);
+                        //         $addUser = $this->addGroupMember(
+                        //             $project->kan_group_id,
+                        //             $kanboardId
+                        //         );
+                        //     } else {
+                        //         $this->addGroupMember(
+                        //             $project->kan_group_id,
+                        //             $newEnrollment->student->kanboard_id
+                        //         );
+                        //     }
+                        // }
 
                         return $newEnrollment;
                     });
