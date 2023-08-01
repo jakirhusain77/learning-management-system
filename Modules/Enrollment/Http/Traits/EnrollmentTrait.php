@@ -1482,30 +1482,30 @@ trait EnrollmentTrait
                 ->where('course_id', $enrollment->course_id)
                 ->where('batch_id', $enrollment->batch_id)
                 ->first();
-            if ($project) {
-                if (is_null($newEnrollment->student->kanboard_id)) {
-                    $createUserResponse = $this->createUser([
-                        'username' => $newEnrollment->student->email,
-                        'name' => $newEnrollment->student->full_name,
-                        'email' => $newEnrollment->student->email,
-                        'role' => 'app-user',
-                        'password' => 'lsmentoradmin'
-                    ]);
-                    $kanboardId = $createUserResponse->json('result');
-                    $newEnrollment->student->update([
-                        'kanboard_id' => $kanboardId
-                    ]);
-                    $addUser = $this->addGroupMember(
-                        $project->kan_group_id,
-                        $kanboardId
-                    );
-                } else {
-                    $this->addGroupMember(
-                        $project->kan_group_id,
-                        $newEnrollment->student->kanboard_id
-                    );
-                }
-            }
+            // if ($project) {
+            //     if (is_null($newEnrollment->student->kanboard_id)) {
+            //         $createUserResponse = $this->createUser([
+            //             'username' => $newEnrollment->student->email,
+            //             'name' => $newEnrollment->student->full_name,
+            //             'email' => $newEnrollment->student->email,
+            //             'role' => 'app-user',
+            //             'password' => 'lsmentoradmin'
+            //         ]);
+            //         $kanboardId = $createUserResponse->json('result');
+            //         $newEnrollment->student->update([
+            //             'kanboard_id' => $kanboardId
+            //         ]);
+            //         $addUser = $this->addGroupMember(
+            //             $project->kan_group_id,
+            //             $kanboardId
+            //         );
+            //     } else {
+            //         $this->addGroupMember(
+            //             $project->kan_group_id,
+            //             $newEnrollment->student->kanboard_id
+            //         );
+            //     }
+            // }
 
             // Attach the batch migrated tag
             $tag = Tag::query()->firstOrCreate([
@@ -1658,30 +1658,30 @@ trait EnrollmentTrait
                             : $enrollment->batch_id
                     )
                     ->first();
-                if ($project) {
-                    if (is_null($newEnrollment->student->kanboard_id)) {
-                        $createUserResponse = $this->createUser([
-                            'username' => $newEnrollment->student->email,
-                            'name' => $newEnrollment->student->full_name,
-                            'email' => $newEnrollment->student->email,
-                            'role' => 'app-user',
-                            'password' => 'lsmentoradmin'
-                        ]);
-                        $kanboardId = $createUserResponse->json('result');
-                        $newEnrollment->student->update([
-                            'kanboard_id' => $kanboardId
-                        ]);
-                        $this->addGroupMember(
-                            $project->kan_group_id,
-                            $kanboardId
-                        );
-                    } else {
-                        $this->addGroupMember(
-                            $project->kan_group_id,
-                            $newEnrollment->student->kanboard_id
-                        );
-                    }
-                }
+                // if ($project) {
+                //     if (is_null($newEnrollment->student->kanboard_id)) {
+                //         $createUserResponse = $this->createUser([
+                //             'username' => $newEnrollment->student->email,
+                //             'name' => $newEnrollment->student->full_name,
+                //             'email' => $newEnrollment->student->email,
+                //             'role' => 'app-user',
+                //             'password' => 'lsmentoradmin'
+                //         ]);
+                //         $kanboardId = $createUserResponse->json('result');
+                //         $newEnrollment->student->update([
+                //             'kanboard_id' => $kanboardId
+                //         ]);
+                //         $this->addGroupMember(
+                //             $project->kan_group_id,
+                //             $kanboardId
+                //         );
+                //     } else {
+                //         $this->addGroupMember(
+                //             $project->kan_group_id,
+                //             $newEnrollment->student->kanboard_id
+                //         );
+                //     }
+                // }
             }
 
             // Attach the batch migrated tag
