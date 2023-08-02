@@ -2,10 +2,13 @@
 
 namespace Modules\Notification\Http\Controllers;
 
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Routing\Controller;
 use Modules\Notification\Http\Resources\NotificationResource;
 use Modules\Notification\Http\Traits\NotificationTrait;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 
 class NotificationController extends Controller
 {
@@ -42,5 +45,40 @@ class NotificationController extends Controller
                 'range' => $this->calculateRangeForCursor($rows)
             ]
         ]);
+    }
+
+    function image_upload(Request $request): JsonResponse
+    {
+        $request->validate([
+            'file' => ['required', 'mimes:png,jpg,jpeg', 'max:10240'],
+        ]);
+
+        try {
+            $file = $request->file('file');
+            $filename =
+                time() .
+                uniqid('image', true) .
+                '-' .
+                $file->getClientOriginalExtension();
+
+            $file->storeAs('uploads/text_editor', $filename, 's3');
+
+            $imageLink = Storage::disk('s3')->url(
+                "uploads/text_editor/{$filename}"
+            );
+            return apiResponse([
+                'image_path' => $imageLink
+            ], 'Success', 'success', 200);
+        } catch (\Exception $e) {
+            if (app()->bound('sentry')) {
+                app('sentry')->captureException($e);
+            }
+            return apiResponse(
+                [],
+                'Please try after sometime. We are faceing problem',
+                'error',
+                422
+            );
+        }
     }
 }

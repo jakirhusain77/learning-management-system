@@ -49,4 +49,9 @@ Route::middleware(['auth:sanctum', 'json.response'])
             'update'
         ])->name('notification.update');
         Route::apiResource('notification', 'NotificationController');
+
+        Route::post('text_editor/image_upload', [
+            NotificationController::class,
+            'image_upload'
+        ])->name('text_editor.image_upload');
     });
