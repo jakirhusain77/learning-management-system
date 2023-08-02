@@ -78,25 +78,17 @@ class StudentAuthController extends Controller
             ]);
         }
 
-        // vanillaForumAuthentication(
-        //     $student,
-        //     app(AuthController::class)->decrypt(
-        //         $request->input('password'),
-        //         env('APP_PASS_PHRASE')
-        //     )
-        // );
 
         $student->update(['last_login' => now()]);
 
-        $addressRequired = (
-                            empty($student->country)||
-                            empty($student->country_id)||
-                            empty($student->phone)||
-                            empty($student->address)||
-                            empty($student->city)||
-                            (empty($student->state) && strtolower($student->country) == 'india') ||
-                            empty($student->pin_code)
-                            ) ? 'Y' : 'N';
+        $addressRequired = (empty($student->country) ||
+            empty($student->country_id) ||
+            empty($student->phone) ||
+            empty($student->address) ||
+            empty($student->city) ||
+            (empty($student->state) && strtolower($student->country) == 'india') ||
+            empty($student->pin_code)
+        ) ? 'Y' : 'N';
 
         return apiResponse(
             [
@@ -108,7 +100,7 @@ class StudentAuthController extends Controller
                     ? 'N'
                     : 'Y',
                 'profileImage' =>
-                    $student?->image ??
+                $student?->image ??
                     'https://assignment-portal-uat.s3.ap-south-1.amazonaws.com/system/student/profile/profile.png',
                 'userInfo' => [
                     'name' => $student->full_name,
