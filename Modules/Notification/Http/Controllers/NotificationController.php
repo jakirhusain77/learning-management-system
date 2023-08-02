@@ -50,11 +50,11 @@ class NotificationController extends Controller
     function image_upload(Request $request): JsonResponse
     {
         $request->validate([
-            'image' => ['required', 'mimes:png,jpg,jpeg', 'max:10240'],
+            'file' => ['required', 'mimes:png,jpg,jpeg', 'max:10240'],
         ]);
 
         try {
-            $file = $request->file('image');
+            $file = $request->file('file');
             $filename =
                 time() .
                 uniqid('image', true) .
@@ -62,7 +62,6 @@ class NotificationController extends Controller
                 $file->getClientOriginalExtension();
 
             $file->storeAs('uploads/text_editor', $filename, 's3');
-            //$file->storeAs('uploads/students/profile/pic', $filename, 's3');
 
             $imageLink = Storage::disk('s3')->url(
                 "uploads/text_editor/{$filename}"
