@@ -27,10 +27,10 @@ class StudentUniversityController extends Controller
             ->pluck('answer')
             ->flatten()
             ->map(function ($answer) {
-                $newAnswers = Str::replace(', ', ',', $answer);
-                $array = explode(',', $newAnswers);
+                //$newAnswers = Str::replace(', ', ',', $answer);
+                $array = explode(',', $answer);
                 foreach ($array as $data) {
-                    return ['university' => Str::title(trim($data))];
+                    return ['university' => $data];
                 }
             })
             ->unique('university')
