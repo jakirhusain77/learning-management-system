@@ -501,9 +501,10 @@ class Student extends Authenticatable
         $query
             ->where('question_id', $questionId)
             ->where(function ($query) use ($options) {
-                foreach ($options as $item) {
-                    //$query->orWhereJsonContains('answer', $item);
-                    $query->orWhere('answer', 'like', "%" . $item . "%");
+                $query->whereJsonContains('answer', $options[0]);
+                foreach ($options as $index => $item) {
+                    if ($index === 0) continue;
+                    $query->orWhereJsonContains('answer', $item);
                 }
             });
     }
