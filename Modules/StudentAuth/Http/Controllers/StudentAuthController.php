@@ -90,10 +90,16 @@ class StudentAuthController extends Controller
             empty($student->pin_code)
         ) ? 'Y' : 'N';
 
+        /** Token Expire at 5:30AM IST , UTC 12:00 */
+        $token = $student->createToken($student->full_name);
+        $tokenModel = $student->tokens->last();
+        $tomorrowDate = now()->addDay();
+        $expirationTime = $tomorrowDate->setTime(5, 30);
+        $tokenModel->update(['expires_at' => $expirationTime]);
+
         return apiResponse(
             [
-                'token' => $student->createToken($student->full_name)
-                    ->plainTextToken,
+                'token' => $token->plainTextToken,
                 'addressRequired' => $addressRequired,
                 'lms' => $student?->lms_id ? 'Y' : 'N',
                 'enrollmentDataRequired' => $student->enrollment_form_filled_at
