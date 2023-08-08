@@ -88,27 +88,32 @@ class StudentAuthController extends Controller
 
         $student->update(['last_login' => now()]);
 
-        $addressRequired = (
-                            empty($student->country)||
-                            empty($student->country_id)||
-                            empty($student->phone)||
-                            empty($student->address)||
-                            empty($student->city)||
-                            (empty($student->state) && strtolower($student->country) == 'india') ||
-                            empty($student->pin_code)
-                            ) ? 'Y' : 'N';
+        $addressRequired = (empty($student->country) ||
+            empty($student->country_id) ||
+            empty($student->phone) ||
+            empty($student->address) ||
+            empty($student->city) ||
+            (empty($student->state) && strtolower($student->country) == 'india') ||
+            empty($student->pin_code)
+        ) ? 'Y' : 'N';
+
+        /** Token Expire at 5:30AM IST , UTC 12:00 */
+        $token = $student->createToken($student->full_name);
+        $tokenModel = $student->tokens->last();
+        $tomorrowDate = now()->addDay();
+        $expirationTime = $tomorrowDate->setTime(5, 30);
+        $tokenModel->update(['expires_at' => $expirationTime]);
 
         return apiResponse(
             [
-                'token' => $student->createToken($student->full_name)
-                    ->plainTextToken,
+                'token' => $token->plainTextToken,
                 'addressRequired' => $addressRequired,
                 'lms' => $student?->lms_id ? 'Y' : 'N',
                 'enrollmentDataRequired' => $student->enrollment_form_filled_at
                     ? 'N'
                     : 'Y',
                 'profileImage' =>
-                    $student?->image ??
+                $student?->image ??
                     'https://assignment-portal-uat.s3.ap-south-1.amazonaws.com/system/student/profile/profile.png',
                 'userInfo' => [
                     'name' => $student->full_name,
