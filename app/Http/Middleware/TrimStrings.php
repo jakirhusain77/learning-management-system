@@ -15,5 +15,21 @@ class TrimStrings extends Middleware
         'current_password',
         'password',
         'password_confirmation',
+        'data.*.options.*'
     ];
+
+
+    protected function transform($key, $value)
+    {
+        // if (in_array($key, $this->except, true)) {
+        //     return $value;
+        // }
+        foreach ($this->except as $pattern) {
+            if (preg_match("/" . $pattern . "/", $key)) {
+                return $value;
+            }
+        }
+
+        return is_string($value) ? trim($value) : $value;
+    }
 }

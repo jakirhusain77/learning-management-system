@@ -17,32 +17,33 @@ class StudentDegreeController extends Controller
         $this->studentDegreeRepo = $studentDegreeRepo;
     }
 
-   /**
+    /**
      * 
      * @return mixed
      */
     public function index(): mixed
     {
         $data['data'] = $this->studentDegreeRepo
-                ->getAllStudentDegree()
-                ->pluck('answer')
-                ->flatten()
-                ->map(function ($answer) {
-                    $newAnswers = Str::replace(', ', ',', $answer);
-                    $array = explode(',', $newAnswers);
-                    foreach ($array as $data) {
-                        return ['Degree' => Str::title(trim($data))];
-                    }
-                })
-                ->unique('Degree')
-                ->values();
+            ->getAllStudentDegree()
+            ->pluck('answer')
+            ->flatten()
+            ->map(function ($answer) {
+                //$newAnswers = Str::replace(', ', ',', $answer);
+                //$array = explode(',', $newAnswers);
+                $array = explode(',', $answer);
+                foreach ($array as $data) {
+                    return ['Degree' => $data];
+                }
+            })
+            ->unique('Degree')
+            ->values();
         $data['meta'] = [
             'total' => $this->studentDegreeRepo->searchDegreeCount()
         ];
         return response($data);
     }
 
-     /**
+    /**
      * @return JsonResponse
      */
     public function search(): JsonResponse
