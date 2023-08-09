@@ -43,10 +43,10 @@ trait StudentTrait
             if ($request->address != null) {
 
                 // Get Country Code
-                $country = Country::where('phone_code' , $request->countryCode)->first();
-                if( !$country ){
-                    $country = Country::where('phone_code' , 91)->first();
-                }   
+                $country = Country::where('phone_code', $request->countryCode)->first();
+                if (!$country) {
+                    $country = Country::where('phone_code', 91)->first();
+                }
 
                 $email->update([
                     'state' => $request->state ?? $email->state,
@@ -56,8 +56,8 @@ trait StudentTrait
                     'country' => $request->country ?? $email->country,
                     'phone' => $request->phone ?? $email->phone,
                     'country_id' => $country->id,
+                    'lms_id' => $request->lms_id ?? $email->lms_id,
                 ]);
-                
             }
             return apiResponse(
                 [
@@ -83,10 +83,10 @@ trait StudentTrait
         }
 
         // Get Country Code
-        $country = Country::where('phone_code' , $request->countryCode)->first();
-        if( !$country ){
-            $country = Country::where('phone_code' , 91)->first();
-        }              
+        $country = Country::where('phone_code', $request->countryCode)->first();
+        if (!$country) {
+            $country = Country::where('phone_code', 91)->first();
+        }
 
         $student = DB::transaction(function () use ($request, $country) {
             $student = $this->studentRepo->create([
@@ -182,10 +182,10 @@ trait StudentTrait
     public function update_student_address(UpdateStudentAddressRequest $request)
     {
         // Get Country Code
-        $country = Country::where('phone_code' , $request->countryCode)->first();
-        if( !$country ){
-            $country = Country::where('phone_code' , 91)->first();
-        }  
+        $country = Country::where('phone_code', $request->countryCode)->first();
+        if (!$country) {
+            $country = Country::where('phone_code', 91)->first();
+        }
 
         $student = Student::where('email', $request->email)->first();
         if ($student) {
@@ -218,7 +218,7 @@ trait StudentTrait
                             'status' => 'error',
                             'error' => null,
                             'data' =>
-                                'This Course, & Batch is already associated with this student'
+                            'This Course, & Batch is already associated with this student'
                         ],
                         422
                     );
@@ -260,7 +260,7 @@ trait StudentTrait
                                 'status' => 'error',
                                 'error' => null,
                                 'data' =>
-                                    'This LS Order ID not exist at all, or not associated with this student, & course'
+                                'This LS Order ID not exist at all, or not associated with this student, & course'
                             ],
                             422
                         );
@@ -609,7 +609,7 @@ trait StudentTrait
                         'status' => 'success',
                         'error' => null,
                         'message' =>
-                            'Enrollment Deactivated since student is old'
+                        'Enrollment Deactivated since student is old'
                     ],
                     200
                 );
