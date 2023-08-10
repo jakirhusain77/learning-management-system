@@ -37,10 +37,10 @@ class NewAssignmentDetailsResource extends JsonResource
                 $this->assignment->course_id
             ),
             'assignmentType' =>
-                $this->assignment->assignment_type ===
+            $this->assignment->assignment_type ===
                 Assignment::TYPE_SUBJECTIVE
-                    ? 'subjective'
-                    : 'written',
+                ? 'subjective'
+                : 'written',
             'assignmentStatus' => $this->checkTheStatus(
                 $this->status,
                 $this->submit_counter,
@@ -77,7 +77,9 @@ class NewAssignmentDetailsResource extends JsonResource
                 $this->assignmentCsatForm?->rating
             )
                 ? 'Y'
-                : 'N'
+                : 'N',
+            //'courseCategoryName' => $this->enrollment->course->category->category_name,
+            'courseCategoryId' => $this->enrollment->course->category->id
         ];
     }
 

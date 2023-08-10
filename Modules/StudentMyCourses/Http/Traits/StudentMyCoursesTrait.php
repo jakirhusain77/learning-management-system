@@ -272,7 +272,7 @@ trait StudentMyCoursesTrait
             ->where('type', '=', Enrollment::PACKAGE_ENROLLMENT)
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function (
+                fn (Builder $builder) => $builder->where(function (
                     Builder $query
                 ) {
                     $query
@@ -311,7 +311,7 @@ trait StudentMyCoursesTrait
             ->where('type', '=', Enrollment::BOOTCAMP_ENROLLMENT)
             ->when(
                 !is_null(request('search')),
-                fn(Builder $builder) => $builder->where(function ($queryy) {
+                fn (Builder $builder) => $builder->where(function ($queryy) {
                     $queryy
                         ->where(
                             'bootcamp_id',
@@ -387,25 +387,17 @@ trait StudentMyCoursesTrait
 
     public function exerciseCalculation($enrollment_id)
     {
-        $data[
-            'total_writing_assignment'
-        ] = $this->studentMyCoursesRepo->getTotalWrittenExercise(
+        $data['total_writing_assignment'] = $this->studentMyCoursesRepo->getTotalWrittenExercise(
             $enrollment_id
         );
-        $data[
-            'total_submitted_writing_assignment'
-        ] = $this->studentMyCoursesRepo->getSubmittedWrittenExercise(
+        $data['total_submitted_writing_assignment'] = $this->studentMyCoursesRepo->getSubmittedWrittenExercise(
             $enrollment_id
         );
 
-        $data[
-            'total_weekly_assignment'
-        ] = $this->studentMyCoursesRepo->getTotalSubjectiveExercise(
+        $data['total_weekly_assignment'] = $this->studentMyCoursesRepo->getTotalSubjectiveExercise(
             $enrollment_id
         );
-        $data[
-            'total_submitted_weekly_assignment'
-        ] = $this->studentMyCoursesRepo->getSubmittedSubjectiveExercise(
+        $data['total_submitted_weekly_assignment'] = $this->studentMyCoursesRepo->getSubmittedSubjectiveExercise(
             $enrollment_id
         );
         /*********************************************************/
@@ -525,9 +517,7 @@ trait StudentMyCoursesTrait
                 ->where('status', Assignment::STATUS_ACTIVE)
                 ->count();
         } else {
-            $data['totalAssignment'] = $data['totalWriAssignment'] = $data[
-                'totalSubAssignment'
-            ] = 0;
+            $data['totalAssignment'] = $data['totalWriAssignment'] = $data['totalSubAssignment'] = 0;
         }
 
         return $data;
@@ -592,11 +582,12 @@ trait StudentMyCoursesTrait
                     },
                     'results.resultExerciseScores',
                     'results.courseFeaturedAssignmentMapping',
-                    'creator' => fn($builder) => $builder->select([
+                    'creator' => fn ($builder) => $builder->select([
                         'id',
                         'full_name'
                     ]),
                     'enrollment',
+                    'enrollment.course.category',
                     'assignment.topic.docDetail.studentAssignmentVideoMapping',
                     'assignment.topic.courseFeaturedAssignmentMapping.result',
                     'assignment.tags'
@@ -666,10 +657,10 @@ trait StudentMyCoursesTrait
     {
         $parent =
             $parent_id == 1 || $parent_id == 2
-                ? 1
-                : ($parent_id == 4 || $parent_id == 5
-                    ? 14
-                    : 8);
+            ? 1
+            : ($parent_id == 4 || $parent_id == 5
+                ? 14
+                : 8);
 
         $res['data'] = AssignmentCSATFormReasons::query()
             ->select('id', 'question as resp')
@@ -692,10 +683,10 @@ trait StudentMyCoursesTrait
     {
         $parent =
             $parent_id == 1 || $parent_id == 2
-                ? 1
-                : ($parent_id == 4 || $parent_id == 5
-                    ? 17
-                    : 12);
+            ? 1
+            : ($parent_id == 4 || $parent_id == 5
+                ? 17
+                : 12);
 
         $res['data'] = EvaluatorCSATFormReason::query()
             ->select('id', 'question as resp')
@@ -732,9 +723,9 @@ trait StudentMyCoursesTrait
             $res = [
                 'progress' => $check_details_data['check']['progress'],
                 'similarity' =>
-                    $check_details_data['check']['report']['similarity'],
+                $check_details_data['check']['report']['similarity'],
                 'view_url' =>
-                    $check_details_data['check']['report']['view_url'],
+                $check_details_data['check']['report']['view_url'],
                 'report' => json_encode($check_details_data['check']['report'])
             ];
         }
@@ -762,7 +753,7 @@ trait StudentMyCoursesTrait
                     'responseCode' => 2,
                     'msg' => $check_data['errors'],
                     'msgFrStudent' =>
-                        'Some technical issue occured. Please try after some time!',
+                    'Some technical issue occured. Please try after some time!',
                     'fileName' => $data['orig_name']
                 ];
                 return $retVal;
@@ -794,7 +785,7 @@ trait StudentMyCoursesTrait
                         $retVal = [
                             'responseCode' => 0,
                             'msg' =>
-                                'Unable to process! Progress not completed',
+                            'Unable to process! Progress not completed',
                             'fileName' => $data['orig_name']
                         ];
                         return $retVal;
@@ -804,7 +795,7 @@ trait StudentMyCoursesTrait
                     $retVal = [
                         'responseCode' => 0,
                         'msg' =>
-                            'Unable to process! Check Information not found',
+                        'Unable to process! Check Information not found',
                         'fileName' => $data['orig_name']
                     ];
                     return $retVal;
@@ -814,7 +805,7 @@ trait StudentMyCoursesTrait
                 $retVal = [
                     'responseCode' => 0,
                     'msg' =>
-                        'Some technical issue occurred, Please try again later.',
+                    'Some technical issue occurred, Please try again later.',
                     'fileName' => $data['orig_name']
                 ];
                 return $retVal;
@@ -843,7 +834,7 @@ trait StudentMyCoursesTrait
         }
         if (
             $studentAssignment->status ===
-                StudentAssignment::STATUS_SUBMITTED &&
+            StudentAssignment::STATUS_SUBMITTED &&
             $pragData['plagiarism_result'] < 40
         ) {
             return [
@@ -885,13 +876,13 @@ trait StudentMyCoursesTrait
                 $csat = $this->assignmentCSATFormRepo->create([
                     'student_id' => auth()->user()->id, //needs to be dynamic
                     'enrollment_id' =>
-                        $studentAssignment->enrollment_id ?? null,
+                    $studentAssignment->enrollment_id ?? null,
                     'assignment_id' => $studentAssignment->id,
                     'package_id' =>
-                        $studentAssignment->enrollment->package_id ?? null,
+                    $studentAssignment->enrollment->package_id ?? null,
                     'course_id' => $studentAssignment->enrollment->course_id,
                     'batch_id' =>
-                        $studentAssignment->enrollment->batch_id ?? null,
+                    $studentAssignment->enrollment->batch_id ?? null,
                     'rating' => $request->rating,
                     'comment' => $request->desc ?? null
                 ]);
@@ -992,11 +983,9 @@ trait StudentMyCoursesTrait
                             'latest' => Result::ACTIVE,
                             // 'status' => Result::ACTIVE,
                             'evaluator_id' =>
-                                $studentAssignment->enrollment->course[
-                                    'default_evaluator_id'
-                                ], //02-04-2020
+                            $studentAssignment->enrollment->course['default_evaluator_id'], //02-04-2020
                             'bootcamp_id' =>
-                                $studentAssignment->enrollment['bootcamp_id']
+                            $studentAssignment->enrollment['bootcamp_id']
                         ];
                         if ($pragPer && $pragPer >= 40) {
                             $postArr1['status'] = Result::RESUBMIT;
@@ -1027,7 +1016,7 @@ trait StudentMyCoursesTrait
                         $res = [
                             'status' => 2,
                             'msg' =>
-                                'some technical issue occured. Please try after some time!'
+                            'some technical issue occured. Please try after some time!'
                         ];
                     }
                 } else {
@@ -1044,11 +1033,9 @@ trait StudentMyCoursesTrait
                         'status' => Result::ACTIVE,
                         'latest' => Result::ACTIVE,
                         'evaluator_id' =>
-                            $studentAssignment->enrollment->course[
-                                'default_evaluator_id'
-                            ], //02-04-2020
+                        $studentAssignment->enrollment->course['default_evaluator_id'], //02-04-2020
                         'bootcamp_id' =>
-                            $studentAssignment->enrollment['bootcamp_id']
+                        $studentAssignment->enrollment['bootcamp_id']
                     ];
                     $result = $this->resultRepo->create($postArr1);
 
@@ -1073,7 +1060,7 @@ trait StudentMyCoursesTrait
                                     'result_id' => $result->id,
                                     'serial_number' => $i + 1,
                                     'full_marks' =>
-                                        $passign_criteria[0]->perSubMarks
+                                    $passign_criteria[0]->perSubMarks
                                 ];
                                 $this->resultExerciseRepo->create(
                                     $resultScoreArray
@@ -1094,7 +1081,7 @@ trait StudentMyCoursesTrait
                                     'result_id' => $result->id,
                                     'serial_number' => $i + 1,
                                     'full_marks' =>
-                                        $passign_criteria[0]->perWriMarkrs
+                                    $passign_criteria[0]->perWriMarkrs
                                 ];
                                 $this->resultExerciseRepo->create(
                                     $resultScoreArray
@@ -1121,7 +1108,7 @@ trait StudentMyCoursesTrait
                     $arrUpdateAssignment = [
                         'status' => StudentAssignment::STATUS_SUBMITTED,
                         'submit_counter' =>
-                            $studentAssignment->submit_counter - 1,
+                        $studentAssignment->submit_counter - 1,
                         'updated_at' => date('Y-m-d H:i:s')
                     ];
                     $this->studentAssignmentRepo->update(
@@ -1175,13 +1162,13 @@ trait StudentMyCoursesTrait
         }
         if (
             $studentAssignment->status ===
-                StudentAssignment::STATUS_SUBMITTED &&
+            StudentAssignment::STATUS_SUBMITTED &&
             $pragData['plagiarism_result'] < 40
         ) {
             return response(
                 [
                     'message' =>
-                        'Can not submit an already submitted assignment',
+                    'Can not submit an already submitted assignment',
                     'status' => 'error'
                 ],
                 422
@@ -1241,7 +1228,7 @@ trait StudentMyCoursesTrait
                 $passign_criteria
             ) {
                 $plagiarism = false; // added because unicheck has been removed
-                if (  $plagiarism ) { // Previously it was [ if ($studentAssignment->assignment['plagiarism'] == 1) { ]
+                if ($plagiarism) { // Previously it was [ if ($studentAssignment->assignment['plagiarism'] == 1) { ]
                     //Unicheck Related code will go here: Mayukh
                     $uniCheckResult = $this->checkPlagiarism($fileName, $data);
 
@@ -1277,11 +1264,9 @@ trait StudentMyCoursesTrait
                             'is_email_sent' => Result::EMAIL_NOT_SENT,
                             'latest' => Result::ACTIVE,
                             'evaluator_id' =>
-                                $studentAssignment->enrollment->course[
-                                    'default_evaluator_id'
-                                ], //02-04-2020
+                            $studentAssignment->enrollment->course['default_evaluator_id'], //02-04-2020
                             'bootcamp_id' =>
-                                $studentAssignment->enrollment['bootcamp_id']
+                            $studentAssignment->enrollment['bootcamp_id']
                         ];
                         if ($pragPer && $pragPer >= 40) {
                             $postArr1['status'] = Result::ACTIVE;
@@ -1289,9 +1274,9 @@ trait StudentMyCoursesTrait
                             // UPDATE STUDENT ASSIGNMENT TABLE
                             $arrUpdateAssignment = [
                                 'status' =>
-                                    StudentAssignment::STATUS_RESUBMITTED,
+                                StudentAssignment::STATUS_RESUBMITTED,
                                 'submit_counter' =>
-                                    $studentAssignment->submit_counter - 1,
+                                $studentAssignment->submit_counter - 1,
                                 'updated_at' => date('Y-m-d H:i:s')
                             ];
                             $this->studentAssignmentRepo->update(
@@ -1305,7 +1290,7 @@ trait StudentMyCoursesTrait
                             $arrUpdateAssignment = [
                                 'status' => StudentAssignment::STATUS_SUBMITTED,
                                 'submit_counter' =>
-                                    $studentAssignment->submit_counter - 1,
+                                $studentAssignment->submit_counter - 1,
                                 'updated_at' => date('Y-m-d H:i:s')
                             ];
                             $this->studentAssignmentRepo->update(
@@ -1339,7 +1324,7 @@ trait StudentMyCoursesTrait
                         $res = [
                             'status' => 2,
                             'msg' =>
-                                'some technical issue occured. Please try after some time!'
+                            'some technical issue occured. Please try after some time!'
                         ];
                     }
                 } else {
@@ -1361,11 +1346,9 @@ trait StudentMyCoursesTrait
                         'status' => Result::ACTIVE,
                         'latest' => Result::ACTIVE,
                         'evaluator_id' =>
-                            $studentAssignment->enrollment->course[
-                                'default_evaluator_id'
-                            ], //02-04-2020
+                        $studentAssignment->enrollment->course['default_evaluator_id'], //02-04-2020
                         'bootcamp_id' =>
-                            $studentAssignment->enrollment['bootcamp_id']
+                        $studentAssignment->enrollment['bootcamp_id']
                     ];
                     $result = $this->resultRepo->create($postArr1);
 
@@ -1373,7 +1356,7 @@ trait StudentMyCoursesTrait
                     $arrUpdateAssignment = [
                         'status' => StudentAssignment::STATUS_SUBMITTED,
                         'submit_counter' =>
-                            $studentAssignment->submit_counter - 1,
+                        $studentAssignment->submit_counter - 1,
                         'updated_at' => date('Y-m-d H:i:s')
                     ];
                     $this->studentAssignmentRepo->update(
@@ -1402,9 +1385,9 @@ trait StudentMyCoursesTrait
                                     'result_id' => $result->id,
                                     'serial_number' => $i + 1,
                                     'full_marks' =>
-                                        $passign_criteria[0]->perSubMarks > 0
-                                            ? $passign_criteria[0]->perSubMarks
-                                            : 10
+                                    $passign_criteria[0]->perSubMarks > 0
+                                        ? $passign_criteria[0]->perSubMarks
+                                        : 10
                                 ];
                                 $this->resultExerciseRepo->create(
                                     $resultScoreArray
@@ -1425,9 +1408,9 @@ trait StudentMyCoursesTrait
                                     'result_id' => $result->id,
                                     'serial_number' => $i + 1,
                                     'full_marks' =>
-                                        $passign_criteria[0]->perWriMarkrs > 0
-                                            ? $passign_criteria[0]->perWriMarkrs
-                                            : 10
+                                    $passign_criteria[0]->perWriMarkrs > 0
+                                        ? $passign_criteria[0]->perWriMarkrs
+                                        : 10
                                 ];
                                 $this->resultExerciseRepo->create(
                                     $resultScoreArray

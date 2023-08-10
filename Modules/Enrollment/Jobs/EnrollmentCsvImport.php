@@ -111,7 +111,7 @@ class EnrollmentCsvImport implements ShouldQueue
      */
     public function createCourseEnrollment($row, $student): void
     {
-        if($row['Reference Package'] != ''){
+        if ($row['Reference Package'] != '') {
             $enrollment = $this->enrollmentRepo->create([
                 'course_id' => $row['Course'],
                 'reference_package' => $row['Reference Package'],
@@ -121,7 +121,7 @@ class EnrollmentCsvImport implements ShouldQueue
                 'is_certified' => Enrollment::NOT_CERTIFIED,
                 'created_by' => $this->user->id
             ]);
-        } else{
+        } else {
             $enrollment = $this->enrollmentRepo->create([
                 'course_id' => $row['Course'],
                 'type' => Enrollment::NORMAL_ENROLLMENT,
@@ -141,34 +141,6 @@ class EnrollmentCsvImport implements ShouldQueue
             )
         ]);
 
-        //Adding new enrolled student in project group
-        $project = Project::query()
-            ->where('course_id', $row['Course'])
-            ->where('batch_id', $row['Batch'])
-            ->first();
-        if ($project) {
-            if (is_null($enrollment->student->kanboard_id)) {
-                $createUserResponse = $this->createUser([
-                    'username' => $enrollment->student->email,
-                    'name' => $enrollment->student->full_name,
-                    'email' => $enrollment->student->email,
-                    'role' => 'app-user',
-                    'password' => 'lsmentoradmin'
-                ]);
-                $kanboardId = $createUserResponse->json('result');
-                if ($kanboardId !== false) {
-                    $enrollment->student->update([
-                        'kanboard_id' => $kanboardId
-                    ]);
-                    $this->addGroupMember($project->kan_group_id, $kanboardId);
-                }
-            } else {
-                $this->addGroupMember(
-                    $project->kan_group_id,
-                    $enrollment->student->kanboard_id
-                );
-            }
-        }
 
         // sending the mail
         Mail::to($student->email)->send(

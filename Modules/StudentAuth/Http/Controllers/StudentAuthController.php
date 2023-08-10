@@ -78,13 +78,6 @@ class StudentAuthController extends Controller
             ]);
         }
 
-        vanillaForumAuthentication(
-            $student,
-            app(AuthController::class)->decrypt(
-                $request->input('password'),
-                env('APP_PASS_PHRASE')
-            )
-        );
 
         $student->update(['last_login' => now()]);
 
