@@ -120,10 +120,10 @@ trait EnrollmentTrait
                 'bootcamp_id' => $request['bootcamp_id'] ?? null,
                 'bootcamp_name' => $request['bootcamp_name'] ?? null,
                 'type' =>
-                    !is_null($request['bootcamp_id']) &&
+                !is_null($request['bootcamp_id']) &&
                     !is_null($request['bootcamp_name'])
-                        ? Enrollment::BOOTCAMP_ENROLLMENT
-                        : Enrollment::NORMAL_ENROLLMENT,
+                    ? Enrollment::BOOTCAMP_ENROLLMENT
+                    : Enrollment::NORMAL_ENROLLMENT,
                 'batch_id' => $request['batch_id'],
                 'passing_criteria' => $pass_criteria,
                 'is_passing_condition_added' => $is_passing_condition_added,
@@ -145,35 +145,6 @@ trait EnrollmentTrait
                 ),
                 'batch_assigned_by' => auth()->user()->id ?? 2 // 2 refers to self from revenue
             ]);
-            //Adding new enrolled student in project group
-            $project = Project::query()
-                ->where('course_id', $request->course_id)
-                ->where('batch_id', $request->batch_id)
-                ->first();
-            if ($project) {
-                if (is_null($enrollment->student->kanboard_id)) {
-                    $createUserResponse = $this->createUser([
-                        'username' => $enrollment->student->email,
-                        'name' => $enrollment->student->full_name,
-                        'email' => $enrollment->student->email,
-                        'role' => 'app-user',
-                        'password' => 'lsmentoradmin'
-                    ]);
-                    $kanboardId = $createUserResponse->json('result');
-                    $enrollment->student->update([
-                        'kanboard_id' => $kanboardId
-                    ]);
-                    $addUser = $this->addGroupMember(
-                        $project->kan_group_id,
-                        $kanboardId
-                    );
-                } else {
-                    $this->addGroupMember(
-                        $project->kan_group_id,
-                        $enrollment->student->kanboard_id
-                    );
-                }
-            }
             return $enrollment;
         }
 
@@ -181,17 +152,17 @@ trait EnrollmentTrait
          *  If Couse Category Id Is Written Then Just Create Enrollment Code  without Batch
          *
          * */
-        if($duration_days_count->course_category_id == 8) {
+        if ($duration_days_count->course_category_id == 8) {
             $enrollment = $this->enrollmentRepo->create([
                 'course_id' => $request['course_id'],
                 'reference_package' => $request['reference_package'] ?? null,
                 'bootcamp_id' => $request['bootcamp_id'] ?? null,
                 'bootcamp_name' => $request['bootcamp_name'] ?? null,
                 'type' =>
-                    !is_null($request['bootcamp_id']) &&
+                !is_null($request['bootcamp_id']) &&
                     !is_null($request['bootcamp_name'])
-                        ? Enrollment::BOOTCAMP_ENROLLMENT
-                        : Enrollment::NORMAL_ENROLLMENT,
+                    ? Enrollment::BOOTCAMP_ENROLLMENT
+                    : Enrollment::NORMAL_ENROLLMENT,
                 'batch_id' => null,
                 'passing_criteria' => $pass_criteria,
                 'is_passing_condition_added' => $is_passing_condition_added,
@@ -221,10 +192,10 @@ trait EnrollmentTrait
             'bootcamp_id' => $request['bootcamp_id'] ?? null,
             'bootcamp_name' => $request['bootcamp_name'] ?? null,
             'type' =>
-                !is_null($request['bootcamp_id']) &&
+            !is_null($request['bootcamp_id']) &&
                 !is_null($request['bootcamp_name'])
-                    ? Enrollment::BOOTCAMP_ENROLLMENT
-                    : Enrollment::NORMAL_ENROLLMENT,
+                ? Enrollment::BOOTCAMP_ENROLLMENT
+                : Enrollment::NORMAL_ENROLLMENT,
             'passing_criteria' => $pass_criteria,
             'is_passing_condition_added' => $is_passing_condition_added,
             'student_id' => $student->id,
@@ -251,53 +222,51 @@ trait EnrollmentTrait
                     'id' => '' . $courseCriteria['id'] . '',
                     'course_id' => '' . $courseCriteria['course_id'] . '',
                     'totalExercise' =>
-                        '' . $courseCriteria['minimum_exercises'] . '',
+                    '' . $courseCriteria['minimum_exercises'] . '',
                     'perSubMarks' =>
-                        '' . $courseCriteria['each_exercises_marks'] . '',
+                    '' . $courseCriteria['each_exercises_marks'] . '',
                     'subjectiveTotalMark' =>
-                        '' .
+                    '' .
                         $courseCriteria['minimum_exercises'] *
-                            $courseCriteria['each_exercises_marks'] .
+                        $courseCriteria['each_exercises_marks'] .
                         '',
                     'minSubjectiveAssignment' =>
-                        '' .
+                    '' .
                         ceil(
                             ($courseCriteria['minimum_exercises'] *
-                                $courseCriteria[
-                                    'min_attempt_exercises_percent'
-                                ]) /
+                                $courseCriteria['min_attempt_exercises_percent']) /
                                 100
                         ) .
                         '',
                     'minSubjectiveAssignmentPercent' =>
-                        '' .
+                    '' .
                         $courseCriteria['min_attempt_exercises_percent'] .
                         '',
                     'totalWrittenAssignment' =>
-                        '' . $courseCriteria['no_writing_assignments'] . '',
+                    '' . $courseCriteria['no_writing_assignments'] . '',
                     'perWriMarkrs' =>
-                        '' . $courseCriteria['writing_assignments_marks'] . '',
+                    '' . $courseCriteria['writing_assignments_marks'] . '',
                     'writtenTotalMarks' =>
-                        '' .
+                    '' .
                         $courseCriteria['no_writing_assignments'] *
-                            $courseCriteria['writing_assignments_marks'] .
+                        $courseCriteria['writing_assignments_marks'] .
                         '',
                     'lms_mcq' => '' . $courseCriteria['lms_mcq'] . '',
                     'minTotalPassPercent' =>
-                        '' . $courseCriteria['pass_marks_needed_percent'] . '',
+                    '' . $courseCriteria['pass_marks_needed_percent'] . '',
                     'wittenPassPercent' =>
-                        '' . $courseCriteria['pass_marks_needed_percent'] . '',
+                    '' . $courseCriteria['pass_marks_needed_percent'] . '',
                     'subjectivePassPercent' =>
-                        '' . $courseCriteria['pass_marks_needed_percent'] . '',
+                    '' . $courseCriteria['pass_marks_needed_percent'] . '',
                     'pass_marks_needed' =>
-                        '' . $courseCriteria['pass_marks_needed'] . '',
+                    '' . $courseCriteria['pass_marks_needed'] . '',
                     'totalMarks' => '' . $courseCriteria['total_marks'] . '',
                     'subTotalMarksForPass' =>
-                        '' .
+                    '' .
                         ($courseCriteria['minimum_exercises'] *
                             $courseCriteria['each_exercises_marks'] *
                             $courseCriteria['min_attempt_exercises_percent']) /
-                            100 .
+                        100 .
                         '',
                     'added_date' => $courseCriteria['created_at'],
                     'modified_date' => $courseCriteria['updated_at']
@@ -312,108 +281,80 @@ trait EnrollmentTrait
                     [
                         'id' => '' . $fetchCourseCategoryCriteria['id'] . '',
                         'category_id' =>
-                            '' .
+                        '' .
                             $fetchCourseCategoryCriteria['category_id'] .
                             '',
                         'totalExercise' =>
-                            '' .
+                        '' .
                             $fetchCourseCategoryCriteria['minimum_exercises'] .
                             '',
                         'perSubMarks' =>
-                            '' .
-                            $fetchCourseCategoryCriteria[
-                                'each_exercises_marks'
-                            ] .
+                        '' .
+                            $fetchCourseCategoryCriteria['each_exercises_marks'] .
                             '',
                         'subjectiveTotalMark' =>
-                            '' .
+                        '' .
                             $fetchCourseCategoryCriteria['minimum_exercises'] *
-                                $fetchCourseCategoryCriteria[
-                                    'each_exercises_marks'
-                                ] .
+                            $fetchCourseCategoryCriteria['each_exercises_marks'] .
                             '',
                         'minSubjectiveAssignment' =>
-                            '' .
+                        '' .
                             ceil(
-                                ($fetchCourseCategoryCriteria[
-                                    'minimum_exercises'
-                                ] *
-                                    $fetchCourseCategoryCriteria[
-                                        'min_attempt_exercises_percent'
-                                    ]) /
+                                ($fetchCourseCategoryCriteria['minimum_exercises'] *
+                                    $fetchCourseCategoryCriteria['min_attempt_exercises_percent']) /
                                     100
                             ) .
                             '',
                         'minSubjectiveAssignmentPercent' =>
-                            '' .
-                            $fetchCourseCategoryCriteria[
-                                'min_attempt_exercises_percent'
-                            ] .
+                        '' .
+                            $fetchCourseCategoryCriteria['min_attempt_exercises_percent'] .
                             '',
                         'totalWrittenAssignment' =>
-                            '' .
-                            $fetchCourseCategoryCriteria[
-                                'no_writing_assignments'
-                            ] .
+                        '' .
+                            $fetchCourseCategoryCriteria['no_writing_assignments'] .
                             '',
                         'perWriMarkrs' =>
-                            '' .
-                            $fetchCourseCategoryCriteria[
-                                'writing_assignments_marks'
-                            ] .
+                        '' .
+                            $fetchCourseCategoryCriteria['writing_assignments_marks'] .
                             '',
                         'writtenTotalMarks' =>
-                            '' .
-                            $fetchCourseCategoryCriteria[
-                                'no_writing_assignments'
-                            ] *
-                                $fetchCourseCategoryCriteria[
-                                    'writing_assignments_marks'
-                                ] .
+                        '' .
+                            $fetchCourseCategoryCriteria['no_writing_assignments'] *
+                            $fetchCourseCategoryCriteria['writing_assignments_marks'] .
                             '',
                         'lms_mcq' =>
-                            '' . $fetchCourseCategoryCriteria['lms_mcq'] . '',
+                        '' . $fetchCourseCategoryCriteria['lms_mcq'] . '',
                         'minTotalPassPercent' =>
-                            '' .
-                            $fetchCourseCategoryCriteria[
-                                'pass_marks_needed_percent'
-                            ] .
+                        '' .
+                            $fetchCourseCategoryCriteria['pass_marks_needed_percent'] .
                             '',
                         'wittenPassPercent' =>
-                            '' .
-                            $fetchCourseCategoryCriteria[
-                                'pass_marks_needed_percent'
-                            ] .
+                        '' .
+                            $fetchCourseCategoryCriteria['pass_marks_needed_percent'] .
                             '',
                         'subjectivePassPercent' =>
-                            '' .
-                            $fetchCourseCategoryCriteria[
-                                'pass_marks_needed_percent'
-                            ] .
+                        '' .
+                            $fetchCourseCategoryCriteria['pass_marks_needed_percent'] .
                             '',
                         'pass_marks_needed' =>
-                            '' .
+                        '' .
                             $fetchCourseCategoryCriteria['pass_marks_needed'] .
                             '',
                         'totalMarks' =>
-                            '' .
+                        '' .
                             $fetchCourseCategoryCriteria['total_marks'] .
                             '',
                         'subTotalMarksForPass' =>
-                            '' .
+                        '' .
                             ($fetchCourseCategoryCriteria['minimum_exercises'] *
-                                $fetchCourseCategoryCriteria[
-                                    'each_exercises_marks'
-                                ] *
-                                $fetchCourseCategoryCriteria[
-                                    'min_attempt_exercises_percent'
-                                ]) /
-                                100 .
+                                $fetchCourseCategoryCriteria['each_exercises_marks'] *
+                                $fetchCourseCategoryCriteria['min_attempt_exercises_percent']) /
+                            100 .
                             '',
                         'added_date' =>
-                            $fetchCourseCategoryCriteria['created_at'],
+                        $fetchCourseCategoryCriteria['created_at'],
                         'modified_date' =>
-                            $fetchCourseCategoryCriteria['updated_at']
+                        $fetchCourseCategoryCriteria['updated_at']
                     ]
                 ];
             }
@@ -798,11 +739,11 @@ trait EnrollmentTrait
                             'batch_assigned_by' => auth()->user()->id,
                             'type' => Enrollment::PACKAGE_BATCH_ENROLLMENT,
                             'batch_assigning_eligibility' =>
-                                Enrollment::NOT_ELIGIBLE,
+                            Enrollment::NOT_ELIGIBLE,
                             'passing_criteria' =>
-                                $dbEnrollment->passing_criteria,
+                            $dbEnrollment->passing_criteria,
                             'is_passing_condition_added' =>
-                                $dbEnrollment->is_passing_condition_added,
+                            $dbEnrollment->is_passing_condition_added,
                             'status' => Enrollment::ACTIVE,
                             'is_certified' => Enrollment::NOT_CERTIFIED,
                             'course_expiry_date' => $expiry_date,
@@ -824,42 +765,8 @@ trait EnrollmentTrait
                         //updating Original package enrollment's batch_assigning_eligibility
                         $this->enrollmentRepo->update($dbEnrollment->id, [
                             'batch_assigning_eligibility' =>
-                                Enrollment::NOT_ELIGIBLE
+                            Enrollment::NOT_ELIGIBLE
                         ]);
-
-                        //Adding new enrolled student in project management group
-                        $project = Project::query()
-                            ->where('course_id', $newEnrollment->course_id)
-                            ->where('batch_id', $request->batch_id)
-                            ->first();
-                        if ($project) {
-                            if (is_null($newEnrollment->student->kanboard_id)) {
-                                $createUserResponse = $this->createUser([
-                                    'username' =>
-                                        $newEnrollment->student->email,
-                                    'name' =>
-                                        $newEnrollment->student->full_name,
-                                    'email' => $newEnrollment->student->email,
-                                    'role' => 'app-user',
-                                    'password' => 'lsmentoradmin'
-                                ]);
-                                $kanboardId = $createUserResponse->json(
-                                    'result'
-                                );
-                                $newEnrollment->student->update([
-                                    'kanboard_id' => $kanboardId
-                                ]);
-                                $addUser = $this->addGroupMember(
-                                    $project->kan_group_id,
-                                    $kanboardId
-                                );
-                            } else {
-                                $this->addGroupMember(
-                                    $project->kan_group_id,
-                                    $newEnrollment->student->kanboard_id
-                                );
-                            }
-                        }
 
                         return $newEnrollment;
                     });
@@ -919,10 +826,10 @@ trait EnrollmentTrait
 
         $packageCode =
             collect(explode(' ', ucwords($package->name)))
-                ->map(function ($word) {
-                    return substr($word, 0, 1);
-                })
-                ->implode('') . 'P';
+            ->map(function ($word) {
+                return substr($word, 0, 1);
+            })
+            ->implode('') . 'P';
 
         return 'LS/' .
             $packageCode .
@@ -1036,9 +943,7 @@ trait EnrollmentTrait
             ) {
                 $courses = $bootcampCourses->json()['data']['course'];
 
-                $writtenCourses = $bootcampCourses->json()['data'][
-                    'written_course'
-                ];
+                $writtenCourses = $bootcampCourses->json()['data']['written_course'];
 
                 // creating simple course enrollments
 
@@ -1054,7 +959,7 @@ trait EnrollmentTrait
 
                 // CHECK IF THIS BOOTCAMP IS ALREADY ASSOCIATED WITH THIS STUDENT
                 $enrollment = Enrollment::where('student_id', $student->id)->where('bootcamp_id', $request->bootcamp_id)->first();
-                if($enrollment) {
+                if ($enrollment) {
                     return $this->apiResponse(
                         [],
                         $bootcamp->name .
@@ -1123,12 +1028,10 @@ trait EnrollmentTrait
                     $student->id
                 )
             ]);
-            if($student) {
+            if ($student) {
                 $courses = $bootcampCourses->json()['data']['course'];
 
-                $writtenCourses = $bootcampCourses->json()['data'][
-                    'written_course'
-                ];
+                $writtenCourses = $bootcampCourses->json()['data']['written_course'];
 
                 // creating simple course enrollments
                 if (count($courses) <= 0) {
@@ -1244,10 +1147,10 @@ trait EnrollmentTrait
 
         $packageCode =
             collect(explode(' ', ucwords($package->name)))
-                ->map(function ($word) {
-                    return substr($word, 0, 1);
-                })
-                ->implode('') . 'P';
+            ->map(function ($word) {
+                return substr($word, 0, 1);
+            })
+            ->implode('') . 'P';
         return 'LS/' . $packageCode . '/' . $enrollmentId;
     }
 
@@ -1477,35 +1380,6 @@ trait EnrollmentTrait
                 'enrollment_code' => $enrollmentCode,
                 'is_batch_migrated' => Enrollment::BATCH_MIGRATED
             ]);
-            //Adding new enrolled student in project group
-            $project = Project::query()
-                ->where('course_id', $enrollment->course_id)
-                ->where('batch_id', $enrollment->batch_id)
-                ->first();
-            if ($project) {
-                if (is_null($newEnrollment->student->kanboard_id)) {
-                    $createUserResponse = $this->createUser([
-                        'username' => $newEnrollment->student->email,
-                        'name' => $newEnrollment->student->full_name,
-                        'email' => $newEnrollment->student->email,
-                        'role' => 'app-user',
-                        'password' => 'lsmentoradmin'
-                    ]);
-                    $kanboardId = $createUserResponse->json('result');
-                    $newEnrollment->student->update([
-                        'kanboard_id' => $kanboardId
-                    ]);
-                    $addUser = $this->addGroupMember(
-                        $project->kan_group_id,
-                        $kanboardId
-                    );
-                } else {
-                    $this->addGroupMember(
-                        $project->kan_group_id,
-                        $newEnrollment->student->kanboard_id
-                    );
-                }
-            }
 
             // Attach the batch migrated tag
             $tag = Tag::query()->firstOrCreate([
@@ -1520,7 +1394,7 @@ trait EnrollmentTrait
             $enrollment->comments()->save(
                 DeactivatingComment::query()->create([
                     'comment' =>
-                        'Migrated to ' .
+                    'Migrated to ' .
                         $newEnrollment->batch->batch_date .
                         ' batch with enrollment code of ' .
                         $enrollmentCode,
@@ -1647,41 +1521,6 @@ trait EnrollmentTrait
                         : $enrollment->batch_id,
                     'enrollment_code' => $enrollmentCode
                 ]);
-
-                // Adding new enrolled student in project group
-                $project = Project::query()
-                    ->where('course_id', $enrollment->course_id)
-                    ->where(
-                        'batch_id',
-                        array_key_exists('batch_id', $validated)
-                            ? $validated['batch_id']
-                            : $enrollment->batch_id
-                    )
-                    ->first();
-                if ($project) {
-                    if (is_null($newEnrollment->student->kanboard_id)) {
-                        $createUserResponse = $this->createUser([
-                            'username' => $newEnrollment->student->email,
-                            'name' => $newEnrollment->student->full_name,
-                            'email' => $newEnrollment->student->email,
-                            'role' => 'app-user',
-                            'password' => 'lsmentoradmin'
-                        ]);
-                        $kanboardId = $createUserResponse->json('result');
-                        $newEnrollment->student->update([
-                            'kanboard_id' => $kanboardId
-                        ]);
-                        $this->addGroupMember(
-                            $project->kan_group_id,
-                            $kanboardId
-                        );
-                    } else {
-                        $this->addGroupMember(
-                            $project->kan_group_id,
-                            $newEnrollment->student->kanboard_id
-                        );
-                    }
-                }
             }
 
             // Attach the batch migrated tag
@@ -1697,7 +1536,7 @@ trait EnrollmentTrait
             $enrollment->comments()->save(
                 DeactivatingComment::query()->create([
                     'comment' =>
-                        'Migrated to ' .
+                    'Migrated to ' .
                         $newEnrollment->course->course_name .
                         ' course.',
                     'status' => DeactivatingComment::DEACTIVE,
@@ -1755,7 +1594,7 @@ trait EnrollmentTrait
                 $item->comments()->save(
                     DeactivatingComment::query()->create([
                         'comment' =>
-                            'Migrated to ' . $bootcampName . ' bootcamp.',
+                        'Migrated to ' . $bootcampName . ' bootcamp.',
                         'status' => DeactivatingComment::DEACTIVE,
                         'created_by' => auth()->user()->id
                     ])
