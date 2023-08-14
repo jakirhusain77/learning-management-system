@@ -206,7 +206,7 @@
                                                                                             <tr>
                                                                                                 <td width="180">
                                                                                                     <a target="_blank" style="text-decoration: none;color: #425d74;" href="#">
-                                                                                                        <img alt="logo" src="https://assignment-portal.s3.ap-south-1.amazonaws.com/logo/logo-dark.svg" width="180" height="60" style="max-width:180px;">
+                                                                                                        <img alt="logo" src="https://assignment-portal.s3.ap-south-1.amazonaws.com/logo/logo-red.png" width="180" height="60" style="max-width:180px;">
                                                                                                     </a>
                                                                                                 </td>
 
