@@ -4,6 +4,7 @@ namespace Modules\Auth\Http\Controllers;
 
 use App\Http\Controllers\Controller;
 use App\Models\User;
+use Exception;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -20,8 +21,7 @@ class AuthController extends Controller
         $ivSize = 4,
         $iterations = 1,
         $hashAlgorithm = 'md5'
-    )
-    {
+    ) {
         $targetKeySize = $keySize + $ivSize;
         $derivedBytes = '';
         $numberOfDerivedWords = 0;
@@ -115,22 +115,28 @@ class AuthController extends Controller
             ->log('log in');
 
         if (is_null($user->edmingle_id)) {
-            $loginLms = $this->lmsCurl(1, [
-                'JSONString' =>
+            try {
+                $loginLms = $this->lmsCurl(1, [
+                    'JSONString' =>
                     '{ "username": "subhadeep@lawsikho.in", "password": "9804053550", "persistent_login": true }'
-            ]);
-            if ($loginLms['code'] == 200) {
-                if (count($loginLms['user']) > 0) {
-                    $getUser = $this->lmsCurl(
-                        2,
-                        ['apikey:' . $loginLms['user']['apikey'], 'ORGID: 792'],
-                        $user->email
-                    );
-                    if (count($getUser['tutors']) > 0) {
-                        $update = User::where('id', $user->id)->update([
-                            'edmingle_id' => $getUser['tutors'][0]['user_id']
-                        ]);
+                ]);
+                if ($loginLms['code'] == 200) {
+                    if (count($loginLms['user']) > 0) {
+                        $getUser = $this->lmsCurl(
+                            2,
+                            ['apikey:' . $loginLms['user']['apikey'], 'ORGID: 792'],
+                            $user->email
+                        );
+                        if (count($getUser['tutors']) > 0) {
+                            $update = User::where('id', $user->id)->update([
+                                'edmingle_id' => $getUser['tutors'][0]['user_id']
+                            ]);
+                        }
                     }
+                }
+            } catch (Exception $e) {
+                if (app()->bound('sentry')) {
+                    app('sentry')->captureException($e, ['message' => 'In admin Login. Edmingle API is Down Now']);
                 }
             }
         }
@@ -171,7 +177,7 @@ class AuthController extends Controller
         } else {
             curl_setopt_array($curl, [
                 CURLOPT_URL =>
-                    'https://lawsikho.edmingle.com/nuSource/api/v1/organization/tutors?search=' .
+                'https://lawsikho.edmingle.com/nuSource/api/v1/organization/tutors?search=' .
                     $params,
                 CURLOPT_RETURNTRANSFER => true,
                 CURLOPT_ENCODING => '',
