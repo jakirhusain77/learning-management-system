@@ -191,8 +191,10 @@ class EvaluatorCSATExport implements
         $data1 = implode(',', $data);
 
         return [
+            dd(
             $evaluatorCSAT->student->full_name,
             $evaluatorCSAT->student->email,
+            $evaluatorCSAT->student?->countryRelation?->phone_code,
             $evaluatorCSAT->student->phone,
             $evaluatorCSAT->evaluator->full_name,
             $evaluatorCSAT->rating,
@@ -204,6 +206,7 @@ class EvaluatorCSATExport implements
             $evaluatorCSAT->other_option,
             $data1,
             getStudentWeeklyAvailability($evaluatorCSAT->student->weekdayAvailability)
+            )
         ];
     }
 }

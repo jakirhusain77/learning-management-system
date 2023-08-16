@@ -146,8 +146,10 @@ class AssignmentCSATExport implements
         $data1 = implode(',', $data);
 
         return [
+            dd(
             $csat->student->full_name,
             $csat->student->email,
+            $csat->student?->countryRelation?->phone_code,
             $csat->student->phone,
             $csat->rating,
             $csat->course->course_name,
@@ -157,7 +159,7 @@ class AssignmentCSATExport implements
             $csat->comment,
             $data1,
             $csat->created_at,
-            getStudentWeeklyAvailability($csat->student->weekdayAvailability)
+            getStudentWeeklyAvailability($csat->student->weekdayAvailability))
         ];
     }
 }
