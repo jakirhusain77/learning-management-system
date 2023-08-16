@@ -26,6 +26,7 @@ class StudentIndexResource extends JsonResource
                     'reg_code'
                 ])
             ),
+            'country_code' => $this->countryRelation?->phone_code,
             'last_login' => $this->getLastLogin($this->last_login),
             'enrollment_form_filled' => $this->enrollment_form_filled(
                 $this->enrollment_form_filled_at
