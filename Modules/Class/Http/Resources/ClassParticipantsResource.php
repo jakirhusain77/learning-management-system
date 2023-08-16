@@ -23,8 +23,19 @@ class ClassParticipantsResource extends JsonResource
                     'classDate'
                 ])
             ),
-            'student' => $this->student->only(['id','full_name','email']),
+            'student' => $this->getStudentDetails($this->student) ,
             'class_status' => $this->classes->status == 0 ? 'Cancelled' : (($this->ClassOccurrenceDate?->class_end) < date('Y-m-d H:i:s') ? 'Completed' : 'Active'),
         ];
+    }
+    public function getStudentDetails($student){
+
+        
+        return [
+            'name'=> $student->full_name,
+            'email'=> $student->email,
+            'phone'=> $student->phone,
+            'country_code'=>$student->countryRelation?->phone_code
+        ];
+
     }
 }

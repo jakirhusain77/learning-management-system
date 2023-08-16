@@ -86,6 +86,8 @@ class ClassDetailsExport implements
         return [
             'id',
             'Student Name',
+            'Country Code',
+            'phone',
             'Student email',
             'Status',
             'Join Time',
@@ -98,9 +100,12 @@ class ClassDetailsExport implements
 
     public function map($class): array
     {
+        // dd($class);
         return [
             $class->id,
             $class->student->full_name,
+            $class->student->countryRelation?->phone_code,
+            $class->student->phone,
             $class->student->email,
             $class->is_attended == ClassParticipants::ATTENDED ? 'Attended' : ($class->is_attended == ClassParticipants::PENDING ? 'Pending' : 'Absent'),
             $class->join_time,
@@ -109,5 +114,6 @@ class ClassDetailsExport implements
             $class->classDate,
             getStudentWeeklyAvailability($class->student->weekdayAvailability)
         ];
+        
     }
 }

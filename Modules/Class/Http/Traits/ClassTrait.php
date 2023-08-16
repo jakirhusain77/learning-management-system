@@ -219,6 +219,7 @@ trait ClassTrait
      */
     public function exportDetails(Classes $class)
     {
+        
         $filename = 'class_details-' . time() . request()?->user()->id . '.csv';
 
         $data['user_name'] = auth()->user()->full_name;

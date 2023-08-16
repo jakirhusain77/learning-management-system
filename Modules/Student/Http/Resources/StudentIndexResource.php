@@ -16,16 +16,18 @@ class StudentIndexResource extends JsonResource
     public function toArray($request): array
     {
         return [
-            $this->merge(
-                Arr::only(parent::toArray($request), [
-                    'full_name',
-                    'status',
-                    'email',
-                    'phone',
-                    'id',
-                    'reg_code'
-                ])
-            ),
+            'id' => $this->id,
+            'reg_code'=>$this->reg_code,
+            'full_name'=>$this->full_name,
+            'email'=>$this->email,
+            'phone'=>$this->countryRelation?->phone_code.$this->phone,      
+            'status'=>$this->status,
+            // $this->merge(
+                
+            //         $this->student($this)
+               
+            // ),
+            
             'last_login' => $this->getLastLogin($this->last_login),
             'enrollment_form_filled' => $this->enrollment_form_filled(
                 $this->enrollment_form_filled_at
@@ -35,13 +37,12 @@ class StudentIndexResource extends JsonResource
             'packages' => $this->getPackages($this->enrollments),
             'batches' => $this->batch($this->enrollments),
             'tags' => TagResource::collection($this->tags),
-            'country_id' => $this->countryRelation?->only('id', 'name', 'phone_code'),
-            'father_name' => $this->father_name,
-            'gender' => $this->gender,
-            'lms_id' => $this->lms_id,
-            'date_of_birth' => $this->date_of_birth,
-            'linked_in_link' => $this->linked_in_link,
-            'country_code' => $this->countryRelation?->phone_code
+            'father_name'=>$this->father_name,
+            'country_id'=> $this->countryRelation?->only('id','name'),
+            'lms_id'=>$this->lms_id,
+            'date_of_birth'=>$this->date_of_birth,
+            'linked_in_link'=>$this->linked_in_link,
+            
         ];
     }
 
@@ -84,7 +85,7 @@ class StudentIndexResource extends JsonResource
                     'course_name' => $enrollment->course->course_name,
                     'course_batch' => $enrollment?->batch?->batch_date,
                     'enrollment_code_created_at' =>
-                    $enrollment->enrollment_code_created_at,
+                        $enrollment->enrollment_code_created_at,
                     'batch_assigner' => $enrollment->batchAssigner?->only([
                         'id',
                         'first_name',
@@ -122,11 +123,11 @@ class StudentIndexResource extends JsonResource
                         'courses' => [
                             [
                                 'course_name' =>
-                                $enrollment->course->course_name,
+                                    $enrollment->course->course_name,
                                 'course_batch' =>
-                                $enrollment?->batch?->batch_date,
+                                    $enrollment?->batch?->batch_date,
                                 'enrollment_code_created_at' =>
-                                $enrollment->enrollment_code_created_at,
+                                    $enrollment->enrollment_code_created_at,
                                 'status' => $enrollment->status,
                                 'batch_assigner' => $enrollment->batchAssigner?->only(
                                     [
@@ -152,11 +153,11 @@ class StudentIndexResource extends JsonResource
                             $newArray = collect($tree[$key]['courses']);
                             $newArray->push([
                                 'course_name' =>
-                                $enrollment->course->course_name,
+                                    $enrollment->course->course_name,
                                 'course_batch' =>
-                                $enrollment?->batch?->batch_date,
+                                    $enrollment?->batch?->batch_date,
                                 'enrollment_code_created_at' =>
-                                $enrollment->enrollment_code_created_at,
+                                    $enrollment->enrollment_code_created_at,
                                 'status' => $enrollment->status,
                                 'batch_assigner' => $enrollment->batchAssigner?->only(
                                     [
@@ -202,7 +203,7 @@ class StudentIndexResource extends JsonResource
                         'courses' => [
                             [
                                 'course_name' =>
-                                $enrollment->course->course_name,
+                                    $enrollment->course->course_name,
                                 'creator' => $enrollment->creator?->only([
                                     'id',
                                     'first_name',
@@ -219,7 +220,7 @@ class StudentIndexResource extends JsonResource
                             $newArray = collect($tree[$key]['courses']);
                             $newArray->push([
                                 'course_name' =>
-                                $enrollment->course->course_name,
+                                    $enrollment->course->course_name,
                                 'creator' => $enrollment->creator?->only([
                                     'id',
                                     'first_name',
@@ -256,4 +257,6 @@ class StudentIndexResource extends JsonResource
 
         return !is_null($list) ? $tree->unique()->all() : null;
     }
+           
+    
 }
