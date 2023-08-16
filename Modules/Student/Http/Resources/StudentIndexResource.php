@@ -36,11 +36,12 @@ class StudentIndexResource extends JsonResource
             'packages' => $this->getPackages($this->enrollments),
             'batches' => $this->batch($this->enrollments),
             'tags' => TagResource::collection($this->tags),
-            'father_name'=>$this->father_name,
-            'country_id'=> $this->countryRelation?->only('id','name'),
-            'lms_id'=>$this->lms_id,
-            'date_of_birth'=>$this->date_of_birth,
-            'linked_in_link'=>$this->linked_in_link,
+            'country_id' => $this->countryRelation?->only('id', 'name', 'phone_code'),
+            'father_name' => $this->father_name,
+            'gender' => $this->gender,
+            'lms_id' => $this->lms_id,
+            'date_of_birth' => $this->date_of_birth,
+            'linked_in_link' => $this->linked_in_link,
             
         ];
     }

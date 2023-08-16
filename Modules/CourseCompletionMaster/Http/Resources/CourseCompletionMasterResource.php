@@ -39,6 +39,7 @@ class CourseCompletionMasterResource extends JsonResource
                 'email',
                 'phone'
             ),
+            'country_code' => $this->student->countryRelation?->phone_code,
             'course' => $this->course->only(['id', 'course_name']),
             'batch' => $this->batch?->only(['id', 'batch_date']),
             'submission_subjective_exercise' => $this->get_submission_subjective_exercise(

@@ -69,6 +69,7 @@ class StudentCSVDownloadStart implements ShouldQueue
             'Student Id',
             'Registration Date',
             'Name',
+            'Country Code',
             'Email',
             'Gender',
             'Date Of Birth',
@@ -76,6 +77,7 @@ class StudentCSVDownloadStart implements ShouldQueue
             'Address',
             'Pin Code',
             'Status',
+            'country code',
             'Courses',
             'Packages',
             'Bootcamp',
@@ -133,6 +135,7 @@ class StudentCSVDownloadStart implements ShouldQueue
                 $student->id,
                 Carbon::parse($student->created_at)->format('d-m-Y'),
                 $student->full_name,
+                $student->countryRelation?->phone_code,
                 $student->email,
                 $student->gender,
                 $student->date_of_birth ? Carbon::parse($student->date_of_birth)->format('d-m-Y') : null,
@@ -140,6 +143,7 @@ class StudentCSVDownloadStart implements ShouldQueue
                 $student->address,
                 $student->pin_code,
                 $student->status,
+                
                 $Courses,
                 $Packages,
                 $Bootcamp,
@@ -181,4 +185,39 @@ class StudentCSVDownloadStart implements ShouldQueue
             ->latest('id')
             ->lazy();
     }
+
+    // function phone($phone)
+    // {
+    //     if($phone->countryRelation?->phone_code!=0)
+    //         {
+    //            return[ 
+    //             // 'id' => $student->id,
+    //             // 'reg_code'=>$student->reg_code,
+    //             // 'full_name'=>$student->full_name,
+    //             // 'email'=>$student->email,
+    //             'phone'=>$phone->countryRelation?->phone_code.$phone->phone,      
+    //             // 'status'=>$student->status,
+    //           ];
+    //         }
+    //         else
+    //         {
+    //             return[
+    //                 // 'id' => $student->id,
+    //                 // 'reg_code'=>$student->reg_code,
+    //                 // 'full_name'=>$student->full_name,
+    //                 // 'email'=>$student->email,
+    //                 'phone'=>$phone->phone,
+    //                 // 'status'=>$student->status,
+    //                   ];
+    //         }
+    // }
 }
+
+
+
+
+
+
+
+
+

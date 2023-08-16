@@ -94,7 +94,9 @@ class ResultResource extends JsonResource
             'student' => $this->student->only('full_name', 'email', 'phone'),
             'result_scores' => ResultExerciseScoresResource::collection(
                 $this->resultExerciseScores
-            )
+            ),
+            'country_code' => $this->student->countryRelation?->phone_code
+            
         ];
     }
 
