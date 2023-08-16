@@ -81,7 +81,7 @@ class StudentAssignmentController extends Controller
                         $query->select(['id', 'batch_date']);
                     },
                     'enrollment.student' => function ($query) {
-                        $query->select(['id', 'full_name', 'email', 'phone']);
+                        $query->select(['id', 'full_name', 'email', 'phone', 'country_id']);
                     },
                     'enrollment.course' => function ($query) {
                         $query->select(['id', 'course_name']);
@@ -108,7 +108,7 @@ class StudentAssignmentController extends Controller
                         $query->with('student_assignment')->latest();
                     },
                     'results.evaluator' => function ($query) {
-                        $query->select('id','full_name','email','phone');
+                        $query->select('id', 'full_name', 'email', 'phone');
                     },
                     'creator' => function ($query) {
                         $query->select(['id', 'first_name', 'last_name']);

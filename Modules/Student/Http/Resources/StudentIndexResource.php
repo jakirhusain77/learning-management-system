@@ -15,17 +15,19 @@ class StudentIndexResource extends JsonResource
      */
     public function toArray($request): array
     {
+        $phone_code = $this?->countryRelation?->phone_code;
         return [
             $this->merge(
                 Arr::only(parent::toArray($request), [
                     'full_name',
                     'status',
-                    'email',
                     'phone',
+                    'email',
                     'id',
                     'reg_code'
-                ])
+                ],)
             ),
+            'country_code' => $phone_code,
             'last_login' => $this->getLastLogin($this->last_login),
             'enrollment_form_filled' => $this->enrollment_form_filled(
                 $this->enrollment_form_filled_at

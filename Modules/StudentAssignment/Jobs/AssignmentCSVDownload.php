@@ -67,6 +67,8 @@ class AssignmentCSVDownload implements ShouldQueue
         fputcsv($handle, [
             'Enrollment Code',
             'Student Name',
+            'Student Email',
+            'Student Phone',
             'Course Name',
             'Topic',
             'Batch',
@@ -82,10 +84,17 @@ class AssignmentCSVDownload implements ShouldQueue
                 $assignment->submit_counter,
                 $assignment->submission_last_date
             );
+            // $phone = $assignment->enrollment->student->phone;
+            // if ($assignment->enrollment->student->country_id !== null) {
+            //     $phone = '+' . $assignment->enrollment->student->countryRelation->phone_code . $phone;
+            // }
 
             fputcsv($handle, [
                 $assignment->enrollment->enrollment_code,
                 $assignment->enrollment->student->full_name,
+                $assignment->enrollment->student->email,
+                $assignment->enrollment->student?->countryRelation?->phone_code,
+                $assignment->enrollment->student->phone,
                 $assignment->enrollment->course->course_name,
                 $assignment->assignment->topic->title,
                 $assignment->enrollment->batch?->batch_date,
@@ -115,9 +124,9 @@ class AssignmentCSVDownload implements ShouldQueue
             )
         );
 
-        Mail::to($this->user->email)->send(
-            new StudentAssignmentCSVCompletedMail(data: $data)
-        );
+        // Mail::to($this->user->email)->send(
+        //     new StudentAssignmentCSVCompletedMail(data: $data)
+        // );
     }
 
     private function getAssignments()
@@ -239,7 +248,7 @@ class AssignmentCSVDownload implements ShouldQueue
                 'enrollment',
                 'assignment',
                 'results' => fn ($query) => $query
-                    ->select(['id', 'assignment_id', 'submitted_date'])->with(['student.weekdayAvailability.weekDay','student.weekdayAvailability.range'])
+                    ->select(['id', 'assignment_id', 'submitted_date'])->with(['student.weekdayAvailability.weekDay', 'student.weekdayAvailability.range'])
                     ->latest('id'),
 
 

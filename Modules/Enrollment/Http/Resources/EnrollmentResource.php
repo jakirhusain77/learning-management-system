@@ -59,13 +59,14 @@ class EnrollmentResource extends JsonResource
             ),
             'reference_package' => $this->referencePackage?->only('name'),
             'batch' => $this->batch?->only('batch_date', 'id'),
-            'student' => $this->student->only(
-                'full_name',
-                'email',
-                'phone',
-                'id'
-            ),
-
+            // Now construct the 'student' array
+            'student' => [
+                'full_name' => $this->student->full_name,
+                'email' => $this->student->email,
+                'country_code' => $this->student?->countryRelation?->phone_code,
+                'phone' => $this->student->phone,
+                'id' => $this->student->id,
+            ],
             'witten_exercises' => $this->studentAssignments
                 ->where('assignment.assignment_type', Assignment::TYPE_WRITTEN)
                 ->sum('number_of_exercises'),
@@ -80,7 +81,7 @@ class EnrollmentResource extends JsonResource
             'witten_exercises_completed' => $this->totalWittenExercisesCompleted(),
 
             'subjective_exercises_completed' => $this->completedSubjectiveExercisesCount(),
-            'country_id'=> $this->student?->countryRelation?->only('id','name'),   
+            'country_id' => $this->student?->countryRelation?->only('id', 'name'),
 
             'comments' => $this->comments
                 ->sortByDesc('id')
@@ -90,9 +91,9 @@ class EnrollmentResource extends JsonResource
                         'comment_by' => $comment?->creator?->full_name,
                         'comment' => $comment?->comment,
                         'comment_type' =>
-                            $comment->status == DeactivatingComment::ACTIVE
-                                ? 'Active'
-                                : 'Deactive',
+                        $comment->status == DeactivatingComment::ACTIVE
+                            ? 'Active'
+                            : 'Deactive',
                         'created_at' => $comment->created_at->format(
                             'Y-m-d H:i:s'
                         )
