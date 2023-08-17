@@ -243,7 +243,6 @@ class ClassCSATExport implements
         $data1 = implode(',', $data);
 
         return [
-            dd(
             $csat->student->full_name,
             $csat->student->email,
             $csat->student?->countryRelation?->phone_code,
@@ -267,7 +266,6 @@ class ClassCSATExport implements
             $data1,
             $csat->created_at,
             getStudentWeeklyAvailability($csat->student->weekdayAvailability)
-            )
         ];
     }
 }
