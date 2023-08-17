@@ -79,10 +79,6 @@ class EnrollmentCsvDownload implements ShouldQueue
 
 
         $this->getEnrollments()->each(function ($enrollment) use ($handle) {
-            // $phone = $enrollment->student->phone;
-            // if ($enrollment->student->country_id !== null) {
-            //     $phone = '+' . $enrollment->student->countryRelation->phone_code . $phone;
-            // }
             fputcsv($handle, [
                 $enrollment->enrollment_code,
                 $enrollment->student->full_name,

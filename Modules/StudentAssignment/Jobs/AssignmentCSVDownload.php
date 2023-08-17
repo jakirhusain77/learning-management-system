@@ -84,10 +84,6 @@ class AssignmentCSVDownload implements ShouldQueue
                 $assignment->submit_counter,
                 $assignment->submission_last_date
             );
-            // $phone = $assignment->enrollment->student->phone;
-            // if ($assignment->enrollment->student->country_id !== null) {
-            //     $phone = '+' . $assignment->enrollment->student->countryRelation->phone_code . $phone;
-            // }
 
             fputcsv($handle, [
                 $assignment->enrollment->enrollment_code,
