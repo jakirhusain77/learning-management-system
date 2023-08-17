@@ -219,6 +219,7 @@ class ClassCSATExport implements
         return [
             'Student Name',
             'Student Email',
+            'Country Code',
             'Phone Number',
             'Rating',
             // 'Course',

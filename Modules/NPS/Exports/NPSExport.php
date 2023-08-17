@@ -151,6 +151,7 @@ class NPSExport implements
             'Student Name',
             'Student Email',
             'Student Phone',
+            'Country Code',
             'Survey Type',
             'Rating',
             'Course',
