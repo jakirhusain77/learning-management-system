@@ -69,6 +69,8 @@ class ResultCSVExport implements ShouldQueue
         $headers = [
             'Enrollment Code',
             'Student Name',
+            'Phone No',
+            'Country Code',
             'Course Name',
             'Batch',
             'Assignment No',
@@ -80,6 +82,7 @@ class ResultCSVExport implements ShouldQueue
             'Evaluator',
             'Evaluation Date',
             'Mark Deduction',
+            
             'Student’s availability for taking calls'
         ];
 
@@ -105,6 +108,8 @@ class ResultCSVExport implements ShouldQueue
             $output = [
                 $result->student_assignment->enrollment->enrollment_code,
                 $result->student->full_name,
+                $result->student->phone,
+                $result->student->countryRelation?->phone_code,
                 $result->student_assignment->enrollment->course->course_name,
                 $result->student_assignment->enrollment->batch->batch_date ??
                 null,
@@ -119,6 +124,7 @@ class ResultCSVExport implements ShouldQueue
                 $result->evaluator?->full_name,
                 $result->evaluation_date,
                 $result->waive_marks,
+                
                 getStudentWeeklyAvailability(
                     $result->student->weekdayAvailability
                 )
@@ -252,4 +258,5 @@ class ResultCSVExport implements ShouldQueue
 
         return true;
     }
+    
 }

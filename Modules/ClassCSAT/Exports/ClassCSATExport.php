@@ -219,6 +219,7 @@ class ClassCSATExport implements
         return [
             'Student Name',
             'Student Email',
+            'Country Code',
             'Phone Number',
             'Rating',
             // 'Course',
@@ -245,6 +246,7 @@ class ClassCSATExport implements
         return [
             $csat->student->full_name,
             $csat->student->email,
+            $csat->student?->countryRelation?->phone_code,
             $csat->student->phone,
             $csat->rating,
             // $csat->class_occurance_date->classes->classCourse->map(function($cc){
@@ -265,7 +267,6 @@ class ClassCSATExport implements
             $data1,
             $csat->created_at,
             getStudentWeeklyAvailability($csat->student->weekdayAvailability)
-
         ];
     }
 }

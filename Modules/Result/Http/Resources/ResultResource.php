@@ -17,6 +17,7 @@ use Modules\Student\Http\Resources\StudentResource;
 use Modules\StudentAssignment\Entities\StudentAssignment;
 use Modules\StudentAssignment\Http\Resources\StudentAssignmentResource;
 use Modules\User\Http\Resources\UserResource;
+use Tests\Feature\students;
 
 class ResultResource extends JsonResource
 {
@@ -91,10 +92,11 @@ class ResultResource extends JsonResource
             'assignment' => $this->getAssignmentInfo(
                 $this->student_assignment->assignment
             ),
-            'student' => $this->student->only('full_name', 'email', 'phone'),
+            'student' => $this->getStudentData($this->student),
             'result_scores' => ResultExerciseScoresResource::collection(
                 $this->resultExerciseScores
-            )
+            ),
+            
         ];
     }
 
@@ -296,5 +298,14 @@ class ResultResource extends JsonResource
             }
         }
         return 0;
+    }
+    public function getStudentData($student){
+        return [
+            'full_name'=> $student->full_name,
+            'email'=>$student->email,
+            'phone'=>$student->phone,
+            'country_code'=>$student->countryRelation?->phone_code
+        ];
+
     }
 }

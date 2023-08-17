@@ -315,7 +315,8 @@ trait NotificationTrait
                 },
                 'tags.updater' => function ($query) {
                     $query->select(['id', 'last_name', 'first_name']);
-                }
+                },
+                'countryRelation'
             ])
             ->select([
                 'full_name',
@@ -323,7 +324,8 @@ trait NotificationTrait
                 'email',
                 'phone',
                 'id',
-                'reg_code'
+                'reg_code',
+                'country_id',
             ])
             ->paginate((int) request('rows', 15), pageName: 'cursor');
 

@@ -176,11 +176,13 @@ class StudentAssignmentResource extends JsonResource
     private function getEnrollmentInfo($enrollment)
     {
         return [
-            'student' => $enrollment->student->only(
-                'full_name',
-                'email',
-                'phone'
-            ),
+            'student' => [
+                'full_name' => $enrollment->student->full_name,
+                'email' => $enrollment->student->email,
+                'country_code' => $enrollment->student?->countryRelation?->phone_code,
+                'phone' => $enrollment->student->phone,
+                'id' => $enrollment->student->id,
+            ],
             'bootcamp_name' => $enrollment->bootcamp_name,
             'enrollment_code' => $enrollment->enrollment_code,
             'total_exercises' => $enrollment->total_exercises,
@@ -190,7 +192,7 @@ class StudentAssignmentResource extends JsonResource
                 $enrollment->bootcamp_id
             ),
             'witten_exercises' =>
-                $enrollment->written_assignments_exercise_count,
+            $enrollment->written_assignments_exercise_count,
             'subjective_exercises_completed' => app(
                 CourseCompletionMasterController::class
             )->getSubjectiDoneByStudent(
@@ -198,7 +200,7 @@ class StudentAssignmentResource extends JsonResource
                 $enrollment->id
             ),
             'subjective_exercises' =>
-                $enrollment->subjective_assignments_exercise_count,
+            $enrollment->subjective_assignments_exercise_count,
             'course' => $enrollment->course->only('id', 'course_name'),
             'batch' => $enrollment->batch
                 ? [
@@ -241,13 +243,13 @@ class StudentAssignmentResource extends JsonResource
             'word_count' => $assignment->word_count,
             'assignment_download_file' => $assignment->assignment_download_file,
             'plagiarism' =>
-                $assignment->plagiarism === Assignment::PLAGIARISM_YES
-                    ? 'Yes'
-                    : 'No',
+            $assignment->plagiarism === Assignment::PLAGIARISM_YES
+                ? 'Yes'
+                : 'No',
             'assignment_type' =>
-                $assignment->assignment_type === Assignment::TYPE_WRITTEN
-                    ? 'Written'
-                    : 'Subjective',
+            $assignment->assignment_type === Assignment::TYPE_WRITTEN
+                ? 'Written'
+                : 'Subjective',
             'number_of_exercises' => $assignment->number_of_exercises,
             'tags' => TagResource::collection($assignment->tags)
         ];
