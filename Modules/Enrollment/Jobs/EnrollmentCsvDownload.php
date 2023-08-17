@@ -110,9 +110,9 @@ class EnrollmentCsvDownload implements ShouldQueue
             new EnrollmentCsvCompletedNotification($s3FileUrl, $this->user)
         );
 
-        // Mail::to($this->user->email)->send(
-        //     new EnrollmentCSVCompletedMail(data: $data)
-        // );
+        Mail::to($this->user->email)->send(
+            new EnrollmentCSVCompletedMail(data: $data)
+        );
     }
 
     /**

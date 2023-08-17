@@ -120,9 +120,9 @@ class AssignmentCSVDownload implements ShouldQueue
             )
         );
 
-        // Mail::to($this->user->email)->send(
-        //     new StudentAssignmentCSVCompletedMail(data: $data)
-        // );
+        Mail::to($this->user->email)->send(
+            new StudentAssignmentCSVCompletedMail(data: $data)
+        );
     }
 
     private function getAssignments()
