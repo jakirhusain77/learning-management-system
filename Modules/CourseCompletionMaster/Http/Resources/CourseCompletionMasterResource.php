@@ -33,12 +33,7 @@ class CourseCompletionMasterResource extends JsonResource
             'enrollment_type' => $this->get_enrollment_type($this),
             'created_at' => $this->created_at->format('Y-m-d H:i:s'),
             'enrollment_at' => $this->enrollment_code_created_at,
-            'student' => $this->student->only(
-                'id',
-                'full_name',
-                'email',
-                'phone'
-            ),
+            'student' => $this->student($this->student),
             'course' => $this->course->only(['id', 'course_name']),
             'batch' => $this->batch?->only(['id', 'batch_date']),
             'submission_subjective_exercise' => $this->get_submission_subjective_exercise(
@@ -433,5 +428,16 @@ class CourseCompletionMasterResource extends JsonResource
         ) {
             return $criteria[0]['minTotalPassPercent'];
         }
+    }
+
+    public function student($student)
+    {
+        return[
+        'id'=>$student->id,
+         'full_name'=>$student->full_name,
+         'email' =>$student->email,
+         'phone' =>$student->phone,
+         'country_code' =>$student->countryRelation?->phone_code
+         ];
     }
 }
