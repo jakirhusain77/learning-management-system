@@ -19,6 +19,7 @@ class NPSFormResource extends JsonResource
      */
     public function toArray($request)
     {
+
         return [
             $this->merge(
                 Arr::only(parent::toArray($request), [
@@ -30,7 +31,14 @@ class NPSFormResource extends JsonResource
                 ])
             ),
             'survey_type'   => $this->survey_type == 'one_month' ? 'one month' : $this->survey_type,
-            'student'       => $this->student->only('id', 'full_name', 'email', 'phone'),
+            // 'student'       => $this->student->only('id', 'full_name', 'email', 'phone'),
+            'student' => [
+                'id' => $this->student->id,
+                'full_name' => $this->student->full_name,
+                'email' => $this->student->email,
+                'country_code' => $this->student?->countryRelation?->phone_code,
+                'phone' => $this->student->phone,
+            ],
             'enrollment'    => $this->enrollment->only('id', 'enrollment_code'),
             'course'        => $this->course->only('id', 'course_name'),
             'batch'         => $this->batch->only('id', 'batch_date'),

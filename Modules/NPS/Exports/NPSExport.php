@@ -176,6 +176,7 @@ class NPSExport implements
             $nps->student->full_name,
             $nps->student->email,
             $nps->student->phone,
+            $nps->student?->countryRelation?->phone_code,
             $nps->survey_type,
             $nps->rating,
             $nps->course->course_name,
