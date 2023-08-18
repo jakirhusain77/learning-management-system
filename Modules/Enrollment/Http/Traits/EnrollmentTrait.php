@@ -1402,17 +1402,7 @@ trait EnrollmentTrait
                 'enrollment_code' => $enrollmentCode,
                 'is_batch_migrated' => Enrollment::BATCH_MIGRATED
             ]);
-$apiData = Enrollment::where('batch_id',$request->batch_id)->with(['student','batch'])->first();
 
-             $apiUrl = 'https://api-gateway-development.lawsikho.in/api/student/batch/assign';       
-                $params = [
-                            'order_id' => $apiData->ls_order_id,
-                            'batch_id' =>  $apiData->batch_id,
-                            'batch_name' => $apiData->batch->batch_date,
-                            'student_email' => $apiData->student->email,
-                            'brand_id' => 1,
-                            ];
-                         Http::post($apiUrl, $params);
                     
             // Attach the batch migrated tag
             $tag = Tag::query()->firstOrCreate([
@@ -1440,6 +1430,17 @@ $apiData = Enrollment::where('batch_id',$request->batch_id)->with(['student','ba
             $enrollment->update(['status' => Enrollment::PENDING]);
         });
 
+        $apiData = Enrollment::where('batch_id',$validated['batch_id'])->with(['student','batch'])->first();
+
+        $apiUrl = 'https://api-gateway-development.lawsikho.in/api/student/batch/assign';       
+                $params = [
+                            'order_id' => $apiData->ls_order_id,
+                            'batch_id' =>  $apiData->batch_id,
+                            'batch_name' => $apiData->batch->batch_date,
+                            'student_email' => $apiData->student->email,
+                            'brand_id' => 1,
+                            ];
+                         Http::post($apiUrl, $params);
         return apiResponse('', 'Batch migrated successfully');
     }
 
