@@ -811,7 +811,7 @@ trait EnrollmentTrait
                 $params = [
                             'order_id' => $dbEnrollment->ls_order_id,
                             'batch_id' =>  $dbEnrollment->batch->id,
-                            'batch_name' => $$dbEnrollment->batch->batch_date,
+                            'batch_name' => $dbEnrollment->batch->batch_date,
                             'student_email' => $dbEnrollment->student->email,
                             'brand_id' => 1,
                         ];
@@ -1391,7 +1391,18 @@ trait EnrollmentTrait
                 'created_by' => $enrollment->created_by,
                 'package_id' => $enrollment->package_id,
             ]);
-
+         
+        $apiData = Enrollment::where('batch_id',$validated['batch_id'])->with(['student','batch'])->first();
+     
+        $apiUrl = 'https://api-gateway-development.lawsikho.in/api/student/batch/assign';       
+                $params = [
+                            'order_id' => $enrollment->ls_order_id,
+                            'batch_id' =>  $apiData->batch_id,
+                            'batch_name' => $apiData->batch->batch_date,
+                            'student_email' => $apiData->student->email,
+                            'brand_id' => 1,
+                            ];
+        Http::post($apiUrl, $params);
             $enrollmentCode = $this->generateEnrollmentCodeForCourse(
                 $newEnrollment->id,
                 $enrollment->course_id,
@@ -1430,17 +1441,7 @@ trait EnrollmentTrait
             $enrollment->update(['status' => Enrollment::PENDING]);
         });
 
-        $apiData = Enrollment::where('batch_id',$validated['batch_id'])->with(['student','batch'])->first();
-
-        $apiUrl = 'https://api-gateway-development.lawsikho.in/api/student/batch/assign';       
-                $params = [
-                            'order_id' => $apiData->ls_order_id,
-                            'batch_id' =>  $apiData->batch_id,
-                            'batch_name' => $apiData->batch->batch_date,
-                            'student_email' => $apiData->student->email,
-                            'brand_id' => 1,
-                            ];
-                         Http::post($apiUrl, $params);
+        
         return apiResponse('', 'Batch migrated successfully');
     }
 
