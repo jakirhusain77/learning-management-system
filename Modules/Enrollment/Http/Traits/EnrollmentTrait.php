@@ -1328,6 +1328,8 @@ trait EnrollmentTrait
         Request $request,
         Enrollment $enrollment
     ): JsonResponse {
+     
+       
         $enrollment->load('student');
            
         $validated = $request->validate([
@@ -1366,7 +1368,8 @@ trait EnrollmentTrait
             $is_passing_condition_added,
             $pass_criteria,
             $validated,
-            $enrollment
+            $enrollment,
+            $request
         ) {
             $newEnrollment = $this->enrollmentRepo->create([
                 'course_id' => $enrollment->course_id,
@@ -1399,13 +1402,14 @@ trait EnrollmentTrait
                 'enrollment_code' => $enrollmentCode,
                 'is_batch_migrated' => Enrollment::BATCH_MIGRATED
             ]);
+$apiData = Enrollment::where('batch_id',$request->batch_id)->with(['student','batch'])->first();
 
              $apiUrl = 'https://api-gateway-development.lawsikho.in/api/student/batch/assign';       
                 $params = [
-                            'order_id' => $enrollment->ls_order_id,
-                            'batch_id' =>  $enrollment->batch->id,
-                            'batch_name' => $enrollment->batch->batch_date,
-                            'student_email' => $enrollment->student->email,
+                            'order_id' => $apiData->ls_order_id,
+                            'batch_id' =>  $apiData->batch->id,
+                            'batch_name' => $apiData->batch->batch_date,
+                            'student_email' => $apiData->student->email,
                             'brand_id' => 1,
                             ];
                          Http::post($apiUrl, $params);
