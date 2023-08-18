@@ -701,7 +701,7 @@ trait EnrollmentTrait
      
         foreach ($request->enrollment_ids as $enrollment) {
             $dbEnrollment = $this->enrollmentRepo->findById($enrollment);
-             
+            
                      
             if ($dbEnrollment !== null) {
                 // get course_expiry_date
@@ -810,7 +810,7 @@ trait EnrollmentTrait
                 $apiUrl = 'https://api-gateway-development.lawsikho.in/api/student/batch/assign';       
                 $params = [
                             'order_id' => $dbEnrollment->ls_order_id,
-                            'batch_id' =>  $dbEnrollment->batch->id,
+                            'batch_id' =>  $dbEnrollment->batch_id,
                             'batch_name' => $dbEnrollment->batch->batch_date,
                             'student_email' => $dbEnrollment->student->email,
                             'brand_id' => 1,
