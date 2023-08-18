@@ -812,12 +812,12 @@ trait EnrollmentTrait
                     }
                 }
             }
-              $batchDate = CourseBatch::where('id',$request->batch_id)->first('batch_date');
+              $batchDate = CourseBatch::where('id',$request->batch_id)->first();
                         $apiUrl = 'https://api-gateway-development.lawsikho.in/api/student/batch/assign';       
                 $params = [
                             'order_id' => $dbEnrollment->ls_order_id,
                             'batch_id' =>  $request->batch_id,
-                            'batch_name' => $batchDate,
+                            'batch_name' => $batchDate->batch_date,
                             'student_email' => $dbEnrollment->student->email,
                             'brand_id' => 1,
                         ];
