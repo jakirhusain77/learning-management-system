@@ -758,7 +758,17 @@ trait EnrollmentTrait
                             'enrollment_code_created_at' => now(),
                             'created_by' => auth()->user()->id
                         ]);
+                         $batchDate = CourseBatch::where('id',$request->batch_id)->first('batch_date');
+                        $apiUrl = 'https://api-gateway-development.lawsikho.in/api/student/batch/assign';       
+                $params = [
+                            'order_id' => $dbEnrollment->ls_order_id,
+                            'batch_id' =>  $request->batch_id,
+                            'batch_name' => $batchDate,
+                            'student_email' => $dbEnrollment->student->email,
+                            'brand_id' => 1,
+                        ];
 
+                             Http::post($apiUrl, $params);
                         //updating New enrollment's enrollment_code
                         $this->enrollmentRepo->update($newEnrollment->id, [
                             'enrollment_code' => $this->generateEnrollmentCodeForPackageBatch(
@@ -807,18 +817,10 @@ trait EnrollmentTrait
                             ),
                             'enrollment_code_created_at' => now()
                         ]);
-                        $batchDate = CourseBatch::where('id',$dbEnrollment->batch_id)->first('batch_date');
                         
-                $apiUrl = 'https://api-gateway-development.lawsikho.in/api/student/batch/assign';       
-                $params = [
-                            'order_id' => $dbEnrollment->ls_order_id,
-                            'batch_id' =>  $dbEnrollment->batch_id,
-                            'batch_name' => $batchDate,
-                            'student_email' => $dbEnrollment->student->email,
-                            'brand_id' => 1,
-                        ];
-
-                             Http::post($apiUrl, $params);
+                       
+                        
+                
                     }
                 }
             }
