@@ -22,6 +22,7 @@ use League\Csv\Reader;
 use Modules\AssignmentTag\Entities\Tag;
 use Modules\Bootcamp\Entities\Bootcamp;
 use Modules\Course\Entities\Course;
+use Modules\CourseBatch\Entities\CourseBatch;
 use Modules\CourseCategoryCriteria\Entities\CourseCategoryCriteria;
 use Modules\CourseCriteria\Entities\CourseCriteria;
 use Modules\Enrollment\Emails\BootcampEnrollmentCreated;
@@ -694,9 +695,14 @@ trait EnrollmentTrait
      */
     public function addBatch(StoreBatchRequest $request): mixed
     {
-        $count_enrollment = count($request->enrollment_ids);
+       
+        // return $request['batch_id'];
+      $count_enrollment = count($request->enrollment_ids);
+     
         foreach ($request->enrollment_ids as $enrollment) {
             $dbEnrollment = $this->enrollmentRepo->findById($enrollment);
+             
+                     
             if ($dbEnrollment !== null) {
                 // get course_expiry_date
                 $duration_days_count = Course::query()
@@ -767,7 +773,9 @@ trait EnrollmentTrait
                             'batch_assigning_eligibility' =>
                             Enrollment::NOT_ELIGIBLE
                         ]);
-
+            
+                       
+                                
                         return $newEnrollment;
                     });
                 } else {
@@ -798,6 +806,18 @@ trait EnrollmentTrait
                             ),
                             'enrollment_code_created_at' => now()
                         ]);
+                        $batchName = CourseBatch::where('id',$request['batch_id'])->first('batch_date');
+                        
+                $apiUrl = 'https://api-gateway-development.lawsikho.in/api/student/batch/assign';       
+                $params = [
+                            'order_id' => $dbEnrollment->ls_order_id,
+                            'batch_id' =>  $dbEnrollment->batch->id,
+                            'batch_name' => $$dbEnrollment->batch->batch_date,
+                            'student_email' => $dbEnrollment->student->email,
+                            'brand_id' => 1,
+                            ];
+
+                            $attachments = Http::post([$apiUrl], $params);
                     }
                 }
             }
