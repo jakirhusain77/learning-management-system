@@ -1392,14 +1392,15 @@ trait EnrollmentTrait
                 'package_id' => $enrollment->package_id,
             ]);
          
-        $apiData = Enrollment::where('batch_id',$validated['batch_id'])->with(['student','batch'])->first();
-            
+        $apiData = Enrollment::where('batch_id',$validated['batch_id'])
+        ->with(['student','batch'])->first();
+     
         $apiUrl = 'https://api-gateway-development.lawsikho.in/api/student/batch/assign';       
                 $params = [
                             'order_id' => $enrollment->ls_order_id,
                             'batch_id' =>  $apiData->batch_id,
                             'batch_name' => $apiData->batch->batch_date,
-                            'student_email' => $apiData->student->email,
+                            'student_email' => $enrollment->student,
                             'brand_id' => 1,
                             ];
                 Http::post($apiUrl, $params);
