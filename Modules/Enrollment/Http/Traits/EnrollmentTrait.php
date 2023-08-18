@@ -808,7 +808,11 @@ trait EnrollmentTrait
                             'enrollment_code_created_at' => now()
                         ]);
                         
-                            $batchDate = CourseBatch::where('id',$request->batch_id)->first('batch_date');
+                          
+                    }
+                }
+            }
+              $batchDate = CourseBatch::where('id',$request->batch_id)->first('batch_date');
                         $apiUrl = 'https://api-gateway-development.lawsikho.in/api/student/batch/assign';       
                 $params = [
                             'order_id' => $dbEnrollment->ls_order_id,
@@ -819,9 +823,6 @@ trait EnrollmentTrait
                         ];
 
                              Http::post($apiUrl, $params);
-                    }
-                }
-            }
         }
 
         return $this->apiResponse(
