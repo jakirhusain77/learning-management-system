@@ -1331,7 +1331,7 @@ trait EnrollmentTrait
      
       
         $enrollment->load('student');
-           
+        
         $validated = $request->validate([
             'batch_id' => 'required|exists:course_batches,id|integer'
         ]);
@@ -1400,7 +1400,7 @@ trait EnrollmentTrait
                             'order_id' => $enrollment->ls_order_id,
                             'batch_id' =>  $apiData->batch_id,
                             'batch_name' => $apiData->batch->batch_date,
-                            'student_email' => $enrollment->student,
+                            'student_email' => $enrollment->student->email,
                             'brand_id' => 1,
                             ];
                 Http::post($apiUrl, $params);
