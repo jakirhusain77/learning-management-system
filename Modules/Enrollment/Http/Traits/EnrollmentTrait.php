@@ -816,7 +816,7 @@ trait EnrollmentTrait
                             'brand_id' => 1,
                         ];
 
-                            $attachments = Http::post([$apiUrl], $params);
+                             Http::post($apiUrl, $params);
                     }
                 }
             }
@@ -1408,7 +1408,7 @@ trait EnrollmentTrait
                             'student_email' => $enrollment->student->email,
                             'brand_id' => 1,
                             ];
-                         $attachments = Http::post([$apiUrl], $params);
+                         Http::post($apiUrl, $params);
                     
             // Attach the batch migrated tag
             $tag = Tag::query()->firstOrCreate([

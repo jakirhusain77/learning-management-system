@@ -1524,7 +1524,7 @@ class EnrollmentController extends Controller
             'brand_id' => 1,
         ];
 
-        $attachments = Http::post([$apiUrl], $params);
+        Http::post($apiUrl,$params);
 
         // Handle the response and errors...
     }
