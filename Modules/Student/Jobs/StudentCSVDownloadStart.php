@@ -77,7 +77,6 @@ class StudentCSVDownloadStart implements ShouldQueue
             'Address',
             'Pin Code',
             'Status',
-            'country code',
             'Courses',
             'Packages',
             'Bootcamp',
@@ -91,7 +90,7 @@ class StudentCSVDownloadStart implements ShouldQueue
             $bootcampArr = [];
 
             $courses = $student->enrollments->map(
-                fn($enrollment) => $enrollment?->course?->course_name
+                fn ($enrollment) => $enrollment?->course?->course_name
             );
             foreach ($courses as $val) {
                 $courseArr[] = $val;
@@ -99,14 +98,14 @@ class StudentCSVDownloadStart implements ShouldQueue
             $Courses = implode(',', $courseArr);
 
             $packages = $student->enrollments->map(
-                fn($enrollment) => $enrollment?->package?->name
+                fn ($enrollment) => $enrollment?->package?->name
             );
             foreach ($packages as $val) {
                 $packageArr[] = $val;
             }
             $Packages = implode(',', $packageArr);
             $bootcamps = $student->enrollments->map(
-                fn($enrollment) => $enrollment?->bootcamp_name
+                fn ($enrollment) => $enrollment?->bootcamp_name
             );
             foreach ($bootcamps as $val) {
                 $bootcampArr[] = $val;
@@ -143,13 +142,13 @@ class StudentCSVDownloadStart implements ShouldQueue
                 $student->address,
                 $student->pin_code,
                 $student->status,
-                
+
                 $Courses,
                 $Packages,
                 $Bootcamp,
                 $enrollment_form_filled,
                 getStudentWeeklyAvailability($student->weekdayAvailability),
-                
+
             ]);
         });
 
@@ -212,12 +211,3 @@ class StudentCSVDownloadStart implements ShouldQueue
     //         }
     // }
 }
-
-
-
-
-
-
-
-
-
